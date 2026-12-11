@@ -1024,8 +1024,28 @@ body.kbo .tw #ta{position:absolute;inset:0;height:auto!important;overflow-y:auto
 :root[data-theme="light"] .pl.mini #pp{background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:0 3px 8px -2px var(--ac)}
 :root[data-theme="light"] .pl.mini .ib,:root[data-theme="light"] .pl.mini #pm{color:var(--fg)}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+  .gate{position:fixed;inset:0;z-index:9999;background:#120d0a;display:flex;align-items:center;justify-content:center;transition:opacity .4s ease,visibility .4s;}
+  .gate.gone{opacity:0;visibility:hidden;pointer-events:none;}
+  .gate .logo{position:absolute;color:#f3e9dc;font:600 2.2rem system-ui,sans-serif;letter-spacing:.05em;transition:opacity .6s ease;}
+  .login{position:absolute;opacity:0;transition:opacity 1.4s ease;display:flex;flex-direction:column;align-items:center;gap:1.1rem;padding:0 16px;text-align:center;color:#f3e9dc;font-family:system-ui,sans-serif;}
+  .gate.show-login .logo{opacity:0;}
+  .gate.show-login .login{opacity:1;}
+  .login h1{font-size:1.8rem;margin:0;font-weight:600;}
+  .login .keep{font-size:.95rem;opacity:.85;display:flex;gap:.5rem;align-items:center;}
+  .login button.google{background:#f3e9dc;color:#120d0a;border:0;border-radius:10px;padding:.8rem 1.4rem;font-size:1rem;font-weight:600;cursor:pointer;}
+</style>
 </head>
 <body>
+ <div id="gate" class="gate">
+  <div class="logo">Lyricist</div>
+  <div id="login" class="login">
+    <h1>Lyricist</h1>
+    <label class="keep"><input type="checkbox" id="keep"> Mantener sesión iniciada</label>
+    <button id="googleBtn" class="google">Entrar con Google</button>
+  </div>
+</div>
 <div id="app"></div>
 <div id="bar"></div>
 <div id="player" class="pl" hidden><i class="pbg"><i></i></i>
@@ -3798,6 +3818,89 @@ document.addEventListener("click",e=>{const f=e.target.closest&&e.target.closest
 purgeTrash();save();render();intro();setTimeout(tipCheck,2500);abBoot();Object.assign(A,EDA,EDB,EDC,STA,ROA);setTimeout(()=>{try{trChk()}catch(e){}},1500);requestAnimationFrame(slotLoop);requestAnimationFrame(karLoop);
 if(S.last&&S.lib.some(l=>l.id===S.last))loadTrack(S.last);
 aget("cover-img").then(o=>o&&o.ab?csetImg(new Blob([o.ab],{type:o.type})).then(()=>{if(V.name==="covers")cdraw()}):0).catch(()=>{});
+</script>
+<script>
+(function () {
+  const SUPABASE_URL = 'https://rzlyaklxfxfuwuocfemr.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_acmN9ncqKat1bEBT7CGMzg_Drq7jVkr';
+  const KEEP_KEY = 'lyricist_keep_session';
+  const ALIVE_KEY = 'lyricist_tab_alive';
+
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+
+  const gate = document.getElementById('gate');
+  const keepChk = document.getElementById('keep');
+  const googleBtn = document.getElementById('googleBtn');
+  const delay = ms => new Promise(r => setTimeout(r, ms));
+
+  let keep = false;
+  try { keep = localStorage.getItem(KEEP_KEY) === 'true'; keepChk.checked = keep; } catch (e) {}
+
+  function hideGate() { gate.classList.add('gone'); }
+  function showLogin() { gate.classList.add('show-login'); }
+
+  async function boot() {
+    const [{ data }] = await Promise.all([sb.auth.getSession(), delay(1600)]);
+    let session = data.session;
+
+    // Si no quiso mantener la sesión, cerramos al cerrar la pestaña (sessionStorage se borra solo).
+    if (session && !keep && !sessionStorage.getItem(ALIVE_KEY)) {
+      await sb.auth.signOut();
+      session = null;
+    }
+    try { sessionStorage.setItem(ALIVE_KEY, '1'); } catch (e) {}
+
+    session ? hideGate() : showLogin();
+  }
+
+  googleBtn.addEventListener('click', async () => {
+    try {
+      localStorage.setItem(KEEP_KEY, keepChk.checked ? 'true' : 'false');
+      sessionStorage.setItem(ALIVE_KEY, '1');
+    } catch (e) {}
+    await sb.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: location.origin + location.pathname }
+    });
+  });
+
+  sb.auth.onAuthStateChange((event, session) => {
+    if (event === 'SIGNED_IN') hideGate();
+    if (event === 'SIGNED_OUT') { gate.classList.remove('gone'); showLogin(); }
+  });
+
+  // API de canciones en la tabla "songs" (RLS: cada usuario ve solo lo suyo).
+  async function loadSongs() {
+    const { data, error } = await sb.from('songs').select('*').order('updated_at', { ascending: false });
+    if (error) throw error;
+    return data;
+  }
+  async function saveSong(song) {
+    const row = {
+      id: song.id || crypto.randomUUID(),
+      title: song.title,
+      bpm: song.bpm ?? null,
+      key: song.key ?? null,
+      color: song.color ?? null,
+      folder: song.folder ?? null,
+      lyrics: song.lyrics ?? [],
+      updated_at: new Date().toISOString()
+    };
+    const { data, error } = await sb.from('songs').upsert(row).select().single();
+    if (error) throw error;
+    return data;
+  }
+  async function deleteSong(id) {
+    const { error } = await sb.from('songs').delete().eq('id', id);
+    if (error) throw error;
+  }
+
+  window.lyricSync = { loadSongs, saveSong, deleteSong, signOut: () => sb.auth.signOut() };
+
+  boot();
+})();
 </script>
 </body>
 </html>
