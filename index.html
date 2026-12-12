@@ -1202,6 +1202,16 @@ body.drwo .hmb{visibility:hidden}
 .trico svg{width:1.05rem;height:1.05rem}
 .trp{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:4px}
 .trp i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .44s var(--sp)}
+/* v0.3.2: submenús del perfil con el mismo lenguaje visual que las tarjetas del menú */
+details.acc{padding:0;overflow:hidden;border-radius:18px;border:1px solid var(--line);background:var(--g2);margin:0 0 10px;box-shadow:0 10px 26px -14px rgba(0,0,0,.5)}
+details.acc>summary{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;list-style:none}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc[open]>summary{border-bottom:1px solid var(--line)}
+details.acc .accic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;flex:none}
+details.acc .accic svg{width:1.05rem;height:1.05rem}
+details.acc .accb{padding:14px 16px 16px;display:grid;gap:10px}
+details.acc .acv{transition:transform .44s var(--sp);flex:none}
+details.acc[open] .acv{transform:rotate(90deg)}
 #drw.in .dsc{opacity:1}
 #drw.in .dpn,[dir="rtl"] #drw.in .dpn{transform:none}
 #drw .dtop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px}
@@ -2232,7 +2242,7 @@ function trophiesV(){
 function artistV(){
   const a=S.artist,f=(k,l,ty,ac)=>`<label class="fl">${t(l)}<input data-i="art:${k}" type="${ty||"text"}"${ac?` autocomplete="${ac}"`:""} value="${esc(a[k]||"")}"></label>`;
   const pro=(S.plan||{}).tier==="pro",mo=moodOf(),nS=S.songs.length,nD=S.songs.filter(x=>(+((x.info||{}).status)||0)>=2).length,nP=S.songs.filter(x=>+((x.info||{}).status)===3).length;
-  const acc=(k,icn,l,body,sub)=>`<details class="card acc" data-k="${k}"${V.aacc===k?" open":""}><summary>${ic(icn)}<span class="sm1"><b>${t(l)}</b>${sub?`<span class="mut">${esc(sub)}</span>`:""}</span>${ic("next","acv")}</summary><div class="accb">${body}</div></details>`;
+  const acc=(k,icn,l,body,sub)=>`<details class="card acc" data-k="${k}"${V.aacc===k?" open":""}><summary><span class="accic">${ic(icn)}</span><span class="sm1"><b>${t(l)}</b>${sub?`<span class="mut">${esc(sub)}</span>`:""}</span>${ic("next","acv")}</summary><div class="accb">${body}</div></details>`;
   $("#app").innerHTML=`<div class="eh">${hmb()}<div class="et"><h2>${t("profile")}</h2></div><button class="ib exb" data-a="explore" aria-label="${typeof dxl==="function"?dxl("explore"):"Explorar"}">${ic("compass")}</button></div>
   <div class="card pfh hc" style="--rc:${mo?mo[1]:"var(--ac)"}"><span class="cbw pban${a.photo?"":" nop"}">${a.photo?`<i style="background-image:url(${a.photo})"></i>`:"<i></i>"}</span>
   <span class="avw duo dp" style="--rc:${mo?mo[1]:"var(--ac)"}"><i class="rgl gw"><b class="ra"></b><b class="rb"></b></i><i class="rgl"><b class="ra"></b><b class="rb"></b></i><span class="av big" style="${a.photo?`background:center/cover url(${a.photo});border-color:transparent;`:""}--rc:${mo?mo[1]:"transparent"}">${a.photo?"":ic("user")}</span><button class="ib mbd mbig" data-a="moodcycle" data-lp="mood:0" aria-label="${t("moodT")}" style="--rc:${mo?mo[1]:"var(--ac)"}">${mo?mji(mo[0]):ic("pencil")}</button></span>
