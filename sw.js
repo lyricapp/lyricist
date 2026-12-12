@@ -1,36 +1,83 @@
-/* Fix teclado iOS v3: SOLO CSS, sin manipular scroll por JS.
-   Sin listeners de visualViewport, sin scrollBy. Nada de temblores. */
-(function () {
-  'use strict';
+const CACHE_NAME = 'lyricist-v6';
+const PRECACHE = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './icon-192.PNG',
+  './icon-512.PNG',
+  './improvements.css',
+  './fix-keyboard.js'
+];
 
-  if (document.getElementById('fix-keyboard-style')) return;
+self.addEventListener('install', event => {
+  self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(cache =>
+      Promise.allSettled(PRECACHE.map(url => cache.add(url)))
+    )
+  );
+});
 
-  var style = document.createElement('style');
-  style.id = 'fix-keyboard-style';
-  style.textContent = [
-    /* El textarea tiene su propio scroll interno, así el usuario
-       siempre llega al final del texto aunque el teclado esté abierto. */
-    'textarea {',
-    '  max-height: 40vh !important;',
-    '  overflow-y: auto !important;',
-    '  -webkit-overflow-scrolling: touch;',
-    '  resize: none !important;',
-    '  font-size: 16px !important;',
-    '}',
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys().then(keys =>
+      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+});
 
-    /* Cuando el teclado está abierto (algún campo tiene foco), damos
-       margen inferior extra al body para poder scrollear hasta abajo
-       sin que el teclado tape el texto. */
-    'body:has(textarea:focus), body:has(input:focus) {',
-    '  padding-bottom: 50vh !important;',
-    '}',
+self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
 
-    /* Evitar zoom automático al tocar inputs de texto */
-    'input[type="text"], input[type="search"], input[type="email"],',
-    'input[type="url"], input[type="tel"], input[type="password"] {',
-    '  font-size: 16px !important;',
-    '}'
-  ].join('\n');
+  const url = new URL(req.url);
 
-  document.head.appendChild(style);
-})();
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      fetch(req)
+        .then(res => res.text())
+        .then(html => {
+          let injected = html;
+          if (!injected.includes('improvements.css')) {
+            injected = injected.replace(
+              '</head>',
+              '<link rel="stylesheet" href="./improvements.css"></head>'
+            );
+          }
+          if (!injected.includes('fix-keyboard.js')) {
+            injected = injected.replace(
+              '</body>',
+              '<script src="./fix-keyboard.js" defer></script></body>'
+            );
+          }
+          const response = new Response(injected, {
+            headers: { 'Content-Type': 'text/html; charset=utf-8' }
+          });
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then(c => c.put('./index.html', clone));
+          return response;
+        })
+        .catch(() => caches.match('./index.html'))
+    );
+    return;
+  }
+
+  if (url.origin === location.origin) {
+    event.respondWith(
+      caches.match(req).then(cached => {
+        if (cached) return cached;
+        return fetch(req).then(res => {
+          if (res.ok) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then(c => c.put(req, clone));
+          }
+          return res;
+        });
+      })
+    );
+  }
+});
+
+self.addEventListener('message', event => {
+  if (event.data === 'SKIP_WAITING') self.skipWaiting();
+});
