@@ -1851,7 +1851,7 @@ function intro(){
   wr.innerHTML=`<svg viewBox="0 0 1024 1024" width="${Z}" height="${Z}" overflow="visible">${LG.defs}<g class="spd">${LG.d}</g><g class="spl">${LG.l}</g></svg>`;
   document.body.append(ov,wr);
   const svg=wr.firstChild,dd=wr.querySelector(".spd");let done=false;
-  const show=()=>{const h=document.querySelector(".wm");if(h){h.classList.remove("pre");h.classList.add("go")}introState="done"};
+  const show=()=>{const h=document.querySelector(".wm");if(h){h.classList.remove("pre");h.classList.add("go")}introState="done";if(introRQ){introRQ=0;setTimeout(render,0)}};
   const fin=()=>{if(done)return;done=true;ov.remove();wr.remove();show()};
   ov.addEventListener("pointerdown",fin);
   const r=G.getBoundingClientRect(),k=r.width/(380*u),tx=r.left-sx-k*405*u,ty=r.top-sy-k*285*u;
@@ -3986,7 +3986,9 @@ function vtx(){
   const a=app.animate([{transform:tf},{transform:"none"}],{duration:MO.n,easing:MO.sp});a.onfinish=a.oncancel=()=>{app.style.transformOrigin=""};
 }
 const txFrom=el=>{if(!el)return null;const r=el.getBoundingClientRect(),ap=$("#app").getBoundingClientRect();return `${Math.round(r.left+r.width/2-ap.left)}px ${Math.round(r.top+r.height/2-(ap.top+scrollY))}px`};
+let introRQ=0;
 function render(){
+  if(introState==="run"){introRQ=1;return}
   if(RR){RQ=1;return}RR=1;DV++;
   try{document.body.classList.toggle("mnu",!!V.menu);VIEWS[V.name]();vtx();bar();statics();pUI();modal();mkUI();fit();lcdFit();V.pw=null;gas(0);gKick();foldPhys();asy();hintSoon()}
   catch(err){console.error(err)}finally{RR=0}
