@@ -1188,7 +1188,8 @@ body.drwo{overflow:hidden}
 #dback[hidden]{display:none}
 #dback .i{width:1.2rem;height:1.2rem}
 body.dfrom .eh>.ib:first-child{visibility:hidden}
-body.drwo .hmb{visibility:hidden}
+body.drwo .hmb{opacity:0;pointer-events:none;transition:opacity .12s ease}
+.hmb{transition:opacity .2s ease .3s}
 #dback .da,#dback .db{position:absolute;inset:0;display:grid;place-items:center;transition:transform .34s var(--ease),opacity .22s ease}
 #dback .db{opacity:0;transform:rotate(-180deg)}
 #dback.turn .da{opacity:0;transform:rotate(180deg)}
@@ -5508,10 +5509,23 @@ function dbackUI(){
   if(!b){b=document.createElement("button");b.id="dback";b.type="button";b.innerHTML=`<span class="da">${ic("back","flip")}</span><span class="db">${ic("burger")}</span>`;b.addEventListener("click",()=>A.dback());document.body.appendChild(b)}
   const dest=!!V.dfrom&&V.name!=="song";
   const show=(dest||!!V.drawer)&&V.name!=="song";
-  b.hidden=!show;
+  const was=!b.hidden;
+  const h=document.querySelector(".hmb");
+  if(show)b.hidden=false;
   b.classList.toggle("turn",!!V.drawer);
   b.setAttribute("aria-label",V.drawer?"Cerrar menú":"Volver al menú");
   document.body.classList.toggle("dfrom",dest);
+  let flying=false;
+  if(!dest&&h&&(show!==was)){
+    /* el botón vuela desde/hacia la posición de las tres rayas de la cabecera, sin aparecer de golpe */
+    const r=h.getBoundingClientRect(),q=b.getBoundingClientRect();
+    if(r.width&&q.width){
+      const from=`translate(${r.left-q.left}px,${r.top-q.top}px) scale(${r.width/q.width})`;
+      if(show){b.animate([{transform:from,opacity:0},{transform:"none",opacity:1}],{duration:MO.n,easing:MO.sp})}
+      else{flying=true;const a=b.animate([{transform:"none",opacity:1},{transform:from,opacity:0}],{duration:MO.f+120,easing:MO.ease});a.onfinish=()=>{b.hidden=true}}
+    }
+  }
+  if(!show&&!flying)b.hidden=true;
 }
 {const _bar0=bar;bar=function(){_bar0();drawerUI()}}
 Object.assign(A,{
