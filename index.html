@@ -349,6 +349,17 @@ img,svg,canvas{-webkit-user-drag:none;user-drag:none}
 @keyframes xbump{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
 .legal{display:flex;flex-direction:column;align-items:center;gap:2px;margin:26px 0 8px;text-align:center;color:var(--mut);font-size:.76rem}
 .legal b{color:var(--fg);letter-spacing:.04em;font-size:.86rem}
+/* v0.3.3: pie legal elegante: tarjeta, marca con degradado y texto suave */
+.legal{margin:28px auto 12px;padding:18px 20px 16px;width:min(88vw,340px);box-sizing:border-box;border-radius:18px;background:var(--g2);border:1px solid var(--line);box-shadow:0 10px 26px -14px rgba(0,0,0,.5);gap:5px}
+.legal::before{content:"";width:40px;height:1px;background:var(--line);margin-bottom:9px}
+.legal b{font-size:.92rem;letter-spacing:.26em;text-transform:uppercase;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.legal span{font-size:.72rem;line-height:1.75;letter-spacing:.03em;color:var(--mut)}
+.lgd{width:100%;margin-top:10px;text-align:start}
+.lgd details{border-top:1px solid var(--line);padding:9px 0}
+.lgd summary{cursor:pointer;font-size:.82rem;color:var(--fg);list-style:none;letter-spacing:.02em}
+.lgd summary::-webkit-details-marker{display:none}
+.lgd p{font-size:.72rem;line-height:1.65;margin:7px 0 0;color:var(--mut)}
+.lgn{margin-top:8px;font-size:.66rem!important;opacity:.7}
 
 /* ---------- v25: reproductor mini (tira con universo) ---------- */
 .pl.mini{width:min(320px,calc(100vw - 16px))!important;padding:6px 10px;border-radius:28px;display:flex;align-items:center;gap:6px;--k:1!important}
@@ -3145,7 +3156,8 @@ async function lyImg(){
 const awave=l=>{const pk=l.pk&&l.pk.length>3?l.pk:null,sd=(l.id||"a").split("").reduce((a,x)=>a+x.charCodeAt(0),0);let h="";for(let i=0;i<24;i++){const v=pk?Math.min(1,Math.abs(+pk[Math.floor(i/24*pk.length)]||0)*1.1+.14):.28+.55*Math.abs(Math.sin(i*1.7+sd));h+=`<rect x="${(i*2.6+.6).toFixed(1)}" y="${(12-v*11).toFixed(1)}" width="1.6" height="${(v*22).toFixed(1)}" rx=".8"/>`}return`<svg viewBox="0 0 63 24" preserveAspectRatio="none" aria-hidden="true">${h}</svg>`};
 
 const OWNER="Ricardo Jesús Ngundia Mitogo",VER="0.3 beta",DATA_V=2;
-const legal=()=>`<div class="legal"><b>Lyricist</b><span>${t("version")} ${VER}</span><span>© 2026 ${OWNER}</span><span>${t("rights")}</span></div>`;
+const LEGAL_TXT=[["Aviso legal","Titular: [NOMBRE COMPLETO DEL TITULAR]. NIF: [NIF]. Domicilio: [DOMICILIO]. Contacto: [EMAIL]. Lyricist es una aplicación de composición musical en fase beta."],["Privacidad","Datos que tratamos: nombre y correo de tu cuenta de Google, solo para identificarte; el perfil público solo si lo activas; las canciones se guardan en tu dispositivo y se sincronizan con tu cuenta. Los audios se quedan en el dispositivo. Finalidad: prestar el servicio. Proveedores: [PROVEEDOR DE INFRAESTRUCTURA]. Derechos: acceso, rectificación, supresión y oposición escribiendo a [EMAIL]."],["Condiciones de uso","Eres responsable del contenido que publiques, que debe ser propio o contar con permiso. Queda prohibido publicar contenido ilegal o que vulnere derechos de terceros. Ante una denuncia, podemos retirar el contenido; para denunciar, escribe a [EMAIL]. La versión beta se ofrece sin garantías."]];
+const legal=()=>`<div class="legal"><b>Lyricist</b><span>${t("version")} ${VER}</span><span>© 2026 ${OWNER}</span><span>${t("rights")}</span><div class="lgd">${LEGAL_TXT.map(([h,b])=>`<details><summary>${h}</summary><p>${b}</p></details>`).join("")}</div><span class="lgn">Textos base, pendientes de revisión legal.</span></div>`;
 let lastAct={k:"",t:0};const FASTA=new Set(["ksp","fatog","labpick","rstep","rins","fx","fz","fclr","fal","fscope","skb","skf","fsw","fcp","stbar"]);
 Object.assign(D,{
 miniP:"Mini|Mini|迷你|مصغّر|Mini",
