@@ -1,10 +1,11 @@
-const CACHE_NAME = 'lyricist-v2';
+const CACHE_NAME = 'lyricist-v3';
 const PRECACHE = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon-192.PNG',
-  './icon-512.PNG'
+  './icon-512.PNG',
+  './improvements.css'
 ];
 
 self.addEventListener('install', event => {
@@ -30,16 +31,26 @@ self.addEventListener('fetch', event => {
 
   const url = new URL(req.url);
 
-  // Navegación (HTML) -> Network First con fallback a caché
+  // Navegación (HTML) -> Network First + inyectar CSS + fallback a caché
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req)
-        .then(res => {
-          if (res.ok) {
-            const clone = res.clone();
-            caches.open(CACHE_NAME).then(c => c.put('./index.html', clone));
+        .then(res => res.text())
+        .then(html => {
+          // Inyectar el CSS solo si no está ya
+          let injected = html;
+          if (!html.includes('improvements.css')) {
+            injected = html.replace(
+              '</head>',
+              '<link rel="stylesheet" href="./improvements.css"></head>'
+            );
           }
-          return res;
+          const response = new Response(injected, {
+            headers: { 'Content-Type': 'text/html; charset=utf-8' }
+          });
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then(c => c.put('./index.html', clone));
+          return response;
         })
         .catch(() => caches.match('./index.html'))
     );
