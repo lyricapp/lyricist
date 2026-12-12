@@ -1165,7 +1165,7 @@ body.drwo{overflow:hidden}
 #drw .dtop{background:none}
 #drw .sgrp{background:var(--g2);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 12px 32px -10px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:2px}
 #drw .sgrp .srow{background:transparent;border:0;border-radius:12px;box-shadow:none}
-#dback{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));inset-inline-start:14px;z-index:60;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--g2);border:1px solid var(--line);color:var(--ac);cursor:pointer;box-shadow:0 6px 18px -6px rgba(0,0,0,.5);padding:0}
+#dback{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));inset-inline-start:14px;z-index:10010;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--g2);border:1px solid var(--line);color:var(--ac);cursor:pointer;box-shadow:0 6px 18px -6px rgba(0,0,0,.5);padding:0}
 #dback[hidden]{display:none}
 #dback .i{width:1.2rem;height:1.2rem}
 #drw.in .dsc{opacity:1}
@@ -5419,17 +5419,23 @@ function drawerUI(){
   document.querySelectorAll(".hmb").forEach(b=>b.setAttribute("aria-expanded",on?"true":"false"));
   dbackUI();
 }
+function dbackClose(){
+  const ex=document.getElementById("expv");if(ex){const x=document.getElementById("expx");if(x)x.click();else ex.remove()}
+  ["mkv","wel"].forEach(id=>{const e=document.getElementById(id);if(e)e.remove()});
+  if(document.getElementById("tour"))tourEnd();
+  if(V.modal){V.modal=false;modal()}
+}
 function dbackUI(){
   let b=document.getElementById("dback");
   if(!b){b=document.createElement("button");b.id="dback";b.type="button";b.setAttribute("aria-label","Volver al menú");b.innerHTML=ic("back","flip");b.addEventListener("click",()=>A.dback());document.body.appendChild(b)}
-  const show=!!V.dfrom&&V.name!=="song"&&!V.modal&&!V.drawer;
+  const show=!!V.dfrom&&V.name!=="song"&&!V.drawer;
   b.hidden=!show;document.body.classList.toggle("dfrom",show);
 }
 {const _bar0=bar;bar=function(){_bar0();drawerUI()}}
 Object.assign(A,{
-  dback:()=>{V.dfrom=false;V.name="home";V.sset=null;V.cf="";V.drawer=true;render();drawerUI()},
+  dback:()=>{dbackClose();V.dfrom=false;V.name="home";V.sset=null;V.cf="";V.drawer=true;render();drawerUI()},
   drawer:()=>{V.drawer=!V.drawer;if(V.menu){V.menu=false;render()}else drawerUI()},
-  dgo:(id,v)=>{V.drawer=false;V.dfrom=!["explore","market"].includes(v);drawerUI();V.menu=false;
+  dgo:(id,v)=>{V.drawer=false;V.dfrom=true;drawerUI();V.menu=false;
     if(v==="explore"){setTimeout(()=>window.openExplore&&openExplore(),300)}
     else if(v==="market"){setTimeout(()=>window.openMarket&&openMarket("ex"),300)}
     else if(v==="settings"){V.sset=null;V.name="settings";render();scrollTo(0,0)}
