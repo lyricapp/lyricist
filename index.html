@@ -1159,6 +1159,12 @@ body.drwo{overflow:hidden}
 #drw .dpn{position:absolute;top:0;bottom:0;inset-inline-start:0;width:min(84vw,320px);box-sizing:border-box;padding:calc(18px + env(safe-area-inset-top,0px)) 14px calc(18px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,var(--g1),var(--g2) 46%,var(--g3));box-shadow:0 0 60px 10px rgba(0,0,0,.35);transform:translateX(-106%);transition:transform .42s var(--sp,var(--ease));overflow:auto;display:flex;flex-direction:column;gap:14px;overscroll-behavior:contain}
 [dir="rtl"] #drw .dpn{transform:translateX(106%)}
 #drw.in{pointer-events:auto}
+/* v0.3.1: menú sin fondo; cada grupo es una tarjeta flotante y las opciones van dentro */
+#drw .dsc{background:transparent!important}
+#drw .dpn{background:none!important;box-shadow:none!important;gap:14px}
+#drw .dtop{background:none}
+#drw .sgrp{background:var(--g2);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 12px 32px -10px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:2px}
+#drw .sgrp .srow{background:transparent;border:0;border-radius:12px;box-shadow:none}
 #drw.in .dsc{opacity:1}
 #drw.in .dpn,[dir="rtl"] #drw.in .dpn{transform:none}
 #drw .dtop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px}
@@ -3991,7 +3997,7 @@ const A={
     if(btn&&btn.classList.contains("fld")&&!RMQ.matches){btn.classList.add("opening");setTimeout(go,220)}else go()},
   fback:()=>{V.lf=null;V.tx={k:"out"};render();scrollTo(0,0)},
   moodpick:()=>{V.modal="mood";modal()},
-  moodcycle:()=>{const cur=(S.artist||{}).mood,i=MOODS.findIndex(m=>m[0]===cur),nx=MOODS[(i+1)%MOODS.length][0];S.artist.mood=nx;save();render()},
+  moodcycle:()=>{const cur=(S.artist||{}).mood,i=MOODS.findIndex(m=>m[0]===cur),nx=MOODS[(i+1)%MOODS.length][0];S.artist.mood=nx;save();const mo=MOODS.find(m=>m[0]===nx);document.querySelectorAll('[data-a="moodcycle"]').forEach(b=>{b.style.setProperty("--rc",mo[1]);b.innerHTML=mji(nx);const w=b.closest(".avw");if(w){w.style.setProperty("--rc",mo[1]);const av=w.querySelector(".av");if(av)av.style.setProperty("--rc",mo[1])}})},
   setmood:(id,v)=>{S.artist.mood=v;save();V.modal=false;render()},
   labmodal:(id,v)=>{V.labFor=v&&id?{k:v,id}:null;V.modal="labels";modal()},
   labpick:(id,v)=>{const o=V.labFor;if(!o)return;if(o.k==="s"){const x=S.songs.find(q=>q.id===o.id);if(x)x.color=v||""}else if(o.k==="f"){const x=S.folders.find(q=>q.id===o.id);if(x)x.tag=v||""}save();modal()},
