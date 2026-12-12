@@ -6057,6 +6057,29 @@ window.ix2Public=async(p,col,box)=>{
 window.ix2Mentors=list=>list.filter(x=>x.mentor_ok);
 window.ix2MentorsT=()=>tx("mentors");
 })();
+
+/* v0.3.2: rebote con límite al llegar al principio o al final de la lista de canciones y dentro del menú */
+(()=>{const K=.45,MAX=90;let y0=null,act=false,tg=null;
+const isDrw=()=>{const d=document.getElementById("drw");return !!d&&d.classList.contains("in")};
+const sc=()=>isDrw()?document.querySelector("#drw .dpn"):document.scrollingElement;
+const tgt=()=>isDrw()?document.querySelector("#drw .dpn"):document.getElementById("res");
+const atTop=s=>isDrw()?s.scrollTop<=0:window.scrollY<=0;
+const atEnd=s=>isDrw()?s.scrollTop+s.clientHeight>=s.scrollHeight-2:window.scrollY+innerHeight>=document.documentElement.scrollHeight-2;
+function release(){if(!act||!tg)return;const t=tg;t.style.transition="translate .44s var(--sp)";t.style.translate="0 0";setTimeout(()=>{t.style.transition="";t.style.translate=""},480);act=false;tg=null}
+document.addEventListener("touchstart",e=>{if(e.touches.length!==1)return;y0=e.touches[0].clientY;act=false;tg=null},{passive:true});
+document.addEventListener("touchmove",e=>{if(y0==null||e.touches.length!==1)return;const s=sc();if(!s)return;const dy=e.touches[0].clientY-y0;
+  if(!act&&Math.abs(dy)<8)return;
+  const ok=(dy>0&&atTop(s))||(dy<0&&atEnd(s));
+  if(!ok){release();return}
+  const t=tgt();if(!t)return;
+  act=true;tg=t;t.style.transition="none";
+  const p=Math.sign(dy)*Math.min(MAX,Math.abs(dy)*K);
+  t.style.translate=`0 ${p}px`;
+  if(e.cancelable)e.preventDefault();
+},{passive:false});
+document.addEventListener("touchend",()=>{release();y0=null},{passive:true});
+document.addEventListener("touchcancel",()=>{release();y0=null},{passive:true});
+})();
 </script>
 </body>
 </html>
