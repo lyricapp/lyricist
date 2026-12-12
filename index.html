@@ -1168,6 +1168,14 @@ body.drwo{overflow:hidden}
 #dback{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));inset-inline-start:14px;z-index:10010;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--g2);border:1px solid var(--line);color:var(--ac);cursor:pointer;box-shadow:0 6px 18px -6px rgba(0,0,0,.5);padding:0}
 #dback[hidden]{display:none}
 #dback .i{width:1.2rem;height:1.2rem}
+body.dfrom .eh>.ib:first-child{visibility:hidden}
+body.drwo .wm{filter:blur(9px);opacity:.2!important;transition:filter .35s ease,opacity .35s ease}
+body.drwo .hmb{visibility:hidden}
+#dback .da,#dback .db{position:absolute;inset:0;display:grid;place-items:center;transition:transform .34s var(--ease),opacity .22s ease}
+#dback .db{opacity:0;transform:rotate(-180deg)}
+#dback.turn .da{opacity:0;transform:rotate(180deg)}
+#dback.turn .db{opacity:1;transform:none}
+#dback .db .i{width:1.2rem;height:1.2rem}
 #drw.in .dsc{opacity:1}
 #drw.in .dpn,[dir="rtl"] #drw.in .dpn{transform:none}
 #drw .dtop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px}
@@ -5407,7 +5415,7 @@ d3:["Ajustes, cuenta, copias de seguridad, papelera, ayuda y enviar ideas o fall
 const dxl=k=>{const i=S.lang|0;const a=DRX[k];return a?(a[i>=0&&i<6?i:0]||a[0]):k};
 function drawerHTML(){
   const li=(v,icn,c,lbl,val)=>`<button class="srow" data-a="dgo" data-v="${v}"><span class="sic" style="--c:${c}">${ic(icn)}</span><span class="sm1"><b>${lbl}</b></span>${val?`<span class="mut sval">${esc(val)}</span>`:""}${ic("next","flip")}</button>`;
-  return `<div class="dsc" data-a="drawer"></div><nav class="dpn" aria-label="${dxl("menu")}"><div class="dtop"><b dir="ltr" lang="en">Lyricist</b><button class="ib sm" data-a="drawer" aria-label="${dxl("close")}">${ic("x")}</button></div>
+  return `<div class="dsc" data-a="drawer"></div><nav class="dpn" aria-label="${dxl("menu")}">
   <div class="sgrp">${li("explore","compass","#4fa3c4",dxl("explore"))}${li("market","wave","#e8873c",dxl("market"))}${li("settings","set","#7d8a99",t("settings"))}${li("acct","user","#d98a3d",t("sAcct"),ACCT&&ACCT.email||"")}${li("data","disk","#c99a3e",t("bkT"))}${li("trash","trash","#8a8078",t("trash"),S.trash.length?String(S.trash.length):"")}</div>
   <div class="sgrp">${li("help","help","#5aa0c8",t("sHelp"))}${li("fb","pencil","#e0a040",t("fbT"))}${li("tour","star","#e8873c",dxl("tour"))}${li("wel","bulb","#e2896a",dxl("wel"))}</div>
   <div class="dft">Lyricist · v${esc(VER)}<br>© ${new Date().getFullYear()} ${esc(OWNER)}</div></nav>`;
@@ -5429,13 +5437,17 @@ function dbackClose(){
 }
 function dbackUI(){
   let b=document.getElementById("dback");
-  if(!b){b=document.createElement("button");b.id="dback";b.type="button";b.setAttribute("aria-label","Volver al menú");b.innerHTML=ic("back","flip");b.addEventListener("click",()=>A.dback());document.body.appendChild(b)}
-  const show=!!V.dfrom&&V.name!=="song"&&!V.drawer;
-  b.hidden=!show;document.body.classList.toggle("dfrom",show);
+  if(!b){b=document.createElement("button");b.id="dback";b.type="button";b.innerHTML=`<span class="da">${ic("back","flip")}</span><span class="db">${ic("burger")}</span>`;b.addEventListener("click",()=>A.dback());document.body.appendChild(b)}
+  const dest=!!V.dfrom&&V.name!=="song";
+  const show=(dest||!!V.drawer)&&V.name!=="song";
+  b.hidden=!show;
+  b.classList.toggle("turn",!!V.drawer);
+  b.setAttribute("aria-label",V.drawer?"Cerrar menú":"Volver al menú");
+  document.body.classList.toggle("dfrom",dest);
 }
 {const _bar0=bar;bar=function(){_bar0();drawerUI()}}
 Object.assign(A,{
-  dback:()=>{dbackClose();V.dfrom=false;V.name="home";V.sset=null;V.cf="";V.drawer=true;render();drawerUI()},
+  dback:()=>{if(V.drawer){V.drawer=false;drawerUI();return}const b=document.getElementById("dback");if(b)b.classList.add("turn");setTimeout(()=>{dbackClose();V.dfrom=false;V.name="home";V.sset=null;V.cf="";V.drawer=true;render();drawerUI()},340)},
   drawer:()=>{V.drawer=!V.drawer;if(V.menu){V.menu=false;render()}else drawerUI()},
   dgo:(id,v)=>{V.drawer=false;V.dfrom=true;drawerUI();V.menu=false;
     if(v==="explore"){setTimeout(()=>window.openExplore&&openExplore(),300)}
