@@ -1,219 +1,67 @@
-/* Mejoras visuales y de usabilidad para iOS / iPhone */
-/* No modifica la lógica de la app, solo el aspecto y los toques */
-
-/* 1. Respetar el notch y la barra inferior del iPhone */
+/* 1. Base y reseteo de seguridad */
+html, body {
   height: 100%;
-  width: 100vw;
   margin: 0;
   padding: 0;
   overflow: hidden;
-  overscroll-behavior: none;
   background-color: #121113;
-}
-
-.main-container {
-  height: 100%;
-  height: -webkit-fill-available;
-  display: flex;
-  flex-direction: column;
-}
-body {
-  padding-left: env(safe-area-inset-left);
-  padding-right: env(safe-area-inset-right);
-  padding-bottom: env(safe-area-inset-bottom);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
 
-/* 2. Evitar el zoom automático al tocar campos de texto en iOS */
-input,
-textarea,
-select {
+body {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+  overscroll-behavior-y: contain;
+}
+
+/* 2. Contenedor principal */
+.main-container {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.lyrics-container {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 3. Controles generales */
+input, textarea, select {
   font-size: 16px !important;
 }
 
-/* 3. Botones más grandes y fáciles de pulsar con el dedo */
-button,
-[role="button"],
-a.button,
-.btn {
+button, [role="button"], a.button, .btn {
   min-height: 44px;
   min-width: 44px;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 
-/* 4. Scroll más suave y sin rebotes raros */
-html {
-  -webkit-overflow-scrolling: touch;
-  scroll-behavior: smooth;
-}
-
-body {
-  overscroll-behavior-y: contain;
-}
-
-/* 5. Texto legible en pantallas pequeñas */
-@media (max-width: 480px) {
-  body {
-    font-size: 16px;
-    line-height: 1.5;
-  }
-  h1 { font-size: 1.5rem; }
-  h2 { font-size: 1.25rem; }
-}
-
-/* 6. Modo oscuro automático según el sistema */
-@media (prefers-color-scheme: dark) {
-  body {
-    background-color: #121212;
-    color: #e8e8e8;
-  }
-  a {
-    color: #8ab4f8;
-  }
-  button,
-  [role="button"],
-  .btn {
-    background-color: #2a2a2a;
-    color: #f0f0f0;
-    border-color: #444;
-  }
-  input,
-  textarea,
-  select {
-    background-color: #1e1e1e;
-    color: #f0f0f0;
-    border: 1px solid #444;
-  }
-}
-
-/* 7. Evitar que el contenido quede oculto bajo la barra inferior del iPhone */
-.safe-bottom {
-  padding-bottom: calc(1rem + env(safe-area-inset-bottom));
-}
-
-/* 8. Mejora del foco visible (accesibilidad) */
-:focus-visible {
-  outline: 2px solid #4a90e2;
-  outline-offset: 2px;
-}
-body, .main-container {
-  height: 100dvh;
-  overflow-y: auto;
-}
-body, html {
-  height: 100%;
-  margin: 0;
-  overflow: hidden;
-}
-
-.main-container {
-  display: flex;
-  flex-direction: column;
-  height: 100dvh;
-}
-
-.lyrics-container {
-  flex: 1;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-}
-body, html {
-  height: 100%;
-  margin: 0;
-  overflow: hidden;
-}
-
-.main-container {
-  display: flex;
-  flex-direction: column;
-  height: 100dvh;
-}
-
-.header-controls {
-  flex-shrink: 0;
-}
-
-.lyrics-container {
-  flex: 1;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-
-}
-const lyricsElement = document.querySelector('.lyrics-container');
-
-lyricsElement.addEventListener('focus', () => {
-  lyricsElement.scrollTop = lyricsElement.scrollHeight;
-});
-/* Contenedor del reproductor flotante */
-.floating-player,
-.mini-player,
-[class*="player"] {
-  max-width: calc(100% - 32px);
-  width: 100%;
-  margin-left: auto;
-  margin-right: auto;
-  background-color: #181512;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 24px;
-  box-sizing: border-box;
-  overflow: hidden;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  
-}
-
-/* Fila de controles: evita que se salgan o se pisen */
-.player-controls,
-[class*="controls"] {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  width: 100%;
-  padding: 0 8px;
-  box-sizing: border-box;
-}
-
-.player-controls button,
-[class*="controls"] button {
-  flex-shrink: 0;
-  position: relative;
-  z-index: 2;
-}
-/* Corrección forzada para los controles del reproductor */
-.player-controls,
-[class*="player"] [class*="controls"],
-.floating-player * {
-  max-width: 100% !important;
-  box-sizing: border-box !important;
-  margin-left: 0 !important;
-  margin-right: 0 !important;
-}
-
+/* 4. Reproductor Flotante */
 [class*="player"] {
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
-  padding: 16px !important;
-}
-.floating-player,
-[class*="player"] {
   position: fixed !important;
   top: 50% !important;
   left: 50% !important;
   transform: translate(-50%, -50%) !important;
   width: 90% !important;
   max-width: 440px !important;
-  background-color: #161517 !important;
-  border-radius: 20px !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8) !important;
-  z-index: 9999 !important;
   padding: 16px !important;
   box-sizing: border-box !important;
+  border-radius: 20px !important;
+  z-index: 9999 !important;
   pointer-events: auto !important;
+  background-color: rgba(22, 21, 23, 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
 }
 
 [class*="player"] [class*="controls"],
@@ -225,22 +73,4 @@ lyricsElement.addEventListener('focus', () => {
   width: 100% !important;
   box-sizing: border-box !important;
 }
-.floating-player,
-[class*="player"] {
-  position: fixed !important;
-  top: 50% !important;
-  left: 50% !important;
-  transform: translate(-50%, -50%) !important;
-  width: 90% !important;
-  max-width: 440px !important;
-  background-color: rgba(22, 21, 23, 0.88) !important;
-  backdrop-filter: blur(20px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
-  border-radius: 20px !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8) !important;
-  z-index: 9999 !important;
-  padding: 16px !important;
-  box-sizing: border-box !important;
-  pointer-events: auto !important;
-}
+```</LMSX>
