@@ -1146,6 +1146,73 @@ html.pubopen,html.pubopen body{overflow:hidden}
 .fpp.fpa svg{position:absolute;left:14px;right:36px;top:4px;height:17px;fill:var(--pc);opacity:.9}
 .fpn{position:absolute;right:22px;top:3px;z-index:1;font-size:.62rem;font-weight:700;color:#4a3a2c;letter-spacing:.02em}
 .phr{display:flex;align-items:center;gap:6px}.phr .ib{width:26px;height:26px;margin:-4px 0 0}.phr .ib .i{width:14px;height:14px}
+
+/* ---------- 0.3 beta: menú lateral y guía ---------- */
+.hdrow{display:flex;align-items:center;gap:10px}
+.hdrow h2{margin:0}
+.hdtop>.hmb{margin-inline-end:10px}
+.hdtop>h1{margin-inline-end:auto}
+.hmb{background:var(--surf);border:1px solid var(--line)}
+body.drwo{overflow:hidden}
+#drw{position:fixed;inset:0;z-index:95;pointer-events:none}
+#drw .dsc{position:absolute;inset:0;background:radial-gradient(120% 90% at 0% 50%,rgba(8,5,3,.42),rgba(8,5,3,.62));opacity:0;transition:opacity .32s var(--ease)}
+#drw .dpn{position:absolute;top:0;bottom:0;inset-inline-start:0;width:min(84vw,320px);box-sizing:border-box;padding:calc(18px + env(safe-area-inset-top,0px)) 14px calc(18px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,var(--g1),var(--g2) 46%,var(--g3));box-shadow:0 0 60px 10px rgba(0,0,0,.35);transform:translateX(-106%);transition:transform .42s var(--sp,var(--ease));overflow:auto;display:flex;flex-direction:column;gap:14px;overscroll-behavior:contain}
+[dir="rtl"] #drw .dpn{transform:translateX(106%)}
+#drw.in{pointer-events:auto}
+#drw.in .dsc{opacity:1}
+#drw.in .dpn,[dir="rtl"] #drw.in .dpn{transform:none}
+#drw .dtop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px}
+#drw .dtop b{font-size:1.15rem;color:var(--ac)}
+#drw .sgrp{margin:0}
+#drw .dft{margin-top:auto;font-size:.78rem;color:var(--mut);padding:0 4px;line-height:1.45}
+#tour{position:fixed;inset:0;z-index:120;pointer-events:auto}
+#tour .th{position:fixed;border-radius:20px;box-shadow:0 0 30px 9999px rgba(8,5,3,.64);transition:top .38s var(--ease),left .38s var(--ease),width .38s var(--ease),height .38s var(--ease),opacity .3s var(--ease);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#tour .th::after{content:"";position:absolute;inset:-4px;border-radius:24px;box-shadow:0 0 22px 2px rgba(240,180,106,.45);animation:thp 2.4s ease-in-out infinite}
+@keyframes thp{0%,100%{opacity:.55}50%{opacity:1}}
+#tour .tb{position:fixed;left:16px;right:16px;max-width:420px;margin:0 auto;box-sizing:border-box;padding:16px 16px 12px;border-radius:22px;background:linear-gradient(180deg,var(--g1),var(--g2));border:1px solid var(--line);box-shadow:0 18px 44px -14px rgba(0,0,0,.6);display:grid;gap:8px;transition:top .38s var(--ease),opacity .3s var(--ease)}
+#tour .tb b{font-size:1.05rem}
+#tour .tb p{margin:0;color:var(--fg);opacity:.88;line-height:1.45}
+#tour .tdots{display:flex;gap:6px}
+#tour .tdots i{width:6px;height:6px;border-radius:50%;background:var(--line)}
+#tour .tdots i.on{background:var(--ac)}
+#tour .trow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
+#tour .tsk{all:unset;cursor:pointer;color:var(--mut);font-size:.9rem;padding:8px 4px}
+#tour .tap{font-size:.82rem;color:var(--ac);opacity:.9}
+@media (prefers-reduced-motion:reduce){#drw .dpn,#drw .dsc,#tour .th,#tour .tb{transition:none}#tour .th::after{animation:none}}
+
+#wel{position:fixed;inset:0;z-index:130;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 18px calc(22px + env(safe-area-inset-bottom,0px));box-sizing:border-box;background:radial-gradient(140% 90% at 50% 18%,var(--g1),var(--g2) 55%,var(--g3));opacity:0;transition:opacity .45s var(--ease);touch-action:pan-y}
+#wel.in{opacity:1}
+#wel .wsk{all:unset;position:absolute;top:calc(14px + env(safe-area-inset-top,0px));inset-inline-end:16px;cursor:pointer;color:var(--mut);font-size:.92rem;padding:8px 10px}
+#wel .wst{width:100%;max-width:420px;display:grid;gap:14px;text-align:center}
+#wel .wst.go{animation:wsl .42s var(--sp,var(--ease))}
+@keyframes wsl{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+[dir="rtl"] #wel .wst.go{animation-name:wslr}
+@keyframes wslr{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+#wel h2{margin:0;font-size:1.6rem;line-height:1.2}
+#wel h2 em{font-style:normal;color:var(--ac)}
+#wel p{margin:0;line-height:1.5;opacity:.9}
+#wel .wfx{min-height:150px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px}
+#wel .ecl{all:unset;cursor:pointer;width:118px;height:118px;border-radius:50%;position:relative;background:radial-gradient(circle at 50% 50%,var(--ac) 0,var(--ac2) 58%,rgba(226,137,106,0) 72%);box-shadow:0 0 30px 4px rgba(240,180,106,.25);transition:box-shadow .6s var(--ease),transform .4s var(--sp,var(--ease));-webkit-tap-highlight-color:transparent}
+#wel .ecl::after{content:"";position:absolute;inset:10px;border-radius:50%;background:radial-gradient(circle at 42% 40%,var(--g2),var(--g3));transform:translate(9px,-7px);transition:transform .8s var(--sp,var(--ease))}
+#wel .ecl.lit{box-shadow:0 0 70px 22px rgba(240,180,106,.45);transform:scale(1.06)}
+#wel .ecl.lit::after{transform:translate(17px,-14px)}
+#wel .whi{min-height:1.4em;color:var(--ac);font-weight:600}
+#wel .wchips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#wel .wsheet{width:100%;min-height:96px;border-radius:18px;background:var(--surf);border:1px solid var(--line);padding:10px 14px;box-sizing:border-box;text-align:start;display:grid;gap:4px;align-content:start}
+#wel .wsheet span{display:block;animation:wsl .35s var(--ease)}
+#wel .wsheet .tg{color:var(--ac);font-weight:600;font-size:.88rem}
+#wel .wsheet .ln{opacity:.75}
+#wel .wbpm{all:unset;cursor:pointer;width:120px;height:120px;border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,var(--surf2),var(--surf));border:1px solid var(--line);box-shadow:inset 0 0 22px rgba(240,180,106,.12);transition:transform .12s var(--ease),box-shadow .2s var(--ease);-webkit-tap-highlight-color:transparent}
+#wel .wbpm b{font-size:2.2rem;color:var(--ac);line-height:1}
+#wel .wbpm small{color:var(--mut)}
+#wel .wbpm.hit{transform:scale(.94);box-shadow:inset 0 0 30px rgba(240,180,106,.35),0 0 26px 4px rgba(240,180,106,.25)}
+#wel input.wnm{width:100%;box-sizing:border-box;text-align:center;font-size:1.1rem;padding:13px 14px;border-radius:16px;background:var(--surf);border:1px solid var(--line);color:var(--fg);outline:none;box-shadow:0 0 0 0 rgba(240,180,106,0);transition:box-shadow .3s var(--ease)}
+#wel input.wnm:focus{box-shadow:0 0 18px 2px rgba(240,180,106,.28)}
+#wel .wnav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
+#wel .wdots{display:flex;gap:7px}
+#wel .wdots i{width:7px;height:7px;border-radius:50%;background:var(--line);transition:background .3s var(--ease),width .3s var(--ease)}
+#wel .wdots i.on{background:var(--ac);width:20px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){#wel,#wel .wst.go,#wel .wsheet span,#wel .ecl,#wel .ecl::after{animation:none;transition:none}}
 </style>
 
 </head>
@@ -1266,6 +1333,7 @@ next:'<path d="M9 5l7 7-7 7"/>',
 mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
 rhyme:'<circle cx="8" cy="12" r="4.5"/><circle cx="16" cy="12" r="4.5"/>',
 file:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/>',
+burger:'<path d="M4 7h16M4 12h16M4 17h11"/>',
 star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'};
 Object.assign(P,{scales:'<path d="M12 4v16M8 20h8M5 7h14"/><path d="M7 7l-3 6a3 3 0 0 0 6 0z"/><path d="M17 7l-3 6a3 3 0 0 0 6 0z"/>',book:'<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"/>',bulb:'<path d="M9 17h6M10 20h4"/><path d="M12 3.5a5.5 5.5 0 0 0-3.2 10c.7.5 1.2 1.3 1.2 2.1V17h4v-1.4c0-.8.5-1.6 1.2-2.1A5.5 5.5 0 0 0 12 3.5z"/>',help:'<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"/><path d="M12 16.6v.1"/>',tag:'<path d="M4 12.5V5a1 1 0 0 1 1-1h7.5l7.5 7.5-8.5 8.5z"/><circle cx="8.5" cy="8.5" r="1.3"/>',disc:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.2"/><path d="M12 6.5a5.5 5.5 0 0 1 5.5 5.5"/>',barcode:'<path d="M4 6v12M7 6v12M10.5 6v12M13 6v12M16.5 6v12M20 6v12"/>',send:'<path d="M4 12l16-7-6 16-3-6.5z"/><path d="M11 14.5L20 5"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5h4"/>',screen:'<rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M10.5 18h3"/>',globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 2.6 14.4 0 17M12 3.5c-2.6 2.6-2.6 14.4 0 17"/>',disk:'<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>'});
 const FILLED=new Set(["play","pause","grip","more"]);
@@ -1858,7 +1926,7 @@ function assign(id){song().beats[mslot]=id;V.pw=mslot;touch();V.modal=false;rend
 function pickTrack(id){V.modal=false;render();loadTrack(id)}
 
 /* ---------- Pantallas ---------- */
-const NAV=[["home","home","compose"],["covers","image","covers"],null,["web","lib","library"],["settings","set","settings"]];
+const NAV=[["home","home","compose"],["covers","image","covers"],null,["web","lib","library"],["artist","user","profile"]];
 function bar(){
   const b=$("#bar");document.body.classList.toggle("nonav",V.name==="song");
   if(V.name==="song")b.innerHTML="";else b.innerHTML=`${V.menu?`<div class="scr" data-a="menu"></div><div class="menu"><button class="pri" data-a="newsong">${ic("note")}${t("newsong")}</button><button data-a="newfolder">${ic("folder")}${t("newfolder")}</button><label class="mlbl">${ic("image")}${t("cimg")}<input type="file" accept="image/*" data-c="newcover" hidden></label></div>`:""}
@@ -1969,12 +2037,13 @@ function filterPanel(){
 }
 function home(){
   const n=(V.color?1:0)+(V.ord!=="recent"&&V.ord!=="man"?1:0)+(V.st!==""?1:0)+(V.gen?1:0);
-  $("#app").innerHTML=`<div class="hd"><div class="hdtop"><h1 class="wm${introState!=="done"?" pre":""}" dir="ltr" lang="en" aria-label="Lyricist">${HL}${[..."yricist"].map((c,i)=>`<span class="lt" style="--i:${i+1}" aria-hidden="true">${c}</span>`).join("")}</h1><div class="row" style="margin:0;flex-wrap:nowrap">${(()=>{const mo=moodOf(),rb=mo?'<b class="rb"></b>':"";return `<span class="duo dh" style="--rc:${mo?mo[1]:"var(--ac)"}"><i class="rgl gw"><b class="ra"></b>${rb}</i><i class="rgl"><b class="ra"></b>${rb}</i><button class="ib avbtn" data-a="tab" data-v="artist" aria-label="${t("profile")}"${avStyle()}>${S.artist.photo?"":ic("user")}</button>${mo?`<i class="mbd sm" data-a="moodcycle" data-lp="mood:0" style="--rc:${mo[1]}">${mji(mo[0])}</i>`:""}</span>`})()}</div></div>${S.artist.name?`<div class="artwrap"><span class="artnm2"><i class="artdot"></i><b class="artname">${esc(S.artist.name)}</b></span>${hkey()}</div>`:""}</div>
+  $("#app").innerHTML=`<div class="hd"><div class="hdtop">${hmb()}<h1 class="wm${introState!=="done"?" pre":""}" dir="ltr" lang="en" aria-label="Lyricist">${HL}${[..."yricist"].map((c,i)=>`<span class="lt" style="--i:${i+1}" aria-hidden="true">${c}</span>`).join("")}</h1><div class="row" style="margin:0;flex-wrap:nowrap">${(()=>{const mo=moodOf(),rb=mo?'<b class="rb"></b>':"";return `<span class="duo dh" style="--rc:${mo?mo[1]:"var(--ac)"}"><i class="rgl gw"><b class="ra"></b>${rb}</i><i class="rgl"><b class="ra"></b>${rb}</i><button class="ib avbtn" data-a="tab" data-v="artist" aria-label="${t("profile")}"${avStyle()}>${S.artist.photo?"":ic("user")}</button>${mo?`<i class="mbd sm" data-a="moodcycle" data-lp="mood:0" style="--rc:${mo[1]}">${mji(mo[0])}</i>`:""}</span>`})()}</div></div>${S.artist.name?`<div class="artwrap"><span class="artnm2"><i class="artdot"></i><b class="artname">${esc(S.artist.name)}</b></span>${hkey()}</div>`:""}</div>
   <div class="row sr"><div class="sbx">${ic("search")}<input class="q" data-i="search" placeholder="${t("search")}" value="${esc(V.q)}" aria-label="${t("search")}"></div><button class="ib${V.fp||n?" on":""}" data-a="fp" aria-label="${t("filters")}">${ic("filter")}${n?`<i class="bd">${n}</i>`:""}</button>${V.fp?`<div class="fscr" data-a="fp"></div>`+filterPanel():""}</div>
   <div id="res"></div>`;
   res();
 }
-const head=k=>`<div class="hd"><h2>${t(k)}</h2></div>`;
+const hmb=()=>`<button class="ib hmb" data-a="drawer" aria-label="${typeof dxl==="function"?dxl("menu"):"Menu"}" aria-expanded="${V.drawer?"true":"false"}">${ic("burger")}</button>`;
+const head=k=>`<div class="hd"><div class="hdrow">${hmb()}<h2>${t(k)}</h2></div></div>`;
 function folderV(){
   const none=V.lf==="none",c=S.folders.find(f=>f.id===V.lf),Ls=sortS(S.songs.filter(x=>none?!x.folder:x.folder===V.lf));
   $("#app").innerHTML=`<div class="eh"><button class="ib" data-a="fback" aria-label="${t("library")}">${ic("back","flip")}</button><div class="et"><h2>${esc(none?t("none"):c.name)}</h2></div><span style="width:40px"></span></div>`
@@ -1995,7 +2064,7 @@ function artistV(){
   const a=S.artist,f=(k,l,ty,ac)=>`<label class="fl">${t(l)}<input data-i="art:${k}" type="${ty||"text"}"${ac?` autocomplete="${ac}"`:""} value="${esc(a[k]||"")}"></label>`;
   const pro=(S.plan||{}).tier==="pro",mo=moodOf(),nS=S.songs.length,nD=S.songs.filter(x=>(+((x.info||{}).status)||0)>=2).length,nP=S.songs.filter(x=>+((x.info||{}).status)===3).length;
   const acc=(k,icn,l,body,sub)=>`<details class="card acc" data-k="${k}"${V.aacc===k?" open":""}><summary>${ic(icn)}<span class="sm1"><b>${t(l)}</b>${sub?`<span class="mut">${esc(sub)}</span>`:""}</span>${ic("next","acv")}</summary><div class="accb">${body}</div></details>`;
-  $("#app").innerHTML=`<div class="eh"><button class="ib" data-a="pback" aria-label="${t("back")}">${ic("back","flip")}</button><div class="et"><h2>${t("profile")}</h2></div><span style="width:40px"></span></div>
+  $("#app").innerHTML=`<div class="eh">${hmb()}<div class="et"><h2>${t("profile")}</h2></div><span style="width:40px"></span></div>
   <div class="card pfh hc" style="--rc:${mo?mo[1]:"var(--ac)"}"><span class="cbw pban${a.photo?"":" nop"}">${a.photo?`<i style="background-image:url(${a.photo})"></i>`:"<i></i>"}</span>
   <span class="avw duo dp" style="--rc:${mo?mo[1]:"var(--ac)"}"><i class="rgl gw"><b class="ra"></b><b class="rb"></b></i><i class="rgl"><b class="ra"></b><b class="rb"></b></i><span class="av big" style="${a.photo?`background:center/cover url(${a.photo});border-color:transparent;`:""}--rc:${mo?mo[1]:"transparent"}">${a.photo?"":ic("user")}</span><button class="ib mbd mbig" data-a="moodcycle" data-lp="mood:0" aria-label="${t("moodT")}" style="--rc:${mo?mo[1]:"var(--ac)"}">${mo?mji(mo[0]):ic("pencil")}</button></span>
   <b class="pfn">${esc(a.name||t("noName"))}</b><label class="fl role"><input data-i="art:role" placeholder="${t("rolePh")}" value="${esc(a.role||"")}"></label>
@@ -3824,7 +3893,7 @@ const A={
   restorebuy:()=>msg(t("noBuys")),
   managesub:()=>{const u=/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&!/Android/.test(navigator.userAgent)?"https://apps.apple.com/account/subscriptions":"https://play.google.com/store/account/subscriptions";try{window.open(u,"_blank")}catch(e){}},
   wipe:async()=>{if(V.cf!=="wipe"){V.cf="wipe";render();return}try{await new Promise(ok=>{const q=indexedDB.open(IDN,1);q.onsuccess=()=>{try{const x=q.result.transaction("a","readwrite");x.objectStore("a").clear();x.oncomplete=()=>ok();x.onerror=()=>ok()}catch(e){ok()}};q.onerror=()=>ok()})}catch(e){}try{localStorage.clear()}catch(e){}location.reload()},
-  tab:(id,v)=>{if(v===V.name&&!V.menu&&((v==="settings"&&!V.sset)||(v==="web"&&!V.lf&&!V.stats&&!V.learn&&!V.alf)||(v!=="settings"&&v!=="web"))){scrollTo({top:0,behavior:RMQ.matches?"auto":"smooth"});return}if(v==="settings")V.sset=null;if(v==="web")V.learn=false;if(v==="web")V.stats=false;if(v==="artist"&&V.name!=="artist")V.pfrom=V.name;if(v==="web")V.lf=null;V.name=v;V.menu=false;render();scrollTo(0,0)},
+  tab:(id,v)=>{if(v===V.name&&!V.menu&&((v==="settings"&&!V.sset)||(v==="web"&&!V.lf&&!V.stats&&!V.learn&&!V.alf)||(v!=="settings"&&v!=="web"))){scrollTo({top:0,behavior:RMQ.matches?"auto":"smooth"});return}if(v==="settings")V.sset=null;if(v==="web")V.learn=false;if(v==="web")V.stats=false;if(v==="artist"&&V.name!=="artist"){V.pfrom=V.name;V.aacc="pb"}if(v==="web")V.lf=null;V.name=v;V.menu=false;render();scrollTo(0,0)},
   fold:(id,v)=>{V.q="";V.folder=v;V.menu=false;render()},
   col:(id,v)=>{V.color=V.color===v?"":v;render()},
   fp:()=>{V.fp=!V.fp;render()},
@@ -5034,6 +5103,167 @@ function openEntry(){
 }
 window.socialRefresh=()=>{CM.feed=null;CM.act=null;CM.fol=null;RT.loaded=false;if(typeof V!=="undefined"&&V.name==="artist")render()};
 })();
+
+/* ---------- 0.3 beta: menú lateral (tres rayas) y guía interactiva de novedades ---------- */
+const DRX={
+menu:["Menú","Menu","菜单","القائمة","Menu","Menu"],
+wel:["Ver la bienvenida","See the welcome","查看欢迎页","عرض الترحيب","Lihat sambutan","Revoir l’accueil"],
+close:["Cerrar","Close","关闭","إغلاق","Tutup","Fermer"],
+tour:["Ver la guía de novedades","See what’s new tour","查看新功能导览","عرض جولة الجديد","Lihat panduan fitur baru","Voir le guide des nouveautés"],
+skip:["Saltar","Skip","跳过","تخطٍّ","Lewati","Passer"],
+next:["Siguiente","Next","下一步","التالي","Berikutnya","Suivant"],
+done:["Listo","Done","完成","تم","Selesai","Terminé"],
+tap:["o toca lo iluminado","or tap the highlighted spot","或点按高亮处","أو المس الجزء المضيء","atau ketuk bagian yang menyala","ou touche la zone éclairée"],
+t1:["Tu perfil, ahora abajo","Your profile, now down here","你的主页,现在在底部","ملفك، الآن في الأسفل","Profilmu, sekarang di bawah","Ton profil, maintenant en bas"],
+d1:["El perfil tiene su propia pestaña en la barra de abajo. Tócala para entrar.","Your profile has its own tab in the bottom bar. Tap it to go in.","主页在底部栏有了自己的标签。点按进入。","لملفك تبويب خاص في الشريط السفلي. المسه للدخول.","Profil punya tab sendiri di bilah bawah. Ketuk untuk masuk.","Ton profil a son propre onglet dans la barre du bas. Touche-le pour y entrer."],
+t2:["Perfil público","Public profile","公开主页","الملف العام","Profil publik","Profil public"],
+d2:["Ahora sale abierto y el primero. Actívalo, elige tu @usuario y decide qué canciones enseñar a otros artistas.","It now opens first and unfolded. Turn it on, pick your @handle and choose which songs other artists can see.","现在它会首先展开显示。开启它,选择你的 @用户名,并决定向其他艺术家展示哪些歌曲。","يظهر الآن أولًا ومفتوحًا. فعّله واختر @اسمك وحدد الأغاني التي يراها الفنانون الآخرون.","Sekarang tampil pertama dan terbuka. Aktifkan, pilih @nama, dan tentukan lagu yang bisa dilihat artis lain.","Il s’ouvre maintenant en premier. Active-le, choisis ton @pseudo et décide quelles chansons montrer aux autres artistes."],
+t3:["Menú de tres rayas","Three-line menu","三横线菜单","قائمة الخطوط الثلاثة","Menu tiga garis","Menu à trois traits"],
+d3:["Ajustes, cuenta, copias de seguridad, papelera, ayuda y enviar ideas o fallos están aquí, arriba a la izquierda.","Settings, account, backups, trash, help and sending ideas or bugs live here, top left.","设置、账户、备份、回收站、帮助以及发送想法或问题都在左上角这里。","الإعدادات والحساب والنسخ الاحتياطية والسلة والمساعدة وإرسال الأفكار أو الأعطال هنا، أعلى اليسار.","Pengaturan, akun, cadangan, sampah, bantuan, dan kirim ide atau bug ada di sini, kiri atas.","Réglages, compte, sauvegardes, corbeille, aide et envoi d’idées ou de bugs sont ici, en haut à gauche."]};
+const dxl=k=>{const i=S.lang|0;const a=DRX[k];return a?(a[i>=0&&i<6?i:0]||a[0]):k};
+function drawerHTML(){
+  const li=(v,icn,c,lbl,val)=>`<button class="srow" data-a="dgo" data-v="${v}"><span class="sic" style="--c:${c}">${ic(icn)}</span><span class="sm1"><b>${lbl}</b></span>${val?`<span class="mut sval">${esc(val)}</span>`:""}${ic("next","flip")}</button>`;
+  return `<div class="dsc" data-a="drawer"></div><nav class="dpn" aria-label="${dxl("menu")}"><div class="dtop"><b dir="ltr" lang="en">Lyricist</b><button class="ib sm" data-a="drawer" aria-label="${dxl("close")}">${ic("x")}</button></div>
+  <div class="sgrp">${li("settings","set","#7d8a99",t("settings"))}${li("acct","user","#d98a3d",t("sAcct"),ACCT&&ACCT.email||"")}${li("data","disk","#c99a3e",t("bkT"))}${li("trash","trash","#8a8078",t("trash"),S.trash.length?String(S.trash.length):"")}</div>
+  <div class="sgrp">${li("help","help","#5aa0c8",t("sHelp"))}${li("fb","pencil","#e0a040",t("fbT"))}${li("tour","star","#e8873c",dxl("tour"))}${li("wel","bulb","#e2896a",dxl("wel"))}</div>
+  <div class="dft">Lyricist · v${esc(VER)}<br>© ${new Date().getFullYear()} ${esc(OWNER)}</div></nav>`;
+}
+function drawerUI(){
+  let el=document.getElementById("drw");const on=!!V.drawer&&V.name!=="song";
+  if(!el){el=document.createElement("div");el.id="drw";el.setAttribute("aria-hidden","true");document.body.appendChild(el)}
+  document.body.classList.toggle("drwo",on);
+  if(on){if(!el.classList.contains("in")){el.innerHTML=drawerHTML();void el.offsetWidth;el.classList.add("in");el.setAttribute("aria-hidden","false");const f=el.querySelector(".srow");if(f)setTimeout(()=>{try{f.focus({preventScroll:true})}catch(e){}},60)}}
+  else if(el.classList.contains("in")){el.classList.remove("in");el.setAttribute("aria-hidden","true")}
+  document.querySelectorAll(".hmb").forEach(b=>b.setAttribute("aria-expanded",on?"true":"false"));
+}
+{const _bar0=bar;bar=function(){_bar0();drawerUI()}}
+Object.assign(A,{
+  drawer:()=>{V.drawer=!V.drawer;if(V.menu){V.menu=false;render()}else drawerUI()},
+  dgo:(id,v)=>{V.drawer=false;drawerUI();V.menu=false;
+    if(v==="settings"){V.sset=null;V.name="settings";render();scrollTo(0,0)}
+    else if(v==="acct"||v==="data"||v==="help"){V.name="settings";V.sset=v;V.sdir="in";render();scrollTo(0,0)}
+    else if(v==="trash")A.trash();
+    else if(v==="fb")A.fb();
+    else if(v==="tour")setTimeout(()=>tourStart(true),380);
+    else if(v==="wel")setTimeout(welcomeStart,380)}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.getElementById("tour"))tourEnd();else if(V.drawer){V.drawer=false;drawerUI()}}});
+
+/* Guía interactiva: se muestra una vez por cada compilación nueva (cambia TOUR_ID en cada entrega) */
+const TOUR_ID="0.3b-perfil-menu";
+const TOUR=[
+  {k:1,sel:'.nav [data-a="tab"][data-v="artist"]',pre:()=>{if(V.name!=="home"&&V.name!=="covers"&&V.name!=="web"){V.name="home";render()}},act:()=>A.tab(null,"artist")},
+  {k:2,sel:'details.acc[data-k="pb"] > summary',pre:()=>{if(V.name!=="artist")A.tab(null,"artist");V.aacc="pb";const d=document.querySelector('details.acc[data-k="pb"]');if(d&&!d.open)d.open=true}},
+  {k:3,sel:'.hmb',act:()=>{V.drawer=true;drawerUI()}}
+];
+let TS=null;
+function tourStart(force){
+  if(document.getElementById("tour"))return;
+  if(V.name==="song"){if(!force)return;V.name="home"}
+  V.drawer=false;V.menu=false;render();
+  const el=document.createElement("div");el.id="tour";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");
+  el.innerHTML=`<div class="th" role="button" tabindex="0"></div><div class="tb"><div class="tdots">${TOUR.map(()=>"<i></i>").join("")}</div><b id="ttl"></b><p id="tds"></p><div class="trow"><button class="tsk" id="tsk">${dxl("skip")}</button><span class="tap">${dxl("tap")}</span><button class="pri" id="tnx">${dxl("next")}</button></div></div>`;
+  document.body.appendChild(el);
+  TS={i:-1,el};
+  el.querySelector("#tsk").onclick=tourEnd;
+  el.querySelector("#tnx").onclick=()=>tourGo(TS.i+1);
+  el.querySelector(".th").onclick=()=>{const st=TOUR[TS.i];if(st&&st.act){const last=TS.i===TOUR.length-1;if(last){tourEnd();st.act()}else{st.act();tourGo(TS.i+1)}}else tourGo(TS.i+1)};
+  addEventListener("resize",tourPlace);
+  tourGo(0);
+}
+function tourGo(i){
+  if(!TS)return;if(i>=TOUR.length){tourEnd();return}
+  const st=TOUR[i];TS.i=i;
+  try{st.pre&&st.pre()}catch(e){}
+  setTimeout(()=>{
+    if(!TS)return;const tg=document.querySelector(st.sel);
+    if(!tg){tourGo(i+1);return}
+    try{tg.scrollIntoView({block:"center",behavior:"auto"})}catch(e){}
+    const el=TS.el;el.querySelector("#ttl").textContent=dxl("t"+st.k);el.querySelector("#tds").textContent=dxl("d"+st.k);
+    el.querySelectorAll(".tdots i").forEach((d,j)=>d.classList.toggle("on",j===i));
+    el.querySelector("#tnx").textContent=dxl(i===TOUR.length-1?"done":"next");
+    el.querySelector(".tap").style.visibility=st.act?"visible":"hidden";
+    el.querySelector(".th").setAttribute("aria-label",dxl("t"+st.k));
+    tourPlace();
+  },st.pre?260:40);
+}
+function tourPlace(){
+  if(!TS)return;const st=TOUR[TS.i];if(!st)return;const tg=document.querySelector(st.sel);if(!tg)return;
+  const r=tg.getBoundingClientRect(),pad=8,vh=innerHeight,el=TS.el,h=el.querySelector(".th"),b=el.querySelector(".tb");
+  const top=Math.max(6,r.top-pad),ht=Math.min(r.height+pad*2,vh*0.5);
+  Object.assign(h.style,{top:top+"px",left:Math.max(6,r.left-pad)+"px",width:(r.width+pad*2)+"px",height:ht+"px"});
+  const bh=b.offsetHeight||170,below=top+ht+14;
+  b.style.top=(below+bh<vh-10?below:Math.max(10,top-bh-14))+"px";
+}
+function tourEnd(){
+  if(!TS)return;const el=TS.el;TS=null;removeEventListener("resize",tourPlace);
+  lsS("lyricist-tour",TOUR_ID);el.remove();
+}
+function tourMaybe(n){
+  if(lsG("lyricist-tour")===TOUR_ID)return;
+  if(document.getElementById("wel")||document.getElementById("wn")||document.getElementById("vup")||document.querySelector(".ovc.in")||V.modal||V.name==="song"){if((n||0)<40)setTimeout(()=>tourMaybe((n||0)+1),1500);return}
+  tourStart(false);
+}
+{const _ag=window.afterGate;window.afterGate=function(){try{_ag&&_ag()}catch(e){}setTimeout(()=>{let w=false;try{w=welcomeMaybe()}catch(e){}if(!w)setTimeout(()=>tourMaybe(0),2300)},900)}}
+
+/* ---------- Bienvenida interactiva (solo la primera vez) ---------- */
+const WLX={
+skip:["Saltar","Skip","跳过","تخطٍّ","Lewati","Passer"],
+next:["Vamos","Let’s go","继续","هيا","Ayo","On y va"],
+go:["¡A escribir!","Let’s write!","开始写吧!","هيا نكتب!","Ayo menulis!","À l’écriture !"],
+h1:["Bienvenido a <em>Lyricist</em>","Welcome to <em>Lyricist</em>","欢迎来到 <em>Lyricist</em>","مرحبًا بك في <em>Lyricist</em>","Selamat datang di <em>Lyricist</em>","Bienvenue sur <em>Lyricist</em>"],
+p1:["Tu libreta de composición, pero con el beat sonando al lado. Antes de nada: toca el eclipse.","Your songwriting notebook, with the beat playing right beside it. First things first: tap the eclipse.","你的作词本,旁边就放着伴奏。先来:点一下日食。","دفتر كتابتك، والإيقاع يعمل بجانبه. قبل كل شيء: المس الكسوف.","Buku tulis lagumu, dengan beat berputar di sampingnya. Pertama: ketuk gerhananya.","Ton carnet d’écriture, avec le beat qui tourne juste à côté. D’abord : touche l’éclipse."],
+k1:["Eso es. Inspiración encendida.","There it is. Inspiration on.","就是这样。灵感已点亮。","هكذا. الإلهام اشتعل.","Nah begitu. Inspirasi menyala.","Voilà. Inspiration allumée."],
+h2:["Beat arriba, letra abajo","Beat on top, lyrics below","上面伴奏,下面歌词","الإيقاع فوق، والكلمات تحت","Beat di atas, lirik di bawah","Le beat en haut, le texte en bas"],
+p2:["Sube tu instrumental y escribe por secciones. Prueba: toca las piezas y arma tu canción.","Upload your instrumental and write in sections. Try it: tap the pieces and build your song.","上传伴奏,按段落写词。试试:点按这些片段,拼出你的歌。","ارفع الموسيقى واكتب على أقسام. جرّب: المس القطع وابنِ أغنيتك.","Unggah instrumental dan tulis per bagian. Coba: ketuk potongannya dan susun lagumu.","Importe ton instru et écris par sections. Essaie : touche les blocs et monte ta chanson."],
+e2:["Aquí aparece tu estructura…","Your structure shows up here…","你的结构会出现在这里…","سيظهر هيكلك هنا…","Strukturmu muncul di sini…","Ta structure apparaît ici…"],
+h3:["Encuentra el ritmo","Find the groove","找到律动","اعثر على الإيقاع","Temukan iramanya","Trouve le groove"],
+p3:["Lyricist detecta el BPM y el tono de tus beats. Tú hazlo a mano: toca el botón al ritmo de tu cabeza.","Lyricist detects your beats’ BPM and key. Your turn by hand: tap the button to the rhythm in your head.","Lyricist 会检测伴奏的 BPM 和调性。你也手动试试:跟着脑中的节奏点按按钮。","يكتشف Lyricist سرعة الإيقاع والمقام. جرّب بيدك: المس الزر على الإيقاع الذي في رأسك.","Lyricist mendeteksi BPM dan nada beat-mu. Coba manual: ketuk tombol sesuai irama di kepalamu.","Lyricist détecte le BPM et la tonalité de tes beats. À toi à la main : tape le bouton au rythme dans ta tête."],
+tp:["toca","tap","点按","المس","ketuk","tape"],
+b0:["Sigue tocando…","Keep tapping…","继续点…","واصل اللمس…","Terus ketuk…","Continue…"],
+b1:["Modo balada, con calma","Ballad mode, nice and slow","抒情模式,慢慢来","وضع البالاد، بهدوء","Mode balada, santai","Mode ballade, tout en douceur"],
+b2:["Boom bap clásico","Classic boom bap","经典 boom bap","بوم باب كلاسيكي","Boom bap klasik","Boom bap classique"],
+b3:["Eso huele a trap o afro","Smells like trap or afro","有 trap 或 afro 的味道","تفوح منه رائحة التراب أو الأفرو","Rasanya trap atau afro","Ça sent le trap ou l’afro"],
+b4:["Drill a toda máquina","Full-speed drill","全速 drill","دريل بأقصى سرعة","Drill kecepatan penuh","Drill à fond"],
+h4:["Y luego, enséñalo","Then show it off","然后,展示出来","ثم اعرضه","Lalu, pamerkan","Et ensuite, montre-le"],
+p4:["Tu perfil público, retos semanales y colaboraciones con otros artistas. Todo privado hasta que tú digas. ¿Cómo te llamas como artista?","Your public profile, weekly challenges and collabs with other artists. All private until you say so. What’s your artist name?","公开主页、每周挑战和与其他艺术家合作。在你决定之前一切都是私密的。你的艺名是?","ملفك العام، تحديات أسبوعية، وتعاون مع فنانين آخرين. كل شيء خاص حتى تقرر. ما اسمك الفني؟","Profil publik, tantangan mingguan, dan kolaborasi dengan artis lain. Semua privat sampai kamu bilang. Siapa nama artismu?","Ton profil public, des défis chaque semaine et des collabs avec d’autres artistes. Tout reste privé tant que tu ne décides pas. C’est quoi ton nom d’artiste ?"],
+nm:["Tu nombre artístico","Your artist name","你的艺名","اسمك الفني","Nama artismu","Ton nom d’artiste"],
+sec:["Intro|Verso|Estribillo|Puente","Intro|Verse|Chorus|Bridge","前奏|主歌|副歌|桥段","مقدمة|مقطع|لازمة|جسر","Intro|Bait|Reff|Bridge","Intro|Couplet|Refrain|Pont"]};
+const wlx=k=>{const i=S.lang|0;const a=WLX[k];return a?(a[i>=0&&i<6?i:0]||a[0]):k};
+let WLC=null;
+function welcomeStart(){
+  if(document.getElementById("wel"))return;
+  const el=document.createElement("div");el.id="wel";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Lyricist");
+  document.body.appendChild(el);WLC={i:0,el,taps:[]};welDraw();requestAnimationFrame(()=>el.classList.add("in"));
+  let x0=null;el.addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});
+  el.addEventListener("touchend",e=>{if(x0==null||e.target.closest("input,button"))return;const dx=e.changedTouches[0].clientX-x0;x0=null;const rtl=document.documentElement.dir==="rtl";if(Math.abs(dx)>60){((dx<0)!==rtl)?welGo(WLC.i+1):welGo(WLC.i-1)}},{passive:true});
+}
+function welGo(i){if(!WLC)return;if(i<0)return;if(i>3){welEnd(true);return}WLC.i=i;welDraw()}
+function welDraw(){
+  const {i,el}=WLC,secs=wlx("sec").split("|");let fx="";
+  if(i===0)fx=`<button class="ecl" id="wecl" aria-label="Lyricist"></button><span class="whi" id="whi" aria-live="polite"></span>`;
+  if(i===1)fx=`<div class="wchips">${secs.map((n,j)=>`<button class="pill" data-ws="${j}">${esc(n)}</button>`).join("")}</div><div class="wsheet" id="wsh"><span class="mut">${wlx("e2")}</span></div>`;
+  if(i===2)fx=`<button class="wbpm" id="wbpm"><b id="wbn">--</b><small>BPM · ${wlx("tp")}</small></button><span class="whi" id="whi" aria-live="polite"></span>`;
+  if(i===3)fx=`<input class="wnm" id="wnm" maxlength="60" autocomplete="nickname" placeholder="${esc(wlx("nm"))}" value="${esc((S.artist||{}).name||"")}">`;
+  el.innerHTML=`<button class="wsk" id="wsk">${wlx("skip")}</button><div class="wst go"><h2>${wlx("h"+(i+1))}</h2><p>${wlx("p"+(i+1))}</p><div class="wfx">${fx}</div>
+  <div class="wnav"><div class="wdots">${[0,1,2,3].map(j=>`<i class="${j===i?"on":""}"></i>`).join("")}</div><button class="pri" id="wnx">${wlx(i===3?"go":"next")}</button></div></div>`;
+  el.querySelector("#wsk").onclick=()=>welEnd(false);el.querySelector("#wnx").onclick=()=>welGo(i+1);
+  if(i===0){const e=el.querySelector("#wecl");e.onclick=()=>{e.classList.toggle("lit");el.querySelector("#whi").textContent=e.classList.contains("lit")?wlx("k1"):""}}
+  if(i===1){const sh=el.querySelector("#wsh");let n=0;el.querySelectorAll("[data-ws]").forEach(b=>b.onclick=()=>{if(!n)sh.innerHTML="";n++;if(n>6)sh.removeChild(sh.firstChild),sh.removeChild(sh.firstChild);const a=document.createElement("span");a.className="tg";a.textContent="["+b.textContent+"]";const l=document.createElement("span");l.className="ln";l.textContent="— — — — — —";sh.append(a,l)})}
+  if(i===2){const b=el.querySelector("#wbpm");WLC.taps=[];b.onclick=()=>{const n=performance.now(),T=WLC.taps;if(T.length&&n-T[T.length-1]>2000)T.length=0;T.push(n);if(T.length>8)T.shift();b.classList.add("hit");setTimeout(()=>b.classList.remove("hit"),110);
+    const h=el.querySelector("#whi");if(T.length<4){h.textContent=wlx("b0");return}const bpm=Math.round(60000/((T[T.length-1]-T[0])/(T.length-1)));el.querySelector("#wbn").textContent=bpm;h.textContent=wlx(bpm<80?"b1":bpm<110?"b2":bpm<140?"b3":"b4")}}
+  if(i===3){const n=el.querySelector("#wnm");n.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();welGo(4)}}}
+}
+function welEnd(done){
+  if(!WLC)return;const el=WLC.el,n=el.querySelector("#wnm");
+  if(n&&n.value.trim()){S.artist.name=n.value.trim().slice(0,60);save()}
+  WLC=null;lsS("lyricist-welcome","1");el.classList.remove("in");setTimeout(()=>{el.remove();render();setTimeout(()=>tourMaybe(0),900)},450);
+}
+function welcomeMaybe(){
+  if(lsG("lyricist-welcome"))return false;
+  if(S.songs.length||S.lib.length){lsS("lyricist-welcome","1");return false}
+  welcomeStart();return true;
+}
 </script>
 </body>
 </html>
