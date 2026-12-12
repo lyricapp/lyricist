@@ -1170,9 +1170,9 @@ body.drwo{overflow:hidden}
 #drw .dsc{transition:opacity .24s var(--ease)}
 #drw .sgrp{width:min(80vw,290px)}
 #drw .sgrp .srow{padding:10px 12px;font-size:.92rem}
-#drw .dft{width:min(80vw,290px);order:-1;margin:0 0 6px;align-self:center}
+
 #dback{transition:none}
-#drw .dft{width:min(86vw,320px);box-sizing:border-box;align-self:center;margin-top:4px;padding:9px 14px;border-radius:14px;background:var(--g2);border:1px solid var(--line);box-shadow:0 10px 26px -10px rgba(0,0,0,.55);color:var(--mut);font-size:.72rem;line-height:1.5;text-align:center;letter-spacing:.02em;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+
 #dback{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));inset-inline-start:14px;z-index:10010;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--g2);border:1px solid var(--line);color:var(--ac);cursor:pointer;box-shadow:0 6px 18px -6px rgba(0,0,0,.5);padding:0}
 #dback[hidden]{display:none}
 #dback .i{width:1.2rem;height:1.2rem}
@@ -1216,7 +1216,12 @@ details.acc[open] .acv{transform:rotate(90deg)}
 #drw .dtop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px}
 #drw .dtop b{font-size:1.15rem;color:var(--ac)}
 #drw .sgrp{margin:0}
-#drw .dft{margin-top:auto;font-size:.78rem;color:var(--mut);padding:0 4px;line-height:1.45}
+#drw .dft{margin:auto 0 calc(96px + env(safe-area-inset-bottom,0px));align-self:center;width:min(80vw,290px);box-sizing:border-box;text-align:center;font-size:.68rem;line-height:1.9;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);opacity:.85;order:99}
+#drw .dft b{font-weight:700;letter-spacing:.22em;color:var(--ac)}
+#drw .dft span{font-size:.62rem;letter-spacing:.12em;opacity:.8}
+/* v0.3.3: apertura del menú sin parpadeo y con el mismo ritmo que el reproductor */
+#drw .dsc{transition:opacity .3s var(--ease)}
+#drw .dpn{will-change:transform}
 #tour{position:fixed;inset:0;z-index:120;pointer-events:auto}
 #tour .th{position:fixed;border-radius:20px;box-shadow:0 0 30px 9999px rgba(8,5,3,.64);transition:top .38s var(--ease),left .38s var(--ease),width .38s var(--ease),height .38s var(--ease),opacity .3s var(--ease);cursor:pointer;-webkit-tap-highlight-color:transparent}
 #tour .th::after{content:"";position:absolute;inset:-4px;border-radius:24px;box-shadow:0 0 22px 2px rgba(240,180,106,.45);animation:thp 2.4s ease-in-out infinite}
@@ -4084,7 +4089,7 @@ const A={
   gset:(id,v)=>{V.q="";V.name="settings";V.sset=SMAP[v]||null;V.sdir="in";V.flash=v;render()},
   scat:(id,v)=>{V.sset=v;V.sdir="in";render();scrollTo(0,0)},
   sback:()=>{V.sset=null;V.sdir="back";render();scrollTo(0,0)},
-  menu:()=>{V.menu=!V.menu;render()},
+  menu:()=>{V.menu=!V.menu;document.body.classList.toggle("mnu",!!V.menu);bar()},
   newsong:()=>{const s={id:uid(),title:t("newsong"),folder:V.name==="web"&&S.folders.some(f=>f.id===V.lf)?V.lf:"",color:"",beats:[null,null,null],sheets:[newSheet()],updated:Date.now()};S.songs.push(s);save();openSong(s.id)},
   newfolder:()=>{const f={id:uid(),name:t("newfolder"),color:PAL()[S.folders.length%(PAL().length||1)]||"#f0b46a"};S.folders.push(f);save();V.name="web";V.q="";V.lf=f.id;V.menu=false;render();scrollTo(0,0)},
   tog:id=>{
@@ -5469,7 +5474,7 @@ function drawerHTML(){
   <div class="sgrp">${li("explore","compass","#4fa3c4",dxl("explore"))}${li("market","wave","#e8873c",dxl("market"))}${li("settings","set","#7d8a99",t("settings"))}${li("acct","user","#d98a3d",t("sAcct"),ACCT&&ACCT.email||"")}${li("data","disk","#c99a3e",t("bkT"))}${li("trash","trash","#8a8078",t("trash"),S.trash.length?String(S.trash.length):"")}</div>
   <div class="sgrp"><button class="srow" data-a="trophies" data-v="star"><span class="sic" style="--c:#e8b84a">${ic("star")}</span><span class="sm1"><b>Trofeos</b></span>${ic("next","flip")}</button></div>
   <div class="sgrp">${li("help","help","#5aa0c8",t("sHelp"))}${li("fb","pencil","#e0a040",t("fbT"))}${li("tour","star","#e8873c",dxl("tour"))}${li("wel","bulb","#e2896a",dxl("wel"))}</div>
-  <div class="dft">Lyricist · v${esc(VER)}<br>© ${new Date().getFullYear()} ${esc(OWNER)}</div></nav>`;
+  <div class="dft"><b>Lyricist</b> · v${esc(VER)}<br>© ${new Date().getFullYear()} ${esc(OWNER)}<br><span>Todos los derechos reservados</span></div></nav>`;
 }
 function drawerUI(){
   let el=document.getElementById("drw");const on=!!V.drawer&&V.name!=="song";
