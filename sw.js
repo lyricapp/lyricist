@@ -1,11 +1,12 @@
-const CACHE_NAME = 'lyricist-v3';
+const CACHE_NAME = 'lyricist-v4';
 const PRECACHE = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon-192.PNG',
   './icon-512.PNG',
-  './improvements.css'
+  './improvements.css',
+  './fix-keyboard.js'
 ];
 
 self.addEventListener('install', event => {
@@ -31,20 +32,30 @@ self.addEventListener('fetch', event => {
 
   const url = new URL(req.url);
 
-  // Navegación (HTML) -> Network First + inyectar CSS + fallback a caché
+  // Navegación (HTML) -> Network First + inyectar CSS y JS + fallback a caché
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req)
         .then(res => res.text())
         .then(html => {
-          // Inyectar el CSS solo si no está ya
           let injected = html;
-          if (!html.includes('improvements.css')) {
-            injected = html.replace(
+
+          // Inyectar CSS solo si no está ya
+          if (!injected.includes('improvements.css')) {
+            injected = injected.replace(
               '</head>',
               '<link rel="stylesheet" href="./improvements.css"></head>'
             );
           }
+
+          // Inyectar JS solo si no está ya (antes de </body>)
+          if (!injected.includes('fix-keyboard.js')) {
+            injected = injected.replace(
+              '</body>',
+              '<script src="./fix-keyboard.js" defer></script></body>'
+            );
+          }
+
           const response = new Response(injected, {
             headers: { 'Content-Type': 'text/html; charset=utf-8' }
           });
