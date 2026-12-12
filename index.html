@@ -1261,6 +1261,41 @@ body.drwo{overflow:hidden}
 .exnt p{margin:0;font-size:.8rem}
 #psim{margin-top:6px}
 .exb{background:var(--surf);border:1px solid var(--line)}
+
+/* ---------- 0.3 beta fase 4: crear juntos ---------- */
+.ixs{display:grid;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.ixs:first-child{border-top:0;padding-top:0}
+.ixs>b{font-size:1rem}
+.ixs p{margin:0}
+.ixsub{font-size:.85rem;color:var(--mut);margin-top:6px}
+.ixm{min-height:1em;font-size:.85rem}
+.ixr{margin:0}
+.ixq{display:grid;gap:6px}
+.ixqh{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px}
+.ixex{margin:0;padding:10px 12px;border-radius:14px;background:var(--surf);font-size:.92rem;line-height:1.5}
+.ixn{display:grid;gap:2px;padding:8px 10px;border-radius:12px;background:var(--surf2)}
+.ixn b{font-size:.82rem;color:var(--ac)}
+.ixnt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:flex-start;gap:10px;padding:8px 6px;border-radius:12px;font-size:.9rem;line-height:1.4}
+.ixnt i{width:8px;height:8px;flex:none;margin-top:6px;border-radius:50%;background:var(--line)}
+.ixnt.new i{background:var(--ac);box-shadow:0 0 8px var(--ac)}
+.ixnt em{font-style:normal;color:var(--ac)}
+#chv{position:fixed;inset:0;z-index:10003;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:radial-gradient(120% 70% at 50% 0%,var(--g1),var(--g2) 55%,var(--g3));color:var(--fg);padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 28px);box-sizing:border-box;opacity:0;transition:opacity .26s var(--ease)}
+#chv.in{opacity:1}
+#chv .pvin{max-width:560px;margin:0 auto;display:grid;gap:12px}
+#chv .pubtop{display:flex;align-items:center;justify-content:space-between}
+.chh{text-align:center;display:grid;gap:4px}
+.chh h2{margin:0;font-size:1.4rem}
+.chl{display:grid;gap:4px;position:relative}
+.chv{display:flex;gap:12px;align-items:flex-start;padding:10px 4px}
+.chn{width:26px;height:26px;flex:none;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:600;color:var(--ac);background:radial-gradient(circle,rgba(240,180,106,.2),rgba(240,180,106,.04))}
+.chc{flex:1;display:grid;gap:4px}
+.chc p{margin:0;font-size:1.02rem;line-height:1.6;white-space:normal}
+.chw{all:unset;cursor:pointer;font-size:.82rem;color:var(--ac);font-weight:600}
+.chp{font-size:.72rem;color:var(--mut)}
+.chv.pv .chc p{opacity:.75}
+.chv.rm em{color:var(--mut);font-size:.9rem;padding-top:3px}
+.cha{display:grid;gap:8px}
+.chown{justify-content:center}
 </style>
 
 </head>
@@ -2122,6 +2157,7 @@ function artistV(){
   <div class="row pfp"><label class="pill">${ic("camera")}${t(a.photo?"photoChange":"photoAdd")}<input type="file" accept="image/*" data-c="photo" hidden></label>${a.photo?`<button class="ib sm" data-a="photodel" aria-label="${t("photoDel")}">${ic("trash")}</button>`:""}</div></div>
   ${window.pubAcc?window.pubAcc():""}
   ${window.collabAcc?window.collabAcc():""}
+  ${window.ixAcc?window.ixAcc():""}
   ${window.socialAcc?window.socialAcc():""}
   ${acc("me","user","personal",`${f("name","aname","text","name")}${f("handle","handle","text","username")}${f("country","country","text","country-name")}<label class="fl">${t("bio")}<textarea class="nt" data-i="art:bio">${esc(a.bio||"")}</textarea></label>`,[a.name,a.country].filter(Boolean).join(" · "))}
   ${acc("ct","send","aContact",`${f("email","email","email","email")}${f("phone","phone","tel","tel")}${f("contact","contact")}${f("social","social")}`,a.email||"")}
@@ -4458,7 +4494,7 @@ async function payload(){
   const songs=[];
   if(a.pub)for(const s of S.songs.filter(x=>x.pub&&isRel(x))){
     const l=beatOf(s),sh=lyrSheet(s),b=l&&l.bpm?Math.round(+l.bpm):null;
-    songs.push({user_id:UID,song_id:String(s.id),title:String(s.title||"").slice(0,120),lyrics:String((sh&&sh.text)||"").slice(0,20000),genre:String((s.info||{}).genre||"").slice(0,40),cover:s.cover?await smallImg(s.cover,300,.8):null,bpm:b&&b>=20&&b<=400?b:null,music_key:String((l&&l.key)||(s.info||{}).key||"").slice(0,12)||null,link:safeUrl(a["pl_"+s.id])||null});
+    songs.push({user_id:UID,song_id:String(s.id),title:String(s.title||"").slice(0,120),lyrics:String((sh&&sh.text)||"").slice(0,20000),genre:String((s.info||{}).genre||"").slice(0,40),cover:s.cover?await smallImg(s.cover,300,.8):null,bpm:b&&b>=20&&b<=400?b:null,music_key:String((l&&l.key)||(s.info||{}).key||"").slice(0,12)||null,link:safeUrl(a["pl_"+s.id])||null,dedicated_to:(()=>{const d=slug(a["dd_"+s.id]||"");return okH(d)&&d!==slug(a.handle)?d:null})()});
   }
   return {prof,songs};
 }
@@ -4494,7 +4530,7 @@ window.pubAcc=()=>{
   const a=S.artist||{},h=slug(a.handle),ready=a.pub&&okH(h);
   const inp=(k,l,extra)=>`<label class="fl">${px(l)}<input data-i="art:${k}" value="${E(a[k]||"")}"${extra||""}></label>`;
   const rel=S.songs.filter(isRel);
-  const songs=rel.length?`<div class="pubsongs">${rel.map(s=>`<button class="pill${s.pub?" on":""}" data-a="pubsong" data-v="${E(s.id)}" aria-pressed="${s.pub?"true":"false"}">${s.pub?icn("check"):""}${E(s.title||t("untitled"))}</button>`).join("")}</div>${rel.filter(s=>s.pub).map(s=>`<label class="fl">${E(s.title||t("untitled"))} · ${px("listenL")}<input data-i="art:pl_${E(s.id)}" value="${E(a["pl_"+s.id]||"")}" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false"></label>`).join("")}`:`<p class="mut">${px("noSongs")}</p>`;
+  const songs=rel.length?`<div class="pubsongs">${rel.map(s=>`<button class="pill${s.pub?" on":""}" data-a="pubsong" data-v="${E(s.id)}" aria-pressed="${s.pub?"true":"false"}">${s.pub?icn("check"):""}${E(s.title||t("untitled"))}</button>`).join("")}</div>${rel.filter(s=>s.pub).map(s=>`<label class="fl">${E(s.title||t("untitled"))} · ${px("listenL")}<input data-i="art:pl_${E(s.id)}" value="${E(a["pl_"+s.id]||"")}" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false"></label><label class="fl">${E(s.title||t("untitled"))} · ${typeof IXDED!=="undefined"?IXDED():"@"}<input data-i="art:dd_${E(s.id)}" value="${E(a["dd_"+s.id]||"")}" maxlength="31" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@"></label>`).join("")}`:`<p class="mut">${px("noSongs")}</p>`;
   const body=`<div class="row"><button class="pill${a.pub?" on":""}" data-a="pubtog" aria-pressed="${a.pub?"true":"false"}">${icn(a.pub?"check":"globe")}${px("tog")}</button></div>
   <p class="mut">${px("note")}</p>
   ${inp("name","name",' maxlength="60" autocomplete="name"')}
@@ -4703,6 +4739,7 @@ function openLyric(s,col,dir,ctx){
 }
 window.lyricOpenLyric=openLyric;
 
+var IXDED=short=>{const a=short?["Dedicada a","Dedicated to","献给","مهداة إلى","Untuk","Dédiée à"]:["Dedicada a (@usuario, opcional)","Dedicated to (@username, optional)","献给(@用户名,可选)","مهداة إلى (@اسم المستخدم، اختياري)","Didedikasikan untuk (@nama, opsional)","Dédiée à (@pseudo, facultatif)"];const i=S.lang|0;return a[i>=0&&i<6?i:0]};
 const PX2={
 opencol:["Abierto a colaborar","Open to collab","欢迎合作","منفتح على التعاون","Terbuka untuk kolaborasi","Ouvert aux collabs"],
 writing:["Ahora escribiendo","Now writing","正在创作","أكتب الآن","Sedang menulis","En cours d’écriture"],
@@ -4765,7 +4802,7 @@ async function openPub(h,linkMode){
   try{
     const c=cli();const r=await c.from("profiles").select("user_id,handle,name,tagline,genre,photo,links,music,mood,is_public,trophies,open_collab,writing,influences,city,wlang").eq("handle",h).maybeSingle();
     if(r.error)throw r.error;const p=r.data;if(!p){nf();return}
-    const r2=await c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,link,updated_at").eq("user_id",p.user_id).order("updated_at",{ascending:false});
+    const r2=await c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,link,updated_at,dedicated_to").eq("user_id",p.user_id).order("updated_at",{ascending:false});
     const songs=(r2.data||[]).filter(s=>(s.lyrics||"").trim()||(s.title||"").trim());
     let ENTS=[],CTR=[];try{const [r4,r5]=await Promise.all([c.from("challenge_entries").select("id,title,lyrics,created_at,challenges(title)").eq("user_id",p.user_id).order("created_at",{ascending:false}).limit(60),c.from("challenge_trophies").select("challenge_id,title,earned_at").eq("user_id",p.user_id).order("earned_at",{ascending:false})]);ENTS=(r4.data||[]).filter(e=>(e.lyrics||"").trim());CTR=r5.data||[]}catch(e){}
     const mo=(typeof MOODS!=="undefined"&&p.mood)?MOODS.find(m=>m[0]===p.mood):null,col=mo?mo[1]:HEX;
@@ -4785,16 +4822,17 @@ async function openPub(h,linkMode){
       ${(typeof UID!=="undefined"&&UID===p.user_id)?"":`<button class="pill pubfol" id="pubfol"></button><span class="mut" id="pubfolm" aria-live="polite" style="font-size:.8rem"></span>`}
       <div class="pfs${CO?"":" pfs2"}"><span><b>${songs.length}</b>${px(songs.length===1?"nPub1":"nPub")}</span><span><b>${music.length}</b>${px("tabM")}</span>${CO?`<span><b>${CO.n}</b>${E(CO.label)}</span>`:""}</div>
       ${lk?`<div class="publk">${lk}</div>`:""}</div>`;
-    const cards=songs.length?songs.map((s,i)=>{const meta=[s.genre,s.music_key,s.bpm?s.bpm+" BPM":""].filter(Boolean).join(" · ");
+    const cards=songs.length?songs.map((s,i)=>{const meta=[s.dedicated_to?IXDED(true)+" @"+s.dedicated_to:"",s.genre,s.music_key,s.bpm?s.bpm+" BPM":""].filter(Boolean).join(" · ");
       const prev=String(s.lyrics||"").split("\n").map(z=>z.trim()).filter(z=>z&&!/^\[.*\]$/.test(z)).slice(0,2);
       return `<button class="card glass pubsc${s.cover?" hc":""}" data-i="${i}">${s.cover?`<span class="cbw"><i style="background-image:url(${s.cover})"></i></span>`:""}<span class="cgl" style="--sc:${col}"><i></i></span><span class="sh"><span class="tile" style="background:${s.cover?`center/cover url(${s.cover})`:col+"2e"};color:${col}">${s.cover?"":icn("note")}</span><span class="sm1"><span class="sttl">${E(s.title||t("untitled"))}</span>${meta?`<span class="mut">${E(meta)}</span>`:""}</span>${s.link?`<span class="pubpl" style="color:${col}">${icn("play")}</span>`:""}</span>${prev.length?`<span class="pubprev">${prev.map(E).join("<br>")}</span>`:""}</button>`}).join(""):`<p class="mut pubmsg">${px("noLyrics")}</p>`;
     const mus=music.length?music.map(playerHTML).join(""):`<p class="mut pubmsg">${px("noMusic")}</p>`;
     const own=typeof UID!=="undefined"&&UID===p.user_id;
-    body.innerHTML=head+pubExtraHTML(p,ENTS,CTR,col)+`<div class="pubtabs" role="tablist"><button class="pill on" role="tab" aria-selected="true" data-t="l">${icn("note")}${px("tabL")}</button><button class="pill" role="tab" aria-selected="false" data-t="m">${icn("disc")}${px("tabM")}</button>${CO?`<button class="pill" role="tab" aria-selected="false" data-t="c">${icn("wave")}${E(CO.label)}</button>`:""}</div>
+    body.innerHTML=head+pubExtraHTML(p,ENTS,CTR,col)+`<div id="pix"></div>`+`<div class="pubtabs" role="tablist"><button class="pill on" role="tab" aria-selected="true" data-t="l">${icn("note")}${px("tabL")}</button><button class="pill" role="tab" aria-selected="false" data-t="m">${icn("disc")}${px("tabM")}</button>${CO?`<button class="pill" role="tab" aria-selected="false" data-t="c">${icn("wave")}${E(CO.label)}</button>`:""}</div>
     <div class="pubpanes"><div class="pubpane act" role="tabpanel" data-t="l">${cards}</div><div class="pubpane" role="tabpanel" data-t="m">${mus}</div>${CO?`<div class="pubpane" role="tabpanel" data-t="c">${CO.html}</div>`:""}</div>
     <div id="psim"></div>${own?"":`<div class="pubrp"><button class="lk" id="pubrpb">${icn("flag")}${px("report")}</button><div id="pubrpf" hidden><textarea id="pubrpt" maxlength="1000" placeholder="${E(px("reportPh"))}"></textarea><div class="row"><button class="pri" id="pubrps">${px("reportSend")}</button></div></div><p class="mut" id="pubrpm" aria-live="polite"></p></div>`}`;
     body.querySelectorAll(".pubtabs [data-t]").forEach(b=>b.onclick=()=>{const k=b.dataset.t;body.querySelectorAll(".pubtabs [data-t]").forEach(o=>{const on=o===b;o.classList.toggle("on",on);o.setAttribute("aria-selected",on?"true":"false")});body.querySelectorAll(".pubpane").forEach(pn=>pn.classList.toggle("act",pn.dataset.t===k))});
     fillSimilar(p,body.querySelector("#psim"));
+    try{window.ixPublic&&window.ixPublic(p,col,body.querySelector("#pix"))}catch(e){}
     body.querySelectorAll(".prt").forEach(b=>b.onclick=()=>{const e=ENTS[+b.dataset.ri];if(e)openLyric({title:e.title||(e.challenges&&e.challenges.title)||"",lyrics:e.lyrics},col,dir,null)});
     body.querySelectorAll(".pubsc:not(.prt)").forEach(b=>b.onclick=()=>{const so=songs[+b.dataset.i];openLyric(so,col,dir,{owner:p.user_id,sid:so.song_id,title:so.title})});
     const fb=body.querySelector("#pubfol");
@@ -5318,6 +5356,8 @@ t4:["Tu vitrina de trofeos","Your trophy showcase","你的奖杯展柜","واج�
 d4:["Elige qué trofeos enseñar y destaca hasta 5. Los de retos públicos salen siempre en tu perfil, y si lo ocultas vuelven al reactivarlo.","Pick which trophies to show and feature up to 5. Public challenge trophies always appear, and if you hide your profile they come back when you turn it on.","选择要展示的奖杯并精选最多 5 个。公开挑战的奖杯始终显示;隐藏主页后重新开启也会回来。","اختر الجوائز التي تعرضها وميّز حتى 5. جوائز التحديات العامة تظهر دائمًا، وإن أخفيت ملفك تعود عند تفعيله.","Pilih trofi yang ditampilkan dan sorot hingga 5. Trofi tantangan publik selalu tampil, dan kembali saat profil diaktifkan lagi.","Choisis quels trophées montrer et mets-en jusqu’à 5 en vitrine. Ceux des défis publics apparaissent toujours, et reviennent si tu réactives ton profil."],
 t5:["Explorar","Explore","探索","استكشف","Jelajahi","Explorer"],
 d5:["Descubre artistas: quién busca colaborar, quién está en el reto de la semana, gente de tu estilo, de tus influencias, cerca de ti y nuevas voces. Toca la brújula.","Discover artists: who wants to collab, who’s in this week’s challenge, people in your style, with your influences, near you and new voices. Tap the compass.","发现艺术家:谁想合作、谁在参加本周挑战、风格相近、灵感相同、在你附近的人以及新声音。点按指南针。","اكتشف فنانين: من يريد التعاون، ومن في تحدي الأسبوع، ومن بأسلوبك ومؤثراتك وبقربك، وأصواتًا جديدة. المس البوصلة.","Temukan artis: yang ingin kolaborasi, ikut tantangan minggu ini, segaya, sepengaruh, di dekatmu, dan suara baru. Ketuk kompasnya.","Découvre des artistes : qui veut collaborer, qui est dans le défi de la semaine, ton style, tes influences, près de toi et les nouvelles voix. Touche la boussole."],
+t6:["Crear juntos","Create together","一起创作","لنبدع معًا","Berkarya bersama","Créer ensemble"],
+d6:["Versos encadenados por turnos, pedir opinión sobre una sección y tus avisos (dedicatorias, cadenas y opiniones). Cada uno es dueño de lo suyo.","Turn-based chained verses, feedback on a section and your notices (dedications, chains and comments). Everyone owns what they write.","轮流接龙、针对段落征求意见,以及你的通知(献词、接龙和意见)。每个人拥有自己写的内容。","أبيات متسلسلة بالتناوب، وطلب رأي في قسم، وإشعاراتك (إهداءات وسلاسل وآراء). كلٌّ يملك ما يكتبه.","Bait berantai bergiliran, minta masukan untuk satu bagian, dan pemberitahuanmu. Setiap orang memiliki tulisannya.","Couplets enchaînés à tour de rôle, avis sur une section et tes notifications (dédicaces, chaînes, avis). Chacun reste maître de ce qu’il écrit."],
 t3:["Menú de tres rayas","Three-line menu","三横线菜单","قائمة الخطوط الثلاثة","Menu tiga garis","Menu à trois traits"],
 d3:["Ajustes, cuenta, copias de seguridad, papelera, ayuda y enviar ideas o fallos están aquí, arriba a la izquierda.","Settings, account, backups, trash, help and sending ideas or bugs live here, top left.","设置、账户、备份、回收站、帮助以及发送想法或问题都在左上角这里。","الإعدادات والحساب والنسخ الاحتياطية والسلة والمساعدة وإرسال الأفكار أو الأعطال هنا، أعلى اليسار.","Pengaturan, akun, cadangan, sampah, bantuan, dan kirim ide atau bug ada di sini, kiri atas.","Réglages, compte, sauvegardes, corbeille, aide et envoi d’idées ou de bugs sont ici, en haut à gauche."]};
 const dxl=k=>{const i=S.lang|0;const a=DRX[k];return a?(a[i>=0&&i<6?i:0]||a[0]):k};
@@ -5351,11 +5391,12 @@ Object.assign(A,{
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.getElementById("tour"))tourEnd();else if(V.drawer){V.drawer=false;drawerUI()}}});
 
 /* Guía interactiva: se muestra una vez por cada compilación nueva (cambia TOUR_ID en cada entrega) */
-const TOUR_ID="0.3b-explorar";
+const TOUR_ID="0.3b-crear";
 const TOUR=[
   {k:1,sel:'.nav [data-a="tab"][data-v="artist"]',pre:()=>{if(V.name!=="home"&&V.name!=="covers"&&V.name!=="web"){V.name="home";render()}},act:()=>A.tab(null,"artist")},
   {k:2,sel:'details.acc[data-k="pb"] > summary',pre:()=>{if(V.name!=="artist")A.tab(null,"artist");V.aacc="pb";const d=document.querySelector('details.acc[data-k="pb"]');if(d&&!d.open)d.open=true}},
   {k:4,sel:'#pbtr',pre:()=>{if(V.name!=="artist")A.tab(null,"artist");V.aacc="pb";const d=document.querySelector('details.acc[data-k="pb"]');if(d&&!d.open)d.open=true}},
+  {k:6,sel:'details.acc[data-k="ix"] > summary',pre:()=>{if(V.name!=="artist")A.tab(null,"artist");V.aacc=null;document.querySelectorAll('details.acc[open]').forEach(d=>d.open=false)}},
   {k:3,sel:'.eh .hmb[data-a="drawer"]',pre:()=>{if(V.name!=="artist")A.tab(null,"artist");scrollTo(0,0)}},
   {k:5,sel:'.eh [data-a="explore"]',pre:()=>{scrollTo(0,0)},act:()=>{window.openExplore&&openExplore()}}
 ];
@@ -5467,6 +5508,191 @@ function welcomeMaybe(){
   if(S.songs.length||S.lib.length){lsS("lyricist-welcome","1");return false}
   welcomeStart();return true;
 }
+
+/* ---------- 0.3 beta fase 4: crear juntos (versos encadenados, pedir opinión, dedicado a, avisos) ---------- */
+(function(){
+const IXT={
+cardT:["Crear juntos","Create together","一起创作","لنبدع معًا","Berkarya bersama","Créer ensemble"],
+needPub:["Activa tu perfil público para crear con otros artistas.","Turn on your public profile to create with other artists.","开启公开主页即可与其他艺术家一起创作。","فعّل ملفك العام لتبدع مع فنانين آخرين.","Aktifkan profil publik untuk berkarya dengan artis lain.","Active ton profil public pour créer avec d’autres artistes."],
+chT:["Versos encadenados","Chained verses","接龙歌词","أبيات متسلسلة","Bait berantai","Couplets enchaînés"],
+chIntro:["Deja unas barras y otros artistas continúan, por turnos. Al final queda una letra hecha entre varios.","Drop a few bars and other artists carry on, taking turns. You end up with lyrics written together.","写下几句,其他艺术家轮流接下去,最后成为一首共同创作的歌词。","اكتب بضعة أسطر ويكمل فنانون آخرون بالتناوب، فتنتج كلمات مكتوبة معًا.","Tulis beberapa bar, artis lain melanjutkan bergiliran. Jadilah lirik bersama.","Pose quelques mesures et d’autres artistes continuent à tour de rôle. Ça donne un texte écrit à plusieurs."],
+chTitle:["Título de la cadena","Chain title","接龙标题","عنوان السلسلة","Judul rantai","Titre de la chaîne"],
+bars:["Tus barras (unas 4 líneas)","Your bars (about 4 lines)","你的歌词(约 4 行)","أسطرك (نحو 4 أسطر)","Bar-mu (sekitar 4 baris)","Tes mesures (environ 4 lignes)"],
+chStart:["Empezar cadena","Start chain","开始接龙","ابدأ السلسلة","Mulai rantai","Lancer la chaîne"],
+chMine:["Tus cadenas","Your chains","你的接龙","سلاسلك","Rantaimu","Tes chaînes"],
+chNone:["Aún no has empezado ninguna cadena","You haven’t started a chain yet","你还没有开始接龙","لم تبدأ أي سلسلة بعد","Belum memulai rantai","Tu n’as encore lancé aucune chaîne"],
+verses:["aportaciones","contributions","段","مساهمات","kontribusi","contributions"],
+closed:["Cerrada","Closed","已结束","مغلقة","Ditutup","Fermée"],
+opT:["Pedir opinión","Ask for feedback","征求意见","اطلب رأيًا","Minta masukan","Demander un avis"],
+opIntro:["Elige una sección de una canción y pide comentarios cortos. Solo los ves tú.","Pick a section of a song and ask for short comments. Only you see them.","选择歌曲中的一段,征求简短评论。只有你能看到。","اختر قسمًا من أغنية واطلب تعليقات قصيرة. لا يراها غيرك.","Pilih bagian lagu dan minta komentar singkat. Hanya kamu yang melihatnya.","Choisis une section d’une chanson et demande des avis courts. Toi seul les vois."],
+song:["Canción","Song","歌曲","أغنية","Lagu","Chanson"],
+section:["Sección","Section","段落","القسم","Bagian","Section"],
+whole:["Toda la letra","Whole lyrics","整首歌词","الكلمات كاملة","Seluruh lirik","Tout le texte"],
+excerpt:["Fragmento que verán","Excerpt they’ll see","他们会看到的片段","المقطع الذي سيرونه","Cuplikan yang akan dilihat","Extrait qu’ils verront"],
+opAsk:["Pedir opinión","Ask for feedback","征求意见","اطلب رأيًا","Minta masukan","Demander un avis"],
+opMine:["Tus peticiones","Your requests","你的请求","طلباتك","Permintaanmu","Tes demandes"],
+opNone:["No tienes peticiones abiertas","You have no open requests","你没有进行中的请求","ليست لديك طلبات مفتوحة","Tidak ada permintaan terbuka","Aucune demande ouverte"],
+noSongs:["Primero escribe alguna letra","Write some lyrics first","先写点歌词吧","اكتب بعض الكلمات أولًا","Tulis lirik dulu","Écris d’abord un texte"],
+notes:["opiniones","comments","条意见","آراء","komentar","avis"],
+noNotes:["Aún nadie ha opinado","No one has commented yet","还没有人评论","لم يعلّق أحد بعد","Belum ada yang berkomentar","Personne n’a encore donné son avis"],
+closeReq:["Cerrar","Close","关闭","إغلاق","Tutup","Fermer"],
+delReq:["Borrar","Delete","删除","حذف","Hapus","Supprimer"],
+sure:["¿Seguro? Toca otra vez","Sure? Tap again","确定吗?再点一次","متأكد؟ المس مرة أخرى","Yakin? Ketuk lagi","Sûr ? Touche encore"],
+nT:["Avisos","Notices","通知","الإشعارات","Pemberitahuan","Avis reçus"],
+nNone:["Sin avisos por ahora","No notices for now","暂时没有通知","لا إشعارات حاليًا","Belum ada pemberitahuan","Rien pour l’instant"],
+nDedic:["te ha dedicado","dedicated to you","把这首献给你","أهداك","mendedikasikan untukmu","t’a dédié"],
+nChain:["ha continuado tu cadena","continued your chain","接上了你的接龙","أكمل سلسلتك","melanjutkan rantaimu","a continué ta chaîne"],
+nOpin:["ha opinado sobre","commented on","评论了","علّق على","berkomentar tentang","a donné son avis sur"],
+pubChains:["Versos encadenados","Chained verses","接龙歌词","أبيات متسلسلة","Bait berantai","Couplets enchaînés"],
+pubChEmpty:["Aún no ha encadenado versos","No chained verses yet","还没有接龙歌词","لا أبيات متسلسلة بعد","Belum ada bait berantai","Pas encore de couplets enchaînés"],
+started:["Cadenas que empezó","Chains started","发起的接龙","سلاسل بدأها","Rantai yang dimulai","Chaînes lancées"],
+contrib:["Sus aportaciones","Their contributions","参与的段落","مساهماته","Kontribusinya","Ses contributions"],
+pubOp:["Pide opinión","Wants feedback","征求意见","يطلب رأيًا","Minta masukan","Demande ton avis"],
+noteph:["Tu opinión en pocas palabras (solo la verá el artista)","Your take in a few words (only the artist sees it)","简短写下你的意见(只有艺术家能看到)","رأيك باختصار (لن يراه إلا الفنان)","Pendapatmu singkat (hanya artis yang melihat)","Ton avis en quelques mots (seul l’artiste le verra)"],
+send:["Enviar","Send","发送","إرسال","Kirim","Envoyer"],
+sent:["Enviado. ¡Gracias!","Sent. Thanks!","已发送,谢谢!","أُرسل. شكرًا!","Terkirim. Terima kasih!","Envoyé. Merci !"],
+already:["Ya le diste tu opinión","You already gave your take","你已经评论过了","سبق أن أبديت رأيك","Kamu sudah memberi pendapat","Tu as déjà donné ton avis"],
+signIn:["Inicia sesión con tu perfil público activo para participar","Sign in with your public profile on to take part","登录并开启公开主页后即可参与","سجّل الدخول مع تفعيل ملفك العام للمشاركة","Masuk dengan profil publik aktif untuk ikut","Connecte-toi avec ton profil public actif pour participer"],
+removed:["Aportación retirada","Contribution withdrawn","该段已撤回","سُحبت المساهمة","Kontribusi ditarik","Contribution retirée"],
+priv:["Privada","Private","私密","خاصة","Privat","Privée"],
+pubOn:["Pública","Public","公开","عامة","Publik","Publique"],
+makePriv:["Hacer privada","Make private","设为私密","اجعلها خاصة","Jadikan privat","Rendre privée"],
+makePub:["Hacer pública","Make public","设为公开","اجعلها عامة","Jadikan publik","Rendre publique"],
+withdraw:["Retirar","Withdraw","撤回","سحب","Tarik","Retirer"],
+add:["Añadir mis barras","Add my bars","加上我的歌词","أضف أسطري","Tambah bar-ku","Ajouter mes mesures"],
+turn:["Espera a que otro artista continúe antes de volver a escribir","Wait for another artist to continue before writing again","等其他艺术家接上后再写","انتظر أن يكمل فنان آخر قبل أن تكتب مجددًا","Tunggu artis lain melanjutkan sebelum menulis lagi","Attends qu’un autre artiste continue avant de réécrire"],
+full:["Esta cadena ya está completa","This chain is complete","这个接龙已满","اكتملت هذه السلسلة","Rantai ini sudah penuh","Cette chaîne est complète"],
+closeCh:["Cerrar cadena","Close chain","结束接龙","أغلق السلسلة","Tutup rantai","Fermer la chaîne"],
+delCh:["Borrar cadena","Delete chain","删除接龙","احذف السلسلة","Hapus rantai","Supprimer la chaîne"],
+keepNote:["Si la borras, cada artista conserva su aportación en su perfil.","If you delete it, each artist keeps their contribution on their profile.","删除后,每位艺术家仍会在主页保留自己的段落。","إن حذفتها، يحتفظ كل فنان بمساهمته في ملفه.","Jika dihapus, setiap artis tetap menyimpan kontribusinya di profil.","Si tu la supprimes, chaque artiste garde sa contribution sur son profil."],
+lost:["Cadena borrada por su autor","Chain deleted by its author","接龙已被发起者删除","حذف صاحبها السلسلة","Rantai dihapus pembuatnya","Chaîne supprimée par son auteur"],
+fail:["No se pudo completar. Prueba otra vez.","Couldn’t finish. Try again.","未能完成,请重试。","تعذّر الإتمام. حاول مجددًا.","Gagal. Coba lagi.","Impossible pour l’instant. Réessaie."],
+offline:["Sin conexión","Offline","离线","دون اتصال","Offline","Hors ligne"],
+loading:["Cargando…","Loading…","加载中…","جارٍ التحميل…","Memuat…","Chargement…"],
+dedL:["Dedicada a (@usuario, opcional)","Dedicated to (@username, optional)","献给(@用户名,可选)","مهداة إلى (@اسم المستخدم، اختياري)","Didedikasikan untuk (@nama, opsional)","Dédiée à (@pseudo, facultatif)"],
+dedTo:["Dedicada a","Dedicated to","献给","مهداة إلى","Untuk","Dédiée à"],
+mine:["Tú","You","你","أنت","Kamu","Toi"]};
+const ix=k=>{const a=IXT[k];if(!a)return k;const i=S.lang|0;return a[i>=0&&i<6?i:0]||a[0]};
+const E=esc,I=(n,c)=>ic(n,c),cli=()=>window.lyricSB||null;
+const signed=()=>typeof UID!=="undefined"&&UID&&typeof NSX!=="undefined"&&NSX!==":guest";
+const me=()=>{const a=S.artist||{};return {name:String(a.name||"").trim().slice(0,60)||null,handle:String(a.handle||"").toLowerCase().replace(/^@/,"").replace(/[^a-z0-9._-]/g,"").slice(0,30)||null}};
+const errMsg=e=>{const m=String((e&&e.message)||e||"");return /not_your_turn/.test(m)?ix("turn"):/chain_full/.test(m)?ix("full"):/chain_closed|request_closed/.test(m)?ix("closed"):/duplicate|23505/.test(m)||(e&&e.code==="23505")?ix("already"):/row-level security|own_request/.test(m)?ix("signIn"):ix("fail")};
+const IX={t:0,busy:false,chains:[],reqs:[],notes:{},notices:[],draft:{},cf:null};
+async function ixLoad(force){
+  if(!signed()||!cli()||!navigator.onLine||IX.busy)return;if(!force&&Date.now()-IX.t<60000)return;IX.busy=true;
+  try{const c=cli();const [r1,r2,r3]=await Promise.all([
+      c.from("chains").select("id,title,closed,created_at,chain_verses(count)").eq("user_id",UID).order("created_at",{ascending:false}).limit(30),
+      c.from("opinion_requests").select("id,song_title,section,excerpt,open,expires_at,created_at,opinion_notes(id,name,handle,note,created_at)").eq("user_id",UID).order("created_at",{ascending:false}).limit(20),
+      c.from("notices").select("id,kind,from_name,from_handle,ref,ref_id,read,created_at").eq("user_id",UID).order("created_at",{ascending:false}).limit(40)]);
+    IX.chains=r1.data||[];IX.reqs=r2.data||[];IX.notices=r3.data||[];IX.t=Date.now()}catch(e){}
+  IX.busy=false;if(typeof V!=="undefined"&&V.name==="artist")render();
+}
+window.ixLoad=ixLoad;
+const unread=()=>IX.notices.filter(n=>!n.read).length;
+const dIn=(k,ph,rows,max)=>rows?`<textarea class="nt" data-ix="${k}" rows="${rows}" maxlength="${max}" placeholder="${E(ph)}">${E(IX.draft[k]||"")}</textarea>`:`<label class="fl"><input data-ix="${k}" maxlength="${max}" placeholder="${E(ph)}" value="${E(IX.draft[k]||"")}"></label>`;
+const lyrOf=s=>{const sh=(s.sheets||[]).find(h=>(h.type||"lyric")!=="score"&&h.text&&h.text.trim());return sh?sh.text:""};
+function sectionsOf(tx){const out=[];let cur=null;String(tx||"").split("\n").forEach(ln=>{const m=ln.trim().match(/^\[([^\]]{1,40})\]/);if(m){cur={n:m[1].replace(/\s+\d{1,2}:\d{2}$/,"").trim(),l:[]};out.push(cur)}else if(cur&&ln.trim())cur.l.push(ln)});return out.filter(x=>x.l.length)}
+function excerptFor(){const s=S.songs.find(x=>String(x.id)===String(IX.draft.opSong));if(!s)return"";const tx=lyrOf(s);const sec=IX.draft.opSec;if(sec==null||sec===""){return tx.split("\n").filter(z=>z.trim()&&!/^\[.*\]$/.test(z.trim())).slice(0,12).join("\n")}const sc=sectionsOf(tx)[+sec];return sc?sc.l.join("\n"):""}
+window.ixAcc=()=>{
+  const a=S.artist||{};if(!signed())return"";
+  if(a.pub&&!IX.t&&!IX.busy)setTimeout(()=>ixLoad(false),0);
+  const nU=unread();
+  let body;
+  if(!a.pub)body=`<p class="mut">${ix("needPub")}</p>`;
+  else{
+    const songs=S.songs.filter(s=>lyrOf(s).trim());
+    if(IX.draft.opSong==null&&songs[0])IX.draft.opSong=String(songs[0].id);
+    const cur=songs.find(s=>String(s.id)===String(IX.draft.opSong)),secs=cur?sectionsOf(lyrOf(cur)):[];
+    if(IX.draft.opEx==null||IX.draft._exFor!==IX.draft.opSong+"|"+IX.draft.opSec){IX.draft.opEx=excerptFor();IX.draft._exFor=IX.draft.opSong+"|"+IX.draft.opSec}
+    const chains=IX.chains.length?IX.chains.map(c=>{const n=(c.chain_verses&&c.chain_verses[0]&&c.chain_verses[0].count)||0;return `<button class="card stcard ixr" data-a="ixchain" data-v="${E(c.id)}">${I("structure")}<span class="sm1"><b>${E(c.title)}</b><span class="mut">${n} ${ix("verses")}${c.closed?" · "+ix("closed"):""}</span></span>${I("next","flip")}</button>`}).join(""):`<p class="mut">${ix("chNone")}</p>`;
+    const reqs=IX.reqs.filter(r=>r.open&&new Date(r.expires_at)>new Date());
+    const reqH=reqs.length?reqs.map(r=>{const ns=r.opinion_notes||[],op=IX.draft["rq_"+r.id];return `<div class="card ixq"><button class="ixqh" data-a="ixreq" data-v="${E(r.id)}"><span class="sm1"><b>${E(r.section||ix("whole"))}</b><span class="mut">${E(r.song_title||"")} · ${ns.length} ${ix("notes")}</span></span>${I(op?"down":"next",op?"":"flip")}</button>${op?`<p class="ixex">${E(r.excerpt).replace(/\n/g,"<br>")}</p>${ns.length?ns.map(n=>`<div class="ixn"><b>${E(n.name||("@"+(n.handle||"")))}</b><span>${E(n.note)}</span></div>`).join(""):`<p class="mut">${ix("noNotes")}</p>`}<div class="row"><button class="pill xs" data-a="ixreqclose" data-v="${E(r.id)}">${ix("closeReq")}</button><button class="pill xs dgr${IX.cf==="rq"+r.id?" on":""}" data-a="ixreqdel" data-v="${E(r.id)}">${IX.cf==="rq"+r.id?ix("sure"):ix("delReq")}</button></div>`:""}</div>`}).join(""):`<p class="mut">${ix("opNone")}</p>`;
+    const nots=IX.notices.length?IX.notices.slice(0,20).map(n=>`<button class="ixnt${n.read?"":" new"}" data-a="ixnotice" data-v="${E(n.id)}"><i></i><span><b>${E(n.from_name||("@"+(n.from_handle||"")))}</b> ${ix(n.kind==="dedic"?"nDedic":n.kind==="chain"?"nChain":"nOpin")} <em>${E(n.ref||"")}</em></span></button>`).join(""):`<p class="mut">${ix("nNone")}</p>`;
+    body=`<div class="ixs"><b>${ix("nT")}</b>${nots}</div>
+    <div class="ixs"><b>${ix("chT")}</b><p class="mut">${ix("chIntro")}</p>${dIn("chTitle",ix("chTitle"),0,80)}${dIn("chBars",ix("bars"),4,600)}<div class="row"><button class="pri" data-a="ixchstart">${I("plus")}${ix("chStart")}</button></div><p class="mut ixm" id="ixchm" aria-live="polite"></p><b class="ixsub">${ix("chMine")}</b>${chains}</div>
+    <div class="ixs"><b>${ix("opT")}</b><p class="mut">${ix("opIntro")}</p>${songs.length?`<label class="fl">${ix("song")}<select data-ixs="opSong">${songs.map(s=>`<option value="${E(s.id)}"${String(s.id)===String(IX.draft.opSong)?" selected":""}>${E(s.title||t("untitled"))}</option>`).join("")}</select></label><label class="fl">${ix("section")}<select data-ixs="opSec"><option value="">${ix("whole")}</option>${secs.map((x,i)=>`<option value="${i}"${String(i)===String(IX.draft.opSec)?" selected":""}>${E(x.n)}</option>`).join("")}</select></label><label class="fl">${ix("excerpt")}<textarea class="nt" data-ix="opEx" rows="5" maxlength="1200">${E(IX.draft.opEx||"")}</textarea></label><div class="row"><button class="pri" data-a="ixopask">${I("send")}${ix("opAsk")}</button></div><p class="mut ixm" id="ixopm" aria-live="polite"></p>`:`<p class="mut">${ix("noSongs")}</p>`}<b class="ixsub">${ix("opMine")}</b>${reqH}</div>`;
+  }
+  return `<details class="card acc" data-k="ix"${V.aacc==="ix"?" open":""}><summary>${I("wave")}<span class="sm1"><b>${ix("cardT")}</b></span>${nU?`<i class="bd">${nU}</i>`:""}${I("next","acv")}</summary><div class="accb">${body}</div></details>`;
+};
+document.addEventListener("input",e=>{const x=e.target.closest&&e.target.closest("[data-ix]");if(x)IX.draft[x.dataset.ix]=x.value},true);
+document.addEventListener("change",e=>{const x=e.target.closest&&e.target.closest("[data-ixs]");if(!x)return;IX.draft[x.dataset.ixs]=x.value;if(x.dataset.ixs==="opSong")IX.draft.opSec="";IX.draft.opEx=null;render()},true);
+document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.k==="ix"&&d.open){ixLoad(false);if(unread()){const ids=IX.notices.filter(n=>!n.read).map(n=>n.id);setTimeout(async()=>{try{await cli().from("notices").update({read:true}).in("id",ids);IX.notices.forEach(n=>n.read=true)}catch(e){}},2500)}}},true);
+const say=(id,m)=>{const el=document.getElementById(id);if(el)el.textContent=m||""};
+Object.assign(A,{
+  ixchstart:async()=>{const ti=String(IX.draft.chTitle||"").trim(),ba=String(IX.draft.chBars||"").trim();if(!ti||!ba){say("ixchm",ix("chTitle")+" · "+ix("bars"));return}
+    if(!navigator.onLine){say("ixchm",ix("offline"));return}
+    try{const c=cli(),m=me();const r=await c.from("chains").insert({user_id:UID,title:ti.slice(0,80),name:m.name,handle:m.handle}).select("id").single();if(r.error)throw r.error;
+      const r2=await c.from("chain_verses").insert({chain_id:r.data.id,user_id:UID,name:m.name,handle:m.handle,bars:ba.slice(0,600)});if(r2.error)throw r2.error;
+      IX.draft.chTitle="";IX.draft.chBars="";await ixLoad(true);openChain(r.data.id)}catch(e){say("ixchm",errMsg(e))}},
+  ixchain:(id,v)=>openChain(v),
+  ixreq:(id,v)=>{IX.draft["rq_"+v]=!IX.draft["rq_"+v];render()},
+  ixopask:async()=>{const s=S.songs.find(x=>String(x.id)===String(IX.draft.opSong)),ex=String(IX.draft.opEx||"").trim();if(!s||!ex)return;
+    const secs=sectionsOf(lyrOf(s)),sec=IX.draft.opSec!==""&&IX.draft.opSec!=null?(secs[+IX.draft.opSec]||{}).n:"";
+    try{const r=await cli().from("opinion_requests").insert({user_id:UID,song_title:String(s.title||t("untitled")).slice(0,120),section:(sec||"").slice(0,40)||null,excerpt:ex.slice(0,1200)});if(r.error)throw r.error;IX.draft.opEx=null;await ixLoad(true);say("ixopm",ix("sent"))}catch(e){say("ixopm",errMsg(e))}},
+  ixreqclose:async(id,v)=>{try{await cli().from("opinion_requests").update({open:false}).eq("id",v);await ixLoad(true)}catch(e){msg(ix("fail"))}},
+  ixreqdel:async(id,v)=>{if(IX.cf!=="rq"+v){IX.cf="rq"+v;render();setTimeout(()=>{if(IX.cf==="rq"+v){IX.cf=null;render()}},4000);return}IX.cf=null;try{await cli().from("opinion_requests").delete().eq("id",v);await ixLoad(true)}catch(e){msg(ix("fail"))}},
+  ixnotice:(id,v)=>{const n=IX.notices.find(x=>x.id===v);if(!n)return;if(n.kind==="chain"&&n.ref_id)openChain(n.ref_id);else if(n.kind==="opin"&&n.ref_id){IX.draft["rq_"+n.ref_id]=true;render()}else if(n.from_handle&&window.lyricOpenPub)window.lyricOpenPub(n.from_handle,false)}
+});
+
+/* Vista de una cadena */
+async function openChain(id){
+  const old=document.getElementById("chv");if(old)old.remove();
+  const el=document.createElement("div");el.id="chv";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");if((S.lang|0)===3)el.dir="rtl";
+  el.innerHTML=`<div class="pvin"><div class="pubtop"><button class="ib" id="chx" aria-label="${E(ix("closeReq"))}">${I("back","flip")}</button><span></span></div><div id="chb"><p class="mut pubmsg">${ix("loading")}</p></div></div>`;
+  document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add("in"));document.documentElement.classList.add("pubopen");
+  const close=()=>{el.classList.remove("in");if(!document.getElementById("pubv")&&!document.getElementById("expv"))document.documentElement.classList.remove("pubopen");setTimeout(()=>el.remove(),260)};
+  el.querySelector("#chx").onclick=close;
+  const b=el.querySelector("#chb");let cf=null;
+  const draw=async()=>{
+    if(!cli()){b.innerHTML=`<p class="mut pubmsg">${ix("offline")}</p>`;return}
+    let ch,vs;try{const c=cli();const [r1,r2]=await Promise.all([c.from("chains").select("id,user_id,name,handle,title,closed,created_at").eq("id",id).maybeSingle(),c.from("chain_verses").select("id,user_id,name,handle,bars,is_public,removed,created_at").eq("chain_id",id).order("created_at")]);
+      ch=r1.data;vs=r2.data||[];if(!ch){b.innerHTML=`<p class="mut pubmsg">${ix("lost")}</p>`;return}}catch(e){b.innerHTML=`<p class="mut pubmsg">${ix("fail")}</p>`;return}
+    const mine=signed()&&UID===ch.user_id,last=vs.length?vs[vs.length-1]:null,myTurn=signed()&&!ch.closed&&(!last||last.user_id!==UID)&&vs.length<24;
+    const who=v=>v.user_id===(signed()?UID:"")?ix("mine"):(v.name||("@"+(v.handle||"")));
+    b.innerHTML=`<div class="card chh"><span class="mut">${ix("chT")}${ch.closed?" · "+ix("closed"):""}</span><h2>${E(ch.title)}</h2><button class="lk" data-h="${E(ch.handle||"")}">${E(ch.name||("@"+(ch.handle||"")))}</button></div>
+      <div class="chl">${vs.map((v,i)=>v.removed?`<div class="chv rm"><span class="chn">${i+1}</span><em>${ix("removed")}</em></div>`:`<div class="chv${v.is_public?"":" pv"}"><span class="chn">${i+1}</span><div class="chc"><button class="chw" data-h="${E(v.handle||"")}">${E(who(v))}</button>${v.is_public?"":`<span class="chp">${ix("priv")}</span>`}<p>${E(v.bars).replace(/\n/g,"<br>")}</p>${signed()&&v.user_id===UID?`<div class="row"><button class="pill xs" data-vp="${E(v.id)}" data-on="${v.is_public?1:0}">${ix(v.is_public?"makePriv":"makePub")}</button><button class="pill xs dgr" data-vr="${E(v.id)}">${ix("withdraw")}</button></div>`:""}</div></div>`).join("")}</div>
+      ${myTurn?`<div class="card cha"><textarea class="nt" id="chin" rows="4" maxlength="600" placeholder="${E(ix("bars"))}"></textarea><div class="row" style="justify-content:space-between"><button class="pill xs on" id="chpub" aria-pressed="true">${I("check")}${ix("pubOn")}</button><button class="pri" id="chsend">${ix("add")}</button></div><p class="mut" id="chm" aria-live="polite"></p></div>`:(signed()&&!ch.closed&&last&&last.user_id===UID?`<p class="mut pubmsg">${ix("turn")}</p>`:(!signed()?`<p class="mut pubmsg">${ix("signIn")}</p>`:(vs.length>=24?`<p class="mut pubmsg">${ix("full")}</p>`:"")))}
+      ${mine?`<div class="row chown">${ch.closed?"":`<button class="pill" id="chclose">${ix("closeCh")}</button>`}<button class="pill dgr" id="chdel">${ix("delCh")}</button></div><p class="mut" style="text-align:center">${ix("keepNote")}</p>`:""}`;
+    b.querySelectorAll("[data-h]").forEach(x=>x.onclick=()=>{if(x.dataset.h&&window.lyricOpenPub)window.lyricOpenPub(x.dataset.h,false)});
+    const pb=b.querySelector("#chpub");if(pb)pb.onclick=()=>{const on=pb.getAttribute("aria-pressed")!=="true";pb.setAttribute("aria-pressed",on);pb.classList.toggle("on",on);pb.innerHTML=(on?I("check"):"")+ix(on?"pubOn":"priv")};
+    const sd=b.querySelector("#chsend");if(sd)sd.onclick=async()=>{const tx=b.querySelector("#chin").value.trim();if(!tx)return;sd.disabled=true;const m=me();
+      try{const r=await cli().from("chain_verses").insert({chain_id:id,user_id:UID,name:m.name,handle:m.handle,bars:tx.slice(0,600),is_public:pb.getAttribute("aria-pressed")==="true"});if(r.error)throw r.error;draw()}catch(e){b.querySelector("#chm").textContent=errMsg(e);sd.disabled=false}};
+    b.querySelectorAll("[data-vp]").forEach(x=>x.onclick=async()=>{try{await cli().from("chain_verses").update({is_public:x.dataset.on!=="1"}).eq("id",x.dataset.vp);draw()}catch(e){msg(ix("fail"))}});
+    b.querySelectorAll("[data-vr]").forEach(x=>x.onclick=async()=>{if(cf!==x.dataset.vr){cf=x.dataset.vr;x.textContent=ix("sure");return}try{await cli().from("chain_verses").update({removed:true,bars:""}).eq("id",x.dataset.vr);draw()}catch(e){msg(ix("fail"))}});
+    const cc=b.querySelector("#chclose");if(cc)cc.onclick=async()=>{try{await cli().from("chains").update({closed:true}).eq("id",id);IX.t=0;draw()}catch(e){msg(ix("fail"))}};
+    const cd=b.querySelector("#chdel");if(cd)cd.onclick=async()=>{if(cf!=="del"){cf="del";cd.textContent=ix("sure");return}try{await cli().from("chains").delete().eq("id",id);IX.t=0;ixLoad(true);close()}catch(e){msg(ix("fail"))}};
+  };
+  draw();
+}
+window.ixOpenChain=openChain;
+
+/* Secciones en el perfil público de cualquier artista */
+window.ixPublic=async(p,col,box)=>{
+  if(!box||!cli())return;
+  let started=[],contrib=[],reqs=[];
+  try{const c=cli();const [r1,r2,r3]=await Promise.all([
+      c.from("chains").select("id,title,closed,created_at,chain_verses(count)").eq("user_id",p.user_id).order("created_at",{ascending:false}).limit(20),
+      c.from("chain_verses").select("id,chain_id,chain_title,chain_owner,bars,created_at").eq("user_id",p.user_id).eq("removed",false).eq("is_public",true).order("created_at",{ascending:false}).limit(30),
+      c.from("opinion_requests").select("id,song_title,section,excerpt,expires_at").eq("user_id",p.user_id).eq("open",true).gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(5)]);
+    started=r1.data||[];contrib=(r2.data||[]).filter(v=>v.chain_owner!==p.user_id);reqs=r3.data||[]}catch(e){}
+  const own=signed()&&UID===p.user_id,n=started.length+contrib.length;
+  const chRow=c=>{const k=(c.chain_verses&&c.chain_verses[0]&&c.chain_verses[0].count)||0;return `<button class="card glass pubsc ixpc" data-ch="${E(c.id)}"><span class="sh"><span class="tile" style="background:${col}2e;color:${col}">${I("structure")}</span><span class="sm1"><span class="sttl">${E(c.title)}</span><span class="mut">${k} ${ix("verses")}${c.closed?" · "+ix("closed"):""}</span></span></span></button>`};
+  const vRow=v=>`<button class="card glass pubsc ixpc" ${v.chain_id?`data-ch="${E(v.chain_id)}"`:`data-vv="${E(v.id)}"`}><span class="sh"><span class="tile" style="background:${col}2e;color:${col}">${I("rhyme")}</span><span class="sm1"><span class="sttl">${E(v.chain_title||"")}</span><span class="mut">${v.chain_id?ix("chT"):ix("lost")}</span></span></span><span class="pubprev">${E(String(v.bars||"").split("\n").slice(0,2).join("\n")).replace(/\n/g,"<br>")}</span></button>`;
+  const chains=`<details class="card acc pdet"><summary>${I("structure")}<span class="sm1"><b>${ix("pubChains")}</b></span><span class="pcnt">${n}</span>${I("next","acv")}</summary><div class="accb">${n?`${started.length?`<b class="ixsub">${ix("started")}</b>${started.map(chRow).join("")}`:""}${contrib.length?`<b class="ixsub">${ix("contrib")}</b>${contrib.map(vRow).join("")}`:""}`:`<p class="mut pubmsg">${ix("pubChEmpty")}</p>`}</div></details>`;
+  const ops=reqs.length?`<details class="card acc pdet" open><summary>${I("send")}<span class="sm1"><b>${ix("pubOp")}</b></span><span class="pcnt">${reqs.length}</span>${I("next","acv")}</summary><div class="accb">${reqs.map(r=>`<div class="card ixq"><b>${E(r.section||ix("whole"))}</b><span class="mut">${E(r.song_title||"")}</span><p class="ixex">${E(r.excerpt).replace(/\n/g,"<br>")}</p>${own?"":(signed()?`<textarea class="nt" rows="2" maxlength="280" data-rq="${E(r.id)}" placeholder="${E(ix("noteph"))}"></textarea><div class="row"><button class="pill" data-rqs="${E(r.id)}">${I("send")}${ix("send")}</button></div><p class="mut" data-rqm="${E(r.id)}" aria-live="polite"></p>`:`<p class="mut">${ix("signIn")}</p>`)}</div>`).join("")}</div></details>`:"";
+  box.innerHTML=ops+chains;
+  box.querySelectorAll("[data-ch]").forEach(x=>x.onclick=()=>openChain(x.dataset.ch));
+  box.querySelectorAll("[data-vv]").forEach(x=>x.onclick=()=>{const v=contrib.find(z=>z.id===x.dataset.vv);if(v)openChainOrphan(v)});
+  box.querySelectorAll("[data-rqs]").forEach(x=>x.onclick=async()=>{const id=x.dataset.rqs,ta=box.querySelector(`[data-rq="${id}"]`),m=box.querySelector(`[data-rqm="${id}"]`),tx=ta.value.trim();if(!tx)return;x.disabled=true;const mm=me();
+    try{const r=await cli().from("opinion_notes").insert({request_id:id,user_id:UID,name:mm.name,handle:mm.handle,note:tx.slice(0,280)});if(r.error)throw r.error;ta.remove();x.remove();m.textContent=ix("sent")}catch(e){m.textContent=errMsg(e);x.disabled=false}});
+};
+function openChainOrphan(v){
+  const el=document.createElement("div");el.id="chv";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");
+  el.innerHTML=`<div class="pvin"><div class="pubtop"><button class="ib" id="chx">${I("back","flip")}</button><span></span></div><div class="card chh"><span class="mut">${ix("lost")}</span><h2>${E(v.chain_title||"")}</h2></div><div class="chl"><div class="chv"><div class="chc"><p>${E(v.bars).replace(/\n/g,"<br>")}</p></div></div></div></div>`;
+  document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add("in"));
+  el.querySelector("#chx").onclick=()=>{el.classList.remove("in");setTimeout(()=>el.remove(),260)};
+}
+})();
 </script>
 </body>
 </html>
