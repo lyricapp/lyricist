@@ -1184,6 +1184,24 @@ body.drwo .hmb{visibility:hidden}
 #dback.turn .da{opacity:0;transform:rotate(180deg)}
 #dback.turn .db{opacity:1;transform:none}
 #dback .db .i{width:1.2rem;height:1.2rem}
+.pubhero,.trhero{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:10px 0;padding:14px 16px;border-radius:16px;font:inherit;font-weight:600;cursor:pointer;transition:transform .44s var(--sp)}
+.pubhero{justify-content:center;color:#fff;border:1px solid var(--ac);background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:0 10px 30px -10px var(--ac);animation:pubGlow 3.2s ease-in-out infinite}
+.trhero{background:var(--g2);color:var(--fg);border:1px solid var(--line);box-shadow:0 10px 26px -14px rgba(0,0,0,.5)}
+.pubhero:active,.trhero:active{transform:scale(.98)}
+.pubhero svg,.trhero svg{width:1.15rem;height:1.15rem;flex:none}
+.trhero span{flex:1;text-align:start}
+.trhero .flip{opacity:.6}
+@keyframes pubGlow{0%,100%{box-shadow:0 10px 30px -10px var(--ac)}50%{box-shadow:0 12px 40px -6px var(--ac2)}}
+@media (prefers-reduced-motion:reduce){.pubhero{animation:none}}
+.trh{margin:18px 2px 8px;font-size:.95rem;color:var(--ac)}
+.trsub{margin:-2px 2px 8px}
+.trg{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 0 4px}
+.trc{background:var(--g2);border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:6px;align-content:start;box-shadow:0 10px 26px -12px rgba(0,0,0,.5);box-sizing:border-box}
+.trc.trd{grid-column:span 2}
+.trico{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--ac)}
+.trico svg{width:1.05rem;height:1.05rem}
+.trp{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:4px}
+.trp i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .44s var(--sp)}
 #drw.in .dsc{opacity:1}
 #drw.in .dpn,[dir="rtl"] #drw.in .dpn{transform:none}
 #drw .dtop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px}
@@ -2198,6 +2216,19 @@ function webV(){
   $("#app").innerHTML=head("library")+(window.mkCard?mkCard():"")+stCard()+learnCard()+foldersCard()+audioFoldersCard()+ungroupedCard();
   $("#file2").onchange=upload;
 }
+const TR_P=[{n:"Racha de escritura",d:"14 días seguidos",ic:"note"},{n:"Primera canción",d:"Terminada",ic:"star"},{n:"Colaborador",d:"5 beats compartidos",ic:"wave"}];
+const TR_D=[{n:"Racha de escritura",h:"@lunarbeat",p:62,days:9,ic:"note"},{n:"Canción más escuchada",h:"@mariposa.ro",p:40,days:9,ic:"wave"},{n:"Más reaccionado",h:"@tu_perfil",p:78,days:9,ic:"star"}];
+const TR_H=[{n:"Canción más escuchada",d:"Semana 49 · te la quitó @lunarbeat",ic:"wave"},{n:"Racha de escritura",d:"Noviembre · te la quitó @mariposa.ro",ic:"note"}];
+function trophiesV(){
+  $("#app").innerHTML=`<div class="eh"><button class="ib" data-a="tab" data-v="artist" aria-label="Perfil">${ic("back","flip")}</button><div class="et"><h2>Trofeos</h2></div><span style="width:40px"></span></div>
+  <h3 class="trh">Permanentes</h3>
+  <div class="trg">${TR_P.map(x=>`<div class="trc"><span class="trico">${ic(x.ic)}</span><b>${esc(x.n)}</b><span class="mut">${esc(x.d)}</span></div>`).join("")}</div>
+  <h3 class="trh">En disputa</h3>
+  <p class="mut trsub">Se reinician cada mes. Quien lo supere se lo lleva.</p>
+  <div class="trg">${TR_D.map(x=>`<div class="trc trd"><span class="trico">${ic(x.ic)}</span><b>${esc(x.n)}</b><span class="mut">Lo tiene ${esc(x.h)}</span><div class="trp"><i style="width:${x.p}%"></i></div><span class="mut">Tú ${x.p}% · reinicio en ${x.days} días</span></div>`).join("")}</div>
+  <h3 class="trh">Historial</h3>
+  <div class="trg">${TR_H.map(x=>`<div class="trc"><span class="trico">${ic(x.ic)}</span><b>${esc(x.n)}</b><span class="mut">${esc(x.d)}</span></div>`).join("")}</div>`;
+}
 function artistV(){
   const a=S.artist,f=(k,l,ty,ac)=>`<label class="fl">${t(l)}<input data-i="art:${k}" type="${ty||"text"}"${ac?` autocomplete="${ac}"`:""} value="${esc(a[k]||"")}"></label>`;
   const pro=(S.plan||{}).tier==="pro",mo=moodOf(),nS=S.songs.length,nD=S.songs.filter(x=>(+((x.info||{}).status)||0)>=2).length,nP=S.songs.filter(x=>+((x.info||{}).status)===3).length;
@@ -2209,6 +2240,8 @@ function artistV(){
   <div class="pfm">${a.handle?`<span>@${esc(a.handle.replace(/^@/,""))}</span>`:""}${mo?`<span>${t("m_"+mo[0])}</span>`:""}</div>
   <div class="pfs"><span><b>${nS}</b>${t("songs")}</span><span><b>${nD}</b>${t("st2")}</span><span><b>${nP}</b>${t("st3")}</span></div>
   <div class="row pfp"><label class="pill">${ic("camera")}${t(a.photo?"photoChange":"photoAdd")}<input type="file" accept="image/*" data-c="photo" hidden></label>${a.photo?`<button class="ib sm" data-a="photodel" aria-label="${t("photoDel")}">${ic("trash")}</button>`:""}</div></div>
+  <button class="pubhero" data-a="pubview">${ic("globe")}<span>Ver mi perfil público</span></button>
+  <button class="trhero" data-a="tab" data-v="trophies">${ic("star")}<span>Mis trofeos</span>${ic("next","flip")}</button>
   ${window.pubAcc?window.pubAcc():""}
   ${window.collabAcc?window.collabAcc():""}
   ${window.ixAcc?window.ixAcc():""}
@@ -3988,7 +4021,7 @@ function trashV(){
   ${S.trash.length?`<div class="row"><button class="pill${V.cf==="all"?" on":""}" data-a="tempty">${ic("trash")}${V.cf==="all"?t("sure"):t("emptyTrash")}</button></div>`:""}
   ${S.trash.map(it=>`<div class="card li2"><span class="tile" style="background:var(--surf2);color:var(--ac)">${ic(KI[it.kind])}</span><span class="sm1"><b class="tnm">${esc(nm(it))}</b><span class="mut tnm">${esc(sub(it))}</span></span><button class="ib" data-a="trest" data-v="${it.id}" aria-label="${t("restore")}">${ic("undo")}</button><button class="${V.cf===it.id?"pill on":"ib"}" data-a="tdel" data-v="${it.id}" aria-label="${t("delForever")}">${V.cf===it.id?t("sure"):ic("x")}</button></div>`).join("")||`<p class="mut empty">${t("trashEmpty")}</p>`}`;
 }
-const VIEWS={home,web:webV,artist:artistV,settings:setV,covers:coversV,trash:trashV,song:editor};
+const VIEWS={home,web:webV,artist:artistV,settings:setV,covers:coversV,trash:trashV,song:editor,trophies:trophiesV};
 let RR=0,RQ=0;
 let VK0="";
 function vtx(){
@@ -5425,6 +5458,7 @@ function drawerHTML(){
   const li=(v,icn,c,lbl,val)=>`<button class="srow" data-a="dgo" data-v="${v}"><span class="sic" style="--c:${c}">${ic(icn)}</span><span class="sm1"><b>${lbl}</b></span>${val?`<span class="mut sval">${esc(val)}</span>`:""}${ic("next","flip")}</button>`;
   return `<div class="dsc" data-a="drawer"></div><nav class="dpn" aria-label="${dxl("menu")}">
   <div class="sgrp">${li("explore","compass","#4fa3c4",dxl("explore"))}${li("market","wave","#e8873c",dxl("market"))}${li("settings","set","#7d8a99",t("settings"))}${li("acct","user","#d98a3d",t("sAcct"),ACCT&&ACCT.email||"")}${li("data","disk","#c99a3e",t("bkT"))}${li("trash","trash","#8a8078",t("trash"),S.trash.length?String(S.trash.length):"")}</div>
+  <div class="sgrp"><button class="srow" data-a="trophies" data-v="star"><span class="sic" style="--c:#e8b84a">${ic("star")}</span><span class="sm1"><b>Trofeos</b></span>${ic("next","flip")}</button></div>
   <div class="sgrp">${li("help","help","#5aa0c8",t("sHelp"))}${li("fb","pencil","#e0a040",t("fbT"))}${li("tour","star","#e8873c",dxl("tour"))}${li("wel","bulb","#e2896a",dxl("wel"))}</div>
   <div class="dft">Lyricist · v${esc(VER)}<br>© ${new Date().getFullYear()} ${esc(OWNER)}</div></nav>`;
 }
@@ -5463,6 +5497,7 @@ Object.assign(A,{
     else if(v==="settings"){V.sset=null;V.name="settings";render();scrollTo(0,0)}
     else if(v==="acct"||v==="data"||v==="help"){V.name="settings";V.sset=v;V.sdir="in";render();scrollTo(0,0)}
     else if(v==="trash")A.trash();
+    else if(v==="trophies"){V.name="trophies";render();scrollTo(0,0)}
     else if(v==="fb")A.fb();
     else if(v==="tour")setTimeout(()=>tourStart(true),380);
     else if(v==="wel")setTimeout(welcomeStart,380)}
