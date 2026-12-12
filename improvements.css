@@ -1,0 +1,85 @@
+/* Mejoras visuales y de usabilidad para iOS / iPhone */
+/* No modifica la lógica de la app, solo el aspecto y los toques */
+
+/* 1. Respetar el notch y la barra inferior del iPhone */
+body {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* 2. Evitar el zoom automático al tocar campos de texto en iOS */
+input,
+textarea,
+select {
+  font-size: 16px !important;
+}
+
+/* 3. Botones más grandes y fáciles de pulsar con el dedo */
+button,
+[role="button"],
+a.button,
+.btn {
+  min-height: 44px;
+  min-width: 44px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 4. Scroll más suave y sin rebotes raros */
+html {
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}
+
+body {
+  overscroll-behavior-y: contain;
+}
+
+/* 5. Texto legible en pantallas pequeñas */
+@media (max-width: 480px) {
+  body {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.5rem; }
+  h2 { font-size: 1.25rem; }
+}
+
+/* 6. Modo oscuro automático según el sistema */
+@media (prefers-color-scheme: dark) {
+  body {
+    background-color: #121212;
+    color: #e8e8e8;
+  }
+  a {
+    color: #8ab4f8;
+  }
+  button,
+  [role="button"],
+  .btn {
+    background-color: #2a2a2a;
+    color: #f0f0f0;
+    border-color: #444;
+  }
+  input,
+  textarea,
+  select {
+    background-color: #1e1e1e;
+    color: #f0f0f0;
+    border: 1px solid #444;
+  }
+}
+
+/* 7. Evitar que el contenido quede oculto bajo la barra inferior del iPhone */
+.safe-bottom {
+  padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+}
+
+/* 8. Mejora del foco visible (accesibilidad) */
+:focus-visible {
+  outline: 2px solid #4a90e2;
+  outline-offset: 2px;
+}
