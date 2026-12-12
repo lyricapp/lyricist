@@ -146,3 +146,39 @@ const lyricsElement = document.querySelector('.lyrics-container');
 lyricsElement.addEventListener('focus', () => {
   lyricsElement.scrollTop = lyricsElement.scrollHeight;
 });
+/* Contenedor del reproductor flotante */
+.floating-player,
+.mini-player,
+[class*="player"] {
+  max-width: calc(100% - 32px);
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  background-color: #181512;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  box-sizing: border-box;
+  overflow: hidden;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  
+}
+
+/* Fila de controles: evita que se salgan o se pisen */
+.player-controls,
+[class*="controls"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 0 8px;
+  box-sizing: border-box;
+}
+
+.player-controls button,
+[class*="controls"] button {
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+}
