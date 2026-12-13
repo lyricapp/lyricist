@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lyricist-v6';
+const CACHE_NAME = 'lyricist-v8';
 const PRECACHE = [
   './',
   './index.html',
@@ -38,18 +38,34 @@ self.addEventListener('fetch', event => {
         .then(res => res.text())
         .then(html => {
           let injected = html;
+
+          // Inyectar Sentry
+          if (!injected.includes('sentry-cdn.com')) {
+            const sentryScript = `
+              <script
+  src="https://js-de.sentry-cdn.com/55189b16024daeb369531107b69adb04.min.js"
+  crossorigin="anonymous"
+></script>
+            `;
+            injected = injected.replace('</head>', sentryScript + '</head>');
+          }
+
+          // Inyectar CSS
           if (!injected.includes('improvements.css')) {
             injected = injected.replace(
               '</head>',
               '<link rel="stylesheet" href="./improvements.css"></head>'
             );
           }
+
+          // Inyectar JS del teclado
           if (!injected.includes('fix-keyboard.js')) {
             injected = injected.replace(
               '</body>',
               '<script src="./fix-keyboard.js" defer></script></body>'
             );
           }
+
           const response = new Response(injected, {
             headers: { 'Content-Type': 'text/html; charset=utf-8' }
           });
