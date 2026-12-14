@@ -127,3 +127,107 @@ body.exon #expv{padding-bottom:calc(var(--nv,84px) + 40px + env(safe-area-inset-
 .stseg button .i{width:1rem;height:1rem}
 .stseg button.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--acf);font-weight:600}
 :root[data-theme="light"] .stseg{background:rgba(60,40,20,.04)}
+
+/* ==========================================================================
+   Explorar 0.3.1: tarjetas, filtros y estados vacíos con intención
+   ========================================================================== */
+body.exon #expv #expx{visibility:hidden}
+body.exon #expv .pubtop{justify-content:flex-start}
+body.exon #expv .ext{font-size:1.6rem;font-weight:700;letter-spacing:-.02em;margin-inline-start:-40px}
+#expv .ext{color:var(--fg)}
+#expv .exq .q{height:44px;box-sizing:border-box}
+
+/* Filtros rápidos */
+.exf{display:flex;gap:8px;overflow-x:auto;margin:14px -16px 4px;padding:2px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.exf::-webkit-scrollbar{display:none}
+.exf button{all:unset;flex:none;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;font-size:.84rem;color:var(--fg);background:rgba(255,255,255,.05);border:1px solid var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .3s var(--ease,ease),color .3s var(--ease,ease),border-color .3s var(--ease,ease)}
+.exf button span{font-size:.72rem;color:var(--mut)}
+.exf button.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--acf);border-color:transparent;font-weight:600}
+.exf button.on span{color:var(--acf);opacity:.75}
+.exhide{display:none!important}
+
+/* Cabeceras de sección */
+.exs{margin:22px 0 0}
+.exh{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.exh h3{margin:0;font-size:1.05rem;letter-spacing:-.01em}
+
+/* Carrusel de artistas */
+.exr{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:2px 16px 8px;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.exr::-webkit-scrollbar{display:none}
+.exk{all:unset;box-sizing:border-box;position:relative;flex:none;width:142px;height:188px;padding:14px 10px 12px;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;text-align:center;cursor:pointer;scroll-snap-align:start;isolation:isolate;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--rc) 26%,transparent),rgba(255,255,255,.03) 60%);border:1px solid color-mix(in srgb,var(--rc) 30%,var(--line));-webkit-tap-highlight-color:transparent;transition:transform .28s var(--sp,var(--ease,ease))}
+.exk:active{transform:scale(.96)}
+.exkb{position:absolute;inset:-20%;z-index:-1;background:center/cover no-repeat;filter:blur(22px) saturate(1.3) brightness(.55);opacity:.85}
+.exka{width:72px;height:72px;margin-bottom:auto;margin-top:6px;border-radius:50%;background:center/cover var(--surf2);display:grid;place-items:center;color:var(--mut);box-shadow:0 0 0 2px var(--g2),0 0 0 4px color-mix(in srgb,var(--rc) 70%,transparent),0 10px 24px -10px rgba(0,0,0,.7)}
+.exka .i{width:1.8rem;height:1.8rem}
+.exk b{font-size:.9rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg)}
+.exk small{font-size:.74rem;color:var(--mut);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.exkt{display:inline-flex;align-items:center;gap:4px;margin-top:5px;padding:3px 9px;border-radius:999px;font-style:normal;font-size:.68rem;color:var(--fg);background:rgba(255,255,255,.08);max-width:100%;overflow:hidden;white-space:nowrap}
+.exkt .i{width:11px;height:11px}
+.exkt.on i{width:6px;height:6px;border-radius:50%;background:#7fd6a5;box-shadow:0 0 6px #7fd6a5}
+
+/* Tarjeta principal */
+.exhero{position:relative;margin:16px 0 0;padding:18px;border-radius:24px;overflow:hidden;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;
+  background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--ac) 26%,transparent),transparent 70%),rgba(255,255,255,.04);border:1px solid color-mix(in srgb,var(--ac) 26%,var(--line))}
+.exhero b{font-size:1.15rem}
+.exhero p{margin:0;font-size:.86rem;color:var(--mut);line-height:1.45}
+.exhero .pri{margin-top:6px;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:999px;border:0;font:inherit;font-weight:600;color:var(--acf);background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:0 10px 26px -10px var(--ac)}
+.exhs{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,transparent)}
+.exhs .i{width:1.4rem;height:1.4rem}
+.exhero.sm{flex-direction:row;text-align:start;gap:12px;padding:12px 14px}
+.exhero.sm .exhs{width:40px;height:40px;flex:none}
+.exhero.sm b{font-size:.95rem}.exhero.sm p{font-size:.78rem}
+.exhero.sm .pill{flex:none}
+
+/* Comunidad empezando */
+.exstart{margin:16px 0 0;padding:22px 18px;border-radius:24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.exstart b{font-size:1.05rem}
+.exstart p{margin:0 0 6px;font-size:.84rem;color:var(--mut);line-height:1.45}
+.exorb{position:relative;width:120px;height:96px;margin-bottom:4px}
+.exorb span{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;display:grid;place-items:center;color:var(--ac);background:var(--g2);box-shadow:0 0 0 1px var(--line),0 0 24px -4px color-mix(in srgb,var(--ac) 60%,transparent)}
+.exorb i{position:absolute;width:30px;height:30px;border-radius:50%;background:var(--surf2);box-shadow:0 0 0 1px var(--line);animation:exfl 4.4s var(--ease,ease-in-out) infinite}
+.exorb i:nth-child(1){left:4px;top:10px;background:color-mix(in srgb,#e2896a 45%,var(--surf2))}
+.exorb i:nth-child(2){right:2px;top:4px;width:24px;height:24px;background:color-mix(in srgb,#7fd6a5 40%,var(--surf2));animation-delay:-1.4s}
+.exorb i:nth-child(3){right:14px;bottom:0;width:26px;height:26px;background:color-mix(in srgb,#8aa8ff 40%,var(--surf2));animation-delay:-2.8s}
+@keyframes exfl{50%{transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){.exorb i{animation:none}}
+
+/* Secciones vacías */
+.exg{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.03);border:1px dashed var(--line)}
+.exg p{margin:0;flex:1;font-size:.8rem;color:var(--mut);line-height:1.4}
+.exgc{display:flex;flex:none}
+.exgc i{width:26px;height:26px;border-radius:50%;background:var(--surf2);box-shadow:0 0 0 2px var(--g2);margin-inline-start:-8px}
+.exgc i:first-child{margin:0}
+.exg .pill{flex:none}
+
+/* Afina lo que ves */
+.extl{display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:rgba(255,255,255,.035);border:1px solid var(--line)}
+.extr{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.extr+.extr{border-top:1px solid var(--line)}
+.extr .sm1{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.extr b{font-size:.9rem}
+.extr small{font-size:.76rem;color:var(--mut);line-height:1.35;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.extr em{font-style:normal;font-size:.78rem;font-weight:600;color:var(--ac);flex:none}
+.extr.nr{cursor:default}
+.exti{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;color:var(--mut);background:var(--surf2)}
+.exti .i{width:1rem;height:1rem}
+.exti.ok{color:var(--acf);background:linear-gradient(135deg,var(--ac),var(--ac2))}
+.exsw{all:unset;flex:none;position:relative;width:48px;height:28px;border-radius:999px;background:rgba(255,255,255,.12);cursor:pointer;transition:background-color .3s var(--ease,ease)}
+.exsw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .44s var(--sp,var(--ease,ease))}
+.exsw.on{background:linear-gradient(135deg,var(--ac),var(--ac2))}
+.exsw.on i{transform:translateX(20px)}
+:root[data-theme="light"] .exf button,:root[data-theme="light"] .extl,:root[data-theme="light"] .exg,:root[data-theme="light"] .exstart{background:rgba(60,40,20,.04)}
+
+/* ==========================================================================
+   Barra de estado: sin franja blanca ni corte de color
+   ========================================================================== */
+:root{--stb:#29190f}
+:root[data-theme="light"]{--stb:#f5ebdc}
+:root[data-theme="gray"]{--stb:#574d45}
+html{background:var(--stb)}
+/* Si iOS no deja dibujar bajo la barra (zona segura = 0), un fundido del mismo
+   color la une con el fondo. Si la deja, la altura queda en 0. */
+body::before{box-shadow:none}
+#app::before{content:"";position:fixed;top:0;left:0;right:0;z-index:41;pointer-events:none;
+  height:max(0px,calc(34px - env(safe-area-inset-top,0px) * 20));
+  background:linear-gradient(var(--stb),transparent)}
