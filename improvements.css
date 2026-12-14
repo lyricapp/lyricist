@@ -52,18 +52,18 @@ body::after{display:none!important}
   padding:calc(env(safe-area-inset-top,0px) + 8px) 16px 10px;
   background:none;border:0;box-shadow:none;
 }
-.hd::before{
-  content:"";position:absolute;inset:0 0 -30px;z-index:-1;pointer-events:none;
-  background:var(--bgtop);
-  -webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);
-          mask-image:linear-gradient(#000 calc(100% - 30px),transparent);
-}
+/* Cabecera opaca con el mismo fondo de Lyricist: las tarjetas se cortan limpias y
+   nunca se ven detrás (sin máscaras ni pseudo-capas, que iOS pinta mal en sticky) */
+.hd{background:var(--bgtop)!important}
+.hd::before{display:none!important}
 
 /* El velo superior es el mismo degradado del fondo, a tamaño de pantalla:
    cubre el contenido sin dejar ninguna línea ni cambio de tono. */
 :root{--bgtop:radial-gradient(120% 70% at 50% -8%,var(--g1) 0%,var(--g2) 46%,var(--g3) 100%) 0 0/100vw 100vh no-repeat}
 
-/* Resto de pantallas: fundido suave bajo la barra de estado, sin borde */
+/* Zona de la hora y la batería: siempre cubierta con el fondo de la app */
+body::after{display:block!important;content:"";position:fixed;top:0;left:0;right:0;z-index:45;pointer-events:none;height:env(safe-area-inset-top,0px);background:var(--bgtop)}
+/* Resto de pantallas: además, fundido suave bajo la barra de estado */
 body:not([data-view="home"])::after{
   display:block!important;content:"";position:fixed;top:0;left:0;right:0;z-index:13;pointer-events:none;
   height:calc(env(safe-area-inset-top,0px) + 18px);
@@ -231,3 +231,96 @@ body::before{box-shadow:none}
 #app::before{content:"";position:fixed;top:0;left:0;right:0;z-index:41;pointer-events:none;
   height:max(0px,calc(34px - env(safe-area-inset-top,0px) * 20));
   background:linear-gradient(var(--stb),transparent)}
+
+/* Explorar: cabecera fija y opaca, mismo fondo que la app hasta el borde superior */
+#expv{background:var(--bgtop);padding-top:0!important;overflow-x:hidden;touch-action:pan-y}
+#expv .exhd{position:sticky;top:0;z-index:5;margin:0 -16px;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 10px;background:var(--bgtop)}
+#expv .exhd .pubtop{margin-bottom:10px}
+#expv .exhd .exq{margin-bottom:0}
+
+/* Explorar: los botones se hunden al pulsar (sin escalar ni mover el diseño) */
+#expv button:active{transform:none}
+.extr{transition:background-color .18s var(--ease,ease),box-shadow .18s var(--ease,ease)}
+.extr:active{background:rgba(0,0,0,.22);box-shadow:inset 0 3px 10px rgba(0,0,0,.45)}
+.extr:active .exti,.extr:active .sm1,.extr:active em{transform:translateY(1px)}
+.exk{transition:box-shadow .18s var(--ease,ease),filter .18s var(--ease,ease)}
+.exk:active{transform:none;filter:brightness(.88);box-shadow:inset 0 4px 14px rgba(0,0,0,.5)}
+.exf button:active,.exhero .pri:active,#expv .pill:active{transform:none;filter:brightness(.88);box-shadow:inset 0 2px 8px rgba(0,0,0,.4)}
+.exsw:active i{width:26px}
+.exsw.on:active i{transform:translateX(16px)}
+/* El scroll vertical nunca se confunde con el horizontal */
+.exr,.exf{touch-action:pan-x pan-y;overscroll-behavior-x:contain}
+
+/* ==========================================================================
+   Portadas: formatos flotando, sin tarjeta, y puntos que se pueden arrastrar
+   ========================================================================== */
+.cca{padding:10px 16px 4px;gap:4px}
+.csl.card{flex:0 0 60%;min-height:0;padding:0;gap:10px;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:0;overflow:visible;
+  transition:opacity .44s var(--sp,var(--ease,ease)),transform .44s var(--sp,var(--ease,ease))}
+.csl.card::before,.csl.card::after{display:none!important}
+.csl:not(.cur){opacity:.42;transform:scale(.9)}
+.csl .pvw{order:1;padding:0;overflow:visible;filter:drop-shadow(0 18px 26px rgba(0,0,0,.55))}
+.csl .csh{order:2;justify-content:center;text-align:center;gap:8px}
+.csl .csh .sm1{align-items:center}
+.csl .csh b{font-size:.9rem}
+.csl .csh .mut{font-size:.72rem}
+.csl .arw{width:22px}
+.csl .pvphone{width:132px}
+.csl .pvcard{max-width:210px}
+
+.ccdots{height:30px;margin:6px auto 12px;padding:0 12px;gap:8px;width:max-content;max-width:100%;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--line);touch-action:none;-webkit-user-select:none;user-select:none}
+.ccdots i{position:relative;width:7px;height:7px;border-radius:4px;transition:width .44s var(--sp,var(--ease,ease)),background-color .3s var(--ease,ease)}
+.ccdots i::before{content:"";position:absolute;inset:-11px -4px}
+.ccdots i.on{width:22px;box-shadow:0 0 8px -1px var(--ac)}
+.ccdots.drag i.on{width:26px}
+:root[data-theme="light"] .ccdots{background:rgba(60,40,20,.04)}
+
+/* Más espacio para la zona de recorte */
+#cv{max-height:62vh}
+.csl .csh{width:100%;min-width:0}
+.csl .arw{display:none}
+.csl .csh .sm1{width:100%;min-width:0}
+.csl .csh b{white-space:normal;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance}
+.cca{gap:22px}
+.csl.card{flex-basis:56%}
+.csl .csh b{font-size:.82rem}
+
+/* ==========================================================================
+   Barra inferior: luz que se desliza detrás del cristal y Perfil con tu foto
+   ========================================================================== */
+.nav{position:relative;overflow:visible;isolation:isolate;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015) 40%,rgba(0,0,0,.12)),var(--pl);
+  border-color:rgba(255,255,255,.09);box-shadow:0 18px 40px -18px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.08)}
+.nav .nb1,.nav .plus{position:relative;z-index:1}
+.nlit{position:absolute;z-index:0;left:0;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--ac) 38%,transparent),color-mix(in srgb,var(--ac) 10%,transparent) 60%,transparent);
+  transform:translateX(var(--lx,0px));transition:transform .44s var(--sp,cubic-bezier(.34,1.3,.64,1)),opacity .3s var(--ease,ease);opacity:0;will-change:transform}
+.nlit::after{content:"";position:absolute;left:50%;top:-1px;width:26px;height:2px;margin-left:-13px;border-radius:2px;background:var(--ac);box-shadow:0 0 10px 1px var(--ac);opacity:.85;top:calc(50% - 31px)}
+.nav .nb1 .i{transition:transform .44s var(--sp,var(--ease,ease)),color .3s var(--ease,ease)}
+.nav .nb1.on .i{transform:translateY(-1px)}
+.nav .nb1 span{transition:color .3s var(--ease,ease)}
+/* Perfil: foto en un anillo */
+.nbav{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:center/cover var(--surf2);color:var(--mut);font-style:normal;
+  box-shadow:0 0 0 1.5px var(--g2),0 0 0 3px rgba(255,255,255,.18);transition:box-shadow .3s var(--ease,ease),transform .44s var(--sp,var(--ease,ease))}
+.nbav .i{width:15px;height:15px}
+.nav .nb1.on .nbav{transform:translateY(-1px);box-shadow:0 0 0 1.5px var(--g2),0 0 0 3px var(--ac),0 0 12px -2px var(--ac)}
+.nav .nb1.nbme{gap:3px}
+:root[data-theme="light"] .nav{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.75)),var(--pl);border-color:rgba(60,40,20,.1)}
+:root[data-theme="light"] .nbav{box-shadow:0 0 0 1.5px #fff,0 0 0 3px rgba(60,40,20,.2)}
+@media (prefers-reduced-motion:reduce){.nlit{transition:opacity .2s}}
+.nclip{position:absolute;inset:0;z-index:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.nbav{width:22px;height:22px;margin:-1px 0}
+.nbav .i{width:13px;height:13px}
+.nav .nb1.nbme{gap:2px}
+
+/* ==========================================================================
+   Tarjetas de canciones con más peso
+   ========================================================================== */
+:root:not([data-theme="light"]) .card.glass:not(.on){
+  border-color:rgba(255,255,255,.11);border-top-color:rgba(255,255,255,.2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -1px 0 rgba(0,0,0,.35),0 2px 4px -1px rgba(0,0,0,.45),0 24px 44px -24px rgba(0,0,0,.9)}
+.card.glass .sh{gap:14px}
+.card.glass .tile{width:50px;height:50px;border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 18px -8px rgba(0,0,0,.75)}
+.card.glass .sttl{font-weight:700;font-size:1.16rem;letter-spacing:-.015em}
+.card.glass .badge{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 28%,transparent)}
+.card.glass .badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor}
