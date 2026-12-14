@@ -53,12 +53,30 @@ body::after{display:none!important}
   background:none;border:0;box-shadow:none;
 }
 .hd::before{
-  content:"";position:absolute;inset:0 0 -26px;z-index:-1;pointer-events:none;
-  background:color-mix(in srgb,var(--g2) 84%,transparent);
-  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
-  -webkit-mask-image:linear-gradient(#000 66%,transparent);
-          mask-image:linear-gradient(#000 66%,transparent);
+  content:"";position:absolute;inset:0 0 -30px;z-index:-1;pointer-events:none;
+  background:var(--bgtop);
+  -webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);
+          mask-image:linear-gradient(#000 calc(100% - 30px),transparent);
 }
+
+/* El velo superior es el mismo degradado del fondo, a tamaño de pantalla:
+   cubre el contenido sin dejar ninguna línea ni cambio de tono. */
+:root{--bgtop:radial-gradient(120% 70% at 50% -8%,var(--g1) 0%,var(--g2) 46%,var(--g3) 100%) 0 0/100vw 100vh no-repeat}
+
+/* Resto de pantallas: fundido suave bajo la barra de estado, sin borde */
+body:not([data-view="home"])::after{
+  display:block!important;content:"";position:fixed;top:0;left:0;right:0;z-index:13;pointer-events:none;
+  height:calc(env(safe-area-inset-top,0px) + 18px);
+  background:var(--bgtop);
+  -webkit-mask-image:linear-gradient(#000 55%,transparent);
+          mask-image:linear-gradient(#000 55%,transparent);
+}
+
+/* Pestañas de Comunidad: caben siempre en una fila y se deslizan si hace falta */
+#cmbox{min-width:0;max-width:100%}
+.cmtabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;width:100%;box-sizing:border-box}
+.cmtabs .pill{min-width:0!important;width:100%;justify-content:center;padding:8px 2px;font-size:.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
+.cmtabs .pill>.i{display:none}
 
 /* Fila superior: menú · logotipo · avatar, con medidas compactas */
 .hd .hdtop{align-items:center;min-height:46px;margin:0}
