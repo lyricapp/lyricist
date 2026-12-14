@@ -108,7 +108,7 @@ input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
 :root[data-theme="light"] .bb:not(.e1):not(.on){background:linear-gradient(180deg,#fff,rgba(255,255,255,.65));box-shadow:0 0 0 1px rgba(60,40,20,.1),0 0 0 3px rgba(60,40,20,.04),0 3px 8px -2px rgba(60,40,20,.25),inset 0 1px 0 #fff}
 .chip{background:var(--surf);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:.875rem;display:inline-flex;gap:8px;flex:none}
 .lk{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;display:inline}
-#ta{display:block;width:100%;min-height:calc(var(--vh0,600px)*.5);overflow:hidden;background:transparent;border:0;resize:none;padding:10px 2px;line-height:1.6;color:var(--fg);border-radius:0}
+#ta{display:block;width:100%;min-height:calc(var(--vh0,600px)*.5);overflow:hidden;background:transparent;border:0;resize:none;padding:10px 2px 120px;line-height:1.6;color:var(--fg);border-radius:0}
 #ta:focus{outline:none}
 .pl{position:fixed;z-index:20;width:340px;background:var(--pl);border:1px solid var(--line);border-radius:24px;box-shadow:0 20px 50px -12px rgba(0,0,0,.6);padding:10px 14px 14px;touch-action:none;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
 .pl.min{width:270px!important}
@@ -196,6 +196,9 @@ button:disabled,button[disabled]{opacity:.38;pointer-events:none}
 #lp,#mkb,#eqb,#lb{width:calc(36px*var(--k));height:calc(36px*var(--k))}
 .pl:not(.bub) .pn{font-size:calc(.9rem*var(--k))}
 .pl:not(.bub) .tm{font-size:calc(.75rem*var(--k))}
+.pl .tm{align-items:center;gap:8px}
+.pl .tm .mkx{width:28px!important;height:28px!important;min-width:0;min-height:0;flex:none;margin:0 auto}
+
 .pl:not(.bub) #wave{height:calc(120px*var(--k));margin-block:calc(-2px*var(--k)) calc(-12px*var(--k));-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(180deg,transparent,#000 26%,#000 74%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(180deg,transparent,#000 26%,#000 74%,transparent);mask-composite:intersect}
 .pl:not(.bub) .eq{font-size:calc(.8rem*var(--k))}
 .pl.bub .i{width:1.1rem!important;height:1.1rem!important}
@@ -1403,8 +1406,8 @@ details.acc[open] .acv{transform:rotate(90deg)}
   <div class="pb">
     <video id="vid" muted playsinline hidden></video><audio id="bgau" playsinline hidden></audio>
     <canvas id="wave"></canvas>
-    <div class="tm"><span id="pt">0:00</span><span id="pd">0:00</span></div>
-    <div class="ctl"><div class="g"><button class="pill" id="sp" data-a="speed">1×</button><button class="ib" id="lp" data-a="loop"></button></div><div class="g"><button class="ib sk" id="bprev" data-a="skb"></button><button class="ib big" id="pp2" data-a="play"></button><button class="ib sk" id="bnext" data-a="skf"></button></div><div class="g"><button class="ib" id="mkb" data-a="mark"></button><button class="ib" id="eqb" data-a="eq"></button><button class="ib" id="lb" data-a="lib"></button></div></div>
+    <div class="tm"><span id="pt">0:00</span><button class="ib mkx" id="mkb" data-a="mark" aria-label="Marcas"></button><span id="pd">0:00</span></div>
+    <div class="ctl"><div class="g"><button class="pill" id="sp" data-a="speed">1×</button><button class="ib" id="lp" data-a="loop"></button><button class="ib" id="lb" data-a="lib" aria-label="Audios"></button></div><div class="g"><button class="ib sk" id="bprev" data-a="skb"></button><button class="ib big" id="pp2" data-a="play"></button><button class="ib sk" id="bnext" data-a="skf"></button></div><div class="g"><button class="ib" id="eqb" data-a="eq"></button></div></div>
     <div class="row mk" id="mk"></div>
     <div class="eq" id="eq" hidden><label><span id="l0"></span><input type="range" min="-12" max="12" value="0" data-i="eq0"></label><label><span id="l1"></span><input type="range" min="-12" max="12" value="0" data-i="eq1"></label><label><span id="l2"></span><input type="range" min="-12" max="12" value="0" data-i="eq2"></label><button class="pill" id="eqf" data-a="eqreset"></button></div>
   </div>
@@ -1970,7 +1973,7 @@ $("#grip").innerHTML=ic("grip");$("#lp").innerHTML=ic("repeat");$("#mkb").innerH
 /* arrastrar, pellizcar con dos dedos o usar la esquina para cambiar el tamaño */
 const ph=$("#ph"),ptrs=new Map();let dx=0,dy=0,dr=false,pd0=0,pw0=0,rzOn=false,rx=0,rw=0,pinchEngaged=false;
 const dragBlock=e=>e.target.closest("button,#wave,#rz");
-pl.addEventListener("pointerdown",e=>{if(S.dock||S.bub||ptrs.size>1||dragBlock(e))return;const r=pl.getBoundingClientRect();dx=e.clientX-r.left;dy=e.clientY-r.top;dr=true;TL.on=true;document.body.classList.add("tlock");pl.setPointerCapture(e.pointerId)});
+pl.addEventListener("pointerdown",e=>{if(S.dock||S.bub||ptrs.size>1||dragBlock(e)||!e.target.closest("#ph")||e.target.closest("button"))return;const r=pl.getBoundingClientRect();dx=e.clientX-r.left;dy=e.clientY-r.top;dr=true;TL.on=true;document.body.classList.add("tlock");pl.setPointerCapture(e.pointerId)});
 pl.addEventListener("pointermove",e=>{if(!dr||ptrs.size>1)return;pl.style.left=Math.min(Math.max(0,e.clientX-dx),innerWidth-pl.offsetWidth)+"px";pl.style.top=Math.min(Math.max(0,e.clientY-dy),innerHeight-pl.offsetHeight)+"px"});
 const tlOff=()=>{if(dr)saveFloat();dr=false;if(!bd&&!rzOn&&ptrs.size<2){TL.on=false;document.body.classList.remove("tlock")}};
 pl.addEventListener("pointerup",tlOff);
