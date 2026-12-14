@@ -324,3 +324,87 @@ body::before{box-shadow:none}
 .card.glass .sttl{font-weight:700;font-size:1.16rem;letter-spacing:-.015em}
 .card.glass .badge{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 28%,transparent)}
 .card.glass .badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor}
+
+/* ==========================================================================
+   Tema claro: botones activos con el acento de Lyricist (sin el tono que rota)
+   ========================================================================== */
+:root[data-theme="light"] :is(.pill,.ib).on{
+  color:var(--fg);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 12%,#fff),color-mix(in srgb,var(--ac) 20%,#fff));
+  border-color:color-mix(in srgb,var(--ac) 55%,transparent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 12%,transparent),0 4px 12px -6px color-mix(in srgb,var(--ac) 55%,transparent)}
+:root[data-theme="light"] :is(.pill,.ib).on .i{color:var(--ac)}
+
+/* ==========================================================================
+   Encima de la cabecera: el color del tema tapa lo que iOS enseña bajo la hora
+   ========================================================================== */
+.hd::after,#expv .exhd::after{content:"";position:absolute;left:0;right:0;bottom:100%;height:400px;background:var(--stb);pointer-events:none}
+#app::after{content:"";position:fixed;left:0;right:0;top:-400px;height:400px;background:var(--stb);z-index:46;pointer-events:none}
+
+/* ==========================================================================
+   Redes sociales: editor por red y iconos discretos en el perfil público
+   ========================================================================== */
+.soced{display:flex;flex-direction:column;gap:6px;margin:14px 0 8px}
+.soced>p{margin:0 0 4px;font-size:.78rem}
+.socr{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 6px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid var(--line);transition:opacity .3s var(--ease,ease)}
+.socr input{flex:1;min-width:0;border:0!important;background:none!important;box-shadow:none!important;padding:8px 2px!important;color:var(--fg)}
+.socr input:focus{outline:none}
+.soci{width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center;color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent)}
+.soci .i{width:18px;height:18px}
+.socr.emp .soci{color:var(--mut);background:var(--surf2)}
+.socr.off:not(.emp) .soci,.socr.off:not(.emp) input{opacity:.45}
+.socsw{all:unset;flex:none;position:relative;width:42px;height:24px;border-radius:999px;background:rgba(255,255,255,.12);cursor:pointer;transition:background-color .3s var(--ease,ease)}
+.socsw i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.35);transition:transform .44s var(--sp,var(--ease,ease))}
+.socsw.on{background:linear-gradient(135deg,var(--ac),var(--ac2))}
+.socsw.on i{transform:translateX(18px)}
+.socr.emp .socsw{opacity:.35;pointer-events:none}
+:root[data-theme="light"] .socr{background:rgba(60,40,20,.03)}
+:root[data-theme="light"] .socsw{background:rgba(60,40,20,.14)}
+
+.publk{gap:10px;margin-top:10px}
+.publk a.psoc{width:40px;height:40px;padding:0;justify-content:center;border-radius:50%;color:var(--fg);
+  background:color-mix(in srgb,var(--rc,var(--ac)) 14%,rgba(255,255,255,.04));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rc,var(--ac)) 32%,transparent);
+  transition:filter .18s var(--ease,ease),box-shadow .18s var(--ease,ease)}
+.publk a.psoc .i{width:19px;height:19px}
+.publk a.psoc:active{filter:brightness(.85);box-shadow:inset 0 2px 8px rgba(0,0,0,.4),inset 0 0 0 1px color-mix(in srgb,var(--rc,var(--ac)) 32%,transparent)}
+.soced{width:auto!important;max-width:100%;min-width:0;box-sizing:border-box;align-self:stretch;overflow:hidden}
+.socr{box-sizing:border-box;min-width:0;max-width:100%}
+.socr input{width:auto!important}
+
+/* ==========================================================================
+   Guía: más foco, más contraste, siempre legible en cualquier tema
+   ========================================================================== */
+html.tlock,html.tlock body{overscroll-behavior:none;touch-action:none}
+#tour .th{box-shadow:0 0 0 9999px rgba(6,4,3,.84);border-radius:20px}
+#tour .th::after{inset:-3px;border-radius:23px;border:2px solid var(--ac);box-shadow:0 0 26px 4px color-mix(in srgb,var(--ac) 55%,transparent),inset 0 0 14px -4px color-mix(in srgb,var(--ac) 60%,transparent);animation:thp 2.4s ease-in-out infinite}
+#tour .tb{color:#f6efe6;padding:18px 18px 12px;border-radius:24px;
+  background:radial-gradient(120% 100% at 0% 0%,color-mix(in srgb,var(--ac) 26%,transparent),transparent 60%),linear-gradient(160deg,#2b1b11,#140d09);
+  border:1px solid color-mix(in srgb,var(--ac) 45%,transparent);box-shadow:0 24px 60px -16px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.08)}
+#tour .tb b{font-size:1.22rem;letter-spacing:-.01em;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+#tour .tb p{color:#eadccb;opacity:1;font-size:.95rem}
+#tour .tdots{gap:4px}
+#tour .tdots i{flex:1;height:3px;width:auto;border-radius:2px;background:rgba(255,255,255,.14);transition:background-color .44s var(--sp,var(--ease,ease))}
+#tour .tdots i.on{background:linear-gradient(90deg,var(--ac),var(--ac2));box-shadow:0 0 8px -1px var(--ac)}
+#tour .tsk{color:#b8a693}
+#tour .tap{color:var(--ac)}
+#tour .tb .pri{border:0;color:var(--acf);background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:0 8px 22px -8px var(--ac);font-weight:700}
+:root[data-theme="light"] #tour .tb{--ac:#f0a35c;--ac2:#e2896a;--acf:#1d1008}
+#tour .tdots i.past{background:color-mix(in srgb,var(--ac) 55%,rgba(255,255,255,.14))}
+
+/* ==========================================================================
+   Bienvenida: saludo personal y cierre con vinilo
+   ========================================================================== */
+#wel .whey{display:inline-block;justify-self:center;padding:6px 14px;border-radius:999px;font-size:.9rem;font-weight:600;color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 30%,transparent);animation:wsl .6s var(--sp,var(--ease)) both}
+#wel .wst.wfin h2{font-size:1.85rem}
+.wvin{position:relative;width:170px;height:170px;display:grid;place-items:center}
+.wvr{position:relative;width:150px;height:150px;border-radius:50%;display:grid;place-items:center;font-style:normal;
+  background:repeating-radial-gradient(circle at 50% 50%,#141010 0 2px,#1d1716 2px 4px),#141010;
+  box-shadow:0 0 0 1px rgba(255,255,255,.06),0 18px 40px -12px rgba(0,0,0,.8),0 0 60px -6px color-mix(in srgb,var(--ac) 55%,transparent);animation:wspin 7s linear infinite}
+.wvr::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent 0 12%,rgba(255,255,255,.09) 16%,transparent 22% 62%,rgba(255,255,255,.06) 66%,transparent 72%)}
+.wvr b{position:relative;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:1.5rem;color:var(--acf);background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:inset 0 0 0 4px rgba(0,0,0,.12)}
+.wvr b::after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:#141010}
+.wvin span{position:absolute;color:var(--ac);font-size:1.3rem;opacity:0;animation:wnote 3.6s var(--ease,ease-out) infinite}
+.wvin .wn1{left:0;top:40%}.wvin .wn2{right:4px;top:18%;animation-delay:1.2s}.wvin .wn3{right:16%;bottom:6%;animation-delay:2.4s}
+@keyframes wspin{to{transform:rotate(360deg)}}
+@keyframes wnote{0%{opacity:0;transform:translateY(8px) scale(.8)}25%{opacity:.9}100%{opacity:0;transform:translateY(-34px) scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.wvr,.wvin span{animation:none}.wvin span{opacity:.6}}
