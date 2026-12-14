@@ -4805,8 +4805,8 @@ const myInfl=()=>String((S.artist||{}).infl||"").split(",").map(nrm).filter(Bool
 function simScore(a,b){let s=0;if(a.genre&&b.genre&&nrm(a.genre)===nrm(b.genre))s+=2;const ia=(Array.isArray(a.influences)?a.influences:a.inflArr||[]).map(nrm),ib=(Array.isArray(b.influences)?b.influences:[]).map(nrm);ia.forEach(x=>{if(x&&ib.includes(x))s+=3});return s}
 async function expRender(box){
   const me=typeof UID!=="undefined"?UID:null,A0=S.artist||{};
-  box.innerHTML=`<p class="mut pubmsg">${px("loading")}</p>`;
-  if(!cli()||!navigator.onLine){box.innerHTML=`<p class="mut pubmsg">${px("offline")}</p>`;return}
+  const keep=!!box.querySelector(".exs,.exstart");if(!keep)box.innerHTML=`<p class="mut pubmsg">${px("loading")}</p>`;
+  if(!cli()||!navigator.onLine){if(!keep)box.innerHTML=`<p class="mut pubmsg">${px("offline")}</p>`;return}
   let all=[];try{all=(await expProfiles()).filter(x=>x.user_id!==me)}catch(e){box.innerHTML=`<p class="mut pubmsg">${px("fail")}</p>`;return}
   const c=cli(),nowI=new Date().toISOString();let colIds=new Set(),rtIds=null;
   try{const [r1,r2]=await Promise.all([c.from("collabs").select("user_id").gt("expires_at",nowI).limit(200),c.from("challenges").select("id").lte("starts_at",nowI).gte("ends_at",nowI).limit(3)]);
@@ -4849,8 +4849,8 @@ async function expRender(box){
 function openExplore(){
   if(document.getElementById("expv"))return;
   const el=document.createElement("div");el.id="expv";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");if(lng()===3)el.dir="rtl";
-  el.innerHTML=`<div class="pvin"><div class="pubtop"><button class="ib" id="expx" aria-label="${px("close")}">${icn("x")}</button><b class="ext">${ex("title")}</b><span style="width:40px"></span></div>
-  <div class="sbx exq">${icn("search")}<input id="expq" class="q" type="search" placeholder="${E(ex("srch"))}" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></div><div id="expres" hidden></div><div id="expbody"></div></div>`;
+  el.innerHTML=`<div class="pvin"><div class="exhd"><div class="pubtop"><button class="ib" id="expx" aria-label="${px("close")}">${icn("x")}</button><b class="ext">${ex("title")}</b><span style="width:40px"></span></div>
+  <div class="sbx exq">${icn("search")}<input id="expq" class="q" type="search" placeholder="${E(ex("srch"))}" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></div></div><div id="expres" hidden></div><div id="expbody"></div></div>`;
   document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add("in"));document.documentElement.classList.add("pubopen");
   const close=()=>{el.classList.remove("in");if(!document.getElementById("pubv"))document.documentElement.classList.remove("pubopen");setTimeout(()=>el.remove(),260)};
   el.querySelector("#expx").onclick=close;
@@ -4865,7 +4865,8 @@ function openExplore(){
       res.innerHTML=(data&&data.length)?`<div class="exgrid">${data.map(chip).join("")}</div>`:`<p class="mut pubmsg">${px("noRes")}</p>`;
       res.querySelectorAll(".exch").forEach(b=>b.onclick=()=>openPub(b.dataset.h,false))}catch(e){if(my===seq)res.innerHTML=`<p class="mut pubmsg">${px("fail")}</p>`}
   },280)});
-  window._expRefresh=()=>{EXC.t=0;expRender(body)};
+  window._expRefresh=()=>{const sw=body.querySelector(".exsw");if(sw){const on=!!(S.artist||{}).nearok;sw.classList.toggle("on",on);sw.setAttribute("aria-checked",on?"true":"false")}
+    const y=el.scrollTop;EXC.t=0;Promise.resolve(expRender(body)).then(()=>{el.scrollTop=y})};
 }
 window.openExplore=openExplore;
 async function fillSimilar(p,box){
@@ -5662,7 +5663,7 @@ Object.assign(A,{
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.getElementById("tour"))tourEnd();else if(V.drawer){V.drawer=false;drawerUI()}}});
 
 /* Guía interactiva: se muestra una vez por cada compilación nueva (cambia TOUR_ID en cada entrega) */
-const TOUR_ID="0.3.1-barra";
+const TOUR_ID="0.3.1-estudio";
 const TOUR=[
   {k:8,sel:'.hd .row.sr',pre:()=>{if(V.name!=="home"){V.name="home";render()}scrollTo(0,0)}},
   {k:9,sel:'.hd .avbtn',pre:()=>{if(V.name!=="home"){V.name="home";render()}scrollTo(0,0)},act:()=>A.tab(null,"artist")},
@@ -6287,8 +6288,20 @@ window.bar=function(){
   const b=$("#bar");document.body.classList.toggle("nonav",V.name==="song");
   if(V.name==="song"){b.innerHTML="";return}
   b.innerHTML=`${V.menu?`<div class="scr" data-a="menu"></div><div class="menu"><button class="pri" data-a="newsong">${ic("note")}${t("newsong")}</button><button data-a="newfolder">${ic("folder")}${t("newfolder")}</button><label class="mlbl">${ic("image")}${t("cimg")}<input type="file" accept="image/*" data-c="newcover" hidden></label></div>`:""}
-    <nav class="nav">${NAV.map(n=>n?`<button class="nb1${isOn(n[0])?" on":""}" data-a="tab" data-v="${n[0]}">${ic(n[1])}<span>${lab(n)}</span></button>`:`<button class="plus" data-a="menu" aria-label="+">${ic(V.menu?"x":"plus")}</button>`).join("")}</nav>`;
+    <nav class="nav"><i class="nclip" aria-hidden="true"><i class="nlit"></i></i>${NAV.map(n=>n?`<button class="nb1${isOn(n[0])?" on":""}${n[0]==="artist"?" nbme":""}" data-a="tab" data-v="${n[0]}">${n[0]==="artist"?meIc():ic(n[1])}<span>${lab(n)}</span></button>`:`<button class="plus" data-a="menu" aria-label="+">${ic(V.menu?"x":"plus")}</button>`).join("")}</nav>`;
+  placeLit();
 };
+/* Perfil con tu foto, como en las redes */
+const meIc=()=>{const ph=(S.artist||{}).photo;return `<i class="nbav"${ph?` style="background-image:url(${ph})"`:""}>${ph?"":ic("user")}</i>`};
+/* Luz que se desliza detrás del cristal hasta la sección activa */
+let litX=null;
+function placeLit(){const nav=document.querySelector("#bar .nav");if(!nav)return;const L=nav.querySelector(".nlit"),on=nav.querySelector(".nb1.on");if(!L)return;
+  if(!on){L.style.opacity="0";return}
+  const x=on.offsetLeft+on.offsetWidth/2;
+  if(litX==null||RMQ.matches){L.style.transition="none";L.style.setProperty("--lx",x+"px");L.style.opacity="1";litX=x;return}
+  L.style.transition="none";L.style.setProperty("--lx",litX+"px");L.style.opacity="1";void L.offsetWidth;
+  L.style.transition="";requestAnimationFrame(()=>{L.style.setProperty("--lx",x+"px")});litX=x}
+addEventListener("resize",()=>{litX=null;placeLit()});
 /* Explorar como pestaña: la barra queda por encima del explorador */
 const sync=()=>{const on=expOpen()&&!document.querySelector(OVL);const was=document.body.classList.contains("exon");document.body.classList.toggle("exon",on);if(on!==was||expOpen()!==sync.e){sync.e=expOpen();if(V.name!=="song")bar()}};
 new MutationObserver(sync).observe(document.body,{childList:true});
@@ -6306,8 +6319,39 @@ const top=()=>V.name==="covers"||(!V.stats&&!V.learn&&!V.alf&&!(V.lf&&(V.lf==="n
 const wrap=k=>{const f=VIEWS[k];VIEWS[k]=function(){f.apply(this,arguments);V.sto=k==="covers"?"cov":"lib";if(!top())return;
   const hd=document.querySelector("#app>.hd");if(!hd)return;const h=hd.querySelector("h2");if(h)h.textContent=L("studio");hd.insertAdjacentHTML("beforeend",seg())}};
 wrap("web");wrap("covers");
-/* Guía: paso de la barra nueva */
-try{const i=TOUR.findIndex(x=>x.k===2);TOUR.splice(i<0?TOUR.length:i,0,{k:11,sel:'.nav [data-v="studio"]',pre:()=>{if(V.name!=="home"){V.name="home";render()}scrollTo(0,0)}})}catch(e){}
+/* Portadas: formato activo resaltado y puntos que se arrastran */
+const curMark=()=>document.querySelectorAll(".csl").forEach(x=>x.classList.toggle("cur",x.dataset.v===C.pre));
+const cSel0=window.cSel;if(typeof cSel0==="function")window.cSel=function(id){cSel0.apply(this,arguments);curMark()};
+const fCov=VIEWS.covers;VIEWS.covers=function(){fCov.apply(this,arguments);curMark();
+  const d=document.querySelector(".ccdots");if(!d)return;let on=false,last="";
+  const pick=x=>{const ds=[...d.querySelectorAll("i")];let best=null,bd=1e9;ds.forEach(i=>{const r=i.getBoundingClientRect(),c=r.left+r.width/2,q=Math.abs(c-x);if(q<bd){bd=q;best=i}});
+    if(best&&best.dataset.v!==last){last=best.dataset.v;cGo(last,true);cSel(last)}};
+  d.addEventListener("pointerdown",e=>{on=true;last=C.pre;d.classList.add("drag");try{d.setPointerCapture(e.pointerId)}catch(_){}pick(e.clientX);e.preventDefault()});
+  d.addEventListener("pointermove",e=>{if(on)pick(e.clientX)});
+  const end=()=>{on=false;d.classList.remove("drag")};d.addEventListener("pointerup",end);d.addEventListener("pointercancel",end);
+  d.querySelectorAll("i").forEach(i=>i.removeAttribute("data-a"));
+};
+/* Guía: cada cambio de sitio, explicado paso a paso */
+try{Object.assign(DRX,{
+  d8:["Búsqueda y filtros viven ahora en la cabecera, que se queda fija arriba con el mismo fondo de Lyricist: tus canciones pasan por debajo sin transparentarse.","Search and filters now live in the header, which stays fixed on top with Lyricist’s own background: your songs slide under it without showing through.","搜索和筛选现在位于页眉,页眉固定在顶部,与 Lyricist 背景一致:歌曲从下方滑过,不会透出来。","البحث والتصفية الآن في الترويسة، وهي ثابتة في الأعلى بخلفية Lyricist نفسها: تمر أغانيك تحتها دون أن تظهر من خلالها.","Pencarian dan filter kini ada di header yang tetap di atas dengan latar Lyricist: lagumu lewat di bawahnya tanpa tembus pandang.","La recherche et les filtres sont dans l’en-tête, fixé en haut avec le fond de Lyricist : tes chansons passent dessous sans transparaître."],
+  t12:["Explorar, ahora en la barra","Explore, now in the bar","探索,现在在底部栏","الاستكشاف، الآن في الشريط","Jelajahi, sekarang di bilah","Explorer, maintenant dans la barre"],
+  d12:["Antes estaba escondido en tu perfil. Ahora es una pestaña: descubre artistas por estilo, influencias, ciudad y retos, y deja la barra siempre a mano.","It used to be tucked inside your profile. Now it’s a tab: discover artists by style, influences, city and challenges, with the bar always at hand.","以前藏在你的主页里,现在是一个标签页:按风格、灵感来源、城市和挑战发现艺术家。","كان مخفيًا في ملفك. الآن أصبح تبويبًا: اكتشف الفنانين حسب الأسلوب والمؤثرات والمدينة والتحديات.","Dulu tersembunyi di profilmu. Kini jadi tab: temukan artis menurut gaya, pengaruh, kota, dan tantangan.","Il était caché dans ton profil. C’est maintenant un onglet : découvre des artistes par style, influences, ville et défis."],
+  t13:["Estudio: Biblioteca y Portadas juntas","Studio: Library and Covers together","工作室:资料库与封面合一","الاستوديو: المكتبة والأغلفة معًا","Studio: Pustaka dan Sampul jadi satu","Studio : Bibliothèque et Pochettes réunies"],
+  d13:["Biblioteca y Portadas ya no tienen pestaña propia: ahora viven dentro de Estudio. Tus beats, carpetas, estadísticas y portadas siguen ahí, solo cambian de sitio.","Library and Covers no longer have their own tabs: they now live inside Studio. Your beats, folders, stats and covers are all still there, just in a new place.","资料库和封面不再有单独的标签,现在都在工作室里。你的伴奏、文件夹、统计和封面都还在,只是换了位置。","لم يعد للمكتبة والأغلفة تبويب خاص: أصبحا داخل الاستوديو. إيقاعاتك ومجلداتك وإحصاءاتك وأغلفتك ما زالت هناك، تغيّر مكانها فقط.","Pustaka dan Sampul tak lagi punya tab sendiri: kini ada di dalam Studio. Beat, folder, statistik, dan sampulmu tetap ada, hanya pindah tempat.","La Bibliothèque et les Pochettes n’ont plus d’onglet à part : elles sont dans Studio. Tes beats, dossiers, stats et pochettes sont toujours là, seulement ailleurs."],
+  t14:["Cambia entre las dos","Switch between them","在两者之间切换","بدّل بينهما","Beralih di antara keduanya","Passe de l’une à l’autre"],
+  d14:["Este selector de arriba te lleva de Biblioteca a Portadas. Estudio recuerda la última que usaste.","This switch at the top takes you from Library to Covers. Studio remembers the one you used last.","顶部的切换器可在资料库和封面之间切换,工作室会记住你上次使用的。","هذا المبدّل في الأعلى ينقلك بين المكتبة والأغلفة، ويتذكر الاستوديو آخر ما استخدمته.","Pengalih di atas ini membawamu dari Pustaka ke Sampul. Studio mengingat yang terakhir kamu pakai.","Ce sélecteur en haut te fait passer de la Bibliothèque aux Pochettes. Studio retient la dernière utilisée."],
+  t15:["Salta de formato","Jump between formats","切换格式","انتقل بين الصيغ","Lompat antar format","Change de format"],
+  d15:["Desliza los formatos o toca y arrastra el dedo por estos puntos para ir directo a Spotify, Instagram, TikTok y los demás.","Swipe the formats, or tap and drag along these dots to jump straight to Spotify, Instagram, TikTok and the rest.","左右滑动格式,或点按并拖动这些圆点,直接跳到 Spotify、Instagram、TikTok 等。","مرّر الصيغ، أو المس هذه النقاط واسحب إصبعك عليها للانتقال مباشرة إلى Spotify وInstagram وTikTok وغيرها.","Geser formatnya, atau ketuk dan seret di titik-titik ini untuk langsung ke Spotify, Instagram, TikTok, dan lainnya.","Fais glisser les formats, ou touche et glisse le doigt sur ces points pour aller directement à Spotify, Instagram, TikTok et les autres."]
+})}catch(e){}
+try{const home=()=>{if(V.name!=="home"){V.name="home";render()}scrollTo(0,0)};
+  const at=TOUR.findIndex(x=>x.k===9);
+  TOUR.splice(at<0?1:at,0,
+    {k:12,sel:'.nav [data-v="explore"]',pre:home},
+    {k:13,sel:'.nav [data-v="studio"]',pre:home},
+    {k:14,sel:'.stseg',pre:()=>{if(V.name!=="web"){V.lf=null;V.alf=null;V.stats=false;V.learn=false;A.tab(null,"web")}scrollTo(0,0)}},
+    {k:15,sel:'.ccdots',pre:()=>{if(V.name!=="covers")A.tab(null,"covers");scrollTo(0,0)}});
+  const k9=TOUR.find(x=>x.k===9);if(k9){const p0=k9.pre;k9.pre=()=>{home();p0&&p0()}}
+}catch(e){}
 /* Barra de estado del iPhone: mismo color que la parte alta de la app, en cada tema */
 const stb=()=>{try{const c=getComputedStyle(document.documentElement).getPropertyValue("--stb").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.setAttribute("content",c))}catch(e){}};
 stb();new MutationObserver(stb).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
