@@ -4844,13 +4844,17 @@ const EXC={t:0,list:null};
 const nrm=v=>String(v||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
 async function expProfiles(){
   if(EXC.list&&Date.now()-EXC.t<120000)return EXC.list;
-  const {data,error}=await cli().from("profiles").select("user_id,handle,name,genre,photo,city,influences,open_collab,near_ok,created_at,mentor_ok,mood").eq("is_public",true).order("updated_at",{ascending:false}).limit(120);
-  if(error)throw error;EXC.list=(data||[]).filter(x=>x.handle);EXC.t=Date.now();return EXC.list;
+  const {data,error}=await cli().from("profiles").select("user_id,handle,name,genre,photo,influences,open_collab,near_ok,created_at,mentor_ok,mood").eq("is_public",true).order("updated_at",{ascending:false}).limit(120);
+  if(error)throw error;EXC.list=(data||[]).filter(x=>x.handle);
+  try{const ids=EXC.list.filter(x=>x.near_ok).map(x=>x.user_id);
+    if(ids.length){const r=await cli().rpc("profile_cities",{p_users:ids});const m=new Map((r.data||[]).map(z=>[z.user_id,z.city]));EXC.list.forEach(x=>{x.city=m.get(x.user_id)||null})}
+  }catch(e){}
+  EXC.t=Date.now();return EXC.list;
 }
 const okPh=v=>v&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
 const chip=x=>`<button class="exch" data-h="${E(x.handle)}"><i${okPh(x.photo)?` style="background-image:url(${x.photo})"`:""}>${okPh(x.photo)?"":icn("user")}</i><b>${E(x.name||x.handle)}</b><small>${E(x.genre||("@"+x.handle))}</small></button>`;
 const mcol=m=>{try{const x=MOODS.find(z=>z[0]===m);return x?x[1]:"#f0b46a"}catch(e){return "#f0b46a"}};
-const card=x=>{const ph=okPh(x.photo)?x.photo:"",tag=x.open_collab?`<em class="exkt on"><i></i>${E(ex("tagCol"))}</em>`:x.city?`<em class="exkt">${icn("pin")}${E(x.city)}</em>`:"";
+const card=x=>{const ph=okPh(x.photo)?x.photo:"",tag=x.open_collab?`<em class="exkt on"><i></i>${E(ex("tagCol"))}</em>`:(x.near_ok&&x.city)?`<em class="exkt">${icn("pin")}${E(x.city)}</em>`:"";
   return `<button class="exk" data-h="${E(x.handle)}" style="--rc:${mcol(x.mood)}"><span class="exkb"${ph?` style="background-image:url(${ph})"`:""}></span><i class="exka"${ph?` style="background-image:url(${ph})"`:""}>${ph?"":icn("user")}</i><b>${E(x.name||x.handle)}</b><small>${E(x.genre||("@"+x.handle))}</small>${tag}</button>`};
 const ghost=(msg,act)=>`<div class="exg"><div class="exgc"><i></i><i></i><i></i></div><p>${E(msg)}</p>${act||""}</div>`;
 const exRow=(k,list,empty,extra,act)=>{const n=list&&list.length||0;return `<section class="exs" data-k="${k}"><div class="exh"><h3>${ex(k)}</h3>${n?`<span class="pcnt">${n}</span>`:""}</div>${extra||""}${n?`<div class="exr">${list.slice(0,16).map(card).join("")}</div>`:empty?ghost(empty,act):""}</section>`};
@@ -5053,8 +5057,9 @@ async function openPub(h,linkMode){
   const body=el.querySelector("#pubbody"),nf=()=>{body.innerHTML=`<p class="mut pubmsg">${px("notFound")}</p>`};
   if(!okH(h)||!cli()){nf();return}
   try{
-    const c=cli();const r=await c.from("profiles").select("user_id,handle,name,tagline,genre,photo,links,music,mood,is_public,trophies,open_collab,writing,influences,city,wlang,mentor_ok,mentor_note").eq("handle",h).maybeSingle();
+    const c=cli();const r=await c.from("profiles").select("user_id,handle,name,tagline,genre,photo,links,music,mood,is_public,trophies,open_collab,writing,influences,wlang,mentor_ok,mentor_note").eq("handle",h).maybeSingle();
     if(r.error)throw r.error;const p=r.data;if(!p||(!p.is_public&&p.user_id!==UID)){nf();return}
+    try{const pc=await c.rpc("profile_city",{p_user:p.user_id});p.city=(pc&&pc.data)||null}catch(e){p.city=null}
     const r2=await c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,link,updated_at,dedicated_to").eq("user_id",p.user_id).order("updated_at",{ascending:false});
     const songs=(r2.data||[]).filter(s=>(s.lyrics||"").trim()||(s.title||"").trim());
     let ENTS=[],CTR=[];try{const [r4,r5]=await Promise.all([c.from("challenge_entries").select("id,title,lyrics,created_at,challenges(title)").eq("user_id",p.user_id).order("created_at",{ascending:false}).limit(60),c.from("challenge_trophies").select("challenge_id,title,earned_at").eq("user_id",p.user_id).order("earned_at",{ascending:false})]);ENTS=(r4.data||[]).filter(e=>(e.lyrics||"").trim());CTR=r5.data||[]}catch(e){}
@@ -5180,7 +5185,16 @@ const toast=x=>{try{msg(x)}catch(e){}};
 const signed=()=>typeof UID!=="undefined"&&UID&&typeof NSX!=="undefined"&&NSX!==":guest";
 const fmtT=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 const dstr=d=>{try{return new Date(d).toLocaleDateString(["es","en","zh","ar","id","fr"][lng()],{day:"numeric",month:"short"})}catch(e){return new Date(d).toDateString()}};
-const pubUrl=p=>{try{return cli().storage.from("collab").getPublicUrl(p).data.publicUrl}catch(e){return ""}};
+const SIGNC=new Map();
+async function signUrl(bucket,path){
+  if(!path)return "";
+  const k=bucket+"/"+path,hit=SIGNC.get(k);
+  if(hit&&hit.exp>Date.now()+60000)return hit.url;
+  try{const {data,error}=await cli().storage.from(bucket).createSignedUrl(path,3600);
+    if(error||!data||!data.signedUrl)throw error||0;
+    SIGNC.set(k,{url:data.signedUrl,exp:Date.now()+3600000});return data.signedUrl;
+  }catch(e){SIGNC.delete(k);return ""}
+}
 const extOf=t=>/webm/.test(t)?"webm":/ogg/.test(t)?"ogg":/wav/.test(t)?"wav":/mpeg/.test(t)?"mp3":"m4a";
 const recMime=()=>window.MediaRecorder?(["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"].find(x=>{try{return MediaRecorder.isTypeSupported(x)}catch(e){return false}})||""):"";
 
@@ -5193,10 +5207,15 @@ function auToggle(b,url){
   if(AUb===b&&!AU.paused){AU.pause();auIcon(b,false);return}
   if(AUb&&AUb!==b){auIcon(AUb,false);const o=AUb.parentNode&&AUb.parentNode.querySelector(".cxbar i");if(o)o.style.width="0%"}
   try{if(typeof playing!=="undefined"&&playing&&typeof pause==="function")pause()}catch(e){}
-  if(AU.src!==url){AU.src=url}AUb=b;auIcon(b,true);AU.play().catch(()=>{auIcon(b,false);AUb=null});
+  if(AU.src!==url){AU.src=url}AUb=b;auIcon(b,true);const pr=AU.play();if(pr&&pr.catch)pr.catch(()=>{auIcon(b,false);AUb=null;SIGNC.delete((b.dataset.bucket||"collab")+"/"+(b.dataset.path||""));toast(cx("fail"))});
 }
-const playerRow=(url,label)=>`<div class="cxpl"><button class="ib cxpb" data-src="${E(url)}" aria-label="${E(label)}">${icn("play")}</button><span class="sm1"><b>${E(label)}</b><span class="cxbar"><i></i></span></span></div>`;
-function bindPlayers(root){root.querySelectorAll(".cxpb").forEach(b=>b.onclick=()=>auToggle(b,b.dataset.src))}
+const playerRow=(path,label,bucket)=>`<div class="cxpl"><button class="ib cxpb" data-path="${E(path||"")}" data-bucket="${E(bucket||"collab")}" aria-label="${E(label)}">${icn("play")}</button><span class="sm1"><b>${E(label)}</b><span class="cxbar"><i></i></span></span></div>`;
+function bindPlayers(root){root.querySelectorAll(".cxpb").forEach(b=>b.onclick=async()=>{
+  if(AUb===b&&!AU.paused){auToggle(b,AU.src);return}
+  const url=await signUrl(b.dataset.bucket||"collab",b.dataset.path);
+  if(!url){toast(cx("fail"));return}
+  auToggle(b,url);
+})}
 
 /* ---------- recortar el fragmento (en el móvil, comprimido) ---------- */
 function wav8(buf,start,len){
@@ -5245,7 +5264,7 @@ const subTxt=()=>MINE&&MINE.length?MINE.length+" "+cx(MINE.length===1?"act1":"ac
 function mineHTML(){
   if(!MINE)return `<p class="mut">…</p>`;if(!MINE.length)return `<p class="mut">${cx("none")}</p>`;
   return MINE.map(x=>`<div class="cxm"><div class="cxmh">${x.mood_img?`<i class="cxth" style="background-image:url(${x.mood_img})"></i>`:`<i class="cxth">${icn("wave")}</i>`}<span class="sm1"><b>${E(x.title||"")}</b><span class="mut">${[x.bpm?x.bpm+" BPM":"",x.music_key,x.frag_secs?x.frag_secs+" s":"",cx("until")+" "+dstr(x.expires_at)].filter(Boolean).map(E).join(" · ")}</span></span></div>
-  ${playerRow(pubUrl(x.audio_path),cx("frag"))}
+  ${playerRow(x.audio_path,cx("frag"))}
   <b class="cxjt">${cx("joins")} · ${x.joins.length}</b>${x.joins.length?x.joins.map(j=>`<button class="cxj" data-h="${E(j.handle||"")}"><span class="sm1"><b>${E(j.name||j.handle||"")}</b><span class="mut">@${E(j.handle||"")} · ${E(dstr(j.created_at))}</span>${j.message?`<span class="cxjm">${E(j.message)}</span>`:""}</span>${icn("next","flip")}</button>`).join(""):`<p class="mut">${cx("noJoins")}</p>`}
   <div class="row"><button class="pill dgr" data-cxdel="${E(x.id)}">${icn("trash")}${cx("close")}</button></div></div>`).join("");
 }
@@ -5363,7 +5382,7 @@ function openEditor(mode){
   loadBeat();
 }
 Object.assign(A,{cxnew:()=>openEditor()});
-window.cxEditor=openEditor;window.cxPlayerRow=playerRow;window.cxBind=bindPlayers;window.cxUrl=pubUrl;
+window.cxEditor=openEditor;window.cxPlayerRow=playerRow;window.cxBind=bindPlayers;window.cxSign=signUrl;
 window.collabStop=()=>{try{AU.pause();if(AUb)auIcon(AUb,false);AUb=null}catch(e){}};
 
 /* ---------- pestaña pública ---------- */
@@ -5375,7 +5394,7 @@ window.collabPublic=async function(p,col){
     const own=typeof UID!=="undefined"&&UID===p.user_id;
     const html=L.map(x=>`<div class="card hc cxpub" data-id="${E(x.id)}">${okImg(x.mood_img)?`<span class="cbw"><i style="background-image:url(${x.mood_img})"></i></span><div class="cximg big"><i style="background-image:url(${x.mood_img})"></i></div>`:`<span class="cgl" style="--sc:${col}"><i></i></span>`}
       <div class="cxmh"><span class="sm1"><b class="sttl">${E(x.title||"")}</b><span class="mut">${[x.bpm?x.bpm+" BPM":"",x.music_key,x.frag_secs?x.frag_secs+" s":"",cx("until")+" "+dstr(x.expires_at)].filter(Boolean).map(E).join(" · ")}</span></span></div>
-      ${playerRow(pubUrl(x.audio_path),cx("frag"))}${x.voice_path?playerRow(pubUrl(x.voice_path),cx("voiceL")):""}
+      ${playerRow(x.audio_path,cx("frag"))}${x.voice_path?playerRow(x.voice_path,cx("voiceL")):""}
       ${x.note?`<p class="cxnote">${E(x.note)}</p>`:""}
       ${own?"":`<div class="cxjoin"><textarea maxlength="280" rows="2" placeholder="${E(cx("joinPh"))}"></textarea><button class="pri">${icn("check")}${cx("join")}</button><p class="mut" aria-live="polite"></p></div>`}</div>`).join("");
     return {n:L.length,html,label:cx("tab"),bind:root=>{
@@ -5617,7 +5636,7 @@ function rtBody(){
     if(!open)h+=`<p class="mut">${sx("rtNone")}</p><b class="rtk">${sx("rtLast")}</b>`;
     h+=`<div class="rth"><b class="rtt">${E(cur.title)}</b><span class="mut">${[cur.bpm?cur.bpm+" BPM":"",cur.music_key,(open?sx("rtEnds"):sx("rtEnded"))+" "+dstr(cur.ends_at)].filter(Boolean).map(E).join(" · ")}</span></div>
     ${cur.prompt?`<p class="rtp">${E(cur.prompt)}</p>`:""}
-    ${window.cxPlayerRow&&window.cxUrl?window.cxPlayerRow(window.cxUrl(cur.beat_path),sx("beat")):""}
+    ${window.cxPlayerRow?window.cxPlayerRow(cur.beat_path,sx("beat")):""}
     ${open&&signed()?`<div class="row">${RT.mine?`<span class="mut rtmine">${sx("mine")}: «${E(RT.mine.title||"…")}»</span>`:""}<button class="pri" id="rtjoin">${icn(RT.mine?"pencil":"plus")}${sx(RT.mine?"edit":"join")}</button></div>`:""}
     <b class="rtk">${sx("vers")} · ${RT.entries.length}</b>
     ${RT.entries.length?RT.entries.map((x,i)=>{const pv=String(x.lyrics||"").split("\n").map(z=>z.trim()).filter(z=>z&&!/^\[.*\]$/.test(z)).slice(0,2);
@@ -5648,7 +5667,7 @@ function openEntry(){
   const el=document.createElement("div");el.id="rted";el.className="cxlayer";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");if(lng()===3)el.dir="rtl";
   el.innerHTML=`<div class="pvin"><div class="pubtop"><button class="ib" id="rtx" aria-label="${sx("back")}">${icn("back","flip")}</button><b>${E(ch.title)}</b><span style="width:40px"></span></div>
   ${ch.prompt?`<p class="rtp" style="text-align:center">${E(ch.prompt)}</p>`:""}
-  <div class="card">${window.cxPlayerRow?window.cxPlayerRow(window.cxUrl(ch.beat_path),sx("beat")):""}</div>
+  <div class="card">${window.cxPlayerRow?window.cxPlayerRow(ch.beat_path,sx("beat")):""}</div>
   <div class="card">${songs.length?`<label class="fl">${sx("from")}<select id="rtsrc"><option value="">${sx("blank")}</option>${songs.map(s=>`<option value="${E(s.id)}">${E(s.title||t("untitled"))}</option>`).join("")}</select></label>`:""}
   <label class="fl">${sx("title")}<input id="rttl" maxlength="120" value="${E(RT.mine?RT.mine.title||"":"")}"></label>
   <label class="fl">${sx("lyr")}<textarea class="nt" id="rtly" maxlength="8000" rows="12">${E(RT.mine?RT.mine.lyrics:"")}</textarea></label></div>
@@ -6161,10 +6180,10 @@ const ov=(id,title,z)=>{const old=document.getElementById(id);if(old)old.remove(
   el.querySelector(".xovx").onclick=close;return {el,body:el.querySelector(".xovb"),close}};
 const AU={a:null,id:null};
 function playToggle(btn,url,id){try{if(AU.a&&AU.id===id&&!AU.a.paused){AU.a.pause();btn.innerHTML=I("play");return}if(AU.a)AU.a.pause();document.querySelectorAll(".bplay").forEach(b=>b.innerHTML=I("play"));AU.a=new Audio(url);AU.id=id;AU.a.play().catch(()=>{});btn.innerHTML=I("pause");AU.a.onended=()=>{btn.innerHTML=I("play")}}catch(e){}}
-const beatUrl=path=>{try{return cli().storage.from("beats").getPublicUrl(path).data.publicUrl}catch(e){return""}};
+const beatUrl=async path=>{try{if(window.cxSign)return await window.cxSign("beats",path)}catch(e){}return""};
 async function importBeat(b){
   msg(tx("loading"));
-  try{const r=await fetch(beatUrl(b.path));if(!r.ok)throw 0;const ab=await r.arrayBuffer();ensureCtx();
+  try{const bu=await beatUrl(b.path);if(!bu)throw 0;const r=await fetch(bu);if(!r.ok)throw 0;const ab=await r.arrayBuffer();ensureCtx();
     const buf=await new Promise((ok,no)=>ctx.decodeAudioData(ab.slice(0),ok,no));const id=uid(),ch=buf.getChannelData(0);
     const savedOk=await aput(id,ab);
     S.lib.push({id,folder:"",name:`${b.title} (prod. @${b.handle||""})`,bpm:b.bpm||detectBPM(ch,buf.sampleRate),key:b.music_key||detectKey(ch,buf.sampleRate),dur:buf.duration,pk:mkPeaks(buf).filter((_,i)=>i%5===0).map(v=>+v.toFixed(2)),video:false,mime:r.headers.get("content-type")||"audio/mpeg",marks:[],color:"",created:Date.now(),credit:{by:b.handle||"",name:b.name||"",beat:b.id}});
@@ -6173,7 +6192,7 @@ async function importBeat(b){
 }
 const beatCard=(b,own)=>`<div class="card bkx"><button class="ib bplay" data-bp="${E(b.id)}" aria-label="play">${I("play")}</button><span class="sm1"><b>${E(b.title)}</b><span class="mut"><button class="lk" data-h="${E(b.handle||"")}">${E(b.name||("@"+(b.handle||"")))}</button>${[b.genre,b.music_key,b.bpm?b.bpm+" BPM":""].filter(Boolean).map(x=>" · "+E(x)).join("")} · ${b.uses||0} ${tx("uses")}</span></span>${own?`<button class="pill xs dgr" data-bdel="${E(b.id)}">${tx("del")}</button>`:`<button class="pill xs" data-buse="${E(b.id)}">${I("plus")}${tx("use")}</button>`}</div>`;
 function wireBeats(box,list,after){
-  box.querySelectorAll("[data-bp]").forEach(x=>x.onclick=()=>{const b=list.find(z=>z.id===x.dataset.bp);if(b)playToggle(x,beatUrl(b.path),b.id)});
+  box.querySelectorAll("[data-bp]").forEach(x=>x.onclick=async()=>{const b=list.find(z=>z.id===x.dataset.bp);if(!b)return;const u=await beatUrl(b.path);if(u)playToggle(x,u,b.id);else msg(tx("fail"))});
   box.querySelectorAll("[data-buse]").forEach(x=>x.onclick=()=>{const b=list.find(z=>z.id===x.dataset.buse);if(b)importBeat(b)});
   box.querySelectorAll("[data-h]").forEach(x=>x.onclick=e=>{e.stopPropagation();openP(x.dataset.h)});
   let cf=null;box.querySelectorAll("[data-bdel]").forEach(x=>x.onclick=async()=>{const id=x.dataset.bdel;if(cf!==id){cf=id;x.textContent=tx("sure");return}const b=list.find(z=>z.id===id);
