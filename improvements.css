@@ -1,105 +1,34 @@
-/* 1. Base y reseteo de seguridad */
-html, body {
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  background-color: #121113;
+/* Ajustes de seguridad para iOS (Lyricist).
+   Solo reglas que afectan a scroll, zoom y safe-area.
+   Eliminadas: overflow:hidden global en html/body (bloqueaba el scroll de la app),
+   reglas [class*="player"] y .floating-player (no coincidían con ningún elemento
+   y podían fijar en el centro cualquier nodo con esa clase), .main-container y
+   .lyrics-container (sin uso), y un bloque de texto basura que rompía el parser CSS. */
+
+html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  overscroll-behavior-y: none;
 }
 
 body {
   padding-left: env(safe-area-inset-left);
   padding-right: env(safe-area-inset-right);
-  padding-bottom: env(safe-area-inset-bottom);
   overscroll-behavior-y: contain;
 }
 
-/* 2. Contenedor principal */
-.main-container {
-display: flex;
-flex-direction: column;
-min-height: 100dvh;
-padding-bottom: 200px;
-}
-
-.lyrics-container {
-  flex: 1;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-/* 3. Controles generales */
+/* Evita el zoom automático de iOS al enfocar campos de texto */
 input, textarea, select {
   font-size: 16px !important;
 }
 
-button, [role="button"], a.button, .btn {
-  min-height: 44px;
-  min-width: 44px;
+/* Respuesta táctil inmediata sin retardo de doble toque */
+button, [role="button"], .btn {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 
-/* 4. Reproductor Flotante */
-[class*="player"] {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  position: fixed !important;
-  top: 50% !important;
-  left: 50% !important;
-  transform: translate(-50%, -50%) !important;
-  width: 90% !important;
-  max-width: 440px !important;
-  padding: 16px !important;
-  box-sizing: border-box !important;
-  border-radius: 20px !important;
-  z-index: 9999 !important;
-  pointer-events: auto !important;
-  background-color: rgba(22, 21, 23, 0.88) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8) !important;
-  backdrop-filter: blur(20px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
-}
-
-[class*="player"] [class*="controls"],
-.floating-player * {
-  display: flex !important;
-  flex-wrap: nowrap !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  width: 100% !important;
-  box-sizing: border-box !important;
-}
-```</LMSX.mi-reproductor {
-    will-change: transform;
-    overscroll-behavior: none;
-  touch-action: none;
-}
-
-.mi-reproductor.docked {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-}
-
-.mi-reproductor.floating {
-    position: fixed;
-    bottom: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-}
-
-.mi-reproductor.mini {
-    /* estilos para mini */
-}
 #rted {
   overscroll-behavior: contain;
   touch-action: pan-y;
 }
-
-
