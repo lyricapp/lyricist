@@ -534,3 +534,21 @@ body.nonav .pl.mini.dock:not(.bub){border-radius:999px!important}
 /* Con la flecha de volver encima, los títulos de las capas se apartan */
 body.dfrom #expv .pubtop{padding-inline-start:52px}
 body.dfrom .xov .pubtop>button:first-child{visibility:hidden}
+
+/* ==========================================================================
+   v0.3.5 · Menú de tres rayas: la tarjeta principal no se desliza.
+   Todo cabe en pantalla; si falta sitio, las filas se compactan (JS dFit).
+   ========================================================================== */
+#drw .dpn{padding-top:calc(clamp(24px,8dvh,78px) + env(safe-area-inset-top,0px))!important}
+#drw .dcard{overflow:hidden!important;touch-action:none;overscroll-behavior:none}
+#drw .dcard:not(.dfit){overflow-y:auto!important;touch-action:pan-y}
+#drw .dcard.dfit{-webkit-mask-image:none!important;mask-image:none!important}
+#drw .dcard .srow{min-height:var(--drh,48px)!important;padding-block:max(4px,calc((var(--drh,48px) - 30px) / 2))!important}
+#drw .dcap{margin-top:var(--dcm,12px)!important}
+#drw .dcap:first-child{margin-top:min(8px,var(--dcm,12px))!important}
+#drw .dft{margin-bottom:calc(clamp(72px,10dvh,96px) + env(safe-area-inset-bottom,0px))!important}
+
+/* Barra de estado: el color de la zona superior sigue siempre al tema */
+:root[data-theme="light"]{--stb:#fde6ce}
+:root[data-theme="dark"]{--stb:#381f10}
+:root[data-theme="gray"]{--stb:#535868}

@@ -6437,6 +6437,14 @@ setTimeout(()=>{try{const day=new Date().toDateString();if(localStorage.getItem(
 const stb=()=>{try{const c=getComputedStyle(document.documentElement).getPropertyValue("--stb").trim();if(!c)return;
   document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.remove());const m=document.createElement("meta");m.name="theme-color";m.content=c;document.head.appendChild(m)}catch(e){}};
 stb();new MutationObserver(stb).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+/* v0.3.5: iOS a veces se queda con el color viejo de la barra de estado. Se fija en el sitio,
+   se repite tras pintar y al volver a la app, y el fondo de html acompaña al tema. */
+{const stb2=()=>{try{const r=document.documentElement,c=getComputedStyle(r).getPropertyValue("--stb").trim();if(!c)return;
+    let m=document.querySelector('meta[name="theme-color"]');if(!m){m=document.createElement("meta");m.name="theme-color";document.head.prepend(m)}
+    m.setAttribute("content",c);r.style.backgroundColor=c;document.body&&(document.body.style.backgroundColor=c)}catch(e){}};
+  const again=()=>{stb2();requestAnimationFrame(()=>{stb2();setTimeout(stb2,350)})};
+  again();new MutationObserver(again).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+  addEventListener("pageshow",again);document.addEventListener("visibilitychange",()=>{if(!document.hidden)again()})}
 /* Tarjetas: abrir y cerrar con el mismo ritmo que el reproductor, contenido que entra suave */
 window.flipH=function(e,h0){const h1=e.offsetHeight;if(!h0||Math.abs(h1-h0)<2)return;if(RMQ.matches)return;e.style.overflow="hidden";
   const a=e.animate([{height:h0+"px"},{height:h1+"px"}],{duration:440,easing:(typeof MO!=="undefined"&&MO.sp)||"cubic-bezier(.34,1.2,.64,1)"});
@@ -6517,12 +6525,16 @@ drawerHTML=function(){
   </div></div>
   <div class="dft"><b>Lyricist</b> · v${esc(VER)}<br>© ${new Date().getFullYear()} ${esc(OWNER)}<br><span>Todos los derechos reservados</span></div></nav>`;
 };
+/* v0.3.5: la tarjeta del menú no se desliza nunca; si no cabe, las filas se compactan hasta que cabe */
+const dFit=c=>{if(!c)return;let h=48;c.style.setProperty("--drh",h+"px");c.style.setProperty("--dcm","12px");
+  while(c.scrollHeight>c.clientHeight+1&&h>34){h-=2;c.style.setProperty("--drh",h+"px");c.style.setProperty("--dcm",Math.max(4,Math.round((h-34)*0.6+4))+"px")}
+  c.scrollTop=0;c.classList.toggle("dfit",c.scrollHeight<=c.clientHeight+1)};
 const dFade=c=>{if(!c)return;const m=c.scrollHeight-c.clientHeight;c.classList.toggle("ft",c.scrollTop>4);c.classList.toggle("fb",m>4&&c.scrollTop<m-4)};
 {const u0=drawerUI;drawerUI=function(){u0.apply(this,arguments);const el=document.getElementById("drw");if(!el)return;const on=el.classList.contains("in");
   try{el.inert=!on}catch(e){}
-  const c=el.querySelector(".dcard");if(c&&!c._f){c._f=1;c.addEventListener("scroll",()=>dFade(c),{passive:true})}if(on&&c){c.scrollTop=0;requestAnimationFrame(()=>dFade(c))}
-  if(!el._tm){el._tm=1;el.addEventListener("touchmove",e=>{const k=e.target.closest&&e.target.closest(".dcard");if(!k||k.scrollHeight<=k.clientHeight+1)e.preventDefault()},{passive:false})}}}
-addEventListener("resize",()=>dFade(document.querySelector("#drw .dcard")));
+  const c=el.querySelector(".dcard");if(c&&!c._f){c._f=1;c.addEventListener("scroll",()=>dFade(c),{passive:true})}if(on&&c){c.scrollTop=0;requestAnimationFrame(()=>{dFit(c);dFade(c)})}
+  if(!el._tm){el._tm=1;el.addEventListener("touchmove",e=>{const k=e.target.closest&&e.target.closest(".dcard");if(!k||k.classList.contains("dfit")||k.scrollHeight<=k.clientHeight+1)e.preventDefault()},{passive:false})}}}
+addEventListener("resize",()=>{const c=document.querySelector("#drw .dcard");if(document.querySelector("#drw.in"))dFit(c);dFade(c)});
 
 /* ---- 3. Ajustes: portada con tu cuenta y secciones con su valor a la vista ---- */
 const FSN=["S","M","L","XL"];
