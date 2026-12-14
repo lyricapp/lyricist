@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="author" content="Ricardo Jesús Ngundia Mitogo">
 <meta name="copyright" content="© 2026 Ricardo Jesús Ngundia Mitogo. Todos los derechos reservados.">
-<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#462511"><script>/* Color de la barra de estado según el tema guardado, antes de pintar nada */
 (function(){try{var t=localStorage.getItem("cuaderno-theme")||"dark",c={dark:"#462511",light:"#934419",gray:"#535868"}[t]||"#462511";
 document.documentElement.setAttribute("data-theme",t in {dark:1,light:1,gray:1}?t:"dark");
@@ -3212,7 +3212,7 @@ async function lyImg(){
 /* ---------- v0.3: carpetas de audio con tarjetas asomando ---------- */
 const awave=l=>{const pk=l.pk&&l.pk.length>3?l.pk:null,sd=(l.id||"a").split("").reduce((a,x)=>a+x.charCodeAt(0),0);let h="";for(let i=0;i<24;i++){const v=pk?Math.min(1,Math.abs(+pk[Math.floor(i/24*pk.length)]||0)*1.1+.14):.28+.55*Math.abs(Math.sin(i*1.7+sd));h+=`<rect x="${(i*2.6+.6).toFixed(1)}" y="${(12-v*11).toFixed(1)}" width="1.6" height="${(v*22).toFixed(1)}" rx=".8"/>`}return`<svg viewBox="0 0 63 24" preserveAspectRatio="none" aria-hidden="true">${h}</svg>`};
 
-const OWNER="Ricardo Jesús Ngundia Mitogo",VER="0.3.2 beta",DATA_V=2;
+const OWNER="Ricardo Jesús Ngundia Mitogo",VER="0.3.9 beta",DATA_V=2;
 const LEGAL_TXT=[["Aviso legal","Titular: [NOMBRE COMPLETO DEL TITULAR]. NIF: [NIF]. Domicilio: [DOMICILIO]. Contacto: [EMAIL]. Lyricist es una aplicación de composición musical en fase beta."],["Privacidad","Datos que tratamos: nombre y correo de tu cuenta de Google, solo para identificarte; el perfil público solo si lo activas; las canciones se guardan en tu dispositivo y se sincronizan con tu cuenta. Los audios se quedan en el dispositivo. Finalidad: prestar el servicio. Proveedores: [PROVEEDOR DE INFRAESTRUCTURA]. Derechos: acceso, rectificación, supresión y oposición escribiendo a [EMAIL]."],["Condiciones de uso","Eres responsable del contenido que publiques, que debe ser propio o contar con permiso. Queda prohibido publicar contenido ilegal o que vulnere derechos de terceros. Ante una denuncia, podemos retirar el contenido; para denunciar, escribe a [EMAIL]. La versión beta se ofrece sin garantías."]];
 const legal=()=>`<div class="legal"><b>Lyricist</b><span>${t("version")} ${VER}</span><span>© 2026 ${OWNER}</span><span>${t("rights")}</span><div class="lgd">${LEGAL_TXT.map(([h,b])=>`<details><summary>${h}</summary><p>${b}</p></details>`).join("")}</div><span class="lgn">Textos base, pendientes de revisión legal.</span></div>`;
 let lastAct={k:"",t:0};const FASTA=new Set(["ksp","fatog","labpick","rstep","rins","fx","fz","fclr","fal","fscope","skb","skf","fsw","fcp","stbar"]);
@@ -4798,7 +4798,7 @@ function openFind(){
     res.innerHTML=`<p class="mut">${px("loading")}</p>`;
     try{const {data,error}=await cli().from("profiles").select("handle,name,genre,tagline,photo").eq("is_public",true).or(`name.ilike.*${v}*,handle.ilike.*${v}*`).order("name").limit(20);
       if(error)throw error;if(my!==seq)return;
-      res.innerHTML=(data&&data.length)?data.map(p=>`<button class="pubres" data-h="${E(p.handle)}"><i${p.photo&&/^data:image\//.test(p.photo)?` style="background-image:url(${p.photo})"`:""}></i><span class="sm1"><b>${E(p.name||p.handle)}</b><span class="mut">@${E(p.handle)}${p.genre?" · "+E(p.genre):""}</span></span></button>`).join(""):`<p class="mut">${px("noRes")}</p>`;
+      res.innerHTML=(data&&data.length)?data.map(p=>`<button class="pubres" data-h="${E(p.handle)}"><i${p.photo&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.photo)?` style="background-image:url(${p.photo})"`:""}></i><span class="sm1"><b>${E(p.name||p.handle)}</b><span class="mut">@${E(p.handle)}${p.genre?" · "+E(p.genre):""}</span></span></button>`).join(""):`<p class="mut">${px("noRes")}</p>`;
       res.querySelectorAll(".pubres").forEach(b=>b.onclick=()=>openPub(b.dataset.h,false));
     }catch(e){if(my===seq)res.innerHTML=`<p class="mut">${px("fail")}</p>`}
   },280)});
@@ -4947,7 +4947,7 @@ function embedOf(u){
   if(h==="soundcloud.com"||h==="m.soundcloud.com"){if(/^\/[\w-]+\/[\w-]+(\/sets\/[\w-]+|\/[\w-]+)?\/?$/.test(P)||/^\/[\w-]+\/[\w-]+\/?$/.test(P))return {src:`https://w.soundcloud.com/player/?url=${encodeURIComponent("https://soundcloud.com"+P)}&color=%23f0b46a&auto_play=false&visual=false&show_comments=false`,h:166,k:"SoundCloud"}}
   return null;
 }
-const frame=e=>`<iframe src="${E(e.src)}" title="${E(e.k)}" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" style="${e.r?`aspect-ratio:${e.r};height:auto`:`height:${e.h}px`}"></iframe>`;
+const frame=e=>`<iframe src="${E(e.src)}" title="${E(e.k)}" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups" style="${e.r?`aspect-ratio:${e.r};height:auto`:`height:${e.h}px`}"></iframe>`;
 const playerHTML=u=>{const e=embedOf(u);return e?`<div class="card pubm">${frame(e)}</div>`:`<a class="card pubml" href="${E(u)}" target="_blank" rel="noopener noreferrer nofollow">${icn("globe")}<span class="sm1"><b>${E(hostOf(u))}</b><span class="mut">${E(px("listen"))} ${E(hostOf(u))}</span></span>${icn("next","flip")}</a>`};
 const HEX="#f0b46a";
 function lyricHTML(tx,rx){
@@ -5054,7 +5054,7 @@ async function openPub(h,linkMode){
   if(!okH(h)||!cli()){nf();return}
   try{
     const c=cli();const r=await c.from("profiles").select("user_id,handle,name,tagline,genre,photo,links,music,mood,is_public,trophies,open_collab,writing,influences,city,wlang,mentor_ok,mentor_note").eq("handle",h).maybeSingle();
-    if(r.error)throw r.error;const p=r.data;if(!p){nf();return}
+    if(r.error)throw r.error;const p=r.data;if(!p||(!p.is_public&&p.user_id!==UID)){nf();return}
     const r2=await c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,link,updated_at,dedicated_to").eq("user_id",p.user_id).order("updated_at",{ascending:false});
     const songs=(r2.data||[]).filter(s=>(s.lyrics||"").trim()||(s.title||"").trim());
     let ENTS=[],CTR=[];try{const [r4,r5]=await Promise.all([c.from("challenge_entries").select("id,title,lyrics,created_at,challenges(title)").eq("user_id",p.user_id).order("created_at",{ascending:false}).limit(60),c.from("challenge_trophies").select("challenge_id,title,earned_at").eq("user_id",p.user_id).order("earned_at",{ascending:false})]);ENTS=(r4.data||[]).filter(e=>(e.lyrics||"").trim());CTR=r5.data||[]}catch(e){}
