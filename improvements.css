@@ -634,3 +634,43 @@ body{overflow-wrap:break-word}
 .et input.ti:not(:focus){text-overflow:ellipsis}
 .bb .bglw{max-width:100%}
 body:has(#gate:not(.gone))::after,body:has(#splash:not([hidden]))::after{display:none!important}
+
+/* ==========================================================================
+   0.3.7 · Fondo con profundidad: luz arriba, sombras suaves en capas,
+   viñeta en los bordes y un grano muy fino para que no quede liso.
+   Es el mismo fondo para la página y para las cabeceras, así no hay cortes.
+   ========================================================================== */
+:root{
+  --dp-lit:color-mix(in srgb,var(--ac) 20%,transparent);
+  --dp-rim:color-mix(in srgb,var(--w1,#ff9d8a) 10%,transparent);
+  --dp-sh:rgba(0,0,0,.34);--dp-sh2:rgba(0,0,0,.22);--dp-vig:rgba(0,0,0,.5);--dp-floor:rgba(0,0,0,.36);--dp-grain:.07;--dp-wash:color-mix(in srgb,var(--g1) 62%,transparent);
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+:root[data-theme="light"]{--dp-wash:rgba(255,255,255,0);--dp-lit:rgba(255,255,255,.55);--dp-rim:color-mix(in srgb,var(--ac) 12%,transparent);--dp-sh:rgba(140,80,30,.13);--dp-sh2:rgba(140,80,30,.09);--dp-vig:rgba(150,90,40,.22);--dp-floor:rgba(160,100,50,.16);--dp-grain:.05}
+:root[data-theme="gray"]{--dp-wash:color-mix(in srgb,var(--g1) 45%,transparent);--dp-lit:color-mix(in srgb,#c9d4ff 16%,transparent);--dp-sh:rgba(8,10,22,.32);--dp-sh2:rgba(8,10,22,.2);--dp-vig:rgba(8,10,22,.5);--dp-floor:rgba(8,10,22,.4);--dp-grain:.06}
+:root{--bgtop:
+  radial-gradient(58% 34% at 22% 4%,var(--dp-lit),transparent 72%) 0 0/100vw 100vh no-repeat,
+  radial-gradient(34% 22% at 88% 22%,var(--dp-rim),transparent 70%) 0 0/100vw 100vh no-repeat,
+  radial-gradient(70% 26% at 30% 46%,var(--dp-sh2),transparent 72%) 0 0/100vw 100vh no-repeat,
+  radial-gradient(80% 30% at 76% 74%,var(--dp-sh),transparent 70%) 0 0/100vw 100vh no-repeat,
+  radial-gradient(75% 45% at 92% 104%,var(--glow2,transparent),transparent 72%) 0 0/100vw 100vh no-repeat,
+  radial-gradient(150% 105% at 50% 38%,transparent 52%,var(--dp-vig) 100%) 0 0/100vw 100vh no-repeat,
+  linear-gradient(180deg,transparent 58%,var(--dp-floor) 100%) 0 0/100vw 100vh no-repeat,
+  radial-gradient(120% 62% at 46% 34%,var(--dp-wash),transparent 78%) 0 0/100vw 100vh no-repeat,
+  radial-gradient(120% 70% at 50% -8%,var(--g1) 0%,var(--g2) 46%,var(--g3) 100%) 0 0/100vw 100vh no-repeat}
+/* grano fijo por encima del fondo y por debajo del contenido */
+body::before{background:var(--bgtop)!important}
+html::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--grain) 0 0/160px 160px repeat;opacity:var(--dp-grain);mix-blend-mode:overlay}
+/* las tarjetas flotan un poco más sobre el fondo */
+.card{box-shadow:0 18px 34px -22px rgba(0,0,0,.7),0 2px 6px -2px rgba(0,0,0,.25)}
+:root[data-theme="light"] .card{box-shadow:0 16px 30px -20px rgba(120,70,30,.35),0 2px 6px -2px rgba(120,70,30,.12)}
+
+/* ==========================================================================
+   0.3.7 · Con el teclado abierto el reproductor se aparta; vuelve al cerrarlo
+   (la música sigue sonando)
+   ========================================================================== */
+#player{transition:opacity .22s var(--ease,ease),transform .45s var(--sp,ease),translate .4s var(--sp,ease),visibility 0s}
+html.kbup #player,body.kbo #player{opacity:0!important;translate:0 48px;visibility:hidden;pointer-events:none!important;
+  transition:opacity .16s ease,translate .26s ease,visibility 0s .26s}
+/* el cuerpo de la página no tapa el fondo con un color plano (el color del tema queda solo en html, para los rebotes) */
+body{background-color:transparent!important}

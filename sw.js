@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lyricist-v19';
+const CACHE_NAME = 'lyricist-v20';
 const PRECACHE = [
   './',
   './index.html',

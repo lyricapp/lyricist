@@ -6701,5 +6701,20 @@ addEventListener("pagehide",toBg);
 addEventListener("wheel",e=>{if(document.documentElement.classList.contains("dlock")&&!(e.target.closest&&e.target.closest("#nbp .nbl")))e.preventDefault()},{passive:false});
 })();
 </script>
-</body>
+<script>/* 0.3.7: teclado abierto → el reproductor se esconde; teclado cerrado → vuelve */
+(function(){
+const R=document.documentElement,V0={h:0};
+const typing=()=>{const a=document.activeElement;if(!a||a===document.body)return false;
+  if(a.isContentEditable)return true;if(a.tagName==="TEXTAREA")return !a.readOnly;
+  if(a.tagName==="INPUT"){const t=(a.type||"text").toLowerCase();return !a.readOnly&&!/^(checkbox|radio|range|button|submit|reset|file|color|image|hidden)$/.test(t)}return false};
+const touch=matchMedia("(pointer:coarse)").matches;
+function chk(){const v=window.visualViewport;let open=false;
+  if(typing()){if(v){V0.h=Math.max(V0.h,v.height+v.offsetTop,innerHeight);open=V0.h-v.height-v.offsetTop>110||document.body.classList.contains("kbo")}else open=touch}
+  if(R.classList.contains("kbup")!==open){R.classList.toggle("kbup",open);try{typeof fit==="function"&&fit()}catch(e){}}}
+document.addEventListener("focusin",()=>{setTimeout(chk,60);setTimeout(chk,360)});
+document.addEventListener("focusout",()=>{setTimeout(chk,60);setTimeout(chk,360)});
+if(window.visualViewport){visualViewport.addEventListener("resize",chk);visualViewport.addEventListener("scroll",chk)}
+addEventListener("orientationchange",()=>{V0.h=0;setTimeout(chk,400)});
+})();
+</script></body>
 </html>
