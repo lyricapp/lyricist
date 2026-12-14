@@ -1032,7 +1032,7 @@ body.pdock .nav{border-top-color:transparent!important}
 .pl.dock:not(.bub){bottom:calc(var(--nv) + var(--kb))!important;border-bottom:0!important}
 body.nonav .pl.dock:not(.bub){border-bottom:1px solid var(--line)!important}
 /* v0.2: página de canción por capas (con teclado) */
-body.kbo{overflow:hidden}
+body.kbo{position:fixed;inset:0;width:100%;overflow:hidden}
 body.kbo #app{position:fixed;left:0;right:0;top:var(--vt,0px);height:var(--vvh,100%);max-width:640px;margin:auto;padding:calc(env(safe-area-inset-top,0px) + 2px) 16px 0!important;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box}
 body.kbo .stk{position:relative;top:auto;flex:none}
 body.kbo .hl{flex:none}
@@ -1042,6 +1042,7 @@ body.kbo .paper{flex:1 1 0;min-height:0;display:flex;flex-direction:column;margi
 body.kbo .paper .phd{flex:none}
 body.kbo .tw{flex:1 1 0;min-height:0;position:relative}
 body.kbo .tw #ta{position:absolute;inset:0;height:auto!important;overflow-y:auto;padding-block:8px 64px;scroll-padding-block:12px 76px;overscroll-behavior:contain;}
+body.kbo .tw #ta::after,body.kbo .mir::after{content:"";display:block;height:72px}
 .bkc{display:grid;gap:10px}.bkc p{margin:0;line-height:1.5}
 .bkh{display:flex;align-items:center;gap:10px}.bkh b{font-size:1.02rem}
 .bkb{display:flex;gap:8px;flex-wrap:wrap}
@@ -4413,7 +4414,7 @@ function caretR(){const ta=$("#ta"),sl=getSelection();if(!ta||!sl.rangeCount||!t
   }catch(e){}}
   return b&&(b.top||b.bottom)?b:null}
 function caretKeep(y0){const ta=$("#ta"),v=window.visualViewport;if(!ta||!document.body.classList.contains("kbo"))return;const c=caretR();if(!c)return;
-  const tr=ta.getBoundingClientRect(),vb=v?v.offsetTop+v.height:innerHeight,lo=Math.max(tr.top+10,0),hi=Math.min(tr.bottom,vb)-14;
+  const tr=ta.getBoundingClientRect(),vb=v?v.offsetTop+v.height:innerHeight,lo=Math.max(tr.top+10,0),hi=Math.min(tr.bottom,vb)-76;
   let d=0;if(c.bottom>hi)d=c.bottom-hi;else if(c.top<lo)d=c.top-lo;
   if(y0!=null){const want=Math.min(Math.max(y0,lo),Math.max(lo,hi-c.height));d=c.top-want}
   if(Math.abs(d)>2)ta.scrollTop+=d}
