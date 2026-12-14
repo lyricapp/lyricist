@@ -1036,10 +1036,8 @@ body.kbo{overflow:hidden}
 body.kbo #app{position:fixed;left:0;right:0;top:var(--vt,0px);height:var(--vvh,100%);max-width:640px;margin:auto;padding:calc(env(safe-area-inset-top,0px) + 2px) 16px 0!important;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box}
 body.kbo .stk{position:relative;top:auto;flex:none}
 body.kbo .hl{flex:none}
-body.kbo .hl.lay{height:calc(var(--hh) - var(--hc,0px));overflow:hidden}
-body.kbo .hl.lay .hlw{transform:translateY(calc(var(--hc,0px)*-1))}
-body.kbtr .hl.lay{transition:height .3s var(--ease)}
-body.kbtr .hl.lay .hlw{transition:transform .3s var(--ease)}
+body.kbo .hl.lay{height:var(--hch,0px);overflow:hidden}
+body.kbo .hl.lay .hlw{transform:translateY(var(--hct,0px))}
 body.kbo .paper{flex:1 1 0;min-height:0;display:flex;flex-direction:column;margin:6px 0 8px}
 body.kbo .paper .phd{flex:none}
 body.kbo .tw{flex:1 1 0;min-height:0;position:relative}
@@ -2032,15 +2030,15 @@ pl.addEventListener("pointermove",e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(
 const KB={y:null,hh:0,c:0};
 function kbFit(){const a=$("#app"),v=window.visualViewport;if(!a||!v)return;a.style.setProperty("--vt",v.offsetTop+"px");a.style.setProperty("--vvh",v.height+"px")}
 function kbLayer(on){const hl=$("#hl"),a=$("#app");if(!hl||!a)return;
-  if(on){hl.classList.remove("lay");hl.style.removeProperty("--hh");a.style.setProperty("--hc","0px");kbFit();KB.hh=hl.offsetHeight;KB.c=0;hl.style.setProperty("--hh",KB.hh+"px");hl.classList.add("lay");kbScroll()}
-  else{hl.classList.remove("lay");hl.style.removeProperty("--hh");a.style.removeProperty("--hc");a.style.removeProperty("--vt");a.style.removeProperty("--vvh");KB.hh=0;KB.c=0}}
-function kbScroll(){const ta=$("#ta"),a=$("#app");if(!ta||!KB.hh||!document.body.classList.contains("kbo"))return;const top=ta.scrollTop,pt=KB.lt||0;KB.lt=top;let c;if(top<=2)c=0;else if(top>pt)c=Math.round(Math.min(KB.hh,top*.6));else c=KB.c;if(c!==KB.c){KB.c=c;a.style.setProperty("--hc",c+"px");requestAnimationFrame(()=>caretKeep(null))}}
+  if(on){hl.classList.remove("lay");hl.style.removeProperty("--hch");hl.style.removeProperty("--hct");kbFit();KB.hh=hl.offsetHeight;KB.c=0;const w=hl.querySelector(".hlw"),bt=hl.querySelector(".bt");let top=0,h=0;if(w&&bt){const wr=w.getBoundingClientRect(),br=bt.getBoundingClientRect();top=br.top-wr.top;let end=br.bottom;const lm=hl.querySelector("#lm");if(lm){let n=lm.nextElementSibling;while(n){end=Math.max(end,n.getBoundingClientRect().bottom);n=n.nextElementSibling}}h=Math.max(0,end-br.top)}hl.style.setProperty("--hct",(-top)+"px");hl.style.setProperty("--hch",h+"px");hl.classList.add("lay")}
+  else{hl.classList.remove("lay");hl.style.removeProperty("--hch");hl.style.removeProperty("--hct");a.style.removeProperty("--vt");a.style.removeProperty("--vvh");KB.hh=0;KB.c=0;clearTimeout(KB.ct);KB.cy=null}}
+function kbScroll(){}
 let kbtrT=0;
 function kbMode(){
   const v=window.visualViewport;if(!v)return;const ae=document.activeElement,b=document.body;
   const on=!!(ae&&ae.id==="ta")&&V.name==="song"&&VH0-v.height-v.offsetTop>90,was=b.classList.contains("kbo");
   if(on!==was){b.classList.add("kbtr");clearTimeout(kbtrT);kbtrT=setTimeout(()=>b.classList.remove("kbtr"),280)}
-  if(on){const cy=was?null:(KB.y!=null?KB.y:(caretR()||{}).top);if(!was){b.classList.add("kbo");if(scrollY>0)scrollTo(0,0);kbLayer(true)}else kbFit();requestAnimationFrame(()=>{kbFit();mirror();caretKeep(cy);KB.y=null})}
+  if(on){const cy=was?null:(KB.y!=null?KB.y:(caretR()||{}).top);if(!was){b.classList.add("kbo");if(scrollY>0)scrollTo(0,0);kbLayer(true);const sl=getSelection();KB.cy=(cy!=null&&sl.rangeCount)?{y:cy,n:sl.anchorNode,o:sl.anchorOffset}:null;clearTimeout(KB.ct);KB.ct=setTimeout(()=>{const s2=getSelection();if(KB.cy&&s2.rangeCount&&s2.anchorNode===KB.cy.n&&s2.anchorOffset===KB.cy.o)caretKeep(KB.cy.y);KB.cy=null},340)}else kbFit();requestAnimationFrame(()=>{kbFit();mirror();if(!was||Math.abs(v.height-(KB.vh||0))>40)caretKeep(null);KB.vh=v.height;KB.y=null})}
   else if(was){b.classList.remove("kbo");kbLayer(false);const ta=$("#ta");if(ta){ta.style.overflowY="";grow(true)}}
 }
 document.addEventListener("focusin",()=>setTimeout(kbMode,80));
