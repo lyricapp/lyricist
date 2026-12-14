@@ -105,3 +105,25 @@ body:not([data-view="home"])::after{
 .hd .row.sr .sbx{flex:1}
 .hd .row.sr>.ib:not(.sbx){width:44px;height:44px;flex:none}
 .hd .sbx .q{height:44px;box-sizing:border-box}
+
+/* ==========================================================================
+   Entrada tras iniciar sesión: un solo logotipo en pantalla
+   ========================================================================== */
+/* Los textos de la puerta desaparecen al momento; el logo que vuela va por encima */
+.gate.gone .gcore>*:not(.glogo),.gate.gone .ghalo,.gate.gone .gstars{opacity:0!important;transition:opacity .15s ease!important}
+#splash{z-index:10000!important}
+.spw{z-index:10001!important}
+/* Mientras vuela el logo solo se ve el fondo; el resto aparece cuando aterriza */
+body.intro #app>:not(.hd),body.intro .hd>:not(.hdtop),body.intro .hdtop>:not(h1),body.intro #bar{opacity:0}
+body.intro-out #app>:not(.hd),body.intro-out .hd>:not(.hdtop),body.intro-out .hdtop>:not(h1),body.intro-out #bar{transition:opacity .5s ease}
+
+/* ==========================================================================
+   Barra inferior: Explorar como pestaña y selector de Estudio
+   ========================================================================== */
+body.exon #bar{z-index:10002}
+body.exon #expv{padding-bottom:calc(var(--nv,84px) + 40px + env(safe-area-inset-bottom,0px))}
+.stseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:12px 0 0;padding:4px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.stseg button{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:6px;height:36px;border-radius:999px;font-size:.86rem;color:var(--mut);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .3s var(--ease,ease),color .3s var(--ease,ease)}
+.stseg button .i{width:1rem;height:1rem}
+.stseg button.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--acf);font-weight:600}
+:root[data-theme="light"] .stseg{background:rgba(60,40,20,.04)}
