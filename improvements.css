@@ -552,3 +552,85 @@ body.dfrom .xov .pubtop>button:first-child{visibility:hidden}
 :root[data-theme="light"]{--stb:#fde6ce}
 :root[data-theme="dark"]{--stb:#381f10}
 :root[data-theme="gray"]{--stb:#535868}
+
+/* ==========================================================================
+   0.3.6 · Barra de estado: cada tema rellena la zona de la hora con su propio
+   color y la funde con la app; la hora (blanca en iPhone) siempre se lee
+   ========================================================================== */
+:root,:root[data-theme="dark"]{--stb:#462511}
+:root[data-theme="light"]{--stb:#934419}
+:root[data-theme="gray"]{--stb:#535868}
+html{background:var(--stb)}
+body::after,body:not([data-view="home"])::after{display:block!important;content:""!important;position:fixed!important;top:0;left:0;right:0;z-index:10005!important;pointer-events:none;
+  height:calc(env(safe-area-inset-top,0px) * 1.6)!important;
+  background:linear-gradient(180deg,var(--stb) 0,var(--stb) 34%,color-mix(in srgb,var(--stb) 78%,transparent) 54%,color-mix(in srgb,var(--stb) 34%,transparent) 76%,transparent)!important;
+  -webkit-mask-image:none!important;mask-image:none!important}
+
+/* ==========================================================================
+   0.3.6 · Menú de tres rayas: totalmente quieto. Nada se desliza ni rebota
+   ========================================================================== */
+#drw .dcard,#drw .dcard:not(.dfit){overflow:hidden!important;touch-action:none!important;overscroll-behavior:none!important;-webkit-mask-image:none!important;mask-image:none!important}
+#drw .dpn{touch-action:none;translate:none!important}
+html.dlock,html.dlock body{overscroll-behavior:none}
+
+/* ==========================================================================
+   0.3.6 · Tarjetas: sin la rayita que parecía un cursor fuera del editor
+   ========================================================================== */
+.lyr:not(.big) .kgr{display:none!important}
+.lyr .kgr::after{content:none!important;display:none!important}
+.lyr:not(.big){touch-action:pan-y!important}
+
+/* ==========================================================================
+   0.3.6 · Logo: «yricist» con trazo redondo y suelto, a juego con la L
+   ========================================================================== */
+.wm{display:flex;align-items:flex-end;line-height:1;white-space:nowrap}
+.wm .lt:not(svg){font-family:'L Kalam',"Bradley Hand","Segoe Print",cursive;font-weight:400;font-size:1.1em;letter-spacing:-.012em;
+  -webkit-text-stroke:.04em currentColor;paint-order:stroke fill;line-height:1;position:relative;top:.05em}
+.wm .lt[style*="--i:1"]{margin-inline-start:-.07em}
+.wm .lg{flex:none}
+
+/* ==========================================================================
+   0.3.6 · Campana de avisos junto al logo
+   ========================================================================== */
+.hdtop>h1{margin-inline-end:auto!important}
+.hdtop>h1:has(+.nbell){margin-inline-end:4px!important}
+.hdtop>.nbell{margin-inline-end:auto;width:38px;height:38px;position:relative;background:transparent;border-color:transparent;color:var(--mut);align-self:center;margin-top:4px}
+.hdtop>.nbell .i{width:1.3rem;height:1.3rem}
+.hdtop>.nbell.has{color:var(--ac)}
+.hdtop>.nbell[aria-expanded="true"]{background:var(--surf2);border-color:var(--line);color:var(--fg)}
+.nbell .nbd{position:absolute;top:3px;inset-inline-end:2px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--acf);font:700 .62rem/17px -apple-system,system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--g2)}
+.nbell.ring .i{animation:nbRing .9s var(--ease,ease) 1;transform-origin:50% 12%}
+@keyframes nbRing{0%,100%{transform:none}15%{transform:rotate(16deg)}30%{transform:rotate(-13deg)}45%{transform:rotate(9deg)}60%{transform:rotate(-6deg)}75%{transform:rotate(3deg)}}
+#nbp{position:fixed;inset:0;z-index:120}
+#nbp .nbs{position:absolute;inset:0;background:rgba(8,5,3,.28);opacity:0;transition:opacity .24s var(--ease,ease);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#nbp .nbc{position:absolute;top:calc(env(safe-area-inset-top,0px) + 62px);left:12px;right:12px;margin:0 auto;max-width:420px;box-sizing:border-box;display:flex;flex-direction:column;
+  max-height:min(70dvh,540px);background:var(--g2);border:1px solid var(--line);border-radius:20px;box-shadow:0 22px 50px -14px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.04) inset;
+  opacity:0;transform:translateY(-10px) scale(.97);transform-origin:20% 0;transition:opacity .22s var(--ease,ease),transform .4s var(--sp,var(--ease))}
+#nbp.in .nbs{opacity:1}
+#nbp.in .nbc{opacity:1;transform:none}
+#nbp .nbh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 12px 8px 16px;flex:none}
+#nbp .nbh b{display:flex;align-items:center;gap:8px;font-size:1rem}
+#nbp .nbh b .i{color:var(--ac)}
+#nbp .nbx{width:34px;height:34px}
+#nbp .nbl{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 8px 4px;display:flex;flex-direction:column;gap:4px}
+#nbp .nbl .cmi{width:100%;text-align:start;min-width:0}
+#nbp .nbl .cmi .sm1{min-width:0;overflow-wrap:anywhere}
+#nbp .nbe{padding:14px 10px 18px;margin:0;line-height:1.5;font-size:.86rem}
+#nbp .nbf{flex:none;padding:8px 12px 12px;display:flex;justify-content:center;border-top:1px solid var(--line)}
+#nbp .nball{font-size:.85rem}
+:root[data-theme="light"] #nbp .nbs{background:rgba(60,40,20,.14)}
+@media (prefers-reduced-motion:reduce){.nbell.ring .i{animation:none}#nbp .nbc,#nbp .nbs{transition:none}}
+
+/* ==========================================================================
+   0.3.6 · Textos largos: ninguna palabra larga (títulos, nombres, carpetas,
+   secciones) empuja la pantalla hacia los lados; se parte dentro de su caja
+   ========================================================================== */
+body{overflow-wrap:break-word}
+.sm1,.sm1>*,.sttl,.pfn,.pfh .mut,.pvcard b,.pvcard .mut,.artname,.artnm2,.chip .lk,.cmq,.et,.et>*,.srow b,.sval,.fl,.cap{overflow-wrap:anywhere;min-width:0}
+.pfh>*{min-width:0;max-width:100%}
+.chip{max-width:100%;min-width:0}
+.chip .lk{white-space:normal;text-align:start;min-width:0}
+.artwrap .hkd{white-space:nowrap;flex:none}
+.et input.ti:not(:focus){text-overflow:ellipsis}
+.bb .bglw{max-width:100%}
+body:has(#gate:not(.gone))::after,body:has(#splash:not([hidden]))::after{display:none!important}
