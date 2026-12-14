@@ -32,3 +32,58 @@ button, [role="button"], .btn {
   overscroll-behavior: contain;
   touch-action: pan-y;
 }
+
+/* ==========================================================================
+   0.3.1 · Cabecera unificada y parte superior calculada
+   Una sola capa superior (avatar, nombre, búsqueda y filtro) que se desvanece
+   hacia el contenido, sin bordes visibles. El área de estado la gestiona la
+   propia cabecera: body y #app no suman margen extra.
+   ========================================================================== */
+
+body{padding-top:0!important}
+body::after{display:none!important}
+#app{padding-top:0!important}
+#app>.eh:first-child{padding-top:calc(env(safe-area-inset-top,0px) + 10px)}
+
+/* Capa de cabecera: sin fondo propio, solo un velo translúcido que se desvanece */
+.hd{
+  position:sticky;top:0;z-index:40;
+  margin:0 -16px 4px;
+  padding:calc(env(safe-area-inset-top,0px) + 8px) 16px 10px;
+  background:none;border:0;box-shadow:none;
+}
+.hd::before{
+  content:"";position:absolute;inset:0 0 -26px;z-index:-1;pointer-events:none;
+  background:color-mix(in srgb,var(--g2) 84%,transparent);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  -webkit-mask-image:linear-gradient(#000 66%,transparent);
+          mask-image:linear-gradient(#000 66%,transparent);
+}
+
+/* Fila superior: menú · logotipo · avatar, con medidas compactas */
+.hd .hdtop{align-items:center;min-height:46px;margin:0}
+.hd .hdtop>.hmb{width:40px;height:40px;margin-inline-end:14px;background:transparent;border-color:transparent}
+.hd .hdtop>h1{font-size:1.85rem;padding-inline-start:0}
+.hd .hdtop>.row{padding:0!important;margin:0!important;flex-wrap:nowrap}
+
+/* Avatar: tamaño sobrio, sin rebotes, anillo estático */
+.hd .duo.dh{width:46px;height:46px;--rw:2px}
+.hd .duo.dh>.avbtn{width:46px;height:46px}
+.hd .duo.dh>.avbtn .i{width:1.3rem;height:1.3rem}
+.hd .duo .rb{display:none}
+.hd .duo *,.hd .duo{animation:none!important;transition:none!important}
+.hd .duo .rgl.gw{opacity:.4}
+.hd .duo>.mbd{
+  top:auto;bottom:-4px;inset-inline-start:auto;inset-inline-end:-4px;
+  width:20px;height:20px;border:0!important;box-shadow:inset 0 0 8px -3px var(--rc)
+}
+.hd .duo>.mbd .mj{width:.78rem;height:.78rem}
+
+/* Nombre artístico y racha: una línea discreta bajo la fila superior */
+.hd .artwrap{margin:6px 0 0}
+
+/* Búsqueda y filtro dentro de la misma capa */
+.hd .row.sr{margin:10px 0 0;gap:10px;align-items:center}
+.hd .row.sr .sbx{flex:1}
+.hd .row.sr>.ib:not(.sbx){width:44px;height:44px;flex:none}
+.hd .sbx .q{height:44px;box-sizing:border-box}
