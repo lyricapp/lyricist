@@ -1985,7 +1985,7 @@ function kbFit(){const a=$("#app"),v=window.visualViewport;if(!a||!v)return;a.st
 function kbLayer(on){const hl=$("#hl"),a=$("#app");if(!hl||!a)return;
   if(on){hl.classList.remove("lay");hl.style.removeProperty("--hh");a.style.setProperty("--hc","0px");kbFit();KB.hh=hl.offsetHeight;KB.c=0;hl.style.setProperty("--hh",KB.hh+"px");hl.classList.add("lay");kbScroll()}
   else{hl.classList.remove("lay");hl.style.removeProperty("--hh");a.style.removeProperty("--hc");a.style.removeProperty("--vt");a.style.removeProperty("--vvh");KB.hh=0;KB.c=0}}
-function kbScroll(){const ta=$("#ta"),a=$("#app");if(!ta||!KB.hh||!document.body.classList.contains("kbo"))return;const c=Math.round(Math.min(KB.hh,Math.max(0,ta.scrollTop*.6)));if(c!==KB.c){KB.c=c;a.style.setProperty("--hc",c+"px")}}
+function kbScroll(){const ta=$("#ta"),a=$("#app");if(!ta||!KB.hh||!document.body.classList.contains("kbo"))return;const top=ta.scrollTop,pt=KB.lt||0;KB.lt=top;let c;if(top<=2)c=0;else if(top>pt)c=Math.round(Math.min(KB.hh,top*.6));else c=KB.c;if(c!==KB.c){KB.c=c;a.style.setProperty("--hc",c+"px")}}
 let kbtrT=0;
 function kbMode(){
   const v=window.visualViewport;if(!v)return;const ae=document.activeElement,b=document.body;
