@@ -1,12 +1,11 @@
-const CACHE_NAME = 'lyricist-v8';
+const CACHE_NAME = 'lyricist-v9';
 const PRECACHE = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon-192.PNG',
   './icon-512.PNG',
-  './improvements.css',
-  './fix-keyboard.js'
+  './improvements.css'
 ];
 
 self.addEventListener('install', event => {
@@ -55,14 +54,6 @@ self.addEventListener('fetch', event => {
             injected = injected.replace(
               '</head>',
               '<link rel="stylesheet" href="./improvements.css"></head>'
-            );
-          }
-
-          // Inyectar JS del teclado
-          if (!injected.includes('fix-keyboard.js')) {
-            injected = injected.replace(
-              '</body>',
-              '<script src="./fix-keyboard.js" defer></script></body>'
             );
           }
 
