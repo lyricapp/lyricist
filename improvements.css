@@ -465,3 +465,72 @@ html{background:var(--g3)}
 .fsb:active{filter:brightness(.9)}
 .fsp{margin:12px 2px 0;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px dashed var(--line);font-family:ui-monospace,"SF Mono",Menlo,monospace;color:var(--fg);opacity:.9;line-height:1.5}
 :root[data-theme="light"] .fsb,:root[data-theme="light"] .fsp{background:rgba(60,40,20,.04)}
+
+/* ==========================================================================
+   v0.3.2 beta · Menú en una sola tarjeta: la tarjeta queda quieta y solo se
+   desliza lo de dentro; el pie legal no se mueve nunca
+   ========================================================================== */
+#drw:not(.in) .dpn>*,#drw:not(.in) .dpn{pointer-events:none!important}
+#drw .dpn{justify-content:flex-start!important;overflow:hidden!important;gap:12px!important;padding-bottom:0!important}
+#drw .dcard{flex:0 1 auto;min-height:0;max-height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:4px 8px 8px!important;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 var(--mt,0px),#000 calc(100% - var(--mb,0px)),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 var(--mt,0px),#000 calc(100% - var(--mb,0px)),transparent 100%)}
+#drw .dcard::-webkit-scrollbar{display:none}
+#drw .dcard.ft{--mt:22px}
+#drw .dcard.fb{--mb:26px}
+#drw .dsl{display:flex;flex-direction:column;gap:2px}
+#drw .dcap{margin:12px 12px 4px;font-size:.66rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:color-mix(in srgb,var(--ac) 70%,var(--mut))}
+#drw .dcap:first-child{margin-top:8px}
+#drw .dcard .srow{padding:9px 12px!important;min-height:48px}
+#drw .dcard .srow+.srow{border-top:0}
+#drw .dcard .sm1 b{font-weight:500}
+#drw .dcard .sval{max-width:38%}
+#drw .dft{flex:none;margin:auto 0 calc(96px + env(safe-area-inset-bottom,0px))!important;padding-top:6px}
+
+/* ==========================================================================
+   v0.3.2 beta · Ajustes con portada de cuenta y secciones
+   ========================================================================== */
+.sgl.s2{display:flex;flex-direction:column}
+.shero{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;padding:16px;margin:2px 0 6px;border-radius:22px;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--ac) 22%,transparent),transparent 60%),var(--g2);border:1px solid color-mix(in srgb,var(--ac) 22%,var(--line));
+  box-shadow:0 14px 30px -18px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.06);transition:transform .44s var(--sp,ease),filter .2s ease}
+.shero:active{filter:brightness(.94)}
+.shav{width:56px;height:56px;border-radius:50%;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,var(--ac),var(--ac2));background-size:cover;background-position:center;color:#fff;box-shadow:0 0 0 2px var(--g2),0 0 0 3.5px color-mix(in srgb,var(--ac) 65%,transparent)}
+.shav .i{width:1.5rem;height:1.5rem}
+.shtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.shtx b{font-size:1.08rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shtx span{font-size:.8rem;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shok{display:inline-flex;align-items:center;gap:4px;flex:none;font-size:.68rem;font-weight:600;padding:4px 8px;border-radius:999px;color:#6fd39a;background:rgba(111,211,154,.12);border:1px solid rgba(111,211,154,.25)}
+.shok .i{width:.8rem;height:.8rem}
+.shero>.i:last-child{opacity:.45;width:1rem;height:1rem;flex:none}
+.scap{margin:18px 6px 8px;font-size:.68rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:color-mix(in srgb,var(--ac) 70%,var(--mut))}
+.sgrp.scard{margin:0;background:var(--g2);border-color:var(--line);box-shadow:0 12px 28px -18px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.04);padding:4px}
+.sgrp.scard .srow{border-radius:14px;padding:12px}
+.sgrp.scard .srow+.srow{border-top:0;position:relative}
+.sgrp.scard .srow+.srow::before{content:"";position:absolute;top:0;inset-inline:56px 12px;height:1px;background:var(--line)}
+.sgrp.scard .sic{width:34px;height:34px;border-radius:11px}
+.sgrp.scard .srow:active{background:rgba(255,255,255,.05)}
+:root[data-theme="light"] .sgrp.scard .srow:active{background:rgba(60,40,20,.05)}
+.pset{display:grid;gap:6px}
+.pdemo{display:flex;align-items:center;gap:10px;padding:8px 10px;margin-bottom:6px;border-radius:999px;background:var(--pl);border:1px solid var(--line)}
+.pdemo i{display:grid;place-items:center}
+.pdp{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--acf,#fff)}
+.pdp .i,.pdx .i{width:1rem;height:1rem}
+.pdl{flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--ac) 0 38%,var(--line) 38%)}
+.pdx{width:30px;height:30px;color:var(--mut)}
+
+/* ==========================================================================
+   v0.3.2 beta · Reproductor: una pieza fija abajo en toda la app.
+   Recogido = una línea con el play; al tocar se despliega entero.
+   ========================================================================== */
+.pl #dk,.pl #pc,.pl #grip,.pl .rz{display:none!important}
+.pl.mini{cursor:pointer}
+.pl.mini.dock:not(.bub){display:flex!important;flex-direction:row!important;align-items:center;gap:8px;padding:6px 8px 6px 6px!important}
+.pl.mini.dock #pp{width:40px;height:40px}
+.pl.mini.dock .pb{order:2;flex:1;min-width:0}
+.pl.mini.dock #wave{height:36px!important;pointer-events:none}
+.pl.mini.dock #pname{display:none!important}
+.pl:not(.mini) #pname{cursor:pointer}
+body.nonav .pl.mini.dock:not(.bub){border-radius:999px!important}
+/* Con la flecha de volver encima, los títulos de las capas se apartan */
+body.dfrom #expv .pubtop{padding-inline-start:52px}
+body.dfrom .xov .pubtop>button:first-child{visibility:hidden}

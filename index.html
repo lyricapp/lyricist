@@ -46,8 +46,6 @@ html{animation:sweep 36s ease-in-out infinite alternate}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
 .mut{color:var(--mut);font-size:.8rem}
 .hd{display:flex;flex-direction:column;margin:6px 0 14px;position:sticky;top:0;z-index:12;background:linear-gradient(180deg,var(--g2) 84%,transparent);padding-top:env(safe-area-inset-top,0px);padding-bottom:6px}
-.pl:not(.dock):not(.bub){display:none!important}
-body:not([data-view="song"]) .pl{display:none!important}
 body[data-view="song"] #app{padding-bottom:calc(var(--nv,84px) + 240px)}
 h1{font-size:2rem;line-height:1.1;font-weight:700;margin:0;letter-spacing:-.02em;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
 h2{font-size:1.5rem;font-weight:700;margin:0;letter-spacing:-.01em}
@@ -3189,7 +3187,7 @@ async function lyImg(){
 /* ---------- v0.3: carpetas de audio con tarjetas asomando ---------- */
 const awave=l=>{const pk=l.pk&&l.pk.length>3?l.pk:null,sd=(l.id||"a").split("").reduce((a,x)=>a+x.charCodeAt(0),0);let h="";for(let i=0;i<24;i++){const v=pk?Math.min(1,Math.abs(+pk[Math.floor(i/24*pk.length)]||0)*1.1+.14):.28+.55*Math.abs(Math.sin(i*1.7+sd));h+=`<rect x="${(i*2.6+.6).toFixed(1)}" y="${(12-v*11).toFixed(1)}" width="1.6" height="${(v*22).toFixed(1)}" rx=".8"/>`}return`<svg viewBox="0 0 63 24" preserveAspectRatio="none" aria-hidden="true">${h}</svg>`};
 
-const OWNER="Ricardo Jesús Ngundia Mitogo",VER="0.3.1 beta",DATA_V=2;
+const OWNER="Ricardo Jesús Ngundia Mitogo",VER="0.3.2 beta",DATA_V=2;
 const LEGAL_TXT=[["Aviso legal","Titular: [NOMBRE COMPLETO DEL TITULAR]. NIF: [NIF]. Domicilio: [DOMICILIO]. Contacto: [EMAIL]. Lyricist es una aplicación de composición musical en fase beta."],["Privacidad","Datos que tratamos: nombre y correo de tu cuenta de Google, solo para identificarte; el perfil público solo si lo activas; las canciones se guardan en tu dispositivo y se sincronizan con tu cuenta. Los audios se quedan en el dispositivo. Finalidad: prestar el servicio. Proveedores: [PROVEEDOR DE INFRAESTRUCTURA]. Derechos: acceso, rectificación, supresión y oposición escribiendo a [EMAIL]."],["Condiciones de uso","Eres responsable del contenido que publiques, que debe ser propio o contar con permiso. Queda prohibido publicar contenido ilegal o que vulnere derechos de terceros. Ante una denuncia, podemos retirar el contenido; para denunciar, escribe a [EMAIL]. La versión beta se ofrece sin garantías."]];
 const legal=()=>`<div class="legal"><b>Lyricist</b><span>${t("version")} ${VER}</span><span>© 2026 ${OWNER}</span><span>${t("rights")}</span><div class="lgd">${LEGAL_TXT.map(([h,b])=>`<details><summary>${h}</summary><p>${b}</p></details>`).join("")}</div><span class="lgn">Textos base, pendientes de revisión legal.</span></div>`;
 let lastAct={k:"",t:0};const FASTA=new Set(["ksp","fatog","labpick","rstep","rins","fx","fz","fclr","fal","fscope","skb","skf","fsw","fcp","stbar"]);
@@ -5690,7 +5688,7 @@ Object.assign(A,{
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.getElementById("tour"))tourEnd();else if(V.drawer){V.drawer=false;drawerUI()}}});
 
 /* Guía interactiva: se muestra una vez por cada compilación nueva (cambia TOUR_ID en cada entrega) */
-const TOUR_ID="0.3.1-alma";
+const TOUR_ID="0.3.2-pieza";
 const TOUR=[
   {k:8,sel:'.hd .row.sr',pre:()=>{if(V.name!=="home"){V.name="home";render()}scrollTo(0,0)}},
   {k:9,sel:'.hd .avbtn',pre:()=>{if(V.name!=="home"){V.name="home";render()}scrollTo(0,0)},act:()=>A.tab(null,"artist")},
@@ -6444,6 +6442,134 @@ window.flipH=function(e,h0){const h1=e.offsetHeight;if(!h0||Math.abs(h1-h0)<2)re
   const a=e.animate([{height:h0+"px"},{height:h1+"px"}],{duration:440,easing:(typeof MO!=="undefined"&&MO.sp)||"cubic-bezier(.34,1.2,.64,1)"});
   a.onfinish=a.oncancel=()=>{e.style.overflow=""};
   if(h1>h0){const sc=e.querySelector(".scx");if(sc)sc.animate([{opacity:0,transform:"translateY(-6px)"},{opacity:1,transform:"none"}],{duration:380,delay:80,easing:"ease-out",fill:"backwards"})}};
+/* ---------- v0.3.4: navegación con memoria, menú en una sola tarjeta, ajustes renovados y reproductor como pieza fija ---------- */
+try{
+const NX={
+ cDisc:["Descubrir","Discover","发现","اكتشف","Temukan","Découvrir"],
+ cMine:["Tu espacio","Your space","你的空间","مساحتك","Ruangmu","Ton espace"],
+ cHelp:["Ayuda","Help","帮助","المساعدة","Bantuan","Aide"],
+ cApp:["Tu app","Your app","你的应用","تطبيقك","Aplikasimu","Ton app"],
+ cData:["Tus datos","Your data","你的数据","بياناتك","Datamu","Tes données"],
+ trophies:["Trofeos","Trophies","奖杯","الجوائز","Trofi","Trophées"],
+ lang:["Idioma","Language","语言","اللغة","Bahasa","Langue"],
+ artistP:["Perfil de artista","Artist profile","艺术家主页","ملف الفنان","Profil artis","Profil d’artiste"],
+ synced:["Sincronizada","Synced","已同步","متزامن","Tersinkron","Synchronisé"],
+ noAcct:["Sin cuenta","No account","未登录","بلا حساب","Tanpa akun","Sans compte"],
+ pcol:["Recoger al escribir","Fold while writing","写作时收起","طيّه أثناء الكتابة","Lipat saat menulis","Replier en écrivant"],
+ pcolD:["Al abrir una canción, el reproductor se queda en una línea con el play, para que la hoja tenga todo el espacio. Tócala para desplegarlo.","When you open a song, the player stays as one line with play, so the sheet gets all the room. Tap it to unfold.","打开歌曲时,播放器收成一条带播放键的细条,把空间留给歌词。点按即可展开。","عند فتح أغنية يبقى المشغّل سطرًا واحدًا مع زر التشغيل لتأخذ الورقة كل المساحة. المسه ليتوسّع.","Saat membuka lagu, pemutar tetap satu baris dengan tombol putar agar lembar punya ruang penuh. Ketuk untuk membuka.","En ouvrant une chanson, le lecteur reste une ligne avec lecture, pour laisser toute la place à la feuille. Touche-la pour le déplier."],
+ pwhere:["Dónde vive","Where it lives","位置","مكانه","Tempatnya","Où il vit"],
+ pwhereD:["Siempre abajo, encima de la barra, en todas las pantallas. Toca la línea para desplegarlo y la flecha para recogerlo.","Always at the bottom, above the bar, on every screen. Tap the line to unfold it and the arrow to fold it.","始终在底部、导航栏上方,所有页面都在。点按细条展开,点按箭头收起。","دائمًا في الأسفل فوق الشريط وفي كل الشاشات. المس السطر ليتوسّع والسهم ليُطوى.","Selalu di bawah, di atas bilah, di setiap layar. Ketuk garisnya untuk membuka dan panahnya untuk melipat.","Toujours en bas, au-dessus de la barre, sur chaque écran. Touche la ligne pour le déplier et la flèche pour le replier."],
+ folded:["Recogido","Folded","收起","مطوي","Terlipat","Replié"],
+ open:["Desplegado","Unfolded","展开","مفتوح","Terbuka","Déplié"],
+ now:["Ahora","Now","当前","الآن","Sekarang","Maintenant"],
+ t17:["El beat, siempre a mano","The beat, always at hand","伴奏,随时在手边","الإيقاع دائمًا في متناولك","Beat selalu siap","Le beat, toujours sous la main"],
+ d17:["El reproductor vive ahora abajo, en todas las pantallas. Recogido es una línea con el play; tócala y se despliega entero. Al escribir se queda en línea para dejarte toda la hoja.","The player now lives at the bottom of every screen. Folded it’s one line with play; tap it and it unfolds. While you write it stays a line so the sheet is all yours.","播放器现在常驻每个页面底部。收起时是一条带播放键的细条;点按即可完整展开。写歌时它保持细条,把整页留给你。","يعيش المشغّل الآن أسفل كل شاشة. مطويًا هو سطر مع زر التشغيل؛ المسه ليتوسّع. أثناء الكتابة يبقى سطرًا لتبقى الورقة لك.","Pemutar kini ada di bawah setiap layar. Terlipat jadi satu baris dengan tombol putar; ketuk untuk membuka. Saat menulis ia tetap satu baris agar lembar sepenuhnya milikmu.","Le lecteur vit maintenant en bas de chaque écran. Replié, c’est une ligne avec lecture ; touche-la et il se déplie. Quand tu écris, il reste une ligne pour te laisser toute la feuille."],
+ t18:["Todo en una carta","Everything on one card","全部在一张卡片里","كل شيء في بطاقة واحدة","Semua dalam satu kartu","Tout sur une seule carte"],
+ d18:["El menú es ahora una sola tarjeta: la carta se queda quieta y lo de dentro se desliza. Y vuelvas de donde vuelvas, la flecha te devuelve justo donde estabas.","The menu is now a single card: it stays still and its content slides. Wherever you go, the arrow brings you back exactly where you were.","菜单现在是一张卡片:卡片不动,里面的内容滑动。无论去哪儿,箭头都会把你带回原来的位置。","القائمة الآن بطاقة واحدة: تبقى ثابتة ويتحرك ما بداخلها. وأينما ذهبت يعيدك السهم إلى حيث كنت تمامًا.","Menu kini satu kartu: kartunya diam dan isinya yang bergeser. Ke mana pun kamu pergi, panah membawamu kembali tepat ke tempat semula.","Le menu est maintenant une seule carte : elle reste immobile et son contenu défile. Où que tu ailles, la flèche te ramène exactement où tu étais."]
+};
+const nx=k=>{const i=S.lang|0,a=NX[k];return a?(a[i>=0&&i<6?i:0]||a[0]):k};
+window.nx=nx;
+
+/* ---- 1. Navegación con memoria: cada entrada se apila y «atrás» devuelve al sitio exacto ---- */
+const NAV=[];
+const snap=()=>({name:V.name,sset:V.sset||null,drawer:!!V.drawer,y:Math.round(scrollY),aacc:V.aacc,lf:V.lf,stats:V.stats,learn:V.learn,alf:V.alf,prev:V.prev});
+const navPush=()=>{const s=snap(),l=NAV[NAV.length-1];if(l&&l.name===s.name&&l.sset===s.sset&&l.drawer===s.drawer)return;NAV.push(s);if(NAV.length>30)NAV.shift()};
+const navSync=()=>{V.dfrom=NAV.length>0;dbackUI()};
+function navBack(){
+  const s=NAV.pop();if(!s)return false;
+  dbackClose();
+  const back=V.name===s.name&&V.name==="settings";
+  Object.assign(V,{name:s.name,sset:s.sset,aacc:s.aacc,lf:s.lf,stats:s.stats,learn:s.learn,alf:s.alf,prev:s.prev,menu:false,cf:"",drawer:false});
+  V.sdir="back";
+  V.dfrom=NAV.length>0;
+  render();
+  const y=s.y||0;scrollTo(0,y);requestAnimationFrame(()=>scrollTo(0,y));
+  if(s.drawer){V.drawer=true}
+  drawerUI();
+  return true;
+}
+window.navBack=navBack;
+{const d0=A.dgo;A.dgo=(id,v,b)=>{navPush();const s=NAV[NAV.length-1];if(s)s.drawer=true;d0(id,v,b);V.dfrom=true;dbackUI()}}
+{const s0=A.scat;A.scat=(id,v,b)=>{navPush();s0(id,v,b);navSync()}}
+{const s0=A.sback;A.sback=(id,v,b)=>{if(!navBack())s0(id,v,b)}}
+{const d0=A.dback;A.dback=(id,v,b)=>{if(V.drawer){d0(id,v,b);return}const bt=document.getElementById("dback");if(bt)bt.classList.add("turn");if(!navBack())d0(id,v,b);setTimeout(()=>{if(bt&&!V.drawer)bt.classList.remove("turn")},360)}}
+{const t0=A.tab;A.tab=(id,v,b)=>{
+  if(b&&b.closest&&b.closest(".eh")&&NAV.length){navBack();return}
+  if(b&&b.closest&&b.closest("#app")&&!b.closest(".hd")){navPush();t0(id,v,b);navSync();return}
+  NAV.length=0;t0(id,v,b);V.dfrom=false;dbackUI()}}
+{const r0=A.trash;A.trash=(id,v,b)=>{if(b&&b.closest&&b.closest("#app"))navPush();r0(id,v,b);navSync()}}
+{const g0=A.gset;A.gset=(id,v,b)=>{navPush();g0(id,v,b);navSync()}}
+/* canción: al volver, la lista queda en el mismo punto */
+{const o0=openSong;openSong=function(id){const y=Math.round(scrollY),was=V.name;o0.apply(this,arguments);if(was!=="song")V.retY=y;if(S.pcol!==false&&!S.mini&&curId){S.mini=true;save();pst="";pUI();fit()}}}
+{const b0=A.back;A.back=(id,v,b)=>{const y=V.retY||0;b0(id,v,b);scrollTo(0,y);requestAnimationFrame(()=>scrollTo(0,y))}}
+
+/* ---- 2. Menú: una sola tarjeta quieta; solo se desliza lo de dentro ---- */
+drawerHTML=function(){
+  const li=(v,icn,c,lbl,val)=>`<button class="srow" data-a="dgo" data-v="${v}"><span class="sic" style="--c:${c}">${ic(icn)}</span><span class="sm1"><b>${lbl}</b></span>${val?`<span class="mut sval">${esc(val)}</span>`:""}${ic("next","flip")}</button>`;
+  return `<div class="dsc" data-a="drawer"></div><nav class="dpn" aria-label="${dxl("menu")}">
+  <div class="sgrp dcard"><div class="dsl">
+  <p class="dcap">${nx("cDisc")}</p>
+  ${li("explore","compass","#4fa3c4",dxl("explore"))}${li("market","wave","#e8873c",dxl("market"))}${li("trophies","trophy","#e8b84a",nx("trophies"))}
+  <p class="dcap">${nx("cMine")}</p>
+  ${li("settings","set","#7d8a99",t("settings"))}${li("acct","user","#d98a3d",t("sAcct"),ACCT&&ACCT.email||"")}${li("data","disk","#c99a3e",t("bkT"))}${li("trash","trash","#8a8078",t("trash"),S.trash.length?String(S.trash.length):"")}
+  <p class="dcap">${nx("cHelp")}</p>
+  ${li("help","help","#5aa0c8",t("sHelp"))}${li("fb","pencil","#e0a040",t("fbT"))}${li("tour","star","#e8873c",dxl("tour"))}${li("wel","bulb","#e2896a",dxl("wel"))}
+  </div></div>
+  <div class="dft"><b>Lyricist</b> · v${esc(VER)}<br>© ${new Date().getFullYear()} ${esc(OWNER)}<br><span>Todos los derechos reservados</span></div></nav>`;
+};
+const dFade=c=>{if(!c)return;const m=c.scrollHeight-c.clientHeight;c.classList.toggle("ft",c.scrollTop>4);c.classList.toggle("fb",m>4&&c.scrollTop<m-4)};
+{const u0=drawerUI;drawerUI=function(){u0.apply(this,arguments);const el=document.getElementById("drw");if(!el)return;const on=el.classList.contains("in");
+  try{el.inert=!on}catch(e){}
+  const c=el.querySelector(".dcard");if(c&&!c._f){c._f=1;c.addEventListener("scroll",()=>dFade(c),{passive:true})}if(on&&c){c.scrollTop=0;requestAnimationFrame(()=>dFade(c))}
+  if(!el._tm){el._tm=1;el.addEventListener("touchmove",e=>{const k=e.target.closest&&e.target.closest(".dcard");if(!k||k.scrollHeight<=k.clientHeight+1)e.preventDefault()},{passive:false})}}}
+addEventListener("resize",()=>dFade(document.querySelector("#drw .dcard")));
+
+/* ---- 3. Ajustes: portada con tu cuenta y secciones con su valor a la vista ---- */
+const FSN=["S","M","L","XL"];
+{const sv0=VIEWS.settings;VIEWS.settings=function(){
+  if(V.sset==="play"){const dir=V.sdir;V.sdir=null;const st=S.pcol!==false;
+    $("#app").innerHTML=`<div class="eh"><button class="ib" data-a="sback" aria-label="${t("back")}">${ic("back","flip")}</button><div class="et"><h2>${t("sPlay")}</h2></div><span style="width:40px"></span></div><div class="${dir==="in"?"spush":dir==="back"?"sback":""}">
+    <div class="card pset"><div class="pdemo" aria-hidden="true"><i class="pdp">${ic("play")}</i><i class="pdl"></i><i class="pdx">${ic("expand")}</i></div><b>${nx("pwhere")}</b><p class="mut">${nx("pwhereD")}</p></div>
+    <div class="card"><b>${nx("pcol")}</b><div class="row"><button class="pill${st?" on":""}" data-a="pcol" data-v="1">${t("abOn")}</button><button class="pill${st?"":" on"}" data-a="pcol" data-v="0">${t("abOff")}</button></div><p class="mut">${nx("pcolD")}</p></div>
+    <div class="card"><b>${nx("now")}</b><div class="row"><button class="pill${S.mini?" on":""}" data-a="pstate" data-v="1">${nx("folded")}</button><button class="pill${S.mini?"":" on"}" data-a="pstate" data-v="0">${nx("open")}</button></div></div></div>`;
+    V.flash=null;return}
+  if(V.sset)return sv0.apply(this,arguments);
+  const dir=V.sdir;V.sdir=null;
+  const a=S.artist||{},ph=a.photo?`style="background-image:url('${String(a.photo).replace(/'/g,"%27")}')"`:"",nm=a.name||t("artist");
+  const row=(act,v,icn,c,lbl,val)=>`<button class="srow" data-a="${act}" data-v="${v}"><span class="sic" style="--c:${c}">${ic(icn)}</span><span class="sm1"><b>${lbl}</b></span>${val?`<span class="mut sval">${esc(val)}</span>`:""}${ic("next","flip")}</button>`;
+  const grp=(cap,rows)=>`<p class="scap">${cap}</p><div class="sgrp scard">${rows}</div>`;
+  $("#app").innerHTML=head("settings")+`<div class="sgl s2${dir==="back"?" sback":""}">
+  <button class="shero" data-a="scat" data-v="acct"><span class="shav${ph?" has":""}" ${ph}>${ph?"":ic("user")}</span><span class="shtx"><b>${esc(nm)}</b><span>${esc(ACCT&&ACCT.email||nx("noAcct"))}</span></span>${ACCT&&ACCT.email?`<span class="shok">${ic("check")}${nx("synced")}</span>`:""}${ic("next","flip")}</button>
+  ${grp(nx("cApp"),row("scat","disp","screen","#4fa3c4",t("sDisp"),t(TH)+" · "+FSN[S.fs|0])+row("scat","play","play","#e8873c",t("sPlay"),nx(S.mini?"folded":"open"))+row("scat","gen","globe","#7d8a99",nx("lang"),LANGS[S.lang|0])+row("scat","tips","bulb","#e0a040",t("sTips"),TIP().on?t("abOn"):t("abOff")))}
+  ${grp(nx("cData"),row("scat","data","disk","#c99a3e",t("bkT"),AB().on?t("abOn"):t("abOff"))+row("tab","artist","user","#e8667d",nx("artistP"),a.name||"")+row("trash","","trash","#8a8078",t("trash"),S.trash.length?String(S.trash.length):""))}
+  ${grp(nx("cHelp"),row("scat","help","help","#5aa0c8",t("sHelp"),"")+row("fb","","pencil","#e0a040",t("fbT"),"")+row("tourgo","","star","#e8873c",dxl("tour"),""))}
+  </div>`+legal();
+  V.flash=null;
+}}
+Object.assign(A,{
+  pcol:(id,v)=>{S.pcol=v==="1";save();render()},
+  pstate:(id,v)=>{const m=v==="1";if(!!S.mini!==m)A.pmin();setTimeout(render,60)},
+  tourgo:()=>setTimeout(()=>tourStart(true),200)
+});
+
+/* ---- 4. Reproductor: una sola pieza abajo, en toda la app; recogido es una línea, tocar despliega ---- */
+S.bub=false;S.dock=true;if(S.mini==null)S.mini=true;
+S.hints=S.hints||{};S.hints.bub=1;S.hints.pinch=1;
+{const p0=pUI;pUI=function(){S.bub=false;S.dock=true;const r=p0.apply(this,arguments);pl.classList.toggle("fold",!!S.mini);return r}}
+A.pbub=()=>{};A.dock=()=>{};
+A.dockset=(id,v)=>{A.pstate(id,v==="3"?"1":"0")};
+let pTap=null;
+pl.addEventListener("pointerdown",e=>{pTap=null;if(!S.mini||e.target.closest("#pp,#pm"))return;pTap={x:e.clientX,y:e.clientY};e.stopPropagation()},true);
+pl.addEventListener("click",e=>{
+  if(S.mini){if(e.target.closest("#pp,#pm"))return;if(pTap){e.stopPropagation();pTap=null;A.pmin()}return}
+  if(e.target.closest("#pname,#grip")){e.stopPropagation();A.pmin()}
+},true);
+try{save();pst="";pUI();fit()}catch(e){}
+
+/* ---- 5. Versión y guía de novedades ---- */
+try{Object.assign(DRX,{t17:NX.t17,d17:NX.d17,t18:NX.t18,d18:NX.d18});const hm=()=>{if(V.name!=="home"){V.name="home";render()}scrollTo(0,0)};
+  TOUR.unshift({k:17,get sel(){return document.querySelector("#player:not([hidden])")?"#player":"#bar .nav"},pre:hm},{k:18,sel:'.hd .hmb',pre:hm})}catch(e){}
+}catch(e){console.error(e)}
 try{render()}catch(e){}
 })();
 </script>
