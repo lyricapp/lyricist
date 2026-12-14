@@ -5428,7 +5428,7 @@ const openPub=h=>{if(h&&window.lyricOpenPub)window.lyricOpenPub(h,false)};
 let CM={tab:"n",feed:null,act:null,fol:null,busy:false,newA:0};
 const AK=()=>"lyricist-actseen:"+(signed()?UID:"");
 const aSeen=()=>{try{return +localStorage.getItem(AK())||0}catch(e){return 0}};
-const aMark=t=>{try{localStorage.setItem(AK(),String(t||Date.now()))}catch(e){}};
+const aMark=t=>{try{localStorage.setItem(AK(),String(t?Math.max(+t+2,aSeen()):Date.now()))}catch(e){}};
 async function loadCM(){
   if(CM.busy||!signed()||!cli()||!navigator.onLine)return;CM.busy=true;
   try{const c=cli();
@@ -6716,5 +6716,16 @@ document.addEventListener("focusout",()=>{setTimeout(chk,60);setTimeout(chk,360)
 if(window.visualViewport){visualViewport.addEventListener("resize",chk);visualViewport.addEventListener("scroll",chk)}
 addEventListener("orientationchange",()=>{V0.h=0;setTimeout(chk,400)});
 })();
-</script></body>
+</script><script>/* 0.3.8: al cambiar de tema, repinta la franja de la hora a la vez que el resto */
+(function(){var r=document.documentElement,n=0;function k(){r.classList.add("stbk");void r.offsetHeight;requestAnimationFrame(function(){requestAnimationFrame(function(){r.classList.remove("stbk");void r.offsetHeight})})}
+new MutationObserver(function(){k();clearTimeout(n);n=setTimeout(k,380)}).observe(r,{attributes:true,attributeFilter:["data-theme"]});})();</script>
+<script>/* 0.3.8: si iOS encoge la pantalla (zoom distinto de 1 o página más ancha que el móvil), se vuelve a fijar el tamaño */
+(function(){var t=0,v=window.visualViewport;
+function bad(){try{if(v&&Math.abs(v.scale-1)>.01)return true;var de=document.documentElement;if(de.scrollWidth>innerWidth+1&&!document.body.classList.contains("kbo"))return true;var p=innerHeight>innerWidth;if(p&&screen.width&&innerWidth>screen.width+1)return true}catch(e){}return false}
+function fix(){if(!bad())return;try{var m=document.querySelector("meta[name=viewport]"),c=m.getAttribute("content");m.setAttribute("content",c.replace("maximum-scale=1,","maximum-scale=1.0001,"));requestAnimationFrame(function(){m.setAttribute("content",c)})}catch(e){}}
+function later(){clearTimeout(t);t=setTimeout(fix,120);setTimeout(fix,600)}
+addEventListener("resize",later);addEventListener("orientationchange",later);addEventListener("pageshow",later);document.addEventListener("visibilitychange",function(){if(!document.hidden)later()});
+document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest(".nav,#bar,.nb1"))later()},true);
+if(v)v.addEventListener("resize",later);later();})();</script>
+</body>
 </html>
