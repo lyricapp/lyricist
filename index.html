@@ -1148,8 +1148,10 @@ body.kbo .hl.lay .hlw{transform:translateY(var(--hct,0px))}
 body.kbo .paper{flex:1 1 0;min-height:0;display:flex;flex-direction:column;margin:6px 0 8px}
 body.kbo .paper .phd{flex:none}
 body.kbo .tw{flex:1 1 0;min-height:0;position:relative}
-body.kbo .tw #ta{position:absolute;inset:0;height:auto!important;overflow-y:auto;padding-block:8px 64px;scroll-padding-block:12px 76px;overscroll-behavior:contain;}
-body.kbo .tw #ta::after,body.kbo .mir::after{content:"";display:block;height:72px}
+body.kbo .tw #ta{position:absolute;inset:0;height:auto!important;min-height:0;overflow-y:auto;padding-block:8px 64px;scroll-padding-block:12px 76px;overscroll-behavior:contain;}
+body.kbo .tw{overflow:clip}
+body.kbo #app{overflow:clip}
+body.kbo.edlock .tw #ta::after,body.kbo.edlock .mir::after{content:"";display:block;height:168px}
 .bkc{display:grid;gap:10px}.bkc p{margin:0;line-height:1.5}
 .bkh{display:flex;align-items:center;gap:10px}.bkh b{font-size:1.02rem}
 .bkb{display:flex;gap:8px;flex-wrap:wrap}
@@ -2188,7 +2190,7 @@ function kbMode(){
   const v=window.visualViewport;if(!v)return;const ae=document.activeElement,b=document.body;
   const on=!!(ae&&ae.id==="ta")&&V.name==="song"&&VH0-v.height>90,was=b.classList.contains("kbo");
   if(on!==was){b.classList.add("kbtr");clearTimeout(kbtrT);kbtrT=setTimeout(()=>b.classList.remove("kbtr"),280)}
-  if(on){const cy=was?null:(KB.y!=null?KB.y:(caretR()||{}).top);if(!was){b.classList.add("kbo");if(scrollY>0)scrollTo(0,0);kbLayer(true);const sl=getSelection();KB.cy=(cy!=null&&sl.rangeCount)?{y:cy,n:sl.anchorNode,o:sl.anchorOffset}:null;clearTimeout(KB.ct);KB.ct=setTimeout(()=>{const s2=getSelection();if(KB.cy&&s2.rangeCount&&s2.anchorNode===KB.cy.n&&s2.anchorOffset===KB.cy.o)caretKeep(KB.cy.y);KB.cy=null},340)}else kbFit();requestAnimationFrame(()=>{kbFit();mirror();if(!was||Math.abs(v.height-(KB.vh||0))>40)caretKeep(null);KB.vh=v.height;KB.y=null})}
+  if(on){const cy=was?null:(KB.y!=null?KB.y:(caretR()||{}).top);if(!was){b.classList.add("kbo");if(scrollY>0)scrollTo(0,0);kbLayer(true);const sl=getSelection();KB.cy=(cy!=null&&sl.rangeCount)?{y:cy,n:sl.anchorNode,o:sl.anchorOffset}:null;clearTimeout(KB.ct);KB.ct=setTimeout(()=>{const s2=getSelection();if(KB.cy&&s2.rangeCount&&s2.anchorNode===KB.cy.n&&s2.anchorOffset===KB.cy.o)caretKeep(KB.cy.y);KB.cy=null},340)}else kbFit();requestAnimationFrame(()=>{kbFit();if(!was)kbLayer(true);mirror();if(!was||Math.abs(v.height-(KB.vh||0))>40)caretKeep(null);KB.vh=v.height;KB.y=null})}
   else if(was){b.classList.remove("kbo");kbLayer(false);const ta=$("#ta");if(ta){ta.style.overflowY="";grow(true)}}
 }
 document.addEventListener("focusin",()=>setTimeout(kbMode,80));
@@ -2707,7 +2709,7 @@ function mir2(){
     return rows};
   const estH=ln=>estRows(ln)*lh;
   mr._padT=padT;mr._lhPx=lh;mr._estRows=estRows;
-  const schedExact=()=>{clearTimeout(mr._et);mr._et=setTimeout(()=>{mr._exact=true;mir2();mr._exact=false},400)};
+  const schedExact=()=>{clearTimeout(mr._et);mr._et=setTimeout(()=>{mr._exact=true;mir2();mr._exact=false;if(document.body.classList.contains("kbo")&&typeof caretKeep==="function")caretKeep(null)},400)};
   if(!mr._lh){mr._lh=[...mr.children].map(el=>el.offsetHeight)}
   else if(mr._exact){mr._lh=[...mr.children].map(el=>el.offsetHeight)}
   else if(!chg||mr._lh.length!==HS.length){mr._lh=HS.map((_,i)=>estH(lines[i]));schedExact()}
@@ -4828,11 +4830,20 @@ function caretEst(){
   const tr=KB.taR||(KB.taR=ta.getBoundingClientRect()),top=tr.top-(KB.taST!=null?KB.taST:ta.scrollTop)+y;
   return {top,bottom:top+lh,height:lh};
 }
-function caretKeep(y0){const ta=$("#ta"),v=window.visualViewport;if(!ta||!document.body.classList.contains("kbo"))return;const c=caretEst()||caretR();if(!c)return;
-  const tr=KB.taR||(KB.taR=ta.getBoundingClientRect()),vb=v?v.offsetTop+v.height:innerHeight,lo=Math.max(tr.top+10,0),hi=Math.min(tr.bottom,vb)-76;
+function caretKeep(y0){const ta=$("#ta"),v=window.visualViewport;if(!ta||!document.body.classList.contains("kbo"))return;
+  /* Rect y scroll frescos: la cabecera puede cambiar de alto sin evento de
+     viewport y el scroll puede topar con el máximo; con valores cacheados la
+     estimación se desviaba cientos de px en textos muy largos y el cursor
+     quedaba bajo el teclado sin que el ajuste lo viera */
+  KB.taR=ta.getBoundingClientRect();KB.taST=ta.scrollTop;
+  const c=caretEst()||caretR();if(!c)return;
+  const tr=KB.taR,vb=v?v.offsetTop+v.height:innerHeight,lo=Math.max(tr.top+10,0),hi=Math.min(tr.bottom,vb)-76;
   let d=0;if(c.bottom>hi)d=c.bottom-hi;else if(c.top<lo)d=c.top-lo;
   if(y0!=null){const want=Math.min(Math.max(y0,lo),Math.max(lo,hi-c.height));d=c.top-want}
-  if(Math.abs(d)>8){ta.scrollTop+=d;KB.taST=(KB.taST!=null?KB.taST:ta.scrollTop-d)+d}}
+  if(Math.abs(d)>8){ta.scrollTop+=d;KB.taST=ta.scrollTop}
+  /* Cerca de los bordes, verifica con el caret real y corrige si la
+     estimación se quedó corta o el scroll topó con el límite */
+  if(c.bottom>hi-48||c.top<lo+48){const cr=caretR();if(cr){let d2=0;if(cr.bottom>hi)d2=cr.bottom-hi;else if(cr.top<lo)d2=cr.top-lo;if(Math.abs(d2)>8){ta.scrollTop+=d2;KB.taST=ta.scrollTop}}}}
 document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("#ta")&&document.activeElement&&document.activeElement.id!=="ta")KB.y=e.clientY},true);
 let ckT=0;document.addEventListener("selectionchange",()=>{if(!document.body.classList.contains("kbo"))return;cancelAnimationFrame(ckT);ckT=requestAnimationFrame(()=>caretKeep(null))});
 /* red de seguridad: si un gesto deja la pantalla bloqueada, se libera sola */
