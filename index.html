@@ -7050,6 +7050,202 @@ try{Object.assign(DRX,{t17:NX.t17,d17:NX.d17,t18:NX.t18,d18:NX.d18});const hm=()
 try{render()}catch(e){}
 })();
 </script>
+<script>/* Modo invitado + tipos de cuenta (oyente/artista) + favoritos */
+(function(){
+Object.assign(D,{
+gstNeed:"Crea una cuenta para hacer esto|Create an account to do this|创建账户即可使用|أنشئ حسابًا للقيام بذلك|Buat akun untuk melakukan ini",
+gstNeedD:"Esto guarda o publica tu trabajo, y como invitado nada se guarda. Abre tu cuenta gratuita con Google para conservar tus canciones, audios y ajustes.|This saves or publishes your work, and as a guest nothing is saved. Open your free Google account to keep your songs, audio and settings.|这会保存或发布你的作品，而访客模式下不会保存任何内容。用 Google 开通免费账户，即可保留你的歌曲、音频和设置。|هذا يحفظ عملك أو ينشره، وفي وضع الضيف لا يُحفظ شيء. افتح حسابك المجاني عبر Google للاحتفاظ بأغانيك وصوتياتك وإعداداتك.|Ini menyimpan atau menerbitkan karyamu, dan sebagai tamu tidak ada yang disimpan. Buka akun Google gratismu untuk menyimpan lagu, audio, dan pengaturanmu.",
+gstGo:"Crear cuenta|Create account|创建账户|إنشاء حساب|Buat akun",
+gstKeep:"Seguir explorando|Keep exploring|继续探索|متابعة الاستكشاف|Lanjut menjelajah",
+gstOn:"Estás como invitado|You’re browsing as a guest|你正以访客身份浏览|أنت تتصفح كضيف|Kamu menjelajah sebagai tamu",
+gstProfD:"Sin cuenta: puedes probarlo todo, pero nada se guarda: ni canciones, ni audios, ni ajustes. Todo desaparece al cerrar la app. Crea tu cuenta para conservar tu trabajo.|No account: you can try everything, but nothing is saved: no songs, no audio, no settings. It all disappears when you close the app. Create your account to keep your work.|没有账户：你可以试用所有功能，但不会保存任何内容：歌曲、音频、设置都不会保存。关闭应用后全部消失。创建账户即可保留你的作品。|بدون حساب: يمكنك تجربة كل شيء، لكن لا يُحفظ شيء: لا أغاني ولا صوتيات ولا إعدادات. كل شيء يختفي عند إغلاق التطبيق. أنشئ حسابك للاحتفاظ بعملك.|Tanpa akun: kamu bisa mencoba semuanya, tetapi tidak ada yang disimpan: lagu, audio, dan pengaturan tidak tersimpan. Semuanya hilang saat aplikasi ditutup. Buat akunmu untuk menyimpan karyamu.",
+gstExit:"Salir del modo invitado|Leave guest mode|退出访客模式|مغادرة وضع الضيف|Keluar dari mode tamu",
+gstStudio:"Puedes probar Estudio durante esta visita, pero nada quedará guardado: ni audios ni ajustes. Crea tu cuenta para conservarlos.|You can try Studio during this visit, but nothing will be kept: no audio, no settings. Create your account to keep them.|本次访问可以试用工作室，但不会保留任何内容：音频和设置都不会保存。创建账户即可保留。|يمكنك تجربة الاستوديو خلال هذه الزيارة، لكن لن يُحفظ شيء: لا صوت ولا إعدادات. أنشئ حسابك للاحتفاظ بها.|Kamu bisa mencoba Studio selama kunjungan ini, tetapi tidak ada yang disimpan: audio dan pengaturan tidak tersimpan. Buat akunmu untuk menyimpannya.",
+gstEd:"Estás probando como invitado: esta canción no se guardará. Crea tu cuenta para conservarla.|You are trying as a guest: this song will not be saved. Create your account to keep it.|你正以访客身份试用:这首歌不会保存。创建账户即可保留。|أنت تجرب كضيف: لن تُحفظ هذه الأغنية. أنشئ حسابك لحفظها.|Kamu mencoba sebagai tamu: lagu ini tidak akan tersimpan. Buat akun untuk menyimpannya.",
+gstExT:"Explora como invitado|Explore as a guest|以访客身份探索|استكشف كضيف|Jelajahi sebagai tamu",
+gstExD:"Prueba letras, artistas y sonidos con total libertad. Como invitado nada se guarda; cuando quieras conservar tu trabajo, abre tu cuenta gratuita.|Try lyrics, artists and sounds freely. As a guest nothing is saved; when you want to keep your work, open your free account.|自由试用歌词、艺人和声音。访客模式下不会保存任何内容；想保留作品时，开通免费账户即可。|جرّب الكلمات والفنانين والأصوات بحرية. في وضع الضيف لا يُحفظ شيء؛ وعندما تريد الاحتفاظ بعملك، افتح حسابك المجاني.|Coba lirik, artis, dan suara dengan bebas. Sebagai tamu tidak ada yang disimpan; saat ingin menyimpan karyamu, buka akun gratismu.",
+tcT:"Elige tu tipo de cuenta|Choose your account type|选择账户类型|اختر نوع حسابك|Pilih jenis akunmu",
+tcD:"Lyricist tiene dos formas de estar. Elige la tuya para empezar.|Lyricist has two ways to be here. Pick yours to get started.|Lyricist 有两种参与方式。选择一种开始吧。|في Lyricist طريقتان للحضور. اختر طريقتك للبدء.|Lyricist punya dua cara untuk hadir. Pilih caramu untuk memulai.",
+tcArtD:"Compone, publica tus letras y tu audio, y crea duelos, retos y collabs.|Write, publish your lyrics and audio, and create duels, challenges and collabs.|创作并发布你的歌词和音频,发起对决、挑战与合作。|اكتب وانشر كلماتك وصوتياتك، وأنشئ مبارزات وتحديات وتعاونات.|Menulis, menerbitkan lirik dan audiomu, dan membuat duel, tantangan, serta kolaborasi.",
+tcArtB:"Para quien crea música|For music creators|适合音乐创作者|لمن يصنع الموسيقى|Untuk pembuat musik",
+tcLisD:"Escucha, descubre artistas, síguelos, guarda favoritos y comenta. Sin publicar.|Listen, discover artists, follow them, save favorites and comment. No publishing.|聆听、发现艺术家、关注他们、保存收藏并评论。不发布作品。|استمع واكتشف الفنانين وتابعهم واحفظ المفضلة وعلّق. دون نشر.|Dengarkan, temukan artis, ikuti mereka, simpan favorit, dan berkomentar. Tanpa menerbitkan.",
+tcLisB:"Para quien disfruta la música|For music lovers|适合音乐爱好者|لمن يستمتع بالموسيقى|Untuk penikmat musik",
+tcFoot:"Podrás cambiar de tipo cuando quieras en Ajustes > Cuenta.|You can switch type anytime in Settings > Account.|你可以随时在 设置 > 账户 中更改类型。|يمكنك تغيير النوع متى شئت في الإعدادات > الحساب.|Kamu bisa berganti jenis kapan saja di Pengaturan > Akun.",
+typeT:"Tipo de cuenta|Account type|账户类型|نوع الحساب|Jenis akun",
+typeCur:"Tu cuenta es de|Your account is|你的账户类型是|حسابك من نوع|Akunmu adalah",
+typeArt:"Artista|Artist|艺术家|فنان|Artis",
+typeLis:"Oyente|Listener|听众|مستمع|Pendengar",
+typeArtD:"Puedes componer, publicar letras y audio, y crear duelos, retos y collabs.|You can write, publish lyrics and audio, and create duels, challenges and collabs.|你可以创作、发布歌词和音频,并发起对决、挑战与合作。|يمكنك الكتابة ونشر الكلمات والصوتيات وإنشاء مبارزات وتحديات وتعاونات.|Kamu bisa menulis, menerbitkan lirik dan audio, dan membuat duel, tantangan, serta kolaborasi.",
+typeLisD:"Escuchas, descubres, sigues artistas, guardas favoritos y comentas. No publicas contenido.|You listen, discover, follow artists, save favorites and comment. You don’t publish content.|你聆听、发现、关注艺术家、保存收藏并评论。不发布内容。|تستمع وتكتشف وتتابع الفنانين وتحفظ المفضلة وتعلّق. ولا تنشر محتوى.|Kamu mendengarkan, menemukan, mengikuti artis, menyimpan favorit, dan berkomentar. Kamu tidak menerbitkan konten.",
+typeToArt:"Cambiar a artista|Switch to artist|改为艺术家|التحول إلى فنان|Beralih ke artis",
+typeToLis:"Cambiar a oyente|Switch to listener|改为听众|التحول إلى مستمع|Beralih ke pendengar",
+typeChg:"Cambiar tipo|Switch type|更改类型|تغيير النوع|Ganti jenis",
+typeBlock:"Tienes canciones publicadas. Para pasar a oyente, retira primero tus publicaciones en tu perfil público.|You have published songs. To become a listener, first unpublish them from your public profile.|你有已发布的歌曲。改为听众前,请先在公开主页撤下发布。|لديك أغانٍ منشورة. للتحول إلى مستمع، أزل منشوراتك أولًا من ملفك العام.|Kamu punya lagu terbit. Untuk menjadi pendengar, hapus dulu terbitanmu dari profil publik.",
+typeBlockB:"Ver mi perfil|View my profile|查看主页|عرض ملفي|Lihat profilku",
+typeDoneArt:"Ya eres artista. A componer.|You’re an artist now. Time to write.|你已成为艺术家。开始创作吧。|أنت الآن فنان. هيّا نكتب.|Kamu kini artis. Saatnya menulis.",
+typeDoneLis:"Ya eres oyente. A descubrir música.|You’re a listener now. Time to discover music.|你已成为听众。去发现音乐吧。|أنت الآن مستمع. هيّا نكتشف الموسيقى.|Kamu kini pendengar. Saatnya menemukan musik.",
+lstBadge:"Oyente|Listener|听众|مستمع|Pendengar",
+lstNoPub:"Las cuentas de oyente no publican. Cambia a artista en Ajustes > Cuenta si quieres publicar.|Listener accounts don’t publish. Switch to artist in Settings > Account if you want to publish.|听众账户不能发布。如需发布,请在 设置 > 账户 中改为艺术家。|حسابات المستمعين لا تنشر. حوّل إلى فنان في الإعدادات > الحساب إن أردت النشر.|Akun pendengar tidak menerbitkan. Beralih ke artis di Pengaturan > Akun jika ingin menerbitkan.",
+lstPubNote:"Tu perfil de oyente: quien te visite verá tu nombre, tu estilo y tus influencias, sin secciones de artista.|Your listener profile: visitors see your name, style and influences, with no artist sections.|你的听众主页:访客会看到你的名字、风格和灵感来源,没有艺术家板块。|ملفك كمستمع: يرى الزوار اسمك وأسلوبك ومؤثراتك، دون أقسام فنان.|Profil pendengarmu: pengunjung melihat nama, gaya, dan pengaruhmu, tanpa bagian artis.",
+lstPubD:"Escucha, sigue artistas y guarda favoritos en Lyricist.|Listens, follows artists and saves favorites on Lyricist.|在 Lyricist 聆听、关注艺术家并保存收藏。|يستمع ويتابع الفنانين ويحفظ المفضلة في Lyricist.|Mendengarkan, mengikuti artis, dan menyimpan favorit di Lyricist.",
+lstIxNote:"Como oyente puedes votar duelos, dar opiniones y guardar colecciones. Publicar versos, retos y collabs es de las cuentas de artista.|As a listener you can vote in duels, give feedback and save collections. Publishing verses, challenges and collabs is for artist accounts.|作为听众,你可以为对决投票、发表意见并保存合集。发布歌词、挑战与合作属于艺术家账户。|كمستمع يمكنك التصويت في المبارزات وإبداء الآراء وحفظ المجموعات. أما نشر الأبيات والتحديات والتعاونات فهو لحسابات الفنانين.|Sebagai pendengar kamu bisa memilih di duel, memberi masukan, dan menyimpan koleksi. Menerbitkan bait, tantangan, dan kolaborasi khusus akun artis.",
+lstWdNote:"Participar con tus versos es de las cuentas de artista; tú puedes leer los de los demás.|Joining with your verses is for artist accounts; you can read everyone else’s.|用你的歌词参与属于艺术家账户;你可以阅读其他人的。|المشاركة بأبياتك لحسابات الفنانين؛ ويمكنك قراءة أبيات الآخرين.|Ikut dengan baitmu khusus akun artis; kamu bisa membaca milik orang lain.",
+favT:"Favoritos|Favorites|收藏|المفضلة|Favorit",
+favSave:"Guardar en favoritos|Save to favorites|保存到收藏|حفظ في المفضلة|Simpan ke favorit",
+favSaved:"Guardada en favoritos|Saved to favorites|已保存到收藏|حُفظت في المفضلة|Tersimpan di favorit",
+favDel:"Quitada de favoritos|Removed from favorites|已从收藏移除|أُزيلت من المفضلة|Dihapus dari favorit",
+favEmpty:"Aún no tienes favoritos. Toca la estrella en una letra para guardarla aquí.|No favorites yet. Tap the star on a lyric to save it here.|还没有收藏。点击歌词上的星标即可保存到这里。|لا مفضلة بعد. اضغط النجمة على كلمات لحفظها هنا.|Belum ada favorit. Ketuk bintang pada lirik untuk menyimpannya di sini.",
+favGone:"Esa letra ya no está publicada|That lyric is no longer published|这首歌词已不再发布|لم تعد تلك الكلمات منشورة|Lirik itu sudah tidak diterbitkan"
+});
+Object.assign(FR,{
+gstNeed:"Crée un compte pour faire ça",gstNeedD:"Ceci enregistre ou publie ton travail, et en invité rien n’est enregistré. Ouvre ton compte gratuit avec Google pour garder tes chansons, audios et réglages.",
+gstGo:"Créer un compte",gstKeep:"Continuer à explorer",gstOn:"Tu es en invité",
+gstProfD:"Sans compte : tu peux tout essayer, mais rien n’est enregistré : ni chansons, ni audios, ni réglages. Tout disparaît quand tu fermes l’app. Crée ton compte pour garder ton travail.",
+gstExit:"Quitter le mode invité",gstStudio:"Tu peux essayer le Studio pendant cette visite, mais rien ne sera gardé : ni audios ni réglages. Crée ton compte pour les conserver.",gstEd:"Tu essaies en invité : cette chanson ne sera pas enregistrée. Crée ton compte pour la garder.",gstExT:"Explore en invité",gstExD:"Essaie paroles, artistes et sons en toute liberté. En invité rien n’est enregistré ; quand tu voudras garder ton travail, ouvre ton compte gratuit.",
+tcT:"Choisis ton type de compte",tcD:"Lyricist a deux façons d’être là. Choisis la tienne pour commencer.",
+tcArtD:"Écris, publie tes paroles et ton audio, et crée duels, défis et collabs.",tcArtB:"Pour celles et ceux qui créent de la musique",
+tcLisD:"Écoute, découvre des artistes, suis-les, garde des favoris et commente. Sans publier.",tcLisB:"Pour celles et ceux qui aiment la musique",
+tcFoot:"Tu pourras changer de type quand tu veux dans Réglages > Compte.",
+typeT:"Type de compte",typeCur:"Ton compte est",typeArt:"Artiste",typeLis:"Auditeur",
+typeArtD:"Tu peux écrire, publier paroles et audio, et créer duels, défis et collabs.",
+typeLisD:"Tu écoutes, découvres, suis des artistes, gardes des favoris et commentes. Tu ne publies pas de contenu.",
+typeToArt:"Passer artiste",typeToLis:"Passer auditeur",typeChg:"Changer de type",
+typeBlock:"Tu as des chansons publiées. Pour passer auditeur, retire d’abord tes publications de ton profil public.",typeBlockB:"Voir mon profil",
+typeDoneArt:"Tu es artiste. À toi d’écrire.",typeDoneLis:"Tu es auditeur. À toi de découvrir.",
+lstBadge:"Auditeur",lstNoPub:"Les comptes auditeur ne publient pas. Passe artiste dans Réglages > Compte si tu veux publier.",
+lstPubNote:"Ton profil d’auditeur : les visiteurs voient ton nom, ton style et tes influences, sans sections d’artiste.",
+lstPubD:"Écoute, suit des artistes et garde des favoris sur Lyricist.",
+lstIxNote:"En auditeur, tu peux voter aux duels, donner ton avis et garder des collections. Publier couplets, défis et collabs est réservé aux artistes.",
+lstWdNote:"Participer avec tes couplets est réservé aux artistes ; tu peux lire ceux des autres.",
+favT:"Favoris",favSave:"Ajouter aux favoris",favSaved:"Ajoutée aux favoris",favDel:"Retirée des favoris",
+favEmpty:"Pas encore de favoris. Touche l’étoile sur des paroles pour les garder ici.",favGone:"Ces paroles ne sont plus publiées"
+});
+S.favs=S.favs||[];
+try{
+  if(UID&&sessionStorage.getItem("lyricist-gst-handover")){
+    const h=JSON.parse(sessionStorage.getItem("lyricist-gst-handover")||"null");sessionStorage.removeItem("lyricist-gst-handover");
+    if(h&&((h.songs||[]).length||(h.lib||[]).length)){
+      const by=(a,b)=>{const m=new Map();(a||[]).forEach(x=>x&&m.set(x.id,x));(b||[]).forEach(x=>{if(x&&!m.has(x.id))m.set(x.id,x)});return[...m.values()]};
+      S.songs=by(S.songs,h.songs);S.folders=by(S.folders,h.folders);S.lib=by(S.lib,h.lib);S.libFolders=by(S.libFolders,h.libFolders);S.trash=by(S.trash,h.trash);
+      save();
+      (async()=>{try{for(const id in (h.aud||{})){const bin=atob(h.aud[id]);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);await aput(id,u8.buffer)}if(typeof render==="function")render()}catch(e){}})();
+      if((h.songs||[]).length){const tryOpen=()=>{try{const g=document.getElementById("gate");const gone=!g||g.classList.contains("gone")||getComputedStyle(g).display==="none";if(gone&&typeof openSong==="function"){openSong(h.songs[0].id);return true}}catch(e){}return false};setTimeout(()=>{if(!tryOpen())setTimeout(tryOpen,2200)},1600)}
+    }
+  }
+}catch(e){}
+document.body.classList.toggle("lst",LST());
+const esc2=typeof esc==="function"?esc:(x=>String(x==null?"":x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])));
+function gstPrompt(){
+  if(document.getElementById("gstp"))return;
+  const el=document.createElement("div");el.id="gstp";el.className="ovc gstp";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");
+  el.innerHTML=`<div class="ovh"><b>${t("gstNeed")}</b><button class="ib sm" id="gstx" aria-label="×">${ic("x")}</button></div><p>${t("gstNeedD")}</p><div class="row"><button class="pri" id="gstgo2">${ic("user")}${t("gstGo")}</button><button class="pill" id="gststay">${t("gstKeep")}</button></div>`;
+  document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add("in"));
+  const close=()=>{el.classList.remove("in");setTimeout(()=>el.remove(),350)};
+  el.querySelector("#gstx").onclick=close;el.querySelector("#gststay").onclick=close;
+  el.querySelector("#gstgo2").onclick=async()=>{close();try{const aud={};let tot=0;for(const l of (S.lib||[])){try{const b=await aget(l.id);if(b){const buf=b instanceof ArrayBuffer?b:await b.arrayBuffer();tot+=buf.byteLength;if(tot<2500000){let bin="";const u8=new Uint8Array(buf);for(let i=0;i<u8.length;i+=8192)bin+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));aud[l.id]=btoa(bin)}}}catch(e){}}sessionStorage.setItem("lyricist-gst-handover",JSON.stringify({songs:S.songs||[],folders:S.folders||[],lib:S.lib||[],libFolders:S.libFolders||[],trash:S.trash||[],aud}))}catch(e){}document.querySelectorAll("#pubv,#expv,#mkv,#publv").forEach(x=>x.remove());setTimeout(()=>{try{window.lyricShowGate&&lyricShowGate()}catch(e){}},120)};
+}
+function lstNotice(){msg(t("lstNoPub"),()=>{V.name="settings";V.sset="acct";V.sdir="in";render();scrollTo(0,0)},t("typeChg"))}
+window.lyricGstPrompt=gstPrompt;
+const GST_SEL='[data-a="pubtog"],[data-a="pubsong"],[data-a="pubdel"],[data-a="pubopencol"],[data-a="pubshowfol"],[data-a="pubcopy"],[data-a="pubshare"],[data-a="pubqr"],[data-a="pubview"],[data-a="exgopb"],[data-a="nearok"],[data-a="x2dlgo"],[data-a="x2wd"],[data-a="x2ment"],[data-a="ixchstart"],[data-a="ixopask"],[data-a="fb"],#pubfol,.rxb,#pubrps,[data-vote],[data-rqs],#mtask,#mtsend,#chsend,#rtjoin,#rtgo,#mku,#dlsave,#dlacc,.cxjoin button,#publfav,[data-a="atdl"],[data-a="atbeat"],[data-a="cexp"],[data-a="expdf"],[data-a="expzip"],[data-a="lyimg"],[data-a="fshare"],[data-a="fileopen"],[data-a="bk"],[data-a="wipe"],[data-a="abnow"],[data-a="abon"],[data-a="abrest"],[data-a="abview"],[data-a="x2conew"],[data-a="x2mans"],[data-a="x2wddel"],[data-a="ixreq"],[data-a="ixreqdel"],[data-a="exinvite"],[data-buse],[data-bdel],[data-tb="up"],[data-tb="mine"],label.pri.up';
+const LST_SEL='[data-a="pubsong"],[data-a="pubopencol"],[data-a="x2dlgo"],[data-a="x2wd"],[data-a="x2ment"],[data-a="ixchstart"],[data-a="ixopask"],#chsend,#rtjoin,#rtgo,#mku,#dlsave,#dlacc,.cxjoin button,#mtask,#mtsend';
+document.addEventListener("click",e=>{
+  if(!GUEST&&!LST())return;
+  const b=e.target.closest&&e.target.closest(GUEST?GST_SEL:LST_SEL);if(!b)return;
+  e.preventDefault();e.stopPropagation();
+  if(GUEST)gstPrompt();else lstNotice();
+},true);
+document.addEventListener("change",e=>{if(!GUEST)return;const x=e.target;if(x&&x.matches&&x.matches('#file,#file3')){e.preventDefault();e.stopPropagation();try{x.value=""}catch(_){}gstPrompt()}},true);
+/* ---------- Aviso de visita en Estudio ---------- */
+function gstStudioBanner(){
+  if(!GUEST)return;
+  if(!(typeof V!=="undefined"&&V&&(V.name==="web"||V.name==="covers")))return;
+  const app=document.getElementById("app");if(!app||document.getElementById("gstbn"))return;
+  const hd=app.querySelector(".hd");if(!hd)return;
+  const d=document.createElement("div");d.id="gstbn";d.className="gstbn";d.innerHTML=`<span>${t("gstStudio")}</span><button class="pill xs" data-a="gstgo">${t("gstGo")}</button>`;
+  hd.after(d);
+}
+setInterval(gstStudioBanner,700);
+  try{const mo=new MutationObserver(()=>{gstStudioBanner();gstEditorBanner()});mo.observe(document.getElementById("app"),{childList:true})}catch(e){}
+function gstEditorBanner(){
+  if(!GUEST)return;
+  if(!(typeof V!=="undefined"&&V&&V.name==="song"))return;
+  const ta=document.getElementById("ta");if(!ta||document.getElementById("gstbn2"))return;
+  const paper=ta.closest(".paper");if(!paper||!paper.parentNode)return;
+  const d=document.createElement("div");d.id="gstbn2";d.className="gstbn gstbned";d.innerHTML=`<span>${t("gstEd")}</span><button class="pill xs" data-a="gstgo">${t("gstGo")}</button>`;
+  paper.parentNode.insertBefore(d,paper);
+}
+setInterval(gstEditorBanner,700);
+/* ---------- Favoritos ---------- */
+window.favHas=ctx=>!!(S.favs||[]).find(f=>f.o===ctx.owner&&String(f.s)===String(ctx.sid));
+window.favBind=(btn,ctx)=>{btn.onclick=()=>{
+  if(GUEST){gstPrompt();return}
+  S.favs=S.favs||[];const i=S.favs.findIndex(f=>f.o===ctx.owner&&String(f.s)===String(ctx.sid));
+  if(i>=0){S.favs.splice(i,1);msg(t("favDel"))}
+  else{S.favs.unshift({id:ctx.owner+":"+ctx.sid,o:ctx.owner,s:String(ctx.sid),t:String(ctx.title||"").slice(0,120),h:ctx.handle||""});if(S.favs.length>100)S.favs.length=100;msg(t("favSaved"))}
+  save();const on=favHas(ctx);btn.classList.toggle("on",on);btn.setAttribute("aria-pressed",on?"true":"false");
+}};
+window.favAcc=()=>{
+  if(GUEST)return"";
+  const favs=S.favs||[];
+  const rows=favs.length?favs.map((f,i)=>`<div class="card stcard favr"><button class="favmain" data-a="favopen" data-v="${i}"><span class="tile" style="background:var(--surf2);color:var(--ac)">${ic("note")}</span><span class="sm1"><b>${esc2(f.t||t("untitled"))}</b><span class="mut">${f.h?"@"+esc2(f.h):""}</span></span>${ic("next","flip")}</button><button class="ib sm" data-a="favdel" data-v="${i}" aria-label="${t("del")}">${ic("trash")}</button></div>`).join(""):`<p class="mut">${t("favEmpty")}</p>`;
+  return `<details class="card acc" data-k="fav"${V.aacc==="fav"?" open":""}><summary><span class="accic">${ic("star")}</span><span class="sm1"><b>${t("favT")}</b>${favs.length?`<span class="mut">${favs.length}</span>`:""}</span>${ic("next","acv")}</summary><div class="accb">${rows}</div></details>`;
+};
+Object.assign(A,{
+  gstgo:()=>gstPrompt(),
+  gstexit:()=>{try{window.lyricGuestExit&&lyricGuestExit()}catch(e){}},
+  acctgo:()=>{V.name="settings";V.sset="acct";V.sdir="in";render();scrollTo(0,0)},
+  favdel:(id,v)=>{const i=+v;if(S.favs&&S.favs[i]){S.favs.splice(i,1);save();render();msg(t("favDel"))}},
+  favopen:async(id,v)=>{const f=(S.favs||[])[+v];if(!f)return;
+    try{const c=window.lyricSB;if(!c)throw 0;const r=await c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,link").eq("user_id",f.o).eq("song_id",f.s).maybeSingle();
+      if(r.error||!r.data){msg(t("favGone"));return}
+      const s=r.data;if(s.cover&&!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s.cover))s.cover="";
+      window.lyricOpenLyric(s,"#f0b46a",document.documentElement.dir==="rtl"?"rtl":"",{owner:f.o,sid:f.s,title:s.title,handle:f.h});
+    }catch(e){msg(t("favGone"))}},
+  accttype:(id,v)=>{
+    if(v==="artist"){S.acctType="artist";save();document.body.classList.remove("lst");render();msg(t("typeDoneArt"));return}
+    if(v==="listener"){
+      if(S.songs.some(s=>s.pub)){msg(t("typeBlock"),()=>{A.tab(null,"artist")},t("typeBlockB"));return}
+      S.acctType="listener";S.artist.opencol=false;S.artist.mentor=false;save();document.body.classList.add("lst");
+      try{window.lyricPubQ&&lyricPubQ()}catch(e){}
+      render();msg(t("typeDoneLis"));
+    }}
+});
+/* ---------- Elección de tipo de cuenta (solo cuentas nuevas) ---------- */
+function typeChoice(){
+  if(document.getElementById("tch"))return;
+  const el=document.createElement("div");el.id="tch";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label",t("tcT"));
+  el.innerHTML=`<div class="tchin"><div class="tchd"><b>${t("tcT")}</b><p>${t("tcD")}</p></div>
+  <button class="tcc" data-tc="artist"><span class="tci">${ic("note")}</span><b>${t("typeArt")}</b><span>${t("tcArtD")}</span><em>${t("tcArtB")}</em></button>
+  <button class="tcc" data-tc="listener"><span class="tci">${ic("compass")}</span><b>${t("typeLis")}</b><span>${t("tcLisD")}</span><em>${t("tcLisB")}</em></button>
+  <p class="mut tchf">${t("tcFoot")}</p></div>`;
+  document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add("in"));
+  el.querySelectorAll("[data-tc]").forEach(b=>b.onclick=()=>{
+    const v=b.dataset.tc;S.acctType=v;
+    try{localStorage.removeItem("lyricist-newacct:"+UID)}catch(e){}
+    if(v==="listener"){S.artist.opencol=false;S.artist.mentor=false}
+    save();document.body.classList.toggle("lst",v==="listener");
+    el.classList.remove("in");setTimeout(()=>el.remove(),350);
+    render();msg(t(v==="listener"?"typeDoneLis":"typeDoneArt"));
+    if(v==="listener")setTimeout(()=>{try{A.tab(null,"artist")}catch(e){}},450);
+  });
+}
+function typeCheck(){
+  if(GUEST||!UID)return true;
+  if(S.acctType)return true;
+  let nw=false;try{nw=localStorage.getItem("lyricist-newacct:"+UID)==="1"}catch(e){}
+  if(nw){
+    const g=document.getElementById("gate");
+    if(g&&!g.classList.contains("gone"))return false;
+    if(document.getElementById("wel")||document.querySelector(".ovc.in"))return false;
+    typeChoice();return true;
+  }
+  if(window.__syncReady&&__syncReady()){S.acctType="artist";save();return true}
+  return false;
+}
+let tcN=0;const tcIv=setInterval(()=>{tcN++;if(typeCheck()||tcN>40)clearInterval(tcIv)},700);
+window.addEventListener("online",()=>{let n=0;const iv=setInterval(()=>{n++;if(typeCheck()||n>20)clearInterval(iv)},700)});
+})();
+</script>
 <script>/* 0.3.6: con la app en segundo plano o la pantalla bloqueada, el beat pasa a un reproductor
    nativo para que la pantalla de bloqueo muestre la línea de tiempo y se pueda mover; al volver,
    la app retoma el punto exacto. Si el móvil no lo permite, todo sigue como antes. */
@@ -7376,202 +7572,6 @@ VIEWS.web=function(){if(V.tools){toolsV();return}web0.apply(this,arguments);
 window.__AT=AT;
 const tab0=A.tab;A.tab=(id,v)=>{if(v==="web"||v==="studio")V.tools=false;if(v!=="web"&&v!=="studio")atStop();tab0(id,v)};
 const modal0=modal;modal=function(){modal0.apply(this,arguments);if(V.modal==="slot"){const sh=document.querySelector("#modal .sheet");if(sh&&!sh.querySelector(".atlink"))sh.insertAdjacentHTML("beforeend",`<div class="row atlink" style="margin-top:12px"><button class="pill" data-a="toolsopen" data-v="ext">${ic("cut")}${t("atBeatLink")}</button></div>`)}};
-})();
-</script>
-<script>/* Modo invitado + tipos de cuenta (oyente/artista) + favoritos */
-(function(){
-Object.assign(D,{
-gstNeed:"Crea una cuenta para hacer esto|Create an account to do this|创建账户即可使用|أنشئ حسابًا للقيام بذلك|Buat akun untuk melakukan ini",
-gstNeedD:"Esto guarda o publica tu trabajo, y como invitado nada se guarda. Abre tu cuenta gratuita con Google para conservar tus canciones, audios y ajustes.|This saves or publishes your work, and as a guest nothing is saved. Open your free Google account to keep your songs, audio and settings.|这会保存或发布你的作品，而访客模式下不会保存任何内容。用 Google 开通免费账户，即可保留你的歌曲、音频和设置。|هذا يحفظ عملك أو ينشره، وفي وضع الضيف لا يُحفظ شيء. افتح حسابك المجاني عبر Google للاحتفاظ بأغانيك وصوتياتك وإعداداتك.|Ini menyimpan atau menerbitkan karyamu, dan sebagai tamu tidak ada yang disimpan. Buka akun Google gratismu untuk menyimpan lagu, audio, dan pengaturanmu.",
-gstGo:"Crear cuenta|Create account|创建账户|إنشاء حساب|Buat akun",
-gstKeep:"Seguir explorando|Keep exploring|继续探索|متابعة الاستكشاف|Lanjut menjelajah",
-gstOn:"Estás como invitado|You’re browsing as a guest|你正以访客身份浏览|أنت تتصفح كضيف|Kamu menjelajah sebagai tamu",
-gstProfD:"Sin cuenta: puedes probarlo todo, pero nada se guarda: ni canciones, ni audios, ni ajustes. Todo desaparece al cerrar la app. Crea tu cuenta para conservar tu trabajo.|No account: you can try everything, but nothing is saved: no songs, no audio, no settings. It all disappears when you close the app. Create your account to keep your work.|没有账户：你可以试用所有功能，但不会保存任何内容：歌曲、音频、设置都不会保存。关闭应用后全部消失。创建账户即可保留你的作品。|بدون حساب: يمكنك تجربة كل شيء، لكن لا يُحفظ شيء: لا أغاني ولا صوتيات ولا إعدادات. كل شيء يختفي عند إغلاق التطبيق. أنشئ حسابك للاحتفاظ بعملك.|Tanpa akun: kamu bisa mencoba semuanya, tetapi tidak ada yang disimpan: lagu, audio, dan pengaturan tidak tersimpan. Semuanya hilang saat aplikasi ditutup. Buat akunmu untuk menyimpan karyamu.",
-gstExit:"Salir del modo invitado|Leave guest mode|退出访客模式|مغادرة وضع الضيف|Keluar dari mode tamu",
-gstStudio:"Puedes probar Estudio durante esta visita, pero nada quedará guardado: ni audios ni ajustes. Crea tu cuenta para conservarlos.|You can try Studio during this visit, but nothing will be kept: no audio, no settings. Create your account to keep them.|本次访问可以试用工作室，但不会保留任何内容：音频和设置都不会保存。创建账户即可保留。|يمكنك تجربة الاستوديو خلال هذه الزيارة، لكن لن يُحفظ شيء: لا صوت ولا إعدادات. أنشئ حسابك للاحتفاظ بها.|Kamu bisa mencoba Studio selama kunjungan ini, tetapi tidak ada yang disimpan: audio dan pengaturan tidak tersimpan. Buat akunmu untuk menyimpannya.",
-gstEd:"Estás probando como invitado: esta canción no se guardará. Crea tu cuenta para conservarla.|You are trying as a guest: this song will not be saved. Create your account to keep it.|你正以访客身份试用:这首歌不会保存。创建账户即可保留。|أنت تجرب كضيف: لن تُحفظ هذه الأغنية. أنشئ حسابك لحفظها.|Kamu mencoba sebagai tamu: lagu ini tidak akan tersimpan. Buat akun untuk menyimpannya.",
-gstExT:"Explora como invitado|Explore as a guest|以访客身份探索|استكشف كضيف|Jelajahi sebagai tamu",
-gstExD:"Prueba letras, artistas y sonidos con total libertad. Como invitado nada se guarda; cuando quieras conservar tu trabajo, abre tu cuenta gratuita.|Try lyrics, artists and sounds freely. As a guest nothing is saved; when you want to keep your work, open your free account.|自由试用歌词、艺人和声音。访客模式下不会保存任何内容；想保留作品时，开通免费账户即可。|جرّب الكلمات والفنانين والأصوات بحرية. في وضع الضيف لا يُحفظ شيء؛ وعندما تريد الاحتفاظ بعملك، افتح حسابك المجاني.|Coba lirik, artis, dan suara dengan bebas. Sebagai tamu tidak ada yang disimpan; saat ingin menyimpan karyamu, buka akun gratismu.",
-tcT:"Elige tu tipo de cuenta|Choose your account type|选择账户类型|اختر نوع حسابك|Pilih jenis akunmu",
-tcD:"Lyricist tiene dos formas de estar. Elige la tuya para empezar.|Lyricist has two ways to be here. Pick yours to get started.|Lyricist 有两种参与方式。选择一种开始吧。|في Lyricist طريقتان للحضور. اختر طريقتك للبدء.|Lyricist punya dua cara untuk hadir. Pilih caramu untuk memulai.",
-tcArtD:"Compone, publica tus letras y tu audio, y crea duelos, retos y collabs.|Write, publish your lyrics and audio, and create duels, challenges and collabs.|创作并发布你的歌词和音频,发起对决、挑战与合作。|اكتب وانشر كلماتك وصوتياتك، وأنشئ مبارزات وتحديات وتعاونات.|Menulis, menerbitkan lirik dan audiomu, dan membuat duel, tantangan, serta kolaborasi.",
-tcArtB:"Para quien crea música|For music creators|适合音乐创作者|لمن يصنع الموسيقى|Untuk pembuat musik",
-tcLisD:"Escucha, descubre artistas, síguelos, guarda favoritos y comenta. Sin publicar.|Listen, discover artists, follow them, save favorites and comment. No publishing.|聆听、发现艺术家、关注他们、保存收藏并评论。不发布作品。|استمع واكتشف الفنانين وتابعهم واحفظ المفضلة وعلّق. دون نشر.|Dengarkan, temukan artis, ikuti mereka, simpan favorit, dan berkomentar. Tanpa menerbitkan.",
-tcLisB:"Para quien disfruta la música|For music lovers|适合音乐爱好者|لمن يستمتع بالموسيقى|Untuk penikmat musik",
-tcFoot:"Podrás cambiar de tipo cuando quieras en Ajustes > Cuenta.|You can switch type anytime in Settings > Account.|你可以随时在 设置 > 账户 中更改类型。|يمكنك تغيير النوع متى شئت في الإعدادات > الحساب.|Kamu bisa berganti jenis kapan saja di Pengaturan > Akun.",
-typeT:"Tipo de cuenta|Account type|账户类型|نوع الحساب|Jenis akun",
-typeCur:"Tu cuenta es de|Your account is|你的账户类型是|حسابك من نوع|Akunmu adalah",
-typeArt:"Artista|Artist|艺术家|فنان|Artis",
-typeLis:"Oyente|Listener|听众|مستمع|Pendengar",
-typeArtD:"Puedes componer, publicar letras y audio, y crear duelos, retos y collabs.|You can write, publish lyrics and audio, and create duels, challenges and collabs.|你可以创作、发布歌词和音频,并发起对决、挑战与合作。|يمكنك الكتابة ونشر الكلمات والصوتيات وإنشاء مبارزات وتحديات وتعاونات.|Kamu bisa menulis, menerbitkan lirik dan audio, dan membuat duel, tantangan, serta kolaborasi.",
-typeLisD:"Escuchas, descubres, sigues artistas, guardas favoritos y comentas. No publicas contenido.|You listen, discover, follow artists, save favorites and comment. You don’t publish content.|你聆听、发现、关注艺术家、保存收藏并评论。不发布内容。|تستمع وتكتشف وتتابع الفنانين وتحفظ المفضلة وتعلّق. ولا تنشر محتوى.|Kamu mendengarkan, menemukan, mengikuti artis, menyimpan favorit, dan berkomentar. Kamu tidak menerbitkan konten.",
-typeToArt:"Cambiar a artista|Switch to artist|改为艺术家|التحول إلى فنان|Beralih ke artis",
-typeToLis:"Cambiar a oyente|Switch to listener|改为听众|التحول إلى مستمع|Beralih ke pendengar",
-typeChg:"Cambiar tipo|Switch type|更改类型|تغيير النوع|Ganti jenis",
-typeBlock:"Tienes canciones publicadas. Para pasar a oyente, retira primero tus publicaciones en tu perfil público.|You have published songs. To become a listener, first unpublish them from your public profile.|你有已发布的歌曲。改为听众前,请先在公开主页撤下发布。|لديك أغانٍ منشورة. للتحول إلى مستمع، أزل منشوراتك أولًا من ملفك العام.|Kamu punya lagu terbit. Untuk menjadi pendengar, hapus dulu terbitanmu dari profil publik.",
-typeBlockB:"Ver mi perfil|View my profile|查看主页|عرض ملفي|Lihat profilku",
-typeDoneArt:"Ya eres artista. A componer.|You’re an artist now. Time to write.|你已成为艺术家。开始创作吧。|أنت الآن فنان. هيّا نكتب.|Kamu kini artis. Saatnya menulis.",
-typeDoneLis:"Ya eres oyente. A descubrir música.|You’re a listener now. Time to discover music.|你已成为听众。去发现音乐吧。|أنت الآن مستمع. هيّا نكتشف الموسيقى.|Kamu kini pendengar. Saatnya menemukan musik.",
-lstBadge:"Oyente|Listener|听众|مستمع|Pendengar",
-lstNoPub:"Las cuentas de oyente no publican. Cambia a artista en Ajustes > Cuenta si quieres publicar.|Listener accounts don’t publish. Switch to artist in Settings > Account if you want to publish.|听众账户不能发布。如需发布,请在 设置 > 账户 中改为艺术家。|حسابات المستمعين لا تنشر. حوّل إلى فنان في الإعدادات > الحساب إن أردت النشر.|Akun pendengar tidak menerbitkan. Beralih ke artis di Pengaturan > Akun jika ingin menerbitkan.",
-lstPubNote:"Tu perfil de oyente: quien te visite verá tu nombre, tu estilo y tus influencias, sin secciones de artista.|Your listener profile: visitors see your name, style and influences, with no artist sections.|你的听众主页:访客会看到你的名字、风格和灵感来源,没有艺术家板块。|ملفك كمستمع: يرى الزوار اسمك وأسلوبك ومؤثراتك، دون أقسام فنان.|Profil pendengarmu: pengunjung melihat nama, gaya, dan pengaruhmu, tanpa bagian artis.",
-lstPubD:"Escucha, sigue artistas y guarda favoritos en Lyricist.|Listens, follows artists and saves favorites on Lyricist.|在 Lyricist 聆听、关注艺术家并保存收藏。|يستمع ويتابع الفنانين ويحفظ المفضلة في Lyricist.|Mendengarkan, mengikuti artis, dan menyimpan favorit di Lyricist.",
-lstIxNote:"Como oyente puedes votar duelos, dar opiniones y guardar colecciones. Publicar versos, retos y collabs es de las cuentas de artista.|As a listener you can vote in duels, give feedback and save collections. Publishing verses, challenges and collabs is for artist accounts.|作为听众,你可以为对决投票、发表意见并保存合集。发布歌词、挑战与合作属于艺术家账户。|كمستمع يمكنك التصويت في المبارزات وإبداء الآراء وحفظ المجموعات. أما نشر الأبيات والتحديات والتعاونات فهو لحسابات الفنانين.|Sebagai pendengar kamu bisa memilih di duel, memberi masukan, dan menyimpan koleksi. Menerbitkan bait, tantangan, dan kolaborasi khusus akun artis.",
-lstWdNote:"Participar con tus versos es de las cuentas de artista; tú puedes leer los de los demás.|Joining with your verses is for artist accounts; you can read everyone else’s.|用你的歌词参与属于艺术家账户;你可以阅读其他人的。|المشاركة بأبياتك لحسابات الفنانين؛ ويمكنك قراءة أبيات الآخرين.|Ikut dengan baitmu khusus akun artis; kamu bisa membaca milik orang lain.",
-favT:"Favoritos|Favorites|收藏|المفضلة|Favorit",
-favSave:"Guardar en favoritos|Save to favorites|保存到收藏|حفظ في المفضلة|Simpan ke favorit",
-favSaved:"Guardada en favoritos|Saved to favorites|已保存到收藏|حُفظت في المفضلة|Tersimpan di favorit",
-favDel:"Quitada de favoritos|Removed from favorites|已从收藏移除|أُزيلت من المفضلة|Dihapus dari favorit",
-favEmpty:"Aún no tienes favoritos. Toca la estrella en una letra para guardarla aquí.|No favorites yet. Tap the star on a lyric to save it here.|还没有收藏。点击歌词上的星标即可保存到这里。|لا مفضلة بعد. اضغط النجمة على كلمات لحفظها هنا.|Belum ada favorit. Ketuk bintang pada lirik untuk menyimpannya di sini.",
-favGone:"Esa letra ya no está publicada|That lyric is no longer published|这首歌词已不再发布|لم تعد تلك الكلمات منشورة|Lirik itu sudah tidak diterbitkan"
-});
-Object.assign(FR,{
-gstNeed:"Crée un compte pour faire ça",gstNeedD:"Ceci enregistre ou publie ton travail, et en invité rien n’est enregistré. Ouvre ton compte gratuit avec Google pour garder tes chansons, audios et réglages.",
-gstGo:"Créer un compte",gstKeep:"Continuer à explorer",gstOn:"Tu es en invité",
-gstProfD:"Sans compte : tu peux tout essayer, mais rien n’est enregistré : ni chansons, ni audios, ni réglages. Tout disparaît quand tu fermes l’app. Crée ton compte pour garder ton travail.",
-gstExit:"Quitter le mode invité",gstStudio:"Tu peux essayer le Studio pendant cette visite, mais rien ne sera gardé : ni audios ni réglages. Crée ton compte pour les conserver.",gstEd:"Tu essaies en invité : cette chanson ne sera pas enregistrée. Crée ton compte pour la garder.",gstExT:"Explore en invité",gstExD:"Essaie paroles, artistes et sons en toute liberté. En invité rien n’est enregistré ; quand tu voudras garder ton travail, ouvre ton compte gratuit.",
-tcT:"Choisis ton type de compte",tcD:"Lyricist a deux façons d’être là. Choisis la tienne pour commencer.",
-tcArtD:"Écris, publie tes paroles et ton audio, et crée duels, défis et collabs.",tcArtB:"Pour celles et ceux qui créent de la musique",
-tcLisD:"Écoute, découvre des artistes, suis-les, garde des favoris et commente. Sans publier.",tcLisB:"Pour celles et ceux qui aiment la musique",
-tcFoot:"Tu pourras changer de type quand tu veux dans Réglages > Compte.",
-typeT:"Type de compte",typeCur:"Ton compte est",typeArt:"Artiste",typeLis:"Auditeur",
-typeArtD:"Tu peux écrire, publier paroles et audio, et créer duels, défis et collabs.",
-typeLisD:"Tu écoutes, découvres, suis des artistes, gardes des favoris et commentes. Tu ne publies pas de contenu.",
-typeToArt:"Passer artiste",typeToLis:"Passer auditeur",typeChg:"Changer de type",
-typeBlock:"Tu as des chansons publiées. Pour passer auditeur, retire d’abord tes publications de ton profil public.",typeBlockB:"Voir mon profil",
-typeDoneArt:"Tu es artiste. À toi d’écrire.",typeDoneLis:"Tu es auditeur. À toi de découvrir.",
-lstBadge:"Auditeur",lstNoPub:"Les comptes auditeur ne publient pas. Passe artiste dans Réglages > Compte si tu veux publier.",
-lstPubNote:"Ton profil d’auditeur : les visiteurs voient ton nom, ton style et tes influences, sans sections d’artiste.",
-lstPubD:"Écoute, suit des artistes et garde des favoris sur Lyricist.",
-lstIxNote:"En auditeur, tu peux voter aux duels, donner ton avis et garder des collections. Publier couplets, défis et collabs est réservé aux artistes.",
-lstWdNote:"Participer avec tes couplets est réservé aux artistes ; tu peux lire ceux des autres.",
-favT:"Favoris",favSave:"Ajouter aux favoris",favSaved:"Ajoutée aux favoris",favDel:"Retirée des favoris",
-favEmpty:"Pas encore de favoris. Touche l’étoile sur des paroles pour les garder ici.",favGone:"Ces paroles ne sont plus publiées"
-});
-S.favs=S.favs||[];
-try{
-  if(UID&&sessionStorage.getItem("lyricist-gst-handover")){
-    const h=JSON.parse(sessionStorage.getItem("lyricist-gst-handover")||"null");sessionStorage.removeItem("lyricist-gst-handover");
-    if(h&&((h.songs||[]).length||(h.lib||[]).length)){
-      const by=(a,b)=>{const m=new Map();(a||[]).forEach(x=>x&&m.set(x.id,x));(b||[]).forEach(x=>{if(x&&!m.has(x.id))m.set(x.id,x)});return[...m.values()]};
-      S.songs=by(S.songs,h.songs);S.folders=by(S.folders,h.folders);S.lib=by(S.lib,h.lib);S.libFolders=by(S.libFolders,h.libFolders);S.trash=by(S.trash,h.trash);
-      save();
-      (async()=>{try{for(const id in (h.aud||{})){const bin=atob(h.aud[id]);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);await aput(id,u8.buffer)}if(typeof render==="function")render()}catch(e){}})();
-      if((h.songs||[]).length){const tryOpen=()=>{try{const g=document.getElementById("gate");const gone=!g||g.classList.contains("gone")||getComputedStyle(g).display==="none";if(gone&&typeof openSong==="function"){openSong(h.songs[0].id);return true}}catch(e){}return false};setTimeout(()=>{if(!tryOpen())setTimeout(tryOpen,2200)},1600)}
-    }
-  }
-}catch(e){}
-document.body.classList.toggle("lst",LST());
-const esc2=typeof esc==="function"?esc:(x=>String(x==null?"":x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])));
-function gstPrompt(){
-  if(document.getElementById("gstp"))return;
-  const el=document.createElement("div");el.id="gstp";el.className="ovc gstp";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");
-  el.innerHTML=`<div class="ovh"><b>${t("gstNeed")}</b><button class="ib sm" id="gstx" aria-label="×">${ic("x")}</button></div><p>${t("gstNeedD")}</p><div class="row"><button class="pri" id="gstgo2">${ic("user")}${t("gstGo")}</button><button class="pill" id="gststay">${t("gstKeep")}</button></div>`;
-  document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add("in"));
-  const close=()=>{el.classList.remove("in");setTimeout(()=>el.remove(),350)};
-  el.querySelector("#gstx").onclick=close;el.querySelector("#gststay").onclick=close;
-  el.querySelector("#gstgo2").onclick=async()=>{close();try{const aud={};let tot=0;for(const l of (S.lib||[])){try{const b=await aget(l.id);if(b){const buf=b instanceof ArrayBuffer?b:await b.arrayBuffer();tot+=buf.byteLength;if(tot<2500000){let bin="";const u8=new Uint8Array(buf);for(let i=0;i<u8.length;i+=8192)bin+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));aud[l.id]=btoa(bin)}}}catch(e){}}sessionStorage.setItem("lyricist-gst-handover",JSON.stringify({songs:S.songs||[],folders:S.folders||[],lib:S.lib||[],libFolders:S.libFolders||[],trash:S.trash||[],aud}))}catch(e){}document.querySelectorAll("#pubv,#expv,#mkv,#publv").forEach(x=>x.remove());setTimeout(()=>{try{window.lyricShowGate&&lyricShowGate()}catch(e){}},120)};
-}
-function lstNotice(){msg(t("lstNoPub"),()=>{V.name="settings";V.sset="acct";V.sdir="in";render();scrollTo(0,0)},t("typeChg"))}
-window.lyricGstPrompt=gstPrompt;
-const GST_SEL='[data-a="pubtog"],[data-a="pubsong"],[data-a="pubdel"],[data-a="pubopencol"],[data-a="pubshowfol"],[data-a="pubcopy"],[data-a="pubshare"],[data-a="pubqr"],[data-a="pubview"],[data-a="exgopb"],[data-a="nearok"],[data-a="x2dlgo"],[data-a="x2wd"],[data-a="x2ment"],[data-a="ixchstart"],[data-a="ixopask"],[data-a="fb"],#pubfol,.rxb,#pubrps,[data-vote],[data-rqs],#mtask,#mtsend,#chsend,#rtjoin,#rtgo,#mku,#dlsave,#dlacc,.cxjoin button,#publfav,[data-a="atdl"],[data-a="atbeat"],[data-a="cexp"],[data-a="expdf"],[data-a="expzip"],[data-a="lyimg"],[data-a="fshare"],[data-a="fileopen"],[data-a="bk"],[data-a="wipe"],[data-a="abnow"],[data-a="abon"],[data-a="abrest"],[data-a="abview"],[data-a="x2conew"],[data-a="x2mans"],[data-a="x2wddel"],[data-a="ixreq"],[data-a="ixreqdel"],[data-a="exinvite"],[data-buse],[data-bdel],[data-tb="up"],[data-tb="mine"],label.pri.up';
-const LST_SEL='[data-a="pubsong"],[data-a="pubopencol"],[data-a="x2dlgo"],[data-a="x2wd"],[data-a="x2ment"],[data-a="ixchstart"],[data-a="ixopask"],#chsend,#rtjoin,#rtgo,#mku,#dlsave,#dlacc,.cxjoin button,#mtask,#mtsend';
-document.addEventListener("click",e=>{
-  if(!GUEST&&!LST())return;
-  const b=e.target.closest&&e.target.closest(GUEST?GST_SEL:LST_SEL);if(!b)return;
-  e.preventDefault();e.stopPropagation();
-  if(GUEST)gstPrompt();else lstNotice();
-},true);
-document.addEventListener("change",e=>{if(!GUEST)return;const x=e.target;if(x&&x.matches&&x.matches('#file,#file3')){e.preventDefault();e.stopPropagation();try{x.value=""}catch(_){}gstPrompt()}},true);
-/* ---------- Aviso de visita en Estudio ---------- */
-function gstStudioBanner(){
-  if(!GUEST)return;
-  if(!(typeof V!=="undefined"&&V&&(V.name==="web"||V.name==="covers")))return;
-  const app=document.getElementById("app");if(!app||document.getElementById("gstbn"))return;
-  const hd=app.querySelector(".hd");if(!hd)return;
-  const d=document.createElement("div");d.id="gstbn";d.className="gstbn";d.innerHTML=`<span>${t("gstStudio")}</span><button class="pill xs" data-a="gstgo">${t("gstGo")}</button>`;
-  hd.after(d);
-}
-setInterval(gstStudioBanner,700);
-  try{const mo=new MutationObserver(()=>{gstStudioBanner();gstEditorBanner()});mo.observe(document.getElementById("app"),{childList:true})}catch(e){}
-function gstEditorBanner(){
-  if(!GUEST)return;
-  if(!(typeof V!=="undefined"&&V&&V.name==="song"))return;
-  const ta=document.getElementById("ta");if(!ta||document.getElementById("gstbn2"))return;
-  const paper=ta.closest(".paper");if(!paper||!paper.parentNode)return;
-  const d=document.createElement("div");d.id="gstbn2";d.className="gstbn gstbned";d.innerHTML=`<span>${t("gstEd")}</span><button class="pill xs" data-a="gstgo">${t("gstGo")}</button>`;
-  paper.parentNode.insertBefore(d,paper);
-}
-setInterval(gstEditorBanner,700);
-/* ---------- Favoritos ---------- */
-window.favHas=ctx=>!!(S.favs||[]).find(f=>f.o===ctx.owner&&String(f.s)===String(ctx.sid));
-window.favBind=(btn,ctx)=>{btn.onclick=()=>{
-  if(GUEST){gstPrompt();return}
-  S.favs=S.favs||[];const i=S.favs.findIndex(f=>f.o===ctx.owner&&String(f.s)===String(ctx.sid));
-  if(i>=0){S.favs.splice(i,1);msg(t("favDel"))}
-  else{S.favs.unshift({id:ctx.owner+":"+ctx.sid,o:ctx.owner,s:String(ctx.sid),t:String(ctx.title||"").slice(0,120),h:ctx.handle||""});if(S.favs.length>100)S.favs.length=100;msg(t("favSaved"))}
-  save();const on=favHas(ctx);btn.classList.toggle("on",on);btn.setAttribute("aria-pressed",on?"true":"false");
-}};
-window.favAcc=()=>{
-  if(GUEST)return"";
-  const favs=S.favs||[];
-  const rows=favs.length?favs.map((f,i)=>`<div class="card stcard favr"><button class="favmain" data-a="favopen" data-v="${i}"><span class="tile" style="background:var(--surf2);color:var(--ac)">${ic("note")}</span><span class="sm1"><b>${esc2(f.t||t("untitled"))}</b><span class="mut">${f.h?"@"+esc2(f.h):""}</span></span>${ic("next","flip")}</button><button class="ib sm" data-a="favdel" data-v="${i}" aria-label="${t("del")}">${ic("trash")}</button></div>`).join(""):`<p class="mut">${t("favEmpty")}</p>`;
-  return `<details class="card acc" data-k="fav"${V.aacc==="fav"?" open":""}><summary><span class="accic">${ic("star")}</span><span class="sm1"><b>${t("favT")}</b>${favs.length?`<span class="mut">${favs.length}</span>`:""}</span>${ic("next","acv")}</summary><div class="accb">${rows}</div></details>`;
-};
-Object.assign(A,{
-  gstgo:()=>gstPrompt(),
-  gstexit:()=>{try{window.lyricGuestExit&&lyricGuestExit()}catch(e){}},
-  acctgo:()=>{V.name="settings";V.sset="acct";V.sdir="in";render();scrollTo(0,0)},
-  favdel:(id,v)=>{const i=+v;if(S.favs&&S.favs[i]){S.favs.splice(i,1);save();render();msg(t("favDel"))}},
-  favopen:async(id,v)=>{const f=(S.favs||[])[+v];if(!f)return;
-    try{const c=window.lyricSB;if(!c)throw 0;const r=await c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,link").eq("user_id",f.o).eq("song_id",f.s).maybeSingle();
-      if(r.error||!r.data){msg(t("favGone"));return}
-      const s=r.data;if(s.cover&&!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s.cover))s.cover="";
-      window.lyricOpenLyric(s,"#f0b46a",document.documentElement.dir==="rtl"?"rtl":"",{owner:f.o,sid:f.s,title:s.title,handle:f.h});
-    }catch(e){msg(t("favGone"))}},
-  accttype:(id,v)=>{
-    if(v==="artist"){S.acctType="artist";save();document.body.classList.remove("lst");render();msg(t("typeDoneArt"));return}
-    if(v==="listener"){
-      if(S.songs.some(s=>s.pub)){msg(t("typeBlock"),()=>{A.tab(null,"artist")},t("typeBlockB"));return}
-      S.acctType="listener";S.artist.opencol=false;S.artist.mentor=false;save();document.body.classList.add("lst");
-      try{window.lyricPubQ&&lyricPubQ()}catch(e){}
-      render();msg(t("typeDoneLis"));
-    }}
-});
-/* ---------- Elección de tipo de cuenta (solo cuentas nuevas) ---------- */
-function typeChoice(){
-  if(document.getElementById("tch"))return;
-  const el=document.createElement("div");el.id="tch";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label",t("tcT"));
-  el.innerHTML=`<div class="tchin"><div class="tchd"><b>${t("tcT")}</b><p>${t("tcD")}</p></div>
-  <button class="tcc" data-tc="artist"><span class="tci">${ic("note")}</span><b>${t("typeArt")}</b><span>${t("tcArtD")}</span><em>${t("tcArtB")}</em></button>
-  <button class="tcc" data-tc="listener"><span class="tci">${ic("compass")}</span><b>${t("typeLis")}</b><span>${t("tcLisD")}</span><em>${t("tcLisB")}</em></button>
-  <p class="mut tchf">${t("tcFoot")}</p></div>`;
-  document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add("in"));
-  el.querySelectorAll("[data-tc]").forEach(b=>b.onclick=()=>{
-    const v=b.dataset.tc;S.acctType=v;
-    try{localStorage.removeItem("lyricist-newacct:"+UID)}catch(e){}
-    if(v==="listener"){S.artist.opencol=false;S.artist.mentor=false}
-    save();document.body.classList.toggle("lst",v==="listener");
-    el.classList.remove("in");setTimeout(()=>el.remove(),350);
-    render();msg(t(v==="listener"?"typeDoneLis":"typeDoneArt"));
-    if(v==="listener")setTimeout(()=>{try{A.tab(null,"artist")}catch(e){}},450);
-  });
-}
-function typeCheck(){
-  if(GUEST||!UID)return true;
-  if(S.acctType)return true;
-  let nw=false;try{nw=localStorage.getItem("lyricist-newacct:"+UID)==="1"}catch(e){}
-  if(nw){
-    const g=document.getElementById("gate");
-    if(g&&!g.classList.contains("gone"))return false;
-    if(document.getElementById("wel")||document.querySelector(".ovc.in"))return false;
-    typeChoice();return true;
-  }
-  if(window.__syncReady&&__syncReady()){S.acctType="artist";save();return true}
-  return false;
-}
-let tcN=0;const tcIv=setInterval(()=>{tcN++;if(typeCheck()||tcN>40)clearInterval(tcIv)},700);
-window.addEventListener("online",()=>{let n=0;const iv=setInterval(()=>{n++;if(typeCheck()||n>20)clearInterval(iv)},700)});
 })();
 </script>
 </body>
