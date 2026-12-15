@@ -2186,7 +2186,7 @@ function kbScroll(){}
 let kbtrT=0;
 function kbMode(){
   const v=window.visualViewport;if(!v)return;const ae=document.activeElement,b=document.body;
-  const on=!!(ae&&ae.id==="ta")&&V.name==="song"&&VH0-v.height-v.offsetTop>90,was=b.classList.contains("kbo");
+  const on=!!(ae&&ae.id==="ta")&&V.name==="song"&&VH0-v.height>90,was=b.classList.contains("kbo");
   if(on!==was){b.classList.add("kbtr");clearTimeout(kbtrT);kbtrT=setTimeout(()=>b.classList.remove("kbtr"),280)}
   if(on){const cy=was?null:(KB.y!=null?KB.y:(caretR()||{}).top);if(!was){b.classList.add("kbo");if(scrollY>0)scrollTo(0,0);kbLayer(true);const sl=getSelection();KB.cy=(cy!=null&&sl.rangeCount)?{y:cy,n:sl.anchorNode,o:sl.anchorOffset}:null;clearTimeout(KB.ct);KB.ct=setTimeout(()=>{const s2=getSelection();if(KB.cy&&s2.rangeCount&&s2.anchorNode===KB.cy.n&&s2.anchorOffset===KB.cy.o)caretKeep(KB.cy.y);KB.cy=null},340)}else kbFit();requestAnimationFrame(()=>{kbFit();mirror();if(!was||Math.abs(v.height-(KB.vh||0))>40)caretKeep(null);KB.vh=v.height;KB.y=null})}
   else if(was){b.classList.remove("kbo");kbLayer(false);const ta=$("#ta");if(ta){ta.style.overflowY="";grow(true)}}
@@ -7605,7 +7605,7 @@ const typing=()=>{const a=document.activeElement;if(!a||a===document.body)return
   if(a.tagName==="INPUT"){const t=(a.type||"text").toLowerCase();return !a.readOnly&&!/^(checkbox|radio|range|button|submit|reset|file|color|image|hidden)$/.test(t)}return false};
 const touch=matchMedia("(pointer:coarse)").matches;
 function chk(){const v=window.visualViewport;let open=false;
-  if(typing()){if(v){V0.h=Math.max(V0.h,v.height+v.offsetTop,innerHeight);open=V0.h-v.height-v.offsetTop>110||document.body.classList.contains("kbo")}else open=touch}
+  if(typing()){if(v){V0.h=Math.max(V0.h,v.height+v.offsetTop,innerHeight);open=V0.h-v.height>110||document.body.classList.contains("kbo")}else open=touch}
   if(R.classList.contains("kbup")!==open){R.classList.toggle("kbup",open);try{typeof fit==="function"&&fit()}catch(e){}}}
 document.addEventListener("focusin",()=>{setTimeout(chk,60);setTimeout(chk,360)});
 document.addEventListener("focusout",()=>{setTimeout(chk,60);setTimeout(chk,360)});
