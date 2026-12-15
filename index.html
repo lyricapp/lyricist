@@ -5989,6 +5989,80 @@ Object.assign(A,{
     else if(v==="wel")setTimeout(welcomeStart,380)}
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.getElementById("tour"))tourEnd();else if(V.drawer){V.drawer=false;drawerUI()}}});
+/* ---------- gesto de retroceder desde el borde (como en iPhone) ----------
+   Deslizar desde el borde de inicio (izquierdo; en árabe, el derecho,
+   como hace iPhone) hacia dentro retrocede un nivel: cierra la capa
+   superior abierta o vuelve a la pantalla anterior, con las mismas
+   acciones que los botones «atrás» de cada vista. En la pantalla
+   principal sin nada abierto, el mismo gesto abre el menú lateral
+   (equivale a «volver al menú»). El borde final no tiene gesto.
+   No bloquea el scroll: listeners pasivos, sin preventDefault; solo actúa
+   si el toque nace en la franja del borde (24px) y el movimiento es
+   claramente horizontal (>60px y más horizontal que vertical). Respeta
+   los gestos existentes: no actúa sobre lienzos, campos de formulario, el
+   carrusel de bienvenida (#wel tiene su propio deslizamiento), la letra en
+   modo karaoke (.lyr.big), el asa del reproductor (#ph) ni dentro de
+   zonas con scroll horizontal propio (filas de botones, chips). */
+(function(){
+  const EDGE=24,DIST=60;
+  let g=null;
+  const hscroll=el=>{for(let n=el;n&&n!==document.body&&n.nodeType===1;n=n.parentElement){const cs=getComputedStyle(n);if(/(auto|scroll)/.test(cs.overflowX)&&n.scrollWidth>n.clientWidth+1)return true}return false};
+  const clk=(sels,f)=>{for(const s of sels){const b=document.querySelector(s);if(b){b.click();return true}}return f?f():false};
+  function ebBack(){
+    const gt=document.getElementById("gate");if(gt&&!gt.classList.contains("gone"))return false;
+    if(document.getElementById("tour")){tourEnd();return true}
+    if(V.modal){A.mclose();return true}
+    const ovs=[...document.querySelectorAll(".xov.in,#expv,#pubv,#chv")];
+    if(ovs.length){ovs.sort((a,b)=>(parseInt(getComputedStyle(b).zIndex)||0)-(parseInt(getComputedStyle(a).zIndex)||0));const o=ovs[0],b=o.querySelector(".xovx,#expx,#chx,.pubtop .ib,.exhd .ib");if(b)b.click();else o.remove();return true}
+    if(document.getElementById("wel"))return clk(["#wsk"],()=>{try{sqWelOff()}catch(e){}return true});
+    if(document.getElementById("wn"))return clk(["#wnx"]);
+    if(document.getElementById("inst"))return clk(["#instx","#instno"]);
+    if(document.getElementById("vup"))return clk(["#vupl"]);
+    if(document.querySelector(".hnt")){try{hintOff()}catch(e){}return true}
+    if(document.querySelector(".tipf")){try{A.tipx()}catch(e){}return true}
+    if(V.drawer){V.drawer=false;drawerUI();return true}
+    if(V.menu){A.menu();return true}
+    if(V.name==="song"){if(V.pn){A.pn(null,V.pn);return true}A.back();return true}
+    if(V.name==="settings"&&V.sset){A.sback();return true}
+    if(V.name==="web"){
+      if(V.alf){A.afback();return true}
+      if(V.learn){A.learnback();return true}
+      if(V.stats){A.stback();return true}
+      if(V.lf){A.fback();return true}
+    }
+    if(V.dfrom&&(V.name==="settings"||V.name==="trash"||V.name==="trophies")){A.dback();return true}
+    if(V.name==="artist"){A.pback();return true}
+    if(V.name==="settings"||V.name==="trash"||V.name==="trophies"||V.name==="web"||V.name==="covers"){A.tab(null,"home");return true}
+    V.drawer=true;drawerUI();return true;
+  }
+  document.addEventListener("touchstart",e=>{
+    g=null;
+    if(e.touches.length!==1)return;
+    const t=e.touches[0],x=t.clientX;
+    const rtl=document.documentElement.dir==="rtl";
+    if(rtl?x<innerWidth-EDGE:x>EDGE)return;
+    const el=e.target;
+    if(!el||!el.closest)return;
+    if(el.closest("canvas,input,textarea,select,#wel,.lyr.big,#ph"))return;
+    if(hscroll(el))return;
+    g={id:t.identifier,x0:x,y0:t.clientY,rtl,fired:false};
+  },{passive:true});
+  document.addEventListener("touchmove",e=>{
+    if(!g||g.fired)return;
+    const t=[...e.touches].find(q=>q.identifier===g.id);
+    if(!t){g=null;return}
+    const dx=t.clientX-g.x0,dy=t.clientY-g.y0;
+    const inw=g.rtl?-dx:dx;
+    if(Math.abs(dy)>12&&Math.abs(dy)>=Math.abs(dx)){g=null;return}
+    if(inw>DIST&&inw>Math.abs(dy)*1.5){
+      g.fired=true;
+      try{ebBack()}catch(err){}
+    }
+  },{passive:true});
+  const ebEnd=e=>{if(g&&![...e.touches].some(q=>q.identifier===g.id))g=null};
+  document.addEventListener("touchend",ebEnd,{passive:true});
+  document.addEventListener("touchcancel",ebEnd,{passive:true});
+})();
 
 /* Guía interactiva: se muestra una vez por cada compilación nueva (cambia TOUR_ID en cada entrega) */
 const TOUR_ID="0.3.2-pieza";
