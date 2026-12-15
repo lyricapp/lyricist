@@ -611,7 +611,6 @@ body{overflow-wrap:break-word}
 .bb .bglw{max-width:100%}
 body:has(#gate:not(.gone))::after,body:has(#splash:not([hidden]))::after{display:none!important}
 
-
 /* ===================================================================   0.3.7 · Fondo con profundidad: luz arriba, sombras suaves en capas,
    viñeta en los bordes y un grano muy fino para que no quede liso.
    Es el mismo fondo para la página y para las cabeceras, así no hay cortes.
@@ -752,23 +751,6 @@ html.thswap *,html.thswap *::before,html.thswap *::after{transition:none!importa
 .hd .sbx .fbtn{position:absolute;inset-inline-end:5px;top:50%;transform:translateY(-50%);width:34px;height:34px;flex:none}
 .hd .sbx .fbtn .i{width:1.05rem;height:1.05rem}
 .hd .sbx .fbtn::after{content:"";position:absolute;inset:-6px}
-.hd .fpanel{position:absolute;inset-inline-end:0;top:calc(100% + 8px);width:min(330px,calc(100vw - 32px));max-height:calc(100dvh - 190px);overflow-y:auto;overscroll-behavior:contain;z-index:33;margin:0;background:var(--g2);box-shadow:0 22px 44px -16px rgba(0,0,0,.8);transform-origin:top right;animation:pop .35s var(--sp) both}
-
-/* Herramientas de audio */
-.atloc{display:flex;gap:8px;align-items:flex-start;margin:10px 2px 4px}
-.atloc .i{width:1.05rem;height:1.05rem;flex:none;margin-top:2px;color:var(--ac)}
-.atbox{padding:16px;margin-top:14px}
-.atbox h3{margin:0 0 4px}
-.atpick{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;padding:16px;border-radius:14px;border:1.5px dashed var(--line);cursor:pointer;color:var(--ac);font-weight:600;-webkit-tap-highlight-color:transparent}
-.atpick .i{width:1.3rem;height:1.3rem}
-.atfile{display:flex;gap:10px;align-items:center}
-.atfile .sm1{display:flex;flex-direction:column;min-width:0;flex:1}
-.atfile b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.atprog{height:8px;border-radius:99px;background:rgba(127,127,127,.18);overflow:hidden;margin:12px 0 6px}
-.atprog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));border-radius:99px;transition:width .2s linear}
-.atres{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:12px 0}
-.atfmts{margin:14px 2px 0;font-size:.85rem}
-.atcard .sti{color:#33102e;background:radial-gradient(circle at 35% 30%,#f3c6e8,#c77bb8 55%,#8e4a86);box-shadow:0 8px 18px -8px #c77bb8,inset 0 1px 0 rgba(255,255,255,.5)}
 /* Foto de perfil un pelín más abajo + campana con trazo de colores y
    avisos que se pueden quitar/borrar/archivar (2026-12-15). La fila
    superior crece 8px y los márgenes bajo ella se estrechan: el avatar
@@ -811,3 +793,23 @@ html.thswap *,html.thswap *::before,html.thswap *::after{transition:none!importa
 /* Resplandor del avatar sin borde cuadrado: se desvanece antes del borde
    de su caja para que en el arranque no se vea un cuadro sobre la foto */
 .hd .duo .rgl.gw{-webkit-mask-image:radial-gradient(closest-side,#000 52%,transparent 98%);mask-image:radial-gradient(closest-side,#000 52%,transparent 98%)}
+.hd .fpanel{position:absolute;inset-inline-end:0;top:calc(100% + 8px);width:min(330px,calc(100vw - 32px));max-height:calc(100dvh - 190px);overflow-y:auto;overscroll-behavior:contain;z-index:33;margin:0;background:var(--g2);box-shadow:0 22px 44px -16px rgba(0,0,0,.8);transform-origin:top right;animation:pop .35s var(--sp) both}
+
+/* Herramientas de audio */
+.atloc{display:flex;gap:8px;align-items:flex-start;margin:10px 2px 4px}
+.atloc .i{width:1.05rem;height:1.05rem;flex:none;margin-top:2px;color:var(--ac)}
+.atbox{padding:16px;margin-top:14px}
+.atbox h3{margin:0 0 4px}
+.atpick{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;padding:16px;border-radius:14px;border:1.5px dashed var(--line);cursor:pointer;color:var(--ac);font-weight:600;-webkit-tap-highlight-color:transparent}
+.atpick .i{width:1.3rem;height:1.3rem}
+.atfile{display:flex;gap:10px;align-items:center}
+.atfile .sm1{display:flex;flex-direction:column;min-width:0;flex:1}
+.atfile b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.atprog{height:8px;border-radius:99px;background:rgba(127,127,127,.18);overflow:hidden;margin:12px 0 6px}
+.atprog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));border-radius:99px;transition:width .2s linear}
+.atres{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.atfmts{margin:14px 2px 0;font-size:.85rem}
+.atcard .sti{color:#33102e;background:radial-gradient(circle at 35% 30%,#f3c6e8,#c77bb8 55%,#8e4a86);box-shadow:0 8px 18px -8px #c77bb8,inset 0 1px 0 rgba(255,255,255,.5)}
+/* Notificaciones push: tarjeta en Ajustes > Cuenta (misma profundidad que .bkc) */
+.pushc .sic{box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 10px rgba(122,95,208,.35)}
+.pushc .bkb .pri,.pushc .bkb .pill{min-height:44px}

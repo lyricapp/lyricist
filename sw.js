@@ -6,3 +6,37 @@ self.addEventListener("fetch",e=>{
   const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);if(u.origin!==location.origin)return;
   e.respondWith(wait(fetch(r,{cache:"no-cache"}),5000).then(res=>{if(res&&res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(r.mode==="navigate"?"./index.html":r,cp))}return res}).catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||caches.match("./index.html"))));
 });
+/* Notificaciones push: muestra el aviso y, al tocarlo, abre Lyricist en la
+   pantalla del evento (enlace profundo ./#n=... que la app enruta al abrir). */
+self.addEventListener("push",e=>{
+  let d={};try{d=e.data?e.data.json():{}}catch(_){}
+  const url=(d&&typeof d.url==="string"&&d.url.indexOf("./")===0)?d.url:"./";
+  e.waitUntil(self.registration.showNotification((d&&d.title)||"Lyricist",{
+    body:(d&&d.body)||"",
+    icon:"./icon-192.PNG",
+    badge:"./icon-192.PNG",
+    tag:(d&&d.tag)||"lyricist",
+    renotify:false,
+    data:{url:url}
+  }));
+});
+self.addEventListener("notificationclick",e=>{
+  e.notification.close();
+  const url=(e.notification.data&&e.notification.data.url)||"./";
+  e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(cs=>{
+    for(const c of cs){if("focus" in c){try{c.navigate(url)}catch(_){}return c.focus()}}
+    return clients.openWindow(url);
+  }));
+});
+/* Si el navegador rota la suscripción, se renueva con la misma clave y la app
+   vuelve a guardarla en el servidor al recibir el mensaje. */
+self.addEventListener("pushsubscriptionchange",e=>{
+  e.waitUntil((async()=>{
+    try{
+      const key=e.oldSubscription&&e.oldSubscription.options&&e.oldSubscription.options.applicationServerKey;
+      if(key)await self.registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+    }catch(_){}
+    const cs=await clients.matchAll({type:"window",includeUncontrolled:true});
+    cs.forEach(c=>{try{c.postMessage({t:"push-sub-changed"})}catch(_){}});
+  })());
+});

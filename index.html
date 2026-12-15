@@ -1741,8 +1741,8 @@ const BANKS={
   loop:[["Looperman","https://www.looperman.com/"],["Splice (gratis)","https://splice.com/sounds/free-samples"]]
 };
 const SCAT=[["acct","user","#d98a3d","sAcct"],["data","disk","#c99a3e","bkT"],["gen","globe","#7d8a99","sGen"],["disp","screen","#4fa3c4","sDisp"],["play","play","#e8873c","sPlay"],["tips","bulb","#e0a040","sTips"],["help","help","#5aa0c8","sHelp"]];
-const SMAP={acct:"acct",lang:"gen",wlang:"gen",theme:"disp",text:"disp",player:"play",backup:"data",tips:"tips",help:"help"};
-const SETK=[["acct","sAcct"],["tips","sTips"],["help","sHelp"],["lang","language"],["theme","theme"],["text","textsize"],["player","playermode"],["wlang","wlang"],["backup","backup"]];
+const SMAP={acct:"acct",push:"acct",lang:"gen",wlang:"gen",theme:"disp",text:"disp",player:"play",backup:"data",tips:"tips",help:"help"};
+const SETK=[["acct","sAcct"],["tips","sTips"],["help","sHelp"],["lang","language"],["theme","theme"],["text","textsize"],["player","playermode"],["wlang","wlang"],["backup","backup"],["push","pushT"]];
 const ACCEPT="audio/*,video/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.mp4,.mov,.webm,.mkv";
 
 /* v0.3: cuentas separadas por dispositivo */
@@ -2479,11 +2479,10 @@ function setV(){
   C2.play=()=>row("player","playermode",seg("dockset",[[2,t("bubble")],[3,t("miniP")],[0,t("float")],[1,t("fix")]],S.bub?2:S.mini?3:(S.dock?1:0)));
   C2.tips=()=>{const T=TIP();return row("tips","tipOn",seg("tipon",[[1,t("abOn")],[0,t("abOff")]],T.on?1:0))+(T.on?row("tiphow","tipHow",seg("tiphow",[["card",t("tipCard")],["notif",t("tipNotif")]],T.how))+row("tiph","tipHour",`<label class="fl"><input type="time" data-c="tiph" value="${esc(T.h)}"></label><p class="mut">${t("tipNote")}</p>`)+row("tipsz","tipSize",seg("tipsz",[["s",t("tipS")],["l",t("tipL")]],T.sz)):"")+`<div class="card">${tipCard(true)}</div>`};
   C2.acct=()=>{const kp=window.lyricKeep?window.lyricKeep():false;
-    if(GUEST)return `<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#d98a3d">${ic("user")}</span><b>${t("sAcct")}</b></div><p>${t("gstOn")}</p><p class="mut bkl">${t("gstProfD")}</p><div class="bkb"><button class="pri" data-a="gstgo">${ic("user")}${t("gstGo")}</button><button class="pill" data-a="gstexit">${t("gstExit")}</button></div></div>`;
+    if(GUEST)return `<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#d98a3d">${ic("user")}</span><b>${t("sAcct")}</b></div><p>${t("gstOn")}</p><p class="mut bkl">${t("gstProfD")}</p><div class="bkb"><button class="pri" data-a="gstgo">${ic("user")}${t("gstGo")}</button><button class="pill" data-a="gstexit">${t("gstExit")}</button></div></div>`+(window.pushCard?pushCard():"");
     const ty=LST()?"listener":"artist",pubN=S.songs.filter(s=>s.pub).length;
     const typeCard=`<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#4fa3c4">${ic(ty==="listener"?"compass":"note")}</span><b>${t("typeT")}</b></div><p>${t("typeCur")}: <b>${t(ty==="listener"?"typeLis":"typeArt")}</b></p><p class="mut bkl">${t(ty==="listener"?"typeLisD":"typeArtD")}</p>${ty==="listener"?`<div class="bkb"><button class="pri" data-a="accttype" data-v="artist">${ic("note")}${t("typeToArt")}</button></div>`:(pubN?`<p class="mut bkl">${t("typeBlock")}</p><div class="bkb"><button class="pill" data-a="tab" data-v="artist">${t("typeBlockB")}</button></div>`:`<div class="bkb"><button class="pill" data-a="accttype" data-v="listener">${ic("compass")}${t("typeToLis")}</button></div>`)}</div>`;
-    return `<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#d98a3d">${ic("user")}</span><b>${t("sAcct")}</b></div><p>${ACCT.email?t("acIn")+" <b>"+esc(ACCT.email)+"</b>":t("acNone")}</p><p class="mut bkl">${t("acSep")}</p><div class="bkb"><button class="pill${kp?" on":""}" data-a="keept">${t("acKeep")}: ${kp?t("abOn"):t("abOff")}</button></div>${V.cf==="lgo"?`<p>${t("lgoWarn")}</p><div class="bkb"><button class="pill" data-a="bk">${ic("down")}${t("bkExport")}</button><button class="pri" data-a="lgoGo">${ic("out")}${t("lgo")}</button></div>`:`<div class="bkb"><button class="pill" data-a="lgo">${ic("out")}${t("lgo")}</button></div>`}</div>`+typeCard};
-  C2.help=()=>`<div class="card"><b>${t("helpGest")}</b><div class="hlp">${HINTS.map(([k,l,icn])=>`<div class="hli">${ic(icn)}<span>${t(l)}</span></div>`).join("")}</div><div class="row"><button class="pill" data-a="hintsreset">${ic("bulb")}${t("hintsReset")}</button></div></div><button class="card stcard" data-a="instopen">${ic("addhome")}<span class="sm1"><b>${t("instHelp")}</b><span class="mut">${t("instT")}</span></span>${ic("next","flip")}</button><button class="card stcard" data-a="fb">${ic("pencil")}<span class="sm1"><b>${t("fbT")}</b><span class="mut">${t("fbSub")}</span></span>${ic("next","flip")}</button><button class="card stcard lrn" data-a="scat" data-v="data"><span class="sti">${ic("disk")}</span><span class="sm1"><b>${t("bkT")}</b><span class="mut">${t("bkHelp")}</span></span>${ic("next","flip")}</button><button class="card stcard" data-a="learnopen">${ic("book")}<span class="sm1"><b>${t("learn")}</b><span class="mut">${t("learnSub")}</span></span>${ic("next","flip")}</button>`;
+    return `<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#d98a3d">${ic("user")}</span><b>${t("sAcct")}</b></div><p>${ACCT.email?t("acIn")+" <b>"+esc(ACCT.email)+"</b>":t("acNone")}</p><p class="mut bkl">${t("acSep")}</p><div class="bkb"><button class="pill${kp?" on":""}" data-a="keept">${t("acKeep")}: ${kp?t("abOn"):t("abOff")}</button></div>${V.cf==="lgo"?`<p>${t("lgoWarn")}</p><div class="bkb"><button class="pill" data-a="bk">${ic("down")}${t("bkExport")}</button><button class="pri" data-a="lgoGo">${ic("out")}${t("lgo")}</button></div>`:`<div class="bkb"><button class="pill" data-a="lgo">${ic("out")}${t("lgo")}</button></div>`}</div>`+typeCard+(window.pushCard?pushCard():"");};  C2.help=()=>`<div class="card"><b>${t("helpGest")}</b><div class="hlp">${HINTS.map(([k,l,icn])=>`<div class="hli">${ic(icn)}<span>${t(l)}</span></div>`).join("")}</div><div class="row"><button class="pill" data-a="hintsreset">${ic("bulb")}${t("hintsReset")}</button></div></div><button class="card stcard" data-a="instopen">${ic("addhome")}<span class="sm1"><b>${t("instHelp")}</b><span class="mut">${t("instT")}</span></span>${ic("next","flip")}</button><button class="card stcard" data-a="fb">${ic("pencil")}<span class="sm1"><b>${t("fbT")}</b><span class="mut">${t("fbSub")}</span></span>${ic("next","flip")}</button><button class="card stcard lrn" data-a="scat" data-v="data"><span class="sti">${ic("disk")}</span><span class="sm1"><b>${t("bkT")}</b><span class="mut">${t("bkHelp")}</span></span>${ic("next","flip")}</button><button class="card stcard" data-a="learnopen">${ic("book")}<span class="sm1"><b>${t("learn")}</b><span class="mut">${t("learnSub")}</span></span>${ic("next","flip")}</button>`;
   C2.data=()=>`<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#c99a3e">${ic("disk")}</span><b>${t("bkT")}</b></div><p>${t("bkWhat")}</p><p class="mut">${t("bkIncl")}</p>${iosSafariTab()?`<p class="bkw">${t("bkIOS")}</p>`:""}<p class="mut bkl" id="stq"></p><div class="bkb"><button class="pri" data-a="bk">${ic("down")}${t("bkExport")}</button><label class="pill">${ic("plus")}${t("bkImport")}<input type="file" accept=".zip,application/zip" data-c="restore" hidden></label></div><p class="mut bkl">${t("bkLast")}: ${abFmt(ABM.file)}</p></div>${abUI()}`;
   $("#app").innerHTML=`<div class="eh"><button class="ib" data-a="sback" aria-label="${t("back")}">${ic("back","flip")}</button><div class="et"><h2>${t(cat[3])}</h2></div><span style="width:40px"></span></div><div class="${dir==="in"?"spush":""}">${C2[cat[0]]()}</div>`;
   V.flash=null;return;
@@ -4401,7 +4400,7 @@ try{const r=await c.from("beats").select("path").eq("user_id",me);const ps=(r.da
 for(const b of ["collab","beats"]){try{const l=await c.storage.from(b).list(me,{limit:1000});const ps=(l.data||[]).map(x=>me+"/"+x.name);if(ps.length)await c.storage.from(b).remove(ps)}catch(e){}}
 const del=async(t,col)=>{try{await c.from(t).delete().eq(col,me)}catch(e){}};
 await del("collab_joins","user_id");await del("collabs","user_id");await del("beats","user_id");
-await del("public_songs","user_id");await del("collections","user_id");await del("collection_items","song_user");
+await del("push_subscriptions","user_id");await del("public_songs","user_id");await del("collections","user_id");await del("collection_items","song_user");
 await del("chains","user_id");await del("chain_verses","user_id");await del("challenge_entries","user_id");await del("challenge_trophies","user_id");await del("word_bars","user_id");
 try{await c.from("duels").delete().eq("challenger",me).eq("status","pending")}catch(e){}
 await del("duel_bars","user_id");await del("duel_votes","voter");
@@ -5011,7 +5010,7 @@ async function publish(show){
     let q=c.from("public_songs").delete().eq("user_id",UID);
     if(ids.length)q=q.not("song_id","in","("+ids.map(i=>'"'+i.replace(/"/g,"")+'"').join(",")+")");
     const r3=await q;if(r3.error)throw r3.error;
-    hset(hv);setSt(a.pub?px("saved"):"",show);
+    hset(hv);try{window.pushPubDiff&&pushPubDiff(P0)}catch(e){}setSt(a.pub?px("saved"):"",show);
   }catch(e){setSt(px("fail"),show);clearTimeout(ptm);ptm=setTimeout(()=>publish(false),15000)}
   pbusy=false;if(pagain){pagain=false;publish(false)}
 }
@@ -5288,7 +5287,7 @@ function bindRx(root,ctx){
       let ses=null;try{ses=c&&(await c.auth.getSession()).data.session}catch(e){}if(!ses){out.textContent=px("rxLogin");return}
       bar.querySelectorAll(".rxb").forEach(x=>x.disabled=true);b.classList.add("on");
       try{const {error}=await c.from("reactions").insert({target_user:ctx.owner,song_id:String(ctx.sid).slice(0,80),song_title:String(ctx.title||"").slice(0,120),line_idx:+p.dataset.li,line_text:p.textContent.slice(0,300),kind:b.dataset.k});
-        if(error&&error.code!=="23505")throw error;out.textContent=px("rxSent");p.classList.add("rxd");setTimeout(()=>{bar.classList.remove("in");setTimeout(()=>{bar.remove();p.classList.remove("sel")},220)},1300)}
+        if(error&&error.code!=="23505")throw error;if(!error)try{window.pushPing&&pushPing(ctx.owner,"like",ctx.title,ctx.sid,"./#n=prof:"+encodeURIComponent(window.pushMe?pushMe():""))}catch(e){}out.textContent=px("rxSent");p.classList.add("rxd");setTimeout(()=>{bar.classList.remove("in");setTimeout(()=>{bar.remove();p.classList.remove("sel")},220)},1300)}
       catch(e){out.textContent=px("fail");bar.querySelectorAll(".rxb").forEach(x=>x.disabled=false);b.classList.remove("on")}})});
 }
 function openLyric(s,col,dir,ctx){
@@ -5421,7 +5420,7 @@ async function openPub(h,linkMode){
     if(fb){let on=false;const paint=()=>{fb.classList.toggle("on",on);fb.setAttribute("aria-pressed",on?"true":"false");fb.innerHTML=icn(on?"check":"plus")+px(on?"following":"follow")};paint();
       (async()=>{try{const ses=(await c.auth.getSession()).data.session;if(!ses)return;const r=await c.from("follows").select("followee").eq("follower",ses.user.id).eq("followee",p.user_id).maybeSingle();on=!!(r&&r.data);paint()}catch(e){}})();
       fb.onclick=async()=>{let ses=null;try{ses=(await c.auth.getSession()).data.session}catch(e){}if(!ses){toast(px("followLogin"));const m=body.querySelector("#pubfolm");if(m)m.textContent=px("followLogin");return}
-        fb.disabled=true;try{if(on){const r=await c.from("follows").delete().eq("follower",ses.user.id).eq("followee",p.user_id);if(r.error)throw r.error;on=false}else{const r=await c.from("follows").insert({followee:p.user_id});if(r.error&&r.error.code!=="23505")throw r.error;on=true}paint();try{window.socialRefresh&&window.socialRefresh()}catch(e){}}catch(e){toast(px("fail"))}fb.disabled=false}}
+        fb.disabled=true;try{if(on){const r=await c.from("follows").delete().eq("follower",ses.user.id).eq("followee",p.user_id);if(r.error)throw r.error;on=false}else{const r=await c.from("follows").insert({followee:p.user_id});if(r.error&&r.error.code!=="23505")throw r.error;on=true;if(!r.error)try{window.pushPing&&pushPing(p.user_id,"follow",null,null,"./#n=prof:"+encodeURIComponent(window.pushMe?pushMe():""))}catch(e){}}paint();try{window.socialRefresh&&window.socialRefresh()}catch(e){}}catch(e){toast(px("fail"))}fb.disabled=false}}
     if(CO)CO.bind(body);
     const rbn=body.querySelector("#pubrpb");
     if(rbn){const f=body.querySelector("#pubrpf"),m=body.querySelector("#pubrpm");
@@ -5694,7 +5693,7 @@ function openEditor(mode){
       const s=S.songs.find(x=>x.id===st.sid),l=S.lib.find(x=>x.id===beatId())||{},bpm=l.bpm?Math.round(+l.bpm):null;
       if(CH){const tt=($e("#cxtitle").value.trim()||String((s&&s.title)||"")).slice(0,80)||"Reto";
         const ci=await c.from("challenges").insert({id,title:tt,prompt:$e("#cxnote").value.trim().slice(0,500)||null,beat_path:ap,frag_secs:Math.round(L),bpm:bpm&&bpm>=20&&bpm<=400?bpm:null,music_key:String(l.key||(s&&s.info||{}).key||"").slice(0,12)||null,ends_at:new Date(Date.now()+st.days*864e5-6e4).toISOString()});
-        if(ci.error)throw ci.error;toast(cx("chDone"));close();try{window.socialRefresh&&window.socialRefresh()}catch(e){}return}
+        if(ci.error)throw ci.error;try{window.pushPing&&pushPing(null,"challenge",tt,id,"./#n=challenge")}catch(e){}toast(cx("chDone"));close();try{window.socialRefresh&&window.socialRefresh()}catch(e){}return}
       const ins=await c.from("collabs").insert({id,title:String((s&&s.title)||"").slice(0,80),note:$e("#cxnote").value.trim().slice(0,500)||null,mood_img:st.img,audio_path:ap,voice_path:vp,frag_secs:Math.round(L),bpm:bpm&&bpm>=20&&bpm<=400?bpm:null,music_key:String(l.key||(s&&s.info||{}).key||"").slice(0,12)||null,expires_at:new Date(Date.now()+st.days*864e5-6e4).toISOString()});
       if(ins.error){if(/collab_limit/.test(ins.error.message||"")){m(cx("limit"));throw "lim"}throw ins.error}
       toast(cx("done"));close();MINE=null;loadMine();
@@ -5868,7 +5867,7 @@ function paintCM(){
   const sub=document.getElementById("cmsub");if(sub)sub.textContent=CM.newA?CM.newA+" "+sx("nNew"):"";
   const dot=box.querySelector('[data-cmt="a"] .cmdot');if(dot)dot.hidden=!CM.newA;
   box.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>openPub(b.dataset.h));
-  box.querySelectorAll("[data-fb]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await cli().from("follows").insert({followee:b.dataset.fb});if(r.error)throw r.error;CM.feed=null;CM.fol=null;const f=(CM.fers||[]).find(x=>x.id===b.dataset.fb);if(f)f.me=true;CM.nFing=(CM.nFing||0)+1;paintCM();setTimeout(loadCM,400)}catch(e){b.disabled=false;toast(sx("fail"))}});
+  box.querySelectorAll("[data-fb]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await cli().from("follows").insert({followee:b.dataset.fb});if(r.error)throw r.error;try{window.pushPing&&pushPing(b.dataset.fb,"follow",null,null,"./#n=prof:"+encodeURIComponent(window.pushMe?pushMe():""))}catch(e){}CM.feed=null;CM.fol=null;const f=(CM.fers||[]).find(x=>x.id===b.dataset.fb);if(f)f.me=true;CM.nFing=(CM.nFing||0)+1;paintCM();setTimeout(loadCM,400)}catch(e){b.disabled=false;toast(sx("fail"))}});
   box.querySelectorAll("[data-unf]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await cli().from("follows").delete().eq("follower",UID).eq("followee",b.dataset.unf);if(r.error)throw r.error;CM.fol=CM.fol.filter(p=>p.user_id!==b.dataset.unf);CM.nFing=Math.max(0,(CM.nFing||1)-1);(CM.fers||[]).forEach(x=>{if(x.id===b.dataset.unf)x.me=false});CM.feed=(CM.feed||[]).filter(x=>x.u!==b.dataset.unf);paintCM()}catch(e){b.disabled=false;toast(sx("fail"))}});
   box.querySelectorAll("[data-nx]").forEach(b=>b.onclick=e=>{e.stopPropagation();actHideKeys([b.dataset.nx])});
   box.querySelectorAll("[data-nbulk]").forEach(b=>b.onclick=()=>{if(!CM.cfBulk){CM.cfBulk=true;paintCM();setTimeout(()=>{if(CM.cfBulk){CM.cfBulk=false;paintCM()}},4000);return}CM.cfBulk=false;actHideRead()});
@@ -6513,7 +6512,7 @@ async function openChain(id){
     b.querySelectorAll("[data-h]").forEach(x=>x.onclick=()=>{if(x.dataset.h&&window.lyricOpenPub)window.lyricOpenPub(x.dataset.h,false)});
     const pb=b.querySelector("#chpub");if(pb)pb.onclick=()=>{const on=pb.getAttribute("aria-pressed")!=="true";pb.setAttribute("aria-pressed",on);pb.classList.toggle("on",on);pb.innerHTML=(on?I("check"):"")+ix(on?"pubOn":"priv")};
     const sd=b.querySelector("#chsend");if(sd)sd.onclick=async()=>{const tx=b.querySelector("#chin").value.trim();if(!tx)return;sd.disabled=true;const m=me();
-      try{const r=await cli().from("chain_verses").insert({chain_id:id,user_id:UID,name:m.name,handle:m.handle,bars:tx.slice(0,600),is_public:pb.getAttribute("aria-pressed")==="true"});if(r.error)throw r.error;draw()}catch(e){b.querySelector("#chm").textContent=errMsg(e);sd.disabled=false}};
+      try{const r=await cli().from("chain_verses").insert({chain_id:id,user_id:UID,name:m.name,handle:m.handle,bars:tx.slice(0,600),is_public:pb.getAttribute("aria-pressed")==="true"});if(r.error)throw r.error;try{window.pushPing&&pushPing(ch.user_id,"chain",ch.title,id,"./#n=chain:"+id)}catch(e){}draw()}catch(e){b.querySelector("#chm").textContent=errMsg(e);sd.disabled=false}};
     b.querySelectorAll("[data-vp]").forEach(x=>x.onclick=async()=>{try{await cli().from("chain_verses").update({is_public:x.dataset.on!=="1"}).eq("id",x.dataset.vp);draw()}catch(e){msg(ix("fail"))}});
     b.querySelectorAll("[data-vr]").forEach(x=>x.onclick=async()=>{if(cf!==x.dataset.vr){cf=x.dataset.vr;x.textContent=ix("sure");return}try{await cli().from("chain_verses").update({removed:true,bars:""}).eq("id",x.dataset.vr);draw()}catch(e){msg(ix("fail"))}});
     const cc=b.querySelector("#chclose");if(cc)cc.onclick=async()=>{try{await cli().from("chains").update({closed:true}).eq("id",id);IX.t=0;draw()}catch(e){msg(ix("fail"))}};
@@ -6541,7 +6540,7 @@ window.ixPublic=async(p,col,box)=>{
   box.querySelectorAll("[data-ch]").forEach(x=>x.onclick=()=>openChain(x.dataset.ch));
   box.querySelectorAll("[data-vv]").forEach(x=>x.onclick=()=>{const v=contrib.find(z=>z.id===x.dataset.vv);if(v)openChainOrphan(v)});
   box.querySelectorAll("[data-rqs]").forEach(x=>x.onclick=async()=>{const id=x.dataset.rqs,ta=box.querySelector(`[data-rq="${id}"]`),m=box.querySelector(`[data-rqm="${id}"]`),tx=ta.value.trim();if(!tx)return;x.disabled=true;const mm=me();
-    try{const r=await cli().from("opinion_notes").insert({request_id:id,user_id:UID,name:mm.name,handle:mm.handle,note:tx.slice(0,280)});if(r.error)throw r.error;ta.remove();x.remove();m.textContent=ix("sent")}catch(e){m.textContent=errMsg(e);x.disabled=false}});
+    try{const r=await cli().from("opinion_notes").insert({request_id:id,user_id:UID,name:mm.name,handle:mm.handle,note:tx.slice(0,280)});if(r.error)throw r.error;try{const rq=reqs.find(z=>z.id===id);window.pushPing&&pushPing(p.user_id,"opin",rq?(rq.section||rq.song_title||""):"",id,"./#n=opin:"+id)}catch(e){}ta.remove();x.remove();m.textContent=ix("sent")}catch(e){m.textContent=errMsg(e);x.disabled=false}});
 };
 function openChainOrphan(v){
   const el=document.createElement("div");el.id="chv";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");
@@ -6637,7 +6636,7 @@ async function importBeat(b){
     const buf=await new Promise((ok,no)=>ctx.decodeAudioData(ab.slice(0),ok,no));const id=uid(),ch=buf.getChannelData(0);
     const savedOk=await aput(id,ab);
     S.lib.push({id,folder:"",name:`${b.title} (prod. @${b.handle||""})`,bpm:b.bpm||detectBPM(ch,buf.sampleRate),key:b.music_key||detectKey(ch,buf.sampleRate),dur:buf.duration,pk:mkPeaks(buf).filter((_,i)=>i%5===0).map(v=>+v.toFixed(2)),video:false,mime:r.headers.get("content-type")||"audio/mpeg",marks:[],color:"",created:Date.now(),credit:{by:b.handle||"",name:b.name||"",beat:b.id}});
-    save();if(signed())cli().from("beat_uses").insert({beat_id:b.id,user_id:UID}).then(()=>{},()=>{});
+    save();if(signed())cli().from("beat_uses").insert({beat_id:b.id,user_id:UID}).then(r=>{if(r&&!r.error)try{window.pushPing&&pushPing(b.user_id,"beat",b.title,b.id,"./#n=beat")}catch(e){}},()=>{});
     msg(savedOk?tx("used")+" @"+(b.handle||""):t("notsaved"));if(typeof V!=="undefined"&&V.name==="web")render()}catch(e){msg(tx("fail"))}
 }
 const beatCard=(b,own)=>`<div class="card bkx"><button class="ib bplay" data-bp="${E(b.id)}" aria-label="play">${I("play")}</button><span class="sm1"><b>${E(b.title)}</b><span class="mut"><button class="lk" data-h="${E(b.handle||"")}">${E(b.name||("@"+(b.handle||"")))}</button>${[b.genre,b.music_key,b.bpm?b.bpm+" BPM":""].filter(Boolean).map(x=>" · "+E(x)).join("")} · ${b.uses||0} ${tx("uses")}</span></span>${own?`<button class="pill xs dgr" data-bdel="${E(b.id)}">${tx("del")}</button>`:`<button class="pill xs" data-buse="${E(b.id)}">${I("plus")}${tx("use")}</button>`}</div>`;
@@ -6737,12 +6736,12 @@ Object.assign(A,{
   x2wddel:async()=>{if(X.cf!=="wd"){X.cf="wd";render();setTimeout(()=>{if(X.cf==="wd"){X.cf=null;render()}},4000);return}X.cf=null;const mine=X.words.find(x=>x.user_id===UID);if(!mine)return;try{await cli().from("word_bars").delete().eq("id",mine.id);xLoad(true)}catch(e){msg(tx("fail"))}},
   x2dlgo:async()=>{const h=slugH(X.draft.dlr),ti=String(X.draft.dlt||"").trim();if(!h||!ti){say("x2dlm",tx("rival")+" · "+tx("dlTitle"));return}
     try{const r=await cli().from("profiles").select("user_id").eq("handle",h).eq("is_public",true).maybeSingle();if(!r.data||r.data.user_id===UID){say("x2dlm",tx("noRival"));return}
-      const r2=await cli().from("duels").insert({challenger:UID,opponent:r.data.user_id,title:ti.slice(0,80)}).select("id").single();if(r2.error)throw r2.error;X.draft.dlr="";X.draft.dlt="";await xLoad(true);openDuel(r2.data.id)}catch(e){say("x2dlm",tx("fail"))}},
+      const r2=await cli().from("duels").insert({challenger:UID,opponent:r.data.user_id,title:ti.slice(0,80)}).select("id").single();if(r2.error)throw r2.error;try{window.pushPing&&pushPing(r.data.user_id,"duel",ti,r2.data.id,"./#n=duel:"+r2.data.id)}catch(e){}X.draft.dlr="";X.draft.dlt="";await xLoad(true);openDuel(r2.data.id)}catch(e){say("x2dlm",tx("fail"))}},
   x2duel:(id,v)=>openDuel(v),
   x2conew:async()=>{const ti=String(X.draft.cot||"").trim();if(!ti)return;try{const r=await cli().from("collections").insert({user_id:UID,title:ti.slice(0,60)});if(r.error)throw r.error;X.draft.cot="";xLoad(true)}catch(e){msg(tx("fail"))}},
   x2coll:(id,v)=>openColl(v),
   x2ment:()=>{S.artist.mentor=!S.artist.mentor;save();render();try{window.lyricPubQ&&window.lyricPubQ()}catch(e){}},
-  x2mans:async(id,v)=>{const tv=String(X.draft["mn_"+v]||"").trim();if(!tv)return;const m=me();try{const r=await cli().from("opinion_notes").insert({request_id:v,user_id:UID,name:m.name,handle:m.handle,note:tv.slice(0,280)});if(r.error)throw r.error;X.draft["mn_"+v]="";xLoad(true)}catch(e){msg(tx("fail"))}}
+  x2mans:async(id,v)=>{const tv=String(X.draft["mn_"+v]||"").trim();if(!tv)return;const m=me();try{const r=await cli().from("opinion_notes").insert({request_id:v,user_id:UID,name:m.name,handle:m.handle,note:tv.slice(0,280)});if(r.error)throw r.error;try{const rq=(X.ment||[]).find(z=>z.id===v);window.pushPing&&rq&&pushPing(rq.user_id,"opin",rq.section||rq.song_title||"",v,"./#n=opin:"+v)}catch(e){}X.draft["mn_"+v]="";xLoad(true)}catch(e){msg(tx("fail"))}}
 });
 document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.k==="ix"&&d.open)xLoad(false)},true);
 
@@ -6767,8 +6766,8 @@ async function openDuel(id){
       ${d.status==="pending"&&uid0===d.challenger?`<p class="mut pubmsg">${tx("waitAcc")}</p><div class="row" style="justify-content:center"><button class="pill dgr" id="dlcan">${tx("cancel")}</button></div>`:""}`;
     O.body.querySelectorAll("[data-h]").forEach(x=>x.onclick=()=>openP(x.dataset.h));
     O.body.querySelectorAll("[data-vote]").forEach(x=>x.onclick=async()=>{try{const r=await cli().from("duel_votes").insert({duel_id:id,voter:UID,pick:x.dataset.vote});if(r.error)throw r.error;draw()}catch(e){msg(tx("fail"))}});
-    const sv=O.body.querySelector("#dlsave");if(sv)sv.onclick=async()=>{const v=O.body.querySelector("#dlin").value.trim();if(!v)return;try{const r=await cli().from("duel_bars").upsert({duel_id:id,user_id:UID,bars:v.slice(0,800),updated_at:new Date().toISOString()},{onConflict:"duel_id,user_id"});if(r.error)throw r.error;O.body.querySelector("#dlm").textContent=tx("saved")}catch(e){O.body.querySelector("#dlm").textContent=tx("fail")}};
-    const ac=O.body.querySelector("#dlacc");if(ac)ac.onclick=async()=>{try{await cli().from("duels").update({status:"active"}).eq("id",id);X.t=0;draw()}catch(e){msg(tx("fail"))}};
+    const sv=O.body.querySelector("#dlsave");if(sv)sv.onclick=async()=>{const v=O.body.querySelector("#dlin").value.trim();if(!v)return;try{const r=await cli().from("duel_bars").upsert({duel_id:id,user_id:UID,bars:v.slice(0,800),updated_at:new Date().toISOString()},{onConflict:"duel_id,user_id"});if(r.error)throw r.error;try{window.pushPing&&pushPing(uid0===d.challenger?d.opponent:d.challenger,"duelbars",d.title,id,"./#n=duel:"+id)}catch(e){}O.body.querySelector("#dlm").textContent=tx("saved")}catch(e){O.body.querySelector("#dlm").textContent=tx("fail")}};
+    const ac=O.body.querySelector("#dlacc");if(ac)ac.onclick=async()=>{try{await cli().from("duels").update({status:"active"}).eq("id",id);try{window.pushPing&&pushPing(d.challenger,"duelacc",d.title,id,"./#n=duel:"+id)}catch(e){}X.t=0;draw()}catch(e){msg(tx("fail"))}};
     const dc=O.body.querySelector("#dldec");if(dc)dc.onclick=async()=>{try{await cli().from("duels").update({status:"declined"}).eq("id",id);X.t=0;draw()}catch(e){msg(tx("fail"))}};
     let cf=0;const cn=O.body.querySelector("#dlcan");if(cn)cn.onclick=async()=>{if(!cf){cf=1;cn.textContent=tx("sure");return}try{await cli().from("duels").delete().eq("id",id);X.t=0;xLoad(true);O.close()}catch(e){msg(tx("fail"))}};
   };
@@ -6808,7 +6807,7 @@ window.ix2LyricHook=(el,s,ctx)=>{
   w.querySelector("#cls").onclick=async()=>{const l=w.querySelector("#clsl");l.hidden=!l.hidden;if(l.hidden)return;l.innerHTML=`<p class="mut">${tx("loading")}</p>`;
     let cs=[];try{const r=await cli().from("collections").select("id,title").eq("user_id",UID).order("created_at",{ascending:false});cs=r.data||[]}catch(e){}
     l.innerHTML=`${cs.map(c=>`<button class="pill xs" data-c="${E(c.id)}">${E(c.title)}</button>`).join("")}<div class="row"><input id="clsn" maxlength="60" placeholder="${E(tx("coNew"))}"><button class="pill xs" id="clsc">${tx("coCreate")}</button></div><p class="mut" id="clsm" aria-live="polite"></p>`;
-    const add=async(cid,title)=>{try{const r=await cli().from("collection_items").insert({collection_id:cid,song_user:ctx.owner,song_id:String(ctx.sid),title:String(ctx.title||s.title||"").slice(0,120),handle:ctx.handle||null});if(r.error&&r.error.code!=="23505")throw r.error;l.querySelector("#clsm").textContent=tx("coDone")+" "+title;X.t=0}catch(e){l.querySelector("#clsm").textContent=tx("fail")}};
+    const add=async(cid,title)=>{try{const r=await cli().from("collection_items").insert({collection_id:cid,song_user:ctx.owner,song_id:String(ctx.sid),title:String(ctx.title||s.title||"").slice(0,120),handle:ctx.handle||null});if(r.error&&r.error.code!=="23505")throw r.error;if(!r.error)try{window.pushPing&&pushPing(ctx.owner,"saved",ctx.title||s.title||"",ctx.sid,"./#n=prof:"+encodeURIComponent(window.pushMe?pushMe():""))}catch(e){}l.querySelector("#clsm").textContent=tx("coDone")+" "+title;X.t=0}catch(e){l.querySelector("#clsm").textContent=tx("fail")}};
     l.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>add(b.dataset.c,b.textContent));
     l.querySelector("#clsc").onclick=async()=>{const ti=l.querySelector("#clsn").value.trim();if(!ti)return;try{const r=await cli().from("collections").insert({user_id:UID,title:ti.slice(0,60)}).select("id").single();if(r.error)throw r.error;add(r.data.id,ti)}catch(e){l.querySelector("#clsm").textContent=tx("fail")}}};
 };
@@ -6835,7 +6834,7 @@ window.ix2Public=async(p,col,box)=>{
   box.querySelectorAll("[data-co]").forEach(x=>x.onclick=()=>openColl(x.dataset.co));
   const ma=box.querySelector("#mtask");if(ma)ma.onclick=()=>{box.querySelector("#mtf").hidden=false;ma.remove()};
   const ms=box.querySelector("#mtsend");if(ms)ms.onclick=async()=>{const ex=box.querySelector("#mte").value.trim(),sec=box.querySelector("#mts").value.trim();if(!ex)return;ms.disabled=true;
-    try{const r=await cli().from("opinion_requests").insert({user_id:UID,mentor_id:p.user_id,song_title:sec.slice(0,120)||null,section:sec.slice(0,40)||null,excerpt:ex.slice(0,1200)});if(r.error)throw r.error;box.querySelector("#mtf").innerHTML=`<p class="mut">${tx("sent")}</p>`}catch(e){box.querySelector("#mtm").textContent=tx("fail");ms.disabled=false}};
+    try{const r=await cli().from("opinion_requests").insert({user_id:UID,mentor_id:p.user_id,song_title:sec.slice(0,120)||null,section:sec.slice(0,40)||null,excerpt:ex.slice(0,1200)}).select("id").single();if(r.error)throw r.error;try{window.pushPing&&pushPing(p.user_id,"mentor",sec,r.data.id,"./#n=opin:"+r.data.id)}catch(e){}box.querySelector("#mtf").innerHTML=`<p class="mut">${tx("sent")}</p>`}catch(e){box.querySelector("#mtm").textContent=tx("fail");ms.disabled=false}};
 };
 window.ix2Mentors=list=>list.filter(x=>x.mentor_ok);
 window.ix2MentorsT=()=>tx("mentors");
@@ -7659,8 +7658,166 @@ VIEWS.web=function(){if(V.tools){toolsV();return}web0.apply(this,arguments);
 };
 window.__AT=AT;
 const tab0=A.tab;A.tab=(id,v)=>{if(v==="web"||v==="studio")V.tools=false;if(v!=="web"&&v!=="studio")atStop();tab0(id,v)};
-const modal0=modal;modal=function(){modal0.apply(this,arguments);if(V.modal==="slot"){const sh=document.querySelector("#modal .sheet");if(sh&&!sh.querySelector(".atlink"))sh.insertAdjacentHTML("beforeend",`<div class="row atlink" style="margin-top:12px"><button class="pill" data-a="toolsopen" data-v="ext">${ic("cut")}${t("atBeatLink")}</button></div>`)}};
-})();
+const modal0=modal;modal=function(){modal0.apply(this,arguments);if(V.modal==="slot"){const sh=document.querySelector("#modal .sheet");if(sh&&!sh.querySelector(".atlink"))sh.insertAdjacentHTML("beforeend",`<div class="row atlink" style="margin-top:12px"><button class="pill" data-a="toolsopen" data-v="ext">${ic("cut")}${t("atBeatLink")}</button></div>`)}};})();
+</script>
+<script>/* Notificaciones push web (VAPID): suscripción, interruptor en Ajustes > Cuenta,
+   avisos al actuar (duelos, cadenas, opiniones, reacciones…) y enlaces profundos
+   desde la notificación. El envío lo hace la Edge Function send-push, que construye
+   el texto en el servidor y verifica cada evento contra la base de datos. */
+(function(){
+"use strict";
+/* Clave PÚBLICA VAPID. En el despliegue se sustituye el marcador por la clave real
+   (la privada vive solo en los secretos de Supabase, nunca en el cliente). */
+const VAPID_PUBLIC_KEY="BOGgS_qhwBb3Zhxlv832RqnP26xiNn1wh4YbayjtTAZAIVEeJZ_pWiV9VjD3eRG7vi9ubtFXwqR0DBlXupxXslE";
+const PUSH_READY=VAPID_PUBLIC_KEY.indexOf("PLACEHOLDER")<0;
+Object.assign(D,{
+pushT:"Notificaciones push|Push notifications|推送通知|إشعارات الدفع|Notifikasi push",
+pushSub:"Recibe un aviso en tu móvil cuando haya novedades: duelos, versos, opiniones, reacciones y canciones nuevas de quien sigues.|Get a ping on your phone when something happens: duels, verses, feedback, reactions and new songs from people you follow.|有新动态时在手机上收到提醒:对决、歌词、意见、反应,以及你关注的人的新歌。|تلقَّ تنبيهًا على هاتفك عند حدوث جديد: مبارزات وأبيات وآراء وتفاعلات وأغانٍ جديدة ممن تتابعهم.|Dapatkan pemberitahuan di ponselmu saat ada kabar baru: duel, bait, masukan, reaksi, dan lagu baru dari yang kamu ikuti.",
+pushStateOn:"Activadas|On|已开启|مفعّلة|Aktif",
+pushStateOff:"Desactivadas|Off|已关闭|متوقفة|Nonaktif",
+pushEnable:"Activar notificaciones|Turn on notifications|开启通知|تفعيل الإشعارات|Aktifkan notifikasi",
+pushDenied:"El permiso está bloqueado. Permite las notificaciones en los ajustes del navegador o del sistema para recibir avisos.|Permission is blocked. Allow notifications in your browser or system settings to receive alerts.|通知权限已被阻止。请在浏览器或系统设置中允许通知以接收提醒。|الإذن محظور. اسمح بالإشعارات من إعدادات المتصفح أو النظام لتلقي التنبيهات.|Izin terblokir. Izinkan notifikasi di pengaturan peramban atau sistem untuk menerima pemberitahuan.",
+pushIOS:"En iPhone, las notificaciones llegan con la app en tu pantalla de inicio. Instálala y vuelve aquí para activarlas.|On iPhone, notifications arrive with the app on your home screen. Install it and come back here to turn them on.|在 iPhone 上,通知需要将应用添加到主屏幕。安装后回到这里开启。|على iPhone تصل الإشعارات عندما يكون التطبيق على شاشتك الرئيسية. ثبّته وعد إلى هنا لتفعيلها.|Di iPhone, notifikasi tiba saat aplikasi ada di layar utama. Pasang lalu kembali ke sini untuk mengaktifkannya.",
+pushGuest:"Inicia sesión para recibir avisos de duelos, retos y novedades.|Sign in to get alerts about duels, challenges and news.|登录后可收到对决、挑战和动态提醒。|سجّل الدخول لتلقي تنبيهات المبارزات والتحديات والجديد.|Masuk untuk menerima pemberitahuan duel, tantangan, dan kabar baru.",
+pushSoon:"Las notificaciones push llegan muy pronto.|Push notifications are coming very soon.|推送通知即将上线。|إشعارات الدفع قادمة قريبًا جدًا.|Notifikasi push segera hadir.",
+pushDone:"Notificaciones activadas|Notifications on|通知已开启|تم تفعيل الإشعارات|Notifikasi aktif",
+pushOffDone:"Notificaciones desactivadas|Notifications off|通知已关闭|تم إيقاف الإشعارات|Notifikasi nonaktif",
+pushErr:"No se pudieron activar. Inténtalo otra vez.|Couldn't turn them on. Try again.|无法开启,请重试。|تعذّر التفعيل. حاول مجددًا.|Tidak bisa mengaktifkan. Coba lagi."});
+Object.assign(FR,{pushT:"Notifications push",pushSub:"Reçois une alerte sur ton téléphone quand il se passe quelque chose : duels, couplets, avis, réactions et nouvelles chansons des artistes que tu suis.",pushStateOn:"Activées",pushStateOff:"Désactivées",pushEnable:"Activer les notifications",pushDenied:"L'autorisation est bloquée. Autorise les notifications dans les réglages du navigateur ou du système pour recevoir les alertes.",pushIOS:"Sur iPhone, les notifications arrivent avec l'app sur ton écran d'accueil. Installe-la et reviens ici pour les activer.",pushGuest:"Connecte-toi pour recevoir les alertes de duels, défis et nouveautés.",pushSoon:"Les notifications push arrivent très bientôt.",pushDone:"Notifications activées",pushOffDone:"Notifications désactivées",pushErr:"Impossible de les activer. Réessaie."});
+
+const pIos=()=>{try{return instKind()==="ios"}catch(e){return /iphone|ipad|ipod/i.test(navigator.userAgent||"")}};
+const pStand=()=>{try{return isStandalone()}catch(e){return false}};
+const pSup=()=>("serviceWorker" in navigator)&&("PushManager" in window)&&("Notification" in window);
+const pSigned=()=>typeof UID!=="undefined"&&!!UID&&(typeof NSX==="undefined"||NSX!==":guest");
+const pCli=()=>{try{return cli()}catch(e){return window.lyricSB||null}};
+window.pushMe=()=>{try{const a=S.artist||{};return String(a.handle||"").toLowerCase().replace(/^@/,"").replace(/[^a-z0-9._-]/g,"").slice(0,30)}catch(e){return ""}};
+const u8=b64=>{const pad="=".repeat((4-(b64.length%4))%4);const raw=atob((b64+pad).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(raw,c=>c.charCodeAt(0))};
+
+let PST=null,PSTB=false;
+async function pushState(){
+  if(!PUSH_READY)return "soon";
+  if(pIos()&&!pStand())return "ios";
+  if(!pSup())return "unsup";
+  if(!pSigned())return "guest";
+  if(Notification.permission==="denied")return "denied";
+  try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();return sub?"on":"off"}catch(e){return "off"}
+}
+async function pushRefresh(){const s=await pushState();if(s!==PST){PST=s;try{if(typeof V!=="undefined"&&V.name==="settings")render()}catch(e){}}return PST}
+async function pushSave(sub){
+  const j=sub.toJSON(),c=pCli();if(!c)throw 0;
+  const r=await c.rpc("push_subscribe",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});
+  if(r.error)throw r.error;
+}
+async function pushEnable(){
+  const perm=await Notification.requestPermission();
+  if(perm!=="granted")return perm==="denied"?"denied":"off";
+  const reg=await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID_PUBLIC_KEY)});
+  await pushSave(sub);
+  try{S.pushOn=true;save()}catch(e){}
+  return "on";
+}
+async function pushDisable(){
+  const reg=await navigator.serviceWorker.ready;
+  const sub=await reg.pushManager.getSubscription();
+  if(sub){
+    try{const c=pCli();if(c)await c.from("push_subscriptions").delete().eq("endpoint",sub.endpoint)}catch(e){}
+    try{await sub.unsubscribe()}catch(e){}
+  }
+  try{S.pushOn=false;save()}catch(e){}
+  return "off";
+}
+/* Si ya dio permiso antes, mantiene la suscripción guardada (rotación de endpoint,
+   cambio de cuenta en el mismo navegador). */
+async function pushSync(){
+  if(!PUSH_READY||!pSup()||!pSigned())return;
+  if(Notification.permission!=="granted")return;
+  try{
+    const reg=await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub&&(S&&S.pushOn))sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID_PUBLIC_KEY)});
+    if(sub)await pushSave(sub);
+  }catch(e){}
+  pushRefresh();
+}
+let pTries=0;const pBoot=setInterval(()=>{pTries++;if(pSigned()||pTries>40){clearInterval(pBoot);pushSync()}},1500);
+addEventListener("online",()=>pushSync());
+try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="push-sub-changed")pushSync()})}catch(e){}
+
+window.pushCard=()=>{
+  if(PST===null)pushRefresh();
+  const st=PST;
+  if(st==="unsup")return "";
+  let body="";
+  if(st==="on")body=`<div class="bkb"><button class="pill on" data-a="pusht">${ic("bell")}${t("pushT")}: ${t("pushStateOn")}</button></div>`;
+  else if(st==="off")body=`<div class="bkb"><button class="pri" data-a="pusht">${ic("bell")}${t("pushEnable")}</button></div>`;
+  else if(st==="denied")body=`<p class="mut bkl">${t("pushDenied")}</p>`;
+  else if(st==="ios")body=`<p class="mut bkl">${t("pushIOS")}</p><div class="bkb"><button class="pri" data-a="instopen">${ic("addhome")}${t("instHelp")}</button></div>`;
+  else if(st==="guest")body=`<p class="mut bkl">${t("pushGuest")}</p>`;
+  else if(st==="soon")body=`<p class="mut bkl">${t("pushSoon")}</p>`;
+  return `<div class="card bkc pushc"><div class="bkh"><span class="sic" style="--c:#7a5fd0">${ic("bell")}</span><b>${t("pushT")}</b></div><p>${t("pushSub")}</p>${body}</div>`;
+};
+Object.assign(A,{pusht:async()=>{
+  if(PSTB)return;PSTB=true;
+  try{
+    if(PST==="on"){PST=await pushDisable();msg(t("pushOffDone"))}
+    else{const s=await pushEnable();PST=s;if(s==="on")msg(t("pushDone"));else if(s==="denied")msg(t("pushDenied"))}
+  }catch(e){msg(t("pushErr"));pushRefresh()}
+  PSTB=false;try{render()}catch(e){}
+}});
+
+/* Aviso push al actuar. No bloquea la UI: si falla, el aviso in-app ya quedó.
+   La Edge Function verifica el evento y construye el texto; aquí solo va el qué. */
+window.pushPing=(to,kind,ref,refId,url)=>{try{
+  if(!PUSH_READY)return;
+  const c=pCli();if(!c||!pSigned())return;
+  if(to&&to===UID)return;
+  const p=c.functions.invoke("send-push",{body:{to_user_id:to||null,kind:kind,ref:ref?String(ref).slice(0,120):null,ref_id:refId?String(refId):null,url:url||"./"}});
+  if(p&&p.catch)p.catch(()=>{});
+}catch(e){}};
+
+/* Publicación: canciones nuevas → seguidores; dedicatoria nueva → la persona dedicada.
+   Se compara con el payload anterior de la sesión para no repetir avisos. */
+let pubPrev=null;
+window.pushPubDiff=P0=>{try{
+  if(!PUSH_READY)return;
+  const cur={};(P0.songs||[]).forEach(s=>{cur[s.song_id]={t:s.title,d:s.dedicated_to||null}});
+  if(pubPrev){
+    let n=0;
+    for(const id in cur){
+      const prev=pubPrev[id];
+      if(!prev&&n<3){n++;pushPing(null,"song",cur[id].t,id,"./#n=prof:"+encodeURIComponent(pushMe()))}
+      if(cur[id].d&&(!prev||prev.d!==cur[id].d)){
+        const h=cur[id].d,tit=cur[id].t,sid=id;
+        (async()=>{try{const c=pCli();if(!c)return;const r=await c.from("profiles").select("user_id").eq("handle",h).eq("is_public",true).maybeSingle();if(r.data&&r.data.user_id)pushPing(r.data.user_id,"dedic",tit,sid,"./#n=prof:"+encodeURIComponent(pushMe()))}catch(e){}})();
+      }
+    }
+  }
+  pubPrev=cur;
+}catch(e){}};
+
+/* Enlaces profundos desde la notificación: ./#n=duel:ID, chain:ID, opin:ID,
+   prof:handle, beat, challenge. Se ejecutan al abrir la app y al tocar el aviso. */
+function pushRoute(){
+  const m=(location.hash||"").match(/^#n=([a-z]+)(?::([^:]+))?(?::([^:]+))?$/);if(!m)return;
+  const k=m[1],a=m[2]?decodeURIComponent(m[2]):null;
+  const gate=document.getElementById("gate");
+  if(gate&&!gate.classList.contains("gone")){setTimeout(pushRoute,600);return}
+  try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
+  const goArtist=()=>{try{A.tab(null,"artist")}catch(e){}};
+  setTimeout(()=>{try{
+    if(k==="duel"&&a&&window.openDuel)openDuel(a);
+    else if(k==="chain"&&a&&window.ixOpenChain)ixOpenChain(a);
+    else if(k==="prof"&&a&&window.lyricOpenPub)lyricOpenPub(a,false);
+    else if(k==="beat"){goArtist();setTimeout(()=>{try{window.ix2Notice&&ix2Notice({kind:"beat"})}catch(e){}},400)}
+    else if(k==="opin"||k==="mentor"){goArtist();setTimeout(()=>{try{V.aacc="ix";render();const d=document.querySelector('details.acc[data-k="ix"]');if(d)d.open=true}catch(e){}},400)}
+    else if(k==="challenge"){try{A.tab(null,"explore")}catch(e){}}
+    else goArtist();
+  }catch(e){}},500);
+}
+addEventListener("hashchange",pushRoute);
+setTimeout(pushRoute,1200);})();
 </script>
 </body>
 </html>
