@@ -709,3 +709,29 @@ html{transition:none!important}
 body::before,body::after,.hd{transition:none!important}
 html.thswap *,html.thswap *::before,html.thswap *::after{transition:none!important}
 :root[data-theme="gray"]{color-scheme:dark}
+
+/* ==========================================================================
+   Cabecera de Componer: avatar más grande y filtro dentro del buscador
+   - Avatar 56px (antes 46), redondel perfecto, centro alineado con el
+     botón de filtro de la barra (margen de -6px compensa la diferencia
+     de diámetros) y apoyado abajo en la fila, cerca de la racha.
+   - El filtro vive dentro de la barra de búsqueda, en su extremo final.
+   - El panel de filtros (.fpanel) recupera su capa: la regla .fpn de
+     index.html (etiquetas de carpeta) pisaba el panel y lo dejaba bajo
+     la capa de cierre .fscr, así que tocarlo lo cerraba.
+   ========================================================================== */
+.hd .hdtop{min-height:60px}
+.hd .hdtop>.row{align-self:flex-end}
+.hd .duo.dh{transform:translateX(6px)}
+[dir="rtl"] .hd .duo.dh{transform:translateX(-6px)}
+.hd .duo.dh{width:56px;height:56px;--rw:2px}
+.hd .duo.dh>.avbtn{width:56px;height:56px}
+.hd .duo.dh>.avbtn .i{width:1.6rem;height:1.6rem}
+.hd .duo>.mbd{width:22px;height:22px}
+.hd .duo>.mbd .mj{width:.85rem;height:.85rem}
+.hd .row.sr{position:relative}
+.hd .sbx .q{padding-inline-end:48px}
+.hd .sbx .fbtn{position:absolute;inset-inline-end:5px;top:50%;transform:translateY(-50%);width:34px;height:34px;flex:none}
+.hd .sbx .fbtn .i{width:1.05rem;height:1.05rem}
+.hd .sbx .fbtn::after{content:"";position:absolute;inset:-6px}
+.hd .fpanel{position:absolute;inset-inline-end:0;top:calc(100% + 8px);width:min(330px,calc(100vw - 32px));max-height:calc(100dvh - 190px);overflow-y:auto;overscroll-behavior:contain;z-index:33;margin:0;background:var(--g2);box-shadow:0 22px 44px -16px rgba(0,0,0,.8);transform-origin:top right;animation:pop .35s var(--sp) both}
