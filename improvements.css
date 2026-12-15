@@ -689,3 +689,14 @@ html.stbk body::after{transform:translateZ(0);opacity:.999}
    ========================================================================== */
 html,body{max-width:100%;overflow-x:clip}
 .gate{overflow:hidden;contain:paint}
+
+/* ==========================================================================
+   Franja superior instantánea: al cambiar de tema, el color de la zona de la
+   hora sigue al tema en el primer frame. html y las capas superiores nunca
+   transicionan su fondo, y durante el cambio (clase thswap en html) ninguna
+   transición de color retrasa el color final que Safari muestrea.
+   ========================================================================== */
+html{transition:none!important}
+body::before,body::after,.hd{transition:none!important}
+html.thswap *,html.thswap *::before,html.thswap *::after{transition:none!important}
+:root[data-theme="gray"]{color-scheme:dark}
