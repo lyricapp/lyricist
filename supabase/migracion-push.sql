@@ -81,6 +81,32 @@ alter table public.push_sends enable row level security;
 -- Sin políticas: nadie con anon/authenticated puede leer ni escribir.
 revoke all on public.push_sends from anon, authenticated;
 
+-- La Edge Function send-push usa el cliente service_role para verificar cada
+-- evento contra la base de datos, leer las suscripciones y registrar envíos.
+-- service_role salta RLS pero necesita GRANTs DML; la migración de seguridad
+-- de 2026-12-14 lo dejó solo con Dxtm (truncate/references/trigger/maintain)
+-- en todas las tablas, así que sin estos GRANTs la función no puede leer nada.
+-- Aplicado en producción el 2026-12-15 como migración push_service_role_grants.
+grant select, insert, update, delete on table
+  public.follows,
+  public.profiles,
+  public.user_data,
+  public.push_subscriptions,
+  public.push_sends,
+  public.duels,
+  public.duel_bars,
+  public.chains,
+  public.chain_verses,
+  public.opinion_requests,
+  public.opinion_notes,
+  public.beats,
+  public.beat_uses,
+  public.collection_items,
+  public.public_songs,
+  public.reactions,
+  public.challenges
+to service_role;
+
 commit;
 
 -- Verificación (opcional): deben salir las 2 políticas, la función y las 2 tablas con RLS.
