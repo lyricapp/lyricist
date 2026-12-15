@@ -598,6 +598,13 @@ html.dlock,html.dlock body{overscroll-behavior:none}
 #nbp .nball{font-size:.85rem}
 :root[data-theme="light"] #nbp .nbs{background:rgba(60,40,20,.14)}
 @media (prefers-reduced-motion:reduce){.nbell.ring .i{animation:none}#nbp .nbc,#nbp .nbs{transition:none}}
+/* Bloqueo de scroll de fondo con tarjetas/modales abiertas (clase slock en html y body) */
+html.slock,html.slock body{overflow:hidden}
+/* Las tarjetas flotantes con contenido largo se desplazan por dentro, sin encadenar al fondo */
+.ovc{max-height:calc(100vh - var(--nv,84px) - 28px - env(safe-area-inset-top,0px));max-height:calc(100dvh - var(--nv,84px) - 28px - env(safe-area-inset-top,0px));overflow-y:auto;overscroll-behavior:contain}
+.ovc textarea{overscroll-behavior:contain}
+#wel{overflow-y:auto;overscroll-behavior:contain}
+#nbp .nbl{overscroll-behavior:contain}
 
 /* ===================================================================   0.3.6 · Textos largos: ninguna palabra larga (títulos, nombres, carpetas,
    secciones) empuja la pantalla hacia los lados; se parte dentro de su caja
@@ -769,11 +776,3 @@ html.thswap *,html.thswap *::before,html.thswap *::after{transition:none!importa
 .atres{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:12px 0}
 .atfmts{margin:14px 2px 0;font-size:.85rem}
 .atcard .sti{color:#33102e;background:radial-gradient(circle at 35% 30%,#f3c6e8,#c77bb8 55%,#8e4a86);box-shadow:0 8px 18px -8px #c77bb8,inset 0 1px 0 rgba(255,255,255,.5)}
-
-/* Bloqueo de scroll de fondo con tarjetas/modales abiertas (clase slock en html y body) */
-html.slock,html.slock body{overflow:hidden}
-/* Las tarjetas flotantes con contenido largo se desplazan por dentro, sin encadenar al fondo */
-.ovc{max-height:calc(100vh - var(--nv,84px) - 28px - env(safe-area-inset-top,0px));max-height:calc(100dvh - var(--nv,84px) - 28px - env(safe-area-inset-top,0px));overflow-y:auto;overscroll-behavior:contain}
-.ovc textarea{overscroll-behavior:contain}
-#wel{overflow-y:auto;overscroll-behavior:contain}
-#nbp .nbl{overscroll-behavior:contain}
