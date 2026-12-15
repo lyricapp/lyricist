@@ -1,10 +1,15 @@
-const C="lyricist-0.3.9-3";
+const C="lyricist-0.3.9-4";
 const wait=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("t")),ms))]);
-self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.allSettled(["./","./index.html","./improvements.css","./manifest.webmanifest","./mp3enc.js","./icon-192.PNG","./icon-512.PNG"].map(u=>c.add(u)))))});
+self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.allSettled(["./","./index.html","./improvements.css","./fonts-v1.css","./manifest.webmanifest","./mp3enc.js","./icon-192.PNG","./icon-512.PNG"].map(u=>c.add(u)))))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{
   const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);if(u.origin!==location.origin)return;
-  e.respondWith(wait(fetch(r,{cache:"no-cache"}),5000).then(res=>{if(res&&res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(r.mode==="navigate"?"./index.html":r,cp))}return res}).catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||caches.match("./index.html"))));
+  /* Archivos que no cambian (tipografías, iconos, codificador MP3): primero la copia guardada */
+  if(/\/(fonts-v\d+\.css|icon-\d+\.PNG|mp3enc\.js)$/.test(u.pathname)){
+    e.respondWith(caches.match(r,{ignoreSearch:true}).then(m=>m||fetch(r).then(res=>{if(res&&res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp))}return res})));
+    return;
+  }
+  e.respondWith(wait(fetch(r,{cache:"no-cache"}),3500).then(res=>{if(res&&res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(r.mode==="navigate"?"./index.html":r,cp))}return res}).catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||caches.match("./index.html"))));
 });
 /* Notificaciones push: muestra el aviso y, al tocarlo, abre Lyricist en la
    pantalla del evento (enlace profundo ./#n=... que la app enruta al abrir). */
