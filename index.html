@@ -4770,9 +4770,11 @@ boot();
 (function(){
 const TX={
 pulled:["Datos actualizados desde tu cuenta","Data updated from your account","已从你的账户更新数据","تم تحديث البيانات من حسابك","Data diperbarui dari akunmu","Données mises à jour depuis ton compte"],
-merged:["Tus canciones de este móvil y de tu cuenta se han unido","Songs from this phone and your account were merged","此手机和账户中的歌曲已合并","تم دمج أغاني هذا الهاتف مع حسابك","Lagu di ponsel ini dan di akunmu telah digabung","Les chansons de ce téléphone et de ton compte ont été réunies"]};
+merged:["Tus canciones de este móvil y de tu cuenta se han unido","Songs from this phone and your account were merged","此手机和账户中的歌曲已合并","تم دمج أغاني هذا الهاتف مع حسابك","Lagu di ponsel ini dan di akunmu telah digabung","Les chansons de ce téléphone et de ton compte ont été réunies"],
+fail:["No se pudieron subir tus datos. Se reintentará en segundo plano.","Your data couldn't be uploaded. It will retry in the background.","数据未能上传，将在后台重试。","تعذّر رفع بياناتك. ستتم إعادة المحاولة في الخلفية.","Datamu belum terunggah. Akan dicoba lagi di latar belakang.","Tes données n'ont pas pu être envoyées. Nouvel essai en arrière-plan."],
+ok:["Ya se han subido tus datos","Your data has been uploaded","数据已上传","تم رفع بياناتك","Datamu sudah terunggah","Tes données ont été envoyées"]};
 const li=()=>{const i=(typeof S!=="undefined"&&S&&S.lang)|0;return i>=0&&i<6?i:0};
-let ready=false,busy=false,pend=false,tmr=null,started=false;
+let ready=false,busy=false,pend=false,tmr=null,started=false,fails=0,failMsg=false;
 const sb=()=>window.lyricSB||null;
 const ok=()=>typeof UID!=="undefined"&&UID&&typeof NSX!=="undefined"&&NSX!==":guest"&&sb();
 const has=x=>x&&((x.songs||[]).length||(x.folders||[]).length||(x.lib||[]).length);
@@ -4782,6 +4784,16 @@ function merge(R,L){const o=Object.assign({},R);
   o.songs=byId(R.songs,L.songs,(r,l)=>((l.updated||0)>(r.updated||0)?l:r));
   ["folders","lib","libFolders","trash","favs"].forEach(k=>o[k]=byId(R[k],L[k]));
   o.xp=Math.max(R.xp||0,L.xp||0);return o}
+/* Aplica el estado sincronizado sin recargar la página: normaliza, reaplica idioma/tamaño
+   y redibuja la vista actual conservando el scroll. Si el editor está abierto no se
+   redibuja bajo el usuario: el estado ya está en memoria y se verá al navegar. */
+const norm=()=>{S.songs=S.songs||[];S.folders=S.folders||[];S.lib=S.lib||[];S.artist=S.artist||{};S.trash=S.trash||[];S.libFolders=S.libFolders||[];S.eq=S.eq||[0,0,0];if(S.fs==null)S.fs=1;if(S.lang==null)S.lang=0;
+  try{if(typeof V!=="undefined"&&S.filt){V.color=S.filt.color||"";V.st=S.filt.st||"";V.gen=S.filt.gen||"";V.fold=S.filt.fold||"";V.aud=S.filt.aud||""}}catch(e){}};
+const applyState=()=>{norm();
+  try{if(typeof applyLang==="function")applyLang()}catch(e){}
+  try{if(typeof applyFs==="function")applyFs()}catch(e){}
+  try{if(typeof V!=="undefined"&&V.name==="song")return;
+    const y=window.scrollY||0;if(typeof render==="function")render();window.scrollTo(0,y)}catch(e){}};
 async function sess(){try{const r=await sb().auth.getSession();const u=r&&r.data&&r.data.session&&r.data.session.user;return u&&u.id===UID}catch(e){return false}}
 async function push(){
   if(!ready||!ok()||busy){pend=true;return}
@@ -4789,8 +4801,9 @@ async function push(){
   busy=true;pend=false;const mt=S._mt||Date.now();
   try{const {error}=await sb().from("user_data").upsert({user_id:UID,data:S,updated_at:new Date(mt).toISOString()},{onConflict:"user_id"});
     if(error)throw error;S._sy=mt;try{localStorage.setItem(K2,JSON.stringify(S))}catch(e){}
-  }catch(e){pend=true}
-  busy=false;if(pend&&navigator.onLine){clearTimeout(tmr);tmr=setTimeout(push,8000)}
+    fails=0;if(failMsg){failMsg=false;try{msg(TX.ok[li()])}catch(e){}}
+  }catch(e){pend=true;fails++;if(!failMsg){failMsg=true;try{msg(TX.fail[li()])}catch(x){}}}
+  busy=false;if(pend&&navigator.onLine){clearTimeout(tmr);tmr=setTimeout(push,Math.min(60000,8000*Math.pow(2,Math.min(fails,3))))}
 }
 window.lyricPush=now=>{pend=true;clearTimeout(tmr);if(now)return push();tmr=setTimeout(push,3000)};
 async function start(){
@@ -4800,27 +4813,26 @@ async function start(){
   try{const {data,error}=await sb().from("user_data").select("data,updated_at").eq("user_id",UID).maybeSingle();if(error)throw error;row=data}
   catch(e){started=false;return}
   const R=row&&row.data&&typeof row.data==="object"?row.data:null;try{if(!R)localStorage.setItem("lyricist-newacct:"+UID,"1")}catch(e){}
-  const B=window.__SY0||{mt:0,sy:0,has:has(S)},lmt=B.mt,rmt=R?(R._mt||Date.parse(row.updated_at)||1):0;
-  const once=()=>{try{if(sessionStorage.getItem("lyricist_sync_rl"))return false;sessionStorage.setItem("lyricist_sync_rl","1")}catch(e){}return true};
-  if(!R||!has(R)&&!B.has&&lmt>=rmt){ready=true;if(has(S)||!R){S._mt=S._mt||Date.now();push()}return}
-  if(lmt===rmt){ready=true;if(pend)push();return}
-  if(!B.sy&&B.has){
-    const M=merge(R,S);M._mt=Date.now();M._sy=0;
-    try{localStorage.setItem(K2+":antes-sync",JSON.stringify(S))}catch(e){}
-    if(write(M)&&once()){S=M;ready=true;await push();try{sessionStorage.setItem("lyricist_sync_msg","merged")}catch(e){}location.reload()}else ready=true;return}
-  if(rmt>lmt){
+  /* La decisión se basa en _sy (última subida confirmada), no solo en _mt:
+     un guardado de arranque puede adelantar _mt sin que haya cambios reales. */
+  const B={mt:S._mt||0,sy:S._sy||0,has:has(S)},rmt=R?(R._mt||Date.parse(row.updated_at)||1):0;
+  if(!R){ready=true;if(has(S)){S._mt=S._mt||Date.now();push()}return}
+  if(rmt>B.sy){
+    if(B.has&&(B.mt>B.sy||!B.sy)){
+      const M=merge(R,S);M._mt=Date.now();M._sy=0;
+      try{localStorage.setItem(K2+":antes-sync",JSON.stringify(S))}catch(e){}
+      S=M;write(M);ready=true;applyState();try{msg(TX.merged[li()])}catch(e){}push();return}
     const N=Object.assign({},R,{_mt:rmt,_sy:rmt});
     if(has(S))try{localStorage.setItem(K2+":antes-sync",JSON.stringify(S))}catch(e){}
-    if(write(N)&&once()){try{sessionStorage.setItem("lyricist_sync_msg","pulled")}catch(e){}location.reload();return}
-    ready=true;return}
-  ready=true;push();
+    S=N;write(N);ready=true;applyState();try{msg(TX.pulled[li()])}catch(e){}return}
+  ready=true;if(pend||(S._mt||0)!==(S._sy||0))push();
 }
 window.lyricSyncStart=()=>{setTimeout(()=>{start()},300)};
 window.__syncReady=()=>ready;
 window.lyricSyncFlush=async()=>{if(!ready)return;clearTimeout(tmr);if(pend||(S._mt||0)!==(S._sy||0))await Promise.race([push(),new Promise(r=>setTimeout(r,3000))])};
 window.addEventListener("online",()=>{if(!started)start();else if(pend)push()});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&ready&&(pend||(S._mt||0)!==(S._sy||0))){clearTimeout(tmr);push()}});
-try{const m=sessionStorage.getItem("lyricist_sync_msg");sessionStorage.removeItem("lyricist_sync_rl");if(m){sessionStorage.removeItem("lyricist_sync_msg");setTimeout(()=>{try{msg(TX[m][li()])}catch(e){}},2600)}}catch(e){}
+try{sessionStorage.removeItem("lyricist_sync_rl");const m=sessionStorage.getItem("lyricist_sync_msg");if(m){sessionStorage.removeItem("lyricist_sync_msg");setTimeout(()=>{try{msg(TX[m][li()])}catch(e){}},2600)}}catch(e){}
 })();
 </script>
 <script>/* qrcode-generator 1.4.4 · MIT © Kazuhiko Arase */
