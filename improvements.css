@@ -744,3 +744,11 @@ html.thswap *,html.thswap *::before,html.thswap *::after{transition:none!importa
 .hd .sbx .fbtn .i{width:1.05rem;height:1.05rem}
 .hd .sbx .fbtn::after{content:"";position:absolute;inset:-6px}
 .hd .fpanel{position:absolute;inset-inline-end:0;top:calc(100% + 8px);width:min(330px,calc(100vw - 32px));max-height:calc(100dvh - 190px);overflow-y:auto;overscroll-behavior:contain;z-index:33;margin:0;background:var(--g2);box-shadow:0 22px 44px -16px rgba(0,0,0,.8);transform-origin:top right;animation:pop .35s var(--sp) both}
+
+/* Bloqueo de scroll de fondo con tarjetas/modales abiertas (clase slock en html y body) */
+html.slock,html.slock body{overflow:hidden}
+/* Las tarjetas flotantes con contenido largo se desplazan por dentro, sin encadenar al fondo */
+.ovc{max-height:calc(100vh - var(--nv,84px) - 28px - env(safe-area-inset-top,0px));max-height:calc(100dvh - var(--nv,84px) - 28px - env(safe-area-inset-top,0px));overflow-y:auto;overscroll-behavior:contain}
+.ovc textarea{overscroll-behavior:contain}
+#wel{overflow-y:auto;overscroll-behavior:contain}
+#nbp .nbl{overscroll-behavior:contain}
