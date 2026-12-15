@@ -698,3 +698,14 @@ html,body{max-width:100%;overflow-x:clip}
 .instchev svg{width:1.1em;height:1.1em}
 @keyframes instchev{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
 @media (prefers-reduced-motion:reduce){.instchev{animation:none}}
+
+/* ==========================================================================
+   Franja superior instantánea: al cambiar de tema, el color de la zona de la
+   hora sigue al tema en el primer frame. html y las capas superiores nunca
+   transicionan su fondo, y durante el cambio (clase thswap en html) ninguna
+   transición de color retrasa el color final que Safari muestrea.
+   ========================================================================== */
+html{transition:none!important}
+body::before,body::after,.hd{transition:none!important}
+html.thswap *,html.thswap *::before,html.thswap *::after{transition:none!important}
+:root[data-theme="gray"]{color-scheme:dark}
