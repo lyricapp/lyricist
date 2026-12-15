@@ -1533,6 +1533,8 @@ details.acc[open] .acv{transform:rotate(90deg)}
   <div id="glog" class="glog">
    <p id="gwarn" class="gwarn" hidden></p>
    <button id="googleBtn" class="gbtn" type="button"></button>
+   <button id="guestBtn" class="gbtn gguest" type="button"></button>
+   <p id="ggn" class="ggn"></p>
    <label class="gkeep"><input type="checkbox" id="keep"><span id="gkl"></span></label>
    <p class="glg" id="glg"></p>
   </div>
@@ -1750,16 +1752,16 @@ try{const r=JSON.parse(localStorage.getItem(SBK)||"null"),u=r&&r.user;if(u&&u.id
 let OWN=null;try{OWN=localStorage.getItem("lyricist-owner")}catch(e){}
 if(UID&&!OWN){OWN=UID;try{localStorage.setItem("lyricist-owner",UID)}catch(e){}}
 const NSX=!UID?":guest":(UID===OWN?"":":"+UID.slice(0,8));
+const GUEST=NSX===":guest";const LST=()=>typeof S!=="undefined"&&!!S&&S.acctType==="listener";
 const K2="cuaderno-v2"+NSX,KAB="cuaderno-abt"+NSX,IDN="cuaderno"+NSX;
 /* ---------- Estado y persistencia (localStorage) ---------- */
 let S={folders:[],songs:[],lib:[]};
-try{const r=localStorage.getItem(K2);if(r)S=JSON.parse(r)}catch(e){}
-window.__SY0={mt:S._mt||0,sy:S._sy||0,has:!!((S.songs||[]).length||(S.folders||[]).length||(S.lib||[]).length)};
-S.folders=S.folders||[];S.songs=S.songs||[];S.lib=S.lib||[];S.libFolders=S.libFolders||[];S.trash=S.trash||[];
-(()=>{const bad=/^(sin carpeta|no folder|无文件夹|بدون مجلد|tanpa folder)$/i;const rm=S.libFolders.filter(f=>bad.test((f.name||"").trim()));if(rm.length){const ids=rm.map(f=>f.id);S.libFolders=S.libFolders.filter(f=>!ids.includes(f.id));S.lib.forEach(l=>{if(ids.includes(l.folder))l.folder=""})}})();S.songs.forEach(s=>(s.sheets||[]).forEach(sh=>{if(!sh.id)sh.id=uid()}));S.bub=S.bub!==false;S.bp=S.bp||{s:"r",y:null};S.eq=S.eq||[0,0,0];S.artist=S.artist||{};S.dock=S.dock!==false;S.fs=S.fs==null?1:S.fs;
-if(S.lang==null){let i;try{const sv=localStorage.getItem("cuaderno-lang");if(sv!=null)i=+sv}catch(e){}if(i==null||isNaN(i)){i=LC.indexOf((navigator.language||"es").slice(0,2));if(i<0)i=0}S.lang=i}
+if(GUEST){try{localStorage.removeItem(K2);localStorage.removeItem(KAB);localStorage.removeItem(KAB+":pre");indexedDB.deleteDatabase(IDN)}catch(e){}}
+else try{const r=localStorage.getItem(K2);if(r)S=JSON.parse(r)}catch(e){}
+S.artist=S.artist||{};S.trash=S.trash||[];S.libFolders=S.libFolders||[];S.eq=S.eq||[0,0,0];if(S.fs==null)S.fs=1;
+if(S.lang==null){let v=null;try{v=localStorage.getItem("cuaderno-lang")}catch(e){}S.lang=v!=null?+v:({es:0,en:1,zh:2,ar:3,id:4,fr:5}[(navigator.language||"es").slice(0,2)]??0)}
 if(NSX!==":guest")try{localStorage.setItem("cuaderno-lang",String(S.lang))}catch(e){}
-var abDirty=false;const save=()=>{S._mt=Date.now();try{localStorage.setItem(K2,JSON.stringify(S))}catch(e){try{saveFail()}catch(x){}}abDirty=true;trQ();try{window.lyricPush&&window.lyricPush()}catch(e){}try{window.lyricPubQ&&window.lyricPubQ()}catch(e){}};
+var abDirty=false;const save=()=>{S._mt=Date.now();if(GUEST)return;try{localStorage.setItem(K2,JSON.stringify(S))}catch(e){try{saveFail()}catch(x){}}abDirty=true;trQ();try{window.lyricPush&&window.lyricPush()}catch(e){}try{window.lyricPubQ&&window.lyricPubQ()}catch(e){}};
 var FR={
 songs:"Chansons",audios:"Audios",artist:"Artiste",settings:"Réglages",search:"Chercher chansons, dossiers, réglages",filters:"Filtres",color:"Couleur",order:"Ordre",recent:"Plus récentes",old:"Plus anciennes",az:"A–Z",status:"État",any:"Tous",all:"Toutes",none:"Sans dossier",clear:"Effacer",folders:"Dossiers",newsong:"Nouvelle chanson",newfolder:"Nouveau dossier",empty:"Aucune chanson pour l’instant. Touche + pour créer la première.",nomatch:"Rien ne correspond à ta recherche.",open:"Ouvrir",del:"Supprimer",beat:"Beat",add:"Ajouter",sheet:"Feuille",delsheet:"Supprimer la feuille",untitled:"Sans titre",lyric:"Écris tes paroles ici…",tagsHint:"Les sections que tu insères apparaîtront ici.",
 tIntro:"Intro",tVerse:"Couplet",tChorus:"Refrain",tBridge:"Pont",tOutro:"Outro",info:"Infos de la chanson",genre:"Genre",producer:"Producteur du beat",key:"Tonalité",date:"Date",notes:"Notes",st0:"Brouillon",st1:"En cours",st2:"Terminée",aname:"Nom d’artiste",contact:"Contact",social:"Réseaux sociaux",bio:"Bio",local:"Enregistré sur cet appareil.",
@@ -1801,7 +1803,7 @@ let gsT=0;addEventListener("scroll",()=>{if(!gsT)gsT=requestAnimationFrame(()=>{
 /* Meta theme-color: nodo nuevo en cada cambio (iOS a veces ignora el cambio de atributo y solo reacciona al reemplazar el nodo) */
 const stbMeta=c=>{const m=document.createElement("meta");m.name="theme-color";m.setAttribute("content",c);const o=document.querySelector('meta[name="theme-color"]');if(o)o.replaceWith(m);else document.head.prepend(m)};
 function theme(x){GG++;
-  TH=x;const r=document.documentElement;r.classList.add("thswap","thpaint");r.dataset.theme=x;try{localStorage.setItem("cuaderno-theme",x)}catch(e){}
+  TH=x;const r=document.documentElement;r.classList.add("thswap","thpaint");r.dataset.theme=x;if(!GUEST)try{localStorage.setItem("cuaderno-theme",x)}catch(e){}
   const st=getComputedStyle(r),g=k=>st.getPropertyValue(k).trim();
   col={ac:g("--ac"),ac2:g("--ac2"),wave:g("--wave"),fg:g("--fg"),w1:g("--w1"),w2:g("--w2"),w3:g("--w3")};
   /* Franja superior al instante: meta nuevo y fondo raíz con el color del tema nuevo en este mismo frame.
@@ -1814,13 +1816,14 @@ function theme(x){GG++;
   clearTimeout(r._tht);r._tht=setTimeout(()=>{r.classList.add("thpaint");void r.offsetHeight;requestAnimationFrame(()=>{r.classList.remove("thpaint");void r.offsetHeight})},350);
 }
 applyLang();applyFs();
-{let x;try{x=localStorage.getItem("cuaderno-theme")}catch(e){}theme(THEMES.includes(x)?x:"dark")}
+{let x;try{x=localStorage.getItem("cuaderno-theme")}catch(e){}theme(GUEST?"dark":(THEMES.includes(x)?x:"dark"))}
 
 /* ---------- Almacén de audio (IndexedDB) ---------- */
 const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open(IDN,1);r.onupgradeneeded=()=>r.result.createObjectStore("a");r.onsuccess=()=>ok(r.result);r.onerror=()=>no()});
-async function aput(k,v){try{const d=await idb();return await new Promise(ok=>{const x=d.transaction("a","readwrite");x.objectStore("a").put(v,k);x.oncomplete=()=>ok(true);x.onerror=()=>ok(false)})}catch(e){return false}}
-async function aget(k){try{const d=await idb();return await new Promise(ok=>{const q=d.transaction("a").objectStore("a").get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)})}catch(e){return null}}
-async function adel(k){try{const d=await idb();d.transaction("a","readwrite").objectStore("a").delete(k)}catch(e){}}
+const GST_MEM=new Map();
+async function aput(k,v){if(GUEST){GST_MEM.set(k,v);return true}try{const d=await idb();return await new Promise(ok=>{const x=d.transaction("a","readwrite");x.objectStore("a").put(v,k);x.oncomplete=()=>ok(true);x.onerror=()=>ok(false)})}catch(e){return false}}
+async function aget(k){if(GUEST)return GST_MEM.has(k)?GST_MEM.get(k):null;try{const d=await idb();return await new Promise(ok=>{const q=d.transaction("a").objectStore("a").get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)})}catch(e){return null}}
+async function adel(k){if(GUEST){GST_MEM.delete(k);return}try{const d=await idb();d.transaction("a","readwrite").objectStore("a").delete(k)}catch(e){}}
 
 
 /* ---------- Motor de audio global (independiente del proyecto) ---------- */
@@ -2401,16 +2404,17 @@ function artistV(){
   <div class="card pfh hc" style="--rc:${mo?mo[1]:"var(--ac)"}"><span class="cbw pban${a.photo?"":" nop"}">${a.photo?`<i style="background-image:url(${a.photo})"></i>`:"<i></i>"}</span>
   <span class="avw duo dp" style="--rc:${mo?mo[1]:"var(--ac)"}"><i class="rgl gw"><b class="ra"></b><b class="rb"></b></i><i class="rgl"><b class="ra"></b><b class="rb"></b></i><span class="av big" style="${a.photo?`background:center/cover url(${a.photo});border-color:transparent;`:""}--rc:${mo?mo[1]:"transparent"}">${a.photo?"":ic("user")}</span><button class="ib mbd mbig" data-a="moodcycle" data-lp="mood:0" aria-label="${t("moodT")}" style="--rc:${mo?mo[1]:"var(--ac)"}">${mo?mji(mo[0]):ic("pencil")}</button></span>
   <b class="pfn">${esc(a.name||t("noName"))}</b><label class="fl role"><input data-i="art:role" placeholder="${t("rolePh")}" value="${esc(a.role||"")}"></label>
-  <div class="pfm">${a.handle?`<span>@${esc(a.handle.replace(/^@/,""))}</span>`:""}${mo?`<span>${t("m_"+mo[0])}</span>`:""}</div>
-  <div class="pfs"><span><b>${nS}</b>${t("songs")}</span><span><b>${nD}</b>${t("st2")}</span><span><b>${nP}</b>${t("st3")}</span></div>
+  <div class="pfm">${a.handle?`<span>@${esc(a.handle.replace(/^@/,""))}</span>`:""}${LST()?`<span class="lstbd">${t("lstBadge")}</span>`:""}${mo?`<span>${t("m_"+mo[0])}</span>`:""}</div>
+  ${LST()?`<div class="pfs"><span><b>${(S.favs||[]).length}</b>${t("favT")}</span><span><b>${nS}</b>${t("songs")}</span></div>`:`<div class="pfs"><span><b>${nS}</b>${t("songs")}</span><span><b>${nD}</b>${t("st2")}</span><span><b>${nP}</b>${t("st3")}</span></div>`}
   ${window.folStat?window.folStat():""}
   <div class="row pfp"><label class="pill">${ic("camera")}${t(a.photo?"photoChange":"photoAdd")}<input type="file" accept="image/*" data-c="photo" hidden></label>${a.photo?`<button class="ib sm" data-a="photodel" aria-label="${t("photoDel")}">${ic("trash")}</button>`:""}</div></div>
-  <button class="pubhero" data-a="pubview">${ic("globe")}<span>Ver mi perfil público</span></button>
+  ${GUEST?`<div class="card gstcard"><b>${t("gstOn")}</b><p class="mut">${t("gstProfD")}</p><div class="row"><button class="pri" data-a="gstgo">${ic("user")}${t("gstGo")}</button><button class="pill" data-a="gstexit">${t("gstExit")}</button></div></div>`:`<button class="pubhero" data-a="pubview">${ic("globe")}<span>Ver mi perfil público</span></button>`}
   <button class="trhero" data-a="tab" data-v="trophies">${ic("star")}<span>Mis trofeos</span>${ic("next","flip")}</button>
   ${window.pubAcc?window.pubAcc():""}
-  ${window.collabAcc?window.collabAcc():""}
-  ${window.ixAcc?window.ixAcc():""}
-  ${window.socialAcc?window.socialAcc():""}
+  ${GUEST||LST()?"":(window.collabAcc?window.collabAcc():"")}
+  ${GUEST?"":(window.ixAcc?window.ixAcc():"")}
+  ${GUEST?"":(window.socialAcc?window.socialAcc():"")}
+  ${window.favAcc?window.favAcc():""}
   ${acc("me","user","personal",`${f("name","aname","text","name")}${f("handle","handle","text","username")}${f("country","country","text","country-name")}<label class="fl">${t("bio")}<textarea class="nt" data-i="art:bio">${esc(a.bio||"")}</textarea></label>`,[a.name,a.country].filter(Boolean).join(" · "))}
   ${acc("ct","send","aContact",`${f("email","email","email","email")}${f("phone","phone","tel","tel")}${f("contact","contact")}${f("social","social")}`,a.email||"")}
   ${acc("pl","star","plan",`<p class="mut">${t("planFreeTxt")}</p><div class="row"><button class="pri" data-a="upsell">${t("upsell")}</button><button class="pill" data-a="managesub">${t("manageSub")}</button><button class="pill" data-a="restorebuy">${t("restoreBuy")}</button></div><p class="mut">${t("payNote")}</p>`,t(pro?"planPro":"planFree"))}
@@ -2447,7 +2451,10 @@ function setV(){
   C2.play=()=>row("player","playermode",seg("dockset",[[2,t("bubble")],[3,t("miniP")],[0,t("float")],[1,t("fix")]],S.bub?2:S.mini?3:(S.dock?1:0)));
   C2.tips=()=>{const T=TIP();return row("tips","tipOn",seg("tipon",[[1,t("abOn")],[0,t("abOff")]],T.on?1:0))+(T.on?row("tiphow","tipHow",seg("tiphow",[["card",t("tipCard")],["notif",t("tipNotif")]],T.how))+row("tiph","tipHour",`<label class="fl"><input type="time" data-c="tiph" value="${esc(T.h)}"></label><p class="mut">${t("tipNote")}</p>`)+row("tipsz","tipSize",seg("tipsz",[["s",t("tipS")],["l",t("tipL")]],T.sz)):"")+`<div class="card">${tipCard(true)}</div>`};
   C2.acct=()=>{const kp=window.lyricKeep?window.lyricKeep():false;
-    return `<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#d98a3d">${ic("user")}</span><b>${t("sAcct")}</b></div><p>${ACCT.email?t("acIn")+" <b>"+esc(ACCT.email)+"</b>":t("acNone")}</p><p class="mut bkl">${t("acSep")}</p><div class="bkb"><button class="pill${kp?" on":""}" data-a="keept">${t("acKeep")}: ${kp?t("abOn"):t("abOff")}</button></div>${V.cf==="lgo"?`<p>${t("lgoWarn")}</p><div class="bkb"><button class="pill" data-a="bk">${ic("down")}${t("bkExport")}</button><button class="pri" data-a="lgoGo">${ic("out")}${t("lgo")}</button></div>`:`<div class="bkb"><button class="pill" data-a="lgo">${ic("out")}${t("lgo")}</button></div>`}</div>`};
+    if(GUEST)return `<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#d98a3d">${ic("user")}</span><b>${t("sAcct")}</b></div><p>${t("gstOn")}</p><p class="mut bkl">${t("gstProfD")}</p><div class="bkb"><button class="pri" data-a="gstgo">${ic("user")}${t("gstGo")}</button><button class="pill" data-a="gstexit">${t("gstExit")}</button></div></div>`;
+    const ty=LST()?"listener":"artist",pubN=S.songs.filter(s=>s.pub).length;
+    const typeCard=`<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#4fa3c4">${ic(ty==="listener"?"compass":"note")}</span><b>${t("typeT")}</b></div><p>${t("typeCur")}: <b>${t(ty==="listener"?"typeLis":"typeArt")}</b></p><p class="mut bkl">${t(ty==="listener"?"typeLisD":"typeArtD")}</p>${ty==="listener"?`<div class="bkb"><button class="pri" data-a="accttype" data-v="artist">${ic("note")}${t("typeToArt")}</button></div>`:(pubN?`<p class="mut bkl">${t("typeBlock")}</p><div class="bkb"><button class="pill" data-a="tab" data-v="artist">${t("typeBlockB")}</button></div>`:`<div class="bkb"><button class="pill" data-a="accttype" data-v="listener">${ic("compass")}${t("typeToLis")}</button></div>`)}</div>`;
+    return `<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#d98a3d">${ic("user")}</span><b>${t("sAcct")}</b></div><p>${ACCT.email?t("acIn")+" <b>"+esc(ACCT.email)+"</b>":t("acNone")}</p><p class="mut bkl">${t("acSep")}</p><div class="bkb"><button class="pill${kp?" on":""}" data-a="keept">${t("acKeep")}: ${kp?t("abOn"):t("abOff")}</button></div>${V.cf==="lgo"?`<p>${t("lgoWarn")}</p><div class="bkb"><button class="pill" data-a="bk">${ic("down")}${t("bkExport")}</button><button class="pri" data-a="lgoGo">${ic("out")}${t("lgo")}</button></div>`:`<div class="bkb"><button class="pill" data-a="lgo">${ic("out")}${t("lgo")}</button></div>`}</div>`+typeCard};
   C2.help=()=>`<div class="card"><b>${t("helpGest")}</b><div class="hlp">${HINTS.map(([k,l,icn])=>`<div class="hli">${ic(icn)}<span>${t(l)}</span></div>`).join("")}</div><div class="row"><button class="pill" data-a="hintsreset">${ic("bulb")}${t("hintsReset")}</button></div></div><button class="card stcard" data-a="instopen">${ic("addhome")}<span class="sm1"><b>${t("instHelp")}</b><span class="mut">${t("instT")}</span></span>${ic("next","flip")}</button><button class="card stcard" data-a="fb">${ic("pencil")}<span class="sm1"><b>${t("fbT")}</b><span class="mut">${t("fbSub")}</span></span>${ic("next","flip")}</button><button class="card stcard lrn" data-a="scat" data-v="data"><span class="sti">${ic("disk")}</span><span class="sm1"><b>${t("bkT")}</b><span class="mut">${t("bkHelp")}</span></span>${ic("next","flip")}</button><button class="card stcard" data-a="learnopen">${ic("book")}<span class="sm1"><b>${t("learn")}</b><span class="mut">${t("learnSub")}</span></span>${ic("next","flip")}</button>`;
   C2.data=()=>`<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#c99a3e">${ic("disk")}</span><b>${t("bkT")}</b></div><p>${t("bkWhat")}</p><p class="mut">${t("bkIncl")}</p>${iosSafariTab()?`<p class="bkw">${t("bkIOS")}</p>`:""}<p class="mut bkl" id="stq"></p><div class="bkb"><button class="pri" data-a="bk">${ic("down")}${t("bkExport")}</button><label class="pill">${ic("plus")}${t("bkImport")}<input type="file" accept=".zip,application/zip" data-c="restore" hidden></label></div><p class="mut bkl">${t("bkLast")}: ${abFmt(ABM.file)}</p></div>${abUI()}`;
   $("#app").innerHTML=`<div class="eh"><button class="ib" data-a="sback" aria-label="${t("back")}">${ic("back","flip")}</button><div class="et"><h2>${t(cat[3])}</h2></div><span style="width:40px"></span></div><div class="${dir==="in"?"spush":""}">${C2[cat[0]]()}</div>`;
@@ -3121,7 +3128,7 @@ function trChk(){
   stInit();const silent=!!S.st.init,R=stCalc(),nw=[];
   for(let k=0;k<3;k++){let any=false;TROS.forEach(([id,,g,f])=>{if(!S.st.tr[id]&&f(R)>=g){S.st.tr[id]=Date.now();nw.push(id);any=true;S.xp=(S.xp||0)+TXP;R.lvl=rxLvl(S.xp)}});if(!any)break}
   if(silent)S.st.init=0;
-  if(nw.length||silent){S._mt=Date.now();try{localStorage.setItem(K2,JSON.stringify(S))}catch(e){}abDirty=true;try{window.lyricPush&&window.lyricPush()}catch(e){}}
+  if(nw.length||silent){S._mt=Date.now();if(!GUEST){try{localStorage.setItem(K2,JSON.stringify(S))}catch(e){}abDirty=true;try{window.lyricPush&&window.lyricPush()}catch(e){}}}
   if(nw.length&&!silent){rxPop(TXP*nw.length,false);setTimeout(()=>msg(t("trNew")+" · "+nw.map(x=>t("tr_"+x)).join(", ")),450)}
   return R;
 }
@@ -4117,12 +4124,13 @@ fdup:id=>{const f=S.folders.find(x=>x.id===id);if(!f)return;const nf={id:uid(),n
 
 /* ---------- v21: copias automáticas ---------- */
 const ABM=(()=>{try{return JSON.parse(localStorage.getItem(KAB)||"{}")}catch(e){return{}}})();
-const abMeta=()=>{try{localStorage.setItem(KAB,JSON.stringify(ABM))}catch(e){}};
+const abMeta=()=>{if(GUEST)return;try{localStorage.setItem(KAB,JSON.stringify(ABM))}catch(e){}};
 if(!ABM.born){ABM.born=Date.now();abMeta()}
 const AB=()=>{S.ab=Object.assign({on:true,min:20,keep:10,rem:7},S.ab||{});return S.ab};
 const abEmpty=()=>!S.songs.length&&!S.lib.length&&!S.folders.length&&!(S.trash||[]).length;
 let abBusy=false;
 async function abSnap(force,tag){
+  if(GUEST)return;
   if(abBusy)return false;const a=AB();
   if(!force&&(!a.on||!abDirty))return false;
   abBusy=true;
@@ -4169,6 +4177,7 @@ async function abUndoAuto(){
   location.reload();
 }
 async function abBoot(){
+  if(GUEST)return;
   if(ABM.autoPend){ABM.autoPend=0;abMeta();if(!abEmpty())setTimeout(()=>msgAct(t("abAuto"),t("undo"),abUndoAuto),1400)}
   if(abEmpty()){
     const signedIn=typeof UID!=="undefined"&&UID&&typeof NSX!=="undefined"&&NSX!==":guest";
@@ -4628,7 +4637,7 @@ document.addEventListener("change",e=>{
   if(c==="faud"){V.aud=x.value;fSave();render()}
   if(c==="fgen"){V.gen=x.value;fSave();render()}
   if(c==="tiph"){TIP().h=x.value;save()}
-  if(c==="lang"){S.lang=+x.value;try{localStorage.setItem("cuaderno-lang",String(S.lang))}catch(e){}save();applyLang();render()}
+  if(c==="lang"){S.lang=+x.value;if(!GUEST)try{localStorage.setItem("cuaderno-lang",String(S.lang))}catch(e){}save();applyLang();render()}
   if(c==="csong"){const sg=S.songs.find(z=>z.id===x.value);if(sg){const off=document.createElement("canvas");drawCover(off,1,false);const k=160/Math.max(off.width,off.height),o2=document.createElement("canvas");o2.width=Math.max(1,Math.round(off.width*k));o2.height=Math.max(1,Math.round(off.height*k));o2.getContext("2d").drawImage(off,0,0,o2.width,o2.height);sg.cover=o2.toDataURL("image/jpeg",.8);sg.updated=Date.now();save();msg(t("coverSet"))}x.value=""}
   if(c==="photo"){const f=x.files[0];x.value="";setPhoto(f)}
   if(c==="takein"){const f=x.files[0];x.value="";takeFromFile(f)}
@@ -4758,6 +4767,9 @@ const T={
 tag:["Tu cuaderno para componer","Your notebook for songwriting","你的作曲笔记本","دفترك للتأليف","Buku catatan untuk mencipta","Ton carnet pour composer"],
 btn:["Continuar con Google","Continue with Google","使用 Google 继续","المتابعة باستخدام Google","Lanjutkan dengan Google","Continuer avec Google"],
 keep:["Mantener sesión iniciada","Keep me signed in","保持登录状态","إبقائي مسجّل الدخول","Tetap masuk","Rester connecté"],
+guest:["Entrar como invitado","Enter as guest","以访客身份进入","الدخول كضيف","Masuk sebagai tamu","Entrer en invité"],
+guestD:["Sin cuenta: solo puedes mirar. Nada se guarda.","No account: you can only look around. Nothing is saved.","无需账户:只能浏览。不会保存任何内容。","بدون حساب: يمكنك المشاهدة فقط. لا يُحفظ شيء.","Tanpa akun: kamu hanya bisa melihat-lihat. Tidak ada yang tersimpan.","Sans compte : tu peux seulement regarder. Rien n’est enregistré."],
+guestN:["Como invitado puedes probar todo Lyricist, pero nada se guarda: ni canciones, ni audios, ni ajustes. Al cerrar la app, todo desaparece. Para conservar tu trabajo, abre tu cuenta.","As a guest you can try all of Lyricist, but nothing is saved: no songs, no audio, no settings. When you close the app, it all disappears. To keep your work, open your account.","访客可以试用整个 Lyricist,但不会保存任何内容:歌曲、音频、设置都不会保存。关闭应用后一切都会消失。想要保留作品,请开设账户。","كضيف يمكنك تجربة Lyricist كله، لكن لا يُحفظ شيء: لا أغانٍ ولا صوتيات ولا إعدادات. عند إغلاق التطبيق يختفي كل شيء. لحفظ عملك، افتح حسابك.","Sebagai tamu kamu bisa mencoba seluruh Lyricist, tetapi tidak ada yang tersimpan: baik lagu, audio, maupun pengaturan. Saat aplikasi ditutup, semuanya hilang. Untuk menyimpan karyamu, buka akunmu.","En invité, tu peux essayer tout Lyricist, mais rien n’est enregistré : ni chansons, ni audios, ni réglages. Quand tu fermes l’app, tout disparaît. Pour garder ton travail, ouvre ton compte."],
 legal:["Al continuar, Lyricist usa tu cuenta de Google solo para identificarte. Tus canciones se guardan en este dispositivo y se sincronizan con tu cuenta; los audios que compartas en collabs y beats se guardan en tu cuenta para poder reproducirlos. Versión de pruebas (beta). © Ricardo Jesús Ngundia Mitogo. Todos los derechos reservados.","By continuing, Lyricist uses your Google account only to identify you. Your songs are stored on this device and synced with your account; audio you share in collabs and beats is stored with your account so it can be played. Test version (beta). © Ricardo Jesús Ngundia Mitogo. All rights reserved.","继续即表示 Lyricist 仅使用你的 Google 账户来识别身份。你的歌曲保存在此设备上并与你的账户同步;你在 collab 和 beat 中分享的音频会保存在你的账户中以便播放。测试版(beta)。© Ricardo Jesús Ngundia Mitogo。保留所有权利。","بالمتابعة، يستخدم Lyricist حساب Google الخاص بك للتعرّف عليك فقط. تُحفظ أغانيك على هذا الجهاز وتُزامَن مع حسابك؛ تُحفظ الملفات الصوتية التي تشاركها في التعاونات والإيقاعات في حسابك لتشغيلها. نسخة تجريبية (beta). © Ricardo Jesús Ngundia Mitogo. جميع الحقوق محفوظة.","Dengan melanjutkan, Lyricist memakai akun Google-mu hanya untuk mengenalimu. Lagumu disimpan di perangkat ini dan disinkronkan dengan akunmu; audio yang kamu bagikan di collab dan beat disimpan di akunmu agar bisa diputar. Versi uji coba (beta). © Ricardo Jesús Ngundia Mitogo. Hak cipta dilindungi.","En continuant, Lyricist utilise ton compte Google uniquement pour t’identifier. Tes chansons sont stockées sur cet appareil et synchronisées avec ton compte ; les audios que tu partages dans les collabs et les beats sont stockés sur ton compte pour pouvoir être lus. Version de test (bêta). © Ricardo Jesús Ngundia Mitogo. Tous droits réservés."],
 gr:[
 [["Las mejores letras nacen de noche","Silencio, beat y tú","La madrugada escucha"],["Buenos días","Arranca el día con una rima","Café y letra"],["Buenas tardes","A estas horas fluye mejor","La tarde pide un estribillo"],["Buenas noches","La noche es tuya","Una letra más antes de dormir"]],
@@ -4785,7 +4797,7 @@ const W2={warn:["Estás dentro del navegador de otra app. Google no permite inic
 copy:["Copiar enlace","Copy link","复制链接","نسخ الرابط","Salin tautan","Copier le lien"],
 done:["Enlace copiado: pégalo en Safari o Chrome","Link copied: paste it in Safari or Chrome","链接已复制:请粘贴到 Safari 或 Chrome","تم نسخ الرابط: الصقه في Safari أو Chrome","Tautan disalin: tempel di Safari atau Chrome","Lien copié : colle-le dans Safari ou Chrome"]};
 if(INAPP){const w=document.getElementById('gwarn');w.textContent=W2.warn[LI];w.hidden=false;}
-document.getElementById('gtag').textContent=T.tag[LI];googleBtn.textContent=INAPP?W2.copy[LI]:T.btn[LI];document.getElementById('gkl').textContent=T.keep[LI];document.getElementById('glg').textContent=T.legal[LI];
+document.getElementById('gtag').textContent=T.tag[LI];googleBtn.textContent=INAPP?W2.copy[LI]:T.btn[LI];document.getElementById('gkl').textContent=T.keep[LI];document.getElementById('glg').textContent=T.legal[LI];const guestBtn=document.getElementById('guestBtn');if(guestBtn){guestBtn.textContent=T.guest[LI];guestBtn.title=T.guestD[LI]}const ggn=document.getElementById('ggn');if(ggn)ggn.textContent=T.guestN[LI];
 const say=txt=>{ggr.textContent=txt;requestAnimationFrame(()=>requestAnimationFrame(()=>gate.classList.add('on')))};
 say(rnd(T.gr[LI][band],'lyricist-gr'));
 let keep=false;try{keep=localStorage.getItem(KEEP_KEY)==='true';keepChk.checked=keep}catch(e){}
@@ -4803,8 +4815,11 @@ async function boot(){
   try{sessionStorage.setItem(ALIVE_KEY,'1')}catch(e){}
   await delay(Math.max(0,2000-(Date.now()-t0)));
   booted=true;
-  if(session){const id=session.user&&session.user.id;if(typeof UID!=="undefined"&&id&&UID!==id){if(swap())return}try{sessionStorage.removeItem('lyricist_rl')}catch(e){}hideGate()}else{if(typeof UID!=="undefined"&&UID){if(swap())return}showLogin()}
+  if(session){const id=session.user&&session.user.id;if(typeof UID!=="undefined"&&id&&UID!==id){if(swap())return}try{sessionStorage.removeItem('lyricist_rl')}catch(e){}hideGate()}else{if(typeof UID!=="undefined"&&UID){if(swap())return}let gst=false;try{gst=localStorage.getItem('lyricist-guest')==='1'}catch(e){}if(gst)hideGate();else showLogin()}
 }
+if(guestBtn)guestBtn.addEventListener('click',()=>{try{localStorage.setItem('lyricist-guest','1');sessionStorage.setItem(ALIVE_KEY,'1')}catch(e){}location.reload()});
+window.lyricShowGate=()=>{gate.classList.remove('gone');showLogin()};
+window.lyricGuestExit=()=>{try{localStorage.removeItem('lyricist-guest');localStorage.removeItem('cuaderno-v2:guest');localStorage.removeItem('cuaderno-abt:guest');indexedDB.deleteDatabase('cuaderno:guest')}catch(e){}location.replace(location.origin+location.pathname)};
 googleBtn.addEventListener('click',async()=>{
   if(INAPP){const u=location.origin+location.pathname;try{await navigator.clipboard.writeText(u)}catch(e){try{const ta=document.createElement('textarea');ta.value=u;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}catch(x){}}googleBtn.textContent=W2.done[LI];return}
   if(!sb||!navigator.onLine){googleBtn.textContent=["Necesitas conexión para entrar","You need a connection to sign in","登录需要联网","تحتاج إلى اتصال للدخول","Butuh koneksi untuk masuk","Il faut une connexion pour entrer"][LI];return}
@@ -4819,7 +4834,7 @@ window.lyricSignOut=async()=>{
   gate.classList.remove('gone','show-login','on');gate.classList.add('bye');
   const fl=(async()=>{try{window.lyricSyncFlush&&await window.lyricSyncFlush()}catch(e){}})();
   await delay(60);say(rnd(T.bye[LI],'lyricist-bye'));await delay(2600);await fl;
-  try{if(sb)await Promise.race([sb.auth.signOut(),delay(3000)])}catch(e){}
+  try{if(sb)await Promise.race([sb.auth.signOut(),delay(3000)])}catch(e){}try{localStorage.removeItem('lyricist-guest')}catch(e){}
   try{localStorage.removeItem(SBK)}catch(e){}
   location.replace(location.origin+location.pathname);
 };
@@ -4841,7 +4856,7 @@ const write=x=>{try{localStorage.setItem(K2,JSON.stringify(x));return true}catch
 const byId=(a,b,pick)=>{const m=new Map();(a||[]).forEach(x=>x&&m.set(x.id,x));(b||[]).forEach(x=>{if(!x)return;const o=m.get(x.id);m.set(x.id,o&&pick?pick(o,x):(o||x))});return [...m.values()]};
 function merge(R,L){const o=Object.assign({},R);
   o.songs=byId(R.songs,L.songs,(r,l)=>((l.updated||0)>(r.updated||0)?l:r));
-  ["folders","lib","libFolders","trash"].forEach(k=>o[k]=byId(R[k],L[k]));
+  ["folders","lib","libFolders","trash","favs"].forEach(k=>o[k]=byId(R[k],L[k]));
   o.xp=Math.max(R.xp||0,L.xp||0);return o}
 async function sess(){try{const r=await sb().auth.getSession();const u=r&&r.data&&r.data.session&&r.data.session.user;return u&&u.id===UID}catch(e){return false}}
 async function push(){
@@ -4860,7 +4875,7 @@ async function start(){
   let row=null;
   try{const {data,error}=await sb().from("user_data").select("data,updated_at").eq("user_id",UID).maybeSingle();if(error)throw error;row=data}
   catch(e){started=false;return}
-  const R=row&&row.data&&typeof row.data==="object"?row.data:null;
+  const R=row&&row.data&&typeof row.data==="object"?row.data:null;try{if(!R)localStorage.setItem("lyricist-newacct:"+UID,"1")}catch(e){}
   const B=window.__SY0||{mt:0,sy:0,has:has(S)},lmt=B.mt,rmt=R?(R._mt||Date.parse(row.updated_at)||1):0;
   const once=()=>{try{if(sessionStorage.getItem("lyricist_sync_rl"))return false;sessionStorage.setItem("lyricist_sync_rl","1")}catch(e){}return true};
   if(!R||!has(R)&&!B.has&&lmt>=rmt){ready=true;if(has(S)||!R){S._mt=S._mt||Date.now();push()}return}
@@ -5005,7 +5020,8 @@ async function payload(){
   const a=S.artist||{};
   const prof={user_id:UID,handle:slug(a.handle),name:String(a.name||"").trim().slice(0,60),tagline:String(a.tagline||"").trim().slice(0,140),genre:String(a.genre||"").trim().slice(0,40),photo:a.photo?await smallImg(a.photo,320,.82):null,links:linksOf(a),music:musicOf(a),mood:(a.mood&&typeof MOODS!=="undefined"&&MOODS.some(m=>m[0]===a.mood))?a.mood:null,is_public:!!a.pub,trophies:pubTrPayload(),open_collab:!!a.opencol,writing:String(a.writing||"").trim().slice(0,80)||null,influences:String(a.infl||"").split(",").map(x=>x.trim().slice(0,40)).filter(Boolean).slice(0,4),city:String(a.city||"").trim().slice(0,60)||null,wlang:String(a.wlang||"").trim().slice(0,40)||null,near_ok:!!a.nearok,mentor_ok:!!a.mentor,mentor_note:String(a.mnote||"").trim().slice(0,140)||null};
   const songs=[];
-  if(a.pub)for(const s of S.songs.filter(x=>x.pub&&isRel(x))){
+  if(LST()){prof.open_collab=false;prof.mentor_ok=false;prof.mentor_note=null;prof.writing=null;prof.music=[]}
+  if(a.pub&&!LST())for(const s of S.songs.filter(x=>x.pub&&isRel(x))){
     const l=beatOf(s),sh=lyrSheet(s),b=l&&l.bpm?Math.round(+l.bpm):null;
     songs.push({user_id:UID,song_id:String(s.id),title:String(s.title||"").slice(0,120),lyrics:String((sh&&sh.text)||"").slice(0,20000),genre:String((s.info||{}).genre||"").slice(0,40),cover:s.cover?await smallImg(s.cover,300,.8):null,bpm:b&&b>=20&&b<=400?b:null,music_key:String((l&&l.key)||(s.info||{}).key||"").slice(0,12)||null,link:safeUrl(a["pl_"+s.id])||null,dedicated_to:(()=>{const d=slug(a["dd_"+s.id]||"");return okH(d)&&d!==slug(a.handle)?d:null})()});
   }
@@ -5023,7 +5039,8 @@ async function publish(show){
   pbusy=true;
   try{
     const c=cli();
-    const r1=await c.from("profiles").upsert(Object.assign({},P0.prof,{updated_at:new Date().toISOString()}),{onConflict:"user_id"});
+    let r1=await c.from("profiles").upsert(Object.assign({},P0.prof,{account_type:LST()?"listener":"artist",updated_at:new Date().toISOString()}),{onConflict:"user_id"});
+    if(r1.error&&(r1.error.code==="42703"||/account_type/.test(r1.error.message||"")))r1=await c.from("profiles").upsert(Object.assign({},P0.prof,{updated_at:new Date().toISOString()}),{onConflict:"user_id"});
     if(r1.error){if(r1.error.code==="23505"){setSt(px("taken"),true);pbusy=false;return}throw r1.error}
     const ids=P0.songs.map(s=>s.song_id);
     if(ids.length){const r2=await c.from("public_songs").upsert(P0.songs.map(s=>Object.assign({},s,{updated_at:new Date().toISOString()})),{onConflict:"user_id,song_id"});if(r2.error)throw r2.error}
@@ -5040,7 +5057,24 @@ setTimeout(()=>{try{if(S&&S.artist&&(S.artist.pub||hget()!=null))publish(false)}
 
 /* ---------- apartado en el perfil ---------- */
 window.pubAcc=()=>{
+  if(GUEST)return"";
   const a=S.artist||{},h=slug(a.handle),ready=a.pub&&okH(h);
+  if(LST()){
+    const inp2=(k,l,extra)=>`<label class="fl">${px(l)}<input data-i="art:${k}" value="${E(a[k]||"")}"${extra||""}></label>`;
+    const body2=`<div class="row"><button class="pill${a.pub?" on":""}" data-a="pubtog" aria-pressed="${a.pub?"true":"false"}">${icn(a.pub?"check":"globe")}${px("tog")}</button></div>
+  <p class="mut">${t("lstPubNote")}</p>
+  ${inp2("name","name",' maxlength="60" autocomplete="name"')}
+  <label class="fl">${px("handle")}<input data-i="art:handle" value="${E(a.handle||"")}" maxlength="31" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username"><span class="mut pubhint">${px("hint")}</span></label>
+  ${inp2("tagline","tag",' maxlength="140"')}${inp2("genre","genre",' maxlength="40"')}
+  <div class="row"><button class="pill${a.showfol?" on":""}" data-a="pubshowfol" aria-pressed="${a.showfol?"true":"false"}">${icn(a.showfol?"check":"user")}${px2("showfol")}</button></div><p class="mut" style="margin:-2px 0 6px">${px2("showfolN")}</p>
+  <label class="fl">${px2("infl")}<input data-i="art:infl" value="${E(a.infl||"")}" maxlength="170" placeholder="${E(px2("inflPh"))}"></label>
+  <label class="fl">${px2("city")}<input data-i="art:city" value="${E(a.city||"")}" maxlength="60" autocomplete="address-level2"></label>
+  <label class="fl">${px2("wlang")}<input data-i="art:wlang" value="${E(a.wlang||"")}" maxlength="40"></label>
+  ${ready?`<div class="publink"><span class="mut">${px("link")}</span><code>${E(linkOf(h))}</code><div class="row"><button class="pill" data-a="pubcopy">${icn("copy")}${px("copy")}</button><button class="pill" data-a="pubshare">${icn("share")}${px("share")}</button><button class="pill" data-a="pubqr">${icn("qr")}${px("qr")}</button><button class="pill" data-a="pubview">${icn("eye")}${px("view")}</button></div><div id="pubqr"></div></div>`:""}
+  <div class="row"><button class="pill" data-a="pubfind">${icn("search")}${px("find")}</button>${(a.pub||hget()!=null)?`<button class="pill dgr${V.cf==="pubdel"?" on":""}" data-a="pubdel">${icn("trash")}${V.cf==="pubdel"?px("delSure"):px("del")}</button>`:""}</div>
+  ${V.cf==="pubdel"?`<p class="mut">${px2("keepTr")}</p>`:""}<p class="mut" id="pubst" aria-live="polite">${E(PST)}</p>`;
+    return `<details class="card acc" data-k="pb"${V.aacc==="pb"?" open":""}><summary>${icn("globe")}<span class="sm1"><b>${px("pubT")}</b><span class="mut">${px(ready?"on":"off")}${ready?" · @"+E(h):""}</span></span>${icn("next","acv")}</summary><div class="accb">${body2}</div></details>`;
+  }
   const inp=(k,l,extra)=>`<label class="fl">${px(l)}<input data-i="art:${k}" value="${E(a[k]||"")}"${extra||""}></label>`;
   const rel=S.songs.filter(isRel);
   const songs=rel.length?`<div class="pubsongs">${rel.map(s=>`<button class="pill${s.pub?" on":""}" data-a="pubsong" data-v="${E(s.id)}" aria-pressed="${s.pub?"true":"false"}">${s.pub?icn("check"):""}${E(s.title||t("untitled"))}</button>`).join("")}</div>${rel.filter(s=>s.pub).map(s=>`<label class="fl">${E(s.title||t("untitled"))} · ${px("listenL")}<input data-i="art:pl_${E(s.id)}" value="${E(a["pl_"+s.id]||"")}" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false"></label><label class="fl">${E(s.title||t("untitled"))} · ${typeof IXDED!=="undefined"?IXDED():"@"}<input data-i="art:dd_${E(s.id)}" value="${E(a["dd_"+s.id]||"")}" maxlength="31" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@"></label>`).join("")}`:`<p class="mut">${px("noSongs")}</p>`;
@@ -5161,7 +5195,9 @@ const EXC={t:0,list:null};
 const nrm=v=>String(v||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
 async function expProfiles(){
   if(EXC.list&&Date.now()-EXC.t<120000)return EXC.list;
-  const {data,error}=await cli().from("profiles").select("user_id,handle,name,genre,photo,influences,open_collab,near_ok,created_at,mentor_ok,mood").eq("is_public",true).order("updated_at",{ascending:false}).limit(120);
+  let _q=await cli().from("profiles").select("user_id,handle,name,genre,photo,influences,open_collab,near_ok,created_at,mentor_ok,mood,account_type").eq("is_public",true).order("updated_at",{ascending:false}).limit(120);
+  if(_q.error)_q=await cli().from("profiles").select("user_id,handle,name,genre,photo,influences,open_collab,near_ok,created_at,mentor_ok,mood").eq("is_public",true).order("updated_at",{ascending:false}).limit(120);
+  const {data,error}=_q;
   if(error)throw error;EXC.list=(data||[]).filter(x=>x.handle);
   try{const ids=EXC.list.filter(x=>x.near_ok).map(x=>x.user_id);
     if(ids.length){const r=await cli().rpc("profile_cities",{p_users:ids});const m=new Map((r.data||[]).map(z=>[z.user_id,z.city]));EXC.list.forEach(x=>{x.city=m.get(x.user_id)||null})}
@@ -5181,7 +5217,7 @@ async function expRender(box){
   const me=typeof UID!=="undefined"?UID:null,A0=S.artist||{};
   const keep=!!box.querySelector(".exs,.exstart");if(!keep)box.innerHTML=`<p class="mut pubmsg">${px("loading")}</p>`;
   if(!cli()||!navigator.onLine){if(!keep)box.innerHTML=`<p class="mut pubmsg">${px("offline")}</p>`;return}
-  let all=[];try{all=(await expProfiles()).filter(x=>x.user_id!==me)}catch(e){box.innerHTML=`<p class="mut pubmsg">${px("fail")}</p>`;return}
+  let all=[];try{all=(await expProfiles()).filter(x=>x.user_id!==me&&x.account_type!=="listener")}catch(e){box.innerHTML=`<p class="mut pubmsg">${px("fail")}</p>`;return}
   const c=cli(),nowI=new Date().toISOString();let colIds=new Set(),rtIds=null;
   try{const [r1,r2]=await Promise.all([c.from("collabs").select("user_id").gt("expires_at",nowI).limit(200),c.from("challenges").select("id").lte("starts_at",nowI).gte("ends_at",nowI).limit(3)]);
     (r1.data||[]).forEach(x=>colIds.add(x.user_id));
@@ -5196,9 +5232,10 @@ async function expRender(box){
   const nearTog=`<div class="exnt"><button class="pill xs${A0.nearok?" on":""}" data-a="nearok" aria-pressed="${A0.nearok?"true":"false"}">${A0.nearok?icn("check"):icn("pin")}${ex("nearOn")}</button><p class="mut">${!A0.pub?ex("needPub"):!myC?ex("needC"):ex("nearOff")}</p></div>`;
   const ment=window.ix2Mentors?ix2Mentors(all):[];
   const goPb=`data-a="exgopb"`;
-  const hero=!A0.pub?`<div class="exhero"><div class="exhs">${icn("globe")}</div><b>${ex("heroT")}</b><p>${ex("heroD")}</p><button class="pri" ${goPb}>${icn("globe")}${ex("heroB")}</button></div>`
+  const hero=GUEST?`<div class="exhero"><div class="exhs">${icn("compass")}</div><b>${t("gstExT")}</b><p>${t("gstExD")}</p><button class="pri" data-a="gstgo">${icn("user")}${t("gstGo")}</button></div>`
+    :!A0.pub?`<div class="exhero"><div class="exhs">${icn("globe")}</div><b>${ex("heroT")}</b><p>${ex("heroD")}</p><button class="pri" ${goPb}>${icn("globe")}${ex("heroB")}</button></div>`
     :`<div class="exhero sm"><div class="exhs">${icn("share")}</div><span class="sm1"><b>${ex("shT")}</b><p>${ex("shD")}</p></span><button class="pill xs on" data-a="pubshare">${ex("shB")}</button></div>`;
-  const tune=`<section class="exs exu"><div class="exh"><h3>${ex("tuneT")}</h3></div><div class="extl">
+  const tune=GUEST?"":`<section class="exs exu"><div class="exh"><h3>${ex("tuneT")}</h3></div><div class="extl">
     <button class="extr" ${goPb}><span class="exti${myG?" ok":""}">${icn(myG?"check":"note")}</span><span class="sm1"><b>${ex("tStyle")}</b><small>${myG?E(A0.genre):ex("needG")}</small></span>${myG?"":`<em>${ex("tAdd")}</em>`}</button>
     <button class="extr" ${goPb}><span class="exti${mi.length?" ok":""}">${icn(mi.length?"check":"star")}</span><span class="sm1"><b>${ex("tInfl")}</b><small>${mi.length?E(String(A0.infl||"")):ex("needI")}</small></span>${mi.length?"":`<em>${ex("tAdd")}</em>`}</button>
     <button class="extr" ${goPb}><span class="exti${myC?" ok":""}">${icn(myC?"check":"pin")}</span><span class="sm1"><b>${ex("tCity")}</b><small>${myC?E(A0.city):ex("needC")}</small></span>${myC?"":`<em>${ex("tAdd")}</em>`}</button>
@@ -5294,7 +5331,7 @@ function openLyric(s,col,dir,ctx){
   const old=document.getElementById("publ");if(old)old.remove();
   const el=document.createElement("div");el.id="publ";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");if(dir)el.dir=dir;
   const meta=[s.genre,s.music_key,s.bpm?s.bpm+" BPM":""].filter(Boolean);
-  el.innerHTML=`<div class="pvin"><div class="pubtop"><button class="ib" id="publx" aria-label="${px("back")}">${icn("back","flip")}</button><span></span></div>
+  el.innerHTML=`<div class="pvin"><div class="pubtop"><button class="ib" id="publx" aria-label="${px("back")}">${icn("back","flip")}</button>${ctx&&!(typeof UID!=="undefined"&&UID===ctx.owner)?`<button class="ib favb${window.favHas&&favHas(ctx)?" on":""}" id="publfav" aria-label="${t("favSave")}" aria-pressed="${window.favHas&&favHas(ctx)?"true":"false"}">${icn("star")}</button>`:"<span></span>"}</div>
   <div class="card hc publh" style="--sc:${col}">${s.cover?`<span class="cbw"><i style="background-image:url(${s.cover})"></i></span>`:`<span class="cgl" style="--sc:${col}"><i></i></span>`}<span class="tile big" style="background:${s.cover?`center/cover url(${s.cover})`:col+"2e"};color:${col}">${s.cover?"":icn("note")}</span><h2>${E(s.title||t("untitled"))}</h2>${meta.length?`<div class="pfm">${meta.map(x=>`<span>${E(x)}</span>`).join("")}</div>`:""}</div>
   ${s.link?playerHTML(s.link):""}
   ${s.by?`<p class="mut" style="text-align:center;margin:0 0 10px">${E(s.by)}</p>`:""}
@@ -5303,6 +5340,7 @@ function openLyric(s,col,dir,ctx){
   document.body.appendChild(el);try{window.ix2LyricHook&&window.ix2LyricHook(el,s,ctx)}catch(e){}requestAnimationFrame(()=>el.classList.add("in"));
   const close=()=>{el.classList.remove("in");setTimeout(()=>el.remove(),320)};
   el.querySelector("#publx").onclick=close;
+  const fv=el.querySelector("#publfav");if(fv&&window.favBind)favBind(fv,ctx);
   if(ctx)bindRx(el,ctx);
 }
 window.lyricOpenLyric=openLyric;
@@ -5374,7 +5412,8 @@ async function openPub(h,linkMode){
   const body=el.querySelector("#pubbody"),nf=()=>{body.innerHTML=`<p class="mut pubmsg">${px("notFound")}</p>`};
   if(!okH(h)||!cli()){nf();return}
   try{
-    const c=cli();const r=await c.from("profiles").select("user_id,handle,name,tagline,genre,photo,links,music,mood,is_public,trophies,open_collab,writing,influences,wlang,mentor_ok,mentor_note").eq("handle",h).maybeSingle();
+    const c=cli();let r=await c.from("profiles").select("user_id,handle,name,tagline,genre,photo,links,music,mood,is_public,trophies,open_collab,writing,influences,wlang,mentor_ok,mentor_note,account_type").eq("handle",h).maybeSingle();
+    if(r.error)r=await c.from("profiles").select("user_id,handle,name,tagline,genre,photo,links,music,mood,is_public,trophies,open_collab,writing,influences,wlang,mentor_ok,mentor_note").eq("handle",h).maybeSingle();
     if(r.error)throw r.error;const p=r.data;if(!p||(!p.is_public&&p.user_id!==UID)){nf();return}
     try{const pc=await c.rpc("profile_city",{p_user:p.user_id});p.city=(pc&&pc.data)||null}catch(e){p.city=null}
     const r2=await c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,link,updated_at,dedicated_to").eq("user_id",p.user_id).order("updated_at",{ascending:false});
@@ -5389,7 +5428,7 @@ async function openPub(h,linkMode){
     const rb=mo?'<b class="rb"></b>':"";
     const head=`<div class="card pfh hc pubhd" style="--rc:${col}"><span class="cbw pban${ph?"":" nop"}">${ph?`<i style="background-image:url(${ph})"></i>`:"<i></i>"}</span>
       <span class="avw duo dp" style="--rc:${col}"><i class="rgl gw"><b class="ra"></b>${rb}</i><i class="rgl"><b class="ra"></b>${rb}</i><span class="av big" style="${ph?`background:center/cover url(${ph});border-color:transparent;`:""}--rc:${col}">${ph?"":icn("user")}</span>${mo?`<i class="mbd mbig pubmood" style="--rc:${col}" role="img" aria-label="${E(t("m_"+mo[0]))}">${mji(mo[0])}</i>`:""}</span>
-      <b class="pfn">${E(p.name||p.handle)}</b><div class="pfm"><span>@${E(p.handle)}</span>${p.genre?`<span>${E(p.genre)}</span>`:""}${mo?`<span>${E(t("m_"+mo[0]))}</span>`:""}</div>
+      <b class="pfn">${E(p.name||p.handle)}</b><div class="pfm"><span>@${E(p.handle)}</span>${p.account_type==="listener"?`<span class="lstbd">${t("lstBadge")}</span>`:""}${p.genre?`<span>${E(p.genre)}</span>`:""}${mo?`<span>${E(t("m_"+mo[0]))}</span>`:""}</div>
       ${p.tagline?`<p class="pubtag">${E(p.tagline)}</p>`:""}
       ${(p.open_collab||p.city||p.wlang)?`<div class="pbdg">${p.open_collab?`<span class="pbd on" style="--rc:${col}"><i></i>${px2("opencol")}</span>`:""}${p.city?`<span class="pbd">${icn("pin")}${E(p.city)}</span>`:""}${p.wlang?`<span class="pbd">${icn("globe")}${E(p.wlang)}</span>`:""}</div>`:""}
       ${p.writing?`<p class="pwr"><span class="mut">${px2("writing")}</span> ${E(p.writing)}</p>`:""}
@@ -5402,9 +5441,9 @@ async function openPub(h,linkMode){
       return `<button class="card glass pubsc${s.cover?" hc":""}" data-i="${i}">${s.cover?`<span class="cbw"><i style="background-image:url(${s.cover})"></i></span>`:""}<span class="cgl" style="--sc:${col}"><i></i></span><span class="sh"><span class="tile" style="background:${s.cover?`center/cover url(${s.cover})`:col+"2e"};color:${col}">${s.cover?"":icn("note")}</span><span class="sm1"><span class="sttl">${E(s.title||t("untitled"))}</span>${meta?`<span class="mut">${E(meta)}</span>`:""}</span>${s.link?`<span class="pubpl" style="color:${col}">${icn("play")}</span>`:""}</span>${prev.length?`<span class="pubprev">${prev.map(E).join("<br>")}</span>`:""}</button>`}).join(""):`<p class="mut pubmsg">${px("noLyrics")}</p>`;
     const mus=music.length?music.map(playerHTML).join(""):`<p class="mut pubmsg">${px("noMusic")}</p>`;
     const own=typeof UID!=="undefined"&&UID===p.user_id;
-    body.innerHTML=head+pubExtraHTML(p,ENTS,CTR,col)+`<div id="pix"></div><div id="pix2"></div>`+`<div class="pubtabs" role="tablist"><button class="pill on" role="tab" aria-selected="true" data-t="l">${icn("note")}${px("tabL")}</button><button class="pill" role="tab" aria-selected="false" data-t="m">${icn("disc")}${px("tabM")}</button>${CO?`<button class="pill" role="tab" aria-selected="false" data-t="c">${icn("wave")}${E(CO.label)}</button>`:""}</div>
-    <div class="pubpanes"><div class="pubpane act" role="tabpanel" data-t="l">${cards}</div><div class="pubpane" role="tabpanel" data-t="m">${mus}</div>${CO?`<div class="pubpane" role="tabpanel" data-t="c">${CO.html}</div>`:""}</div>
-    <div id="psim"></div>${own?"":`<div class="pubrp"><button class="lk" id="pubrpb">${icn("flag")}${px("report")}</button><div id="pubrpf" hidden><textarea id="pubrpt" maxlength="1000" placeholder="${E(px("reportPh"))}"></textarea><div class="row"><button class="pri" id="pubrps">${px("reportSend")}</button></div></div><p class="mut" id="pubrpm" aria-live="polite"></p></div>`}`;
+    const isLst=p.account_type==="listener";
+    body.innerHTML=head+(isLst?`<div class="card lstpub"><b>${t("lstBadge")}</b><p class="mut">${t("lstPubD")}</p></div>`:pubExtraHTML(p,ENTS,CTR,col))+`<div id="pix"></div><div id="pix2"></div>`+(isLst?`<div class="pubtabs" hidden></div><div class="pubpanes"></div>`:`<div class="pubtabs" role="tablist"><button class="pill on" role="tab" aria-selected="true" data-t="l">${icn("note")}${px("tabL")}</button><button class="pill" role="tab" aria-selected="false" data-t="m">${icn("disc")}${px("tabM")}</button>${CO?`<button class="pill" role="tab" aria-selected="false" data-t="c">${icn("wave")}${E(CO.label)}</button>`:""}</div>
+    <div class="pubpanes"><div class="pubpane act" role="tabpanel" data-t="l">${cards}</div><div class="pubpane" role="tabpanel" data-t="m">${mus}</div>${CO?`<div class="pubpane" role="tabpanel" data-t="c">${CO.html}</div>`:""}</div>`)+`<div id="psim"></div>${own?"":`<div class="pubrp"><button class="lk" id="pubrpb">${icn("flag")}${px("report")}</button><div id="pubrpf" hidden><textarea id="pubrpt" maxlength="1000" placeholder="${E(px("reportPh"))}"></textarea><div class="row"><button class="pri" id="pubrps">${px("reportSend")}</button></div></div><p class="mut" id="pubrpm" aria-live="polite"></p></div>`}`;
     body.querySelectorAll(".pubtabs [data-t]").forEach(b=>b.onclick=()=>{const k=b.dataset.t;body.querySelectorAll(".pubtabs [data-t]").forEach(o=>{const on=o===b;o.classList.toggle("on",on);o.setAttribute("aria-selected",on?"true":"false")});body.querySelectorAll(".pubpane").forEach(pn=>pn.classList.toggle("act",pn.dataset.t===k))});
     fillSimilar(p,body.querySelector("#psim"));
     (async()=>{try{const fr=await c.rpc("follower_count",{h:p.handle});const n=fr&&!fr.error?fr.data:null;if(typeof n!=="number")return;const g=body.querySelector(".pubhd .pfs");if(!g)return;
@@ -5955,7 +5994,7 @@ function rtBody(){
     h+=`<div class="rth"><b class="rtt">${E(cur.title)}</b><span class="mut">${[cur.bpm?cur.bpm+" BPM":"",cur.music_key,(open?sx("rtEnds"):sx("rtEnded"))+" "+dstr(cur.ends_at)].filter(Boolean).map(E).join(" · ")}</span></div>
     ${cur.prompt?`<p class="rtp">${E(cur.prompt)}</p>`:""}
     ${window.cxPlayerRow?window.cxPlayerRow(cur.beat_path,sx("beat")):""}
-    ${open&&signed()?`<div class="row">${RT.mine?`<span class="mut rtmine">${sx("mine")}: «${E(RT.mine.title||"…")}»</span>`:""}<button class="pri" id="rtjoin">${icn(RT.mine?"pencil":"plus")}${sx(RT.mine?"edit":"join")}</button></div>`:""}
+    ${open&&signed()&&!LST()?`<div class="row">${RT.mine?`<span class="mut rtmine">${sx("mine")}: «${E(RT.mine.title||"…")}»</span>`:""}<button class="pri" id="rtjoin">${icn(RT.mine?"pencil":"plus")}${sx(RT.mine?"edit":"join")}</button></div>`:""}
     <b class="rtk">${sx("vers")} · ${RT.entries.length}</b>
     ${RT.entries.length?RT.entries.map((x,i)=>{const pv=String(x.lyrics||"").split("\n").map(z=>z.trim()).filter(z=>z&&!/^\[.*\]$/.test(z)).slice(0,2);
       return `<div class="rte"><button class="rteb" data-i="${i}"><span class="sm1"><b>${E(x.title||"…")}</b><span class="mut">${E(x.name||x.handle||"")} · @${E(x.handle||"")} · ${E(ago(x.updated_at))}</span>${pv.length?`<span class="rtpv">${pv.map(E).join("<br>")}</span>`:""}</span>${icn("next","flip")}</button><button class="ib sm" data-h="${E(x.handle||"")}" aria-label="${E(sx("profile"))}">${icn("user")}</button></div>`}).join(""):`<p class="mut">${sx("noVers")}</p>`}`;
@@ -6398,6 +6437,11 @@ window.ixAcc=()=>{
   const a=S.artist||{};if(!signed())return"";
   if(a.pub&&!IX.t&&!IX.busy)setTimeout(()=>ixLoad(false),0);
   const nU=unread();
+  if(LST()){
+    const notsL=IX.notices.length?IX.notices.slice(0,20).map(n=>`<button class="ixnt${n.read?"":" new"}" data-a="ixnotice" data-v="${E(n.id)}"><i></i><span><b>${E(n.from_name||("@"+(n.from_handle||"")))}</b> ${(window.ixKindTxt&&ixKindTxt(n.kind))||ix(n.kind==="dedic"?"nDedic":n.kind==="chain"?"nChain":"nOpin")} <em>${E(n.ref||"")}</em></span></button>`).join(""):`<p class="mut">${ix("nNone")}</p>`;
+    const bodyL=`<p class="mut">${t("lstIxNote")}</p><div class="ixs"><b>${ix("nT")}</b>${notsL}</div>${window.ix2Top?ix2Top():""}${window.ix2Bottom?ix2Bottom():""}`;
+    return `<details class="card acc" data-k="ix"${V.aacc==="ix"?" open":""}><summary>${I("wave")}<span class="sm1"><b>${ix("cardT")}</b></span>${nU?`<i class="bd">${nU}</i>`:""}${I("next","acv")}</summary><div class="accb">${bodyL}</div></details>`;
+  }
   let body;
   if(!a.pub)body=`<p class="mut">${ix("needPub")}</p>`;
   else{
@@ -6603,6 +6647,7 @@ function openMarket(tab){
       const paint=q=>{const n=String(q||"").toLowerCase();const L0=list.filter(b=>!n||[b.title,b.genre,b.name,b.handle].join(" ").toLowerCase().includes(n));
         box.querySelector("#mkl").innerHTML=L0.length?L0.map(b=>beatCard(b,false)).join(""):`<p class="mut pubmsg">${tx("noBeats")}</p>`;wireBeats(box.querySelector("#mkl"),L0)};
       box.innerHTML=`<div class="sbx exq">${I("search")}<input class="q" id="mkq" type="search" placeholder="${E(tx("filt"))}"></div><div id="mkl"></div>`;paint("");box.querySelector("#mkq").oninput=e=>paint(e.target.value);return}
+    if(LST()){box.innerHTML=`<p class="mut pubmsg">${t("lstNoPub")}</p><div class="row" style="justify-content:center"><button class="pill" data-a="acctgo">${t("typeChg")}</button></div>`;return}
     if(!signed()||!(S.artist||{}).pub){box.innerHTML=`<p class="mut pubmsg">${tx("needPub")}</p>`;return}
     if(cur==="up"){const lib=S.lib.filter(x=>!x.video);
       if(!lib.length){box.innerHTML=`<p class="mut pubmsg">${tx("noLib")}</p>`;return}
@@ -6652,11 +6697,16 @@ document.addEventListener("input",e=>{const x=e.target.closest&&e.target.closest
 window.ix2Top=()=>{
   if(!signed()||!(S.artist||{}).pub)return"";if(!X.t&&!X.busy)setTimeout(()=>xLoad(false),0);
   const w=wordToday(),mine=X.words.find(x=>x.user_id===UID),others=X.words.filter(x=>x.user_id!==UID).slice(0,8);
+  if(LST())return `<div class="ixs wdc"><span class="mut">${tx("wdT")}</span><b class="wdw">${E(w)}</b><p class="mut">${tx("wdIntro")}</p><p class="mut">${t("lstWdNote")}</p><b class="ixsub">${tx("wdOthers")}</b>${others.length?others.map(x=>`<div class="ixn"><b><button class="lk" data-a="x2prof" data-v="${E(x.handle||"")}">${E(x.name||("@"+(x.handle||"")))}</button> · ${E(x.word)}</b><span>${br(x.bars)}</span></div>`).join(""):`<p class="mut">${tx("wdNone")}</p>`}</div>`;
   return `<div class="ixs wdc"><span class="mut">${tx("wdT")}</span><b class="wdw">${E(w)}</b><p class="mut">${tx("wdIntro")}</p>${mine?`<div class="ixn"><b>${tx("wdMine")} · ${E(mine.word)}</b><span>${br(mine.bars)}</span></div><div class="row"><button class="pill xs dgr${X.cf==="wd"?" on":""}" data-a="x2wddel">${X.cf==="wd"?tx("sure"):tx("del")}</button></div>`:`${dIn("wd",tx("wdPh"),3,400)}<div class="row"><button class="pri" data-a="x2wd">${tx("wdSend")}</button></div><p class="mut ixm" id="x2wdm" aria-live="polite"></p>`}
     <b class="ixsub">${tx("wdOthers")}</b>${others.length?others.map(x=>`<div class="ixn"><b><button class="lk" data-a="x2prof" data-v="${E(x.handle||"")}">${E(x.name||("@"+(x.handle||"")))}</button> · ${E(x.word)}</b><span>${br(x.bars)}</span></div>`).join(""):`<p class="mut">${tx("wdNone")}</p>`}</div>`;
 };
 window.ix2Bottom=()=>{
   if(!signed()||!(S.artist||{}).pub)return"";const a=S.artist;
+  if(LST()){
+    const collsL=X.colls.length?X.colls.map(c=>{const n=(c.collection_items&&c.collection_items[0]&&c.collection_items[0].count)||0;return `<button class="card stcard ixr" data-a="x2coll" data-v="${E(c.id)}">${I("sheets")}<span class="sm1"><b>${E(c.title)}</b><span class="mut">${n} ${tx("items")} · ${tx(c.is_public?"pub":"priv")}</span></span>${I("next","flip")}</button>`}).join(""):`<p class="mut">${tx("coNone")}</p>`;
+    return `<div class="ixs"><b>${tx("coT")}</b><p class="mut">${tx("coIntro")}</p>${dIn("cot",tx("coNew"),0,60)}<div class="row"><button class="pill" data-a="x2conew">${I("plus")}${tx("coCreate")}</button></div>${collsL}</div>`;
+  }
   const duels=X.duels.length?X.duels.map(d=>{const mineCh=d.challenger===UID,other=mineCh?(d.op_name||"@"+(d.op_handle||"")):(d.ch_name||"@"+(d.ch_handle||""));return `<button class="card stcard ixr" data-a="x2duel" data-v="${E(d.id)}">${I("rhyme")}<span class="sm1"><b>${E(d.title)}</b><span class="mut">vs ${E(other)} · ${E(duelState(d))}</span></span>${d.status==="pending"&&!mineCh?`<i class="bd">!</i>`:""}${I("next","flip")}</button>`}).join(""):`<p class="mut">${tx("dlNone")}</p>`;
   const colls=X.colls.length?X.colls.map(c=>{const n=(c.collection_items&&c.collection_items[0]&&c.collection_items[0].count)||0;return `<button class="card stcard ixr" data-a="x2coll" data-v="${E(c.id)}">${I("sheets")}<span class="sm1"><b>${E(c.title)}</b><span class="mut">${n} ${tx("items")} · ${tx(c.is_public?"pub":"priv")}</span></span>${I("next","flip")}</button>`}).join(""):`<p class="mut">${tx("coNone")}</p>`;
   const ment=X.ment.length?X.ment.map(r=>{const done=(r.opinion_notes||[]).some(n=>n.user_id===UID);return `<div class="card ixq"><b>${E(r.section||r.song_title||"")}</b><span class="mut">${E(r.song_title||"")}</span><p class="ixex">${br(r.excerpt)}</p>${done?`<p class="mut">${tx("sent")}</p>`:`<textarea class="nt" rows="2" maxlength="280" data-x2="mn_${E(r.id)}" placeholder="${E(tx("answer"))}">${E(X.draft["mn_"+r.id]||"")}</textarea><div class="row"><button class="pill xs" data-a="x2mans" data-v="${E(r.id)}">${I("send")}${tx("send")}</button></div>`}</div>`}).join(""):`<p class="mut">${tx("meNone")}</p>`;
@@ -7005,6 +7055,7 @@ drawerHTML=function(){
   const li=(v,icn,c,lbl,val)=>`<button class="srow" data-a="dgo" data-v="${v}"><span class="sic" style="--c:${c}">${ic(icn)}</span><span class="sm1"><b>${lbl}</b></span>${val?`<span class="mut sval">${esc(val)}</span>`:""}${ic("next","flip")}</button>`;
   return `<div class="dsc" data-a="drawer"></div><nav class="dpn" aria-label="${dxl("menu")}">
   <div class="sgrp dcard"><div class="dsl">
+  ${GUEST?`<button class="srow" data-a="gstgo"><span class="sic" style="--c:#d98a3d">${ic("user")}</span><span class="sm1"><b>${t("gstOn")}</b><span class="mut">${t("gstGo")}</span></span>${ic("next","flip")}</button>`:""}
   <p class="dcap">${nx("cDisc")}</p>
   ${li("explore","compass","#4fa3c4",dxl("explore"))}${li("market","wave","#e8873c",dxl("market"))}${li("trophies","trophy","#e8b84a",nx("trophies"))}
   <p class="dcap">${nx("cMine")}</p>
@@ -7041,7 +7092,7 @@ const FSN=["S","M","L","XL"];
   const row=(act,v,icn,c,lbl,val)=>`<button class="srow" data-a="${act}" data-v="${v}"><span class="sic" style="--c:${c}">${ic(icn)}</span><span class="sm1"><b>${lbl}</b></span>${val?`<span class="mut sval">${esc(val)}</span>`:""}${ic("next","flip")}</button>`;
   const grp=(cap,rows)=>`<p class="scap">${cap}</p><div class="sgrp scard">${rows}</div>`;
   $("#app").innerHTML=head("settings")+`<div class="sgl s2${dir==="back"?" sback":""}">
-  <button class="shero" data-a="scat" data-v="acct"><span class="shav${ph?" has":""}" ${ph}>${ph?"":ic("user")}</span><span class="shtx"><b>${esc(nm)}</b><span>${esc(ACCT&&ACCT.email||nx("noAcct"))}</span></span>${ACCT&&ACCT.email?`<span class="shok">${ic("check")}${nx("synced")}</span>`:""}${ic("next","flip")}</button>
+  <button class="shero" data-a="scat" data-v="acct"><span class="shav${ph?" has":""}" ${ph}>${ph?"":ic("user")}</span><span class="shtx"><b>${esc(nm)}</b><span>${esc(ACCT&&ACCT.email||(GUEST?t("gstOn"):nx("noAcct")))}</span></span>${ACCT&&ACCT.email?`<span class="shok">${ic("check")}${nx("synced")}</span>`:""}${ic("next","flip")}</button>
   ${grp(nx("cApp"),row("scat","disp","screen","#4fa3c4",t("sDisp"),t(TH)+" · "+FSN[S.fs|0])+row("scat","play","play","#e8873c",t("sPlay"),nx(S.mini?"folded":"open"))+row("scat","gen","globe","#7d8a99",nx("lang"),LANGS[S.lang|0])+row("scat","tips","bulb","#e0a040",t("sTips"),TIP().on?t("abOn"):t("abOff")))}
   ${grp(nx("cData"),row("scat","data","disk","#c99a3e",t("bkT"),AB().on?t("abOn"):t("abOff"))+row("tab","artist","user","#e8667d",nx("artistP"),a.name||"")+row("trash","","trash","#8a8078",t("trash"),S.trash.length?String(S.trash.length):""))}
   ${grp(nx("cHelp"),row("scat","help","help","#5aa0c8",t("sHelp"),"")+row("fb","","pencil","#e0a040",t("fbT"),"")+row("tourgo","","star","#e8873c",dxl("tour"),""))}
@@ -7073,6 +7124,202 @@ try{Object.assign(DRX,{t17:NX.t17,d17:NX.d17,t18:NX.t18,d18:NX.d18});const hm=()
   TOUR.unshift({k:17,get sel(){return document.querySelector("#player:not([hidden])")?"#player":"#bar .nav"},pre:hm},{k:18,sel:'.hd .hmb',pre:hm})}catch(e){}
 }catch(e){console.error(e)}
 try{render()}catch(e){}
+})();
+</script>
+<script>/* Modo invitado + tipos de cuenta (oyente/artista) + favoritos */
+(function(){
+Object.assign(D,{
+gstNeed:"Crea una cuenta para hacer esto|Create an account to do this|创建账户即可使用|أنشئ حسابًا للقيام بذلك|Buat akun untuk melakukan ini",
+gstNeedD:"Esto guarda o publica tu trabajo, y como invitado nada se guarda. Abre tu cuenta gratuita con Google para conservar tus canciones, audios y ajustes.|This saves or publishes your work, and as a guest nothing is saved. Open your free Google account to keep your songs, audio and settings.|这会保存或发布你的作品，而访客模式下不会保存任何内容。用 Google 开通免费账户，即可保留你的歌曲、音频和设置。|هذا يحفظ عملك أو ينشره، وفي وضع الضيف لا يُحفظ شيء. افتح حسابك المجاني عبر Google للاحتفاظ بأغانيك وصوتياتك وإعداداتك.|Ini menyimpan atau menerbitkan karyamu, dan sebagai tamu tidak ada yang disimpan. Buka akun Google gratismu untuk menyimpan lagu, audio, dan pengaturanmu.",
+gstGo:"Crear cuenta|Create account|创建账户|إنشاء حساب|Buat akun",
+gstKeep:"Seguir explorando|Keep exploring|继续探索|متابعة الاستكشاف|Lanjut menjelajah",
+gstOn:"Estás como invitado|You’re browsing as a guest|你正以访客身份浏览|أنت تتصفح كضيف|Kamu menjelajah sebagai tamu",
+gstProfD:"Sin cuenta: puedes probarlo todo, pero nada se guarda: ni canciones, ni audios, ni ajustes. Todo desaparece al cerrar la app. Crea tu cuenta para conservar tu trabajo.|No account: you can try everything, but nothing is saved: no songs, no audio, no settings. It all disappears when you close the app. Create your account to keep your work.|没有账户：你可以试用所有功能，但不会保存任何内容：歌曲、音频、设置都不会保存。关闭应用后全部消失。创建账户即可保留你的作品。|بدون حساب: يمكنك تجربة كل شيء، لكن لا يُحفظ شيء: لا أغاني ولا صوتيات ولا إعدادات. كل شيء يختفي عند إغلاق التطبيق. أنشئ حسابك للاحتفاظ بعملك.|Tanpa akun: kamu bisa mencoba semuanya, tetapi tidak ada yang disimpan: lagu, audio, dan pengaturan tidak tersimpan. Semuanya hilang saat aplikasi ditutup. Buat akunmu untuk menyimpan karyamu.",
+gstExit:"Salir del modo invitado|Leave guest mode|退出访客模式|مغادرة وضع الضيف|Keluar dari mode tamu",
+gstStudio:"Puedes probar Estudio durante esta visita, pero nada quedará guardado: ni audios ni ajustes. Crea tu cuenta para conservarlos.|You can try Studio during this visit, but nothing will be kept: no audio, no settings. Create your account to keep them.|本次访问可以试用工作室，但不会保留任何内容：音频和设置都不会保存。创建账户即可保留。|يمكنك تجربة الاستوديو خلال هذه الزيارة، لكن لن يُحفظ شيء: لا صوت ولا إعدادات. أنشئ حسابك للاحتفاظ بها.|Kamu bisa mencoba Studio selama kunjungan ini, tetapi tidak ada yang disimpan: audio dan pengaturan tidak tersimpan. Buat akunmu untuk menyimpannya.",
+gstEd:"Estás probando como invitado: esta canción no se guardará. Crea tu cuenta para conservarla.|You are trying as a guest: this song will not be saved. Create your account to keep it.|你正以访客身份试用:这首歌不会保存。创建账户即可保留。|أنت تجرب كضيف: لن تُحفظ هذه الأغنية. أنشئ حسابك لحفظها.|Kamu mencoba sebagai tamu: lagu ini tidak akan tersimpan. Buat akun untuk menyimpannya.",
+gstExT:"Explora como invitado|Explore as a guest|以访客身份探索|استكشف كضيف|Jelajahi sebagai tamu",
+gstExD:"Prueba letras, artistas y sonidos con total libertad. Como invitado nada se guarda; cuando quieras conservar tu trabajo, abre tu cuenta gratuita.|Try lyrics, artists and sounds freely. As a guest nothing is saved; when you want to keep your work, open your free account.|自由试用歌词、艺人和声音。访客模式下不会保存任何内容；想保留作品时，开通免费账户即可。|جرّب الكلمات والفنانين والأصوات بحرية. في وضع الضيف لا يُحفظ شيء؛ وعندما تريد الاحتفاظ بعملك، افتح حسابك المجاني.|Coba lirik, artis, dan suara dengan bebas. Sebagai tamu tidak ada yang disimpan; saat ingin menyimpan karyamu, buka akun gratismu.",
+tcT:"Elige tu tipo de cuenta|Choose your account type|选择账户类型|اختر نوع حسابك|Pilih jenis akunmu",
+tcD:"Lyricist tiene dos formas de estar. Elige la tuya para empezar.|Lyricist has two ways to be here. Pick yours to get started.|Lyricist 有两种参与方式。选择一种开始吧。|في Lyricist طريقتان للحضور. اختر طريقتك للبدء.|Lyricist punya dua cara untuk hadir. Pilih caramu untuk memulai.",
+tcArtD:"Compone, publica tus letras y tu audio, y crea duelos, retos y collabs.|Write, publish your lyrics and audio, and create duels, challenges and collabs.|创作并发布你的歌词和音频,发起对决、挑战与合作。|اكتب وانشر كلماتك وصوتياتك، وأنشئ مبارزات وتحديات وتعاونات.|Menulis, menerbitkan lirik dan audiomu, dan membuat duel, tantangan, serta kolaborasi.",
+tcArtB:"Para quien crea música|For music creators|适合音乐创作者|لمن يصنع الموسيقى|Untuk pembuat musik",
+tcLisD:"Escucha, descubre artistas, síguelos, guarda favoritos y comenta. Sin publicar.|Listen, discover artists, follow them, save favorites and comment. No publishing.|聆听、发现艺术家、关注他们、保存收藏并评论。不发布作品。|استمع واكتشف الفنانين وتابعهم واحفظ المفضلة وعلّق. دون نشر.|Dengarkan, temukan artis, ikuti mereka, simpan favorit, dan berkomentar. Tanpa menerbitkan.",
+tcLisB:"Para quien disfruta la música|For music lovers|适合音乐爱好者|لمن يستمتع بالموسيقى|Untuk penikmat musik",
+tcFoot:"Podrás cambiar de tipo cuando quieras en Ajustes > Cuenta.|You can switch type anytime in Settings > Account.|你可以随时在 设置 > 账户 中更改类型。|يمكنك تغيير النوع متى شئت في الإعدادات > الحساب.|Kamu bisa berganti jenis kapan saja di Pengaturan > Akun.",
+typeT:"Tipo de cuenta|Account type|账户类型|نوع الحساب|Jenis akun",
+typeCur:"Tu cuenta es de|Your account is|你的账户类型是|حسابك من نوع|Akunmu adalah",
+typeArt:"Artista|Artist|艺术家|فنان|Artis",
+typeLis:"Oyente|Listener|听众|مستمع|Pendengar",
+typeArtD:"Puedes componer, publicar letras y audio, y crear duelos, retos y collabs.|You can write, publish lyrics and audio, and create duels, challenges and collabs.|你可以创作、发布歌词和音频,并发起对决、挑战与合作。|يمكنك الكتابة ونشر الكلمات والصوتيات وإنشاء مبارزات وتحديات وتعاونات.|Kamu bisa menulis, menerbitkan lirik dan audio, dan membuat duel, tantangan, serta kolaborasi.",
+typeLisD:"Escuchas, descubres, sigues artistas, guardas favoritos y comentas. No publicas contenido.|You listen, discover, follow artists, save favorites and comment. You don’t publish content.|你聆听、发现、关注艺术家、保存收藏并评论。不发布内容。|تستمع وتكتشف وتتابع الفنانين وتحفظ المفضلة وتعلّق. ولا تنشر محتوى.|Kamu mendengarkan, menemukan, mengikuti artis, menyimpan favorit, dan berkomentar. Kamu tidak menerbitkan konten.",
+typeToArt:"Cambiar a artista|Switch to artist|改为艺术家|التحول إلى فنان|Beralih ke artis",
+typeToLis:"Cambiar a oyente|Switch to listener|改为听众|التحول إلى مستمع|Beralih ke pendengar",
+typeChg:"Cambiar tipo|Switch type|更改类型|تغيير النوع|Ganti jenis",
+typeBlock:"Tienes canciones publicadas. Para pasar a oyente, retira primero tus publicaciones en tu perfil público.|You have published songs. To become a listener, first unpublish them from your public profile.|你有已发布的歌曲。改为听众前,请先在公开主页撤下发布。|لديك أغانٍ منشورة. للتحول إلى مستمع، أزل منشوراتك أولًا من ملفك العام.|Kamu punya lagu terbit. Untuk menjadi pendengar, hapus dulu terbitanmu dari profil publik.",
+typeBlockB:"Ver mi perfil|View my profile|查看主页|عرض ملفي|Lihat profilku",
+typeDoneArt:"Ya eres artista. A componer.|You’re an artist now. Time to write.|你已成为艺术家。开始创作吧。|أنت الآن فنان. هيّا نكتب.|Kamu kini artis. Saatnya menulis.",
+typeDoneLis:"Ya eres oyente. A descubrir música.|You’re a listener now. Time to discover music.|你已成为听众。去发现音乐吧。|أنت الآن مستمع. هيّا نكتشف الموسيقى.|Kamu kini pendengar. Saatnya menemukan musik.",
+lstBadge:"Oyente|Listener|听众|مستمع|Pendengar",
+lstNoPub:"Las cuentas de oyente no publican. Cambia a artista en Ajustes > Cuenta si quieres publicar.|Listener accounts don’t publish. Switch to artist in Settings > Account if you want to publish.|听众账户不能发布。如需发布,请在 设置 > 账户 中改为艺术家。|حسابات المستمعين لا تنشر. حوّل إلى فنان في الإعدادات > الحساب إن أردت النشر.|Akun pendengar tidak menerbitkan. Beralih ke artis di Pengaturan > Akun jika ingin menerbitkan.",
+lstPubNote:"Tu perfil de oyente: quien te visite verá tu nombre, tu estilo y tus influencias, sin secciones de artista.|Your listener profile: visitors see your name, style and influences, with no artist sections.|你的听众主页:访客会看到你的名字、风格和灵感来源,没有艺术家板块。|ملفك كمستمع: يرى الزوار اسمك وأسلوبك ومؤثراتك، دون أقسام فنان.|Profil pendengarmu: pengunjung melihat nama, gaya, dan pengaruhmu, tanpa bagian artis.",
+lstPubD:"Escucha, sigue artistas y guarda favoritos en Lyricist.|Listens, follows artists and saves favorites on Lyricist.|在 Lyricist 聆听、关注艺术家并保存收藏。|يستمع ويتابع الفنانين ويحفظ المفضلة في Lyricist.|Mendengarkan, mengikuti artis, dan menyimpan favorit di Lyricist.",
+lstIxNote:"Como oyente puedes votar duelos, dar opiniones y guardar colecciones. Publicar versos, retos y collabs es de las cuentas de artista.|As a listener you can vote in duels, give feedback and save collections. Publishing verses, challenges and collabs is for artist accounts.|作为听众,你可以为对决投票、发表意见并保存合集。发布歌词、挑战与合作属于艺术家账户。|كمستمع يمكنك التصويت في المبارزات وإبداء الآراء وحفظ المجموعات. أما نشر الأبيات والتحديات والتعاونات فهو لحسابات الفنانين.|Sebagai pendengar kamu bisa memilih di duel, memberi masukan, dan menyimpan koleksi. Menerbitkan bait, tantangan, dan kolaborasi khusus akun artis.",
+lstWdNote:"Participar con tus versos es de las cuentas de artista; tú puedes leer los de los demás.|Joining with your verses is for artist accounts; you can read everyone else’s.|用你的歌词参与属于艺术家账户;你可以阅读其他人的。|المشاركة بأبياتك لحسابات الفنانين؛ ويمكنك قراءة أبيات الآخرين.|Ikut dengan baitmu khusus akun artis; kamu bisa membaca milik orang lain.",
+favT:"Favoritos|Favorites|收藏|المفضلة|Favorit",
+favSave:"Guardar en favoritos|Save to favorites|保存到收藏|حفظ في المفضلة|Simpan ke favorit",
+favSaved:"Guardada en favoritos|Saved to favorites|已保存到收藏|حُفظت في المفضلة|Tersimpan di favorit",
+favDel:"Quitada de favoritos|Removed from favorites|已从收藏移除|أُزيلت من المفضلة|Dihapus dari favorit",
+favEmpty:"Aún no tienes favoritos. Toca la estrella en una letra para guardarla aquí.|No favorites yet. Tap the star on a lyric to save it here.|还没有收藏。点击歌词上的星标即可保存到这里。|لا مفضلة بعد. اضغط النجمة على كلمات لحفظها هنا.|Belum ada favorit. Ketuk bintang pada lirik untuk menyimpannya di sini.",
+favGone:"Esa letra ya no está publicada|That lyric is no longer published|这首歌词已不再发布|لم تعد تلك الكلمات منشورة|Lirik itu sudah tidak diterbitkan"
+});
+Object.assign(FR,{
+gstNeed:"Crée un compte pour faire ça",gstNeedD:"Ceci enregistre ou publie ton travail, et en invité rien n’est enregistré. Ouvre ton compte gratuit avec Google pour garder tes chansons, audios et réglages.",
+gstGo:"Créer un compte",gstKeep:"Continuer à explorer",gstOn:"Tu es en invité",
+gstProfD:"Sans compte : tu peux tout essayer, mais rien n’est enregistré : ni chansons, ni audios, ni réglages. Tout disparaît quand tu fermes l’app. Crée ton compte pour garder ton travail.",
+gstExit:"Quitter le mode invité",gstStudio:"Tu peux essayer le Studio pendant cette visite, mais rien ne sera gardé : ni audios ni réglages. Crée ton compte pour les conserver.",gstEd:"Tu essaies en invité : cette chanson ne sera pas enregistrée. Crée ton compte pour la garder.",gstExT:"Explore en invité",gstExD:"Essaie paroles, artistes et sons en toute liberté. En invité rien n’est enregistré ; quand tu voudras garder ton travail, ouvre ton compte gratuit.",
+tcT:"Choisis ton type de compte",tcD:"Lyricist a deux façons d’être là. Choisis la tienne pour commencer.",
+tcArtD:"Écris, publie tes paroles et ton audio, et crée duels, défis et collabs.",tcArtB:"Pour celles et ceux qui créent de la musique",
+tcLisD:"Écoute, découvre des artistes, suis-les, garde des favoris et commente. Sans publier.",tcLisB:"Pour celles et ceux qui aiment la musique",
+tcFoot:"Tu pourras changer de type quand tu veux dans Réglages > Compte.",
+typeT:"Type de compte",typeCur:"Ton compte est",typeArt:"Artiste",typeLis:"Auditeur",
+typeArtD:"Tu peux écrire, publier paroles et audio, et créer duels, défis et collabs.",
+typeLisD:"Tu écoutes, découvres, suis des artistes, gardes des favoris et commentes. Tu ne publies pas de contenu.",
+typeToArt:"Passer artiste",typeToLis:"Passer auditeur",typeChg:"Changer de type",
+typeBlock:"Tu as des chansons publiées. Pour passer auditeur, retire d’abord tes publications de ton profil public.",typeBlockB:"Voir mon profil",
+typeDoneArt:"Tu es artiste. À toi d’écrire.",typeDoneLis:"Tu es auditeur. À toi de découvrir.",
+lstBadge:"Auditeur",lstNoPub:"Les comptes auditeur ne publient pas. Passe artiste dans Réglages > Compte si tu veux publier.",
+lstPubNote:"Ton profil d’auditeur : les visiteurs voient ton nom, ton style et tes influences, sans sections d’artiste.",
+lstPubD:"Écoute, suit des artistes et garde des favoris sur Lyricist.",
+lstIxNote:"En auditeur, tu peux voter aux duels, donner ton avis et garder des collections. Publier couplets, défis et collabs est réservé aux artistes.",
+lstWdNote:"Participer avec tes couplets est réservé aux artistes ; tu peux lire ceux des autres.",
+favT:"Favoris",favSave:"Ajouter aux favoris",favSaved:"Ajoutée aux favoris",favDel:"Retirée des favoris",
+favEmpty:"Pas encore de favoris. Touche l’étoile sur des paroles pour les garder ici.",favGone:"Ces paroles ne sont plus publiées"
+});
+S.favs=S.favs||[];
+try{
+  if(UID&&sessionStorage.getItem("lyricist-gst-handover")){
+    const h=JSON.parse(sessionStorage.getItem("lyricist-gst-handover")||"null");sessionStorage.removeItem("lyricist-gst-handover");
+    if(h&&((h.songs||[]).length||(h.lib||[]).length)){
+      const by=(a,b)=>{const m=new Map();(a||[]).forEach(x=>x&&m.set(x.id,x));(b||[]).forEach(x=>{if(x&&!m.has(x.id))m.set(x.id,x)});return[...m.values()]};
+      S.songs=by(S.songs,h.songs);S.folders=by(S.folders,h.folders);S.lib=by(S.lib,h.lib);S.libFolders=by(S.libFolders,h.libFolders);S.trash=by(S.trash,h.trash);
+      save();
+      (async()=>{try{for(const id in (h.aud||{})){const bin=atob(h.aud[id]);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);await aput(id,u8.buffer)}if(typeof render==="function")render()}catch(e){}})();
+      if((h.songs||[]).length){const tryOpen=()=>{try{const g=document.getElementById("gate");const gone=!g||g.classList.contains("gone")||getComputedStyle(g).display==="none";if(gone&&typeof openSong==="function"){openSong(h.songs[0].id);return true}}catch(e){}return false};setTimeout(()=>{if(!tryOpen())setTimeout(tryOpen,2200)},1600)}
+    }
+  }
+}catch(e){}
+document.body.classList.toggle("lst",LST());
+const esc2=typeof esc==="function"?esc:(x=>String(x==null?"":x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])));
+function gstPrompt(){
+  if(document.getElementById("gstp"))return;
+  const el=document.createElement("div");el.id="gstp";el.className="ovc gstp";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");
+  el.innerHTML=`<div class="ovh"><b>${t("gstNeed")}</b><button class="ib sm" id="gstx" aria-label="×">${ic("x")}</button></div><p>${t("gstNeedD")}</p><div class="row"><button class="pri" id="gstgo2">${ic("user")}${t("gstGo")}</button><button class="pill" id="gststay">${t("gstKeep")}</button></div>`;
+  document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add("in"));
+  const close=()=>{el.classList.remove("in");setTimeout(()=>el.remove(),350)};
+  el.querySelector("#gstx").onclick=close;el.querySelector("#gststay").onclick=close;
+  el.querySelector("#gstgo2").onclick=async()=>{close();try{const aud={};let tot=0;for(const l of (S.lib||[])){try{const b=await aget(l.id);if(b){const buf=b instanceof ArrayBuffer?b:await b.arrayBuffer();tot+=buf.byteLength;if(tot<2500000){let bin="";const u8=new Uint8Array(buf);for(let i=0;i<u8.length;i+=8192)bin+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));aud[l.id]=btoa(bin)}}}catch(e){}}sessionStorage.setItem("lyricist-gst-handover",JSON.stringify({songs:S.songs||[],folders:S.folders||[],lib:S.lib||[],libFolders:S.libFolders||[],trash:S.trash||[],aud}))}catch(e){}document.querySelectorAll("#pubv,#expv,#mkv,#publv").forEach(x=>x.remove());setTimeout(()=>{try{window.lyricShowGate&&lyricShowGate()}catch(e){}},120)};
+}
+function lstNotice(){msg(t("lstNoPub"),()=>{V.name="settings";V.sset="acct";V.sdir="in";render();scrollTo(0,0)},t("typeChg"))}
+window.lyricGstPrompt=gstPrompt;
+const GST_SEL='[data-a="pubtog"],[data-a="pubsong"],[data-a="pubdel"],[data-a="pubopencol"],[data-a="pubshowfol"],[data-a="pubcopy"],[data-a="pubshare"],[data-a="pubqr"],[data-a="pubview"],[data-a="exgopb"],[data-a="nearok"],[data-a="x2dlgo"],[data-a="x2wd"],[data-a="x2ment"],[data-a="ixchstart"],[data-a="ixopask"],[data-a="fb"],#pubfol,.rxb,#pubrps,[data-vote],[data-rqs],#mtask,#mtsend,#chsend,#rtjoin,#rtgo,#mku,#dlsave,#dlacc,.cxjoin button,#publfav,[data-a="atdl"],[data-a="atbeat"],[data-a="cexp"],[data-a="expdf"],[data-a="expzip"],[data-a="lyimg"],[data-a="fshare"],[data-a="fileopen"],[data-a="bk"],[data-a="wipe"],[data-a="abnow"],[data-a="abon"],[data-a="abrest"],[data-a="abview"],[data-a="x2conew"],[data-a="x2mans"],[data-a="x2wddel"],[data-a="ixreq"],[data-a="ixreqdel"],[data-a="exinvite"],[data-buse],[data-bdel],[data-tb="up"],[data-tb="mine"],label.pri.up';
+const LST_SEL='[data-a="pubsong"],[data-a="pubopencol"],[data-a="x2dlgo"],[data-a="x2wd"],[data-a="x2ment"],[data-a="ixchstart"],[data-a="ixopask"],#chsend,#rtjoin,#rtgo,#mku,#dlsave,#dlacc,.cxjoin button,#mtask,#mtsend';
+document.addEventListener("click",e=>{
+  if(!GUEST&&!LST())return;
+  const b=e.target.closest&&e.target.closest(GUEST?GST_SEL:LST_SEL);if(!b)return;
+  e.preventDefault();e.stopPropagation();
+  if(GUEST)gstPrompt();else lstNotice();
+},true);
+document.addEventListener("change",e=>{if(!GUEST)return;const x=e.target;if(x&&x.matches&&x.matches('#file,#file3')){e.preventDefault();e.stopPropagation();try{x.value=""}catch(_){}gstPrompt()}},true);
+/* ---------- Aviso de visita en Estudio ---------- */
+function gstStudioBanner(){
+  if(!GUEST)return;
+  if(!(typeof V!=="undefined"&&V&&(V.name==="web"||V.name==="covers")))return;
+  const app=document.getElementById("app");if(!app||document.getElementById("gstbn"))return;
+  const hd=app.querySelector(".hd");if(!hd)return;
+  const d=document.createElement("div");d.id="gstbn";d.className="gstbn";d.innerHTML=`<span>${t("gstStudio")}</span><button class="pill xs" data-a="gstgo">${t("gstGo")}</button>`;
+  hd.after(d);
+}
+setInterval(gstStudioBanner,700);
+  try{const mo=new MutationObserver(()=>{gstStudioBanner();gstEditorBanner()});mo.observe(document.getElementById("app"),{childList:true})}catch(e){}
+function gstEditorBanner(){
+  if(!GUEST)return;
+  if(!(typeof V!=="undefined"&&V&&V.name==="song"))return;
+  const ta=document.getElementById("ta");if(!ta||document.getElementById("gstbn2"))return;
+  const paper=ta.closest(".paper");if(!paper||!paper.parentNode)return;
+  const d=document.createElement("div");d.id="gstbn2";d.className="gstbn gstbned";d.innerHTML=`<span>${t("gstEd")}</span><button class="pill xs" data-a="gstgo">${t("gstGo")}</button>`;
+  paper.parentNode.insertBefore(d,paper);
+}
+setInterval(gstEditorBanner,700);
+/* ---------- Favoritos ---------- */
+window.favHas=ctx=>!!(S.favs||[]).find(f=>f.o===ctx.owner&&String(f.s)===String(ctx.sid));
+window.favBind=(btn,ctx)=>{btn.onclick=()=>{
+  if(GUEST){gstPrompt();return}
+  S.favs=S.favs||[];const i=S.favs.findIndex(f=>f.o===ctx.owner&&String(f.s)===String(ctx.sid));
+  if(i>=0){S.favs.splice(i,1);msg(t("favDel"))}
+  else{S.favs.unshift({id:ctx.owner+":"+ctx.sid,o:ctx.owner,s:String(ctx.sid),t:String(ctx.title||"").slice(0,120),h:ctx.handle||""});if(S.favs.length>100)S.favs.length=100;msg(t("favSaved"))}
+  save();const on=favHas(ctx);btn.classList.toggle("on",on);btn.setAttribute("aria-pressed",on?"true":"false");
+}};
+window.favAcc=()=>{
+  if(GUEST)return"";
+  const favs=S.favs||[];
+  const rows=favs.length?favs.map((f,i)=>`<div class="card stcard favr"><button class="favmain" data-a="favopen" data-v="${i}"><span class="tile" style="background:var(--surf2);color:var(--ac)">${ic("note")}</span><span class="sm1"><b>${esc2(f.t||t("untitled"))}</b><span class="mut">${f.h?"@"+esc2(f.h):""}</span></span>${ic("next","flip")}</button><button class="ib sm" data-a="favdel" data-v="${i}" aria-label="${t("del")}">${ic("trash")}</button></div>`).join(""):`<p class="mut">${t("favEmpty")}</p>`;
+  return `<details class="card acc" data-k="fav"${V.aacc==="fav"?" open":""}><summary><span class="accic">${ic("star")}</span><span class="sm1"><b>${t("favT")}</b>${favs.length?`<span class="mut">${favs.length}</span>`:""}</span>${ic("next","acv")}</summary><div class="accb">${rows}</div></details>`;
+};
+Object.assign(A,{
+  gstgo:()=>gstPrompt(),
+  gstexit:()=>{try{window.lyricGuestExit&&lyricGuestExit()}catch(e){}},
+  acctgo:()=>{V.name="settings";V.sset="acct";V.sdir="in";render();scrollTo(0,0)},
+  favdel:(id,v)=>{const i=+v;if(S.favs&&S.favs[i]){S.favs.splice(i,1);save();render();msg(t("favDel"))}},
+  favopen:async(id,v)=>{const f=(S.favs||[])[+v];if(!f)return;
+    try{const c=window.lyricSB;if(!c)throw 0;const r=await c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,link").eq("user_id",f.o).eq("song_id",f.s).maybeSingle();
+      if(r.error||!r.data){msg(t("favGone"));return}
+      const s=r.data;if(s.cover&&!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s.cover))s.cover="";
+      window.lyricOpenLyric(s,"#f0b46a",document.documentElement.dir==="rtl"?"rtl":"",{owner:f.o,sid:f.s,title:s.title,handle:f.h});
+    }catch(e){msg(t("favGone"))}},
+  accttype:(id,v)=>{
+    if(v==="artist"){S.acctType="artist";save();document.body.classList.remove("lst");render();msg(t("typeDoneArt"));return}
+    if(v==="listener"){
+      if(S.songs.some(s=>s.pub)){msg(t("typeBlock"),()=>{A.tab(null,"artist")},t("typeBlockB"));return}
+      S.acctType="listener";S.artist.opencol=false;S.artist.mentor=false;save();document.body.classList.add("lst");
+      try{window.lyricPubQ&&lyricPubQ()}catch(e){}
+      render();msg(t("typeDoneLis"));
+    }}
+});
+/* ---------- Elección de tipo de cuenta (solo cuentas nuevas) ---------- */
+function typeChoice(){
+  if(document.getElementById("tch"))return;
+  const el=document.createElement("div");el.id="tch";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label",t("tcT"));
+  el.innerHTML=`<div class="tchin"><div class="tchd"><b>${t("tcT")}</b><p>${t("tcD")}</p></div>
+  <button class="tcc" data-tc="artist"><span class="tci">${ic("note")}</span><b>${t("typeArt")}</b><span>${t("tcArtD")}</span><em>${t("tcArtB")}</em></button>
+  <button class="tcc" data-tc="listener"><span class="tci">${ic("compass")}</span><b>${t("typeLis")}</b><span>${t("tcLisD")}</span><em>${t("tcLisB")}</em></button>
+  <p class="mut tchf">${t("tcFoot")}</p></div>`;
+  document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add("in"));
+  el.querySelectorAll("[data-tc]").forEach(b=>b.onclick=()=>{
+    const v=b.dataset.tc;S.acctType=v;
+    try{localStorage.removeItem("lyricist-newacct:"+UID)}catch(e){}
+    if(v==="listener"){S.artist.opencol=false;S.artist.mentor=false}
+    save();document.body.classList.toggle("lst",v==="listener");
+    el.classList.remove("in");setTimeout(()=>el.remove(),350);
+    render();msg(t(v==="listener"?"typeDoneLis":"typeDoneArt"));
+    if(v==="listener")setTimeout(()=>{try{A.tab(null,"artist")}catch(e){}},450);
+  });
+}
+function typeCheck(){
+  if(GUEST||!UID)return true;
+  if(S.acctType)return true;
+  let nw=false;try{nw=localStorage.getItem("lyricist-newacct:"+UID)==="1"}catch(e){}
+  if(nw){
+    const g=document.getElementById("gate");
+    if(g&&!g.classList.contains("gone"))return false;
+    if(document.getElementById("wel")||document.querySelector(".ovc.in"))return false;
+    typeChoice();return true;
+  }
+  if(window.__syncReady&&__syncReady()){S.acctType="artist";save();return true}
+  return false;
+}
+let tcN=0;const tcIv=setInterval(()=>{tcN++;if(typeCheck()||tcN>40)clearInterval(tcIv)},700);
+window.addEventListener("online",()=>{let n=0;const iv=setInterval(()=>{n++;if(typeCheck()||n>20)clearInterval(iv)},700)});
 })();
 </script>
 <script>/* 0.3.6: con la app en segundo plano o la pantalla bloqueada, el beat pasa a un reproductor
@@ -7167,5 +7414,241 @@ function later(){clearTimeout(t);t=setTimeout(fix,120);setTimeout(fix,600)}
 addEventListener("resize",later);addEventListener("orientationchange",later);addEventListener("pageshow",later);document.addEventListener("visibilitychange",function(){if(!document.hidden)later()});
 document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest(".nav,#bar,.nb1"))later()},true);
 if(v)v.addEventListener("resize",later);later();})();</script>
+<script>/* Herramientas de audio: conversor y extractor de audio de vídeos, todo en el dispositivo */
+(function(){
+Object.assign(P,{
+conv:'<path d="M4 8h13M13 4l4 4-4 4"/><path d="M20 16H7M11 12l-4 4 4 4"/>',
+cut:'<circle cx="6" cy="7" r="2.6"/><circle cx="6" cy="17" r="2.6"/><path d="M8.2 8.8L20 19M8.2 15.2L20 5"/>',
+save:'<path d="M12 4v11M7.5 11L12 15.5 16.5 11"/><path d="M4 19h16"/>'});
+Object.assign(D,{
+atTitle:"Herramientas de audio|Audio tools|音频工具|أدوات الصوت|Alat audio",
+atSub:"Convierte audios y extrae el sonido de tus vídeos|Convert audio and extract sound from your videos|转换音频并提取视频声音|حوّل الصوت واستخرج صوت فيديوهاتك|Konversi audio dan ekstrak suara dari videomu",
+atLocal:"Todo ocurre en tu dispositivo. Nada se sube a ningún servidor.|Everything happens on your device. Nothing is uploaded to any server.|一切都在你的设备上完成,不会上传到任何服务器。|كل شيء يحدث على جهازك. لا يُرفع شيء إلى أي خادم.|Semua terjadi di perangkatmu. Tidak ada yang diunggah ke server mana pun.",
+atConv:"Convertir audio|Convert audio|转换音频|تحويل الصوت|Konversi audio",
+atExt:"Extraer de vídeo|Extract from video|从视频提取|الاستخراج من فيديو|Ekstrak dari video",
+atConvHint:"Cambia un audio de formato sin salir de Lyricist.|Change an audio file's format without leaving Lyricist.|无需离开 Lyricist 即可转换音频格式。|غيّر صيغة ملف صوتي دون مغادرة Lyricist.|Ubah format audio tanpa keluar dari Lyricist.",
+atExtHint:"Elige un vídeo y quédate solo con su sonido.|Pick a video and keep only its sound.|选择一个视频,只保留它的声音。|اختر فيديو واحتفظ بصوته فقط.|Pilih video dan ambil suaranya saja.",
+atPickA:"Elegir audio|Choose audio|选择音频|اختر صوتًا|Pilih audio",
+atPickV:"Elegir vídeo|Choose video|选择视频|اختر فيديو|Pilih video",
+atFmt:"Formato de salida|Output format|输出格式|صيغة الإخراج|Format keluaran",
+atQual:"Calidad|Quality|质量|الجودة|Kualitas",
+atGo:"Convertir|Convert|转换|تحويل|Konversi",
+atGoE:"Extraer audio|Extract audio|提取音频|استخراج الصوت|Ekstrak audio",
+atGoOn:"Seguir|Continue|继续|متابعة|Lanjutkan",
+atCancel:"Cancelar|Cancel|取消|إلغاء|Batal",
+atDl:"Descargar|Download|下载|تنزيل|Unduh",
+atBeat:"Usar como beat|Use as beat|用作伴奏|استخدامه كإيقاع|Pakai sebagai beat",
+atAgain:"Otro archivo|Another file|另一个文件|ملف آخر|File lain",
+atReading:"Leyendo el archivo…|Reading the file…|正在读取文件…|جارٍ قراءة الملف…|Membaca file…",
+atWorking:"Trabajando…|Working…|处理中…|جارٍ العمل…|Memproses…",
+atDone:"Listo|Done|完成|تم|Selesai",
+atBefore:"Antes|Before|之前|قبل|Sebelum",
+atAfter:"Después|After|之后|بعد|Sesudah",
+atBig:"Este archivo supera los 200 MB. Convertirlo puede tardar y ocupar mucha memoria. ¿Seguir?|This file is over 200 MB. Converting it may take a while and use a lot of memory. Continue?|此文件超过 200 MB。转换可能需要较长时间并占用大量内存。继续吗?|هذا الملف أكبر من 200 ميغابايت. قد يستغرق تحويله وقتًا ويستهلك ذاكرة كبيرة. هل تتابع؟|File ini lebih dari 200 MB. Mengonversinya bisa lama dan memakai banyak memori. Lanjutkan?",
+atLong:"Este audio dura más de 25 minutos. Convertirlo puede tardar y ocupar mucha memoria. ¿Seguir?|This audio is over 25 minutes long. Converting it may take a while and use a lot of memory. Continue?|此音频超过 25 分钟。转换可能需要较长时间并占用大量内存。继续吗?|هذا الصوت أطول من 25 دقيقة. قد يستغرق تحويله وقتًا ويستهلك ذاكرة كبيرة. هل تتابع؟|Audio ini lebih dari 25 menit. Mengonversinya bisa lama dan memakai banyak memori. Lanjutkan?",
+atBad:"Tu navegador no puede leer este archivo. Prueba con MP3, WAV, M4A o AAC.|Your browser can't read this file. Try MP3, WAV, M4A or AAC.|你的浏览器无法读取此文件。请尝试 MP3、WAV、M4A 或 AAC。|متصفحك لا يستطيع قراءة هذا الملف. جرّب MP3 أو WAV أو M4A أو AAC.|Browser-mu tidak bisa membaca file ini. Coba MP3, WAV, M4A, atau AAC.",
+atBadV:"No se pudo extraer el audio de este vídeo. Prueba con MP4 o MOV.|Couldn't extract the audio from this video. Try MP4 or MOV.|无法提取此视频的音频。请尝试 MP4 或 MOV。|تعذّر استخراج الصوت من هذا الفيديو. جرّب MP4 أو MOV.|Tidak bisa mengekstrak audio dari video ini. Coba MP4 atau MOV.",
+atNoAudio:"Este vídeo no tiene pista de audio.|This video has no audio track.|此视频没有音轨。|هذا الفيديو لا يحتوي على مسار صوتي.|Video ini tidak punya trek audio.",
+atReal:"Este formato se graba en tiempo real: tarda lo que dura el audio.|This format records in real time: it takes as long as the audio lasts.|此格式为实时录制:耗时与音频时长相同。|تُسجَّل هذه الصيغة في الوقت الحقيقي: تستغرق مدة الصوت نفسها.|Format ini direkam real-time: selama durasi audionya.",
+atFmts:"En iPhone funcionan MP3, WAV, M4A, AAC y vídeos MP4/MOV. MKV y FLAC pueden fallar según el navegador.|On iPhone, MP3, WAV, M4A, AAC and MP4/MOV videos work. MKV and FLAC may fail depending on the browser.|在 iPhone 上,MP3、WAV、M4A、AAC 和 MP4/MOV 视频可用。MKV 和 FLAC 可能因浏览器而异。|على iPhone تعمل صيغ MP3 وWAV وM4A وAAC وفيديوهات MP4/MOV. قد تفشل MKV وFLAC حسب المتصفح.|Di iPhone, MP3, WAV, M4A, AAC, dan video MP4/MOV berfungsi. MKV dan FLAC bisa gagal tergantung browser.",
+atInLib:"Añadido a tu Biblioteca de beats|Added to your beat Library|已添加到你的伴奏库|أُضيف إلى مكتبة الإيقاعات|Ditambahkan ke Pustaka beat-mu",
+atErr:"Algo salió mal. Inténtalo con otro archivo.|Something went wrong. Try another file.|出了点问题。请换一个文件试试。|حدث خطأ ما. جرّب ملفًا آخر.|Ada yang salah. Coba file lain.",
+atWavNote:"Sin pérdida · archivo grande|Lossless · large file|无损 · 文件较大|بدون فقدان · ملف كبير|Tanpa kehilangan · file besar",
+atMp3Note:"Ligero y compatible con todo|Light and compatible with everything|轻便且兼容性强|خفيف ومتوافق مع كل شيء|Ringan dan kompatibel dengan semuanya",
+atNatNote:"El formato comprimido de tu dispositivo|Your device's compressed format|你设备上的压缩格式|الصيغة المضغوطة لجهازك|Format terkompresi perangkatmu",
+atBeatLink:"¿Tienes un vídeo? Extrae su audio|Got a video? Extract its audio|有视频?提取它的音频|لديك فيديو؟ استخرج صوته|Punya video? Ekstrak audionya",
+atDur:"Duración|Duration|时长|المدة|Durasi",
+atSize:"Tamaño|Size|大小|الحجم|Ukuran"});
+Object.assign(FR,{
+atTitle:"Outils audio",atSub:"Convertis des audios et extrais le son de tes vidéos",
+atLocal:"Tout se passe sur ton appareil. Rien n’est envoyé sur un serveur.",
+atConv:"Convertir un audio",atExt:"Extraire d’une vidéo",
+atConvHint:"Change le format d’un audio sans quitter Lyricist.",atExtHint:"Choisis une vidéo et garde seulement son son.",
+atPickA:"Choisir un audio",atPickV:"Choisir une vidéo",atFmt:"Format de sortie",atQual:"Qualité",
+atGo:"Convertir",atGoE:"Extraire l’audio",atGoOn:"Continuer",atCancel:"Annuler",atDl:"Télécharger",
+atBeat:"Utiliser comme beat",atAgain:"Autre fichier",atReading:"Lecture du fichier…",atWorking:"Travail en cours…",
+atDone:"Terminé",atBefore:"Avant",atAfter:"Après",
+atBig:"Ce fichier dépasse 200 Mo. La conversion peut prendre du temps et beaucoup de mémoire. Continuer ?",
+atLong:"Cet audio dure plus de 25 minutes. La conversion peut prendre du temps et beaucoup de mémoire. Continuer ?",
+atBad:"Ton navigateur ne peut pas lire ce fichier. Essaie MP3, WAV, M4A ou AAC.",
+atBadV:"Impossible d’extraire l’audio de cette vidéo. Essaie MP4 ou MOV.",
+atNoAudio:"Cette vidéo n’a pas de piste audio.",
+atReal:"Ce format s’enregistre en temps réel : il prend la durée de l’audio.",
+atFmts:"Sur iPhone, MP3, WAV, M4A, AAC et les vidéos MP4/MOV fonctionnent. MKV et FLAC peuvent échouer selon le navigateur.",
+atInLib:"Ajouté à ta Bibliothèque de beats",atErr:"Quelque chose a échoué. Essaie un autre fichier.",
+atWavNote:"Sans perte · gros fichier",atMp3Note:"Léger et compatible partout",atNatNote:"Le format compressé de ton appareil",
+atBeatLink:"Tu as une vidéo ? Extrais son audio",atDur:"Durée",atSize:"Taille"});
+
+const AT={tab:"conv",file:null,buf:null,dur:0,fmt:"mp3",br:192,busy:false,phase:"",prog:0,cancel:false,res:null,err:""};
+const atYield=()=>new Promise(r=>setTimeout(r,0));
+const atSz=b=>b>=1048576?(b/1048576).toFixed(1)+" MB":Math.max(1,Math.round(b/1024))+" KB";
+const atStop=()=>{AT.cancel=true};
+const atProg=p=>{AT.prog=p;const f=$("#atfill"),x=$("#atpct");if(f)f.style.width=(p*100).toFixed(1)+"%";if(x)x.textContent=Math.round(p*100)+"%"};
+function natMime(){if(!window.MediaRecorder)return null;const c=[["audio/mp4","m4a","M4A"],["audio/webm;codecs=opus","webm","WebM"],["audio/webm","webm","WebM"],["audio/ogg;codecs=opus","ogg","OGG"]];for(const[m,e,l]of c){try{if(MediaRecorder.isTypeSupported(m))return{mime:m,ext:e,label:l}}catch(_){}}return null}
+function atDec(ab){return new Promise((ok,no)=>{const p=ctx.decodeAudioData(ab.slice(0),ok,no);if(p&&p.catch)p.catch(()=>{})})}
+async function atDecode(file){ensureCtx();if(ctx.state==="suspended"){try{await ctx.resume()}catch(e){}}const ab=await file.arrayBuffer();return await atDec(ab)}
+function atMeta(file,video){return new Promise(res=>{const u=URL.createObjectURL(file);const el=document.createElement(video?"video":"audio");el.preload="metadata";el.muted=true;let done=false;const fin=d=>{if(done)return;done=true;URL.revokeObjectURL(u);res(d)};el.onloadedmetadata=()=>fin(isFinite(el.duration)?el.duration:0);el.onerror=()=>fin(0);setTimeout(()=>fin(0),8000);el.src=u})}
+function atSilent(buf){const d=buf.getChannelData(0),step=Math.max(1,Math.floor(d.length/20000));let m=0;for(let i=0;i<d.length;i+=step){const v=Math.abs(d[i]);if(v>m)m=v;if(m>0.001)return false}return true}
+const atConfirm=txt=>new Promise(ok=>{let done=false;const fin=v=>{if(!done){done=true;ok(v)}};msgAct(txt,t("atGoOn"),()=>fin(true));setTimeout(()=>fin(false),15000)});
+async function atCapture(file){
+  ensureCtx();try{await ctx.resume()}catch(e){}
+  const mt=natMime();if(!mt)throw new Error("nomr");
+  const u=URL.createObjectURL(file);const v=document.createElement("video");v.src=u;v.playsInline=true;v.preload="auto";
+  try{
+    await new Promise((ok,no)=>{v.onloadedmetadata=ok;v.onerror=no;setTimeout(no,12000)});
+    if(!v.duration||!isFinite(v.duration))throw new Error("nodur");
+    const src=ctx.createMediaElementSource(v);
+    const dst=ctx.createMediaStreamDestination();const g0=ctx.createGain();g0.gain.value=0;
+    src.connect(dst);src.connect(g0);g0.connect(ctx.destination);
+    const rec=new MediaRecorder(dst.stream,{mimeType:mt.mime,audioBitsPerSecond:192000});const ch=[];
+    rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+    const stopped=new Promise(ok=>rec.onstop=ok);
+    const iv=setInterval(()=>{atProg(Math.min(.99,v.currentTime/v.duration));if(AT.cancel){v.pause();try{rec.stop()}catch(e){}}},200);
+    rec.start(250);await v.play();
+    await new Promise(ok=>{const chk=setInterval(()=>{if(AT.cancel){clearInterval(chk);ok()}},200);v.onended=()=>{clearInterval(chk);ok()}});
+    clearInterval(iv);try{rec.stop()}catch(e){}await stopped;
+    src.disconnect();
+    if(AT.cancel)throw new Error("cancel");
+    const blob=new Blob(ch,{type:mt.mime.split(";")[0]});
+    const ab=await blob.arrayBuffer();
+    return await atDec(ab);
+  }finally{URL.revokeObjectURL(u)}
+}
+async function atWav(buf){
+  const ch=Math.min(2,buf.numberOfChannels),sr=buf.sampleRate,n=buf.length;
+  const out=new Uint8Array(44+n*ch*2),dv=new DataView(out.buffer);
+  const w=(o,s)=>{for(let i=0;i<s.length;i++)out[o+i]=s.charCodeAt(i)};
+  w(0,"RIFF");dv.setUint32(4,36+n*ch*2,true);w(8,"WAVEfmt ");dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,ch,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*ch*2,true);dv.setUint16(32,ch*2,true);dv.setUint16(34,16,true);w(36,"data");dv.setUint32(40,n*ch*2,true);
+  const D=[...Array(ch)].map((_,i)=>buf.getChannelData(i));
+  for(let o=0;o<n;o+=sr){
+    if(AT.cancel)throw new Error("cancel");
+    const end=Math.min(n,o+sr);
+    for(let i=o;i<end;i++)for(let c=0;c<ch;c++){let v=D[c][i];v=v<-1?-1:v>1?1:v;dv.setInt16(44+(i*ch+c)*2,Math.round(v*32767),true)}
+    atProg(end/n);await atYield();
+  }
+  return new Blob([out],{type:"audio/wav"});
+}
+let lameP=null;
+function atLame(){if(window.lamejs&&lamejs.Mp3Encoder)return Promise.resolve();if(lameP)return lameP;lameP=new Promise((ok,no)=>{const s=document.createElement("script");s.src="./mp3enc.js";s.onload=()=>window.lamejs?ok():no(new Error("lame"));s.onerror=no;document.head.appendChild(s)});return lameP}
+async function atMp3(buf,br){
+  await atLame();
+  let b=buf;const OK=[8000,11025,12000,16000,22050,24000,32000,44100,48000];
+  if(!OK.includes(b.sampleRate)){const oc=new OfflineAudioContext(Math.min(2,b.numberOfChannels),Math.ceil(b.duration*44100),44100);const s=oc.createBufferSource();s.buffer=b;s.connect(oc.destination);s.start();b=await oc.startRendering()}
+  const ch=Math.min(2,b.numberOfChannels),sr=b.sampleRate;
+  const enc=new lamejs.Mp3Encoder(ch,sr,br);
+  const L=b.getChannelData(0),R=ch>1?b.getChannelData(1):L;
+  const parts=[];const N=b.length,step=1152*16;
+  const li=new Int16Array(step),ri=new Int16Array(step);
+  for(let o=0;o<N;o+=step){
+    if(AT.cancel)throw new Error("cancel");
+    const m=Math.min(step,N-o);
+    for(let i=0;i<m;i++){li[i]=Math.max(-32768,Math.min(32767,Math.round(L[o+i]*32767)));ri[i]=Math.max(-32768,Math.min(32767,Math.round(R[o+i]*32767)))}
+    const d=enc.encodeBuffer(li.subarray(0,m),ri.subarray(0,m));if(d.length)parts.push(new Uint8Array(d));
+    atProg(Math.min(1,(o+m)/N));await atYield();
+  }
+  const f=enc.flush();if(f.length)parts.push(new Uint8Array(f));
+  return new Blob(parts,{type:"audio/mpeg"});
+}
+async function atNative(buf,br){
+  const mt=natMime();if(!mt)throw new Error("nomr");
+  ensureCtx();try{await ctx.resume()}catch(e){}
+  const dst=ctx.createMediaStreamDestination();const src=ctx.createBufferSource();src.buffer=buf;src.connect(dst);
+  const rec=new MediaRecorder(dst.stream,{mimeType:mt.mime,audioBitsPerSecond:br*1000});const ch=[];
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+  const stopped=new Promise(ok=>rec.onstop=ok);
+  const t0=ctx.currentTime+.1;
+  const iv=setInterval(()=>{atProg(Math.min(.99,(ctx.currentTime-t0)/buf.duration));if(AT.cancel){try{src.stop()}catch(e){}try{rec.stop()}catch(e){}}},200);
+  rec.start(250);src.start(t0);
+  await new Promise(ok=>{src.onended=ok});
+  clearInterval(iv);try{rec.stop()}catch(e){}await stopped;
+  if(AT.cancel)throw new Error("cancel");
+  return{blob:new Blob(ch,{type:mt.mime.split(";")[0]}),ext:mt.ext};
+}
+async function atPick(file,video){
+  if(!file||AT.busy)return;
+  AT.file=file;AT.buf=null;AT.res=null;AT.err="";AT.busy=true;AT.phase="read";AT.prog=0;AT.cancel=false;toolsV();
+  try{
+    const dur=await atMeta(file,video);AT.dur=dur;
+    if(file.size>200*1048576){if(!await atConfirm(t("atBig"))){AT.busy=false;AT.file=null;toolsV();return}}
+    if(dur>1500){if(!await atConfirm(t("atLong"))){AT.busy=false;AT.file=null;toolsV();return}}
+    let buf=null;
+    try{buf=await atDecode(file)}catch(e){buf=null}
+    if(!buf&&video){try{buf=await atCapture(file)}catch(e){if(e&&e.message==="cancel"){AT.busy=false;AT.file=null;toolsV();return}buf=null}}
+    if(!buf){AT.err=t(video?"atBadV":"atBad");AT.busy=false;toolsV();return}
+    if(video&&atSilent(buf)){AT.err=t("atNoAudio");AT.busy=false;toolsV();return}
+    AT.buf=buf;AT.dur=buf.duration;
+  }catch(e){AT.err=t("atErr")}
+  AT.busy=false;AT.phase="";AT.prog=0;if(V.tools)toolsV();
+}
+async function atRun(){
+  if(AT.busy||!AT.buf)return;
+  AT.busy=true;AT.cancel=false;AT.res=null;AT.err="";AT.phase="work";AT.prog=0;toolsV();
+  try{
+    let blob,ext;
+    if(AT.fmt==="wav"){blob=await atWav(AT.buf);ext="wav"}
+    else if(AT.fmt==="mp3"){blob=await atMp3(AT.buf,AT.br);ext="mp3"}
+    else{const r=await atNative(AT.buf,AT.br);blob=r.blob;ext=r.ext}
+    const base=safeN((AT.file.name||"audio").replace(/\.[^.]+$/,""));
+    AT.res={blob,name:base+"."+ext};
+  }catch(e){if(!e||e.message!=="cancel")AT.err=t("atErr")}
+  AT.busy=false;AT.phase="";AT.prog=0;if(V.tools)toolsV();
+}
+function atCard(){
+  const ext=AT.tab==="ext",nat=natMime();
+  const pick=ext
+    ?`<label class="atpick">${ic("video")}${t("atPickV")}<input type="file" data-c="atvfile" accept="video/*,.mp4,.mov,.m4v,.webm,.mkv" hidden></label>`
+    :`<label class="atpick">${ic("wave")}${t("atPickA")}<input type="file" data-c="atfile" accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus" hidden></label>`;
+  let body="";
+  if(AT.busy){
+    body=`<p class="mut">${AT.phase==="read"?t("atReading"):t("atWorking")}</p><div class="atprog"><i id="atfill" style="width:${(AT.prog*100).toFixed(1)}%"></i></div><div class="row" style="justify-content:space-between"><span class="mut" id="atpct">${Math.round(AT.prog*100)}%</span><button class="pill" data-a="atcancel">${t("atCancel")}</button></div>`;
+  }else if(AT.res){
+    body=`<div class="atfile"><span class="tile" style="background:var(--surf2);color:var(--ac)">${ic("wave")}</span><span class="sm1"><b>${esc(AT.res.name)}</b><span class="mut">${t("atDone")} · ${fmt(AT.dur)}</span></span></div>
+    <div class="atres"><span><small class="mut">${t("atBefore")}</small><br><b>${atSz(AT.file.size)}</b></span><span>${ic("next","flip")}</span><span><small class="mut">${t("atAfter")}</small><br><b>${atSz(AT.res.blob.size)}</b></span></div>
+    <div class="row"><button class="pri" data-a="atdl">${ic("save")}${t("atDl")}</button><button class="pill" data-a="atbeat">${ic("note")}${t("atBeat")}</button><button class="pill" data-a="atagain">${t("atAgain")}</button></div>`;
+  }else if(AT.file&&AT.buf){
+    const brs=AT.fmt==="mp3"?[128,192,320]:[96,128,192,256];
+    body=`<div class="atfile"><span class="tile" style="background:var(--surf2);color:var(--ac)">${ic(ext?"video":"wave")}</span><span class="sm1"><b>${esc(AT.file.name)}</b><span class="mut">${t("atSize")} ${atSz(AT.file.size)} · ${t("atDur")} ${fmt(AT.dur)}</span></span><button class="ib" data-a="atagain" aria-label="${t("atAgain")}">${ic("x")}</button></div>
+    <p class="mut" style="margin:14px 0 6px">${t("atFmt")}</p>
+    <div class="row"><button class="pill${AT.fmt==="wav"?" on":""}" data-a="atfmt" data-v="wav">WAV</button><button class="pill${AT.fmt==="mp3"?" on":""}" data-a="atfmt" data-v="mp3">MP3</button>${nat?`<button class="pill${AT.fmt==="nat"?" on":""}" data-a="atfmt" data-v="nat">${nat.label}</button>`:""}</div>
+    <p class="mut" style="margin:8px 0 0">${AT.fmt==="wav"?t("atWavNote"):AT.fmt==="mp3"?t("atMp3Note"):t("atNatNote")}${AT.fmt==="nat"?" · "+t("atReal"):""}</p>
+    ${AT.fmt!=="wav"?`<p class="mut" style="margin:14px 0 6px">${t("atQual")}</p><div class="row">${brs.map(b=>`<button class="pill${AT.br===b?" on":""}" data-a="atbr" data-v="${b}">${b} kbps</button>`).join("")}</div>`:""}
+    <div class="row" style="margin-top:16px"><button class="pri" data-a="atgo">${ic(ext?"cut":"conv")}${t(ext?"atGoE":"atGo")}</button></div>`;
+  }else{
+    body=`${pick}${AT.err?`<p class="mut" style="margin-top:12px">${esc(AT.err)}</p>`:""}`;
+  }
+  return `<div class="card atbox"><h3>${t(ext?"atExt":"atConv")}</h3><p class="mut">${t(ext?"atExtHint":"atConvHint")}</p><div style="margin-top:12px">${body}</div></div>`;
+}
+function toolsV(){
+  $("#app").innerHTML=`<div class="eh"><button class="ib" data-a="toolsback" aria-label="${t("library")}">${ic("back","flip")}</button><div class="et"><h2>${t("atTitle")}</h2></div><span style="width:40px"></span></div>
+  <p class="mut atloc">${ic("disk")}<span>${t("atLocal")}</span></p>
+  <div class="stseg" role="tablist"><button class="${AT.tab==="conv"?"on":""}" role="tab" aria-selected="${AT.tab==="conv"}" data-a="atttab" data-v="conv">${ic("conv")}<span>${t("atConv")}</span></button><button class="${AT.tab==="ext"?"on":""}" role="tab" aria-selected="${AT.tab==="ext"}" data-a="atttab" data-v="ext">${ic("cut")}<span>${t("atExt")}</span></button></div>
+  ${atCard()}
+  <p class="mut atfmts">${t("atFmts")}</p>`;
+}
+Object.assign(A,{
+  toolsopen:(id,v)=>{V.name="web";V.tools=true;V.stats=false;V.learn=false;V.lf=null;V.alf=null;V.menu=false;V.modal=false;AT.tab=v==="ext"?"ext":"conv";V.tx={k:"in"};render();scrollTo(0,0)},
+  toolsback:()=>{atStop();V.tools=false;V.tx={k:"out"};render();scrollTo(0,0)},
+  atttab:(id,v)=>{if(AT.busy)return;AT.tab=v;AT.file=null;AT.buf=null;AT.res=null;AT.err="";render()},
+  atfmt:(id,v)=>{AT.fmt=v;if(v==="mp3"&&![128,192,320].includes(AT.br))AT.br=192;render()},
+  atbr:(id,v)=>{AT.br=+v;render()},
+  atgo:()=>atRun(),
+  atcancel:()=>{AT.cancel=true},
+  atdl:async()=>{if(AT.res)await saveFile(AT.res.name,AT.res.blob)},
+  atbeat:async()=>{if(!AT.res||!AT.buf)return;try{const ab=await AT.res.blob.arrayBuffer();const id=uid();const saved=await aput(id,ab);const b=AT.buf,ch=b.getChannelData(0);S.lib.push({id,folder:"",name:AT.res.name.replace(/\.[^.]+$/,""),bpm:detectBPM(ch,b.sampleRate),key:detectKey(ch,b.sampleRate),dur:b.duration,pk:mkPeaks(b).filter((_,i)=>i%5===0).map(v=>+v.toFixed(2)),video:false,mime:AT.res.blob.type,marks:[],color:"",created:Date.now()});save();msg(saved?t("atInLib"):t("notsaved"))}catch(e){msg(t("atErr"))}},
+  atagain:()=>{if(AT.busy)return;AT.file=null;AT.buf=null;AT.res=null;AT.err="";render()}
+});
+document.addEventListener("change",e=>{const x=e.target;if(!x.dataset)return;if(x.dataset.c==="atfile"){const f=x.files[0];x.value="";atPick(f,false)}else if(x.dataset.c==="atvfile"){const f=x.files[0];x.value="";atPick(f,true)}});
+const web0=VIEWS.web;
+VIEWS.web=function(){if(V.tools){toolsV();return}web0.apply(this,arguments);
+  if(V.stats||V.learn||V.lf||V.alf)return;
+  const app=$("#app");if(!app||app.querySelector(".atcard"))return;
+  const card=`<button class="card stcard atcard" data-a="toolsopen"><span class="sti">${ic("conv")}</span><span class="sm1"><b>${t("atTitle")}</b><span class="mut">${t("atSub")}</span></span>${ic("next","flip")}</button>`;
+  const lrn=app.querySelector(".lrn");if(lrn)lrn.insertAdjacentHTML("afterend",card);else app.insertAdjacentHTML("beforeend",card);
+};
+window.__AT=AT;
+const tab0=A.tab;A.tab=(id,v)=>{if(v==="web"||v==="studio")V.tools=false;if(v!=="web"&&v!=="studio")atStop();tab0(id,v)};
+const modal0=modal;modal=function(){modal0.apply(this,arguments);if(V.modal==="slot"){const sh=document.querySelector("#modal .sheet");if(sh&&!sh.querySelector(".atlink"))sh.insertAdjacentHTML("beforeend",`<div class="row atlink" style="margin-top:12px"><button class="pill" data-a="toolsopen" data-v="ext">${ic("cut")}${t("atBeatLink")}</button></div>`)}};
+})();
+</script>
 </body>
 </html>
