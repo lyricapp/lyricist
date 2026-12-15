@@ -7139,5 +7139,241 @@ function later(){clearTimeout(t);t=setTimeout(fix,120);setTimeout(fix,600)}
 addEventListener("resize",later);addEventListener("orientationchange",later);addEventListener("pageshow",later);document.addEventListener("visibilitychange",function(){if(!document.hidden)later()});
 document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest(".nav,#bar,.nb1"))later()},true);
 if(v)v.addEventListener("resize",later);later();})();</script>
+<script>/* Herramientas de audio: conversor y extractor de audio de vídeos, todo en el dispositivo */
+(function(){
+Object.assign(P,{
+conv:'<path d="M4 8h13M13 4l4 4-4 4"/><path d="M20 16H7M11 12l-4 4 4 4"/>',
+cut:'<circle cx="6" cy="7" r="2.6"/><circle cx="6" cy="17" r="2.6"/><path d="M8.2 8.8L20 19M8.2 15.2L20 5"/>',
+save:'<path d="M12 4v11M7.5 11L12 15.5 16.5 11"/><path d="M4 19h16"/>'});
+Object.assign(D,{
+atTitle:"Herramientas de audio|Audio tools|音频工具|أدوات الصوت|Alat audio",
+atSub:"Convierte audios y extrae el sonido de tus vídeos|Convert audio and extract sound from your videos|转换音频并提取视频声音|حوّل الصوت واستخرج صوت فيديوهاتك|Konversi audio dan ekstrak suara dari videomu",
+atLocal:"Todo ocurre en tu dispositivo. Nada se sube a ningún servidor.|Everything happens on your device. Nothing is uploaded to any server.|一切都在你的设备上完成,不会上传到任何服务器。|كل شيء يحدث على جهازك. لا يُرفع شيء إلى أي خادم.|Semua terjadi di perangkatmu. Tidak ada yang diunggah ke server mana pun.",
+atConv:"Convertir audio|Convert audio|转换音频|تحويل الصوت|Konversi audio",
+atExt:"Extraer de vídeo|Extract from video|从视频提取|الاستخراج من فيديو|Ekstrak dari video",
+atConvHint:"Cambia un audio de formato sin salir de Lyricist.|Change an audio file's format without leaving Lyricist.|无需离开 Lyricist 即可转换音频格式。|غيّر صيغة ملف صوتي دون مغادرة Lyricist.|Ubah format audio tanpa keluar dari Lyricist.",
+atExtHint:"Elige un vídeo y quédate solo con su sonido.|Pick a video and keep only its sound.|选择一个视频,只保留它的声音。|اختر فيديو واحتفظ بصوته فقط.|Pilih video dan ambil suaranya saja.",
+atPickA:"Elegir audio|Choose audio|选择音频|اختر صوتًا|Pilih audio",
+atPickV:"Elegir vídeo|Choose video|选择视频|اختر فيديو|Pilih video",
+atFmt:"Formato de salida|Output format|输出格式|صيغة الإخراج|Format keluaran",
+atQual:"Calidad|Quality|质量|الجودة|Kualitas",
+atGo:"Convertir|Convert|转换|تحويل|Konversi",
+atGoE:"Extraer audio|Extract audio|提取音频|استخراج الصوت|Ekstrak audio",
+atGoOn:"Seguir|Continue|继续|متابعة|Lanjutkan",
+atCancel:"Cancelar|Cancel|取消|إلغاء|Batal",
+atDl:"Descargar|Download|下载|تنزيل|Unduh",
+atBeat:"Usar como beat|Use as beat|用作伴奏|استخدامه كإيقاع|Pakai sebagai beat",
+atAgain:"Otro archivo|Another file|另一个文件|ملف آخر|File lain",
+atReading:"Leyendo el archivo…|Reading the file…|正在读取文件…|جارٍ قراءة الملف…|Membaca file…",
+atWorking:"Trabajando…|Working…|处理中…|جارٍ العمل…|Memproses…",
+atDone:"Listo|Done|完成|تم|Selesai",
+atBefore:"Antes|Before|之前|قبل|Sebelum",
+atAfter:"Después|After|之后|بعد|Sesudah",
+atBig:"Este archivo supera los 200 MB. Convertirlo puede tardar y ocupar mucha memoria. ¿Seguir?|This file is over 200 MB. Converting it may take a while and use a lot of memory. Continue?|此文件超过 200 MB。转换可能需要较长时间并占用大量内存。继续吗?|هذا الملف أكبر من 200 ميغابايت. قد يستغرق تحويله وقتًا ويستهلك ذاكرة كبيرة. هل تتابع؟|File ini lebih dari 200 MB. Mengonversinya bisa lama dan memakai banyak memori. Lanjutkan?",
+atLong:"Este audio dura más de 25 minutos. Convertirlo puede tardar y ocupar mucha memoria. ¿Seguir?|This audio is over 25 minutes long. Converting it may take a while and use a lot of memory. Continue?|此音频超过 25 分钟。转换可能需要较长时间并占用大量内存。继续吗?|هذا الصوت أطول من 25 دقيقة. قد يستغرق تحويله وقتًا ويستهلك ذاكرة كبيرة. هل تتابع؟|Audio ini lebih dari 25 menit. Mengonversinya bisa lama dan memakai banyak memori. Lanjutkan?",
+atBad:"Tu navegador no puede leer este archivo. Prueba con MP3, WAV, M4A o AAC.|Your browser can't read this file. Try MP3, WAV, M4A or AAC.|你的浏览器无法读取此文件。请尝试 MP3、WAV、M4A 或 AAC。|متصفحك لا يستطيع قراءة هذا الملف. جرّب MP3 أو WAV أو M4A أو AAC.|Browser-mu tidak bisa membaca file ini. Coba MP3, WAV, M4A, atau AAC.",
+atBadV:"No se pudo extraer el audio de este vídeo. Prueba con MP4 o MOV.|Couldn't extract the audio from this video. Try MP4 or MOV.|无法提取此视频的音频。请尝试 MP4 或 MOV。|تعذّر استخراج الصوت من هذا الفيديو. جرّب MP4 أو MOV.|Tidak bisa mengekstrak audio dari video ini. Coba MP4 atau MOV.",
+atNoAudio:"Este vídeo no tiene pista de audio.|This video has no audio track.|此视频没有音轨。|هذا الفيديو لا يحتوي على مسار صوتي.|Video ini tidak punya trek audio.",
+atReal:"Este formato se graba en tiempo real: tarda lo que dura el audio.|This format records in real time: it takes as long as the audio lasts.|此格式为实时录制:耗时与音频时长相同。|تُسجَّل هذه الصيغة في الوقت الحقيقي: تستغرق مدة الصوت نفسها.|Format ini direkam real-time: selama durasi audionya.",
+atFmts:"En iPhone funcionan MP3, WAV, M4A, AAC y vídeos MP4/MOV. MKV y FLAC pueden fallar según el navegador.|On iPhone, MP3, WAV, M4A, AAC and MP4/MOV videos work. MKV and FLAC may fail depending on the browser.|在 iPhone 上,MP3、WAV、M4A、AAC 和 MP4/MOV 视频可用。MKV 和 FLAC 可能因浏览器而异。|على iPhone تعمل صيغ MP3 وWAV وM4A وAAC وفيديوهات MP4/MOV. قد تفشل MKV وFLAC حسب المتصفح.|Di iPhone, MP3, WAV, M4A, AAC, dan video MP4/MOV berfungsi. MKV dan FLAC bisa gagal tergantung browser.",
+atInLib:"Añadido a tu Biblioteca de beats|Added to your beat Library|已添加到你的伴奏库|أُضيف إلى مكتبة الإيقاعات|Ditambahkan ke Pustaka beat-mu",
+atErr:"Algo salió mal. Inténtalo con otro archivo.|Something went wrong. Try another file.|出了点问题。请换一个文件试试。|حدث خطأ ما. جرّب ملفًا آخر.|Ada yang salah. Coba file lain.",
+atWavNote:"Sin pérdida · archivo grande|Lossless · large file|无损 · 文件较大|بدون فقدان · ملف كبير|Tanpa kehilangan · file besar",
+atMp3Note:"Ligero y compatible con todo|Light and compatible with everything|轻便且兼容性强|خفيف ومتوافق مع كل شيء|Ringan dan kompatibel dengan semuanya",
+atNatNote:"El formato comprimido de tu dispositivo|Your device's compressed format|你设备上的压缩格式|الصيغة المضغوطة لجهازك|Format terkompresi perangkatmu",
+atBeatLink:"¿Tienes un vídeo? Extrae su audio|Got a video? Extract its audio|有视频?提取它的音频|لديك فيديو؟ استخرج صوته|Punya video? Ekstrak audionya",
+atDur:"Duración|Duration|时长|المدة|Durasi",
+atSize:"Tamaño|Size|大小|الحجم|Ukuran"});
+Object.assign(FR,{
+atTitle:"Outils audio",atSub:"Convertis des audios et extrais le son de tes vidéos",
+atLocal:"Tout se passe sur ton appareil. Rien n’est envoyé sur un serveur.",
+atConv:"Convertir un audio",atExt:"Extraire d’une vidéo",
+atConvHint:"Change le format d’un audio sans quitter Lyricist.",atExtHint:"Choisis une vidéo et garde seulement son son.",
+atPickA:"Choisir un audio",atPickV:"Choisir une vidéo",atFmt:"Format de sortie",atQual:"Qualité",
+atGo:"Convertir",atGoE:"Extraire l’audio",atGoOn:"Continuer",atCancel:"Annuler",atDl:"Télécharger",
+atBeat:"Utiliser comme beat",atAgain:"Autre fichier",atReading:"Lecture du fichier…",atWorking:"Travail en cours…",
+atDone:"Terminé",atBefore:"Avant",atAfter:"Après",
+atBig:"Ce fichier dépasse 200 Mo. La conversion peut prendre du temps et beaucoup de mémoire. Continuer ?",
+atLong:"Cet audio dure plus de 25 minutes. La conversion peut prendre du temps et beaucoup de mémoire. Continuer ?",
+atBad:"Ton navigateur ne peut pas lire ce fichier. Essaie MP3, WAV, M4A ou AAC.",
+atBadV:"Impossible d’extraire l’audio de cette vidéo. Essaie MP4 ou MOV.",
+atNoAudio:"Cette vidéo n’a pas de piste audio.",
+atReal:"Ce format s’enregistre en temps réel : il prend la durée de l’audio.",
+atFmts:"Sur iPhone, MP3, WAV, M4A, AAC et les vidéos MP4/MOV fonctionnent. MKV et FLAC peuvent échouer selon le navigateur.",
+atInLib:"Ajouté à ta Bibliothèque de beats",atErr:"Quelque chose a échoué. Essaie un autre fichier.",
+atWavNote:"Sans perte · gros fichier",atMp3Note:"Léger et compatible partout",atNatNote:"Le format compressé de ton appareil",
+atBeatLink:"Tu as une vidéo ? Extrais son audio",atDur:"Durée",atSize:"Taille"});
+
+const AT={tab:"conv",file:null,buf:null,dur:0,fmt:"mp3",br:192,busy:false,phase:"",prog:0,cancel:false,res:null,err:""};
+const atYield=()=>new Promise(r=>setTimeout(r,0));
+const atSz=b=>b>=1048576?(b/1048576).toFixed(1)+" MB":Math.max(1,Math.round(b/1024))+" KB";
+const atStop=()=>{AT.cancel=true};
+const atProg=p=>{AT.prog=p;const f=$("#atfill"),x=$("#atpct");if(f)f.style.width=(p*100).toFixed(1)+"%";if(x)x.textContent=Math.round(p*100)+"%"};
+function natMime(){if(!window.MediaRecorder)return null;const c=[["audio/mp4","m4a","M4A"],["audio/webm;codecs=opus","webm","WebM"],["audio/webm","webm","WebM"],["audio/ogg;codecs=opus","ogg","OGG"]];for(const[m,e,l]of c){try{if(MediaRecorder.isTypeSupported(m))return{mime:m,ext:e,label:l}}catch(_){}}return null}
+function atDec(ab){return new Promise((ok,no)=>{const p=ctx.decodeAudioData(ab.slice(0),ok,no);if(p&&p.catch)p.catch(()=>{})})}
+async function atDecode(file){ensureCtx();if(ctx.state==="suspended"){try{await ctx.resume()}catch(e){}}const ab=await file.arrayBuffer();return await atDec(ab)}
+function atMeta(file,video){return new Promise(res=>{const u=URL.createObjectURL(file);const el=document.createElement(video?"video":"audio");el.preload="metadata";el.muted=true;let done=false;const fin=d=>{if(done)return;done=true;URL.revokeObjectURL(u);res(d)};el.onloadedmetadata=()=>fin(isFinite(el.duration)?el.duration:0);el.onerror=()=>fin(0);setTimeout(()=>fin(0),8000);el.src=u})}
+function atSilent(buf){const d=buf.getChannelData(0),step=Math.max(1,Math.floor(d.length/20000));let m=0;for(let i=0;i<d.length;i+=step){const v=Math.abs(d[i]);if(v>m)m=v;if(m>0.001)return false}return true}
+const atConfirm=txt=>new Promise(ok=>{let done=false;const fin=v=>{if(!done){done=true;ok(v)}};msgAct(txt,t("atGoOn"),()=>fin(true));setTimeout(()=>fin(false),15000)});
+async function atCapture(file){
+  ensureCtx();try{await ctx.resume()}catch(e){}
+  const mt=natMime();if(!mt)throw new Error("nomr");
+  const u=URL.createObjectURL(file);const v=document.createElement("video");v.src=u;v.playsInline=true;v.preload="auto";
+  try{
+    await new Promise((ok,no)=>{v.onloadedmetadata=ok;v.onerror=no;setTimeout(no,12000)});
+    if(!v.duration||!isFinite(v.duration))throw new Error("nodur");
+    const src=ctx.createMediaElementSource(v);
+    const dst=ctx.createMediaStreamDestination();const g0=ctx.createGain();g0.gain.value=0;
+    src.connect(dst);src.connect(g0);g0.connect(ctx.destination);
+    const rec=new MediaRecorder(dst.stream,{mimeType:mt.mime,audioBitsPerSecond:192000});const ch=[];
+    rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+    const stopped=new Promise(ok=>rec.onstop=ok);
+    const iv=setInterval(()=>{atProg(Math.min(.99,v.currentTime/v.duration));if(AT.cancel){v.pause();try{rec.stop()}catch(e){}}},200);
+    rec.start(250);await v.play();
+    await new Promise(ok=>{const chk=setInterval(()=>{if(AT.cancel){clearInterval(chk);ok()}},200);v.onended=()=>{clearInterval(chk);ok()}});
+    clearInterval(iv);try{rec.stop()}catch(e){}await stopped;
+    src.disconnect();
+    if(AT.cancel)throw new Error("cancel");
+    const blob=new Blob(ch,{type:mt.mime.split(";")[0]});
+    const ab=await blob.arrayBuffer();
+    return await atDec(ab);
+  }finally{URL.revokeObjectURL(u)}
+}
+async function atWav(buf){
+  const ch=Math.min(2,buf.numberOfChannels),sr=buf.sampleRate,n=buf.length;
+  const out=new Uint8Array(44+n*ch*2),dv=new DataView(out.buffer);
+  const w=(o,s)=>{for(let i=0;i<s.length;i++)out[o+i]=s.charCodeAt(i)};
+  w(0,"RIFF");dv.setUint32(4,36+n*ch*2,true);w(8,"WAVEfmt ");dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,ch,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*ch*2,true);dv.setUint16(32,ch*2,true);dv.setUint16(34,16,true);w(36,"data");dv.setUint32(40,n*ch*2,true);
+  const D=[...Array(ch)].map((_,i)=>buf.getChannelData(i));
+  for(let o=0;o<n;o+=sr){
+    if(AT.cancel)throw new Error("cancel");
+    const end=Math.min(n,o+sr);
+    for(let i=o;i<end;i++)for(let c=0;c<ch;c++){let v=D[c][i];v=v<-1?-1:v>1?1:v;dv.setInt16(44+(i*ch+c)*2,Math.round(v*32767),true)}
+    atProg(end/n);await atYield();
+  }
+  return new Blob([out],{type:"audio/wav"});
+}
+let lameP=null;
+function atLame(){if(window.lamejs&&lamejs.Mp3Encoder)return Promise.resolve();if(lameP)return lameP;lameP=new Promise((ok,no)=>{const s=document.createElement("script");s.src="./mp3enc.js";s.onload=()=>window.lamejs?ok():no(new Error("lame"));s.onerror=no;document.head.appendChild(s)});return lameP}
+async function atMp3(buf,br){
+  await atLame();
+  let b=buf;const OK=[8000,11025,12000,16000,22050,24000,32000,44100,48000];
+  if(!OK.includes(b.sampleRate)){const oc=new OfflineAudioContext(Math.min(2,b.numberOfChannels),Math.ceil(b.duration*44100),44100);const s=oc.createBufferSource();s.buffer=b;s.connect(oc.destination);s.start();b=await oc.startRendering()}
+  const ch=Math.min(2,b.numberOfChannels),sr=b.sampleRate;
+  const enc=new lamejs.Mp3Encoder(ch,sr,br);
+  const L=b.getChannelData(0),R=ch>1?b.getChannelData(1):L;
+  const parts=[];const N=b.length,step=1152*16;
+  const li=new Int16Array(step),ri=new Int16Array(step);
+  for(let o=0;o<N;o+=step){
+    if(AT.cancel)throw new Error("cancel");
+    const m=Math.min(step,N-o);
+    for(let i=0;i<m;i++){li[i]=Math.max(-32768,Math.min(32767,Math.round(L[o+i]*32767)));ri[i]=Math.max(-32768,Math.min(32767,Math.round(R[o+i]*32767)))}
+    const d=enc.encodeBuffer(li.subarray(0,m),ri.subarray(0,m));if(d.length)parts.push(new Uint8Array(d));
+    atProg(Math.min(1,(o+m)/N));await atYield();
+  }
+  const f=enc.flush();if(f.length)parts.push(new Uint8Array(f));
+  return new Blob(parts,{type:"audio/mpeg"});
+}
+async function atNative(buf,br){
+  const mt=natMime();if(!mt)throw new Error("nomr");
+  ensureCtx();try{await ctx.resume()}catch(e){}
+  const dst=ctx.createMediaStreamDestination();const src=ctx.createBufferSource();src.buffer=buf;src.connect(dst);
+  const rec=new MediaRecorder(dst.stream,{mimeType:mt.mime,audioBitsPerSecond:br*1000});const ch=[];
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+  const stopped=new Promise(ok=>rec.onstop=ok);
+  const t0=ctx.currentTime+.1;
+  const iv=setInterval(()=>{atProg(Math.min(.99,(ctx.currentTime-t0)/buf.duration));if(AT.cancel){try{src.stop()}catch(e){}try{rec.stop()}catch(e){}}},200);
+  rec.start(250);src.start(t0);
+  await new Promise(ok=>{src.onended=ok});
+  clearInterval(iv);try{rec.stop()}catch(e){}await stopped;
+  if(AT.cancel)throw new Error("cancel");
+  return{blob:new Blob(ch,{type:mt.mime.split(";")[0]}),ext:mt.ext};
+}
+async function atPick(file,video){
+  if(!file||AT.busy)return;
+  AT.file=file;AT.buf=null;AT.res=null;AT.err="";AT.busy=true;AT.phase="read";AT.prog=0;AT.cancel=false;toolsV();
+  try{
+    const dur=await atMeta(file,video);AT.dur=dur;
+    if(file.size>200*1048576){if(!await atConfirm(t("atBig"))){AT.busy=false;AT.file=null;toolsV();return}}
+    if(dur>1500){if(!await atConfirm(t("atLong"))){AT.busy=false;AT.file=null;toolsV();return}}
+    let buf=null;
+    try{buf=await atDecode(file)}catch(e){buf=null}
+    if(!buf&&video){try{buf=await atCapture(file)}catch(e){if(e&&e.message==="cancel"){AT.busy=false;AT.file=null;toolsV();return}buf=null}}
+    if(!buf){AT.err=t(video?"atBadV":"atBad");AT.busy=false;toolsV();return}
+    if(video&&atSilent(buf)){AT.err=t("atNoAudio");AT.busy=false;toolsV();return}
+    AT.buf=buf;AT.dur=buf.duration;
+  }catch(e){AT.err=t("atErr")}
+  AT.busy=false;AT.phase="";AT.prog=0;if(V.tools)toolsV();
+}
+async function atRun(){
+  if(AT.busy||!AT.buf)return;
+  AT.busy=true;AT.cancel=false;AT.res=null;AT.err="";AT.phase="work";AT.prog=0;toolsV();
+  try{
+    let blob,ext;
+    if(AT.fmt==="wav"){blob=await atWav(AT.buf);ext="wav"}
+    else if(AT.fmt==="mp3"){blob=await atMp3(AT.buf,AT.br);ext="mp3"}
+    else{const r=await atNative(AT.buf,AT.br);blob=r.blob;ext=r.ext}
+    const base=safeN((AT.file.name||"audio").replace(/\.[^.]+$/,""));
+    AT.res={blob,name:base+"."+ext};
+  }catch(e){if(!e||e.message!=="cancel")AT.err=t("atErr")}
+  AT.busy=false;AT.phase="";AT.prog=0;if(V.tools)toolsV();
+}
+function atCard(){
+  const ext=AT.tab==="ext",nat=natMime();
+  const pick=ext
+    ?`<label class="atpick">${ic("video")}${t("atPickV")}<input type="file" data-c="atvfile" accept="video/*,.mp4,.mov,.m4v,.webm,.mkv" hidden></label>`
+    :`<label class="atpick">${ic("wave")}${t("atPickA")}<input type="file" data-c="atfile" accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus" hidden></label>`;
+  let body="";
+  if(AT.busy){
+    body=`<p class="mut">${AT.phase==="read"?t("atReading"):t("atWorking")}</p><div class="atprog"><i id="atfill" style="width:${(AT.prog*100).toFixed(1)}%"></i></div><div class="row" style="justify-content:space-between"><span class="mut" id="atpct">${Math.round(AT.prog*100)}%</span><button class="pill" data-a="atcancel">${t("atCancel")}</button></div>`;
+  }else if(AT.res){
+    body=`<div class="atfile"><span class="tile" style="background:var(--surf2);color:var(--ac)">${ic("wave")}</span><span class="sm1"><b>${esc(AT.res.name)}</b><span class="mut">${t("atDone")} · ${fmt(AT.dur)}</span></span></div>
+    <div class="atres"><span><small class="mut">${t("atBefore")}</small><br><b>${atSz(AT.file.size)}</b></span><span>${ic("next","flip")}</span><span><small class="mut">${t("atAfter")}</small><br><b>${atSz(AT.res.blob.size)}</b></span></div>
+    <div class="row"><button class="pri" data-a="atdl">${ic("save")}${t("atDl")}</button><button class="pill" data-a="atbeat">${ic("note")}${t("atBeat")}</button><button class="pill" data-a="atagain">${t("atAgain")}</button></div>`;
+  }else if(AT.file&&AT.buf){
+    const brs=AT.fmt==="mp3"?[128,192,320]:[96,128,192,256];
+    body=`<div class="atfile"><span class="tile" style="background:var(--surf2);color:var(--ac)">${ic(ext?"video":"wave")}</span><span class="sm1"><b>${esc(AT.file.name)}</b><span class="mut">${t("atSize")} ${atSz(AT.file.size)} · ${t("atDur")} ${fmt(AT.dur)}</span></span><button class="ib" data-a="atagain" aria-label="${t("atAgain")}">${ic("x")}</button></div>
+    <p class="mut" style="margin:14px 0 6px">${t("atFmt")}</p>
+    <div class="row"><button class="pill${AT.fmt==="wav"?" on":""}" data-a="atfmt" data-v="wav">WAV</button><button class="pill${AT.fmt==="mp3"?" on":""}" data-a="atfmt" data-v="mp3">MP3</button>${nat?`<button class="pill${AT.fmt==="nat"?" on":""}" data-a="atfmt" data-v="nat">${nat.label}</button>`:""}</div>
+    <p class="mut" style="margin:8px 0 0">${AT.fmt==="wav"?t("atWavNote"):AT.fmt==="mp3"?t("atMp3Note"):t("atNatNote")}${AT.fmt==="nat"?" · "+t("atReal"):""}</p>
+    ${AT.fmt!=="wav"?`<p class="mut" style="margin:14px 0 6px">${t("atQual")}</p><div class="row">${brs.map(b=>`<button class="pill${AT.br===b?" on":""}" data-a="atbr" data-v="${b}">${b} kbps</button>`).join("")}</div>`:""}
+    <div class="row" style="margin-top:16px"><button class="pri" data-a="atgo">${ic(ext?"cut":"conv")}${t(ext?"atGoE":"atGo")}</button></div>`;
+  }else{
+    body=`${pick}${AT.err?`<p class="mut" style="margin-top:12px">${esc(AT.err)}</p>`:""}`;
+  }
+  return `<div class="card atbox"><h3>${t(ext?"atExt":"atConv")}</h3><p class="mut">${t(ext?"atExtHint":"atConvHint")}</p><div style="margin-top:12px">${body}</div></div>`;
+}
+function toolsV(){
+  $("#app").innerHTML=`<div class="eh"><button class="ib" data-a="toolsback" aria-label="${t("library")}">${ic("back","flip")}</button><div class="et"><h2>${t("atTitle")}</h2></div><span style="width:40px"></span></div>
+  <p class="mut atloc">${ic("disk")}<span>${t("atLocal")}</span></p>
+  <div class="stseg" role="tablist"><button class="${AT.tab==="conv"?"on":""}" role="tab" aria-selected="${AT.tab==="conv"}" data-a="atttab" data-v="conv">${ic("conv")}<span>${t("atConv")}</span></button><button class="${AT.tab==="ext"?"on":""}" role="tab" aria-selected="${AT.tab==="ext"}" data-a="atttab" data-v="ext">${ic("cut")}<span>${t("atExt")}</span></button></div>
+  ${atCard()}
+  <p class="mut atfmts">${t("atFmts")}</p>`;
+}
+Object.assign(A,{
+  toolsopen:(id,v)=>{V.name="web";V.tools=true;V.stats=false;V.learn=false;V.lf=null;V.alf=null;V.menu=false;V.modal=false;AT.tab=v==="ext"?"ext":"conv";V.tx={k:"in"};render();scrollTo(0,0)},
+  toolsback:()=>{atStop();V.tools=false;V.tx={k:"out"};render();scrollTo(0,0)},
+  atttab:(id,v)=>{if(AT.busy)return;AT.tab=v;AT.file=null;AT.buf=null;AT.res=null;AT.err="";render()},
+  atfmt:(id,v)=>{AT.fmt=v;if(v==="mp3"&&![128,192,320].includes(AT.br))AT.br=192;render()},
+  atbr:(id,v)=>{AT.br=+v;render()},
+  atgo:()=>atRun(),
+  atcancel:()=>{AT.cancel=true},
+  atdl:async()=>{if(AT.res)await saveFile(AT.res.name,AT.res.blob)},
+  atbeat:async()=>{if(!AT.res||!AT.buf)return;try{const ab=await AT.res.blob.arrayBuffer();const id=uid();const saved=await aput(id,ab);const b=AT.buf,ch=b.getChannelData(0);S.lib.push({id,folder:"",name:AT.res.name.replace(/\.[^.]+$/,""),bpm:detectBPM(ch,b.sampleRate),key:detectKey(ch,b.sampleRate),dur:b.duration,pk:mkPeaks(b).filter((_,i)=>i%5===0).map(v=>+v.toFixed(2)),video:false,mime:AT.res.blob.type,marks:[],color:"",created:Date.now()});save();msg(saved?t("atInLib"):t("notsaved"))}catch(e){msg(t("atErr"))}},
+  atagain:()=>{if(AT.busy)return;AT.file=null;AT.buf=null;AT.res=null;AT.err="";render()}
+});
+document.addEventListener("change",e=>{const x=e.target;if(!x.dataset)return;if(x.dataset.c==="atfile"){const f=x.files[0];x.value="";atPick(f,false)}else if(x.dataset.c==="atvfile"){const f=x.files[0];x.value="";atPick(f,true)}});
+const web0=VIEWS.web;
+VIEWS.web=function(){if(V.tools){toolsV();return}web0.apply(this,arguments);
+  if(V.stats||V.learn||V.lf||V.alf)return;
+  const app=$("#app");if(!app||app.querySelector(".atcard"))return;
+  const card=`<button class="card stcard atcard" data-a="toolsopen"><span class="sti">${ic("conv")}</span><span class="sm1"><b>${t("atTitle")}</b><span class="mut">${t("atSub")}</span></span>${ic("next","flip")}</button>`;
+  const lrn=app.querySelector(".lrn");if(lrn)lrn.insertAdjacentHTML("afterend",card);else app.insertAdjacentHTML("beforeend",card);
+};
+window.__AT=AT;
+const tab0=A.tab;A.tab=(id,v)=>{if(v==="web"||v==="studio")V.tools=false;if(v!=="web"&&v!=="studio")atStop();tab0(id,v)};
+const modal0=modal;modal=function(){modal0.apply(this,arguments);if(V.modal==="slot"){const sh=document.querySelector("#modal .sheet");if(sh&&!sh.querySelector(".atlink"))sh.insertAdjacentHTML("beforeend",`<div class="row atlink" style="margin-top:12px"><button class="pill" data-a="toolsopen" data-v="ext">${ic("cut")}${t("atBeatLink")}</button></div>`)}};
+})();
+</script>
 </body>
 </html>
