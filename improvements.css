@@ -565,7 +565,7 @@ body.dfrom .xov .pubtop>button:first-child{visibility:hidden}
 html{background:var(--stb)}
 body::after,body:not([data-view="home"])::after{display:block!important;content:""!important;position:fixed!important;top:0;left:0;right:0;z-index:10005!important;pointer-events:none;
   height:calc(env(safe-area-inset-top,0px) * 1.6)!important;
-  background:linear-gradient(180deg,var(--stb) 0,var(--stb) 34%,color-mix(in srgb,var(--stb) 78%,transparent) 54%,color-mix(in srgb,var(--stb) 34%,transparent) 76%,transparent)!important;
+  background:linear-gradient(180deg,var(--stb) 0,var(--stb) 62.5%,color-mix(in srgb,var(--stb) 78%,transparent) 78%,color-mix(in srgb,var(--stb) 34%,transparent) 90%,transparent)!important;
   -webkit-mask-image:none!important;mask-image:none!important}
 
 /* ==========================================================================
@@ -681,10 +681,14 @@ body{background-color:transparent!important}
 /* ==========================================================================
    0.3.8 · Franja de la hora: colores fijos por tema (sin variables) y repintado forzado al cambiar
    ========================================================================== */
-:root[data-theme="dark"] body::after,:root[data-theme="dark"] body:not([data-view="home"])::after{background:linear-gradient(180deg,rgb(70,37,17) 0,rgb(70,37,17) 34%,rgba(70,37,17,.78) 54%,rgba(70,37,17,.34) 76%,rgba(70,37,17,0))!important}
-:root[data-theme="light"] body::after,:root[data-theme="light"] body:not([data-view="home"])::after{background:linear-gradient(180deg,rgb(147,68,25) 0,rgb(147,68,25) 34%,rgba(147,68,25,.78) 54%,rgba(147,68,25,.34) 76%,rgba(147,68,25,0))!important}
-:root[data-theme="gray"] body::after,:root[data-theme="gray"] body:not([data-view="home"])::after{background:linear-gradient(180deg,rgb(83,88,104) 0,rgb(83,88,104) 34%,rgba(83,88,104,.78) 54%,rgba(83,88,104,.34) 76%,rgba(83,88,104,0))!important}
-html.stbk body::after{transform:translateZ(0);opacity:.999}
+/* La zona de la hora (safe-area) queda plana en --stb: la franja mide safe-area×1.6 y el color sólido llega al 62.5% (= safe-area entera); el fundido empieza por debajo de la barra de estado */
+:root[data-theme="dark"] body::after,:root[data-theme="dark"] body:not([data-view="home"])::after{background:linear-gradient(180deg,rgb(70,37,17) 0,rgb(70,37,17) 62.5%,rgba(70,37,17,.78) 78%,rgba(70,37,17,.34) 90%,rgba(70,37,17,0))!important}
+:root[data-theme="light"] body::after,:root[data-theme="light"] body:not([data-view="home"])::after{background:linear-gradient(180deg,rgb(147,68,25) 0,rgb(147,68,25) 62.5%,rgba(147,68,25,.78) 78%,rgba(147,68,25,.34) 90%,rgba(147,68,25,0))!important}
+:root[data-theme="gray"] body::after,:root[data-theme="gray"] body:not([data-view="home"])::after{background:linear-gradient(180deg,rgb(83,88,104) 0,rgb(83,88,104) 62.5%,rgba(83,88,104,.78) 78%,rgba(83,88,104,.34) 90%,rgba(83,88,104,0))!important}
+/* Repintado forzado al cambiar de tema (clase thpaint, un frame): iOS se quedaba con el raster anterior de las capas compuestas superiores cuando solo cambiaban las variables del tema; solo un cambio de pestaña lo refrescaba. thpaint invalida de verdad el pintado de las tres capas (franja, fondo y cabecera) y al retirarse se repintan con el tema nuevo, sin tocar el scroll. */
+html.thpaint body::after{display:none!important}
+html.thpaint body::before{background:var(--stb)!important;will-change:auto;transform:none}
+html.thpaint .hd{background:var(--stb)!important}
 
 /* ==========================================================================
    0.3.8 · Mismo tamaño en todas las pantallas y móviles: nada ensancha la página
@@ -705,7 +709,10 @@ html,body{max-width:100%;overflow-x:clip}
    Franja superior instantánea: al cambiar de tema, el color de la zona de la
    hora sigue al tema en el primer frame. html y las capas superiores nunca
    transicionan su fondo, y durante el cambio (clase thswap en html) ninguna
-   transición de color retrasa el color final que Safari muestrea.
+   transición de color retrasa el color final que Safari muestrea. La clase
+   thpaint (ver arriba) fuerza además el repintado real de las capas
+   superiores, porque iOS conservaba su raster anterior hasta cambiar de
+   pestaña; y el nodo meta theme-color se reemplaza en cada cambio.
    ========================================================================== */
 html{transition:none!important}
 body::before,body::after,.hd{transition:none!important}
