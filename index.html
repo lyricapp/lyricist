@@ -1798,13 +1798,20 @@ function applyFs(){document.documentElement.style.setProperty("--fs",FS[S.fs])}
 let TH="dark",col={ac:"#f0b46a",ac2:"#e2896a",wave:"rgba(255,255,255,.2)",fg:"#f6efe6",w1:"#ff9d8a",w2:"#ffd39a",w3:"#86cdb8"};
 addEventListener("resize",()=>{GG++});
 let gsT=0;addEventListener("scroll",()=>{if(!gsT)gsT=requestAnimationFrame(()=>{gsT=0;gas(0)})},{passive:true,capture:true});
+/* Meta theme-color: nodo nuevo en cada cambio (iOS a veces ignora el cambio de atributo y solo reacciona al reemplazar el nodo) */
+const stbMeta=c=>{const m=document.createElement("meta");m.name="theme-color";m.setAttribute("content",c);const o=document.querySelector('meta[name="theme-color"]');if(o)o.replaceWith(m);else document.head.prepend(m)};
 function theme(x){GG++;
-  TH=x;const r=document.documentElement;r.classList.add("thswap");r.dataset.theme=x;try{localStorage.setItem("cuaderno-theme",x)}catch(e){}
+  TH=x;const r=document.documentElement;r.classList.add("thswap","thpaint");r.dataset.theme=x;try{localStorage.setItem("cuaderno-theme",x)}catch(e){}
   const st=getComputedStyle(r),g=k=>st.getPropertyValue(k).trim();
   col={ac:g("--ac"),ac2:g("--ac2"),wave:g("--wave"),fg:g("--fg"),w1:g("--w1"),w2:g("--w2"),w3:g("--w3")};
-  /* Franja superior al instante: meta y fondo raíz con el color del tema nuevo en este mismo frame, sin esperar observadores ni transiciones */
-  try{const c=g("--stb");if(c){let m=document.querySelector('meta[name="theme-color"]');if(!m){m=document.createElement("meta");m.name="theme-color";document.head.prepend(m)}m.setAttribute("content",c);r.style.backgroundColor=c;if(document.body)document.body.style.backgroundColor=c}}catch(e){}
-  void r.offsetHeight;if(r._thf)cancelAnimationFrame(r._thf);r._thf=requestAnimationFrame(()=>{r._thf=0;r.classList.remove("thswap")});
+  /* Franja superior al instante: meta nuevo y fondo raíz con el color del tema nuevo en este mismo frame.
+     thpaint fuerza el repintado real de las capas superiores (franja, fondo y cabecera) en este frame y al
+     siguiente: es el mismo efecto que produce un cambio de pestaña, sin navegar. iOS se quedaba con el
+     raster anterior de esas capas compuestas cuando solo cambiaban las variables del tema. */
+  try{const c=g("--stb");if(c){stbMeta(c);r.style.backgroundColor=c;if(document.body)document.body.style.backgroundColor=c}}catch(e){}
+  void r.offsetHeight;if(r._thf)cancelAnimationFrame(r._thf);
+  r._thf=requestAnimationFrame(()=>{r.classList.remove("thpaint");void r.offsetHeight;r._thf=requestAnimationFrame(()=>{r._thf=0;r.classList.remove("thswap")})});
+  clearTimeout(r._tht);r._tht=setTimeout(()=>{r.classList.add("thpaint");void r.offsetHeight;requestAnimationFrame(()=>{r.classList.remove("thpaint");void r.offsetHeight})},350);
 }
 applyLang();applyFs();
 {let x;try{x=localStorage.getItem("cuaderno-theme")}catch(e){}theme(THEMES.includes(x)?x:"dark")}
@@ -6813,14 +6820,12 @@ setTimeout(()=>{try{const day=new Date().toDateString();if(localStorage.getItem(
   const L=HEYL[(S.lang|0)>=0&&(S.lang|0)<6?(S.lang|0):0],nm=String((S.artist||{}).name||welFirst()||"").trim();
   msg((nm?welHey().split(",")[0]+", "+nm+". ":welHey()+". ")+L[Math.floor(Math.random()*L.length)]);localStorage.setItem("lyricist-hey",day)}catch(e){}},5200);
 /* Barra de estado del iPhone: mismo color que la parte alta de la app, en cada tema */
-const stb=()=>{try{const c=getComputedStyle(document.documentElement).getPropertyValue("--stb").trim();if(!c)return;
-  let m=document.querySelector('meta[name="theme-color"]');if(!m){m=document.createElement("meta");m.name="theme-color";document.head.prepend(m)}m.setAttribute("content",c)}catch(e){}};
+const stb=()=>{try{const c=getComputedStyle(document.documentElement).getPropertyValue("--stb").trim();if(!c)return;stbMeta(c)}catch(e){}};
 stb();new MutationObserver(stb).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 /* v0.3.5: iOS a veces se queda con el color viejo de la barra de estado. Se fija en el sitio,
    se repite tras pintar y al volver a la app, y el fondo de html acompaña al tema. */
 {const stb2=()=>{try{const r=document.documentElement,c=getComputedStyle(r).getPropertyValue("--stb").trim();if(!c)return;
-    let m=document.querySelector('meta[name="theme-color"]');if(!m){m=document.createElement("meta");m.name="theme-color";document.head.prepend(m)}
-    m.setAttribute("content",c);r.style.backgroundColor=c;document.body&&(document.body.style.backgroundColor=c)}catch(e){}};
+    stbMeta(c);r.style.backgroundColor=c;document.body&&(document.body.style.backgroundColor=c)}catch(e){}};
   const again=()=>{stb2();requestAnimationFrame(()=>{stb2();setTimeout(stb2,350)})};
   again();new MutationObserver(again).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
   addEventListener("pageshow",again);document.addEventListener("visibilitychange",()=>{if(!document.hidden)again()})}
@@ -7048,9 +7053,7 @@ document.addEventListener("focusout",()=>{setTimeout(chk,60);setTimeout(chk,360)
 if(window.visualViewport){visualViewport.addEventListener("resize",chk);visualViewport.addEventListener("scroll",chk)}
 addEventListener("orientationchange",()=>{V0.h=0;setTimeout(chk,400)});
 })();
-</script><script>/* 0.3.8: al cambiar de tema, repinta la franja de la hora a la vez que el resto */
-(function(){var r=document.documentElement,n=0;function k(){r.classList.add("stbk");void r.offsetHeight;requestAnimationFrame(function(){requestAnimationFrame(function(){r.classList.remove("stbk");void r.offsetHeight})})}
-new MutationObserver(function(){k();clearTimeout(n);n=setTimeout(k,380)}).observe(r,{attributes:true,attributeFilter:["data-theme"]});})();</script>
+</script><script>/* Franja de la hora: el repintado forzado al cambiar de tema vive en theme() (clase thpaint) */</script>
 <script>/* 0.3.8: si iOS encoge la pantalla (zoom distinto de 1 o página más ancha que el móvil), se vuelve a fijar el tamaño */
 (function(){var t=0,v=window.visualViewport;
 function bad(){try{if(v&&Math.abs(v.scale-1)>.01)return true;var de=document.documentElement;if(de.scrollWidth>innerWidth+1&&!document.body.classList.contains("kbo"))return true;var p=innerHeight>innerWidth;if(p&&screen.width&&innerWidth>screen.width+1)return true}catch(e){}return false}
