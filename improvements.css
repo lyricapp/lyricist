@@ -664,6 +664,48 @@ html.thpaint .hd{background:var(--stb)!important}
 /* ===================================================================   0.3.8 · Mismo tamaño en todas las pantallas y móviles: nada ensancha la página
    ========================================================================== */
 html,body{max-width:100%;overflow-x:clip}
+/* Modo invitado + tipos de cuenta */
+.gate.show-login .glog{max-height:400px}
+.gguest{background:transparent;color:#f6efe6;border:1.5px solid #f0b46a88;box-shadow:none;font-weight:600;padding:12px 26px}
+.gguest:active{background:#f0b46a22}
+.ggn{margin:10px 6px 0;font-size:.82rem;line-height:1.45;color:#e8d9c4;opacity:.92;text-align:center;max-width:320px}
+.gstbn{display:flex;gap:10px;align-items:center;margin:10px 14px 2px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surf);font-size:.85rem;line-height:1.4}
+.gstbn span{flex:1}
+.gstbn .pill{flex:none}
+.gstbned{margin:8px 2px 10px}
+.gstp{z-index:10003}
+.gstp .row{gap:10px;flex-wrap:wrap}
+#toast{z-index:10004}
+.gstcard{display:grid;gap:8px}
+.gstcard .row{gap:10px;flex-wrap:wrap}
+.lstbd{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ac);border:1px solid var(--ac);border-radius:999px;padding:2px 9px}
+.lstpub{display:grid;gap:6px}
+.favb.on{color:var(--ac)}
+.favr{display:flex;align-items:center;gap:8px;padding:10px 12px}
+.favr .favmain{flex:1;display:flex;align-items:center;gap:10px;background:none;border:0;color:inherit;text-align:start;cursor:pointer;padding:0;min-width:0}
+.favr .favmain .sm1{display:grid;min-width:0}
+#tch{position:fixed;inset:0;z-index:10001;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 18px calc(22px + env(safe-area-inset-bottom,0px));box-sizing:border-box;background:radial-gradient(140% 90% at 50% 18%,var(--g1),var(--g2) 55%,var(--g3));opacity:0;transition:opacity .45s var(--ease)}
+#tch.in{opacity:1}
+.tchin{width:100%;max-width:420px;display:grid;gap:14px}
+.tchd{text-align:center;display:grid;gap:6px}
+.tchd b{font-size:1.35rem}
+.tchd p{margin:0;color:var(--mut);line-height:1.45}
+.tcc{display:grid;gap:6px;text-align:start;background:var(--g2);border:1.5px solid var(--line);border-radius:20px;padding:16px;color:var(--fg);cursor:pointer;font:inherit}
+.tcc:active{border-color:var(--ac)}
+.tcc b{font-size:1.08rem}
+.tcc span{color:var(--mut);line-height:1.45;font-size:.92rem}
+.tcc em{font-style:normal;color:var(--ac);font-weight:700;font-size:.8rem;letter-spacing:.03em;text-transform:uppercase}
+.tci{display:inline-flex;width:44px;height:44px;border-radius:14px;background:#f0b46a22;color:var(--ac);align-items:center;justify-content:center}
+.tci .i{width:24px;height:24px}
+.tchf{text-align:center;margin:0}
+@media (prefers-reduced-motion:reduce){#tch{transition:none}}
+
+/* Botón de Google holgado en la puerta (petición de Ricardo, 2026-12-15) */
+.gate .glog{width:100%;box-sizing:border-box;padding:10px 20px 22px}
+.gate.show-login .glog{max-height:540px}
+.gbtn{width:min(100%,340px);box-sizing:border-box;min-height:52px;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 22px;box-shadow:0 8px 22px -8px hsl(var(--gh) 90% 55%/.65)}
+.gbtn:active{transform:scale(.97)}
+.gguest{padding:12px 22px}
 .gate{overflow:hidden;contain:paint}
 
 /* ===================================================================   Instalar: pista hacia el botón Compartir de Safari (solo transform)
@@ -712,7 +754,24 @@ html.thswap *,html.thswap *::before,html.thswap *::after{transition:none!importa
 .hd .sbx .fbtn::after{content:"";position:absolute;inset:-6px}
 .hd .fpanel{position:absolute;inset-inline-end:0;top:calc(100% + 8px);width:min(330px,calc(100vw - 32px));max-height:calc(100dvh - 190px);overflow-y:auto;overscroll-behavior:contain;z-index:33;margin:0;background:var(--g2);box-shadow:0 22px 44px -16px rgba(0,0,0,.8);transform-origin:top right;animation:pop .35s var(--sp) both}
 
-/* ===================================================================   Foto de perfil un pelín más abajo + campana con trazo de colores y
+/* Herramientas de audio */
+.atloc{display:flex;gap:8px;align-items:flex-start;margin:10px 2px 4px}
+.atloc .i{width:1.05rem;height:1.05rem;flex:none;margin-top:2px;color:var(--ac)}
+.atbox{padding:16px;margin-top:14px}
+.atbox h3{margin:0 0 4px}
+.atpick{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;padding:16px;border-radius:14px;border:1.5px dashed var(--line);cursor:pointer;color:var(--ac);font-weight:600;-webkit-tap-highlight-color:transparent}
+.atpick .i{width:1.3rem;height:1.3rem}
+.atfile{display:flex;gap:10px;align-items:center}
+.atfile .sm1{display:flex;flex-direction:column;min-width:0;flex:1}
+.atfile b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.atprog{height:8px;border-radius:99px;background:rgba(127,127,127,.18);overflow:hidden;margin:12px 0 6px}
+.atprog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));border-radius:99px;transition:width .2s linear}
+.atres{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.atfmts{margin:14px 2px 0;font-size:.85rem}
+.atcard .sti{color:#33102e;background:radial-gradient(circle at 35% 30%,#f3c6e8,#c77bb8 55%,#8e4a86);box-shadow:0 8px 18px -8px #c77bb8,inset 0 1px 0 rgba(255,255,255,.5)}
+
+/* ==========================================================================
+   Foto de perfil un pelín más abajo + campana con trazo de colores y
    avisos que se pueden quitar/borrar/archivar (2026-12-15)
    - La fila superior crece 8px y los márgenes bajo ella se estrechan:
      el avatar baja ~8px y queda más encajado junto a la barra de búsqueda,
@@ -756,18 +815,3 @@ html.thswap *,html.thswap *::before,html.thswap *::after{transition:none!importa
 /* Resplandor del avatar sin borde cuadrado: se desvanece antes del borde
    de su caja para que en el arranque no se vea un cuadro sobre la foto */
 .hd .duo .rgl.gw{-webkit-mask-image:radial-gradient(closest-side,#000 52%,transparent 98%);mask-image:radial-gradient(closest-side,#000 52%,transparent 98%)}
-/* Herramientas de audio */
-.atloc{display:flex;gap:8px;align-items:flex-start;margin:10px 2px 4px}
-.atloc .i{width:1.05rem;height:1.05rem;flex:none;margin-top:2px;color:var(--ac)}
-.atbox{padding:16px;margin-top:14px}
-.atbox h3{margin:0 0 4px}
-.atpick{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;padding:16px;border-radius:14px;border:1.5px dashed var(--line);cursor:pointer;color:var(--ac);font-weight:600;-webkit-tap-highlight-color:transparent}
-.atpick .i{width:1.3rem;height:1.3rem}
-.atfile{display:flex;gap:10px;align-items:center}
-.atfile .sm1{display:flex;flex-direction:column;min-width:0;flex:1}
-.atfile b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.atprog{height:8px;border-radius:99px;background:rgba(127,127,127,.18);overflow:hidden;margin:12px 0 6px}
-.atprog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));border-radius:99px;transition:width .2s linear}
-.atres{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:12px 0}
-.atfmts{margin:14px 2px 0;font-size:.85rem}
-.atcard .sti{color:#33102e;background:radial-gradient(circle at 35% 30%,#f3c6e8,#c77bb8 55%,#8e4a86);box-shadow:0 8px 18px -8px #c77bb8,inset 0 1px 0 rgba(255,255,255,.5)}
