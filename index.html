@@ -2,6 +2,72 @@
 <html lang="es" data-theme="dark">
 <head>
 <meta charset="utf-8">
+<script>
+/* Vigilante de errores: guarda los fallos de JavaScript en Supabase (tabla client_errors).
+   Solo envía datos técnicos del error: nunca id de usuario, email ni texto escrito.
+   Si el envío falla, no pasa nada: la app sigue igual. */
+(function () {
+  try {
+    var URL_SB = "https://rzlyaklxfxfuwuocfemr.supabase.co"; // la misma SUPABASE_URL de la app
+    var KEY_SB = "sb_publishable_acmN9ncqKat1bEBT7CGMzg_Drq7jVkr"; // la misma clave pública de la app
+    var MAX = 10, sent = 0, off = false, seen = {};
+
+    function cut(s, n) { s = (s == null ? "" : String(s)); return s.length > n ? s.slice(0, n) : s; }
+    function noQuery(s) { s = cut(s, 500); var i = s.indexOf("?"); return i < 0 ? s : s.slice(0, i); }
+    function version() { try { return typeof VER === "string" ? cut(VER, 500) : null; } catch (e) { return null; } }
+
+    function send(kind, message, source, line, col, stack) {
+      try {
+        if (off || sent >= MAX || typeof fetch !== "function") return;
+        message = cut(message, 500);
+        if (!message || message.indexOf("ResizeObserver loop") === 0) return;
+        source = noQuery(source || "");
+        var key = kind + "|" + message + "|" + source + "|" + line + "|" + col;
+        if (seen[key]) return;
+        seen[key] = 1;
+        sent++;
+        fetch(URL_SB + "/rest/v1/client_errors", {
+          method: "POST",
+          keepalive: true,
+          headers: {
+            "apikey": KEY_SB,
+            "Authorization": "Bearer " + KEY_SB,
+            "Content-Type": "application/json",
+            "Prefer": "return=minimal"
+          },
+          body: JSON.stringify({
+            kind: kind,
+            message: message,
+            source: source || null,
+            line: (typeof line === "number" && line >= 0) ? line : null,
+            col: (typeof col === "number" && col >= 0) ? col : null,
+            stack: stack ? cut(stack, 4000) : null,
+            page: noQuery(location.pathname || ""),
+            user_agent: cut(navigator.userAgent || "", 500),
+            app_version: version()
+          })
+        }).then(function (r) { if (r && !r.ok) off = true; }).catch(function () { off = true; });
+      } catch (e) { /* silencio: el vigilante nunca debe romper la app */ }
+    }
+
+    window.addEventListener("error", function (e) {
+      try {
+        if (!e || !e.message) return; // ignora errores de carga de recursos (imágenes, etc.)
+        var err = e.error || null;
+        send("error", e.message, e.filename || "", e.lineno, e.colno, err && err.stack ? err.stack : "");
+      } catch (x) {}
+    });
+
+    window.addEventListener("unhandledrejection", function (e) {
+      try {
+        var r = e ? e.reason : null;
+        if (r && typeof r === "object") send("unhandledrejection", r.message || String(r), "", null, null, r.stack || "");
+        else send("unhandledrejection", String(r == null ? "unhandledrejection" : r), "", null, null, "");
+      } catch (x) {}
+    });
+  } catch (e) { /* si algo falla al arrancar, la app sigue sin vigilante */ }
+})();
+</script>
 <meta name="author" content="Ricardo Jesús Ngundia Mitogo">
 <meta name="copyright" content="© 2026 Ricardo Jesús Ngundia Mitogo. Todos los derechos reservados.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
