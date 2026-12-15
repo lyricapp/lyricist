@@ -3171,7 +3171,7 @@ function whatsNew(){
   return true;
 }
 /* ---------- orden de arranque: una sola cola y un solo aviso en escena ---------- */
-const SQ=[];let sqOn=false,sqShown=0,sqBooted=false,sqPoll=0,sqCur=null,sqTourOn=false,sqWnPrev=null,sqTipPrev,sqObs=null;
+const SQ=[];let sqOn=false,sqShown=0,sqBooted=false,sqPoll=0,sqCur=null,sqTourOn=false,sqWnPrev=null,sqTipPrev,sqObs=null,sqLastFree=0,sqHadNotice=false;
 const SQN=[["tour","#tour",0],["wel","#wel",1],["wn","#wn",2],["inst","#inst",3],["ver","#vup",4],["tip",".tipf",5],["hint",".hnt",6]];
 function sqLeaving(key,el){if(key==="hint"||key==="tip")return el.classList.contains("out");if(key==="tour")return false;return !el.classList.contains("in")}
 function sqNotices(){const out=[];for(const [key,sel,p] of SQN){const el=document.querySelector(sel);if(el)out.push({key,p,el,leaving:sqLeaving(key,el)})}return out}
@@ -3200,7 +3200,8 @@ function sqDisplace(n){
 function sqStage(keep){sqArm();
   for(const n of sqNotices()){if(n.key===keep||n.p>=5)continue;if(sqIsOpen(n))sqDisplace(n);else try{n.el.remove()}catch(e){}}
   sqClearMinor()}
-function sqGuard(){const ns=sqNotices().filter(n=>!n.leaving);
+function sqGuard(){const all=sqNotices();if(all.length)sqHadNotice=true;else if(sqHadNotice){sqHadNotice=false;sqLastFree=Date.now()}
+  const ns=all.filter(n=>!n.leaving);
   if(ns.length>1){ns.sort((a,b)=>a.p-b.p);for(const n of ns.slice(1)){if(n.p>=5)sqClearMinor(n.key);else if(sqIsOpen(n))sqDisplace(n)}}
   sqIdle()}
 function sqArm(){if(sqObs||!window.MutationObserver)return;sqObs=new MutationObserver(()=>{try{sqGuard()}catch(e){}});sqObs.observe(document.body,{childList:true})}
@@ -3214,7 +3215,7 @@ function sqWatch(){const it=sqCur;if(!it){clearInterval(sqPoll);sqIdle();return}
   if(a)return;
   clearInterval(sqPoll);sqOn=false;sqCur=null;
   if(it.displaced){sqPush(it.p-0.5,it.fn,it.alive,it.key);return}
-  sqShown++;setTimeout(sqKick,900);sqIdle()}
+  sqLastFree=Date.now();sqShown++;setTimeout(sqKick,900);sqIdle()}
 function sqKick(){if(sqOn||sqTourOn)return;if(sqShown>=2){SQ.length=0;sqIdle();return}if(!SQ.length){sqIdle();return}
   if(sqNotices().some(n=>n.p<=4)){setTimeout(sqKick,150);return}
   sqClearMinor();
@@ -3225,7 +3226,7 @@ function sqKick(){if(sqOn||sqTourOn)return;if(sqShown>=2){SQ.length=0;sqIdle();r
   sqOn=true;sqMarkClose(it);
   clearInterval(sqPoll);sqPoll=setInterval(sqWatch,120)}
 function sqTourIn(){sqTourOn=true;sqStage("tour")}
-function sqTourOut(){sqTourOn=false;if(!sqCur)setTimeout(sqKick,900);sqIdle()}
+function sqTourOut(){sqTourOn=false;sqLastFree=Date.now();if(!sqCur)setTimeout(sqKick,900);sqIdle()}
 function sqManual(key){sqStage(key)}
 function sqTour(){let n=0;const go=()=>{if(lsG("lyricist-tour")===TOUR_ID)return false;
   if(V.modal||V.name==="song"){if(n++<40)setTimeout(()=>sqPush(1,go,()=>!!document.getElementById("tour"),"tour"),1500);return false}
@@ -4546,6 +4547,7 @@ function notifAsk(){try{if("Notification" in window&&Notification.permission==="
 function tipCheck(){const T=TIP();if(!T.on)return;const d=new Date(),k=dayK(d),[hh,mm]=(T.h||"10:00").split(":").map(Number);if(T.last===k||d.getHours()*60+d.getMinutes()<hh*60+(mm||0))return;
   if(typeof introState!=="undefined"&&introState!=="done"){setTimeout(tipCheck,1500);return}
   if(sqBusy()){setTimeout(tipCheck,1500);return}
+  if(sqLastFree&&Date.now()-sqLastFree<60000){setTimeout(tipCheck,1500);return}
   sqTipPrev=T.last;T.last=k;save();const n=dayIdx();
   if(T.how==="notif"&&"Notification" in window&&Notification.permission==="granted"){try{const o={body:t("lb"+n),tag:"lyr-tip",icon:(document.querySelector('link[rel="apple-touch-icon"]')||{}).href};if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(t("lt"+n),o));else new Notification(t("lt"+n),o);return}catch(e){}}
   const f=document.createElement("div");f.className="tipf";f.innerHTML=`<div style="position:relative">${tipCard(true)}<button class="ib sm x" data-a="tipx" aria-label="×">${ic("x")}</button></div>`;f.querySelector(".tipc").setAttribute("data-a","learnopen");document.body.appendChild(f);setTimeout(()=>{if(f.isConnected)A.tipx()},14000)}
