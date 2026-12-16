@@ -1,4 +1,4 @@
-const C="lyricist-0.3.9-7";
+const C="lyricist-0.3.9-8";
 const wait=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("t")),ms))]);
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.allSettled(["./","./index.html","./improvements.css","./fonts-v1.css","./manifest.webmanifest","./mp3enc.js","./icon-192.PNG","./icon-512.PNG"].map(u=>c.add(u)))))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -9,7 +9,12 @@ self.addEventListener("fetch",e=>{
     e.respondWith(caches.match(r,{ignoreSearch:true}).then(m=>m||fetch(r).then(res=>{if(res&&res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp))}return res})));
     return;
   }
-  e.respondWith(wait(fetch(r,{cache:"no-cache"}),3500).then(res=>{if(res&&res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(r.mode==="navigate"?"./index.html":r,cp))}return res}).catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||caches.match("./index.html"))));
+  /* Solo la navegación a la app («/» o index.html) se guarda como cáscara de
+     la app. Otras páginas (p. ej. privacidad.html) se guardan con su propia
+     dirección: si se guardaran como index.html, al abrir la app sin conexión
+     podría servirse la página de privacidad en lugar de Lyricist. */
+  const appNav=r.mode==="navigate"&&(u.pathname==="/"||/\/index\.html$/.test(u.pathname));
+  e.respondWith(wait(fetch(r,{cache:"no-cache"}),3500).then(res=>{if(res&&res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(appNav?"./index.html":r,cp))}return res}).catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||(appNav?caches.match("./index.html"):Response.error()))));
 });
 /* Notificaciones push: muestra el aviso y, al tocarlo, abre Lyricist en la
    pantalla del evento (enlace profundo ./#n=... que la app enruta al abrir). */

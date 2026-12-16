@@ -1,0 +1,114 @@
+// Lyricist · Edge Function delete-account
+// Borra de verdad la cuenta de quien la llama: primero sus datos en las
+// tablas y sus archivos, y al final su registro de acceso (auth.users).
+// Sin esta función, el borrado desde la app eliminaba los datos pero el
+// registro de acceso con Google quedaba en Supabase.
+// Solo actúa sobre el usuario del token recibido: nadie puede borrar la
+// cuenta de otra persona. SUPABASE_URL, SUPABASE_ANON_KEY y
+// SUPABASE_SERVICE_ROLE_KEY los inyecta Supabase.
+
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const admin = createClient(
+  Deno.env.get("SUPABASE_URL")!,
+  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+);
+
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const json = (obj: unknown, status = 200) =>
+  new Response(JSON.stringify(obj), { status, headers: { ...CORS, "Content-Type": "application/json" } });
+
+// Borrado por tabla y columna; un fallo en una tabla no detiene las demás,
+// pero se anota para responder con el detalle.
+async function del(table: string, column: string, uid: string, fails: string[]): Promise<void> {
+  const { error } = await admin.from(table).delete().eq(column, uid);
+  if (error) fails.push(`${table}.${column}`);
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.method !== "POST") return json({ error: "method" }, 405);
+
+  const authHeader = req.headers.get("Authorization") ?? "";
+  const userClient = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_ANON_KEY")!,
+    { global: { headers: { Authorization: authHeader } } },
+  );
+  const { data: { user } } = await userClient.auth.getUser();
+  if (!user) return json({ error: "unauthorized" }, 401);
+  const uid = user.id;
+  const fails: string[] = [];
+
+  // Archivos de audio: carpetas del usuario en los dos contenedores.
+  for (const bucket of ["collab", "beats"]) {
+    const { data: files } = await admin.storage.from(bucket).list(uid, { limit: 1000 });
+    const paths = (files ?? []).map((f) => `${uid}/${f.name}`);
+    if (paths.length) {
+      const { error } = await admin.storage.from(bucket).remove(paths);
+      if (error) fails.push(`storage.${bucket}`);
+    }
+  }
+
+  // Opiniones que otras personas dejaron en peticiones del usuario:
+  // se borran antes que las peticiones para no dejarlas huérfanas.
+  const { data: reqs } = await admin.from("opinion_requests").select("id").eq("user_id", uid);
+  const reqIds = (reqs ?? []).map((r) => r.id);
+  if (reqIds.length) {
+    const { error } = await admin.from("opinion_notes").delete().in("request_id", reqIds);
+    if (error) fails.push("opinion_notes.request_id");
+  }
+
+  // Datos del usuario en las tablas. Los registros compartidos con otras
+  // personas (p. ej. el resultado de un duelo ya jugado o un reto creado)
+  // se conservan sin su contenido, como dice la política de privacidad.
+  await del("collab_joins", "user_id", uid, fails);
+  await del("collabs", "user_id", uid, fails);
+  await del("beats", "user_id", uid, fails);
+  await del("beat_uses", "user_id", uid, fails);
+  await del("push_subscriptions", "user_id", uid, fails);
+  await del("push_sends", "sender", uid, fails);
+  await del("push_sends", "recipient", uid, fails);
+  await del("public_songs", "user_id", uid, fails);
+  await del("collection_items", "song_user", uid, fails);
+  await del("collection_items", "coll_owner", uid, fails);
+  await del("collections", "user_id", uid, fails);
+  await del("chains", "user_id", uid, fails);
+  await del("chain_verses", "user_id", uid, fails);
+  await del("challenge_entries", "user_id", uid, fails);
+  await del("challenge_trophies", "user_id", uid, fails);
+  await del("word_bars", "user_id", uid, fails);
+  await del("duel_bars", "user_id", uid, fails);
+  await del("duel_votes", "voter", uid, fails);
+  await del("follows", "follower", uid, fails);
+  await del("follows", "followee", uid, fails);
+  await del("reactions", "user_id", uid, fails);
+  await del("reactions", "target_user", uid, fails);
+  await del("notices", "user_id", uid, fails);
+  await del("notices", "from_user", uid, fails);
+  await del("opinion_notes", "user_id", uid, fails);
+  await del("opinion_requests", "user_id", uid, fails);
+  await del("reports", "reporter", uid, fails);
+  await del("feedback", "user_id", uid, fails);
+  await del("songs", "user_id", uid, fails);
+  await del("entitlements", "user_id", uid, fails);
+  await del("profiles", "user_id", uid, fails);
+  await del("user_data", "user_id", uid, fails);
+
+  // Duelos pendientes creados por el usuario (los ya jugados son registro
+  // compartido con la otra persona y se conservan sin sus barras).
+  const { error: duelErr } = await admin.from("duels").delete()
+    .eq("challenger", uid).eq("status", "pending");
+  if (duelErr) fails.push("duels.challenger");
+
+  // Por último, el registro de acceso. Si esto falla, los datos ya están
+  // borrados y el usuario puede pedir el resto por correo (30 días).
+  const { error: authErr } = await admin.auth.admin.deleteUser(uid);
+  if (authErr) return json({ ok: false, stage: "auth", fails }, 500);
+
+  return json({ ok: true, fails });
+});
