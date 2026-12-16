@@ -5210,7 +5210,9 @@ async function publish(show){
   try{
     const c=cli();
     let r1=await c.from("profiles").upsert(Object.assign({},P0.prof,{account_type:LST()?"listener":"artist",updated_at:new Date().toISOString()}),{onConflict:"user_id"});
-    if(r1.error&&(r1.error.code==="42703"||/account_type/.test(r1.error.message||"")))r1=await c.from("profiles").upsert(Object.assign({},P0.prof,{updated_at:new Date().toISOString()}),{onConflict:"user_id"});
+    /* Si account_type no se puede escribir (columna ausente o sin permiso SELECT para el upsert),
+       se reintenta sin ese campo: el resto del perfil —ánimo incluido— debe publicarse igual. */
+    if(r1.error&&(r1.error.code==="42703"||r1.error.code==="42501"||/account_type|permission denied/.test(r1.error.message||"")))r1=await c.from("profiles").upsert(Object.assign({},P0.prof,{updated_at:new Date().toISOString()}),{onConflict:"user_id"});
     if(r1.error){if(r1.error.code==="23505"){setSt(px("taken"),true);pbusy=false;return}throw r1.error}
     const ids=P0.songs.map(s=>s.song_id);
     if(ids.length){const r2=await c.from("public_songs").upsert(P0.songs.map(s=>Object.assign({},s,{updated_at:new Date().toISOString()})),{onConflict:"user_id,song_id"});if(r2.error)throw r2.error}
