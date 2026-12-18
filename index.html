@@ -5279,7 +5279,21 @@ qr:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" 
 flag:'<path d="M6 21V4"/><path d="M6 4h10l-2 4 2 4H6"/>', ban:'<circle cx="12" cy="12" r="8.5"/><path d="M6.2 6.2l11.6 11.6"/>',
 eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>'
 })}catch(e){}
-/* ---------- bloqueo de usuarios ---------- */ let BLK=new Set(),BLKOWN=new Map(),blkP=null,blkUID=null; async function blkSession(){try{const c=cli();if(!c)return null;const s=(await c.auth.getSession()).data.session;return s&&s.user?s.user.id:null}catch(e){return null}} function blkEnsure(force){const uid=(typeof UID!=="undefined"&&UID)?UID:null;if(!uid||!cli()){blkP=null;blkUID=null;return Promise.resolve()}if(blkP&&!force&&blkUID===uid)return blkP;blkUID=uid;blkP=(async()=>{try{const c=cli();const r=await Promise.all([c.rpc("my_blocked_ids"),c.from("user_blocks").select("blocked,blocked_name,blocked_handle").eq("blocker",uid)]);BLK=new Set(((r[0]&&r[0].data)||[]).map(x=>typeof x==="string"?x:((x&&(x.my_blocked_ids||x.id))||"")));BLKOWN=new Map(((r[1]&&r[1].data)||[]).map(x=>[x.blocked,x]));BLKOWN.forEach((v,k)=>BLK.add(k))}catch(e){blkP=null}})();return blkP} async function blkDo(uid,name,handle){const me=await blkSession();if(!me)return"nosession";try{const c=cli();const{error}=await c.from("user_blocks").insert({blocker:me,blocked:uid,blocked_name:(name||"").slice(0,80),blocked_handle:(handle||"").slice(0,40)});if(error&&error.code!=="23505")throw error;BLK.add(uid);BLKOWN.set(uid,{blocked:uid,blocked_name:name,blocked_handle:handle});toast(px("blkDone"));return true}catch(e){toast(px("blkFail"));return false}} async function blkUndo(uid){const me=await blkSession();if(!me)return"nosession";try{const c=cli();const{error}=await c.from("user_blocks").delete().eq("blocker",me).eq("blocked",uid);if(error)throw error;BLK.delete(uid);BLKOWN.delete(uid);toast(px("unblkDone"));return true}catch(e){toast(px("blkFail"));return false}} async function blkOpenList(){if(document.getElementById("blkv"))return;const el=document.createElement("div");el.id="blkv";el.className="ovc";el.innerHTML=`<div class="ovh"><b>${t("blkList")}</b><button class="ib sm" id="blkx" aria-label="${px("close")}">${icn("x")}</button></div><p class="mut">${t("blkNote")}</p><div id="blkl"><p class="mut">${px("loading")}</p></div>`;document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add("in"));const close=()=>{el.classList.remove("in");setTimeout(()=>el.remove(),500)};el.querySelector("#blkx").onclick=close;await blkEnsure(true);const box=el.querySelector("#blkl");const draw=()=>{const L=[...BLKOWN.values()];box.innerHTML=L.length?L.map(x=>`<div class="row" style="justify-content:space-between;align-items:center;padding:8px 0"><span class="sm1"><b>${E(x.blocked_name||x.blocked_handle||"")}</b>${x.blocked_handle?`<span class="mut"> @${E(x.blocked_handle)}</span>`:""}</span><button class="pill" data-un="${E(x.blocked)}">${t("blkUn")}</button></div>`).join(""):`<p class="mut">${t("blkNone")}</p>`;box.querySelectorAll("[data-un]").forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await blkUndo(b.dataset.un);if(r===true)draw();else b.disabled=false})};draw()} try{Object.assign(A,{blklist:()=>blkOpenList()})}catch(e){}
+/* ---------- bloqueo de usuarios ---------- */ let BLK=new Set(),BLKOWN=new Map(),blkP=null,blkUID=null; async function blkSession(){try{const c=cli();if(!c)return null;const s=(await c.auth.getSession()).data.session;return s&&s.user?s.user.id:null}catch(e){return null}} function blkEnsure(force){const uid=(typeof UID!=="undefined"&&UID)?UID:null;if(!uid||!cli()){blkP=null;blkUID=null;return Promise.resolve()}if(blkP&&!force&&blkUID===uid)return blkP;blkUID=uid;blkP=(async()=>{try{const c=cli();const r=await Promise.all([c.rpc("my_blocked_ids"),c.from("user_blocks").select("blocked,blocked_name,blocked_handle").eq("blocker",uid)]);BLK=new Set(((r[0]&&r[0].data)||[]).map(x=>typeof x==="string"?x:((x&&(x.my_blocked_ids||x.id))||"")));BLKOWN=new Map(((r[1]&&r[1].data)||[]).map(x=>[x.blocked,x]));BLKOWN.forEach((v,k)=>BLK.add(k))}catch(e){blkP=null}})();return blkP} function blkApplyUI(uid,handle,nowBlocked){
+  try{
+    const h=handle||"";
+    try{window.blkSocial&&window.blkSocial(uid,h,nowBlocked)}catch(e){}
+    if(nowBlocked){
+      try{if(typeof EXC!=="undefined"&&EXC.list)EXC.list=EXC.list.filter(x=>x.user_id!==uid)}catch(e){}
+      if(h){try{document.querySelectorAll('[data-h="'+h.replace(/"/g,"")+'"]').forEach(el=>{const c=el.closest(".bkx,.cmi,.exk,.exch")||el;if(c)c.remove()});
+        const g=document.querySelector("#expres .exgrid");if(g&&!g.children.length){const r=document.getElementById("expres");if(r)r.innerHTML='<p class="mut pubmsg">'+px("noRes")+"</p>"}}catch(e){}}
+    }else{
+      try{if(typeof EXC!=="undefined")EXC.t=0}catch(e){}
+    }
+    try{if(document.getElementById("expv")&&window._expRefresh)window._expRefresh()}catch(e){}
+  }catch(e){}
+}
+async function blkDo(uid,name,handle){const me=await blkSession();if(!me)return"nosession";try{const c=cli();const{error}=await c.from("user_blocks").insert({blocker:me,blocked:uid,blocked_name:(name||"").slice(0,80),blocked_handle:(handle||"").slice(0,40)});if(error&&error.code!=="23505")throw error;BLK.add(uid);BLKOWN.set(uid,{blocked:uid,blocked_name:name,blocked_handle:handle});blkApplyUI(uid,handle,true);toast(px("blkDone"));return true}catch(e){toast(px("blkFail"));return false}} async function blkUndo(uid){const me=await blkSession();if(!me)return"nosession";const h=(BLKOWN.get(uid)||{}).blocked_handle||"";try{const c=cli();const{error}=await c.from("user_blocks").delete().eq("blocker",me).eq("blocked",uid);if(error)throw error;BLK.delete(uid);BLKOWN.delete(uid);blkApplyUI(uid,h,false);toast(px("unblkDone"));return true}catch(e){toast(px("blkFail"));return false}} async function blkOpenList(){if(document.getElementById("blkv"))return;const el=document.createElement("div");el.id="blkv";el.className="ovc";el.innerHTML=`<div class="ovh"><b>${t("blkList")}</b><button class="ib sm" id="blkx" aria-label="${px("close")}">${icn("x")}</button></div><p class="mut">${t("blkNote")}</p><div id="blkl"><p class="mut">${px("loading")}</p></div>`;document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add("in"));const close=()=>{el.classList.remove("in");setTimeout(()=>el.remove(),500)};el.querySelector("#blkx").onclick=close;await blkEnsure(true);const box=el.querySelector("#blkl");const draw=()=>{const L=[...BLKOWN.values()];box.innerHTML=L.length?L.map(x=>`<div class="row" style="justify-content:space-between;align-items:center;padding:8px 0"><span class="sm1"><b>${E(x.blocked_name||x.blocked_handle||"")}</b>${x.blocked_handle?`<span class="mut"> @${E(x.blocked_handle)}</span>`:""}</span><button class="pill" data-un="${E(x.blocked)}">${t("blkUn")}</button></div>`).join(""):`<p class="mut">${t("blkNone")}</p>`;box.querySelectorAll("[data-un]").forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await blkUndo(b.dataset.un);if(r===true)draw();else b.disabled=false})};draw()} try{Object.assign(A,{blklist:()=>blkOpenList()})}catch(e){}
 
 /* ---------- publicar ---------- */
 const HK=()=>"lyricist-pubh:"+(typeof UID!=="undefined"&&UID?UID:"");
@@ -5500,7 +5514,7 @@ async function expRender(box){
   const me=typeof UID!=="undefined"?UID:null,A0=S.artist||{};
   const keep=!!box.querySelector(".exs,.exstart");if(!keep)box.innerHTML=`<p class="mut pubmsg">${px("loading")}</p>`;
   if(!cli()||!navigator.onLine){if(!keep)box.innerHTML=`<p class="mut pubmsg">${px("offline")}</p>`;return}
-  let all=[];try{all=(await expProfiles()).filter(x=>x.user_id!==me&&x.account_type!=="listener")}catch(e){box.innerHTML=`<p class="mut pubmsg">${px("fail")}</p>`;return}
+  let all=[];try{try{await blkEnsure()}catch(e){} all=(await expProfiles()).filter(x=>x.user_id!==me&&x.account_type!=="listener"&&!BLK.has(x.user_id))}catch(e){box.innerHTML=`<p class="mut pubmsg">${px("fail")}</p>`;return}
   const c=cli(),nowI=new Date().toISOString();let colIds=new Set(),rtIds=null;
   try{const [r1,r2]=await Promise.all([c.from("collabs").select("user_id").gt("expires_at",nowI).limit(200),c.from("challenges").select("id").lte("starts_at",nowI).gte("ends_at",nowI).limit(3)]);
     (r1.data||[]).forEach(x=>colIds.add(x.user_id));
@@ -5565,7 +5579,7 @@ function openExplore(){
 window.openExplore=openExplore;
 async function fillSimilar(p,box){
   if(!box)return;try{const all=await expProfiles(),me=typeof UID!=="undefined"?UID:null;
-    const L0=all.filter(x=>x.user_id!==p.user_id&&x.user_id!==me).map(x=>[x,simScore(p,x)]).filter(z=>z[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,12).map(z=>z[0]);
+    try{await blkEnsure()}catch(e){} const L0=all.filter(x=>x.user_id!==p.user_id&&x.user_id!==me&&!BLK.has(x.user_id)).map(x=>[x,simScore(p,x)]).filter(z=>z[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,12).map(z=>z[0]);
     if(!L0.length){box.remove();return}
     box.innerHTML=`<section class="exs"><h3>${ex("sim")}</h3><div class="exr">${L0.map(chip).join("")}</div></section>`;
     box.querySelectorAll(".exch").forEach(b=>b.onclick=()=>openPub(b.dataset.h,false))}catch(e){box.remove()}
@@ -5697,7 +5711,7 @@ async function openPub(h,linkMode){
   try{
     const c=cli();let r=await c.from("profiles").select("user_id,handle,name,tagline,genre,photo,links,music,mood,is_public,trophies,open_collab,writing,influences,wlang,mentor_ok,mentor_note,account_type").eq("handle",h).maybeSingle();
     if(r.error)r=await c.from("profiles").select("user_id,handle,name,tagline,genre,photo,links,music,mood,is_public,trophies,open_collab,writing,influences,wlang,mentor_ok,mentor_note").eq("handle",h).maybeSingle();
-    if(r.error)throw r.error;const p=r.data;if(!p||(!p.is_public&&p.user_id!==UID)){nf();return}
+    if(r.error)throw r.error;const p=r.data;if(!p||(!p.is_public&&p.user_id!==UID)){nf();return} try{await blkEnsure()}catch(e){} if(BLK.has(p.user_id)){nf();return}
     try{const pc=await c.rpc("profile_city",{p_user:p.user_id});p.city=(pc&&pc.data)||null}catch(e){p.city=null}
     const r2=await c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,link,updated_at,dedicated_to").eq("user_id",p.user_id).order("updated_at",{ascending:false});
     const songs=(r2.data||[]).filter(s=>(s.lyrics||"").trim()||(s.title||"").trim());
@@ -6352,6 +6366,18 @@ function openEntry(){
     catch(e){b.disabled=false;m.textContent=sx("fail")}};
 }
 window.socialRefresh=()=>{CM.feed=null;CM.act=null;CM.fol=null;RT.loaded=false;if(typeof V!=="undefined"&&V.name==="artist")render()};
+window.blkSocial=(uid,handle,nowBlocked)=>{try{
+  if(nowBlocked){
+    if(CM.fol){const n0=CM.fol.length;CM.fol=CM.fol.filter(p=>p.user_id!==uid);if(CM.fol.length<n0)CM.nFing=Math.max(0,(CM.nFing||1)-1)}
+    if(CM.feed)CM.feed=CM.feed.filter(x=>x.u!==uid);
+    if(CM.fers)CM.fers=CM.fers.filter(x=>x.id!==uid);
+    if(CM.act&&handle)CM.act=CM.act.filter(x=>x.h!==handle);
+    RT.loaded=false;actRecount();
+  }else{
+    CM.feed=null;CM.act=null;CM.fol=null;CM.fers=null;RT.loaded=false;loadCM();
+    if(typeof V!=="undefined"&&V.name==="artist")render();
+  }
+}catch(e){}};
 })();
 
 /* ---------- 0.3 beta: menú lateral (tres rayas) y guía interactiva de novedades ---------- */
