@@ -888,7 +888,7 @@ body.mlock{overflow:hidden}
 .fsw .sw.cus input{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0;padding:0;cursor:pointer}
 /* paquete seguro: texto seleccionable, animaciones en pausa fuera de vista, zonas de toque invisibles */
 .legal,.legal *,#tour .tb,#tour .tb *,.lcard p,.lcard .lh b{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
-[hidden] *,#drw:not(.in) *{animation-play-state:paused!important}
+[hidden] *,#drw:not(.in) *,#gate.gone *,.pubpane:not(.act) *,body.docoff *{animation-play-state:paused!important}
 .dot{position:relative}.dot::after{content:"";position:absolute;inset:-9px}
 .scx .dot::after{inset:-11px}
 .ib::after{content:"";position:absolute;inset:-2px}
@@ -4904,6 +4904,7 @@ addEventListener("touchend",e=>{if(!e.touches.length){ACT.clear();setTimeout(()=
 addEventListener("touchcancel",e=>{if(!e.touches.length){ACT.clear();setTimeout(()=>{if(!ACT.size&&TL.on)unlockAll()},120)}},true);
 ["blur","orientationchange","pagehide"].forEach(n=>addEventListener(n,()=>{ACT.clear();unlockAll()}));
 document.addEventListener("visibilitychange",()=>{if(document.hidden){ACT.clear();unlockAll()}else tipCheck()});
+document.addEventListener("visibilitychange",()=>{document.body.classList.toggle("docoff",document.hidden)});/* B3: pausa las animaciones decorativas con la app no visible */
 document.addEventListener("focusin",()=>{if(!ACT.size&&TL.on)unlockAll()});
 setInterval(()=>{if(TL.on&&!ACT.size&&performance.now()-actT>900)unlockAll()},1000);
 /* burbuja de etiquetas */
