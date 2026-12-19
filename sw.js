@@ -1,7 +1,10 @@
-const C="lyricist-0.3.9-13";
+const C="lyricist-0.3.9-19";
 const wait=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("t")),ms))]);
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.allSettled(["./","./index.html","./improvements.css","./fonts-v1.css","./manifest.webmanifest","./mp3enc.js","./icon-192.PNG","./icon-512.PNG"].map(u=>c.add(u)))))});
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+/* Al activar una versión nueva solo se retiran las cachés antiguas de
+   Lyricist. Los datos del usuario (IndexedDB y localStorage) no se tocan
+   nunca: una actualización no debe perder audios ni canciones. */
+self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k.indexOf("lyricist-")===0).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{
   const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);if(u.origin!==location.origin)return;
   /* Archivos que no cambian (tipografías, iconos, codificador MP3): primero la copia guardada */

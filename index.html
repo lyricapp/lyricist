@@ -50,6 +50,10 @@
       } catch (e) { /* silencio: el vigilante nunca debe romper la app */ }
     }
 
+    /* Registro manual de fallos conocidos (p. ej. micrófono): mismo canal,
+       solo el nombre técnico del error, sin datos del usuario. */
+    window.lyricReport = function (kind, message) { send(kind || "app", message || "", "", null, null, ""); };
+
     window.addEventListener("error", function (e) {
       try {
         if (!e || !e.message) return; // ignora errores de carga de recursos (imágenes, etc.)
@@ -271,7 +275,22 @@ body.mnu .pl:not(.bub){opacity:0;transform:translateY(26px) scale(.94);pointer-e
 .up{display:flex;justify-content:center;border-radius:14px;padding:12px;margin:12px 0;cursor:pointer}
 .li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
 .li .sm1 b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 32px);box-shadow:0 8px 24px rgba(0,0,0,.35);background:var(--fg);color:var(--g3);border-radius:12px;padding:8px 14px;z-index:40;font-size:.875rem}
+#toast{position:fixed;left:50%;transform:translate(-50%,14px) scale(.97);opacity:0;bottom:calc(104px + env(safe-area-inset-bottom,0px));width:min(440px,calc(100vw - 32px));background:var(--pl);color:var(--fg);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -14px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06);padding:12px 14px;z-index:80;font-size:.9rem;display:flex;gap:11px;align-items:flex-start;transition:transform .32s var(--sp),opacity .25s var(--ease);pointer-events:none}
+#toast.in{transform:translate(-50%,0) scale(1);opacity:1;pointer-events:auto}
+#toast[hidden]{display:none}
+#toast .tic{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--surf2);color:var(--ac)}
+#toast .tic .i{width:18px;height:18px}
+#toast.ok .tic{background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--acf);border-color:transparent}
+#toast.err .tic{background:color-mix(in srgb,var(--w1) 18%,transparent);color:var(--w1);border-color:color-mix(in srgb,var(--w1) 40%,transparent)}
+#toast .tbd{flex:1;min-width:0;padding-top:2px}
+#toast .ttx{line-height:1.4}
+#toast .thint{color:var(--mut);font-size:.8rem;margin-top:2px;line-height:1.35}
+#toast .tbar{height:5px;border-radius:99px;background:var(--line);margin-top:9px;overflow:hidden}
+#toast .tbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--ac),var(--ac2));transform-origin:left;animation:tprog 1.15s var(--ease) infinite alternate}
+[dir="rtl"] #toast .tbar i{transform-origin:right}
+@keyframes tprog{from{transform:scaleX(.18)}to{transform:scaleX(.82)}}
+#toast .tact{flex:none;align-self:center}
+#toast .tact:active{transform:scale(.96)}
 input:not([type=range]):not([type=color]):not(.ti),select,textarea:not(#ta){font-size:max(16px,1rem)!important}
 .ti{font-size:max(16px,1.15rem)}
 .pc{flex:none;min-width:176px;justify-content:flex-start;padding:10px;border-radius:14px;text-align:start}
@@ -557,7 +576,7 @@ img,svg,canvas{-webkit-user-drag:none;user-drag:none}
 .rmode button.on{color:var(--fg);background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.04));box-shadow:0 4px 10px -4px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.16)}
 .rmode button.on .i{color:var(--ac)}
 .hn{font-size:.8rem;margin:4px 0 8px}.hn.warn{color:var(--ac)}
-.mhelp{margin:6px 0;padding:10px 12px;border-radius:14px;background:var(--surf);font-size:.82rem;line-height:1.45}
+.mhelp{display:flex;gap:10px;align-items:flex-start;margin:8px 0;padding:12px 14px;border-radius:16px;background:var(--surf);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);font-size:.82rem;line-height:1.5}.mhelp .i{flex:none;width:18px;height:18px;margin-top:2px;color:var(--w1)}
 .mixc{margin:10px 0;padding:12px;border-radius:16px;background:var(--surf);display:grid;gap:8px}
 .mixr{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .mixr input[type=range]{flex:1;min-width:120px;accent-color:var(--ac)}
@@ -1724,7 +1743,7 @@ what:"Qué buscas|What are you looking for|搜索内容|ماذا تبحث؟|Cari
 language:"Idioma|Language|语言|اللغة|Bahasa",theme:"Tema|Theme|主题|المظهر|Tema",light:"Claro|Light|浅色|فاتح|Terang",dark:"Oscuro|Dark|深色|داكن|Gelap",gray:"Gris|Gray|灰色|رمادي|Abu-abu",
 textsize:"Tamaño del texto|Text size|文字大小|حجم النص|Ukuran teks",playermode:"Reproductor|Player|播放器|المشغّل|Pemutar",
 analyzing:"Analizando…|Analyzing…|正在分析…|جارٍ التحليل…|Menganalisis…",badfmt:"Formato no compatible con tu navegador.|Format not supported by your browser.|浏览器不支持该格式。|التنسيق غير مدعوم في متصفحك.|Format tidak didukung browser.",
-added:"Añadido a la biblioteca|Added to library|已添加到音频库|أُضيف إلى المكتبة|Ditambahkan ke perpustakaan",notsaved:"Audio no guardado. Súbelo de nuevo.|Audio not stored. Upload it again.|音频未保存，请重新上传。|الصوت غير محفوظ. ارفعه مرة أخرى.|Audio tidak tersimpan. Unggah lagi.",gone:"Este audio no está en este dispositivo. Súbelo de nuevo para escucharlo.|This audio isn't on this device. Upload it again to hear it.|此设备上没有这个音频，请重新上传。|هذا الصوت غير موجود على هذا الجهاز. ارفعه مرة أخرى للاستماع إليه.|Audio ini tidak ada di perangkat ini. Unggah lagi untuk mendengarnya.",reup:"Subir de nuevo|Upload again|重新上传|ارفعه مرة أخرى|Unggah lagi",reupOk:"Audio recuperado|Audio restored|音频已恢复|تمت استعادة الصوت|Audio dipulihkan",takeGone:"Esta toma no está en este dispositivo.|This take isn't on this device.|此设备上没有这个录音。|هذا التسجيل غير موجود على هذا الجهاز.|Take ini tidak ada di perangkat ini.",
+added:"Añadido a la biblioteca|Added to library|已添加到音频库|أُضيف إلى المكتبة|Ditambahkan ke perpustakaan",notsaved:"Audio no guardado. Súbelo de nuevo.|Audio not stored. Upload it again.|音频未保存，请重新上传。|الصوت غير محفوظ. ارفعه مرة أخرى.|Audio tidak tersimpan. Unggah lagi.",gone:"Este audio no está en este dispositivo. Súbelo de nuevo para escucharlo.|This audio isn't on this device. Upload it again to hear it.|此设备上没有这个音频，请重新上传。|هذا الصوت غير موجود على هذا الجهاز. ارفعه مرة أخرى للاستماع إليه.|Audio ini tidak ada di perangkat ini. Unggah lagi untuk mendengarnya.",reup:"Subir de nuevo|Upload again|重新上传|ارفعه مرة أخرى|Unggah lagi",reupOk:"Audio recuperado|Audio restored|音频已恢复|تمت استعادة الصوت|Audio dipulihkan",takeGone:"Esta toma no está en este dispositivo.|This take isn't on this device.|此设备上没有这个录音。|هذا التسجيل غير موجود على هذا الجهاز.|Take ini tidak ada di perangkat ini.",upSaving:"Guardando tu audio…|Saving your audio…|正在保存音频…|جارٍ حفظ الصوت…|Menyimpan audio…",upCloud:"Guardando copia en la nube…|Saving a cloud copy…|正在保存云端副本…|جارٍ حفظ نسخة في السحابة…|Menyimpan salinan di awan…",upCloudOk:"Copia guardada|Cloud copy saved|云端副本已保存|حُفظت النسخة في السحابة|Salinan awan tersimpan",audUpd:"Audios actualizados|Audio updated|音频已更新|تم تحديث الصوتيات|Audio diperbarui",audRec:"Recuperando tus audios…|Recovering your audio…|正在恢复音频…|جارٍ استعادة صوتياتك…|Memulihkan audiomu…",upCloudErr:"No se pudo guardar la copia en la nube. Tu audio sigue en este dispositivo.|The cloud copy could not be saved. Your audio is still on this device.|云端副本未能保存。音频仍在此设备上。|تعذّر حفظ النسخة في السحابة. الصوت ما زال على هذا الجهاز.|Salinan awan gagal disimpan. Audio tetap ada di perangkat ini.",retry:"Reintentar|Try again|重试|إعادة المحاولة|Coba lagi",badfmtHint:"Prueba con un MP3, WAV o M4A.|Try an MP3, WAV or M4A file.|请尝试 MP3、WAV 或 M4A 文件。|جرّب ملف MP3 أو WAV أو M4A.|Coba berkas MP3, WAV, atau M4A.",
 popup:"No se pudo abrir el navegador.|Could not open the browser.|无法打开浏览器。|تعذّر فتح المتصفح.|Tidak bisa membuka browser."};
 let L=0;const t=k=>{const a=(D[k]||k).split("|");return a[L]||(L===5&&typeof FR!=="undefined"&&FR[k])||a[1]||k};
 
@@ -1826,14 +1845,14 @@ var abDirty=false;const save=()=>{S._mt=Date.now();if(GUEST)return;try{localStor
 var FR={
 songs:"Chansons",audios:"Audios",artist:"Artiste",settings:"Réglages",search:"Chercher chansons, dossiers, réglages",filters:"Filtres",color:"Couleur",order:"Ordre",recent:"Plus récentes",old:"Plus anciennes",az:"A–Z",status:"État",any:"Tous",all:"Toutes",none:"Sans dossier",clear:"Effacer",folders:"Dossiers",newsong:"Nouvelle chanson",newfolder:"Nouveau dossier",empty:"Aucune chanson pour l’instant. Touche + pour créer la première.",nomatch:"Rien ne correspond à ta recherche.",open:"Ouvrir",del:"Supprimer",beat:"Beat",add:"Ajouter",sheet:"Feuille",delsheet:"Supprimer la feuille",untitled:"Sans titre",lyric:"Écris tes paroles ici…",tagsHint:"Les sections que tu insères apparaîtront ici.",
 tIntro:"Intro",tVerse:"Couplet",tChorus:"Refrain",tBridge:"Pont",tOutro:"Outro",info:"Infos de la chanson",genre:"Genre",producer:"Producteur du beat",key:"Tonalité",date:"Date",notes:"Notes",st0:"Brouillon",st1:"En cours",st2:"Terminée",aname:"Nom d’artiste",contact:"Contact",social:"Réseaux sociaux",bio:"Bio",local:"Enregistré sur cet appareil.",
-repeat:"Répéter",mark:"Marque",fix:"Fixe",float:"Flottant",flat:"Neutre",low:"Graves",mid:"Médiums",high:"Aigus",pick:"Choisir un audio",nomarks:"Aucune marque",upload:"Importer audio ou vidéo",libempty:"Ta bibliothèque est vide.",use:"Utiliser",mylib:"Ma bibliothèque",find:"Trouver de l’audio",findtxt:"Ouvre un site, télécharge le fichier et importe-le ici. Vérifie la licence de chaque audio.",what:"Que cherches-tu",language:"Langue",theme:"Thème",light:"Clair",dark:"Sombre",gray:"Gris",textsize:"Taille du texte",playermode:"Lecteur",analyzing:"Analyse…",badfmt:"Format non pris en charge par ton navigateur.",added:"Ajouté à la bibliothèque",notsaved:"Audio non enregistré. Importe-le à nouveau.",gone:"Cet audio n’est pas sur cet appareil. Importe-le à nouveau pour l’écouter.",reup:"Importer à nouveau",reupOk:"Audio récupéré",takeGone:"Cette prise n’est pas sur cet appareil.",popup:"Impossible d’ouvrir le navigateur.",holdSlot:"Maintiens pour changer le beat",
+repeat:"Répéter",mark:"Marque",fix:"Fixe",float:"Flottant",flat:"Neutre",low:"Graves",mid:"Médiums",high:"Aigus",pick:"Choisir un audio",nomarks:"Aucune marque",upload:"Importer audio ou vidéo",libempty:"Ta bibliothèque est vide.",use:"Utiliser",mylib:"Ma bibliothèque",find:"Trouver de l’audio",findtxt:"Ouvre un site, télécharge le fichier et importe-le ici. Vérifie la licence de chaque audio.",what:"Que cherches-tu",language:"Langue",theme:"Thème",light:"Clair",dark:"Sombre",gray:"Gris",textsize:"Taille du texte",playermode:"Lecteur",analyzing:"Analyse…",badfmt:"Format non pris en charge par ton navigateur.",added:"Ajouté à la bibliothèque",notsaved:"Audio non enregistré. Importe-le à nouveau.",gone:"Cet audio n’est pas sur cet appareil. Importe-le à nouveau pour l’écouter.",reup:"Importer à nouveau",reupOk:"Audio récupéré",takeGone:"Cette prise n’est pas sur cet appareil.",upSaving:"Enregistrement de ton audio…",upCloud:"Enregistrement d’une copie dans le cloud…",upCloudOk:"Copie enregistrée",audUpd:"Audios mis à jour",audRec:"Récupération de tes audios…",upCloudErr:"La copie cloud n’a pas pu être enregistrée. Ton audio reste sur cet appareil.",retry:"Réessayer",badfmtHint:"Essaie un fichier MP3, WAV ou M4A.",popup:"Impossible d’ouvrir le navigateur.",holdSlot:"Maintiens pour changer le beat",
 sGen:"Général",sDisp:"Affichage et texte",sPlay:"Lecteur",sData:"Sauvegardes et données",noAFolders:"Crée des dossiers pour classer tes beats.",noSFolders:"Regroupe tes chansons dans des dossiers.",karaoke:"Paroles",title:"Lyricist",home:"Accueil",profile:"Profil",back:"Retour",photoAdd:"Ajouter une photo",photoChange:"Changer la photo",photoDel:"Retirer la photo",noName:"Sans nom",personal:"Infos personnelles",handle:"Nom d’utilisateur",email:"E-mail",phone:"Téléphone",country:"Pays",
 plan:"Abonnement",planFree:"Offre gratuite",planPro:"Offre Pro",planFreeTxt:"Tu as toutes les fonctions essentielles. Pro apportera plus d’espace et d’outils.",upsell:"Découvrir Lyricist Pro",proSoon:"Les abonnements seront activés une fois l’app publiée dans les stores.",manageSub:"Gérer l’abonnement",restoreBuy:"Restaurer les achats",noBuys:"Aucun achat trouvé.",payNote:"Les paiements passent par Google Play ou l’App Store ; Lyricist ne conserve jamais ta carte.",billing:"Facturation",billName:"Nom ou société",taxId:"N° fiscal (facultatif)",address:"Adresse",city:"Ville",zip:"Code postal",billNote:"Conservé uniquement sur cet appareil et utilisé pour tes factures.",privacy:"Confidentialité et données",wipe:"Supprimer toutes mes données",wipeSure:"Touche à nouveau pour tout supprimer définitivement",
 recDevice:"Enregistrer avec l’appareil",importVoice:"Importer un audio",micNone:"Aucun micro trouvé.",micApi:"Cet environnement ne permet pas d’enregistrer dans l’app. Utilise Enregistrer avec l’appareil ou ouvre l’app installée.",folderEmpty:"Ce dossier est vide. Crée une chanson ici.",compose:"Composer",toSong:"Utiliser dans une chanson",coverSet:"Pochette attribuée",library:"Bibliothèque",structure:"Structure",covers:"Pochettes",kCover:"Pochette",kThumb:"Miniature",kBanner:"Bannière",kPost:"Publication",kHeader:"En-tête",cnote:"Formats courants ; les plateformes peuvent les modifier.",cimg:"Choisir une image",cfill:"Remplir",cfitb:"Ajuster",czoom:"Zoom",creset:"Réinitialiser",cblur:"Fond flou",cguides:"Repères",cbg:"Fond",ctitle:"Titre",ctop:"Haut",cmid:"Centre",cbot:"Bas",cq:"Qualité",csave:"Enregistrer ou partager",badimg:"Impossible d’ouvrir l’image.",rolePh:"Rôle (ex. Compositeur)",cfail:"Impossible de créer l’image.",savedCovers:"Tes pochettes enregistrées",platformPreview:"Aperçu par plateforme",
 trash:"Corbeille",trashEmpty:"La corbeille est vide.",trashNote:"Les éléments sont supprimés automatiquement après 30 jours.",restore:"Restaurer",delForever:"Supprimer définitivement",emptyTrash:"Vider la corbeille",sure:"Sûr ?",undo:"Annuler",redo:"Rétablir",versions:"Versions",versionsNote:"Copies automatiques de ce texte. Touche-en une pour la récupérer.",versionsEmpty:"Aucune version enregistrée pour l’instant.",oneSong:"Chanson",oneFolder:"Dossier",oneAudio:"Audio",movedTrash:"Déplacé dans la corbeille",restored:"Restauré",bubble:"Bulle",lines:"lignes",words:"mots",syll:"Syllabes",rhymes:"Rimes",rColors:"Couleurs",rOwn:"Les tiennes",rCons:"Riches",rAsso:"Assonances",rNone:"Écris un vers pour voir les rimes",wlang:"Langue d’écriture",auto:"Automatique",
-takes:"Prises de voix",take:"Prise",rec:"Enregistrer",stopRec:"Arrêter",withBeat:"Avec le beat",headphones:"Utilise un casque pour que le beat ne s’entende pas dans l’enregistrement.",micDenied:"Pas d’accès au micro. Active-le dans les réglages de l’appareil.",noTakes:"Aucune prise pour l’instant. Enregistre la première.",best:"Choisie",oneTake:"Prise de voix",expPdf:"Paroles en PDF",expZip:"Projet .zip",backup:"Sauvegarde",backupAll:"Enregistrer une sauvegarde",backupNote:"Comprend chansons, audios, prises et pochette. Garde-la hors de l’appareil.",restoreWarn:"Cela remplacera tout le contenu actuel de l’app. Continuer ?",restored2:"Sauvegarde restaurée",badBackup:"Fichier de sauvegarde non valide",pdfLatin:"Le PDF n’accepte que l’alphabet latin ; exporté en .txt",working:"Préparation…",sheets:"Feuilles",textLbl:"Texte",rhymeWith:"Rime avec",label:"Étiquette",labels:"Étiquettes",clearF:"Retirer les filtres",withTake:"Avec prises de voix",noAudio:"Sans audio",ordLines:"Plus de lignes",ordWords:"Plus de mots",showTime:"Afficher le temps",photoT:"Ajuster la photo",apply:"Appliquer",
+takes:"Prises de voix",take:"Prise",rec:"Enregistrer",stopRec:"Arrêter",withBeat:"Avec le beat",headphones:"Utilise un casque pour que le beat ne s’entende pas dans l’enregistrement.",micDenied:"Pas d’accès au micro. Active-le dans les réglages de l’appareil.",micBusy:"Le micro est occupé par une autre app. Ferme-la et appuie à nouveau sur enregistrer.",noTakes:"Aucune prise pour l’instant. Enregistre la première.",best:"Choisie",oneTake:"Prise de voix",expPdf:"Paroles en PDF",expZip:"Projet .zip",backup:"Sauvegarde",backupAll:"Enregistrer une sauvegarde",backupNote:"Comprend chansons, audios, prises et pochette. Garde-la hors de l’appareil.",restoreWarn:"Cela remplacera tout le contenu actuel de l’app. Continuer ?",restored2:"Sauvegarde restaurée",badBackup:"Fichier de sauvegarde non valide",pdfLatin:"Le PDF n’accepte que l’alphabet latin ; exporté en .txt",working:"Préparation…",sheets:"Feuilles",textLbl:"Texte",rhymeWith:"Rime avec",label:"Étiquette",labels:"Étiquettes",clearF:"Retirer les filtres",withTake:"Avec prises de voix",noAudio:"Sans audio",ordLines:"Plus de lignes",ordWords:"Plus de mots",showTime:"Afficher le temps",photoT:"Ajuster la photo",apply:"Appliquer",
 moodT:"Humeur",m_spark:"Inspiré",m_fire:"En feu",m_calm:"Calme",m_rain:"Mélancolique",m_bolt:"Plein d’énergie",m_music:"En création",m_block:"Bloqué",m_none:"Sans humeur",miniP:"Mini",expandP:"Agrandir",palAdd:"Ajouter une étiquette",palDel:"Supprimer l’étiquette",palNone:"Aucune étiquette. Ajoute-en une.",palDeleted:"Étiquette supprimée",rxLvl:"Niveau",rk0:"Apprenti",rk1:"Rimeur",rk2:"Troubadour",rk3:"Poète",rk4:"Maître",rk5:"Légende",rxUp:"Niveau supérieur !",rxThis:"Cette chanson",version:"Version",rights:"Tous droits réservés",
-acap:"A cappella",hintAcap:"Juste ta voix, sans beat. La prise la plus propre pour mixer ensuite.",hintBeat:"Le beat joue pendant l’enregistrement (décompte de 3). Avec un casque, la prise reste propre ; sans, le micro capte un peu le beat.",needBeat:"Charge un beat dans la chanson pour enregistrer avec ; sinon l’enregistrement sera a cappella.",micHelp:"Le micro n’a pas pu être utilisé. Autorise-le pour cette page (Safari : aA → Réglages du site web → Micro → Autoriser) et appuie à nouveau sur enregistrer. Tu peux aussi enregistrer dans Dictaphone et importer l’audio.",mixT:"Écouter avec le beat",mixF:"Filtre de voix",fOff:"Désactivé",fSoft:"Doux",fPro:"Studio",mixBal:"Équilibre voix / beat",mixHint:"Nettoie les graves, le bourdonnement et les fuites du beat. Studio baisse aussi le niveau entre les phrases.",syncT:"Synchro",
+acap:"A cappella",hintAcap:"Juste ta voix, sans beat. La prise la plus propre pour mixer ensuite.",hintBeat:"Le beat joue pendant l’enregistrement (décompte de 3). Avec un casque, la prise reste propre ; sans, le micro capte un peu le beat.",needBeat:"Charge un beat dans la chanson pour enregistrer avec ; sinon l’enregistrement sera a cappella.",micHelp:"Le micro n’a pas pu être utilisé. Autorise-le pour cette page et appuie à nouveau sur enregistrer. Sur Android : Réglages → Applications → Lyricist (ou Chrome) → Autorisations → Micro → Autoriser ; dans Chrome, touche aussi le cadenas près de l’adresse → Autorisations → Micro. Sur Safari : aA → Réglages du site web → Micro → Autoriser. Tu peux aussi enregistrer avec le dictaphone de l’appareil et importer l’audio.",mixT:"Écouter avec le beat",mixF:"Filtre de voix",fOff:"Désactivé",fSoft:"Doux",fPro:"Studio",mixBal:"Équilibre voix / beat",mixHint:"Nettoie les graves, le bourdonnement et les fuites du beat. Studio baisse aussi le niveau entre les phrases.",syncT:"Synchro",
 m_love:"Amoureux",m_party:"En fête",m_sleepy:"Endormi",m_wink:"Taquin",m_groove:"Dans le groove",man:"Manuel",rnT:"Renommer",okT:"OK",faddT:"Ajouter des chansons",faddN:"Ajouter au dossier",faddNone:"Toutes tes chansons sont déjà ici.",fadded:"Ajouté au dossier",labAssign:"Attribuer une étiquette",kSlow:"Plus lent",kFast:"Plus rapide",
 stats:"Statistiques",trophies:"Trophées",trNew:"Nouveau trophée",stDone:"Terminées",stWords:"Mots",stStreak:"Jours d’affilée",stBeats:"Beats",stAct:"Activité",stActS:"Mots écrits",stTop:"Les plus travaillées",stLast:"Travaillées récemment",stLang:"Par langue",stState:"Par état",stNone:"Pas encore de données : écris un peu et reviens.",stNext:"avant le niveau",stMin:"min",stH:"h",stOther:"Autre",stToday:"Aujourd’hui",stUnl:"débloqués",lgEs:"Espagnol",lgEn:"Anglais",lgZh:"Chinois",lgAr:"Arabe",
 tr_first:"Premier vers",trd_first:"Crée ta première chanson",tr_w1k:"Plume",trd_w1k:"Écris 1 000 mots",tr_w10k:"Plume d’or",trd_w10k:"Écris 10 000 mots",tr_r25:"Rimeur",trd_r25:"Trouve 25 rimes",tr_r250:"Maître des rimes",trd_r250:"Trouve 250 rimes",tr_done1:"Terminée",trd_done1:"Marque une chanson comme terminée",tr_done10:"Album",trd_done10:"Termine 10 chansons",tr_str3:"Régularité",trd_str3:"Écris 3 jours d’affilée",tr_str7:"Inarrêtable",trd_str7:"Écris 7 jours d’affilée",tr_beat5:"Producteur",trd_beat5:"Aie 5 beats dans ta bibliothèque",tr_arch:"Architecte",trd_arch:"Utilise 5 sections dans une chanson",tr_poly:"Polyglotte",trd_poly:"Écris en 2 langues",tr_cover:"Pochettiste",trd_cover:"Donne une pochette à une chanson",tr_night:"Oiseau de nuit",trd_night:"Écris après minuit",tr_lvl5:"Vétéran",trd_lvl5:"Atteins le niveau 5",
@@ -1853,7 +1872,24 @@ const fname=id=>{const f=S.folders.find(x=>x.id===id);return f?f.name:""};
 const info=()=>{const s=song();s.info=s.info||{};return s.info};
 const dots2=(a,id,cur,k)=>{const c=cur&&PAL().includes(cur)?cur:"";return `<button class="pill xs tgb${c?" set":""}" data-a="labbub" data-v="${k}" data-id="${id}" style="--tc:${c||"var(--ac)"}">${c?`<i class="tgd"></i>`:ic("tag")}<span>${c&&lbl(c)?esc(lbl(c)):t("tagOne")}</span></button>`};
 const dots=(a,id,cur)=>PAL().map(c=>`<button class="dot${c===cur?" on":""}" style="background:${c}" data-a="${a}" data-id="${id}" data-v="${c}" aria-label="${t("color")}"></button>`).join("")+(a==="col"||a==="scol"?`<button class="dot add" data-a="labmodal" aria-label="${t("palAdd")}">${ic("plus")}</button>`:"");
-let toastT;function msg(x,act,lb){const e=$("#toast");e.textContent=x;if(x&&act){const b=document.createElement("button");b.className="lk tu";b.textContent=lb||t("undo");b.onclick=()=>{e.hidden=true;act()};e.appendChild(b)}e.hidden=!x;clearTimeout(toastT);if(x)toastT=setTimeout(()=>e.hidden=true,act?7000:3500)}
+let toastT;
+const TIC={ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',err:'<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4M12 17.1v.3"/>',prog:'<path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/>',info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8v.3"/>'};
+function toastHide(){const e=$("#toast");if(!e)return;e.classList.remove("in");clearTimeout(toastT);toastT=setTimeout(()=>{e.hidden=true},240)}
+function toastShow(kind,x,o){o=o||{};const e=$("#toast");if(!e)return;if(!x){toastHide();return}
+e.className=kind||"";e.innerHTML="";
+const icn=document.createElement("span");icn.className="tic";icn.innerHTML='<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+(TIC[kind]||TIC.info)+"</svg>";e.appendChild(icn);
+const bd=document.createElement("div");bd.className="tbd";
+const tx=document.createElement("div");tx.className="ttx";tx.textContent=x;bd.appendChild(tx);
+if(o.hint){const h=document.createElement("div");h.className="thint";h.textContent=o.hint;bd.appendChild(h)}
+if(kind==="prog"){const bar=document.createElement("div");bar.className="tbar";bar.innerHTML="<i></i>";bd.appendChild(bar)}
+e.appendChild(bd);
+if(o.act){const b=document.createElement("button");b.className="pill pri tact";b.textContent=o.lb||t("undo");b.onclick=()=>{toastHide();o.act()};e.appendChild(b)}
+e.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>e.classList.add("in")));
+clearTimeout(toastT);if(!o.stay)toastT=setTimeout(toastHide,o.act?9000:kind==="err"?6500:3600)}
+function msg(x,act,lb){toastShow(act?"info":"",x,{act,lb})}
+function msgOk(x){toastShow("ok",x)}
+function msgErr(x,act,lb,hint){toastShow("err",x,{act,lb,hint})}
+function msgProg(x){toastShow("prog",x,{stay:true})}
 
 /* ---------- Idioma, tema y tamaño de texto ---------- */
 function applyLang(){L=S.lang;document.documentElement.lang=LC[L];document.documentElement.dir=L===3?"rtl":"ltr";document.title=t("title")}
@@ -1879,12 +1915,237 @@ function theme(x){GG++;
 applyLang();applyFs();
 {let x;try{x=localStorage.getItem("cuaderno-theme")}catch(e){}theme(GUEST?"dark":(THEMES.includes(x)?x:"dark"))}
 
-/* ---------- Almacén de audio (IndexedDB) ---------- */
-const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open(IDN,1);r.onupgradeneeded=()=>r.result.createObjectStore("a");r.onsuccess=()=>ok(r.result);r.onerror=()=>no()});
+/* ---------- Almacén de audio (IndexedDB) ----------
+   Los audios viven en UNA base canónica («cuaderno-audios»), independiente
+   del espacio de nombres de la sesión. Antes la base se llamaba como el
+   espacio de nombres (IDN): si la sesión cambiaba de id (otra cuenta en el
+   mismo móvil, sesión restaurada, clave de propietario perdida), la app
+   leía otra base vacía y los audios «se perdían» tras actualizar. Ahora:
+   - al primer uso se copian a la base canónica todas las claves de las
+     bases heredadas (cuaderno y cuaderno:<id>);
+   - si una clave no está en la canónica, se busca en las heredadas y se
+     copia (autorreparación);
+   - si tampoco está en el dispositivo, se descarga de la copia en la nube
+     (bucket privado «audios») y se guarda en local;
+   - todo audio guardado en local se sube a la nube en segundo plano.
+   Una sola conexión reutilizada, cerrada ante versionchange para que un
+   deleteDatabase nunca quede bloqueado. */
+const AUD_DB="cuaderno-audios";
+let _idbP=null;
+const idbOpen=name=>new Promise((ok,no)=>{
+  let done=false;const fin=(f,v)=>{if(!done){done=true;f(v)}};
+  const r=indexedDB.open(name,1);
+  r.onupgradeneeded=()=>{try{r.result.createObjectStore("a")}catch(e){}};
+  r.onsuccess=()=>{const d=r.result;d.onversionchange=()=>{try{d.close()}catch(e){}if(name===AUD_DB)_idbP=null};fin(ok,d)};
+  r.onerror=()=>fin(no,r.error);
+  r.onblocked=()=>setTimeout(()=>fin(no,new Error("blocked")),4000);
+});
+const idb=()=>{if(!_idbP)_idbP=idbOpen(AUD_DB).catch(e=>{_idbP=null;throw e});return _idbP};
+const idbGet=(d,k)=>new Promise(ok=>{try{const q=d.transaction("a").objectStore("a").get(k);q.onsuccess=()=>ok(q.result===undefined?null:q.result);q.onerror=()=>ok(null)}catch(e){ok(null)}});
+const idbPut=(d,k,v)=>new Promise(ok=>{try{const x=d.transaction("a","readwrite");x.objectStore("a").put(v,k);x.oncomplete=()=>ok(true);x.onerror=()=>ok(false);x.onabort=()=>ok(false)}catch(e){ok(false)}});
+const idbKeys=d=>new Promise(ok=>{try{const q=d.transaction("a").objectStore("a").getAllKeys();q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>ok([])}catch(e){ok([])}});
+async function legacyDBs(){
+  const names=new Set(["cuaderno",IDN]);
+  try{if(indexedDB.databases){const all=await indexedDB.databases();all.forEach(x=>{if(x&&x.name&&x.name.indexOf("cuaderno")===0&&x.name!==AUD_DB&&x.name!=="cuaderno:guest")names.add(x.name)})}}catch(e){}
+  names.delete(AUD_DB);names.delete("cuaderno:guest");
+  return[...names];
+}
+let _migP=null;
+const idbMigrate=()=>{
+  if(_migP)return _migP;
+  _migP=(async()=>{
+    try{
+      const d=await idb();
+      for(const name of await legacyDBs()){
+        let ld=null;try{ld=await idbOpen(name)}catch(e){continue}
+        try{
+          for(const k of await idbKeys(ld)){
+            if(await idbGet(d,k)==null){const v=await idbGet(ld,k);if(v!=null)await idbPut(d,k,v)}
+          }
+        }catch(e){}
+        try{ld.close()}catch(e){}
+      }
+    }catch(e){}
+  })();
+  return _migP;
+};
 const GST_MEM=new Map();
-async function aput(k,v){if(GUEST){GST_MEM.set(k,v);return true}try{const d=await idb();return await new Promise(ok=>{const x=d.transaction("a","readwrite");x.objectStore("a").put(v,k);x.oncomplete=()=>ok(true);x.onerror=()=>ok(false)})}catch(e){return false}}
-async function aget(k){if(GUEST)return GST_MEM.has(k)?GST_MEM.get(k):null;try{const d=await idb();return await new Promise(ok=>{const q=d.transaction("a").objectStore("a").get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)})}catch(e){return null}}
-async function adel(k){if(GUEST){GST_MEM.delete(k);return}try{const d=await idb();d.transaction("a","readwrite").objectStore("a").delete(k)}catch(e){}}
+/* Copia en la nube (bucket privado «audios», carpeta = id de usuario) */
+const audSB=()=>{try{return(!GUEST&&typeof UID!=="undefined"&&UID&&window.lyricSB&&window.lyricSB.storage)?window.lyricSB:null}catch(e){return null}};
+const audPath=k=>(typeof UID!=="undefined"?UID:"")+"/"+k;
+const audBlob=v=>v instanceof Blob?v:(v&&v.ab instanceof ArrayBuffer?new Blob([v.ab],{type:v.type||"audio/webm"}):new Blob([v]));
+let _audUpQ=Promise.resolve(),_audUpN=0,_audUpShown=false,_audUpT=null;
+function audCloudUp(k,v,force,quiet){
+  const sb=audSB();if(!sb||k==="snaps")return;
+  if(quiet){_audUpQ=_audUpQ.then(async()=>{try{const b=audBlob(v);if(b&&b.size&&b.size<=52428800)await sb.storage.from("audios").upload(audPath(k),b,{contentType:b.type||"application/octet-stream",upsert:true,cacheControl:"604800"})}catch(e){}});return}
+  _audUpN++;
+  if(_audUpN===1){clearTimeout(_audUpT);_audUpT=setTimeout(()=>{if(_audUpN>0){_audUpShown=true;try{msgProg(t("upCloud"))}catch(e){}}},1200)}
+  _audUpQ=_audUpQ.then(async()=>{
+    let ok=false;
+    try{
+      const b=audBlob(v);if(!b||!b.size||b.size>52428800)ok=true;
+      else{const r=await sb.storage.from("audios").upload(audPath(k),b,{contentType:b.type||"application/octet-stream",upsert:true,cacheControl:"604800"});ok=!(r&&r.error)}
+    }catch(e){ok=false}
+    _audUpN=Math.max(0,_audUpN-1);
+    if(!ok){try{window.lyricReport&&lyricReport("cloud","audup:fail")}catch(e){}
+      _audUpShown=false;try{msgErr(t("upCloudErr"),()=>audCloudUp(k,v,true),t("retry"))}catch(e){}return}
+    if(_audUpN===0&&_audUpShown){_audUpShown=false;try{msgOk(t("upCloudOk"))}catch(e){}}
+  });
+}
+async function audCloudDown(k){
+  const sb=audSB();if(!sb||k==="snaps")return null;
+  try{
+    const {data,error}=await sb.storage.from("audios").download(audPath(k));
+    if(error||!data)return null;
+    const ab=await data.arrayBuffer();
+    return k.indexOf("take-")===0?{ab,type:data.type||"audio/webm"}:ab;
+  }catch(e){return null}
+}
+/* Recuperación desde el contenedor de beats publicados: si el audio de la
+   biblioteca se publicó como beat (o se importó del mercado), sus bytes
+   siguen en el bucket «beats» aunque falten en este dispositivo. Se
+   localiza por el id de beat guardado (credit.beat al importar, pubBeat
+   al publicar) y, para beats publicados antes de guardar ese enlace, por
+   título entre los beats de la propia cuenta (con bpm/clave de desempate
+   y solo si queda un único candidato). Nunca se toca la carpeta de otra
+   cuenta: las consultas son por id de beat o por user_id propio. */
+async function audBeatDown(k){
+  const sb=audSB();if(!sb||k==="snaps"||k==="cover-img"||k.indexOf("take-")===0)return null;
+  try{
+    const l=(S.lib||[]).find(x=>x&&x.id===k);if(!l)return null;
+    let path=null;
+    const bid=(l.credit&&l.credit.beat)||l.pubBeat||null;
+    if(bid){try{const r=await sb.from("beats").select("path").eq("id",bid).maybeSingle();path=r&&r.data&&r.data.path}catch(e){}}
+    if(!path){
+      try{
+        const r=await sb.from("beats").select("id,path,title,bpm,music_key").eq("user_id",UID).limit(200);
+        const rows=(r&&r.data)||[],nm=String(l.name||"").trim().toLowerCase();
+        let cand=rows.filter(b=>String(b.title||"").trim().toLowerCase()===nm);
+        if(cand.length>1&&l.bpm)cand=cand.filter(b=>Math.abs((+b.bpm||0)-(+l.bpm||0))<=2);
+        if(cand.length>1&&l.key)cand=cand.filter(b=>String(b.music_key||"")===String(l.key||""));
+        if(cand.length===1){path=cand[0].path;l.pubBeat=cand[0].id;try{save()}catch(e){}}
+      }catch(e){}
+    }
+    if(!path)return null;
+    try{const u=window.cxSign?await window.cxSign("beats",path):"";if(u){const rr=await fetch(u);if(rr.ok)return await rr.arrayBuffer()}}catch(e){}
+    try{const {data,error}=await sb.storage.from("beats").download(path);if(!error&&data)return await data.arrayBuffer()}catch(e){}
+    return null;
+  }catch(e){return null}
+}
+let _audRecN=0;
+/* Reconciliación al arrancar: sube lo local que la nube no tiene y baja lo
+   que falta en local. Mejor esfuerzo, sin bloquear la app.
+   Solo se suben los archivos de ESTA cuenta (su biblioteca, las tomas de
+   sus canciones, su papelera y su imagen de portada): la base canónica es
+   compartida por el dispositivo, así que subir todas las claves copiaría
+   los audios de otra cuenta que hubiera usado este móvil a la carpeta de
+   la cuenta actual. */
+let _audSyncDone=false,_audSyncRetried=false,_audSyncWait=0;
+async function audSync(){
+  if(_audSyncDone||GUEST)return;
+  /* abBoot corre antes de que el bloque de Supabase cree el cliente: sin
+     esta espera la reconciliación de arranque nunca se ejecutaba */
+  const sb=audSB();
+  if(!sb){if(_audSyncWait<10){_audSyncWait++;setTimeout(()=>audSync(),3000)}return}
+  if(!navigator.onLine){addEventListener("online",()=>audSync(),{once:true});return}
+  _audSyncDone=true;
+  let shown=false,showT=null;
+  try{
+    await idbMigrate();
+    const d=await idb();
+    const keys=await idbKeys(d);
+    let cloud=new Set(),listOk=true;
+    try{const {data,error}=await sb.storage.from("audios").list(UID,{limit:1000});if(error)listOk=false;(data||[]).forEach(x=>x&&x.name&&cloud.add(x.name))}catch(e){listOk=false}
+    /* si el listado falló (corte transitorio), un reintento diferido: la
+       reconciliación no debe darse por hecha sin haber podido mirar */
+    if(!listOk&&!_audSyncRetried){_audSyncRetried=true;setTimeout(()=>{_audSyncDone=false;audSync()},15000)}
+    const want=[];
+    try{
+      (S.lib||[]).forEach(l=>l&&l.id&&want.push(l.id));
+      (S.songs||[]).forEach(s=>(s.takes||[]).forEach(t=>t&&t.id&&want.push("take-"+t.id)));
+      (S.trash||[]).forEach(it=>{if(!it||!it.data)return;if(it.kind==="audio"&&it.data.id)want.push(it.data.id);else if(it.kind==="take"&&it.data.id)want.push("take-"+it.data.id);else if(it.kind==="song")(it.data.takes||[]).forEach(t=>t&&t.id&&want.push("take-"+t.id))});
+      want.push("cover-img");
+    }catch(e){}
+    const uniq=[...new Set(want)];
+    const libIds=new Set((S.lib||[]).map(l=>l&&l.id).filter(Boolean));
+    /* trabajo real según el listado: subir lo local que la nube no tiene y
+       bajar lo que falta en local y consta en la nube o puede estar en
+       beats. Sin trabajo no se muestra ningún progreso. */
+    const up=uniq.filter(k=>keys.includes(k)&&!cloud.has(k));
+    const down=uniq.filter(k=>!keys.includes(k)&&(cloud.has(k)||libIds.has(k)));
+    if(up.length||down.length)showT=setTimeout(()=>{shown=true;try{msgProg(t("audRec"))}catch(e){}},1200);
+    let moved=0;
+    for(const k of up){
+      const v=await idbGet(d,k);if(v==null)continue;
+      try{const b=audBlob(v);if(!b||!b.size||b.size>52428800)continue;const r=await sb.storage.from("audios").upload(audPath(k),b,{contentType:b.type||"application/octet-stream",upsert:true,cacheControl:"604800"});if(!(r&&r.error))moved++}catch(e){}
+    }
+    /* baja lo que falta en local: primero la copia privada y, si no está,
+       el contenedor de beats publicados */
+    for(const k of down){
+      let v=cloud.has(k)?await audCloudDown(k):null;
+      if(v==null){const ab=await audBeatDown(k);if(ab!=null){v=ab;audCloudUp(k,ab,false,true)}}
+      if(v!=null){await idbPut(d,k,v);moved++;_audRecN++;
+        if(MISS.has(k)){MISS.delete(k);if(k===curId)loadTrack(k,true)}}
+    }
+    clearTimeout(showT);
+    /* Un solo aviso final, y solo si de verdad se movió algo: en arranques
+       sin nada que recuperar no se repite ningún aviso. */
+    if(moved>0){const showUpd=()=>{try{msgOk(t("audUpd"))}catch(e){}};
+      /* el aviso final espera a que la escena de arranque quede libre:
+         el árbitro de avisos oculta los avisos menores en escena */
+      if(typeof sqBusy==="function"&&sqBusy()){let n=0;const iv=setInterval(()=>{if(!sqBusy()||++n>24){clearInterval(iv);showUpd()}},500)}else showUpd()}
+    else if(shown){try{toastHide()}catch(e){}}
+  }catch(e){clearTimeout(showT)}
+}
+async function aput(k,v){
+  if(GUEST){GST_MEM.set(k,v);return true}
+  try{
+    await idbMigrate();
+    const d=await idb();const ok=await idbPut(d,k,v);
+    if(ok){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}audCloudUp(k,v)}
+    return ok;
+  }catch(e){return false}
+}
+async function aget(k){
+  if(GUEST)return GST_MEM.has(k)?GST_MEM.get(k):null;
+  try{
+    await idbMigrate();
+    const d=await idb();
+    let v=await idbGet(d,k);
+    if(v!=null)return v;
+    /* autorreparación: buscar en las bases heredadas */
+    for(const name of await legacyDBs()){
+      let ld=null;try{ld=await idbOpen(name)}catch(e){continue}
+      try{v=await idbGet(ld,k)}catch(e){v=null}
+      try{ld.close()}catch(e){}
+      if(v!=null){await idbPut(d,k,v);audCloudUp(k,v,false,true);_audRecN++;return v}
+    }
+    /* y en la copia de la nube */
+    v=await audCloudDown(k);
+    if(v!=null){await idbPut(d,k,v);_audRecN++;return v}
+    /* y en el contenedor de beats publicados, si ese audio se publicó */
+    const ab2=await audBeatDown(k);
+    if(ab2!=null){await idbPut(d,k,ab2);audCloudUp(k,ab2,false,true);_audRecN++;return ab2}
+    return null;
+  }catch(e){return null}
+}
+async function adel(k){
+  if(GUEST){GST_MEM.delete(k);return}
+  try{const d=await idb();d.transaction("a","readwrite").objectStore("a").delete(k)}catch(e){}
+  const sb=audSB();if(sb&&k!=="snaps")try{sb.storage.from("audios").remove([audPath(k)])}catch(e){}
+}
+/* Vacía los audios del dispositivo: la base canónica y las heredadas.
+   Lo usan «borrar datos del dispositivo» y el borrado de cuenta; antes
+   solo se limpiaba la base con el nombre de la sesión (IDN), así que los
+   audios de la base canónica sobrevivían en el móvil. */
+async function clearAudDBs(){
+  const names=new Set([AUD_DB,IDN,"cuaderno"]);
+  try{if(indexedDB.databases){const all=await indexedDB.databases();all.forEach(x=>{if(x&&x.name&&x.name.indexOf("cuaderno")===0)names.add(x.name)})}}catch(e){}
+  for(const name of names){
+    await new Promise(ok=>{try{const q=indexedDB.open(name,1);q.onsuccess=()=>{try{const x=q.result.transaction("a","readwrite");x.objectStore("a").clear();x.oncomplete=()=>{try{q.result.close()}catch(e){}ok()};x.onerror=()=>ok()}catch(e){ok()}};q.onerror=()=>ok()}catch(e){ok()}});
+  }
+  _idbP=null;
+}
 
 
 /* ---------- Motor de audio global (independiente del proyecto) ---------- */
@@ -1920,35 +2181,36 @@ function mkPeaks(b){const ch=b.getChannelData(0),B=240,st=Math.max(1,Math.floor(
 const MISS=new Set();
 function pickFile(accept,fn){const inp=document.createElement("input");inp.type="file";inp.accept=accept;inp.hidden=true;document.body.appendChild(inp);inp.onchange=()=>{const f=inp.files[0];inp.remove();if(f)fn(f)};inp.click()}
 async function reUpFile(id,f){
-  msg(t("analyzing"));
+  msgProg(t("upSaving"));
   try{
     ensureCtx();const ab=await f.arrayBuffer(),b=await new Promise((ok,no)=>ctx.decodeAudioData(ab.slice(0),ok,no));
-    const saved=await aput(id,ab);if(!saved){msg(t("notsaved"));return}
+    const saved=await aput(id,ab);if(!saved){msgErr(t("notsaved"),()=>reUp(id),t("retry"));return}
     const l=S.lib.find(x=>x.id===id),ch=b.getChannelData(0);
     if(l){l.bpm=detectBPM(ch,b.sampleRate);l.key=detectKey(ch,b.sampleRate);l.dur=b.duration;l.pk=mkPeaks(b).filter((_,i)=>i%5===0).map(v=>+v.toFixed(2));l.video=/^video\//.test(f.type)||/\.(mp4|mov|m4v|webm|mkv|avi)$/i.test(f.name);l.mime=f.type}
-    MISS.delete(id);save();msg(t("reupOk"));if(V.name==="web")render();loadTrack(id);
-  }catch(e){msg(t("badfmt"))}
+    MISS.delete(id);save();msgOk(t("reupOk"));if(V.name==="web")render();loadTrack(id);
+  }catch(e){msgErr(t("badfmt"),()=>reUp(id),t("reup"),t("badfmtHint"))}
 }
 function reUp(id){pickFile(ACCEPT,f=>reUpFile(id,f))}
 async function reUpTake(id,f){
-  msg(t("analyzing"));
+  msgProg(t("upSaving"));
   try{
     const ab=await f.arrayBuffer();let dur=0;try{ensureCtx();const b=await new Promise((ok,no)=>ctx.decodeAudioData(ab.slice(0),ok,no));dur=b.duration}catch(e){}
-    const type=f.type||"audio/mp4",ok=await aput("take-"+id,{ab,type});if(!ok){msg(t("notsaved"));return}
+    const type=f.type||"audio/mp4",ok=await aput("take-"+id,{ab,type});if(!ok){msgErr(t("notsaved"),()=>pickFile("audio/*",ff=>reUpTake(id,ff)),t("retry"));return}
     const s=song(),k=s&&(s.takes||[]).find(x=>x.id===id);if(k){k.dur=dur;k.mime=type}
-    save();msg(t("reupOk"));if(V.modal==="takes")modal();else if(V.name==="song")render();
-  }catch(e){msg(t("badfmt"))}
+    save();msgOk(t("reupOk"));if(V.modal==="takes")modal();else if(V.name==="song")render();
+  }catch(e){msgErr(t("badfmt"),()=>pickFile("audio/*",ff=>reUpTake(id,ff)),t("reup"),t("badfmtHint"))}
 }
 async function loadTrack(id,quiet){
   pause();curId=id;buf=null;pos=0;peaks=[];vid.hidden=true;if(vurl){URL.revokeObjectURL(vurl);vurl=null}
-  pUI();mkUI();ensureCtx();const ab=await aget(id);if(curId!==id)return;
+  pUI();mkUI();ensureCtx();const _rc0=_audRecN;const ab=await aget(id);if(curId!==id)return;
+  if(ab&&_audRecN>_rc0&&!quiet){try{msgOk(t("reupOk"))}catch(e){}}
   if(!ab){MISS.add(id);pUI();
     if(quiet){curId=null;if(S.last===id){S.last=null;save()}pUI();return}
-    msg(t("gone"),()=>reUp(id),t("reup"));return}
+    msgErr(t("gone"),()=>reUp(id),t("reup"));return}
   MISS.delete(id);S.last=id;save();
   const l=cur();
   if(l&&l.video){try{vurl=URL.createObjectURL(new Blob([ab.slice(0)],{type:l.mime||"video/mp4"}));vid.src=vurl;vid.hidden=false}catch(e){}}
-  try{const b=await new Promise((ok,no)=>ctx.decodeAudioData(ab,ok,no));if(curId===id){buf=b;peaks=mkPeaks(b)}}catch(e){msg(t("badfmt"))}
+  try{const b=await new Promise((ok,no)=>ctx.decodeAudioData(ab,ok,no));if(curId===id){buf=b;peaks=mkPeaks(b)}}catch(e){msgErr(t("badfmt"),null,null,t("badfmtHint"))}
   pUI();fit();
 }
 
@@ -2347,7 +2609,7 @@ document.addEventListener("touchmove",e=>{if(!sh||e.touches.length!==1)return;dy
 const shEnd=()=>{if(!sh)return;const s=sh;sh=null;if(!on)return;on=false;if(dy>90){s.style.transition="transform .22s var(--ease)";s.style.transform=`translateY(${s.offsetHeight+40}px)`;setTimeout(()=>{try{A.mclose()}catch(e){}},200)}else{s.style.transition="transform .25s var(--sp)";s.style.transform="";setTimeout(()=>{s.style.transition=""},260)}};
 document.addEventListener("touchend",shEnd,{passive:true});document.addEventListener("touchcancel",shEnd,{passive:true});})();
 async function upload(e){
-  const f=e.target.files[0];if(!f)return;msg(t("analyzing"));
+  const f=e.target.files[0];if(!f)return;msgProg(t("upSaving"));
   try{
     ensureCtx();
     const ab=await f.arrayBuffer(),b=await new Promise((ok,no)=>ctx.decodeAudioData(ab.slice(0),ok,no));
@@ -2355,9 +2617,9 @@ async function upload(e){
     await new Promise(r=>setTimeout(r,20));
     const saved=await aput(id,ab);
     S.lib.push({id,folder:(V.alf&&V.alf!=="none")?V.alf:"",name:f.name.replace(/\.[^.]+$/,""),bpm:detectBPM(ch,b.sampleRate),key:detectKey(ch,b.sampleRate),dur:b.duration,pk:mkPeaks(b).filter((_,i)=>i%5===0).map(v=>+v.toFixed(2)),video:/^video\//.test(f.type)||/\.(mp4|mov|m4v|webm|mkv|avi)$/i.test(f.name),mime:f.type,marks:[],color:"",created:Date.now()});
-    save();msg(saved?"":t("notsaved"));
-    if(V.modal==="slot")assign(id);else if(V.modal==="play")pickTrack(id);else{render();if(saved)msg(t("added"))}
-  }catch(err){msg(t("badfmt"))}
+    save();if(!saved)msgErr(t("notsaved"),()=>pickFile(ACCEPT,ff=>upload({target:{files:[ff]}})),t("retry"));
+    if(V.modal==="slot")assign(id);else if(V.modal==="play")pickTrack(id);else{render();if(saved)msgOk(t("added"))}
+  }catch(err){msgErr(t("badfmt"),()=>pickFile(ACCEPT,ff=>upload({target:{files:[ff]}})),t("reup"),t("badfmtHint"))}
 }
 function assign(id){song().beats[mslot]=id;V.pw=mslot;touch();V.modal=false;render();loadTrack(id)}
 function pickTrack(id){V.modal=false;render();loadTrack(id)}
@@ -2548,9 +2810,9 @@ async function takeFromFile(f){
     const ab=await f.arrayBuffer();let dur=0;
     try{ensureCtx();const b=await new Promise((ok,no)=>ctx.decodeAudioData(ab.slice(0),ok,no));dur=b.duration}catch(e){}
     const id=uid(),type=f.type||"audio/mp4",ok=await aput("take-"+id,{ab,type});
-    if(!ok){msg(t("notsaved"));return}
-    s.takes=s.takes||[];s.takes.push({id,name:t("take")+" "+(s.takes.length+1),dur,created:Date.now(),off:null,mime:type,chosen:false});s.updated=Date.now();save();V.micFail=false;render();
-  }catch(e){msg(t("badfmt"))}
+    if(!ok){msgErr(t("notsaved"),()=>takeFromFile(f),t("retry"));return}
+    s.takes=s.takes||[];s.takes.push({id,name:t("take")+" "+(s.takes.length+1),dur,created:Date.now(),off:null,mime:type,chosen:false});s.updated=Date.now();save();V.micFail=false;render();msgOk(t("added"));
+  }catch(e){msgErr(t("badfmt"),null,null,t("badfmtHint"))}
 }
 function setV(){
   const seg=(act,o,c)=>`<div class="row">${o.map(([v,l])=>`<button class="pill${String(v)===String(c)?" on":""}" data-a="${act}" data-v="${v}">${l}</button>`).join("")}</div>`;
@@ -2793,7 +3055,7 @@ function rhFind(word,lang){
   const md=S.rmode==="c"?"c":"a",res={own:[],c:[],a:[]},seen=new Set([word]);
   const ok=q=>q&&(md==="c"?q.c===k.c:(q.c===k.c||q.a===k.a));
   const tx=S.songs.flatMap(s=>s.sheets.map(h=>h.text)).join("\n").toLowerCase(),ow=new Set(tx.match(/\p{L}{3,}/gu)||[]);
-  let n=0;for(const w of ow){if(++n>4000)break;if(seen.has(w))continue;if(ok(rkey(w,lang))){res.own.push(w);seen.add(w);if(res.own.length>=14)break}}
+  let n=0;for(const w of ow){if(++n>2400)break;if(seen.has(w))continue;if(ok(rkey(w,lang))){res.own.push(w);seen.add(w);if(res.own.length>=14)break}}
   const L2=RWL[lang]||[],K=rkeys(lang);
   for(let i=0;i<L2.length;i++){const w=L2[i];if(seen.has(w))continue;const q=K[i];if(!q)continue;
     if(q.c===k.c){if(res.c.length<28){res.c.push(w);seen.add(w)}}
@@ -2985,6 +3247,7 @@ stopRec:"Parar|Stop|停止|إيقاف|Berhenti",
 withBeat:"Con beat|With beat|配伴奏|مع الإيقاع|Dengan beat",
 headphones:"Usa auriculares para que el beat no se cuele en la grabación.|Use headphones so the beat doesn't bleed into the recording.|请使用耳机，以免伴奏被录进去。|استخدم سماعات حتى لا يدخل الإيقاع في التسجيل.|Pakai headphone agar beat tidak ikut terekam.",
 micDenied:"No hay acceso al micrófono. Actívalo en los ajustes del dispositivo.|No microphone access. Enable it in your device settings.|无法使用麦克风，请在设备设置中开启。|لا يوجد وصول إلى الميكروفون. فعّله من إعدادات الجهاز.|Tidak ada akses mikrofon. Aktifkan di pengaturan perangkat.",
+micBusy:"El micrófono está ocupado por otra app. Ciérrala y vuelve a pulsar grabar.|The microphone is busy in another app. Close it and press record again.|麦克风正被其他应用占用。请关闭它后再次点击录制。|الميكروفون مشغول في تطبيق آخر. أغلقه واضغط تسجيل مجدداً.|Mikrofon sedang dipakai aplikasi lain. Tutup aplikasi itu lalu tekan rekam lagi.",
 noTakes:"Aún no hay tomas. Graba la primera.|No takes yet. Record the first one.|还没有录音，录第一条吧。|لا توجد تسجيلات بعد. سجّل الأول.|Belum ada rekaman. Rekam yang pertama.",
 best:"Elegida|Chosen|已选|المختارة|Terpilih",
 oneTake:"Toma de voz|Voice take|人声录音|تسجيل صوتي|Rekaman suara",
@@ -3450,7 +3713,7 @@ function sqClearMinor(only){
     if(h&&!h.classList.contains("out")){const k=h.dataset&&h.dataset.hk;try{hintOff()}catch(e){}h.remove();if(k&&S.hints&&S.hints[k]){delete S.hints[k];save()}}}
   if(only!=="hint"){const f=document.querySelector(".tipf");
     if(f&&!f.classList.contains("out")){try{const T=TIP();if(sqTipPrev!==undefined&&T.last!==sqTipPrev){T.last=sqTipPrev;save()}}catch(e){}try{A.tipx()}catch(e){}f.remove()}}
-  const t=document.getElementById("toast");if(t&&!t.hidden){t.hidden=true;try{clearTimeout(toastT)}catch(e){}}
+  const t=document.getElementById("toast");if(t&&!t.hidden&&!t.classList.contains("prog")){t.classList.remove("in");t.hidden=true;try{clearTimeout(toastT)}catch(e){}}
 }
 function sqWelOff(){try{if(!WLC)return;const el=WLC.el,n=el.querySelector("#wnm");if(n&&n.value.trim()){S.artist.name=n.value.trim().slice(0,60);save()}WLC=null;el.remove();render()}catch(e){}}
 function sqCloseCard(n){const el=n.el;if(!el||!el.isConnected)return;
@@ -3570,7 +3833,7 @@ async function lyImg(){
 const awave=l=>{const pk=l.pk&&l.pk.length>3?l.pk:null,sd=(l.id||"a").split("").reduce((a,x)=>a+x.charCodeAt(0),0);let h="";for(let i=0;i<24;i++){const v=pk?Math.min(1,Math.abs(+pk[Math.floor(i/24*pk.length)]||0)*1.1+.14):.28+.55*Math.abs(Math.sin(i*1.7+sd));h+=`<rect x="${(i*2.6+.6).toFixed(1)}" y="${(12-v*11).toFixed(1)}" width="1.6" height="${(v*22).toFixed(1)}" rx=".8"/>`}return`<svg viewBox="0 0 63 24" preserveAspectRatio="none" aria-hidden="true">${h}</svg>`};
 
 const OWNER="Ricardo Jesús Ngundia Mitogo",VER="0.3.9 beta",DATA_V=2;
-const LEGAL_TXT=[["Aviso legal",`Lyricist es una aplicación de composición musical en fase beta, desarrollada por ${OWNER}. La aplicación, su código, su diseño y su nombre pertenecen a su autor. Las letras, los audios y demás contenidos que publica cada usuario siguen siendo de su autor, que al publicarlos concede a Lyricist permiso para mostrarlos dentro de la app. El uso de Lyricist implica aceptar estos textos. La versión beta se ofrece tal cual, sin garantías, y puede cambiar o interrumpirse.`],["Privacidad",`Quién trata tus datos: ${OWNER}, autor de Lyricist. Contacto: applyricist@gmail.com.<br><br><b>Tu cuenta.</b> Puedes entrar con Google o con tu correo electrónico. Con Google recibimos tu nombre, tu correo y un identificador de Google para reconocerte (y tu foto de Google, si tu cuenta la tiene). Con tu correo, solo usamos esa dirección: te enviamos un código de un solo uso para entrar. Lyricist no guarda contraseñas. Al crear la cuenta eliges si eres oyente o artista, y lo puedes cambiar en Ajustes.<br><br><b>Modo invitado.</b> Si entras como invitado, no se guarda nada tuyo: ni canciones, ni audios, ni ajustes. Al cerrar la app, todo desaparece. La única excepción es el informe técnico anónimo si la app falla.<br><br><b>Tus canciones.</b> Se guardan en tu dispositivo y, si tienes sesión iniciada, se sincronizan con tu cuenta para que las tengas en todos tus dispositivos.<br><br><b>Tu perfil público.</b> Solo existe si lo activas, y muestra lo que tú escribes: nombre artístico, @usuario, foto, estilo, enlaces y demás campos del perfil. La ciudad la escribes tú a mano; la app no usa tu ubicación GPS. La ciudad solo se comparte para la función «cerca» si la activas, y puedes cambiarla o borrarla cuando quieras.<br><br><b>Lo que publicas.</b> Las letras publicadas, las colecciones públicas, los beats, los versos en cadenas y duelos, las participaciones en retos, las opiniones, las reacciones, los seguidores y los avisos se guardan asociados a tu cuenta. Si pones tu perfil en privado, tu contenido público deja de mostrarse.<br><br><b>Audios.</b> Los audios que subes a collabs y beats se guardan en almacenamiento privado y se reproducen con enlaces temporales. Si borras un audio, sus archivos se eliminan. Nunca grabamos audio sin que tú lo subas.<br><br><b>Notificaciones push.</b> Solo si las activas, guardamos la dirección de entrega de tu navegador y sus claves, asociadas a tu cuenta, para enviarte avisos. Los entrega el servicio de notificaciones de tu navegador o dispositivo (Apple, Google o Mozilla). Puedes desactivarlas en Ajustes, y al desactivarlas se borra esa suscripción.<br><br><b>Registro de errores.</b> Cuando la app falla, se envía un informe técnico anónimo (el mensaje y la traza del error, la página donde ocurrió, la versión de la app y el tipo de navegador) para poder arreglarlo. Está diseñado para no incluir tu identificador, tu correo ni lo que escribes.<br><br><b>Comentarios y denuncias.</b> Si nos envías un comentario, guardamos tu mensaje junto con tu correo de cuenta, la versión de la app, el idioma y datos técnicos del dispositivo, para responderte. Si denuncias un perfil, guardamos tu denuncia y tu cuenta, para poder moderar. Si bloqueas a una persona, guardamos ese bloqueo para que dejéis de veros e interactuar; puedes deshacerlo cuando quieras.<br><br><b>Almacenamiento en tu dispositivo.</b> No usamos cookies de seguimiento. Solo usamos el almacenamiento local necesario para tu sesión, tus ajustes y tus canciones.<br><br><b>Proveedores.</b> Google, si entras con Google. Supabase, para el inicio de sesión, el envío de los códigos de acceso por correo, la base de datos, los archivos y las notificaciones (datos alojados en la Unión Europea, Irlanda). Vercel, que aloja la web y puede registrar datos técnicos de conexión, como la dirección IP, por seguridad. Apple, Google o Mozilla, solo si activas las notificaciones push. Y si abres un perfil con música enlazada, los reproductores de Spotify, YouTube (en su modo sin cookies), Apple Music o SoundCloud pueden cargarse y tratar datos según sus propias políticas. No vendemos ni cedemos tus datos a nadie más; algunos proveedores pueden tratar datos fuera de la Unión Europea con las garantías que exige la ley europea.<br><br><b>Por qué podemos usarlos.</b> Porque son necesarios para que la app funcione (tu cuenta, tus canciones y lo que publicas); porque tú lo autorizas al activarlo (tu perfil público, la función «cerca» y las notificaciones push); y por interés legítimo en que la app sea segura y funcione bien (informes de error, moderación y registros técnicos).<br><br><b>Cuánto tiempo.</b> Mientras mantengas tu cuenta o tu contenido publicado. Guardamos copias de seguridad periódicas que se conservan un máximo de 4 semanas; los datos borrados desaparecen de ellas al renovarse.<br><br><b>Borrar tu cuenta.</b> En Ajustes, en «Privacidad y datos», toca «Eliminar mi cuenta y todos mis datos» y vuelve a tocar para confirmar. Se borran tu cuenta y tu registro de acceso, tu perfil, tus canciones sincronizadas, lo que hayas publicado, tus audios, tus avisos y tus datos del dispositivo. No se puede deshacer: exporta antes una copia de seguridad. Sin la app, escribe a applyricist@gmail.com desde el correo de tu cuenta con el asunto «Borrar mi cuenta»; lo haremos en un máximo de 30 días. Quedan solo excepciones mínimas: las copias de seguridad (máximo 4 semanas), las denuncias sobre tu cuenta y registros mínimos de actividad compartida (como el resultado de un duelo, ya sin tus letras ni tus audios), por seguridad y moderación.<br><br><b>Tus derechos.</b> Puedes pedir el acceso, la rectificación, la supresión, la portabilidad o la limitación de tus datos, u oponerte a su uso, desde la propia app o escribiendo al correo de contacto. Si crees que no hemos atendido bien tu petición, puedes reclamar ante la Agencia Española de Protección de Datos.<br><br><b>Menores.</b> Si tienes menos de 14 años, usa Lyricist con permiso de tus padres o tutores.<br><br><b>Cambios.</b> Esta política puede actualizarse. La versión vigente es la publicada en <a href="./privacidad.html" target="_blank" rel="noopener">lyricist.es/privacidad.html</a>, y este texto recoge lo mismo dentro de la app.`],["Condiciones de uso","Eres responsable del contenido que publiques: debe ser tuyo o contar con permiso de su autor. Queda prohibido publicar contenido ilegal, que vulnere derechos de terceros o que acose o dañe a otras personas. Ante una denuncia, podemos retirar el contenido y, en casos graves, limitar la cuenta. Eres responsable de la actividad realizada con tu cuenta. La versión beta se ofrece sin garantías y puede cambiar o interrumpirse."]];
+const LEGAL_TXT=[["Aviso legal",`Lyricist es una aplicación de composición musical en fase beta, desarrollada por ${OWNER}. La aplicación, su código, su diseño y su nombre pertenecen a su autor. Las letras, los audios y demás contenidos que publica cada usuario siguen siendo de su autor, que al publicarlos concede a Lyricist permiso para mostrarlos dentro de la app. El uso de Lyricist implica aceptar estos textos. La versión beta se ofrece tal cual, sin garantías, y puede cambiar o interrumpirse.`],["Privacidad",`Quién trata tus datos: ${OWNER}, autor de Lyricist. Contacto: applyricist@gmail.com.<br><br><b>Tu cuenta.</b> Puedes entrar con Google o con tu correo electrónico. Con Google recibimos tu nombre, tu correo y un identificador de Google para reconocerte (y tu foto de Google, si tu cuenta la tiene). Con tu correo, solo usamos esa dirección: te enviamos un código de un solo uso para entrar. Lyricist no guarda contraseñas. Al crear la cuenta eliges si eres oyente o artista, y lo puedes cambiar en Ajustes.<br><br><b>Modo invitado.</b> Si entras como invitado, no se guarda nada tuyo: ni canciones, ni audios, ni ajustes. Al cerrar la app, todo desaparece. La única excepción es el informe técnico anónimo si la app falla.<br><br><b>Tus canciones.</b> Se guardan en tu dispositivo y, si tienes sesión iniciada, se sincronizan con tu cuenta para que las tengas en todos tus dispositivos. Con tus audios pasa lo mismo, como se explica en el apartado «Audios».<br><br><b>Tu perfil público.</b> Solo existe si lo activas, y muestra lo que tú escribes: nombre artístico, @usuario, foto, estilo, enlaces y demás campos del perfil. La ciudad la escribes tú a mano; la app no usa tu ubicación GPS. La ciudad solo se comparte para la función «cerca» si la activas, y puedes cambiarla o borrarla cuando quieras.<br><br><b>Lo que publicas.</b> Las letras publicadas, las colecciones públicas, los beats, los versos en cadenas y duelos, las participaciones en retos, las opiniones, las reacciones, los seguidores y los avisos se guardan asociados a tu cuenta. Si pones tu perfil en privado, tu contenido público deja de mostrarse.<br><br><b>Audios.</b> Tus audios de la biblioteca (los beats y demás archivos que subes o conviertes) y tus tomas de voz se guardan en tu dispositivo y, si tienes sesión iniciada, se sube automáticamente una copia a un almacenamiento privado de Supabase en la Unión Europea (Irlanda), para que no se pierdan si cambias de móvil o si el navegador borra su almacenamiento, y para que puedas escucharlos en tus otros dispositivos. Incluye también los audios que ya tuvieras guardados antes de esta actualización: la primera vez que abras la app con tu sesión iniciada, se copiarán a la nube. La copia es privada: solo se puede acceder a ella con tu cuenta y no se muestra a nadie más. Los archivos muy grandes (más de 50 MB) se quedan solo en tu dispositivo. Lo mismo vale para la imagen de portada que prepares en el diseñador de portadas. Si borras un audio definitivamente (al vaciar la papelera, o cuando lleva 30 días en ella), se elimina de tu dispositivo y de la nube. Los audios que publicas en collabs y beats se guardan también en almacenamiento privado y se reproducen con enlaces temporales; si los borras, sus archivos se eliminan. Nunca grabamos audio sin que tú lo grabes o lo subas. En modo invitado no se sube nada a la nube: los audios de invitado solo viven mientras la app está abierta y desaparecen al cerrarla.<br><br><b>Notificaciones push.</b> Solo si las activas, guardamos la dirección de entrega de tu navegador y sus claves, asociadas a tu cuenta, para enviarte avisos. Los entrega el servicio de notificaciones de tu navegador o dispositivo (Apple, Google o Mozilla). Puedes desactivarlas en Ajustes, y al desactivarlas se borra esa suscripción.<br><br><b>Registro de errores.</b> Cuando la app falla, se envía un informe técnico anónimo (el mensaje y la traza del error, la página donde ocurrió, la versión de la app y el tipo de navegador) para poder arreglarlo. Está diseñado para no incluir tu identificador, tu correo ni lo que escribes. Cuando el micrófono no se puede usar (por ejemplo, si el permiso está denegado o el micrófono está ocupado), se envía un aviso técnico parecido con el nombre técnico del fallo, la página, la versión y el tipo de navegador, para poder corregir los problemas de grabación en cada modelo de móvil. Nunca incluye el audio ni nada de lo que grabes.<br><br><b>Comentarios y denuncias.</b> Si nos envías un comentario, guardamos tu mensaje junto con tu correo de cuenta, la versión de la app, el idioma y datos técnicos del dispositivo, para responderte. Si denuncias un perfil, guardamos tu denuncia y tu cuenta, para poder moderar. Si bloqueas a una persona, guardamos ese bloqueo para que dejéis de veros e interactuar; puedes deshacerlo cuando quieras.<br><br><b>Almacenamiento en tu dispositivo.</b> No usamos cookies de seguimiento. Solo usamos el almacenamiento local necesario para tu sesión, tus ajustes y tus canciones.<br><br><b>Proveedores.</b> Google, si entras con Google. Supabase, para el inicio de sesión, el envío de los códigos de acceso por correo, la base de datos, los archivos (incluida la copia privada de tus audios) y las notificaciones (datos alojados en la Unión Europea, Irlanda). Vercel, que aloja la web y puede registrar datos técnicos de conexión, como la dirección IP, por seguridad. Apple, Google o Mozilla, solo si activas las notificaciones push. Y si abres un perfil con música enlazada, los reproductores de Spotify, YouTube (en su modo sin cookies), Apple Music o SoundCloud pueden cargarse y tratar datos según sus propias políticas. No vendemos ni cedemos tus datos a nadie más; algunos proveedores pueden tratar datos fuera de la Unión Europea con las garantías que exige la ley europea.<br><br><b>Por qué podemos usarlos.</b> Porque son necesarios para que la app funcione (tu cuenta, tus canciones y lo que publicas); porque tú lo autorizas al activarlo (tu perfil público, la función «cerca» y las notificaciones push); y por interés legítimo en que la app sea segura y funcione bien (informes de error, moderación y registros técnicos).<br><br><b>Cuánto tiempo.</b> Mientras mantengas tu cuenta o tu contenido publicado. La copia en la nube de tus audios se conserva mientras mantengas tu cuenta y el audio en tu biblioteca: al borrar el audio definitivamente, o al borrar tu cuenta, esa copia se elimina. Guardamos copias de seguridad periódicas de los datos de las tablas (cuentas, canciones y publicaciones; no incluyen los archivos de audio), que se conservan un máximo de 4 semanas; los datos borrados desaparecen de ellas al renovarse.<br><br><b>Borrar tu cuenta.</b> En Ajustes, en «Privacidad y datos», toca «Eliminar mi cuenta y todos mis datos» y vuelve a tocar para confirmar. Se borran tu cuenta y tu registro de acceso, tu perfil, tus canciones sincronizadas, lo que hayas publicado, tus audios (incluida su copia en la nube), tus avisos y tus datos del dispositivo. No se puede deshacer: exporta antes una copia de seguridad. Sin la app, escribe a applyricist@gmail.com desde el correo de tu cuenta con el asunto «Borrar mi cuenta»; lo haremos en un máximo de 30 días. Quedan solo excepciones mínimas: las copias de seguridad (máximo 4 semanas), las denuncias sobre tu cuenta y registros mínimos de actividad compartida (como el resultado de un duelo, ya sin tus letras ni tus audios), por seguridad y moderación.<br><br><b>Tus derechos.</b> Puedes pedir el acceso, la rectificación, la supresión, la portabilidad o la limitación de tus datos, u oponerte a su uso, desde la propia app o escribiendo al correo de contacto. Si crees que no hemos atendido bien tu petición, puedes reclamar ante la Agencia Española de Protección de Datos.<br><br><b>Menores.</b> Si tienes menos de 14 años, usa Lyricist con permiso de tus padres o tutores.<br><br><b>Cambios.</b> Esta política puede actualizarse. La versión vigente es la publicada en <a href="./privacidad.html" target="_blank" rel="noopener">lyricist.es/privacidad.html</a>, y este texto recoge lo mismo dentro de la app.`],["Condiciones de uso","Eres responsable del contenido que publiques: debe ser tuyo o contar con permiso de su autor. Queda prohibido publicar contenido ilegal, que vulnere derechos de terceros o que acose o dañe a otras personas. Ante una denuncia, podemos retirar el contenido y, en casos graves, limitar la cuenta. Eres responsable de la actividad realizada con tu cuenta. La versión beta se ofrece sin garantías y puede cambiar o interrumpirse."]];
 const legal=()=>`<div class="legal"><b>Lyricist</b><span>${t("version")} ${VER}</span><span>© 2026 ${OWNER}</span><span>${t("rights")}</span><div class="lgd">${LEGAL_TXT.map(([h,b])=>`<details><summary>${h}</summary><p>${b}</p></details>`).join("")}</div><span class="lgn">Actualizado: diciembre de 2026</span></div>`;
 let lastAct={k:"",t:0};const FASTA=new Set(["ksp","fatog","labpick","rstep","rins","fx","fz","fclr","fal","fscope","skb","skf","fsw","fcp","stbar"]);
 Object.assign(D,{
@@ -3605,7 +3868,7 @@ mo_party:'<path d="M4 20l4.2-11.3L15.3 16z"/><path d="M12.5 4.5l.7 2M18 8.6l-1.9
 mo_sleepy:'<path d="M17.8 14.6A7 7 0 019.4 6.2a7 7 0 108.4 8.4z"/><path d="M15 3.8h4L15 8h4"/>',
 mo_wink:'<circle cx="12" cy="12" r="8.5"/><circle cx="8.8" cy="10.2" r="1"/><path d="M13 10.6q1.5-1.6 3 0"/><path d="M8.2 14.2q3.8 3.6 7.6 0"/>',
 mo_groove:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r=".6"/><path d="M12 5.4a6.6 6.6 0 014.7 2"/>',
-check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',warn:'<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4M12 17.1v.3"/>',info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8v.3"/>',
 trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6"/><path d="M12 13v3.5M9 20h6M10 16.5h4V20h-4z"/>',
 flame:'<path d="M12 3c.8 2.8 4.5 5 4.5 9.3A4.5 4.5 0 0 1 7.5 12.6c0-1.8.9-3.1 2-4 .1 1.7.9 2.8 2 3.1-.2-3 .2-5.6.5-8.7z"/>',
 moon:'<path d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.3 6.3 0 0 0 10.1 10.1z"/>',
@@ -3684,10 +3947,50 @@ function scard(s){
 }
 /* ---------- v27: grabación de voz (solo micrófono) y filtro de escucha ---------- */
 const MIX=()=>S.mix=Object.assign({f:1,bal:.5},S.mix||{});
+const MIC_ANDROID=/Android/i.test(navigator.userAgent||"");
 function micFail(e){
-  V.micFail=true;const n=e&&e.name;
-  msg(t(n==="NotFoundError"?"micNone":(n==="NoAPI"||!window.isSecureContext)?"micApi":"micDenied"));
+  V.micFail=true;const n=(e&&e.name)||"Error";
+  try{window.lyricReport&&lyricReport("mic","mic:"+n+((e&&e.constraint)?" constraint="+e.constraint:""))}catch(x){}
+  const key=(n==="NotFoundError"||n==="OverconstrainedError")?"micNone":(n==="NotReadableError"||n==="AbortError")?"micBusy":(n==="NoAPI"||n==="NotSupportedError"||!window.isSecureContext)?"micApi":"micDenied";
+  msgErr(t(key));
   if(V.modal==="takes")modal();
+}
+/* Micrófono robusto (Android incluido): escalera de restricciones, de las
+   ideales a las mínimas. Algunos Android rechazan restricciones concretas
+   (OverconstrainedError) o dan el micrófono por ocupado (NotReadableError)
+   si otra app o una grabación anterior lo retiene: se suelta cualquier
+   flujo previo, se espera un instante y se reintenta una vez. El permiso
+   denegado no se reintenta: se explica cómo activarlo. */
+async function micStream(wbm){
+  const md=navigator.mediaDevices;
+  if(!md||!md.getUserMedia||!window.MediaRecorder)throw{name:"NoAPI"};
+  try{if(TK.stream){TK.stream.getTracks().forEach(x=>x.stop());TK.stream=null}}catch(e){}
+  const ladder=[
+    {audio:{echoCancellation:{ideal:!!wbm},noiseSuppression:{ideal:!!wbm},autoGainControl:{ideal:false},channelCount:{ideal:1}}},
+    {audio:{echoCancellation:!!wbm,noiseSuppression:!!wbm}},
+    {audio:true},
+    {audio:{channelCount:1}}
+  ];
+  let last=null;
+  for(let round=0;round<2;round++){
+    for(const c of ladder){
+      try{return await md.getUserMedia(c)}catch(e){
+        last=e;const n=e&&e.name;
+        if(n==="NotAllowedError"||n==="SecurityError")throw e;
+        if(n==="NotFoundError"&&round===1)throw e;
+      }
+    }
+    if(last&&(last.name==="NotReadableError"||last.name==="AbortError"))await new Promise(r=>setTimeout(r,500));
+    else break;
+  }
+  throw last||{name:"Error"};
+}
+const micMime=()=>{if(!window.MediaRecorder)return"";const list=["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus","audio/aac"];for(const m of list){try{if(MediaRecorder.isTypeSupported(m))return m}catch(e){}}return""};
+function micRecorder(st,mt){
+  const tries=mt?[{mimeType:mt,audioBitsPerSecond:96000},{mimeType:mt},{}]:[{}];
+  let last=null;
+  for(const o of tries){try{return new MediaRecorder(st,o)}catch(e){last=e}}
+  throw last||{name:"NotSupportedError"};
 }
 function takeRow(k){
   const pl=TK.pid===k.id&&!TK.pb,pb=TK.pid===k.id&&TK.pb,wb=k.off!=null&&buf;
@@ -3704,7 +4007,7 @@ function takesModal(m){
   <div class="rmode"><button class="${TK.wb?"":"on"}" data-a="rwb" data-v="0">${ic("mic")}<span>${t("acap")}</span></button><button class="${TK.wb?"on":""}" data-a="rwb" data-v="1">${ic("wave")}<span>${t("withBeat")}</span></button></div>
   <p class="mut hn">${TK.wb?t("hintBeat"):t("hintAcap")}</p>${TK.wb&&!buf?`<p class="mut hn warn">${t("needBeat")}</p>`:""}
   <div class="row rcrow"><button class="recb${TK.rec?" on":""}" data-a="rec" aria-label="${t(TK.rec?"stopRec":"rec")}">${TK.rec?'<i class="sq"></i>':ic("mic")}</button><span class="rtm" id="rtm">${TK.rec?fmt((performance.now()-TK.t0)/1000):"0:00"}</span><label class="pill">${ic("plus")}${t("importVoice")}<input type="file" accept="audio/*" data-c="takein" hidden></label></div>
-  ${V.micFail?`<div class="mhelp">${t("micHelp")}</div>`:""}
+  ${V.micFail?`<div class="mhelp">${ic("warn")}<div>${t("micHelp")}</div></div>`:""}
   <div class="mixc"><b>${t("mixT")}</b><div class="mixr"><span class="mut">${t("mixF")}</span>${sg("mixf",[[0,t("fOff")],[1,t("fSoft")],[2,t("fPro")]],mx.f)}</div><div class="mixr"><span class="mut">${t("mixBal")}</span><input type="range" min="0" max="100" value="${Math.round(mx.bal*100)}" data-i="mixbal" aria-label="${t("mixBal")}"></div><p class="mut hn">${t("mixHint")}</p></div>
   ${ts.length?ts.map(takeRow).join(""):`<p class="mut">${t("noTakes")}</p>`}</div>`;
 }
@@ -3715,15 +4018,16 @@ function stopTake(){
   if(bgn)try{bgn.gain.value=1}catch(e){}
   if(TK.url){URL.revokeObjectURL(TK.url);TK.url=null}
   if(TK.pb&&playing)pause();
-  TK.pid=null;TK.pb=false;
+  TK.pid=null;TK.pb=false;TK.vg=null;
 }
 async function recStart(){
   if(TK.rec||TK.cd)return;
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){micFail({name:"NoAPI"});return}
   const wbm=TK.wb&&buf;
-  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:!!wbm,noiseSuppression:!!wbm,autoGainControl:false}})}catch(e){try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e2){micFail(e2);return}}
-  const mt=["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"].find(x=>MediaRecorder.isTypeSupported(x))||"";
-  let r;try{r=new MediaRecorder(st,mt?{mimeType:mt}:undefined)}catch(e){st.getTracks().forEach(x=>x.stop());micFail({name:"NoAPI"});return}
+  let st;try{st=await micStream(wbm)}catch(e){micFail(e);return}
+  const mt=micMime();
+  let r;try{r=micRecorder(st,mt)}catch(e){st.getTracks().forEach(x=>x.stop());micFail(e);return}
+  r.onerror=e=>{try{window.lyricReport&&lyricReport("mic","mic:recorder-"+((e&&e.error&&e.error.name)||"Error"))}catch(x){}try{recStop()}catch(x){}micFail((e&&e.error)||{name:"AbortError"})};
+
   stopTake();TK.stream=st;TK.chunks=[];TK.off=null;TK.bs=false;TK.sid=V.id;V.micFail=false;
   if(wbm){ /* cuenta atrás de 3 tiempos */
     TK.cd=1;for(let i=3;i>0&&TK.cd;i--){const e=$("#rtm");if(e)e.textContent=String(i);try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}await new Promise(ok=>setTimeout(ok,650))}
@@ -3732,7 +4036,8 @@ async function recStart(){
   }
   r.ondataavailable=e=>{if(e.data&&e.data.size)TK.chunks.push(e.data)};
   r.onstop=()=>recDone(r.mimeType||mt||"audio/webm");
-  TK.rec=r;TK.t0=performance.now();r.start(250);
+  TK.rec=r;TK.t0=performance.now();
+  try{r.start(250)}catch(e){TK.rec=null;st.getTracks().forEach(x=>x.stop());TK.stream=null;micFail(e);return}
   TK.tm=setInterval(()=>{const e=$("#rtm");if(e)e.textContent=fmt((performance.now()-TK.t0)/1000)},250);
   if(V.modal==="takes")modal();
 }
@@ -3755,7 +4060,8 @@ async function takePlay(id,wb){
   if(TK.pid===id&&TK.pb===wb&&TK.au&&!TK.au.paused){stopTake();modal();return}
   stopTake();
   const s=song(),k=(s.takes||[]).find(x=>x.id===id);if(!k)return;
-  const o=await aget("take-"+id);if(!o||!o.ab){msg(t("takeGone"),()=>pickFile("audio/*",f=>reUpTake(id,f)),t("reup"));return}
+  const _rc1=_audRecN;const o=await aget("take-"+id);if(!o||!o.ab){msgErr(t("takeGone"),()=>pickFile("audio/*",f=>reUpTake(id,f)),t("reup"));return}
+  if(_audRecN>_rc1){try{msgOk(t("reupOk"))}catch(e){}}
   TK.url=URL.createObjectURL(new Blob([o.ab],{type:o.type||k.mime}));
   const au=new Audio(TK.url);TK.au=au;TK.pid=id;TK.pb=!!wb;
   au.onended=()=>{stopTake();if(V.modal==="takes")modal()};
@@ -3765,7 +4071,7 @@ async function takePlay(id,wb){
     try{
       const ms=ctx.createMediaElementSource(au),vg=ctx.createGain(),ch=mx.f?vchain(ms,mx.f):null;
       (ch?ch.out:ms).connect(vg);vg.connect(ctx.destination);
-      TK.nodes=(ch?ch.nodes:[ms]).concat([vg]);TK.gi=ch?ch.gi:0;
+      TK.nodes=(ch?ch.nodes:[ms]).concat([vg]);TK.gi=ch?ch.gi:0;TK.vg=vg;
       const b=mx.bal;vg.gain.value=b<.5?b*2:1+(b-.5)*2;bgn.gain.value=b>.5?(1-b)*2:1;
     }catch(e){}
     seekTo(k.off);if(!playing)start();
@@ -3774,7 +4080,7 @@ async function takePlay(id,wb){
   try{
     if(withB&&lat<0)await new Promise(ok=>setTimeout(ok,-lat));
     await au.play()
-  }catch(e){stopTake();msg(t("badfmt"))}
+  }catch(e){stopTake();msgErr(t("badfmt"),null,null,t("badfmtHint"))}
   if(V.modal==="takes")modal();
 }
 Object.assign(D,{
@@ -3782,7 +4088,7 @@ acap:"A cappella|A cappella|清唱|بدون موسيقى|A cappella",
 hintAcap:"Solo tu voz, sin beat. Es la toma más limpia para mezclar después.|Just your voice, no beat. The cleanest take for mixing later.|只录人声，不带伴奏。最适合后期混音。|صوتك فقط بدون إيقاع. أنظف تسجيل للمزج لاحقاً.|Hanya suaramu tanpa beat. Rekaman paling bersih untuk dimixing.",
 hintBeat:"El beat suena mientras grabas (cuenta atrás de 3). Con auriculares queda limpio; sin ellos el micrófono recogerá parte del beat.|The beat plays while you record (3-count). With headphones it stays clean; without them the mic picks up some beat.|录音时播放伴奏（3拍倒数）。戴耳机更干净，否则麦克风会收进部分伴奏。|يعمل الإيقاع أثناء التسجيل (عد تنازلي 3). مع السماعات يبقى نظيفاً، وبدونها يلتقط الميكروفون جزءاً منه.|Beat diputar saat merekam (hitung mundur 3). Dengan headphone lebih bersih; tanpa itu mikrofon menangkap sebagian beat.",
 needBeat:"Carga un beat en la canción para grabar con él; si no, se grabará a cappella.|Load a beat in the song to record with it; otherwise it records a cappella.|请先在歌曲中加载伴奏，否则将清唱录制。|حمّل إيقاعاً في الأغنية للتسجيل معه، وإلا سيُسجَّل بدون موسيقى.|Muat beat di lagu untuk merekam bersamanya; jika tidak, direkam a cappella.",
-micHelp:"No se pudo usar el micrófono. Permítelo para esta página (en Safari: aA → Ajustes del sitio web → Micrófono → Permitir) y vuelve a pulsar grabar. También puedes grabar en Notas de voz e importar el audio.|The microphone could not be used. Allow it for this page (Safari: aA → Website Settings → Microphone → Allow) and press record again. You can also record in Voice Memos and import the audio.|无法使用麦克风。请为此页面允许麦克风（Safari：aA → 网站设置 → 麦克风 → 允许），然后再次点击录制。也可在语音备忘录录制后导入。|تعذّر استخدام الميكروفون. اسمح به لهذه الصفحة (سفاري: aA ← إعدادات الموقع ← الميكروفون ← سماح) ثم اضغط تسجيل مجدداً. يمكنك أيضاً التسجيل في المذكرات الصوتية واستيراد الملف.|Mikrofon tidak dapat dipakai. Izinkan untuk halaman ini (Safari: aA → Pengaturan Situs Web → Mikrofon → Izinkan) lalu tekan rekam lagi. Bisa juga merekam di Memo Suara lalu impor.",
+micHelp:"No se pudo usar el micrófono. Permítelo para esta página y vuelve a pulsar grabar. En Android: Ajustes → Aplicaciones → Lyricist (o Chrome) → Permisos → Micrófono → Permitir; en Chrome también puedes tocar el candado junto a la dirección → Permisos → Micrófono. En Safari: aA → Ajustes del sitio web → Micrófono → Permitir. También puedes grabar con la grabadora del dispositivo e importar el audio.|The microphone could not be used. Allow it for this page and press record again. On Android: Settings → Apps → Lyricist (or Chrome) → Permissions → Microphone → Allow; in Chrome you can also tap the padlock by the address → Permissions → Microphone. On Safari: aA → Website Settings → Microphone → Allow. You can also record with your device recorder and import the audio.|无法使用麦克风。请为此页面允许麦克风后再次点击录制。Android：设置 → 应用 → Lyricist（或 Chrome）→ 权限 → 麦克风 → 允许；也可在 Chrome 点地址栏旁的锁 → 权限 → 麦克风。Safari：aA → 网站设置 → 麦克风 → 允许。也可用设备录音机录制后导入。|تعذّر استخدام الميكروفون. اسمح به لهذه الصفحة ثم اضغط تسجيل مجدداً. في أندرويد: الإعدادات ← التطبيقات ← Lyricist (أو Chrome) ← الأذونات ← الميكروفون ← سماح؛ وفي Chrome يمكنك أيضاً لمس القفل بجانب العنوان ← الأذونات ← الميكروفون. في سفاري: aA ← إعدادات الموقع ← الميكروفون ← سماح. يمكنك أيضاً التسجيل بمسجل الجهاز واستيراد الملف.|Mikrofon tidak dapat dipakai. Izinkan untuk halaman ini lalu tekan rekam lagi. Di Android: Pengaturan → Aplikasi → Lyricist (atau Chrome) → Izin → Mikrofon → Izinkan; di Chrome bisa juga ketuk gembok di samping alamat → Izin → Mikrofon. Di Safari: aA → Pengaturan Situs Web → Mikrofon → Izinkan. Bisa juga merekam dengan perekam perangkat lalu impor.",
 mixT:"Escucha con beat|Listen with beat|伴奏试听|الاستماع مع الإيقاع|Dengar dengan beat",
 mixF:"Filtro de voz|Voice filter|人声滤波|فلتر الصوت|Filter suara",
 fOff:"Sin filtro|Off|关闭|بدون|Mati",fSoft:"Suave|Soft|柔和|خفيف|Lembut",fPro:"Estudio|Studio|录音棚|استوديو|Studio",
@@ -4027,7 +4333,7 @@ const TL={on:false};
 const canScroll=(t,stop)=>{for(let n=t;n&&n!==stop&&n.nodeType===1;n=n.parentElement){const cs=getComputedStyle(n);
   if((/(auto|scroll)/.test(cs.overflowY)&&n.scrollHeight>n.clientHeight+1)||(/(auto|scroll)/.test(cs.overflowX)&&n.scrollWidth>n.clientWidth+1))return true}return false};
 let tlL=null,tlOK=false;
-document.addEventListener("touchstart",e=>{const t=e.target;tlL=t.closest&&t.closest(".pl,.scr,.mo,.menu,.lyr");tlOK=tlL&&!tlL.matches(".lyr")?canScroll(t,tlL.parentElement):false},{passive:true});
+document.addEventListener("touchstart",e=>{const t=e.target;if(t.closest&&t.closest("input,textarea,select")){tlL=null;return}tlL=t.closest&&t.closest(".pl,.scr,.mo,.menu,.lyr");tlOK=tlL&&!tlL.matches(".lyr")?canScroll(t,tlL.parentElement):false},{passive:true});
 document.addEventListener("touchmove",e=>{
   if(TL.on){e.preventDefault();return}
   const L=tlL;if(!L)return;
@@ -4076,7 +4382,7 @@ function slBuild(t){
   slLayer=L;slChain=[];
   for(let n=t;n;n=n.parentElement){slChain.push(n);if(n===L)break}
   const f=t.closest("input,textarea,select");
-  slField=!!(f&&document.activeElement===f);slFieldEl=slField?f:null;
+  slField=!!(f&&(document.activeElement===f||f.type==="range"));slFieldEl=slField?f:null;
 }
 function slCanMove(dx,dy){
   if(!slChain)return false;
@@ -4350,7 +4656,7 @@ async function abRestore(i,ask){
   await abSnap(true,"pre-restore");
   try{const S2=JSON.parse(x.j);if(!S2||!Array.isArray(S2.songs))throw 0;S2._mt=Date.now();S2._sy=0;localStorage.setItem(K2,JSON.stringify(S2));S=S2;try{window.lyricSyncFlush&&await window.lyricSyncFlush()}catch(e){}msg(t("restored2"));setTimeout(()=>location.reload(),500)}catch(e){msg(t("badBackup"))}
 }
-function msgAct(text,label,fn){msg(text);const e=$("#toast"),b=document.createElement("button");b.className="lk tu";b.textContent=label;b.onclick=()=>{e.hidden=true;fn()};e.appendChild(b);clearTimeout(toastT);toastT=setTimeout(()=>{e.hidden=true},10000)}
+function msgAct(text,label,fn){toastShow("info",text,{act:fn,lb:label})}
 let abRemShown=false;
 function abRemind(){
   const a=AB();if(abRemShown||!a.rem||abEmpty())return;
@@ -4365,6 +4671,7 @@ async function abUndoAuto(){
 }
 async function abBoot(){
   if(GUEST)return;
+  try{audSync()}catch(e){}
   if(ABM.autoPend){ABM.autoPend=0;abMeta();if(!abEmpty())setTimeout(()=>msgAct(t("abAuto"),t("undo"),abUndoAuto),1400)}
   if(abEmpty()){
     const signedIn=typeof UID!=="undefined"&&UID&&typeof NSX!=="undefined"&&NSX!==":guest";
@@ -4628,12 +4935,12 @@ const A={
   upsell:()=>msg(t("proSoon")),
   restorebuy:()=>msg(t("noBuys")),
   managesub:()=>{const u=/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&!/Android/.test(navigator.userAgent)?"https://apps.apple.com/account/subscriptions":"https://play.google.com/store/account/subscriptions";try{window.open(u,"_blank")}catch(e){}},
-  wipe:async()=>{if(V.cf!=="wipe"){V.cf="wipe";render();return}try{await new Promise(ok=>{const q=indexedDB.open(IDN,1);q.onsuccess=()=>{try{const x=q.result.transaction("a","readwrite");x.objectStore("a").clear();x.oncomplete=()=>ok();x.onerror=()=>ok()}catch(e){ok()}};q.onerror=()=>ok()})}catch(e){}try{localStorage.clear()}catch(e){}location.reload()},
+  wipe:async()=>{if(V.cf!=="wipe"){V.cf="wipe";render();return}try{await clearAudDBs()}catch(e){}try{localStorage.clear()}catch(e){}location.reload()},
 acctdel:async()=>{if(V.cf!=="acctdel"){V.cf="acctdel";render();clearTimeout(A.acctdel.t);A.acctdel.t=setTimeout(()=>{if(V.cf==="acctdel"){V.cf=null;render()}},8000);return}V.cf=null;if(!navigator.onLine||!cli()||!UID||NSX===":guest"){msg(t("needConn"));render();return}
 try{const c=cli(),me=UID;
 try{const r=await c.from("collabs").select("audio_path,voice_path").eq("user_id",me);const ps=(r.data||[]).flatMap(x=>[x.audio_path,x.voice_path].filter(Boolean));if(ps.length)await c.storage.from("collab").remove(ps)}catch(e){}
 try{const r=await c.from("beats").select("path").eq("user_id",me);const ps=(r.data||[]).map(x=>x.path).filter(Boolean);if(ps.length)await c.storage.from("beats").remove(ps)}catch(e){}
-for(const b of ["collab","beats"]){try{const l=await c.storage.from(b).list(me,{limit:1000});const ps=(l.data||[]).map(x=>me+"/"+x.name);if(ps.length)await c.storage.from(b).remove(ps)}catch(e){}}
+for(const b of ["collab","beats","audios"]){try{const l=await c.storage.from(b).list(me,{limit:1000});const ps=(l.data||[]).map(x=>me+"/"+x.name);if(ps.length)await c.storage.from(b).remove(ps)}catch(e){}}
 const del=async(t,col)=>{try{await c.from(t).delete().eq(col,me)}catch(e){}};
 await del("collab_joins","user_id");await del("collabs","user_id");await del("beats","user_id");
 await del("push_subscriptions","user_id");await del("public_songs","user_id");await del("collections","user_id");await del("collection_items","song_user");
@@ -4653,7 +4960,7 @@ await del("profiles","user_id");await del("user_data","user_id");
    los datos ya están borrados y queda la vía por correo de la política. */
 try{await c.functions.invoke("delete-account")}catch(e){}
 }catch(e){}
-try{await new Promise(ok=>{const q=indexedDB.open(IDN,1);q.onsuccess=()=>{try{const x=q.result.transaction("a","readwrite");x.objectStore("a").clear();x.oncomplete=()=>ok();x.onerror=()=>ok()}catch(e){ok()}};q.onerror=()=>ok()})}catch(e){}
+try{await clearAudDBs()}catch(e){}
 try{localStorage.clear()}catch(e){}
 try{if(window.lyricSB)await window.lyricSB.auth.signOut()}catch(e){}
 location.reload()},
@@ -4743,7 +5050,7 @@ location.reload()},
   cexp:()=>exportCover(),
   trash:()=>{V.prev=V.name==="settings"?"settings":"home";V.cf="";V.menu=false;V.name="trash";render();scrollTo(0,0)},
   trest:(id,v)=>restoreTrash(v),
-  tdel:(id,v)=>{if(V.cf!==v){V.cf=v;render();return}const k=S.trash.findIndex(x=>x.id===v);if(k>=0){const it=S.trash.splice(k,1)[0];if(it.kind==="audio")adel(it.data.id)}V.cf="";save();render()},
+  tdel:(id,v)=>{if(V.cf!==v){V.cf=v;render();return}const k=S.trash.findIndex(x=>x.id===v);if(k>=0){const it=S.trash.splice(k,1)[0];purgeItem(it)}V.cf="";save();render()},
   tempty:()=>{if(V.cf!=="all"){V.cf="all";render();return}purgeTrash(true);V.cf="";save();render()},
   undo:()=>{const h=uh();if(!h.u.length)return;h.r.push(h.cur);h.rf.push(h.cf);h.cur=h.u.pop();h.cf=h.uf.pop();const sh=sheet();sh.fmt=JSON.parse(h.cf);FT[sh.id]=h.cur;applyTxt(h.cur)},
   redo:()=>{const h=uh();if(!h.r.length)return;h.u.push(h.cur);h.uf.push(h.cf);h.cur=h.r.pop();h.cf=h.rf.pop();const sh=sheet();sh.fmt=JSON.parse(h.cf);FT[sh.id]=h.cur;applyTxt(h.cur)},
@@ -4801,7 +5108,7 @@ document.addEventListener("input",e=>{
   const x=e.target,i=x.dataset.i;if(!i)return;
   if(i==="search"){V.q=x.value;res()}
   else if(i==="wq")V.wq=x.value;
-  else if(i==="mixbal"){MIX().bal=+x.value/100;save()}
+  else if(i==="mixbal"){MIX().bal=+x.value/100;save();if(TK.vg&&TK.pb){const b=MIX().bal;TK.vg.gain.value=b<.5?b*2:1+(b-.5)*2;if(bgn)try{bgn.gain.value=b>.5?(1-b)*2:1}catch(e){}}}
   else if(i==="fname"){S.folders.find(f=>f.id===V.lf).name=x.value;save()}
   else if(i==="afname"){S.libFolders.find(f=>f.id===V.alf).name=x.value;save()}
   else if(i==="title"){song().title=x.value;touch()}
@@ -5174,9 +5481,16 @@ async function start(){
       const M=merge(R,S);M._mt=Date.now();M._sy=0;
       try{localStorage.setItem(K2+":antes-sync",JSON.stringify(S))}catch(e){}
       S=M;write(M);ready=true;applyState();try{msg(TX.merged[li()])}catch(e){}push();return}
-    const N=Object.assign({},R,{_mt:rmt,_sy:rmt});
+    /* Nunca sustituir el estado local por el remoto a secas: las entradas
+       locales de la biblioteca (cuyos archivos viven en este dispositivo)
+       se unen con las remotas para que ninguna actualización ni otro
+       dispositivo haga desaparecer audios que aquí sí están. */
+    const N=has(S)?merge(R,S):Object.assign({},R);
+    N._mt=rmt;N._sy=rmt;
     if(has(S))try{localStorage.setItem(K2+":antes-sync",JSON.stringify(S))}catch(e){}
-    S=N;write(N);ready=true;applyState();try{msg(TX.pulled[li()])}catch(e){}return}
+    S=N;write(N);ready=true;applyState();try{msg(TX.pulled[li()])}catch(e){}
+    if(has(S)&&(S.lib||[]).length!==(R.lib||[]).length)push();
+    return}
   ready=true;if(pend||(S._mt||0)!==(S._sy||0))push();
 }
 window.lyricSyncStart=()=>{setTimeout(()=>{start()},300)};
@@ -5897,7 +6211,7 @@ function renderFrag(ac,buf,start,len,onp){
       const t0=ac.currentTime+.08;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(1,t0+.25);g.gain.setValueAtTime(1,t0+len-.3);g.gain.linearRampToValueAtTime(0,t0+len);
       const r=new MediaRecorder(dst.stream,{mimeType:mt,audioBitsPerSecond:64000}),ch=[];
       r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
-      r.onstop=()=>{const b=new Blob(ch,{type:(r.mimeType||mt).split(";")[0]});fin(b.size>2000?b:wav8(buf,start,len))};
+      r.onstop=()=>{const b=new Blob(ch,{type:(r.mimeType||"audio/webm").split(";")[0]});fin(b.size>2000?b:wav8(buf,start,len))};
       r.onerror=()=>fin(wav8(buf,start,len));
       r.start();src.start(t0,start,len);
       const tS=Date.now();var iv=setInterval(()=>onp&&onp(Math.min(1,(Date.now()-tS)/1000/len)),200);
@@ -6007,11 +6321,11 @@ function openEditor(mode){
     else box.innerHTML=`<button class="pill" id="cxvrec">${icn("mic")}${cx("rec")}</button>`;
     const a=box.querySelector("#cxvrec"),b=box.querySelector("#cxvstop"),c=box.querySelector("#cxvrm");if(a)a.onclick=startRec;if(b)b.onclick=stopRec;if(c)c.onclick=()=>{if(st.vurl)URL.revokeObjectURL(st.vurl);st.voice=null;st.vurl="";vr()};bindPlayers(box)}
   async function startRec(){
-    const mt=recMime();if(!mt||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast(cx("mic"));return}
-    let ms;try{ms=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){toast(cx("mic"));return}
-    const r=new MediaRecorder(ms,{mimeType:mt,audioBitsPerSecond:32000}),ch=[],t0=Date.now();
+    let ms;try{ms=await micStream(true)}catch(e){try{window.lyricReport&&lyricReport("mic","mic:collab-"+((e&&e.name)||"Error"))}catch(x){}msgErr(cx("mic"));return}
+    let r;try{r=micRecorder(ms,micMime())}catch(e){ms.getTracks().forEach(x=>x.stop());try{window.lyricReport&&lyricReport("mic","mic:collab-"+((e&&e.name)||"Error"))}catch(x){}msgErr(cx("mic"));return}
+    const ch=[],t0=Date.now();
     r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
-    r.onstop=()=>{ms.getTracks().forEach(x=>x.stop());clearInterval(st.rec&&st.rec.iv);clearTimeout(st.rec&&st.rec.to);st.rec=null;const b=new Blob(ch,{type:(r.mimeType||mt).split(";")[0]});if(b.size>800&&b.size<=500000){st.voice=b;st.vurl=URL.createObjectURL(b)}vr()};
+    r.onstop=()=>{ms.getTracks().forEach(x=>x.stop());clearInterval(st.rec&&st.rec.iv);clearTimeout(st.rec&&st.rec.to);st.rec=null;const b=new Blob(ch,{type:(r.mimeType||"audio/webm").split(";")[0]});if(b.size>800&&b.size<=500000){st.voice=b;st.vurl=URL.createObjectURL(b)}vr()};
     r.start(250);st.rec={r,iv:setInterval(()=>{const e=$e("#cxvt");if(e)e.textContent=fmtT((Date.now()-t0)/1000)},250),to:setTimeout(stopRec,30000)};vr();
   }
   function stopRec(){if(st.rec){try{st.rec.r.state!=="inactive"&&st.rec.r.stop()}catch(e){}}}
@@ -7020,11 +7334,11 @@ function openMarket(tab){
       const sel=box.querySelector("#mkp"),tt=box.querySelector("#mkt");sel.onchange=()=>{const x=lib.find(z=>z.id===sel.value);if(x)tt.value=x.name||""};
       box.querySelector("#mku").onclick=async()=>{const x=lib.find(z=>z.id===sel.value),m=box.querySelector("#mkm"),bt=box.querySelector("#mku");if(!x)return;const raw=await aget(x.id);if(!raw){m.textContent=tx("fail");return}
         const blob=raw instanceof Blob?raw:new Blob([raw],{type:x.mime||"audio/mpeg"});if(blob.size>10485760){m.textContent=tx("tooBig");return}
-        bt.disabled=true;m.textContent=tx("uploading");const typ=(blob.type||x.mime||"audio/mpeg").split(";")[0],ext=/wav/.test(typ)?"wav":/ogg/.test(typ)?"ogg":/webm/.test(typ)?"webm":/mp4|m4a|aac/.test(typ)?"m4a":"mp3";
+        bt.disabled=true;m.textContent=tx("uploading");msgProg(tx("uploading"));const typ=(blob.type||x.mime||"audio/mpeg").split(";")[0],ext=/wav/.test(typ)?"wav":/ogg/.test(typ)?"ogg":/webm/.test(typ)?"webm":/mp4|m4a|aac/.test(typ)?"m4a":"mp3";
         const path=`${UID}/${(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2))}.${ext}`,mm=me();
         try{const u=await cli().storage.from("beats").upload(path,blob,{contentType:typ,upsert:false,cacheControl:"604800"});if(u.error)throw u.error;
-          const b=Math.round(+x.bpm||0);const r=await cli().from("beats").insert({user_id:UID,name:mm.name,handle:mm.handle,title:String(tt.value||x.name||"Beat").trim().slice(0,80),genre:String(box.querySelector("#mkg").value||"").trim().slice(0,40)||null,bpm:b>=20&&b<=400?b:null,music_key:String(x.key||"").slice(0,12)||null,path});if(r.error){cli().storage.from("beats").remove([path]);throw r.error}
-          m.textContent=tx("upOk");setTimeout(()=>{cur="mine";draw()},700)}catch(e){m.textContent=/size|large|413/i.test(String(e&&e.message))?tx("tooBig"):tx("fail");bt.disabled=false}};return}
+          const b=Math.round(+x.bpm||0);const r=await cli().from("beats").insert({user_id:UID,name:mm.name,handle:mm.handle,title:String(tt.value||x.name||"Beat").trim().slice(0,80),genre:String(box.querySelector("#mkg").value||"").trim().slice(0,40)||null,bpm:b>=20&&b<=400?b:null,music_key:String(x.key||"").slice(0,12)||null,path}).select("id").single();if(r.error){cli().storage.from("beats").remove([path]);throw r.error}if(r.data&&r.data.id){x.pubBeat=r.data.id;save()}
+          m.textContent=tx("upOk");msgOk(tx("upOk"));setTimeout(()=>{cur="mine";draw()},700)}catch(e){const em=/size|large|413/i.test(String(e&&e.message))?tx("tooBig"):tx("fail");m.textContent=em;bt.disabled=false;msgErr(em,()=>bt.click(),t("retry"))}};return}
     if(cur==="mine"){let list=[];try{const r=await cli().from("beats").select("id,user_id,name,handle,title,genre,bpm,music_key,path,uses,created_at").eq("user_id",UID).order("created_at",{ascending:false});list=r.data||[]}catch(e){}
       box.innerHTML=list.length?list.map(b=>beatCard(b,true)).join(""):`<p class="mut pubmsg">${tx("noMine")}</p>`;wireBeats(box,list,draw)}
   };
