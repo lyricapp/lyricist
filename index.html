@@ -1281,6 +1281,9 @@ html.pubopen,html.pubopen body{overflow:hidden}
 .gate.on .ggr{opacity:1;transform:none}
 .gtag{margin-top:6px;font-size:.88rem;opacity:.0;color:#a1968b;transition:opacity 1s ease .6s}
 .gate.on .gtag{opacity:1}
+.gspin{width:26px;height:26px;margin-top:20px;border-radius:50%;border:3px solid #f0b46a33;border-top-color:#f0b46a;animation:gsp 1s linear infinite}
+.gspin[hidden]{display:none}
+@keyframes gsp{to{transform:rotate(360deg)}}
 .glog{display:flex;flex-direction:column;align-items:center;gap:14px;max-height:0;opacity:0;overflow:hidden;pointer-events:none;transition:max-height .9s ease,opacity 1.1s ease .2s,margin .9s ease}
 .gate.show-login .glog{max-height:680px;opacity:1;pointer-events:auto;margin-top:34px}
 .gate.bye .glog{display:none}
@@ -1310,7 +1313,7 @@ html.pubopen,html.pubopen body{overflow:hidden}
 .gate.bye .gword,.gate.bye .gtag{opacity:0}
 @keyframes gbr{0%,100%{opacity:.8;transform:translate(-50%,-62%) scale(1)}50%{opacity:1;transform:translate(-50%,-62%) scale(1.07)}}
 @keyframes gdr{to{transform:translate3d(-340px,-340px,0)}}
-@media (prefers-reduced-motion:reduce){.gstars,.ghalo{animation:none}.gate,.ggr,.glog{transition:none}}
+@media (prefers-reduced-motion:reduce){.gstars,.ghalo{animation:none}.gate,.ggr,.glog{transition:none}.gspin{animation:none;opacity:.7}}
 .ovc{position:fixed;left:12px;right:12px;bottom:calc(var(--nv,84px) + 14px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;z-index:90;padding:14px 16px;border-radius:22px;background:var(--g2);border:1px solid var(--line);box-shadow:0 18px 44px -14px rgba(0,0,0,.55);display:grid;gap:10px;opacity:0;transform:translateY(24px) scale(.97);transition:opacity .4s var(--ease),transform .6s cubic-bezier(.3,1.22,.5,1);pointer-events:none}
 .ovc.warn{border-color:#e5484d66;box-shadow:0 18px 44px -14px rgba(0,0,0,.55),0 0 0 1px #e5484d33}
 .bkw{margin:0;padding:10px 12px;border-radius:14px;font-size:.84rem;line-height:1.45;background:#f0b46a1f;color:var(--fg)}
@@ -1590,6 +1593,7 @@ details.acc[open] .acv{transform:rotate(90deg)}
   <div class="gword">Lyricist</div>
   <div id="ggr" class="ggr"></div>
   <div id="gtag" class="gtag"></div>
+  <div id="gspin" class="gspin" hidden aria-hidden="true"></div>
   <div id="glog" class="glog">
    <p id="gwarn" class="gwarn" hidden></p>
    <button id="googleBtn" class="gbtn" type="button"></button>    <button id="mailBtn" class="gmb" type="button"></button>    <div id="gml" class="gml" hidden></div>
@@ -1808,8 +1812,8 @@ const ACCEPT="audio/*,video/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.mp4,.mov,.we
 
 /* v0.3: cuentas separadas por dispositivo */
 const SBK="sb-rzlyaklxfxfuwuocfemr-auth-token";
-let UID=null,ACCT={};
-try{const r=JSON.parse(localStorage.getItem(SBK)||"null"),u=r&&r.user;if(u&&u.id){UID=u.id;ACCT={id:u.id,email:u.email||""}}}catch(e){}
+let UID=null,ACCT={},HAS_SB=false;
+try{const r=JSON.parse(localStorage.getItem(SBK)||"null"),s=r&&(r.user?r:(r.currentSession||r.session||null)),u=s&&s.user;if(s&&(s.refresh_token||s.access_token))HAS_SB=true;if(u&&u.id){UID=u.id;ACCT={id:u.id,email:u.email||""}}}catch(e){}
 let OWN=null;try{OWN=localStorage.getItem("lyricist-owner")}catch(e){}
 if(UID&&!OWN){OWN=UID;try{localStorage.setItem("lyricist-owner",UID)}catch(e){}}
 const NSX=!UID?":guest":(UID===OWN?"":":"+UID.slice(0,8));
@@ -4985,6 +4989,9 @@ guest:["Entrar como invitado","Enter as guest","以访客身份进入","الدخ
 guestD:["Sin cuenta: solo puedes mirar. Nada se guarda.","No account: you can only look around. Nothing is saved.","无需账户:只能浏览。不会保存任何内容。","بدون حساب: يمكنك المشاهدة فقط. لا يُحفظ شيء.","Tanpa akun: kamu hanya bisa melihat-lihat. Tidak ada yang tersimpan.","Sans compte : tu peux seulement regarder. Rien n’est enregistré."],
 guestN:["Como invitado puedes probar todo Lyricist, pero nada se guarda: ni canciones, ni audios, ni ajustes. Al cerrar la app, todo desaparece. Para conservar tu trabajo, abre tu cuenta.","As a guest you can try all of Lyricist, but nothing is saved: no songs, no audio, no settings. When you close the app, it all disappears. To keep your work, open your account.","访客可以试用整个 Lyricist,但不会保存任何内容:歌曲、音频、设置都不会保存。关闭应用后一切都会消失。想要保留作品,请开设账户。","كضيف يمكنك تجربة Lyricist كله، لكن لا يُحفظ شيء: لا أغانٍ ولا صوتيات ولا إعدادات. عند إغلاق التطبيق يختفي كل شيء. لحفظ عملك، افتح حسابك.","Sebagai tamu kamu bisa mencoba seluruh Lyricist, tetapi tidak ada yang tersimpan: baik lagu, audio, maupun pengaturan. Saat aplikasi ditutup, semuanya hilang. Untuk menyimpan karyamu, buka akunmu.","En invité, tu peux essayer tout Lyricist, mais rien n’est enregistré : ni chansons, ni audios, ni réglages. Quand tu fermes l’app, tout disparaît. Pour garder ton travail, ouvre ton compte."],
 legal:["Al continuar, Lyricist usa tu cuenta de Google o tu correo solo para identificarte. Tus canciones se guardan en este dispositivo y se sincronizan con tu cuenta; los audios que compartas en collabs y beats se guardan en tu cuenta para poder reproducirlos. Versión de pruebas (beta). © Ricardo Jesús Ngundia Mitogo. Todos los derechos reservados.","By continuing, Lyricist uses your Google account or your email only to identify you. Your songs are stored on this device and synced with your account; audio you share in collabs and beats is stored with your account so it can be played. Test version (beta). © Ricardo Jesús Ngundia Mitogo. All rights reserved.","继续即表示 Lyricist 仅使用你的 Google 账户或邮箱来识别身份。你的歌曲保存在此设备上并与你的账户同步;你在 collab 和 beat 中分享的音频会保存在你的账户中以便播放。测试版(beta)。© Ricardo Jesús Ngundia Mitogo。保留所有权利。","بالمتابعة، يستخدم Lyricist حساب Google أو بريدك الإلكتروني للتعرّف عليك فقط. تُحفظ أغانيك على هذا الجهاز وتُزامَن مع حسابك؛ تُحفظ الملفات الصوتية التي تشاركها في التعاونات والإيقاعات في حسابك لتشغيلها. نسخة تجريبية (beta). © Ricardo Jesús Ngundia Mitogo. جميع الحقوق محفوظة.","Dengan melanjutkan, Lyricist memakai akun Google atau email-mu hanya untuk mengenalimu. Lagumu disimpan di perangkat ini dan disinkronkan dengan akunmu; audio yang kamu bagikan di collab dan beat disimpan di akunmu agar bisa diputar. Versi uji coba (beta). © Ricardo Jesús Ngundia Mitogo. Hak cipta dilindungi.","En continuant, Lyricist utilise ton compte Google ou ton e-mail uniquement pour t’identifier. Tes chansons sont stockées sur cet appareil et synchronisées avec ton compte ; les audios que tu partages dans les collabs et les beats sont stockés sur ton compte pour pouvoir être lus. Version de test (bêta). © Ricardo Jesús Ngundia Mitogo. Tous droits réservés."],
+recovering:["Recuperando tu sesión…","Restoring your session…","正在恢复你的登录…","جارٍ استعادة جلستك…","Memulihkan sesimu…","Restauration de ta session…"],
+expired:["Tu sesión ha caducado. Inicia sesión de nuevo para entrar en tu cuenta.","Your session has expired. Sign in again to enter your account.","你的登录已过期。请重新登录进入账户。","انتهت جلستك. سجّل الدخول مجددًا للدخول إلى حسابك.","Sesimu telah berakhir. Masuk lagi untuk membuka akunmu.","Ta session a expiré. Connecte-toi à nouveau pour entrer dans ton compte."],
+restoreFail:["No pudimos recuperar tu sesión. Comprueba tu conexión y vuelve a intentarlo.","We couldn't restore your session. Check your connection and try again.","无法恢复你的登录。请检查网络后重试。","تعذّرت استعادة جلستك. تحقق من اتصالك وحاول مجددًا.","Sesimu tidak bisa dipulihkan. Periksa koneksimu lalu coba lagi.","Impossible de restaurer ta session. Vérifie ta connexion et réessaie."],
 gr:[
 [["Las mejores letras nacen de noche","Silencio, beat y tú","La madrugada escucha"],["Buenos días","Arranca el día con una rima","Café y letra"],["Buenas tardes","A estas horas fluye mejor","La tarde pide un estribillo"],["Buenas noches","La noche es tuya","Una letra más antes de dormir"]],
 [["The best lyrics are born at night","Silence, beat and you","The small hours are listening"],["Good morning","Start the day with a rhyme","Coffee and lyrics"],["Good afternoon","It flows better at this hour","The afternoon is asking for a chorus"],["Good evening","The night is yours","One more verse before bed"]],
@@ -5000,7 +5007,8 @@ bye:[
 ["Sampai jumpa, lirik berikutnya menunggumu","Jangan lepaskan reff itu","Beat-mu akan tetap di sini","Kembalilah kapan saja, buku ini tak ke mana-mana"],
 ["À bientôt, ta prochaine ligne t’attend","Ne lâche pas ce refrain","Ton beat sera toujours là","Reviens quand tu veux, le carnet ne bouge pas"]]
 };
-const swap=()=>{try{if(sessionStorage.getItem('lyricist_rl'))return false;sessionStorage.setItem('lyricist_rl','1')}catch(e){}location.replace(location.origin+location.pathname);return true};
+const swap=()=>{try{const n=+(sessionStorage.getItem('lyricist_swap_n')||0);if(n>=3)return false;sessionStorage.setItem('lyricist_swap_n',String(n+1))}catch(e){}location.replace(location.origin+location.pathname);return true};
+const swapReset=()=>{try{sessionStorage.removeItem('lyricist_swap_n');sessionStorage.removeItem('lyricist_rl')}catch(e){}};
 const rnd=(arr,key)=>{let last=-1;try{last=+localStorage.getItem(key)}catch(e){}let i;do{i=Math.floor(Math.random()*arr.length)}while(arr.length>1&&i===last);try{localStorage.setItem(key,String(i))}catch(e){}return arr[i]};
 const hr=new Date().getHours(),band=hr<6?0:hr<13?1:hr<20?2:3;
 gate.dataset.band=band;
@@ -5018,18 +5026,65 @@ let keep=false;try{keep=localStorage.getItem(KEEP_KEY)==='true';keepChk.checked=
 let fired=false,booted=false;
 const hideGate=()=>{gate.classList.add('gone');try{window.lyricSyncStart&&window.lyricSyncStart()}catch(e){}if(!fired){fired=true;setTimeout(()=>{try{window.afterGate&&window.afterGate()}catch(e){}},500)}};
 const showLogin=()=>gate.classList.add('show-login');
-const stored=()=>{try{const r=JSON.parse(localStorage.getItem(SBK)||'null');return r&&r.user?r:null}catch(e){return null}};
+const stored=()=>{try{const r=JSON.parse(localStorage.getItem(SBK)||'null');if(!r)return null;const s=r.user?r:(r.currentSession||r.session||null);return s&&(s.user||s.refresh_token||s.access_token)?s:null}catch(e){return null}};
+const clearGuest=()=>{try{localStorage.removeItem('lyricist-guest')}catch(e){}};
+const markExpired=()=>{try{sessionStorage.setItem('lyricist_expired','1')}catch(e){}};
+const takeExpired=()=>{try{const v=sessionStorage.getItem('lyricist_expired')==='1';if(v)sessionStorage.removeItem('lyricist_expired');return v}catch(e){return false}};
+const spin=document.getElementById('gspin');
+const showRecovering=()=>{if(spin)spin.hidden=false;ggr.textContent=T.recovering[LI];gate.classList.add('on')};
+const hideSpin=()=>{if(spin)spin.hidden=true};
+const showExpired=()=>{const w=document.getElementById('gwarn');if(w){w.textContent=T.expired[LI];w.hidden=false}gate.classList.remove('gone');showLogin()};
+const showRestoreFail=()=>{const w=document.getElementById('gwarn');if(w){w.textContent=T.restoreFail[LI];w.hidden=false}gate.classList.remove('gone');showLogin()};
+const isDefinitiveAuthError=e=>{if(!e)return false;const st=e.status||e.code;const m=String(e.message||e.msg||e.error_description||'').toLowerCase();if(st===400||st===401||st===403)return true;return /invalid_grant|refresh token|already used|invalid refresh|session.*(not found|expired)|user.*not found/.test(m)};
 const sb=window.supabase&&window.supabase.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
 window.lyricSB=sb;
+/* Una sesión guardada válida manda sobre el estado invitado: ante un refresco
+   lento o un fallo transitorio se reintenta sin expulsar a invitado ni a la
+   puerta; solo un rechazo definitivo del servidor da la sesión por caducada. */
+async function resolveSession(hadStored){
+  if(!sb)return{session:stored(),definitive:!stored()};
+  let lastErr=null;
+  for(let a=0;a<4;a++){
+    try{
+      const r=await Promise.race([sb.auth.getSession(),delay(a===0?12000:8000).then(()=>{throw{__timeout:true}})]);
+      if(r&&r.data&&r.data.session)return{session:r.data.session,definitive:true};
+      if(r&&r.error){lastErr=r.error;if(isDefinitiveAuthError(r.error)&&!stored()){if(hadStored)markExpired();return{session:null,definitive:true,expired:hadStored}}}
+      else if(!stored()){if(hadStored)markExpired();return{session:null,definitive:true,expired:hadStored}}
+    }catch(e){lastErr=e;if(e&&e.__timeout&&stored())return{session:stored(),definitive:false};if(isDefinitiveAuthError(e)&&!stored()){if(hadStored)markExpired();return{session:null,definitive:true,expired:hadStored}}}
+    if(a<3){
+      showRecovering();await delay([800,1600,3000][a]);
+      try{
+        const rr=await Promise.race([sb.auth.refreshSession(),delay(8000).then(()=>{throw{__timeout:true}})]);
+        if(rr&&rr.data&&rr.data.session)return{session:rr.data.session,definitive:true};
+        if(rr&&rr.error){lastErr=rr.error;if(isDefinitiveAuthError(rr.error)&&!stored()){if(hadStored)markExpired();return{session:null,definitive:true,expired:hadStored}}}
+      }catch(e){lastErr=e;if(e&&e.__timeout&&stored())return{session:stored(),definitive:false};if(isDefinitiveAuthError(e)&&!stored()){if(hadStored)markExpired();return{session:null,definitive:true,expired:hadStored}}}
+    }
+  }
+  const st=stored();
+  if(st)return{session:st,definitive:false};
+  return{session:null,definitive:true,expired:hadStored,error:lastErr};
+}
 async function boot(){
-  const t0=Date.now();let session=null;
-  if(sb){try{const r=await Promise.race([sb.auth.getSession(),delay(5000).then(()=>{throw 0})]);session=r.data.session}catch(e){session=null}}
-  if(!session&&stored()&&(!navigator.onLine||!sb))session=stored();
-  if(session&&!keep&&!sessionStorage.getItem(ALIVE_KEY)){try{sb&&await sb.auth.signOut()}catch(e){}try{localStorage.removeItem(SBK)}catch(e){}session=null}
+  const t0=Date.now();
+  const hadStored=!!stored()||(typeof HAS_SB!=="undefined"&&HAS_SB)||/access_token=|code=/.test(location.hash+location.search);
+  setTimeout(()=>{if(!booted){if(spin)spin.hidden=false;if(hadStored){ggr.textContent=T.recovering[LI];gate.classList.add('on')}}},1200);
+  const res=await resolveSession(hadStored);
+  let session=res.session;
+  if(session&&!keep&&!sessionStorage.getItem(ALIVE_KEY)){try{sb&&await sb.auth.signOut()}catch(e){}try{localStorage.removeItem(SBK)}catch(e){}session=null;res.definitive=true;res.expired=false}
   try{sessionStorage.setItem(ALIVE_KEY,'1')}catch(e){}
   await delay(Math.max(0,2000-(Date.now()-t0)));
-  booted=true;
-  if(session){const id=session.user&&session.user.id;if(typeof UID!=="undefined"&&id&&UID!==id){if(swap())return}try{sessionStorage.removeItem('lyricist_rl')}catch(e){}hideGate()}else{if(typeof UID!=="undefined"&&UID){if(swap())return}let gst=false;try{gst=localStorage.getItem('lyricist-guest')==='1'}catch(e){}if(gst)hideGate();else showLogin()}
+  booted=true;hideSpin();
+  if(session){
+    clearGuest();
+    const id=session.user&&session.user.id;
+    if(!id||(typeof UID!=="undefined"&&UID!==id)){if(swap())return;showRestoreFail();return}
+    swapReset();hideGate();return;
+  }
+  const wasExpired=takeExpired();
+  if(typeof UID!=="undefined"&&UID){if(res.expired||wasExpired)markExpired();if(swap())return;showRestoreFail();return}
+  if(res.expired||wasExpired){clearGuest();showExpired();return}
+  let gst=false;try{gst=localStorage.getItem('lyricist-guest')==='1'}catch(e){}
+  if(gst&&!hadStored)hideGate();else showLogin();
 }
 if(guestBtn)guestBtn.addEventListener('click',()=>{try{localStorage.setItem('lyricist-guest','1');sessionStorage.setItem(ALIVE_KEY,'1')}catch(e){}location.reload()});
 window.lyricShowGate=()=>{gate.classList.remove('gone');showLogin()};
@@ -5102,9 +5157,23 @@ if(mailBtn&&gml&&glogEl){
   $g('gmC').addEventListener('input',e=>{const el=e.target,c=el.value.replace(/\D/g,"").slice(0,8);if(el.value!==c)el.value=c;err("");clearTimeout(acT);if(c.length===8)verifyCode();else if(c.length===6)acT=setTimeout(verifyCode,900)});
   const sg0=window.lyricShowGate;window.lyricShowGate=()=>{openMail(false);sg0()};
 }
+let authBusy=false;
+async function authRecover(){
+  if(authBusy||!booted)return;authBusy=true;
+  try{
+    const res=await resolveSession(!!stored());const session=res.session;
+    if(session){clearGuest();const id=session.user&&session.user.id;if(!id||(typeof UID!=="undefined"&&UID!==id)){if(!swap())showRestoreFail()}else{swapReset();hideGate()}}
+    else if(res.definitive){if(typeof UID!=="undefined"&&UID){if(!swap())showRestoreFail()}else if(res.expired){clearGuest();showExpired()}else{gate.classList.remove('gone');showLogin()}}
+  }finally{authBusy=false}
+}
 if(sb)sb.auth.onAuthStateChange((event,session)=>{
-  if(event==='SIGNED_IN'&&session&&session.user&&booted){if(typeof UID!=="undefined"&&UID!==session.user.id){if(!swap())hideGate()}else hideGate()}
-  if(event==='SIGNED_OUT'&&!gate.classList.contains('bye')){if(typeof UID!=="undefined"&&UID){if(!swap()){gate.classList.remove('gone');showLogin()}}else{gate.classList.remove('gone');showLogin()}}
+  if(event==='SIGNED_IN'||event==='TOKEN_REFRESHED'||event==='INITIAL_SESSION'||event==='USER_UPDATED'){
+    if(session&&session.user){clearGuest();if(booted){if(typeof UID!=="undefined"&&UID!==session.user.id){if(!swap())showRestoreFail()}else{swapReset();hideGate()}}}
+  } else if(event==='SIGNED_OUT'){
+    if(gate.classList.contains('bye'))return;
+    if(stored()){authRecover();return}
+    if(booted){if(typeof UID!=="undefined"&&UID){if(!swap())showRestoreFail()}else{gate.classList.remove('gone');showLogin()}}
+  }
 });
 window.lyricSignOut=async()=>{
   gate.classList.remove('gone','show-login','on');gate.classList.add('bye');
