@@ -6,6 +6,13 @@
 // Solo actúa sobre el usuario del token recibido: nadie puede borrar la
 // cuenta de otra persona. SUPABASE_URL, SUPABASE_ANON_KEY y
 // SUPABASE_SERVICE_ROLE_KEY los inyecta Supabase.
+//
+// Actualización 2026-12-19 (copia de audios en la nube): se añade el
+// contenedor «audios» al borrado de archivos. Sin esto, al borrar la
+// cuenta quedarían en Supabase las copias privadas de los audios y tomas
+// del usuario, y el «se borran tu cuenta y todos tus datos» de la
+// política de privacidad dejaría de ser cierto. El listado se pagina
+// para no quedarse en los primeros 1000 archivos.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -29,6 +36,22 @@ async function del(table: string, column: string, uid: string, fails: string[]):
   if (error) fails.push(`${table}.${column}`);
 }
 
+// Borra todos los archivos de la carpeta del usuario en un contenedor,
+// paginando el listado (1000 por página) hasta agotarlo.
+async function delBucket(bucket: string, uid: string, fails: string[]): Promise<void> {
+  for (let offset = 0; ; offset += 1000) {
+    const { data: files, error: listErr } = await admin.storage
+      .from(bucket)
+      .list(uid, { limit: 1000, offset });
+    if (listErr) { fails.push(`storage.${bucket}.list`); return; }
+    const paths = (files ?? []).map((f) => `${uid}/${f.name}`);
+    if (!paths.length) return;
+    const { error } = await admin.storage.from(bucket).remove(paths);
+    if (error) { fails.push(`storage.${bucket}`); return; }
+    if (paths.length < 1000) return;
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "method" }, 405);
@@ -44,14 +67,10 @@ Deno.serve(async (req) => {
   const uid = user.id;
   const fails: string[] = [];
 
-  // Archivos de audio: carpetas del usuario en los dos contenedores.
-  for (const bucket of ["collab", "beats"]) {
-    const { data: files } = await admin.storage.from(bucket).list(uid, { limit: 1000 });
-    const paths = (files ?? []).map((f) => `${uid}/${f.name}`);
-    if (paths.length) {
-      const { error } = await admin.storage.from(bucket).remove(paths);
-      if (error) fails.push(`storage.${bucket}`);
-    }
+  // Archivos del usuario: collabs y beats publicados, y la copia privada
+  // de sus audios de biblioteca y tomas de voz (contenedor «audios»).
+  for (const bucket of ["collab", "beats", "audios"]) {
+    await delBucket(bucket, uid, fails);
   }
 
   // Opiniones que otras personas dejaron en peticiones del usuario:

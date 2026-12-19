@@ -1962,7 +1962,12 @@ async function audCloudDown(k){
   }catch(e){return null}
 }
 /* Reconciliación al arrancar: sube lo local que la nube no tiene y baja lo
-   que falta en local. Mejor esfuerzo, sin bloquear la app. */
+   que falta en local. Mejor esfuerzo, sin bloquear la app.
+   Solo se suben los archivos de ESTA cuenta (su biblioteca, las tomas de
+   sus canciones, su papelera y su imagen de portada): la base canónica es
+   compartida por el dispositivo, así que subir todas las claves copiaría
+   los audios de otra cuenta que hubiera usado este móvil a la carpeta de
+   la cuenta actual. */
 let _audSyncDone=false;
 async function audSync(){
   if(_audSyncDone||GUEST)return;const sb=audSB();if(!sb||!navigator.onLine)return;
@@ -1973,12 +1978,17 @@ async function audSync(){
     const keys=await idbKeys(d);
     let cloud=new Set();
     try{const {data}=await sb.storage.from("audios").list(UID,{limit:1000});(data||[]).forEach(x=>x&&x.name&&cloud.add(x.name))}catch(e){}
-    for(const k of keys){
-      if(k==="snaps"||cloud.has(k))continue;
+    const want=[];
+    try{
+      (S.lib||[]).forEach(l=>l&&l.id&&want.push(l.id));
+      (S.songs||[]).forEach(s=>(s.takes||[]).forEach(t=>t&&t.id&&want.push("take-"+t.id)));
+      (S.trash||[]).forEach(it=>{if(!it||!it.data)return;if(it.kind==="audio"&&it.data.id)want.push(it.data.id);else if(it.kind==="take"&&it.data.id)want.push("take-"+it.data.id);else if(it.kind==="song")(it.data.takes||[]).forEach(t=>t&&t.id&&want.push("take-"+t.id))});
+      want.push("cover-img");
+    }catch(e){}
+    for(const k of want){
+      if(cloud.has(k)||!keys.includes(k))continue;
       const v=await idbGet(d,k);if(v!=null)audCloudUp(k,v);
     }
-    const want=[];
-    try{(S.lib||[]).forEach(l=>l&&l.id&&want.push(l.id));(S.songs||[]).forEach(s=>(s.takes||[]).forEach(t=>t&&t.id&&want.push("take-"+t.id)))}catch(e){}
     for(const k of want){
       if(keys.includes(k))continue;
       const v=await audCloudDown(k);if(v!=null)await idbPut(d,k,v);
@@ -2018,6 +2028,18 @@ async function adel(k){
   if(GUEST){GST_MEM.delete(k);return}
   try{const d=await idb();d.transaction("a","readwrite").objectStore("a").delete(k)}catch(e){}
   const sb=audSB();if(sb&&k!=="snaps")try{sb.storage.from("audios").remove([audPath(k)])}catch(e){}
+}
+/* Vacía los audios del dispositivo: la base canónica y las heredadas.
+   Lo usan «borrar datos del dispositivo» y el borrado de cuenta; antes
+   solo se limpiaba la base con el nombre de la sesión (IDN), así que los
+   audios de la base canónica sobrevivían en el móvil. */
+async function clearAudDBs(){
+  const names=new Set([AUD_DB,IDN,"cuaderno"]);
+  try{if(indexedDB.databases){const all=await indexedDB.databases();all.forEach(x=>{if(x&&x.name&&x.name.indexOf("cuaderno")===0)names.add(x.name)})}}catch(e){}
+  for(const name of names){
+    await new Promise(ok=>{try{const q=indexedDB.open(name,1);q.onsuccess=()=>{try{const x=q.result.transaction("a","readwrite");x.objectStore("a").clear();x.oncomplete=()=>{try{q.result.close()}catch(e){}ok()};x.onerror=()=>ok()}catch(e){ok()}};q.onerror=()=>ok()}catch(e){ok()}});
+  }
+  _idbP=null;
 }
 
 
@@ -3705,7 +3727,7 @@ async function lyImg(){
 const awave=l=>{const pk=l.pk&&l.pk.length>3?l.pk:null,sd=(l.id||"a").split("").reduce((a,x)=>a+x.charCodeAt(0),0);let h="";for(let i=0;i<24;i++){const v=pk?Math.min(1,Math.abs(+pk[Math.floor(i/24*pk.length)]||0)*1.1+.14):.28+.55*Math.abs(Math.sin(i*1.7+sd));h+=`<rect x="${(i*2.6+.6).toFixed(1)}" y="${(12-v*11).toFixed(1)}" width="1.6" height="${(v*22).toFixed(1)}" rx=".8"/>`}return`<svg viewBox="0 0 63 24" preserveAspectRatio="none" aria-hidden="true">${h}</svg>`};
 
 const OWNER="Ricardo Jesús Ngundia Mitogo",VER="0.3.9 beta",DATA_V=2;
-const LEGAL_TXT=[["Aviso legal",`Lyricist es una aplicación de composición musical en fase beta, desarrollada por ${OWNER}. La aplicación, su código, su diseño y su nombre pertenecen a su autor. Las letras, los audios y demás contenidos que publica cada usuario siguen siendo de su autor, que al publicarlos concede a Lyricist permiso para mostrarlos dentro de la app. El uso de Lyricist implica aceptar estos textos. La versión beta se ofrece tal cual, sin garantías, y puede cambiar o interrumpirse.`],["Privacidad",`Quién trata tus datos: ${OWNER}, autor de Lyricist. Contacto: applyricist@gmail.com.<br><br><b>Tu cuenta.</b> Puedes entrar con Google o con tu correo electrónico. Con Google recibimos tu nombre, tu correo y un identificador de Google para reconocerte (y tu foto de Google, si tu cuenta la tiene). Con tu correo, solo usamos esa dirección: te enviamos un código de un solo uso para entrar. Lyricist no guarda contraseñas. Al crear la cuenta eliges si eres oyente o artista, y lo puedes cambiar en Ajustes.<br><br><b>Modo invitado.</b> Si entras como invitado, no se guarda nada tuyo: ni canciones, ni audios, ni ajustes. Al cerrar la app, todo desaparece. La única excepción es el informe técnico anónimo si la app falla.<br><br><b>Tus canciones.</b> Se guardan en tu dispositivo y, si tienes sesión iniciada, se sincronizan con tu cuenta para que las tengas en todos tus dispositivos.<br><br><b>Tu perfil público.</b> Solo existe si lo activas, y muestra lo que tú escribes: nombre artístico, @usuario, foto, estilo, enlaces y demás campos del perfil. La ciudad la escribes tú a mano; la app no usa tu ubicación GPS. La ciudad solo se comparte para la función «cerca» si la activas, y puedes cambiarla o borrarla cuando quieras.<br><br><b>Lo que publicas.</b> Las letras publicadas, las colecciones públicas, los beats, los versos en cadenas y duelos, las participaciones en retos, las opiniones, las reacciones, los seguidores y los avisos se guardan asociados a tu cuenta. Si pones tu perfil en privado, tu contenido público deja de mostrarse.<br><br><b>Audios.</b> Los audios que subes a collabs y beats se guardan en almacenamiento privado y se reproducen con enlaces temporales. Si borras un audio, sus archivos se eliminan. Nunca grabamos audio sin que tú lo subas.<br><br><b>Notificaciones push.</b> Solo si las activas, guardamos la dirección de entrega de tu navegador y sus claves, asociadas a tu cuenta, para enviarte avisos. Los entrega el servicio de notificaciones de tu navegador o dispositivo (Apple, Google o Mozilla). Puedes desactivarlas en Ajustes, y al desactivarlas se borra esa suscripción.<br><br><b>Registro de errores.</b> Cuando la app falla, se envía un informe técnico anónimo (el mensaje y la traza del error, la página donde ocurrió, la versión de la app y el tipo de navegador) para poder arreglarlo. Está diseñado para no incluir tu identificador, tu correo ni lo que escribes.<br><br><b>Comentarios y denuncias.</b> Si nos envías un comentario, guardamos tu mensaje junto con tu correo de cuenta, la versión de la app, el idioma y datos técnicos del dispositivo, para responderte. Si denuncias un perfil, guardamos tu denuncia y tu cuenta, para poder moderar. Si bloqueas a una persona, guardamos ese bloqueo para que dejéis de veros e interactuar; puedes deshacerlo cuando quieras.<br><br><b>Almacenamiento en tu dispositivo.</b> No usamos cookies de seguimiento. Solo usamos el almacenamiento local necesario para tu sesión, tus ajustes y tus canciones.<br><br><b>Proveedores.</b> Google, si entras con Google. Supabase, para el inicio de sesión, el envío de los códigos de acceso por correo, la base de datos, los archivos y las notificaciones (datos alojados en la Unión Europea, Irlanda). Vercel, que aloja la web y puede registrar datos técnicos de conexión, como la dirección IP, por seguridad. Apple, Google o Mozilla, solo si activas las notificaciones push. Y si abres un perfil con música enlazada, los reproductores de Spotify, YouTube (en su modo sin cookies), Apple Music o SoundCloud pueden cargarse y tratar datos según sus propias políticas. No vendemos ni cedemos tus datos a nadie más; algunos proveedores pueden tratar datos fuera de la Unión Europea con las garantías que exige la ley europea.<br><br><b>Por qué podemos usarlos.</b> Porque son necesarios para que la app funcione (tu cuenta, tus canciones y lo que publicas); porque tú lo autorizas al activarlo (tu perfil público, la función «cerca» y las notificaciones push); y por interés legítimo en que la app sea segura y funcione bien (informes de error, moderación y registros técnicos).<br><br><b>Cuánto tiempo.</b> Mientras mantengas tu cuenta o tu contenido publicado. Guardamos copias de seguridad periódicas que se conservan un máximo de 4 semanas; los datos borrados desaparecen de ellas al renovarse.<br><br><b>Borrar tu cuenta.</b> En Ajustes, en «Privacidad y datos», toca «Eliminar mi cuenta y todos mis datos» y vuelve a tocar para confirmar. Se borran tu cuenta y tu registro de acceso, tu perfil, tus canciones sincronizadas, lo que hayas publicado, tus audios, tus avisos y tus datos del dispositivo. No se puede deshacer: exporta antes una copia de seguridad. Sin la app, escribe a applyricist@gmail.com desde el correo de tu cuenta con el asunto «Borrar mi cuenta»; lo haremos en un máximo de 30 días. Quedan solo excepciones mínimas: las copias de seguridad (máximo 4 semanas), las denuncias sobre tu cuenta y registros mínimos de actividad compartida (como el resultado de un duelo, ya sin tus letras ni tus audios), por seguridad y moderación.<br><br><b>Tus derechos.</b> Puedes pedir el acceso, la rectificación, la supresión, la portabilidad o la limitación de tus datos, u oponerte a su uso, desde la propia app o escribiendo al correo de contacto. Si crees que no hemos atendido bien tu petición, puedes reclamar ante la Agencia Española de Protección de Datos.<br><br><b>Menores.</b> Si tienes menos de 14 años, usa Lyricist con permiso de tus padres o tutores.<br><br><b>Cambios.</b> Esta política puede actualizarse. La versión vigente es la publicada en <a href="./privacidad.html" target="_blank" rel="noopener">lyricist.es/privacidad.html</a>, y este texto recoge lo mismo dentro de la app.`],["Condiciones de uso","Eres responsable del contenido que publiques: debe ser tuyo o contar con permiso de su autor. Queda prohibido publicar contenido ilegal, que vulnere derechos de terceros o que acose o dañe a otras personas. Ante una denuncia, podemos retirar el contenido y, en casos graves, limitar la cuenta. Eres responsable de la actividad realizada con tu cuenta. La versión beta se ofrece sin garantías y puede cambiar o interrumpirse."]];
+const LEGAL_TXT=[["Aviso legal",`Lyricist es una aplicación de composición musical en fase beta, desarrollada por ${OWNER}. La aplicación, su código, su diseño y su nombre pertenecen a su autor. Las letras, los audios y demás contenidos que publica cada usuario siguen siendo de su autor, que al publicarlos concede a Lyricist permiso para mostrarlos dentro de la app. El uso de Lyricist implica aceptar estos textos. La versión beta se ofrece tal cual, sin garantías, y puede cambiar o interrumpirse.`],["Privacidad",`Quién trata tus datos: ${OWNER}, autor de Lyricist. Contacto: applyricist@gmail.com.<br><br><b>Tu cuenta.</b> Puedes entrar con Google o con tu correo electrónico. Con Google recibimos tu nombre, tu correo y un identificador de Google para reconocerte (y tu foto de Google, si tu cuenta la tiene). Con tu correo, solo usamos esa dirección: te enviamos un código de un solo uso para entrar. Lyricist no guarda contraseñas. Al crear la cuenta eliges si eres oyente o artista, y lo puedes cambiar en Ajustes.<br><br><b>Modo invitado.</b> Si entras como invitado, no se guarda nada tuyo: ni canciones, ni audios, ni ajustes. Al cerrar la app, todo desaparece. La única excepción es el informe técnico anónimo si la app falla.<br><br><b>Tus canciones.</b> Se guardan en tu dispositivo y, si tienes sesión iniciada, se sincronizan con tu cuenta para que las tengas en todos tus dispositivos. Con tus audios pasa lo mismo, como se explica en el apartado «Audios».<br><br><b>Tu perfil público.</b> Solo existe si lo activas, y muestra lo que tú escribes: nombre artístico, @usuario, foto, estilo, enlaces y demás campos del perfil. La ciudad la escribes tú a mano; la app no usa tu ubicación GPS. La ciudad solo se comparte para la función «cerca» si la activas, y puedes cambiarla o borrarla cuando quieras.<br><br><b>Lo que publicas.</b> Las letras publicadas, las colecciones públicas, los beats, los versos en cadenas y duelos, las participaciones en retos, las opiniones, las reacciones, los seguidores y los avisos se guardan asociados a tu cuenta. Si pones tu perfil en privado, tu contenido público deja de mostrarse.<br><br><b>Audios.</b> Tus audios de la biblioteca (los beats y demás archivos que subes o conviertes) y tus tomas de voz se guardan en tu dispositivo y, si tienes sesión iniciada, se sube automáticamente una copia a un almacenamiento privado de Supabase en la Unión Europea (Irlanda), para que no se pierdan si cambias de móvil o si el navegador borra su almacenamiento, y para que puedas escucharlos en tus otros dispositivos. Incluye también los audios que ya tuvieras guardados antes de esta actualización: la primera vez que abras la app con tu sesión iniciada, se copiarán a la nube. La copia es privada: solo se puede acceder a ella con tu cuenta y no se muestra a nadie más. Los archivos muy grandes (más de 50 MB) se quedan solo en tu dispositivo. Lo mismo vale para la imagen de portada que prepares en el diseñador de portadas. Si borras un audio definitivamente (al vaciar la papelera, o cuando lleva 30 días en ella), se elimina de tu dispositivo y de la nube. Los audios que publicas en collabs y beats se guardan también en almacenamiento privado y se reproducen con enlaces temporales; si los borras, sus archivos se eliminan. Nunca grabamos audio sin que tú lo grabes o lo subas. En modo invitado no se sube nada a la nube: los audios de invitado solo viven mientras la app está abierta y desaparecen al cerrarla.<br><br><b>Notificaciones push.</b> Solo si las activas, guardamos la dirección de entrega de tu navegador y sus claves, asociadas a tu cuenta, para enviarte avisos. Los entrega el servicio de notificaciones de tu navegador o dispositivo (Apple, Google o Mozilla). Puedes desactivarlas en Ajustes, y al desactivarlas se borra esa suscripción.<br><br><b>Registro de errores.</b> Cuando la app falla, se envía un informe técnico anónimo (el mensaje y la traza del error, la página donde ocurrió, la versión de la app y el tipo de navegador) para poder arreglarlo. Está diseñado para no incluir tu identificador, tu correo ni lo que escribes. Cuando el micrófono no se puede usar (por ejemplo, si el permiso está denegado o el micrófono está ocupado), se envía un aviso técnico parecido con el nombre técnico del fallo, la página, la versión y el tipo de navegador, para poder corregir los problemas de grabación en cada modelo de móvil. Nunca incluye el audio ni nada de lo que grabes.<br><br><b>Comentarios y denuncias.</b> Si nos envías un comentario, guardamos tu mensaje junto con tu correo de cuenta, la versión de la app, el idioma y datos técnicos del dispositivo, para responderte. Si denuncias un perfil, guardamos tu denuncia y tu cuenta, para poder moderar. Si bloqueas a una persona, guardamos ese bloqueo para que dejéis de veros e interactuar; puedes deshacerlo cuando quieras.<br><br><b>Almacenamiento en tu dispositivo.</b> No usamos cookies de seguimiento. Solo usamos el almacenamiento local necesario para tu sesión, tus ajustes y tus canciones.<br><br><b>Proveedores.</b> Google, si entras con Google. Supabase, para el inicio de sesión, el envío de los códigos de acceso por correo, la base de datos, los archivos (incluida la copia privada de tus audios) y las notificaciones (datos alojados en la Unión Europea, Irlanda). Vercel, que aloja la web y puede registrar datos técnicos de conexión, como la dirección IP, por seguridad. Apple, Google o Mozilla, solo si activas las notificaciones push. Y si abres un perfil con música enlazada, los reproductores de Spotify, YouTube (en su modo sin cookies), Apple Music o SoundCloud pueden cargarse y tratar datos según sus propias políticas. No vendemos ni cedemos tus datos a nadie más; algunos proveedores pueden tratar datos fuera de la Unión Europea con las garantías que exige la ley europea.<br><br><b>Por qué podemos usarlos.</b> Porque son necesarios para que la app funcione (tu cuenta, tus canciones y lo que publicas); porque tú lo autorizas al activarlo (tu perfil público, la función «cerca» y las notificaciones push); y por interés legítimo en que la app sea segura y funcione bien (informes de error, moderación y registros técnicos).<br><br><b>Cuánto tiempo.</b> Mientras mantengas tu cuenta o tu contenido publicado. La copia en la nube de tus audios se conserva mientras mantengas tu cuenta y el audio en tu biblioteca: al borrar el audio definitivamente, o al borrar tu cuenta, esa copia se elimina. Guardamos copias de seguridad periódicas de los datos de las tablas (cuentas, canciones y publicaciones; no incluyen los archivos de audio), que se conservan un máximo de 4 semanas; los datos borrados desaparecen de ellas al renovarse.<br><br><b>Borrar tu cuenta.</b> En Ajustes, en «Privacidad y datos», toca «Eliminar mi cuenta y todos mis datos» y vuelve a tocar para confirmar. Se borran tu cuenta y tu registro de acceso, tu perfil, tus canciones sincronizadas, lo que hayas publicado, tus audios (incluida su copia en la nube), tus avisos y tus datos del dispositivo. No se puede deshacer: exporta antes una copia de seguridad. Sin la app, escribe a applyricist@gmail.com desde el correo de tu cuenta con el asunto «Borrar mi cuenta»; lo haremos en un máximo de 30 días. Quedan solo excepciones mínimas: las copias de seguridad (máximo 4 semanas), las denuncias sobre tu cuenta y registros mínimos de actividad compartida (como el resultado de un duelo, ya sin tus letras ni tus audios), por seguridad y moderación.<br><br><b>Tus derechos.</b> Puedes pedir el acceso, la rectificación, la supresión, la portabilidad o la limitación de tus datos, u oponerte a su uso, desde la propia app o escribiendo al correo de contacto. Si crees que no hemos atendido bien tu petición, puedes reclamar ante la Agencia Española de Protección de Datos.<br><br><b>Menores.</b> Si tienes menos de 14 años, usa Lyricist con permiso de tus padres o tutores.<br><br><b>Cambios.</b> Esta política puede actualizarse. La versión vigente es la publicada en <a href="./privacidad.html" target="_blank" rel="noopener">lyricist.es/privacidad.html</a>, y este texto recoge lo mismo dentro de la app.`],["Condiciones de uso","Eres responsable del contenido que publiques: debe ser tuyo o contar con permiso de su autor. Queda prohibido publicar contenido ilegal, que vulnere derechos de terceros o que acose o dañe a otras personas. Ante una denuncia, podemos retirar el contenido y, en casos graves, limitar la cuenta. Eres responsable de la actividad realizada con tu cuenta. La versión beta se ofrece sin garantías y puede cambiar o interrumpirse."]];
 const legal=()=>`<div class="legal"><b>Lyricist</b><span>${t("version")} ${VER}</span><span>© 2026 ${OWNER}</span><span>${t("rights")}</span><div class="lgd">${LEGAL_TXT.map(([h,b])=>`<details><summary>${h}</summary><p>${b}</p></details>`).join("")}</div><span class="lgn">Actualizado: diciembre de 2026</span></div>`;
 let lastAct={k:"",t:0};const FASTA=new Set(["ksp","fatog","labpick","rstep","rins","fx","fz","fclr","fal","fscope","skb","skf","fsw","fcp","stbar"]);
 Object.assign(D,{
@@ -3890,7 +3912,7 @@ function stopTake(){
   if(bgn)try{bgn.gain.value=1}catch(e){}
   if(TK.url){URL.revokeObjectURL(TK.url);TK.url=null}
   if(TK.pb&&playing)pause();
-  TK.pid=null;TK.pb=false;
+  TK.pid=null;TK.pb=false;TK.vg=null;
 }
 async function recStart(){
   if(TK.rec||TK.cd)return;
@@ -3942,7 +3964,7 @@ async function takePlay(id,wb){
     try{
       const ms=ctx.createMediaElementSource(au),vg=ctx.createGain(),ch=mx.f?vchain(ms,mx.f):null;
       (ch?ch.out:ms).connect(vg);vg.connect(ctx.destination);
-      TK.nodes=(ch?ch.nodes:[ms]).concat([vg]);TK.gi=ch?ch.gi:0;
+      TK.nodes=(ch?ch.nodes:[ms]).concat([vg]);TK.gi=ch?ch.gi:0;TK.vg=vg;
       const b=mx.bal;vg.gain.value=b<.5?b*2:1+(b-.5)*2;bgn.gain.value=b>.5?(1-b)*2:1;
     }catch(e){}
     seekTo(k.off);if(!playing)start();
@@ -4204,7 +4226,7 @@ const TL={on:false};
 const canScroll=(t,stop)=>{for(let n=t;n&&n!==stop&&n.nodeType===1;n=n.parentElement){const cs=getComputedStyle(n);
   if((/(auto|scroll)/.test(cs.overflowY)&&n.scrollHeight>n.clientHeight+1)||(/(auto|scroll)/.test(cs.overflowX)&&n.scrollWidth>n.clientWidth+1))return true}return false};
 let tlL=null,tlOK=false;
-document.addEventListener("touchstart",e=>{const t=e.target;tlL=t.closest&&t.closest(".pl,.scr,.mo,.menu,.lyr");tlOK=tlL&&!tlL.matches(".lyr")?canScroll(t,tlL.parentElement):false},{passive:true});
+document.addEventListener("touchstart",e=>{const t=e.target;if(t.closest&&t.closest("input,textarea,select")){tlL=null;return}tlL=t.closest&&t.closest(".pl,.scr,.mo,.menu,.lyr");tlOK=tlL&&!tlL.matches(".lyr")?canScroll(t,tlL.parentElement):false},{passive:true});
 document.addEventListener("touchmove",e=>{
   if(TL.on){e.preventDefault();return}
   const L=tlL;if(!L)return;
@@ -4253,7 +4275,7 @@ function slBuild(t){
   slLayer=L;slChain=[];
   for(let n=t;n;n=n.parentElement){slChain.push(n);if(n===L)break}
   const f=t.closest("input,textarea,select");
-  slField=!!(f&&document.activeElement===f);slFieldEl=slField?f:null;
+  slField=!!(f&&(document.activeElement===f||f.type==="range"));slFieldEl=slField?f:null;
 }
 function slCanMove(dx,dy){
   if(!slChain)return false;
@@ -4806,12 +4828,12 @@ const A={
   upsell:()=>msg(t("proSoon")),
   restorebuy:()=>msg(t("noBuys")),
   managesub:()=>{const u=/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&!/Android/.test(navigator.userAgent)?"https://apps.apple.com/account/subscriptions":"https://play.google.com/store/account/subscriptions";try{window.open(u,"_blank")}catch(e){}},
-  wipe:async()=>{if(V.cf!=="wipe"){V.cf="wipe";render();return}try{await new Promise(ok=>{const q=indexedDB.open(IDN,1);q.onsuccess=()=>{try{const x=q.result.transaction("a","readwrite");x.objectStore("a").clear();x.oncomplete=()=>ok();x.onerror=()=>ok()}catch(e){ok()}};q.onerror=()=>ok()})}catch(e){}try{localStorage.clear()}catch(e){}location.reload()},
+  wipe:async()=>{if(V.cf!=="wipe"){V.cf="wipe";render();return}try{await clearAudDBs()}catch(e){}try{localStorage.clear()}catch(e){}location.reload()},
 acctdel:async()=>{if(V.cf!=="acctdel"){V.cf="acctdel";render();clearTimeout(A.acctdel.t);A.acctdel.t=setTimeout(()=>{if(V.cf==="acctdel"){V.cf=null;render()}},8000);return}V.cf=null;if(!navigator.onLine||!cli()||!UID||NSX===":guest"){msg(t("needConn"));render();return}
 try{const c=cli(),me=UID;
 try{const r=await c.from("collabs").select("audio_path,voice_path").eq("user_id",me);const ps=(r.data||[]).flatMap(x=>[x.audio_path,x.voice_path].filter(Boolean));if(ps.length)await c.storage.from("collab").remove(ps)}catch(e){}
 try{const r=await c.from("beats").select("path").eq("user_id",me);const ps=(r.data||[]).map(x=>x.path).filter(Boolean);if(ps.length)await c.storage.from("beats").remove(ps)}catch(e){}
-for(const b of ["collab","beats"]){try{const l=await c.storage.from(b).list(me,{limit:1000});const ps=(l.data||[]).map(x=>me+"/"+x.name);if(ps.length)await c.storage.from(b).remove(ps)}catch(e){}}
+for(const b of ["collab","beats","audios"]){try{const l=await c.storage.from(b).list(me,{limit:1000});const ps=(l.data||[]).map(x=>me+"/"+x.name);if(ps.length)await c.storage.from(b).remove(ps)}catch(e){}}
 const del=async(t,col)=>{try{await c.from(t).delete().eq(col,me)}catch(e){}};
 await del("collab_joins","user_id");await del("collabs","user_id");await del("beats","user_id");
 await del("push_subscriptions","user_id");await del("public_songs","user_id");await del("collections","user_id");await del("collection_items","song_user");
@@ -4831,7 +4853,7 @@ await del("profiles","user_id");await del("user_data","user_id");
    los datos ya están borrados y queda la vía por correo de la política. */
 try{await c.functions.invoke("delete-account")}catch(e){}
 }catch(e){}
-try{await new Promise(ok=>{const q=indexedDB.open(IDN,1);q.onsuccess=()=>{try{const x=q.result.transaction("a","readwrite");x.objectStore("a").clear();x.oncomplete=()=>ok();x.onerror=()=>ok()}catch(e){ok()}};q.onerror=()=>ok()})}catch(e){}
+try{await clearAudDBs()}catch(e){}
 try{localStorage.clear()}catch(e){}
 try{if(window.lyricSB)await window.lyricSB.auth.signOut()}catch(e){}
 location.reload()},
@@ -4921,7 +4943,7 @@ location.reload()},
   cexp:()=>exportCover(),
   trash:()=>{V.prev=V.name==="settings"?"settings":"home";V.cf="";V.menu=false;V.name="trash";render();scrollTo(0,0)},
   trest:(id,v)=>restoreTrash(v),
-  tdel:(id,v)=>{if(V.cf!==v){V.cf=v;render();return}const k=S.trash.findIndex(x=>x.id===v);if(k>=0){const it=S.trash.splice(k,1)[0];if(it.kind==="audio")adel(it.data.id)}V.cf="";save();render()},
+  tdel:(id,v)=>{if(V.cf!==v){V.cf=v;render();return}const k=S.trash.findIndex(x=>x.id===v);if(k>=0){const it=S.trash.splice(k,1)[0];purgeItem(it)}V.cf="";save();render()},
   tempty:()=>{if(V.cf!=="all"){V.cf="all";render();return}purgeTrash(true);V.cf="";save();render()},
   undo:()=>{const h=uh();if(!h.u.length)return;h.r.push(h.cur);h.rf.push(h.cf);h.cur=h.u.pop();h.cf=h.uf.pop();const sh=sheet();sh.fmt=JSON.parse(h.cf);FT[sh.id]=h.cur;applyTxt(h.cur)},
   redo:()=>{const h=uh();if(!h.r.length)return;h.u.push(h.cur);h.uf.push(h.cf);h.cur=h.r.pop();h.cf=h.rf.pop();const sh=sheet();sh.fmt=JSON.parse(h.cf);FT[sh.id]=h.cur;applyTxt(h.cur)},
@@ -4979,7 +5001,7 @@ document.addEventListener("input",e=>{
   const x=e.target,i=x.dataset.i;if(!i)return;
   if(i==="search"){V.q=x.value;res()}
   else if(i==="wq")V.wq=x.value;
-  else if(i==="mixbal"){MIX().bal=+x.value/100;save()}
+  else if(i==="mixbal"){MIX().bal=+x.value/100;save();if(TK.vg&&TK.pb){const b=MIX().bal;TK.vg.gain.value=b<.5?b*2:1+(b-.5)*2;if(bgn)try{bgn.gain.value=b>.5?(1-b)*2:1}catch(e){}}}
   else if(i==="fname"){S.folders.find(f=>f.id===V.lf).name=x.value;save()}
   else if(i==="afname"){S.libFolders.find(f=>f.id===V.alf).name=x.value;save()}
   else if(i==="title"){song().title=x.value;touch()}
