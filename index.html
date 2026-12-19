@@ -275,7 +275,22 @@ body.mnu .pl:not(.bub){opacity:0;transform:translateY(26px) scale(.94);pointer-e
 .up{display:flex;justify-content:center;border-radius:14px;padding:12px;margin:12px 0;cursor:pointer}
 .li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
 .li .sm1 b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 32px);box-shadow:0 8px 24px rgba(0,0,0,.35);background:var(--fg);color:var(--g3);border-radius:12px;padding:8px 14px;z-index:40;font-size:.875rem}
+#toast{position:fixed;left:50%;transform:translate(-50%,14px) scale(.97);opacity:0;bottom:calc(104px + env(safe-area-inset-bottom,0px));width:min(440px,calc(100vw - 32px));background:var(--pl);color:var(--fg);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -14px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06);padding:12px 14px;z-index:80;font-size:.9rem;display:flex;gap:11px;align-items:flex-start;transition:transform .32s var(--sp),opacity .25s var(--ease);pointer-events:none}
+#toast.in{transform:translate(-50%,0) scale(1);opacity:1;pointer-events:auto}
+#toast[hidden]{display:none}
+#toast .tic{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--surf2);color:var(--ac)}
+#toast .tic .i{width:18px;height:18px}
+#toast.ok .tic{background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--acf);border-color:transparent}
+#toast.err .tic{background:color-mix(in srgb,var(--w1) 18%,transparent);color:var(--w1);border-color:color-mix(in srgb,var(--w1) 40%,transparent)}
+#toast .tbd{flex:1;min-width:0;padding-top:2px}
+#toast .ttx{line-height:1.4}
+#toast .thint{color:var(--mut);font-size:.8rem;margin-top:2px;line-height:1.35}
+#toast .tbar{height:5px;border-radius:99px;background:var(--line);margin-top:9px;overflow:hidden}
+#toast .tbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--ac),var(--ac2));transform-origin:left;animation:tprog 1.15s var(--ease) infinite alternate}
+[dir="rtl"] #toast .tbar i{transform-origin:right}
+@keyframes tprog{from{transform:scaleX(.18)}to{transform:scaleX(.82)}}
+#toast .tact{flex:none;align-self:center}
+#toast .tact:active{transform:scale(.96)}
 input:not([type=range]):not([type=color]):not(.ti),select,textarea:not(#ta){font-size:max(16px,1rem)!important}
 .ti{font-size:max(16px,1.15rem)}
 .pc{flex:none;min-width:176px;justify-content:flex-start;padding:10px;border-radius:14px;text-align:start}
@@ -561,7 +576,7 @@ img,svg,canvas{-webkit-user-drag:none;user-drag:none}
 .rmode button.on{color:var(--fg);background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.04));box-shadow:0 4px 10px -4px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.16)}
 .rmode button.on .i{color:var(--ac)}
 .hn{font-size:.8rem;margin:4px 0 8px}.hn.warn{color:var(--ac)}
-.mhelp{margin:6px 0;padding:10px 12px;border-radius:14px;background:var(--surf);font-size:.82rem;line-height:1.45}
+.mhelp{display:flex;gap:10px;align-items:flex-start;margin:8px 0;padding:12px 14px;border-radius:16px;background:var(--surf);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);font-size:.82rem;line-height:1.5}.mhelp .i{flex:none;width:18px;height:18px;margin-top:2px;color:var(--w1)}
 .mixc{margin:10px 0;padding:12px;border-radius:16px;background:var(--surf);display:grid;gap:8px}
 .mixr{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .mixr input[type=range]{flex:1;min-width:120px;accent-color:var(--ac)}
@@ -1728,7 +1743,7 @@ what:"Qué buscas|What are you looking for|搜索内容|ماذا تبحث؟|Cari
 language:"Idioma|Language|语言|اللغة|Bahasa",theme:"Tema|Theme|主题|المظهر|Tema",light:"Claro|Light|浅色|فاتح|Terang",dark:"Oscuro|Dark|深色|داكن|Gelap",gray:"Gris|Gray|灰色|رمادي|Abu-abu",
 textsize:"Tamaño del texto|Text size|文字大小|حجم النص|Ukuran teks",playermode:"Reproductor|Player|播放器|المشغّل|Pemutar",
 analyzing:"Analizando…|Analyzing…|正在分析…|جارٍ التحليل…|Menganalisis…",badfmt:"Formato no compatible con tu navegador.|Format not supported by your browser.|浏览器不支持该格式。|التنسيق غير مدعوم في متصفحك.|Format tidak didukung browser.",
-added:"Añadido a la biblioteca|Added to library|已添加到音频库|أُضيف إلى المكتبة|Ditambahkan ke perpustakaan",notsaved:"Audio no guardado. Súbelo de nuevo.|Audio not stored. Upload it again.|音频未保存，请重新上传。|الصوت غير محفوظ. ارفعه مرة أخرى.|Audio tidak tersimpan. Unggah lagi.",gone:"Este audio no está en este dispositivo. Súbelo de nuevo para escucharlo.|This audio isn't on this device. Upload it again to hear it.|此设备上没有这个音频，请重新上传。|هذا الصوت غير موجود على هذا الجهاز. ارفعه مرة أخرى للاستماع إليه.|Audio ini tidak ada di perangkat ini. Unggah lagi untuk mendengarnya.",reup:"Subir de nuevo|Upload again|重新上传|ارفعه مرة أخرى|Unggah lagi",reupOk:"Audio recuperado|Audio restored|音频已恢复|تمت استعادة الصوت|Audio dipulihkan",takeGone:"Esta toma no está en este dispositivo.|This take isn't on this device.|此设备上没有这个录音。|هذا التسجيل غير موجود على هذا الجهاز.|Take ini tidak ada di perangkat ini.",
+added:"Añadido a la biblioteca|Added to library|已添加到音频库|أُضيف إلى المكتبة|Ditambahkan ke perpustakaan",notsaved:"Audio no guardado. Súbelo de nuevo.|Audio not stored. Upload it again.|音频未保存，请重新上传。|الصوت غير محفوظ. ارفعه مرة أخرى.|Audio tidak tersimpan. Unggah lagi.",gone:"Este audio no está en este dispositivo. Súbelo de nuevo para escucharlo.|This audio isn't on this device. Upload it again to hear it.|此设备上没有这个音频，请重新上传。|هذا الصوت غير موجود على هذا الجهاز. ارفعه مرة أخرى للاستماع إليه.|Audio ini tidak ada di perangkat ini. Unggah lagi untuk mendengarnya.",reup:"Subir de nuevo|Upload again|重新上传|ارفعه مرة أخرى|Unggah lagi",reupOk:"Audio recuperado|Audio restored|音频已恢复|تمت استعادة الصوت|Audio dipulihkan",takeGone:"Esta toma no está en este dispositivo.|This take isn't on this device.|此设备上没有这个录音。|هذا التسجيل غير موجود على هذا الجهاز.|Take ini tidak ada di perangkat ini.",upSaving:"Guardando tu audio…|Saving your audio…|正在保存音频…|جارٍ حفظ الصوت…|Menyimpan audio…",upCloud:"Guardando copia en la nube…|Saving a cloud copy…|正在保存云端副本…|جارٍ حفظ نسخة في السحابة…|Menyimpan salinan di awan…",upCloudOk:"Copia guardada|Cloud copy saved|云端副本已保存|حُفظت النسخة في السحابة|Salinan awan tersimpan",upCloudErr:"No se pudo guardar la copia en la nube. Tu audio sigue en este dispositivo.|The cloud copy could not be saved. Your audio is still on this device.|云端副本未能保存。音频仍在此设备上。|تعذّر حفظ النسخة في السحابة. الصوت ما زال على هذا الجهاز.|Salinan awan gagal disimpan. Audio tetap ada di perangkat ini.",retry:"Reintentar|Try again|重试|إعادة المحاولة|Coba lagi",badfmtHint:"Prueba con un MP3, WAV o M4A.|Try an MP3, WAV or M4A file.|请尝试 MP3、WAV 或 M4A 文件。|جرّب ملف MP3 أو WAV أو M4A.|Coba berkas MP3, WAV, atau M4A.",
 popup:"No se pudo abrir el navegador.|Could not open the browser.|无法打开浏览器。|تعذّر فتح المتصفح.|Tidak bisa membuka browser."};
 let L=0;const t=k=>{const a=(D[k]||k).split("|");return a[L]||(L===5&&typeof FR!=="undefined"&&FR[k])||a[1]||k};
 
@@ -1830,7 +1845,7 @@ var abDirty=false;const save=()=>{S._mt=Date.now();if(GUEST)return;try{localStor
 var FR={
 songs:"Chansons",audios:"Audios",artist:"Artiste",settings:"Réglages",search:"Chercher chansons, dossiers, réglages",filters:"Filtres",color:"Couleur",order:"Ordre",recent:"Plus récentes",old:"Plus anciennes",az:"A–Z",status:"État",any:"Tous",all:"Toutes",none:"Sans dossier",clear:"Effacer",folders:"Dossiers",newsong:"Nouvelle chanson",newfolder:"Nouveau dossier",empty:"Aucune chanson pour l’instant. Touche + pour créer la première.",nomatch:"Rien ne correspond à ta recherche.",open:"Ouvrir",del:"Supprimer",beat:"Beat",add:"Ajouter",sheet:"Feuille",delsheet:"Supprimer la feuille",untitled:"Sans titre",lyric:"Écris tes paroles ici…",tagsHint:"Les sections que tu insères apparaîtront ici.",
 tIntro:"Intro",tVerse:"Couplet",tChorus:"Refrain",tBridge:"Pont",tOutro:"Outro",info:"Infos de la chanson",genre:"Genre",producer:"Producteur du beat",key:"Tonalité",date:"Date",notes:"Notes",st0:"Brouillon",st1:"En cours",st2:"Terminée",aname:"Nom d’artiste",contact:"Contact",social:"Réseaux sociaux",bio:"Bio",local:"Enregistré sur cet appareil.",
-repeat:"Répéter",mark:"Marque",fix:"Fixe",float:"Flottant",flat:"Neutre",low:"Graves",mid:"Médiums",high:"Aigus",pick:"Choisir un audio",nomarks:"Aucune marque",upload:"Importer audio ou vidéo",libempty:"Ta bibliothèque est vide.",use:"Utiliser",mylib:"Ma bibliothèque",find:"Trouver de l’audio",findtxt:"Ouvre un site, télécharge le fichier et importe-le ici. Vérifie la licence de chaque audio.",what:"Que cherches-tu",language:"Langue",theme:"Thème",light:"Clair",dark:"Sombre",gray:"Gris",textsize:"Taille du texte",playermode:"Lecteur",analyzing:"Analyse…",badfmt:"Format non pris en charge par ton navigateur.",added:"Ajouté à la bibliothèque",notsaved:"Audio non enregistré. Importe-le à nouveau.",gone:"Cet audio n’est pas sur cet appareil. Importe-le à nouveau pour l’écouter.",reup:"Importer à nouveau",reupOk:"Audio récupéré",takeGone:"Cette prise n’est pas sur cet appareil.",popup:"Impossible d’ouvrir le navigateur.",holdSlot:"Maintiens pour changer le beat",
+repeat:"Répéter",mark:"Marque",fix:"Fixe",float:"Flottant",flat:"Neutre",low:"Graves",mid:"Médiums",high:"Aigus",pick:"Choisir un audio",nomarks:"Aucune marque",upload:"Importer audio ou vidéo",libempty:"Ta bibliothèque est vide.",use:"Utiliser",mylib:"Ma bibliothèque",find:"Trouver de l’audio",findtxt:"Ouvre un site, télécharge le fichier et importe-le ici. Vérifie la licence de chaque audio.",what:"Que cherches-tu",language:"Langue",theme:"Thème",light:"Clair",dark:"Sombre",gray:"Gris",textsize:"Taille du texte",playermode:"Lecteur",analyzing:"Analyse…",badfmt:"Format non pris en charge par ton navigateur.",added:"Ajouté à la bibliothèque",notsaved:"Audio non enregistré. Importe-le à nouveau.",gone:"Cet audio n’est pas sur cet appareil. Importe-le à nouveau pour l’écouter.",reup:"Importer à nouveau",reupOk:"Audio récupéré",takeGone:"Cette prise n’est pas sur cet appareil.",upSaving:"Enregistrement de ton audio…",upCloud:"Enregistrement d’une copie dans le cloud…",upCloudOk:"Copie enregistrée",upCloudErr:"La copie cloud n’a pas pu être enregistrée. Ton audio reste sur cet appareil.",retry:"Réessayer",badfmtHint:"Essaie un fichier MP3, WAV ou M4A.",popup:"Impossible d’ouvrir le navigateur.",holdSlot:"Maintiens pour changer le beat",
 sGen:"Général",sDisp:"Affichage et texte",sPlay:"Lecteur",sData:"Sauvegardes et données",noAFolders:"Crée des dossiers pour classer tes beats.",noSFolders:"Regroupe tes chansons dans des dossiers.",karaoke:"Paroles",title:"Lyricist",home:"Accueil",profile:"Profil",back:"Retour",photoAdd:"Ajouter une photo",photoChange:"Changer la photo",photoDel:"Retirer la photo",noName:"Sans nom",personal:"Infos personnelles",handle:"Nom d’utilisateur",email:"E-mail",phone:"Téléphone",country:"Pays",
 plan:"Abonnement",planFree:"Offre gratuite",planPro:"Offre Pro",planFreeTxt:"Tu as toutes les fonctions essentielles. Pro apportera plus d’espace et d’outils.",upsell:"Découvrir Lyricist Pro",proSoon:"Les abonnements seront activés une fois l’app publiée dans les stores.",manageSub:"Gérer l’abonnement",restoreBuy:"Restaurer les achats",noBuys:"Aucun achat trouvé.",payNote:"Les paiements passent par Google Play ou l’App Store ; Lyricist ne conserve jamais ta carte.",billing:"Facturation",billName:"Nom ou société",taxId:"N° fiscal (facultatif)",address:"Adresse",city:"Ville",zip:"Code postal",billNote:"Conservé uniquement sur cet appareil et utilisé pour tes factures.",privacy:"Confidentialité et données",wipe:"Supprimer toutes mes données",wipeSure:"Touche à nouveau pour tout supprimer définitivement",
 recDevice:"Enregistrer avec l’appareil",importVoice:"Importer un audio",micNone:"Aucun micro trouvé.",micApi:"Cet environnement ne permet pas d’enregistrer dans l’app. Utilise Enregistrer avec l’appareil ou ouvre l’app installée.",folderEmpty:"Ce dossier est vide. Crée une chanson ici.",compose:"Composer",toSong:"Utiliser dans une chanson",coverSet:"Pochette attribuée",library:"Bibliothèque",structure:"Structure",covers:"Pochettes",kCover:"Pochette",kThumb:"Miniature",kBanner:"Bannière",kPost:"Publication",kHeader:"En-tête",cnote:"Formats courants ; les plateformes peuvent les modifier.",cimg:"Choisir une image",cfill:"Remplir",cfitb:"Ajuster",czoom:"Zoom",creset:"Réinitialiser",cblur:"Fond flou",cguides:"Repères",cbg:"Fond",ctitle:"Titre",ctop:"Haut",cmid:"Centre",cbot:"Bas",cq:"Qualité",csave:"Enregistrer ou partager",badimg:"Impossible d’ouvrir l’image.",rolePh:"Rôle (ex. Compositeur)",cfail:"Impossible de créer l’image.",savedCovers:"Tes pochettes enregistrées",platformPreview:"Aperçu par plateforme",
@@ -1857,7 +1872,24 @@ const fname=id=>{const f=S.folders.find(x=>x.id===id);return f?f.name:""};
 const info=()=>{const s=song();s.info=s.info||{};return s.info};
 const dots2=(a,id,cur,k)=>{const c=cur&&PAL().includes(cur)?cur:"";return `<button class="pill xs tgb${c?" set":""}" data-a="labbub" data-v="${k}" data-id="${id}" style="--tc:${c||"var(--ac)"}">${c?`<i class="tgd"></i>`:ic("tag")}<span>${c&&lbl(c)?esc(lbl(c)):t("tagOne")}</span></button>`};
 const dots=(a,id,cur)=>PAL().map(c=>`<button class="dot${c===cur?" on":""}" style="background:${c}" data-a="${a}" data-id="${id}" data-v="${c}" aria-label="${t("color")}"></button>`).join("")+(a==="col"||a==="scol"?`<button class="dot add" data-a="labmodal" aria-label="${t("palAdd")}">${ic("plus")}</button>`:"");
-let toastT;function msg(x,act,lb){const e=$("#toast");e.textContent=x;if(x&&act){const b=document.createElement("button");b.className="lk tu";b.textContent=lb||t("undo");b.onclick=()=>{e.hidden=true;act()};e.appendChild(b)}e.hidden=!x;clearTimeout(toastT);if(x)toastT=setTimeout(()=>e.hidden=true,act?7000:3500)}
+let toastT;
+const TIC={ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',err:'<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4M12 17.1v.3"/>',prog:'<path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/>',info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8v.3"/>'};
+function toastHide(){const e=$("#toast");if(!e)return;e.classList.remove("in");clearTimeout(toastT);toastT=setTimeout(()=>{e.hidden=true},240)}
+function toastShow(kind,x,o){o=o||{};const e=$("#toast");if(!e)return;if(!x){toastHide();return}
+e.className=kind||"";e.innerHTML="";
+const icn=document.createElement("span");icn.className="tic";icn.innerHTML='<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+(TIC[kind]||TIC.info)+"</svg>";e.appendChild(icn);
+const bd=document.createElement("div");bd.className="tbd";
+const tx=document.createElement("div");tx.className="ttx";tx.textContent=x;bd.appendChild(tx);
+if(o.hint){const h=document.createElement("div");h.className="thint";h.textContent=o.hint;bd.appendChild(h)}
+if(kind==="prog"){const bar=document.createElement("div");bar.className="tbar";bar.innerHTML="<i></i>";bd.appendChild(bar)}
+e.appendChild(bd);
+if(o.act){const b=document.createElement("button");b.className="pill pri tact";b.textContent=o.lb||t("undo");b.onclick=()=>{toastHide();o.act()};e.appendChild(b)}
+e.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>e.classList.add("in")));
+clearTimeout(toastT);if(!o.stay)toastT=setTimeout(toastHide,o.act?9000:kind==="err"?6500:3600)}
+function msg(x,act,lb){toastShow(act?"info":"",x,{act,lb})}
+function msgOk(x){toastShow("ok",x)}
+function msgErr(x,act,lb,hint){toastShow("err",x,{act,lb,hint})}
+function msgProg(x){toastShow("prog",x,{stay:true})}
 
 /* ---------- Idioma, tema y tamaño de texto ---------- */
 function applyLang(){L=S.lang;document.documentElement.lang=LC[L];document.documentElement.dir=L===3?"rtl":"ltr";document.title=t("title")}
@@ -1942,14 +1974,21 @@ const GST_MEM=new Map();
 const audSB=()=>{try{return(!GUEST&&typeof UID!=="undefined"&&UID&&window.lyricSB&&window.lyricSB.storage)?window.lyricSB:null}catch(e){return null}};
 const audPath=k=>(typeof UID!=="undefined"?UID:"")+"/"+k;
 const audBlob=v=>v instanceof Blob?v:(v&&v.ab instanceof ArrayBuffer?new Blob([v.ab],{type:v.type||"audio/webm"}):new Blob([v]));
-let _audUpQ=Promise.resolve();
-function audCloudUp(k,v){
+let _audUpQ=Promise.resolve(),_audUpN=0,_audUpShown=false,_audUpT=null;
+function audCloudUp(k,v,force){
   const sb=audSB();if(!sb||k==="snaps")return;
+  _audUpN++;
+  if(_audUpN===1){clearTimeout(_audUpT);_audUpT=setTimeout(()=>{if(_audUpN>0){_audUpShown=true;try{msgProg(t("upCloud"))}catch(e){}}},1200)}
   _audUpQ=_audUpQ.then(async()=>{
+    let ok=false;
     try{
-      const b=audBlob(v);if(!b||!b.size||b.size>52428800)return;
-      await sb.storage.from("audios").upload(audPath(k),b,{contentType:b.type||"application/octet-stream",upsert:true,cacheControl:"604800"});
-    }catch(e){}
+      const b=audBlob(v);if(!b||!b.size||b.size>52428800)ok=true;
+      else{const r=await sb.storage.from("audios").upload(audPath(k),b,{contentType:b.type||"application/octet-stream",upsert:true,cacheControl:"604800"});ok=!(r&&r.error)}
+    }catch(e){ok=false}
+    _audUpN=Math.max(0,_audUpN-1);
+    if(!ok){try{window.lyricReport&&lyricReport("cloud","audup:fail")}catch(e){}
+      _audUpShown=false;try{msgErr(t("upCloudErr"),()=>audCloudUp(k,v,true),t("retry"))}catch(e){}return}
+    if(_audUpN===0&&_audUpShown){_audUpShown=false;try{msgOk(t("upCloudOk"))}catch(e){}}
   });
 }
 async function audCloudDown(k){
@@ -2076,35 +2115,35 @@ function mkPeaks(b){const ch=b.getChannelData(0),B=240,st=Math.max(1,Math.floor(
 const MISS=new Set();
 function pickFile(accept,fn){const inp=document.createElement("input");inp.type="file";inp.accept=accept;inp.hidden=true;document.body.appendChild(inp);inp.onchange=()=>{const f=inp.files[0];inp.remove();if(f)fn(f)};inp.click()}
 async function reUpFile(id,f){
-  msg(t("analyzing"));
+  msgProg(t("upSaving"));
   try{
     ensureCtx();const ab=await f.arrayBuffer(),b=await new Promise((ok,no)=>ctx.decodeAudioData(ab.slice(0),ok,no));
-    const saved=await aput(id,ab);if(!saved){msg(t("notsaved"));return}
+    const saved=await aput(id,ab);if(!saved){msgErr(t("notsaved"),()=>reUp(id),t("retry"));return}
     const l=S.lib.find(x=>x.id===id),ch=b.getChannelData(0);
     if(l){l.bpm=detectBPM(ch,b.sampleRate);l.key=detectKey(ch,b.sampleRate);l.dur=b.duration;l.pk=mkPeaks(b).filter((_,i)=>i%5===0).map(v=>+v.toFixed(2));l.video=/^video\//.test(f.type)||/\.(mp4|mov|m4v|webm|mkv|avi)$/i.test(f.name);l.mime=f.type}
-    MISS.delete(id);save();msg(t("reupOk"));if(V.name==="web")render();loadTrack(id);
-  }catch(e){msg(t("badfmt"))}
+    MISS.delete(id);save();msgOk(t("reupOk"));if(V.name==="web")render();loadTrack(id);
+  }catch(e){msgErr(t("badfmt"),()=>reUp(id),t("reup"),t("badfmtHint"))}
 }
 function reUp(id){pickFile(ACCEPT,f=>reUpFile(id,f))}
 async function reUpTake(id,f){
-  msg(t("analyzing"));
+  msgProg(t("upSaving"));
   try{
     const ab=await f.arrayBuffer();let dur=0;try{ensureCtx();const b=await new Promise((ok,no)=>ctx.decodeAudioData(ab.slice(0),ok,no));dur=b.duration}catch(e){}
-    const type=f.type||"audio/mp4",ok=await aput("take-"+id,{ab,type});if(!ok){msg(t("notsaved"));return}
+    const type=f.type||"audio/mp4",ok=await aput("take-"+id,{ab,type});if(!ok){msgErr(t("notsaved"),()=>pickFile("audio/*",ff=>reUpTake(id,ff)),t("retry"));return}
     const s=song(),k=s&&(s.takes||[]).find(x=>x.id===id);if(k){k.dur=dur;k.mime=type}
-    save();msg(t("reupOk"));if(V.modal==="takes")modal();else if(V.name==="song")render();
-  }catch(e){msg(t("badfmt"))}
+    save();msgOk(t("reupOk"));if(V.modal==="takes")modal();else if(V.name==="song")render();
+  }catch(e){msgErr(t("badfmt"),()=>pickFile("audio/*",ff=>reUpTake(id,ff)),t("reup"),t("badfmtHint"))}
 }
 async function loadTrack(id,quiet){
   pause();curId=id;buf=null;pos=0;peaks=[];vid.hidden=true;if(vurl){URL.revokeObjectURL(vurl);vurl=null}
   pUI();mkUI();ensureCtx();const ab=await aget(id);if(curId!==id)return;
   if(!ab){MISS.add(id);pUI();
     if(quiet){curId=null;if(S.last===id){S.last=null;save()}pUI();return}
-    msg(t("gone"),()=>reUp(id),t("reup"));return}
+    msgErr(t("gone"),()=>reUp(id),t("reup"));return}
   MISS.delete(id);S.last=id;save();
   const l=cur();
   if(l&&l.video){try{vurl=URL.createObjectURL(new Blob([ab.slice(0)],{type:l.mime||"video/mp4"}));vid.src=vurl;vid.hidden=false}catch(e){}}
-  try{const b=await new Promise((ok,no)=>ctx.decodeAudioData(ab,ok,no));if(curId===id){buf=b;peaks=mkPeaks(b)}}catch(e){msg(t("badfmt"))}
+  try{const b=await new Promise((ok,no)=>ctx.decodeAudioData(ab,ok,no));if(curId===id){buf=b;peaks=mkPeaks(b)}}catch(e){msgErr(t("badfmt"),null,null,t("badfmtHint"))}
   pUI();fit();
 }
 
@@ -2503,7 +2542,7 @@ document.addEventListener("touchmove",e=>{if(!sh||e.touches.length!==1)return;dy
 const shEnd=()=>{if(!sh)return;const s=sh;sh=null;if(!on)return;on=false;if(dy>90){s.style.transition="transform .22s var(--ease)";s.style.transform=`translateY(${s.offsetHeight+40}px)`;setTimeout(()=>{try{A.mclose()}catch(e){}},200)}else{s.style.transition="transform .25s var(--sp)";s.style.transform="";setTimeout(()=>{s.style.transition=""},260)}};
 document.addEventListener("touchend",shEnd,{passive:true});document.addEventListener("touchcancel",shEnd,{passive:true});})();
 async function upload(e){
-  const f=e.target.files[0];if(!f)return;msg(t("analyzing"));
+  const f=e.target.files[0];if(!f)return;msgProg(t("upSaving"));
   try{
     ensureCtx();
     const ab=await f.arrayBuffer(),b=await new Promise((ok,no)=>ctx.decodeAudioData(ab.slice(0),ok,no));
@@ -2511,9 +2550,9 @@ async function upload(e){
     await new Promise(r=>setTimeout(r,20));
     const saved=await aput(id,ab);
     S.lib.push({id,folder:(V.alf&&V.alf!=="none")?V.alf:"",name:f.name.replace(/\.[^.]+$/,""),bpm:detectBPM(ch,b.sampleRate),key:detectKey(ch,b.sampleRate),dur:b.duration,pk:mkPeaks(b).filter((_,i)=>i%5===0).map(v=>+v.toFixed(2)),video:/^video\//.test(f.type)||/\.(mp4|mov|m4v|webm|mkv|avi)$/i.test(f.name),mime:f.type,marks:[],color:"",created:Date.now()});
-    save();msg(saved?"":t("notsaved"));
-    if(V.modal==="slot")assign(id);else if(V.modal==="play")pickTrack(id);else{render();if(saved)msg(t("added"))}
-  }catch(err){msg(t("badfmt"))}
+    save();if(!saved)msgErr(t("notsaved"),()=>pickFile(ACCEPT,ff=>upload({target:{files:[ff]}})),t("retry"));
+    if(V.modal==="slot")assign(id);else if(V.modal==="play")pickTrack(id);else{render();if(saved)msgOk(t("added"))}
+  }catch(err){msgErr(t("badfmt"),()=>pickFile(ACCEPT,ff=>upload({target:{files:[ff]}})),t("reup"),t("badfmtHint"))}
 }
 function assign(id){song().beats[mslot]=id;V.pw=mslot;touch();V.modal=false;render();loadTrack(id)}
 function pickTrack(id){V.modal=false;render();loadTrack(id)}
@@ -2704,9 +2743,9 @@ async function takeFromFile(f){
     const ab=await f.arrayBuffer();let dur=0;
     try{ensureCtx();const b=await new Promise((ok,no)=>ctx.decodeAudioData(ab.slice(0),ok,no));dur=b.duration}catch(e){}
     const id=uid(),type=f.type||"audio/mp4",ok=await aput("take-"+id,{ab,type});
-    if(!ok){msg(t("notsaved"));return}
-    s.takes=s.takes||[];s.takes.push({id,name:t("take")+" "+(s.takes.length+1),dur,created:Date.now(),off:null,mime:type,chosen:false});s.updated=Date.now();save();V.micFail=false;render();
-  }catch(e){msg(t("badfmt"))}
+    if(!ok){msgErr(t("notsaved"),()=>takeFromFile(f),t("retry"));return}
+    s.takes=s.takes||[];s.takes.push({id,name:t("take")+" "+(s.takes.length+1),dur,created:Date.now(),off:null,mime:type,chosen:false});s.updated=Date.now();save();V.micFail=false;render();msgOk(t("added"));
+  }catch(e){msgErr(t("badfmt"),null,null,t("badfmtHint"))}
 }
 function setV(){
   const seg=(act,o,c)=>`<div class="row">${o.map(([v,l])=>`<button class="pill${String(v)===String(c)?" on":""}" data-a="${act}" data-v="${v}">${l}</button>`).join("")}</div>`;
@@ -3607,7 +3646,7 @@ function sqClearMinor(only){
     if(h&&!h.classList.contains("out")){const k=h.dataset&&h.dataset.hk;try{hintOff()}catch(e){}h.remove();if(k&&S.hints&&S.hints[k]){delete S.hints[k];save()}}}
   if(only!=="hint"){const f=document.querySelector(".tipf");
     if(f&&!f.classList.contains("out")){try{const T=TIP();if(sqTipPrev!==undefined&&T.last!==sqTipPrev){T.last=sqTipPrev;save()}}catch(e){}try{A.tipx()}catch(e){}f.remove()}}
-  const t=document.getElementById("toast");if(t&&!t.hidden){t.hidden=true;try{clearTimeout(toastT)}catch(e){}}
+  const t=document.getElementById("toast");if(t&&!t.hidden&&!t.classList.contains("prog")){t.classList.remove("in");t.hidden=true;try{clearTimeout(toastT)}catch(e){}}
 }
 function sqWelOff(){try{if(!WLC)return;const el=WLC.el,n=el.querySelector("#wnm");if(n&&n.value.trim()){S.artist.name=n.value.trim().slice(0,60);save()}WLC=null;el.remove();render()}catch(e){}}
 function sqCloseCard(n){const el=n.el;if(!el||!el.isConnected)return;
@@ -3762,7 +3801,7 @@ mo_party:'<path d="M4 20l4.2-11.3L15.3 16z"/><path d="M12.5 4.5l.7 2M18 8.6l-1.9
 mo_sleepy:'<path d="M17.8 14.6A7 7 0 019.4 6.2a7 7 0 108.4 8.4z"/><path d="M15 3.8h4L15 8h4"/>',
 mo_wink:'<circle cx="12" cy="12" r="8.5"/><circle cx="8.8" cy="10.2" r="1"/><path d="M13 10.6q1.5-1.6 3 0"/><path d="M8.2 14.2q3.8 3.6 7.6 0"/>',
 mo_groove:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r=".6"/><path d="M12 5.4a6.6 6.6 0 014.7 2"/>',
-check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',warn:'<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4M12 17.1v.3"/>',info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8v.3"/>',
 trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6"/><path d="M12 13v3.5M9 20h6M10 16.5h4V20h-4z"/>',
 flame:'<path d="M12 3c.8 2.8 4.5 5 4.5 9.3A4.5 4.5 0 0 1 7.5 12.6c0-1.8.9-3.1 2-4 .1 1.7.9 2.8 2 3.1-.2-3 .2-5.6.5-8.7z"/>',
 moon:'<path d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.3 6.3 0 0 0 10.1 10.1z"/>',
@@ -3846,7 +3885,7 @@ function micFail(e){
   V.micFail=true;const n=(e&&e.name)||"Error";
   try{window.lyricReport&&lyricReport("mic","mic:"+n+((e&&e.constraint)?" constraint="+e.constraint:""))}catch(x){}
   const key=(n==="NotFoundError"||n==="OverconstrainedError")?"micNone":(n==="NotReadableError"||n==="AbortError")?"micBusy":(n==="NoAPI"||n==="NotSupportedError"||!window.isSecureContext)?"micApi":"micDenied";
-  msg(t(key));
+  msgErr(t(key));
   if(V.modal==="takes")modal();
 }
 /* Micrófono robusto (Android incluido): escalera de restricciones, de las
@@ -3901,7 +3940,7 @@ function takesModal(m){
   <div class="rmode"><button class="${TK.wb?"":"on"}" data-a="rwb" data-v="0">${ic("mic")}<span>${t("acap")}</span></button><button class="${TK.wb?"on":""}" data-a="rwb" data-v="1">${ic("wave")}<span>${t("withBeat")}</span></button></div>
   <p class="mut hn">${TK.wb?t("hintBeat"):t("hintAcap")}</p>${TK.wb&&!buf?`<p class="mut hn warn">${t("needBeat")}</p>`:""}
   <div class="row rcrow"><button class="recb${TK.rec?" on":""}" data-a="rec" aria-label="${t(TK.rec?"stopRec":"rec")}">${TK.rec?'<i class="sq"></i>':ic("mic")}</button><span class="rtm" id="rtm">${TK.rec?fmt((performance.now()-TK.t0)/1000):"0:00"}</span><label class="pill">${ic("plus")}${t("importVoice")}<input type="file" accept="audio/*" data-c="takein" hidden></label></div>
-  ${V.micFail?`<div class="mhelp">${t("micHelp")}</div>`:""}
+  ${V.micFail?`<div class="mhelp">${ic("warn")}<div>${t("micHelp")}</div></div>`:""}
   <div class="mixc"><b>${t("mixT")}</b><div class="mixr"><span class="mut">${t("mixF")}</span>${sg("mixf",[[0,t("fOff")],[1,t("fSoft")],[2,t("fPro")]],mx.f)}</div><div class="mixr"><span class="mut">${t("mixBal")}</span><input type="range" min="0" max="100" value="${Math.round(mx.bal*100)}" data-i="mixbal" aria-label="${t("mixBal")}"></div><p class="mut hn">${t("mixHint")}</p></div>
   ${ts.length?ts.map(takeRow).join(""):`<p class="mut">${t("noTakes")}</p>`}</div>`;
 }
@@ -3954,7 +3993,7 @@ async function takePlay(id,wb){
   if(TK.pid===id&&TK.pb===wb&&TK.au&&!TK.au.paused){stopTake();modal();return}
   stopTake();
   const s=song(),k=(s.takes||[]).find(x=>x.id===id);if(!k)return;
-  const o=await aget("take-"+id);if(!o||!o.ab){msg(t("takeGone"),()=>pickFile("audio/*",f=>reUpTake(id,f)),t("reup"));return}
+  const o=await aget("take-"+id);if(!o||!o.ab){msgErr(t("takeGone"),()=>pickFile("audio/*",f=>reUpTake(id,f)),t("reup"));return}
   TK.url=URL.createObjectURL(new Blob([o.ab],{type:o.type||k.mime}));
   const au=new Audio(TK.url);TK.au=au;TK.pid=id;TK.pb=!!wb;
   au.onended=()=>{stopTake();if(V.modal==="takes")modal()};
@@ -3973,7 +4012,7 @@ async function takePlay(id,wb){
   try{
     if(withB&&lat<0)await new Promise(ok=>setTimeout(ok,-lat));
     await au.play()
-  }catch(e){stopTake();msg(t("badfmt"))}
+  }catch(e){stopTake();msgErr(t("badfmt"),null,null,t("badfmtHint"))}
   if(V.modal==="takes")modal();
 }
 Object.assign(D,{
@@ -4549,7 +4588,7 @@ async function abRestore(i,ask){
   await abSnap(true,"pre-restore");
   try{const S2=JSON.parse(x.j);if(!S2||!Array.isArray(S2.songs))throw 0;S2._mt=Date.now();S2._sy=0;localStorage.setItem(K2,JSON.stringify(S2));S=S2;try{window.lyricSyncFlush&&await window.lyricSyncFlush()}catch(e){}msg(t("restored2"));setTimeout(()=>location.reload(),500)}catch(e){msg(t("badBackup"))}
 }
-function msgAct(text,label,fn){msg(text);const e=$("#toast"),b=document.createElement("button");b.className="lk tu";b.textContent=label;b.onclick=()=>{e.hidden=true;fn()};e.appendChild(b);clearTimeout(toastT);toastT=setTimeout(()=>{e.hidden=true},10000)}
+function msgAct(text,label,fn){toastShow("info",text,{act:fn,lb:label})}
 let abRemShown=false;
 function abRemind(){
   const a=AB();if(abRemShown||!a.rem||abEmpty())return;
@@ -6214,8 +6253,8 @@ function openEditor(mode){
     else box.innerHTML=`<button class="pill" id="cxvrec">${icn("mic")}${cx("rec")}</button>`;
     const a=box.querySelector("#cxvrec"),b=box.querySelector("#cxvstop"),c=box.querySelector("#cxvrm");if(a)a.onclick=startRec;if(b)b.onclick=stopRec;if(c)c.onclick=()=>{if(st.vurl)URL.revokeObjectURL(st.vurl);st.voice=null;st.vurl="";vr()};bindPlayers(box)}
   async function startRec(){
-    let ms;try{ms=await micStream(true)}catch(e){try{window.lyricReport&&lyricReport("mic","mic:collab-"+((e&&e.name)||"Error"))}catch(x){}toast(cx("mic"));return}
-    let r;try{r=micRecorder(ms,micMime())}catch(e){ms.getTracks().forEach(x=>x.stop());try{window.lyricReport&&lyricReport("mic","mic:collab-"+((e&&e.name)||"Error"))}catch(x){}toast(cx("mic"));return}
+    let ms;try{ms=await micStream(true)}catch(e){try{window.lyricReport&&lyricReport("mic","mic:collab-"+((e&&e.name)||"Error"))}catch(x){}msgErr(cx("mic"));return}
+    let r;try{r=micRecorder(ms,micMime())}catch(e){ms.getTracks().forEach(x=>x.stop());try{window.lyricReport&&lyricReport("mic","mic:collab-"+((e&&e.name)||"Error"))}catch(x){}msgErr(cx("mic"));return}
     const ch=[],t0=Date.now();
     r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
     r.onstop=()=>{ms.getTracks().forEach(x=>x.stop());clearInterval(st.rec&&st.rec.iv);clearTimeout(st.rec&&st.rec.to);st.rec=null;const b=new Blob(ch,{type:(r.mimeType||"audio/webm").split(";")[0]});if(b.size>800&&b.size<=500000){st.voice=b;st.vurl=URL.createObjectURL(b)}vr()};
@@ -7227,11 +7266,11 @@ function openMarket(tab){
       const sel=box.querySelector("#mkp"),tt=box.querySelector("#mkt");sel.onchange=()=>{const x=lib.find(z=>z.id===sel.value);if(x)tt.value=x.name||""};
       box.querySelector("#mku").onclick=async()=>{const x=lib.find(z=>z.id===sel.value),m=box.querySelector("#mkm"),bt=box.querySelector("#mku");if(!x)return;const raw=await aget(x.id);if(!raw){m.textContent=tx("fail");return}
         const blob=raw instanceof Blob?raw:new Blob([raw],{type:x.mime||"audio/mpeg"});if(blob.size>10485760){m.textContent=tx("tooBig");return}
-        bt.disabled=true;m.textContent=tx("uploading");const typ=(blob.type||x.mime||"audio/mpeg").split(";")[0],ext=/wav/.test(typ)?"wav":/ogg/.test(typ)?"ogg":/webm/.test(typ)?"webm":/mp4|m4a|aac/.test(typ)?"m4a":"mp3";
+        bt.disabled=true;m.textContent=tx("uploading");msgProg(tx("uploading"));const typ=(blob.type||x.mime||"audio/mpeg").split(";")[0],ext=/wav/.test(typ)?"wav":/ogg/.test(typ)?"ogg":/webm/.test(typ)?"webm":/mp4|m4a|aac/.test(typ)?"m4a":"mp3";
         const path=`${UID}/${(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2))}.${ext}`,mm=me();
         try{const u=await cli().storage.from("beats").upload(path,blob,{contentType:typ,upsert:false,cacheControl:"604800"});if(u.error)throw u.error;
           const b=Math.round(+x.bpm||0);const r=await cli().from("beats").insert({user_id:UID,name:mm.name,handle:mm.handle,title:String(tt.value||x.name||"Beat").trim().slice(0,80),genre:String(box.querySelector("#mkg").value||"").trim().slice(0,40)||null,bpm:b>=20&&b<=400?b:null,music_key:String(x.key||"").slice(0,12)||null,path});if(r.error){cli().storage.from("beats").remove([path]);throw r.error}
-          m.textContent=tx("upOk");setTimeout(()=>{cur="mine";draw()},700)}catch(e){m.textContent=/size|large|413/i.test(String(e&&e.message))?tx("tooBig"):tx("fail");bt.disabled=false}};return}
+          m.textContent=tx("upOk");msgOk(tx("upOk"));setTimeout(()=>{cur="mine";draw()},700)}catch(e){const em=/size|large|413/i.test(String(e&&e.message))?tx("tooBig"):tx("fail");m.textContent=em;bt.disabled=false;msgErr(em,()=>bt.click(),t("retry"))}};return}
     if(cur==="mine"){let list=[];try{const r=await cli().from("beats").select("id,user_id,name,handle,title,genre,bpm,music_key,path,uses,created_at").eq("user_id",UID).order("created_at",{ascending:false});list=r.data||[]}catch(e){}
       box.innerHTML=list.length?list.map(b=>beatCard(b,true)).join(""):`<p class="mut pubmsg">${tx("noMine")}</p>`;wireBeats(box,list,draw)}
   };
