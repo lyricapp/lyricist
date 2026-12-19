@@ -838,3 +838,25 @@ html.thswap *,html.thswap *::before,html.thswap *::after{transition:none!importa
 
 /* Pulsación unificada (ver index.html, "pulsación Lyricist"): sin destello gris del navegador */
 button,a.psoc,.srow,.pubres,.pfsoc,.cmi .cmain,.ixnt .ixb,.tcc,.gguest,.extr,.thc{-webkit-tap-highlight-color:transparent}
+
+/* ===================================================================
+   iOS 26 en app instalada: hueco marrón al abrir Explorar
+   En standalone, iOS 26 mide las capas fijas con inset:0 contra el
+   viewport visual, que excluye la zona de la hora: la capa queda más
+   corta que la pantalla y su borde inferior deja un hueco (se veía en
+   el iPhone 17 Pro al abrir Explorar, con la página bloqueada por
+   pubopen). Con altura explícita de viewport grande (100vh/100lvh,
+   que en standalone incluye las zonas seguras) la capa llega siempre
+   al borde inferior. En el navegador 100vh es el viewport de layout,
+   el mismo que ya daba inset:0, así que nada cambia allí.
+   ========================================================================== */
+body::before,html::after,.scr,.mo,#splash,.fscr,#pubv,#publ,#cxed,#rted,.gate,#drw,#tour,#wel,#expv,#chv,.xov,#nbp,#tch{height:100vh;height:100lvh}
+/* iOS 26.0 además recorta las capas fijas totalmente opacas: una
+   transparencia mínima (invisible sobre el mismo fondo) lo evita */
+#expv.in,#pubv.in,#chv.in,.xov.in{opacity:.99}
+/* La barra inferior se ancla por abajo al viewport visual: con la
+   página bloqueada (pubopen) flota sobre el hueco. En app instalada
+   se ancla desde arriba con la altura grande, pegada al borde real.
+   --nv es la altura medida de la barra (fit()). */
+html.stda.pubopen #bar{top:calc(100vh - var(--nv,84px));top:calc(100lvh - var(--nv,84px));bottom:auto}
+html.stda.pubopen #bar::before{top:calc(100vh - var(--nv,84px) - 64px);top:calc(100lvh - var(--nv,84px) - 64px);bottom:auto}
