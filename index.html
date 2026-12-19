@@ -50,6 +50,10 @@
       } catch (e) { /* silencio: el vigilante nunca debe romper la app */ }
     }
 
+    /* Registro manual de fallos conocidos (p. ej. micrófono): mismo canal,
+       solo el nombre técnico del error, sin datos del usuario. */
+    window.lyricReport = function (kind, message) { send(kind || "app", message || "", "", null, null, ""); };
+
     window.addEventListener("error", function (e) {
       try {
         if (!e || !e.message) return; // ignora errores de carga de recursos (imágenes, etc.)
@@ -1831,9 +1835,9 @@ sGen:"Général",sDisp:"Affichage et texte",sPlay:"Lecteur",sData:"Sauvegardes e
 plan:"Abonnement",planFree:"Offre gratuite",planPro:"Offre Pro",planFreeTxt:"Tu as toutes les fonctions essentielles. Pro apportera plus d’espace et d’outils.",upsell:"Découvrir Lyricist Pro",proSoon:"Les abonnements seront activés une fois l’app publiée dans les stores.",manageSub:"Gérer l’abonnement",restoreBuy:"Restaurer les achats",noBuys:"Aucun achat trouvé.",payNote:"Les paiements passent par Google Play ou l’App Store ; Lyricist ne conserve jamais ta carte.",billing:"Facturation",billName:"Nom ou société",taxId:"N° fiscal (facultatif)",address:"Adresse",city:"Ville",zip:"Code postal",billNote:"Conservé uniquement sur cet appareil et utilisé pour tes factures.",privacy:"Confidentialité et données",wipe:"Supprimer toutes mes données",wipeSure:"Touche à nouveau pour tout supprimer définitivement",
 recDevice:"Enregistrer avec l’appareil",importVoice:"Importer un audio",micNone:"Aucun micro trouvé.",micApi:"Cet environnement ne permet pas d’enregistrer dans l’app. Utilise Enregistrer avec l’appareil ou ouvre l’app installée.",folderEmpty:"Ce dossier est vide. Crée une chanson ici.",compose:"Composer",toSong:"Utiliser dans une chanson",coverSet:"Pochette attribuée",library:"Bibliothèque",structure:"Structure",covers:"Pochettes",kCover:"Pochette",kThumb:"Miniature",kBanner:"Bannière",kPost:"Publication",kHeader:"En-tête",cnote:"Formats courants ; les plateformes peuvent les modifier.",cimg:"Choisir une image",cfill:"Remplir",cfitb:"Ajuster",czoom:"Zoom",creset:"Réinitialiser",cblur:"Fond flou",cguides:"Repères",cbg:"Fond",ctitle:"Titre",ctop:"Haut",cmid:"Centre",cbot:"Bas",cq:"Qualité",csave:"Enregistrer ou partager",badimg:"Impossible d’ouvrir l’image.",rolePh:"Rôle (ex. Compositeur)",cfail:"Impossible de créer l’image.",savedCovers:"Tes pochettes enregistrées",platformPreview:"Aperçu par plateforme",
 trash:"Corbeille",trashEmpty:"La corbeille est vide.",trashNote:"Les éléments sont supprimés automatiquement après 30 jours.",restore:"Restaurer",delForever:"Supprimer définitivement",emptyTrash:"Vider la corbeille",sure:"Sûr ?",undo:"Annuler",redo:"Rétablir",versions:"Versions",versionsNote:"Copies automatiques de ce texte. Touche-en une pour la récupérer.",versionsEmpty:"Aucune version enregistrée pour l’instant.",oneSong:"Chanson",oneFolder:"Dossier",oneAudio:"Audio",movedTrash:"Déplacé dans la corbeille",restored:"Restauré",bubble:"Bulle",lines:"lignes",words:"mots",syll:"Syllabes",rhymes:"Rimes",rColors:"Couleurs",rOwn:"Les tiennes",rCons:"Riches",rAsso:"Assonances",rNone:"Écris un vers pour voir les rimes",wlang:"Langue d’écriture",auto:"Automatique",
-takes:"Prises de voix",take:"Prise",rec:"Enregistrer",stopRec:"Arrêter",withBeat:"Avec le beat",headphones:"Utilise un casque pour que le beat ne s’entende pas dans l’enregistrement.",micDenied:"Pas d’accès au micro. Active-le dans les réglages de l’appareil.",noTakes:"Aucune prise pour l’instant. Enregistre la première.",best:"Choisie",oneTake:"Prise de voix",expPdf:"Paroles en PDF",expZip:"Projet .zip",backup:"Sauvegarde",backupAll:"Enregistrer une sauvegarde",backupNote:"Comprend chansons, audios, prises et pochette. Garde-la hors de l’appareil.",restoreWarn:"Cela remplacera tout le contenu actuel de l’app. Continuer ?",restored2:"Sauvegarde restaurée",badBackup:"Fichier de sauvegarde non valide",pdfLatin:"Le PDF n’accepte que l’alphabet latin ; exporté en .txt",working:"Préparation…",sheets:"Feuilles",textLbl:"Texte",rhymeWith:"Rime avec",label:"Étiquette",labels:"Étiquettes",clearF:"Retirer les filtres",withTake:"Avec prises de voix",noAudio:"Sans audio",ordLines:"Plus de lignes",ordWords:"Plus de mots",showTime:"Afficher le temps",photoT:"Ajuster la photo",apply:"Appliquer",
+takes:"Prises de voix",take:"Prise",rec:"Enregistrer",stopRec:"Arrêter",withBeat:"Avec le beat",headphones:"Utilise un casque pour que le beat ne s’entende pas dans l’enregistrement.",micDenied:"Pas d’accès au micro. Active-le dans les réglages de l’appareil.",micBusy:"Le micro est occupé par une autre app. Ferme-la et appuie à nouveau sur enregistrer.",noTakes:"Aucune prise pour l’instant. Enregistre la première.",best:"Choisie",oneTake:"Prise de voix",expPdf:"Paroles en PDF",expZip:"Projet .zip",backup:"Sauvegarde",backupAll:"Enregistrer une sauvegarde",backupNote:"Comprend chansons, audios, prises et pochette. Garde-la hors de l’appareil.",restoreWarn:"Cela remplacera tout le contenu actuel de l’app. Continuer ?",restored2:"Sauvegarde restaurée",badBackup:"Fichier de sauvegarde non valide",pdfLatin:"Le PDF n’accepte que l’alphabet latin ; exporté en .txt",working:"Préparation…",sheets:"Feuilles",textLbl:"Texte",rhymeWith:"Rime avec",label:"Étiquette",labels:"Étiquettes",clearF:"Retirer les filtres",withTake:"Avec prises de voix",noAudio:"Sans audio",ordLines:"Plus de lignes",ordWords:"Plus de mots",showTime:"Afficher le temps",photoT:"Ajuster la photo",apply:"Appliquer",
 moodT:"Humeur",m_spark:"Inspiré",m_fire:"En feu",m_calm:"Calme",m_rain:"Mélancolique",m_bolt:"Plein d’énergie",m_music:"En création",m_block:"Bloqué",m_none:"Sans humeur",miniP:"Mini",expandP:"Agrandir",palAdd:"Ajouter une étiquette",palDel:"Supprimer l’étiquette",palNone:"Aucune étiquette. Ajoute-en une.",palDeleted:"Étiquette supprimée",rxLvl:"Niveau",rk0:"Apprenti",rk1:"Rimeur",rk2:"Troubadour",rk3:"Poète",rk4:"Maître",rk5:"Légende",rxUp:"Niveau supérieur !",rxThis:"Cette chanson",version:"Version",rights:"Tous droits réservés",
-acap:"A cappella",hintAcap:"Juste ta voix, sans beat. La prise la plus propre pour mixer ensuite.",hintBeat:"Le beat joue pendant l’enregistrement (décompte de 3). Avec un casque, la prise reste propre ; sans, le micro capte un peu le beat.",needBeat:"Charge un beat dans la chanson pour enregistrer avec ; sinon l’enregistrement sera a cappella.",micHelp:"Le micro n’a pas pu être utilisé. Autorise-le pour cette page (Safari : aA → Réglages du site web → Micro → Autoriser) et appuie à nouveau sur enregistrer. Tu peux aussi enregistrer dans Dictaphone et importer l’audio.",mixT:"Écouter avec le beat",mixF:"Filtre de voix",fOff:"Désactivé",fSoft:"Doux",fPro:"Studio",mixBal:"Équilibre voix / beat",mixHint:"Nettoie les graves, le bourdonnement et les fuites du beat. Studio baisse aussi le niveau entre les phrases.",syncT:"Synchro",
+acap:"A cappella",hintAcap:"Juste ta voix, sans beat. La prise la plus propre pour mixer ensuite.",hintBeat:"Le beat joue pendant l’enregistrement (décompte de 3). Avec un casque, la prise reste propre ; sans, le micro capte un peu le beat.",needBeat:"Charge un beat dans la chanson pour enregistrer avec ; sinon l’enregistrement sera a cappella.",micHelp:"Le micro n’a pas pu être utilisé. Autorise-le pour cette page et appuie à nouveau sur enregistrer. Sur Android : Réglages → Applications → Lyricist (ou Chrome) → Autorisations → Micro → Autoriser ; dans Chrome, touche aussi le cadenas près de l’adresse → Autorisations → Micro. Sur Safari : aA → Réglages du site web → Micro → Autoriser. Tu peux aussi enregistrer avec le dictaphone de l’appareil et importer l’audio.",mixT:"Écouter avec le beat",mixF:"Filtre de voix",fOff:"Désactivé",fSoft:"Doux",fPro:"Studio",mixBal:"Équilibre voix / beat",mixHint:"Nettoie les graves, le bourdonnement et les fuites du beat. Studio baisse aussi le niveau entre les phrases.",syncT:"Synchro",
 m_love:"Amoureux",m_party:"En fête",m_sleepy:"Endormi",m_wink:"Taquin",m_groove:"Dans le groove",man:"Manuel",rnT:"Renommer",okT:"OK",faddT:"Ajouter des chansons",faddN:"Ajouter au dossier",faddNone:"Toutes tes chansons sont déjà ici.",fadded:"Ajouté au dossier",labAssign:"Attribuer une étiquette",kSlow:"Plus lent",kFast:"Plus rapide",
 stats:"Statistiques",trophies:"Trophées",trNew:"Nouveau trophée",stDone:"Terminées",stWords:"Mots",stStreak:"Jours d’affilée",stBeats:"Beats",stAct:"Activité",stActS:"Mots écrits",stTop:"Les plus travaillées",stLast:"Travaillées récemment",stLang:"Par langue",stState:"Par état",stNone:"Pas encore de données : écris un peu et reviens.",stNext:"avant le niveau",stMin:"min",stH:"h",stOther:"Autre",stToday:"Aujourd’hui",stUnl:"débloqués",lgEs:"Espagnol",lgEn:"Anglais",lgZh:"Chinois",lgAr:"Arabe",
 tr_first:"Premier vers",trd_first:"Crée ta première chanson",tr_w1k:"Plume",trd_w1k:"Écris 1 000 mots",tr_w10k:"Plume d’or",trd_w10k:"Écris 10 000 mots",tr_r25:"Rimeur",trd_r25:"Trouve 25 rimes",tr_r250:"Maître des rimes",trd_r250:"Trouve 250 rimes",tr_done1:"Terminée",trd_done1:"Marque une chanson comme terminée",tr_done10:"Album",trd_done10:"Termine 10 chansons",tr_str3:"Régularité",trd_str3:"Écris 3 jours d’affilée",tr_str7:"Inarrêtable",trd_str7:"Écris 7 jours d’affilée",tr_beat5:"Producteur",trd_beat5:"Aie 5 beats dans ta bibliothèque",tr_arch:"Architecte",trd_arch:"Utilise 5 sections dans une chanson",tr_poly:"Polyglotte",trd_poly:"Écris en 2 langues",tr_cover:"Pochettiste",trd_cover:"Donne une pochette à une chanson",tr_night:"Oiseau de nuit",trd_night:"Écris après minuit",tr_lvl5:"Vétéran",trd_lvl5:"Atteins le niveau 5",
@@ -1879,12 +1883,142 @@ function theme(x){GG++;
 applyLang();applyFs();
 {let x;try{x=localStorage.getItem("cuaderno-theme")}catch(e){}theme(GUEST?"dark":(THEMES.includes(x)?x:"dark"))}
 
-/* ---------- Almacén de audio (IndexedDB) ---------- */
-const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open(IDN,1);r.onupgradeneeded=()=>r.result.createObjectStore("a");r.onsuccess=()=>ok(r.result);r.onerror=()=>no()});
+/* ---------- Almacén de audio (IndexedDB) ----------
+   Los audios viven en UNA base canónica («cuaderno-audios»), independiente
+   del espacio de nombres de la sesión. Antes la base se llamaba como el
+   espacio de nombres (IDN): si la sesión cambiaba de id (otra cuenta en el
+   mismo móvil, sesión restaurada, clave de propietario perdida), la app
+   leía otra base vacía y los audios «se perdían» tras actualizar. Ahora:
+   - al primer uso se copian a la base canónica todas las claves de las
+     bases heredadas (cuaderno y cuaderno:<id>);
+   - si una clave no está en la canónica, se busca en las heredadas y se
+     copia (autorreparación);
+   - si tampoco está en el dispositivo, se descarga de la copia en la nube
+     (bucket privado «audios») y se guarda en local;
+   - todo audio guardado en local se sube a la nube en segundo plano.
+   Una sola conexión reutilizada, cerrada ante versionchange para que un
+   deleteDatabase nunca quede bloqueado. */
+const AUD_DB="cuaderno-audios";
+let _idbP=null;
+const idbOpen=name=>new Promise((ok,no)=>{
+  let done=false;const fin=(f,v)=>{if(!done){done=true;f(v)}};
+  const r=indexedDB.open(name,1);
+  r.onupgradeneeded=()=>{try{r.result.createObjectStore("a")}catch(e){}};
+  r.onsuccess=()=>{const d=r.result;d.onversionchange=()=>{try{d.close()}catch(e){}if(name===AUD_DB)_idbP=null};fin(ok,d)};
+  r.onerror=()=>fin(no,r.error);
+  r.onblocked=()=>setTimeout(()=>fin(no,new Error("blocked")),4000);
+});
+const idb=()=>{if(!_idbP)_idbP=idbOpen(AUD_DB).catch(e=>{_idbP=null;throw e});return _idbP};
+const idbGet=(d,k)=>new Promise(ok=>{try{const q=d.transaction("a").objectStore("a").get(k);q.onsuccess=()=>ok(q.result===undefined?null:q.result);q.onerror=()=>ok(null)}catch(e){ok(null)}});
+const idbPut=(d,k,v)=>new Promise(ok=>{try{const x=d.transaction("a","readwrite");x.objectStore("a").put(v,k);x.oncomplete=()=>ok(true);x.onerror=()=>ok(false);x.onabort=()=>ok(false)}catch(e){ok(false)}});
+const idbKeys=d=>new Promise(ok=>{try{const q=d.transaction("a").objectStore("a").getAllKeys();q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>ok([])}catch(e){ok([])}});
+async function legacyDBs(){
+  const names=new Set(["cuaderno",IDN]);
+  try{if(indexedDB.databases){const all=await indexedDB.databases();all.forEach(x=>{if(x&&x.name&&x.name.indexOf("cuaderno")===0&&x.name!==AUD_DB&&x.name!=="cuaderno:guest")names.add(x.name)})}}catch(e){}
+  names.delete(AUD_DB);names.delete("cuaderno:guest");
+  return[...names];
+}
+let _migP=null;
+const idbMigrate=()=>{
+  if(_migP)return _migP;
+  _migP=(async()=>{
+    try{
+      const d=await idb();
+      for(const name of await legacyDBs()){
+        let ld=null;try{ld=await idbOpen(name)}catch(e){continue}
+        try{
+          for(const k of await idbKeys(ld)){
+            if(await idbGet(d,k)==null){const v=await idbGet(ld,k);if(v!=null)await idbPut(d,k,v)}
+          }
+        }catch(e){}
+        try{ld.close()}catch(e){}
+      }
+    }catch(e){}
+  })();
+  return _migP;
+};
 const GST_MEM=new Map();
-async function aput(k,v){if(GUEST){GST_MEM.set(k,v);return true}try{const d=await idb();return await new Promise(ok=>{const x=d.transaction("a","readwrite");x.objectStore("a").put(v,k);x.oncomplete=()=>ok(true);x.onerror=()=>ok(false)})}catch(e){return false}}
-async function aget(k){if(GUEST)return GST_MEM.has(k)?GST_MEM.get(k):null;try{const d=await idb();return await new Promise(ok=>{const q=d.transaction("a").objectStore("a").get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)})}catch(e){return null}}
-async function adel(k){if(GUEST){GST_MEM.delete(k);return}try{const d=await idb();d.transaction("a","readwrite").objectStore("a").delete(k)}catch(e){}}
+/* Copia en la nube (bucket privado «audios», carpeta = id de usuario) */
+const audSB=()=>{try{return(!GUEST&&typeof UID!=="undefined"&&UID&&window.lyricSB&&window.lyricSB.storage)?window.lyricSB:null}catch(e){return null}};
+const audPath=k=>(typeof UID!=="undefined"?UID:"")+"/"+k;
+const audBlob=v=>v instanceof Blob?v:(v&&v.ab instanceof ArrayBuffer?new Blob([v.ab],{type:v.type||"audio/webm"}):new Blob([v]));
+let _audUpQ=Promise.resolve();
+function audCloudUp(k,v){
+  const sb=audSB();if(!sb||k==="snaps")return;
+  _audUpQ=_audUpQ.then(async()=>{
+    try{
+      const b=audBlob(v);if(!b||!b.size||b.size>52428800)return;
+      await sb.storage.from("audios").upload(audPath(k),b,{contentType:b.type||"application/octet-stream",upsert:true,cacheControl:"604800"});
+    }catch(e){}
+  });
+}
+async function audCloudDown(k){
+  const sb=audSB();if(!sb||k==="snaps")return null;
+  try{
+    const {data,error}=await sb.storage.from("audios").download(audPath(k));
+    if(error||!data)return null;
+    const ab=await data.arrayBuffer();
+    return k.indexOf("take-")===0?{ab,type:data.type||"audio/webm"}:ab;
+  }catch(e){return null}
+}
+/* Reconciliación al arrancar: sube lo local que la nube no tiene y baja lo
+   que falta en local. Mejor esfuerzo, sin bloquear la app. */
+let _audSyncDone=false;
+async function audSync(){
+  if(_audSyncDone||GUEST)return;const sb=audSB();if(!sb||!navigator.onLine)return;
+  _audSyncDone=true;
+  try{
+    await idbMigrate();
+    const d=await idb();
+    const keys=await idbKeys(d);
+    let cloud=new Set();
+    try{const {data}=await sb.storage.from("audios").list(UID,{limit:1000});(data||[]).forEach(x=>x&&x.name&&cloud.add(x.name))}catch(e){}
+    for(const k of keys){
+      if(k==="snaps"||cloud.has(k))continue;
+      const v=await idbGet(d,k);if(v!=null)audCloudUp(k,v);
+    }
+    const want=[];
+    try{(S.lib||[]).forEach(l=>l&&l.id&&want.push(l.id));(S.songs||[]).forEach(s=>(s.takes||[]).forEach(t=>t&&t.id&&want.push("take-"+t.id)))}catch(e){}
+    for(const k of want){
+      if(keys.includes(k))continue;
+      const v=await audCloudDown(k);if(v!=null)await idbPut(d,k,v);
+    }
+  }catch(e){}
+}
+async function aput(k,v){
+  if(GUEST){GST_MEM.set(k,v);return true}
+  try{
+    await idbMigrate();
+    const d=await idb();const ok=await idbPut(d,k,v);
+    if(ok){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}audCloudUp(k,v)}
+    return ok;
+  }catch(e){return false}
+}
+async function aget(k){
+  if(GUEST)return GST_MEM.has(k)?GST_MEM.get(k):null;
+  try{
+    await idbMigrate();
+    const d=await idb();
+    let v=await idbGet(d,k);
+    if(v!=null)return v;
+    /* autorreparación: buscar en las bases heredadas */
+    for(const name of await legacyDBs()){
+      let ld=null;try{ld=await idbOpen(name)}catch(e){continue}
+      try{v=await idbGet(ld,k)}catch(e){v=null}
+      try{ld.close()}catch(e){}
+      if(v!=null){await idbPut(d,k,v);audCloudUp(k,v);return v}
+    }
+    /* y en la copia de la nube */
+    v=await audCloudDown(k);
+    if(v!=null){await idbPut(d,k,v);return v}
+    return null;
+  }catch(e){return null}
+}
+async function adel(k){
+  if(GUEST){GST_MEM.delete(k);return}
+  try{const d=await idb();d.transaction("a","readwrite").objectStore("a").delete(k)}catch(e){}
+  const sb=audSB();if(sb&&k!=="snaps")try{sb.storage.from("audios").remove([audPath(k)])}catch(e){}
+}
 
 
 /* ---------- Motor de audio global (independiente del proyecto) ---------- */
@@ -2985,6 +3119,7 @@ stopRec:"Parar|Stop|停止|إيقاف|Berhenti",
 withBeat:"Con beat|With beat|配伴奏|مع الإيقاع|Dengan beat",
 headphones:"Usa auriculares para que el beat no se cuele en la grabación.|Use headphones so the beat doesn't bleed into the recording.|请使用耳机，以免伴奏被录进去。|استخدم سماعات حتى لا يدخل الإيقاع في التسجيل.|Pakai headphone agar beat tidak ikut terekam.",
 micDenied:"No hay acceso al micrófono. Actívalo en los ajustes del dispositivo.|No microphone access. Enable it in your device settings.|无法使用麦克风，请在设备设置中开启。|لا يوجد وصول إلى الميكروفون. فعّله من إعدادات الجهاز.|Tidak ada akses mikrofon. Aktifkan di pengaturan perangkat.",
+micBusy:"El micrófono está ocupado por otra app. Ciérrala y vuelve a pulsar grabar.|The microphone is busy in another app. Close it and press record again.|麦克风正被其他应用占用。请关闭它后再次点击录制。|الميكروفون مشغول في تطبيق آخر. أغلقه واضغط تسجيل مجدداً.|Mikrofon sedang dipakai aplikasi lain. Tutup aplikasi itu lalu tekan rekam lagi.",
 noTakes:"Aún no hay tomas. Graba la primera.|No takes yet. Record the first one.|还没有录音，录第一条吧。|لا توجد تسجيلات بعد. سجّل الأول.|Belum ada rekaman. Rekam yang pertama.",
 best:"Elegida|Chosen|已选|المختارة|Terpilih",
 oneTake:"Toma de voz|Voice take|人声录音|تسجيل صوتي|Rekaman suara",
@@ -3684,10 +3819,50 @@ function scard(s){
 }
 /* ---------- v27: grabación de voz (solo micrófono) y filtro de escucha ---------- */
 const MIX=()=>S.mix=Object.assign({f:1,bal:.5},S.mix||{});
+const MIC_ANDROID=/Android/i.test(navigator.userAgent||"");
 function micFail(e){
-  V.micFail=true;const n=e&&e.name;
-  msg(t(n==="NotFoundError"?"micNone":(n==="NoAPI"||!window.isSecureContext)?"micApi":"micDenied"));
+  V.micFail=true;const n=(e&&e.name)||"Error";
+  try{window.lyricReport&&lyricReport("mic","mic:"+n+((e&&e.constraint)?" constraint="+e.constraint:""))}catch(x){}
+  const key=(n==="NotFoundError"||n==="OverconstrainedError")?"micNone":(n==="NotReadableError"||n==="AbortError")?"micBusy":(n==="NoAPI"||n==="NotSupportedError"||!window.isSecureContext)?"micApi":"micDenied";
+  msg(t(key));
   if(V.modal==="takes")modal();
+}
+/* Micrófono robusto (Android incluido): escalera de restricciones, de las
+   ideales a las mínimas. Algunos Android rechazan restricciones concretas
+   (OverconstrainedError) o dan el micrófono por ocupado (NotReadableError)
+   si otra app o una grabación anterior lo retiene: se suelta cualquier
+   flujo previo, se espera un instante y se reintenta una vez. El permiso
+   denegado no se reintenta: se explica cómo activarlo. */
+async function micStream(wbm){
+  const md=navigator.mediaDevices;
+  if(!md||!md.getUserMedia||!window.MediaRecorder)throw{name:"NoAPI"};
+  try{if(TK.stream){TK.stream.getTracks().forEach(x=>x.stop());TK.stream=null}}catch(e){}
+  const ladder=[
+    {audio:{echoCancellation:{ideal:!!wbm},noiseSuppression:{ideal:!!wbm},autoGainControl:{ideal:false},channelCount:{ideal:1}}},
+    {audio:{echoCancellation:!!wbm,noiseSuppression:!!wbm}},
+    {audio:true},
+    {audio:{channelCount:1}}
+  ];
+  let last=null;
+  for(let round=0;round<2;round++){
+    for(const c of ladder){
+      try{return await md.getUserMedia(c)}catch(e){
+        last=e;const n=e&&e.name;
+        if(n==="NotAllowedError"||n==="SecurityError")throw e;
+        if(n==="NotFoundError"&&round===1)throw e;
+      }
+    }
+    if(last&&(last.name==="NotReadableError"||last.name==="AbortError"))await new Promise(r=>setTimeout(r,500));
+    else break;
+  }
+  throw last||{name:"Error"};
+}
+const micMime=()=>{if(!window.MediaRecorder)return"";const list=["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus","audio/aac"];for(const m of list){try{if(MediaRecorder.isTypeSupported(m))return m}catch(e){}}return""};
+function micRecorder(st,mt){
+  const tries=mt?[{mimeType:mt,audioBitsPerSecond:96000},{mimeType:mt},{}]:[{}];
+  let last=null;
+  for(const o of tries){try{return new MediaRecorder(st,o)}catch(e){last=e}}
+  throw last||{name:"NotSupportedError"};
 }
 function takeRow(k){
   const pl=TK.pid===k.id&&!TK.pb,pb=TK.pid===k.id&&TK.pb,wb=k.off!=null&&buf;
@@ -3719,11 +3894,12 @@ function stopTake(){
 }
 async function recStart(){
   if(TK.rec||TK.cd)return;
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){micFail({name:"NoAPI"});return}
   const wbm=TK.wb&&buf;
-  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:!!wbm,noiseSuppression:!!wbm,autoGainControl:false}})}catch(e){try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e2){micFail(e2);return}}
-  const mt=["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"].find(x=>MediaRecorder.isTypeSupported(x))||"";
-  let r;try{r=new MediaRecorder(st,mt?{mimeType:mt}:undefined)}catch(e){st.getTracks().forEach(x=>x.stop());micFail({name:"NoAPI"});return}
+  let st;try{st=await micStream(wbm)}catch(e){micFail(e);return}
+  const mt=micMime();
+  let r;try{r=micRecorder(st,mt)}catch(e){st.getTracks().forEach(x=>x.stop());micFail(e);return}
+  r.onerror=e=>{try{window.lyricReport&&lyricReport("mic","mic:recorder-"+((e&&e.error&&e.error.name)||"Error"))}catch(x){}try{recStop()}catch(x){}micFail((e&&e.error)||{name:"AbortError"})};
+
   stopTake();TK.stream=st;TK.chunks=[];TK.off=null;TK.bs=false;TK.sid=V.id;V.micFail=false;
   if(wbm){ /* cuenta atrás de 3 tiempos */
     TK.cd=1;for(let i=3;i>0&&TK.cd;i--){const e=$("#rtm");if(e)e.textContent=String(i);try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}await new Promise(ok=>setTimeout(ok,650))}
@@ -3732,7 +3908,8 @@ async function recStart(){
   }
   r.ondataavailable=e=>{if(e.data&&e.data.size)TK.chunks.push(e.data)};
   r.onstop=()=>recDone(r.mimeType||mt||"audio/webm");
-  TK.rec=r;TK.t0=performance.now();r.start(250);
+  TK.rec=r;TK.t0=performance.now();
+  try{r.start(250)}catch(e){TK.rec=null;st.getTracks().forEach(x=>x.stop());TK.stream=null;micFail(e);return}
   TK.tm=setInterval(()=>{const e=$("#rtm");if(e)e.textContent=fmt((performance.now()-TK.t0)/1000)},250);
   if(V.modal==="takes")modal();
 }
@@ -3782,7 +3959,7 @@ acap:"A cappella|A cappella|清唱|بدون موسيقى|A cappella",
 hintAcap:"Solo tu voz, sin beat. Es la toma más limpia para mezclar después.|Just your voice, no beat. The cleanest take for mixing later.|只录人声，不带伴奏。最适合后期混音。|صوتك فقط بدون إيقاع. أنظف تسجيل للمزج لاحقاً.|Hanya suaramu tanpa beat. Rekaman paling bersih untuk dimixing.",
 hintBeat:"El beat suena mientras grabas (cuenta atrás de 3). Con auriculares queda limpio; sin ellos el micrófono recogerá parte del beat.|The beat plays while you record (3-count). With headphones it stays clean; without them the mic picks up some beat.|录音时播放伴奏（3拍倒数）。戴耳机更干净，否则麦克风会收进部分伴奏。|يعمل الإيقاع أثناء التسجيل (عد تنازلي 3). مع السماعات يبقى نظيفاً، وبدونها يلتقط الميكروفون جزءاً منه.|Beat diputar saat merekam (hitung mundur 3). Dengan headphone lebih bersih; tanpa itu mikrofon menangkap sebagian beat.",
 needBeat:"Carga un beat en la canción para grabar con él; si no, se grabará a cappella.|Load a beat in the song to record with it; otherwise it records a cappella.|请先在歌曲中加载伴奏，否则将清唱录制。|حمّل إيقاعاً في الأغنية للتسجيل معه، وإلا سيُسجَّل بدون موسيقى.|Muat beat di lagu untuk merekam bersamanya; jika tidak, direkam a cappella.",
-micHelp:"No se pudo usar el micrófono. Permítelo para esta página (en Safari: aA → Ajustes del sitio web → Micrófono → Permitir) y vuelve a pulsar grabar. También puedes grabar en Notas de voz e importar el audio.|The microphone could not be used. Allow it for this page (Safari: aA → Website Settings → Microphone → Allow) and press record again. You can also record in Voice Memos and import the audio.|无法使用麦克风。请为此页面允许麦克风（Safari：aA → 网站设置 → 麦克风 → 允许），然后再次点击录制。也可在语音备忘录录制后导入。|تعذّر استخدام الميكروفون. اسمح به لهذه الصفحة (سفاري: aA ← إعدادات الموقع ← الميكروفون ← سماح) ثم اضغط تسجيل مجدداً. يمكنك أيضاً التسجيل في المذكرات الصوتية واستيراد الملف.|Mikrofon tidak dapat dipakai. Izinkan untuk halaman ini (Safari: aA → Pengaturan Situs Web → Mikrofon → Izinkan) lalu tekan rekam lagi. Bisa juga merekam di Memo Suara lalu impor.",
+micHelp:"No se pudo usar el micrófono. Permítelo para esta página y vuelve a pulsar grabar. En Android: Ajustes → Aplicaciones → Lyricist (o Chrome) → Permisos → Micrófono → Permitir; en Chrome también puedes tocar el candado junto a la dirección → Permisos → Micrófono. En Safari: aA → Ajustes del sitio web → Micrófono → Permitir. También puedes grabar con la grabadora del dispositivo e importar el audio.|The microphone could not be used. Allow it for this page and press record again. On Android: Settings → Apps → Lyricist (or Chrome) → Permissions → Microphone → Allow; in Chrome you can also tap the padlock by the address → Permissions → Microphone. On Safari: aA → Website Settings → Microphone → Allow. You can also record with your device recorder and import the audio.|无法使用麦克风。请为此页面允许麦克风后再次点击录制。Android：设置 → 应用 → Lyricist（或 Chrome）→ 权限 → 麦克风 → 允许；也可在 Chrome 点地址栏旁的锁 → 权限 → 麦克风。Safari：aA → 网站设置 → 麦克风 → 允许。也可用设备录音机录制后导入。|تعذّر استخدام الميكروفون. اسمح به لهذه الصفحة ثم اضغط تسجيل مجدداً. في أندرويد: الإعدادات ← التطبيقات ← Lyricist (أو Chrome) ← الأذونات ← الميكروفون ← سماح؛ وفي Chrome يمكنك أيضاً لمس القفل بجانب العنوان ← الأذونات ← الميكروفون. في سفاري: aA ← إعدادات الموقع ← الميكروفون ← سماح. يمكنك أيضاً التسجيل بمسجل الجهاز واستيراد الملف.|Mikrofon tidak dapat dipakai. Izinkan untuk halaman ini lalu tekan rekam lagi. Di Android: Pengaturan → Aplikasi → Lyricist (atau Chrome) → Izin → Mikrofon → Izinkan; di Chrome bisa juga ketuk gembok di samping alamat → Izin → Mikrofon. Di Safari: aA → Pengaturan Situs Web → Mikrofon → Izinkan. Bisa juga merekam dengan perekam perangkat lalu impor.",
 mixT:"Escucha con beat|Listen with beat|伴奏试听|الاستماع مع الإيقاع|Dengar dengan beat",
 mixF:"Filtro de voz|Voice filter|人声滤波|فلتر الصوت|Filter suara",
 fOff:"Sin filtro|Off|关闭|بدون|Mati",fSoft:"Suave|Soft|柔和|خفيف|Lembut",fPro:"Estudio|Studio|录音棚|استوديو|Studio",
@@ -4365,6 +4542,7 @@ async function abUndoAuto(){
 }
 async function abBoot(){
   if(GUEST)return;
+  try{audSync()}catch(e){}
   if(ABM.autoPend){ABM.autoPend=0;abMeta();if(!abEmpty())setTimeout(()=>msgAct(t("abAuto"),t("undo"),abUndoAuto),1400)}
   if(abEmpty()){
     const signedIn=typeof UID!=="undefined"&&UID&&typeof NSX!=="undefined"&&NSX!==":guest";
@@ -5174,9 +5352,16 @@ async function start(){
       const M=merge(R,S);M._mt=Date.now();M._sy=0;
       try{localStorage.setItem(K2+":antes-sync",JSON.stringify(S))}catch(e){}
       S=M;write(M);ready=true;applyState();try{msg(TX.merged[li()])}catch(e){}push();return}
-    const N=Object.assign({},R,{_mt:rmt,_sy:rmt});
+    /* Nunca sustituir el estado local por el remoto a secas: las entradas
+       locales de la biblioteca (cuyos archivos viven en este dispositivo)
+       se unen con las remotas para que ninguna actualización ni otro
+       dispositivo haga desaparecer audios que aquí sí están. */
+    const N=has(S)?merge(R,S):Object.assign({},R);
+    N._mt=rmt;N._sy=rmt;
     if(has(S))try{localStorage.setItem(K2+":antes-sync",JSON.stringify(S))}catch(e){}
-    S=N;write(N);ready=true;applyState();try{msg(TX.pulled[li()])}catch(e){}return}
+    S=N;write(N);ready=true;applyState();try{msg(TX.pulled[li()])}catch(e){}
+    if(has(S)&&(S.lib||[]).length!==(R.lib||[]).length)push();
+    return}
   ready=true;if(pend||(S._mt||0)!==(S._sy||0))push();
 }
 window.lyricSyncStart=()=>{setTimeout(()=>{start()},300)};
@@ -5897,7 +6082,7 @@ function renderFrag(ac,buf,start,len,onp){
       const t0=ac.currentTime+.08;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(1,t0+.25);g.gain.setValueAtTime(1,t0+len-.3);g.gain.linearRampToValueAtTime(0,t0+len);
       const r=new MediaRecorder(dst.stream,{mimeType:mt,audioBitsPerSecond:64000}),ch=[];
       r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
-      r.onstop=()=>{const b=new Blob(ch,{type:(r.mimeType||mt).split(";")[0]});fin(b.size>2000?b:wav8(buf,start,len))};
+      r.onstop=()=>{const b=new Blob(ch,{type:(r.mimeType||"audio/webm").split(";")[0]});fin(b.size>2000?b:wav8(buf,start,len))};
       r.onerror=()=>fin(wav8(buf,start,len));
       r.start();src.start(t0,start,len);
       const tS=Date.now();var iv=setInterval(()=>onp&&onp(Math.min(1,(Date.now()-tS)/1000/len)),200);
@@ -6007,11 +6192,11 @@ function openEditor(mode){
     else box.innerHTML=`<button class="pill" id="cxvrec">${icn("mic")}${cx("rec")}</button>`;
     const a=box.querySelector("#cxvrec"),b=box.querySelector("#cxvstop"),c=box.querySelector("#cxvrm");if(a)a.onclick=startRec;if(b)b.onclick=stopRec;if(c)c.onclick=()=>{if(st.vurl)URL.revokeObjectURL(st.vurl);st.voice=null;st.vurl="";vr()};bindPlayers(box)}
   async function startRec(){
-    const mt=recMime();if(!mt||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast(cx("mic"));return}
-    let ms;try{ms=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){toast(cx("mic"));return}
-    const r=new MediaRecorder(ms,{mimeType:mt,audioBitsPerSecond:32000}),ch=[],t0=Date.now();
+    let ms;try{ms=await micStream(true)}catch(e){try{window.lyricReport&&lyricReport("mic","mic:collab-"+((e&&e.name)||"Error"))}catch(x){}toast(cx("mic"));return}
+    let r;try{r=micRecorder(ms,micMime())}catch(e){ms.getTracks().forEach(x=>x.stop());try{window.lyricReport&&lyricReport("mic","mic:collab-"+((e&&e.name)||"Error"))}catch(x){}toast(cx("mic"));return}
+    const ch=[],t0=Date.now();
     r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
-    r.onstop=()=>{ms.getTracks().forEach(x=>x.stop());clearInterval(st.rec&&st.rec.iv);clearTimeout(st.rec&&st.rec.to);st.rec=null;const b=new Blob(ch,{type:(r.mimeType||mt).split(";")[0]});if(b.size>800&&b.size<=500000){st.voice=b;st.vurl=URL.createObjectURL(b)}vr()};
+    r.onstop=()=>{ms.getTracks().forEach(x=>x.stop());clearInterval(st.rec&&st.rec.iv);clearTimeout(st.rec&&st.rec.to);st.rec=null;const b=new Blob(ch,{type:(r.mimeType||"audio/webm").split(";")[0]});if(b.size>800&&b.size<=500000){st.voice=b;st.vurl=URL.createObjectURL(b)}vr()};
     r.start(250);st.rec={r,iv:setInterval(()=>{const e=$e("#cxvt");if(e)e.textContent=fmtT((Date.now()-t0)/1000)},250),to:setTimeout(stopRec,30000)};vr();
   }
   function stopRec(){if(st.rec){try{st.rec.r.state!=="inactive"&&st.rec.r.stop()}catch(e){}}}
