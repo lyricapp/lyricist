@@ -449,7 +449,7 @@ label.pill{display:inline-flex;align-items:center;gap:8px}
 html,body{overscroll-behavior:none}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select,[contenteditable],.sel{-webkit-user-select:text;user-select:text}
-body::before{pointer-events:none;will-change:transform;transform:translateZ(0)}
+body::before{pointer-events:none;transform:translateZ(0)}
 img,svg,canvas{-webkit-user-drag:none;user-drag:none}
 .dot.add{background:var(--surf);border:1px dashed var(--mut);color:var(--mut);display:inline-grid;place-items:center;padding:0}
 .dot.add .i{width:14px;height:14px}
@@ -790,7 +790,6 @@ body.mlock{overflow:hidden}
 .scx.jo{animation:scxIn .3s .03s var(--ease) both}
 @keyframes scxIn{from{opacity:0;transform:translateY(-8px) scale(.985)}to{opacity:1;transform:none}}
 .lyr{width:100%;box-sizing:border-box;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;border-radius:12px}
-.lyr .lyt{will-change:transform}
 .lyt p{margin:0;font-size:.82rem;line-height:1.6;color:var(--mut);opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .4s var(--ease),color .4s var(--ease)}
 .lyr.big{height:168px;margin-top:10px;background:rgba(0,0,0,.16);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 22%,#000 78%,transparent)}
 :root[data-theme="light"] .lyr.big{background:rgba(0,0,0,.04)}
@@ -833,7 +832,8 @@ body.mlock{overflow:hidden}
 /* ===== v36 ===== */
 /* chasis de luz: el degradado lo genera JS (GLOW) para que CSS y canvas sean idénticos */
 .slot .sb,.slot .si{display:none!important}
-.slot .lg,.slot .lo{position:absolute;top:50%;pointer-events:none;transform:translateY(-50%);will-change:opacity}
+.slot .lg,.slot .lo{position:absolute;top:50%;pointer-events:none;transform:translateY(-50%)}
+.slot.live .lg,.slot.live .lo{will-change:opacity}
 .slot .lg{inset-inline-start:50%;width:var(--lgw,min(44vw,210px));height:var(--lgh,250%);opacity:calc(var(--lv)*var(--lga,.62))}
 .slot .lo{inset-inline-end:50%;width:var(--low,9px);height:var(--loh,150%);opacity:calc(var(--lv)*.55)}
 .slot .sc{box-shadow:none!important}
@@ -951,7 +951,8 @@ body.kbo #toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 12px)}
 /* luz de la tarjeta: dentro de la tarjeta, bajo la foto y la letra, pegada a la línea del tiempo */
 .card.glass>*:not(.cbw):not(.slot):not(.cgl){position:relative;z-index:1}
 .cgl{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:0}
-.cgl i{position:absolute;inset-inline-start:0;top:var(--gy,50%);width:max(90px,40%);height:58px;transform:translateY(-50%);opacity:calc(var(--lv,0)*.62);filter:blur(5px);will-change:opacity}
+.cgl i{position:absolute;inset-inline-start:0;top:var(--gy,50%);width:max(90px,40%);height:58px;transform:translateY(-50%);opacity:calc(var(--lv,0)*.62);filter:blur(5px)}
+.card.glass:has(>.slot.live) .cgl i{will-change:opacity}
 .cgl i::before{content:"";position:absolute;inset:0;clip-path:polygon(0 47%,100% 2%,100% 98%,0 53%)}
 html[dir=rtl] .cgl i::before{clip-path:polygon(100% 47%,0 2%,0 98%,100% 53%)}
 :root[data-theme="light"] .cgl i{opacity:calc(var(--lv,0)*.4)}
@@ -965,7 +966,6 @@ html[dir=rtl] .cgl i::before{clip-path:polygon(100% 47%,0 2%,0 98%,100% 53%)}
 .card.glass:not(.on)::before{background:var(--nz),linear-gradient(180deg,rgba(255,255,255,.055),transparent 38%)}
 :root[data-theme="light"] .card.glass:not(.on)::before{background:var(--nz),linear-gradient(180deg,rgba(255,255,255,.6),transparent 40%)}
 .cbw::after{background:var(--nz),linear-gradient(180deg,var(--scr1),var(--scr2)),linear-gradient(90deg,var(--scr2),transparent 75%)}
-.cbw i{will-change:transform}
 /* tipografía: Lyricist y títulos con más presencia; karaoke en mono legible */
 .wm{font-size:2.35rem}
 .sttl{font-size:1.12rem;letter-spacing:-.005em}
@@ -1400,7 +1400,6 @@ details.acc[open] .acv{transform:rotate(90deg)}
 #drw .dft span{font-size:.62rem;letter-spacing:.12em;opacity:.8}
 /* v0.3.3: apertura del menú sin parpadeo y con el mismo ritmo que el reproductor */
 #drw .dsc{transition:opacity .3s var(--ease)}
-#drw .dpn{will-change:transform}
 #tour{position:fixed;inset:0;z-index:120;pointer-events:auto}
 #tour .th{position:fixed;left:0;top:0;border-radius:20px;box-shadow:0 0 30px 9999px rgba(8,5,3,.64);transition:transform .38s var(--ease),width .38s var(--ease),height .38s var(--ease),opacity .3s var(--ease);cursor:pointer;-webkit-tap-highlight-color:transparent}
 #tour .th::after{content:"";position:absolute;inset:-4px;border-radius:24px;box-shadow:0 0 22px 2px rgba(240,180,106,.45);animation:thp 2.4s ease-in-out infinite}
@@ -4132,7 +4131,7 @@ function karLoop(ts){
   const act=(typeof curId!=="undefined"&&curId)?S.songs.find(x=>x.beats&&x.beats.includes(curId)):null;
   els.forEach(el=>{
     const sid=el.dataset.sid,k=KAR[sid]||(KAR[sid]={p:0,lt:0,id:null,D:0,dg:0}),lt=el.querySelector(".lyt");if(!lt||!lt.children.length)return;
-    const live=act&&act.id===sid;if(!live&&!k.dg&&el._p===k.p&&el._y!=null)return;el._p=k.p;
+    const live=act&&act.id===sid;const wc=live||k.dg;if(wc&&!el._wc){el._wc=1;lt.style.willChange="transform"}else if(!wc&&el._wc){el._wc=0;lt.style.willChange=""}if(!live&&!k.dg&&el._p===k.p&&el._y!=null)return;el._p=k.p;
     if(live){
       const tm=now(),d=dur();
       if(k.id!==curId){k.id=curId;k.p=0;k.lt=tm}
@@ -7237,8 +7236,9 @@ function placeLit(){const nav=document.querySelector("#bar .nav");if(!nav)return
   const x=on.offsetLeft+on.offsetWidth/2;
   if(litX==null||RMQ.matches){L.style.transition="none";L.style.setProperty("--lx",x+"px");L.style.opacity="1";litX=x;return}
   L.style.transition="none";L.style.setProperty("--lx",litX+"px");L.style.opacity="1";void L.offsetWidth;
-  L.style.transition="";requestAnimationFrame(()=>{L.style.setProperty("--lx",x+"px")});litX=x}
+  L.style.transition="";if(x!==litX){L.style.willChange="transform";setTimeout(()=>{if(L.isConnected)L.style.willChange=""},600)}requestAnimationFrame(()=>{L.style.setProperty("--lx",x+"px")});litX=x}
 addEventListener("resize",()=>{litX=null;placeLit()});
+document.addEventListener("transitionend",e=>{if(e.target.classList&&e.target.classList.contains("nlit"))e.target.style.willChange=""});
 /* Explorar como pestaña: la barra queda por encima del explorador */
 const sync=()=>{const on=expOpen()&&!document.querySelector(OVL);const was=document.body.classList.contains("exon");document.body.classList.toggle("exon",on);if(on!==was||expOpen()!==sync.e){sync.e=expOpen();if(V.name!=="song")bar()}};
 new MutationObserver(sync).observe(document.body,{childList:true});
