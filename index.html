@@ -2877,7 +2877,7 @@ function res(){
   const el=$("#res");el.classList.toggle("grp",!!grouped);if(!grouped)el.style.minHeight="";
   if(el._h===h){grpFit();return}el._h=h;el.innerHTML=h;grpFit();
 }
-function grpFit(){const el=document.querySelector("#res.grp");if(!el)return;const app=document.getElementById("app");const pb=parseFloat(getComputedStyle(app).paddingBottom)||0;const top=el.getBoundingClientRect().top+scrollY;const fh=window.__fullH?__fullH():innerHeight;el.style.minHeight=Math.max(0,fh-top-pb)+"px"}
+function grpFit(){const el=document.querySelector("#res.grp");if(!el)return;const app=document.getElementById("app");const pb=parseFloat(getComputedStyle(app).paddingBottom)||0;const top=el.getBoundingClientRect().top+scrollY;const fh=window.__fullH?__fullH():innerHeight;const mh=Math.max(0,Math.round(fh-top-pb));if(Math.abs((parseFloat(el.style.minHeight)||0)-mh)>1)el.style.minHeight=mh+"px"}
 function filterPanel(){
   return `<div class="card fpanel"><div class="row"><span class="mut">${t("labels")}</span>${dots("col","",V.color)}<button class="ib sm" data-a="labmodal" aria-label="${t("labels")}">${ic("pencil")}</button></div><div class="mut flabn" style="display:${V.color&&lbl(V.color)?"":"none"}">${esc(lbl(V.color)||"")}</div>
   <label class="fl">${t("order")}<select data-c="ord">${["recent","old","az","lines","words","work","rhyme","man"].map(v=>`<option value="${v}"${V.ord===v?" selected":""}>${t(v==="lines"?"ordLines":v==="words"?"ordWords":v==="work"?"ordWork":v==="rhyme"?"ordRhyme":v)}</option>`).join("")}</select></label>
