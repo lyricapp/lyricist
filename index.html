@@ -128,12 +128,14 @@
 <meta name="theme-color" content="#462511"><script>/* Color de la barra de estado según el tema guardado, antes de pintar nada */
 (function(){try{var t=localStorage.getItem("cuaderno-theme")||"dark",c={dark:"#462511",light:"#f6e8d8",gray:"#584e45"}[t]||"#462511";
 document.documentElement.setAttribute("data-theme",t in {dark:1,light:1,gray:1}?t:"dark");
-document.documentElement.style.backgroundColor=c;
+document.documentElement.style.backgroundColor={dark:"#0c0806",light:"#fffaf4",gray:"#2a2c35"}[t]||"#0c0806";
 document.querySelector('meta[name="theme-color"]').setAttribute("content",c);}catch(e){}})();</script><script>/* App instalada (standalone): iOS 26 mide las capas fijas contra el viewport visual, sin la zona de la hora; la clase stda deja anclar la barra al borde real de la pantalla (ver improvements.css) */(function(){try{
   var de=document.documentElement;
   if(navigator.standalone===true||matchMedia("(display-mode: standalone)").matches)de.classList.add("stda");
   window.__fullH=function(){var ih=innerHeight||0;if(!de.classList.contains("stda"))return ih;
-    var sh=screen.height||0,sw=screen.width||0,scr=(innerWidth>ih)?Math.min(sh,sw):Math.max(sh,sw);return Math.max(ih,scr)};
+    var sh=screen.height||0,sw=screen.width||0,scr=(innerWidth>ih)?Math.min(sh,sw):Math.max(sh,sw);
+    var vvH=0;try{var v=window.visualViewport;if(v)vvH=Math.round(v.height+v.offsetTop)}catch(e){}
+    return Math.max(ih,scr,vvH)};
   var fitFull=function(){if(!de.classList.contains("stda"))return;var fh=window.__fullH(),fb=Math.max(0,fh-(innerHeight||0));
     de.style.setProperty("--fullh",fh+"px");de.style.setProperty("--fbot",fb+"px");
     if(fb>0)de.style.setProperty("--sbot","34px");else de.style.removeProperty("--sbot")};
@@ -1098,7 +1100,7 @@ body.roing,body.roing *{cursor:grabbing!important}
 .pl .ctl #lp{transition:color .3s var(--ease),background .3s var(--ease),border-color .3s var(--ease),box-shadow .3s var(--ease)}
 /* anclado: el reproductor se apoya sobre la barra y forman una sola pieza */
 .pl.dock:not(.bub){left:max(12px,calc((100vw - 520px)/2))!important;right:max(12px,calc((100vw - 520px)/2))!important;width:auto!important;bottom:calc(var(--nv) + var(--kb) - 1px)!important;border-radius:26px 26px 0 0!important;border-bottom-color:transparent!important;box-shadow:0 -16px 32px -20px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.07)!important}
-body.nonav .pl.dock:not(.bub){left:8px!important;right:8px!important;bottom:calc(8px + var(--sbot) + var(--kb) - var(--fbot,0px))!important;border-radius:24px!important;border-bottom-color:var(--line)!important}
+body.nonav .pl.dock:not(.bub){left:8px!important;right:8px!important;bottom:max(0px,calc(8px + var(--sbot) + var(--kb) - var(--fbot,0px)))!important;border-radius:24px!important;border-bottom-color:var(--line)!important}
 .nav{transition:border-radius .45s var(--sp)}
 body.pdock .nav{border-top-left-radius:0;border-top-right-radius:0;border-top-color:rgba(255,255,255,.05)}
 :root[data-theme="light"] body.pdock .nav{border-top-color:rgba(60,40,20,.06)}
@@ -1230,7 +1232,7 @@ details.acc[open]>summary .acv{transform:rotate(90deg)}
 body.pdock .nav{border-top-color:transparent!important}
 .plus{transition:translate .6s var(--sp),scale .6s var(--sp),box-shadow .6s var(--ease)}
 #bar::before{transition:opacity .6s var(--ease)}
-.pl.dock:not(.bub){bottom:calc(var(--nv) + var(--kb) - var(--fbot,0px))!important;border-bottom:0!important}
+.pl.dock:not(.bub){bottom:max(0px,calc(var(--nv) + var(--kb) - var(--fbot,0px)))!important;border-bottom:0!important}
 body.nonav .pl.dock:not(.bub){border-bottom:1px solid var(--line)!important}
 /* v0.2: página de canción por capas (con teclado) */
 body.kbo{position:fixed;inset:0;width:100%;overflow:hidden}
@@ -1984,7 +1986,7 @@ function theme(x){GG++;
      thpaint fuerza el repintado real de las capas superiores (franja, fondo y cabecera) en este frame y al
      siguiente: es el mismo efecto que produce un cambio de pestaña, sin navegar. iOS se quedaba con el
      raster anterior de esas capas compuestas cuando solo cambiaban las variables del tema. */
-  try{const c=g("--stb");if(c){stbMeta(c);r.style.backgroundColor=c;if(document.body)document.body.style.backgroundColor=c}}catch(e){}
+  try{const c=g("--stb");if(c){stbMeta(c);const g3=g("--g3")||c;r.style.backgroundColor=g3;if(document.body)document.body.style.backgroundColor=g3}}catch(e){}
   void r.offsetHeight;if(r._thf)cancelAnimationFrame(r._thf);
   r._thf=requestAnimationFrame(()=>{r.classList.remove("thpaint");void r.offsetHeight;r._thf=requestAnimationFrame(()=>{r._thf=0;r.classList.remove("thswap")})});
   clearTimeout(r._tht);r._tht=setTimeout(()=>{r.classList.add("thpaint");void r.offsetHeight;requestAnimationFrame(()=>{r.classList.remove("thpaint");void r.offsetHeight})},350);
@@ -2561,10 +2563,13 @@ function kbMode(){
 document.addEventListener("focusin",()=>setTimeout(kbMode,80));
 document.addEventListener("focusout",()=>setTimeout(kbMode,120));
 document.addEventListener("scroll",e=>{const ta=e.target;if(ta&&ta.id==="ta"){const mr=$("#mir"),gt=$("#gut");kbScroll();KB.taST=ta.scrollTop;if(mr)mr.scrollTop=KB.taST;if(gt)gt.style.transform="translateY("+(-KB.taST)+"px)"}},true);
-function vv(){const v=window.visualViewport;if(!v)return;kbMode();const kb=Math.max(0,Math.round(innerHeight-v.height-v.offsetTop));document.documentElement.style.setProperty("--kb",kb+"px");if(v.scale>1.01)lockZoom();
+function vv(){const v=window.visualViewport;if(!v)return;kbMode();const kbRaw=Math.max(0,Math.round(innerHeight-v.height-v.offsetTop));
+  const ae=document.activeElement,ed=!!(ae&&(ae.id==="ta"||ae.isContentEditable||/^(INPUT|TEXTAREA)$/.test(ae.tagName)));
+  if(!ed)window.__kbBase=kbRaw;
+  const kb=ed?Math.max(0,kbRaw-(window.__kbBase||0)):0;document.documentElement.style.setProperty("--kb",kb+"px");if(v.scale>1.01)lockZoom();
   if(!pl.hidden&&S.bub)bubPlace(false);
   else if(!pl.hidden&&!bAnim&&!S.dock&&!dr&&pl.style.left){const r=plBox();pl.style.top=Math.min(Math.max(v.offsetTop,r.top),Math.max(v.offsetTop,v.offsetTop+v.height-r.height))+"px"}}
-if(window.visualViewport){visualViewport.addEventListener("resize",vv);visualViewport.addEventListener("scroll",vv)}
+if(window.visualViewport){visualViewport.addEventListener("resize",vv);visualViewport.addEventListener("scroll",vv);setTimeout(vv,60)}
 const pup=e=>{ptrs.delete(e.pointerId);if(S.pw)save()};
 pl.addEventListener("pointerup",pup);pl.addEventListener("pointercancel",pup);
 const rz=$("#rz");
@@ -2629,7 +2634,7 @@ addEventListener("resize",()=>{if(!pl.hidden&&S.bub)bubPlace(false)});
 const wv=$("#wave"),wseek=e=>{if(!buf||ptrs.size>1)return;const r=wv.getBoundingClientRect();seekTo((e.clientX-r.left)/r.width*buf.duration)};
 let sk=false;wv.onpointerdown=e=>{sk=true;wv.setPointerCapture(e.pointerId);wseek(e)};
 wv.onpointermove=e=>{if(sk)wseek(e)};wv.onpointerup=()=>sk=false;wv.onpointercancel=()=>sk=false;
-addEventListener("resize",()=>{if(innerWidth!==W0){W0=innerWidth;VH0=innerHeight;document.documentElement.style.setProperty("--vh0",VH0+"px")}pUI();fit()});
+addEventListener("resize",()=>{if(innerWidth!==W0){W0=innerWidth;VH0=innerHeight;window.__kbBase=null;document.documentElement.style.setProperty("--vh0",VH0+"px")}pUI();fit()});
 if(typeof ResizeObserver!=="undefined"){const ro=new ResizeObserver(()=>fit());ro.observe($("#bar"));ro.observe(pl)}
 
 /* ---------- Análisis de BPM y tono ---------- */
@@ -7943,8 +7948,8 @@ const stb=()=>{try{const c=getComputedStyle(document.documentElement).getPropert
 stb();new MutationObserver(stb).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 /* v0.3.5: iOS a veces se queda con el color viejo de la barra de estado. Se fija en el sitio,
    se repite tras pintar y al volver a la app, y el fondo de html acompaña al tema. */
-{const stb2=()=>{try{const r=document.documentElement,c=getComputedStyle(r).getPropertyValue("--stb").trim();if(!c)return;
-    stbMeta(c);r.style.backgroundColor=c;document.body&&(document.body.style.backgroundColor=c)}catch(e){}};
+{const stb2=()=>{try{const r=document.documentElement,cs=getComputedStyle(r),c=cs.getPropertyValue("--stb").trim();if(!c)return;
+    stbMeta(c);const g3=cs.getPropertyValue("--g3").trim()||c;r.style.backgroundColor=g3;document.body&&(document.body.style.backgroundColor=g3)}catch(e){}};
   const again=()=>{stb2();requestAnimationFrame(()=>{stb2();setTimeout(stb2,350)})};
   again();new MutationObserver(again).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
   addEventListener("pageshow",again);document.addEventListener("visibilitychange",()=>{if(!document.hidden)again()})}
