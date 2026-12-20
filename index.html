@@ -1436,6 +1436,8 @@ html.pubopen,html.pubopen body{overflow:hidden} html.pubopen:has(#expv,#pubv,#ch
 .fpn{position:absolute;right:22px;top:3px;z-index:1;font-size:.62rem;font-weight:700;color:#4a3a2c;letter-spacing:.02em}
 .phr{display:flex;align-items:center;gap:6px}.phr .ib{width:26px;height:26px;margin:-4px 0 0}.phr .ib .i{width:14px;height:14px}
 
+
+
 /* ---------- 0.3 beta: menú lateral y guía ---------- */
 .hdrow{display:flex;align-items:center;gap:10px}
 .hdrow h2{margin:0}
@@ -1911,7 +1913,7 @@ const BANKS={
   sfx:[["Mixkit","https://mixkit.co/free-sound-effects/"],["Pixabay SFX","https://pixabay.com/sound-effects/"],["SoundBible","https://soundbible.com/"]],
   loop:[["Looperman","https://www.looperman.com/"],["Splice (gratis)","https://splice.com/sounds/free-samples"]]
 };
-const SCAT=[["acct","user","#d98a3d","sAcct"],["data","disk","#c99a3e","bkT"],["gen","globe","#7d8a99","sGen"],["disp","screen","#4fa3c4","sDisp"],["play","play","#e8873c","sPlay"],["tips","bulb","#e0a040","sTips"],["help","help","#5aa0c8","sHelp"]];
+const SCAT=[["acct","user","#d98a3d","sAcct"],["data","disk","#c99a3e","bkT"],["gen","globe","#7d8a99","sGen"],["disp","screen","#4fa3c4","sDisp"],["play","play","#e8873c","sPlay"],["tips","bulb","#e0a040","sTips"],["help","help","#5aa0c8","sHelp"],["ads","spark","#f0b46a","adsT"]];
 const SMAP={acct:"acct",push:"acct",lang:"gen",wlang:"gen",theme:"disp",text:"disp",player:"play",backup:"data",tips:"tips",help:"help"};
 const SETK=[["acct","sAcct"],["tips","sTips"],["help","sHelp"],["lang","language"],["theme","theme"],["text","textsize"],["player","playermode"],["wlang","wlang"],["backup","backup"],["push","pushT"]];
 const ACCEPT="audio/*,video/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.mp4,.mov,.webm,.mkv";
@@ -2024,12 +2026,13 @@ function msgErr(x,act,lb,hint){toastShow("err",x,{act,lb,hint})}
 function msgProg(x){toastShow("prog",x,{stay:true})}
 /* Los avisos suben sobre el reproductor acoplado con var(--pd), que fit() mantiene al día */
 /* Deslizar hacia abajo para descartar cualquier aviso */
-function swDismiss(el){if(el.id==="toast"){tDismiss(true);return}
+function swDismiss(el){if(el.classList&&el.classList.contains("adcard")){try{window.adDismiss(el.dataset.adid,el)}catch(e){el.remove()}return}
+  if(el.id==="toast"){tDismiss(true);return}
   if(el.classList.contains("tipf")){try{A.tipx()}catch(e){el.classList.add("out");setTimeout(()=>el.remove(),320)}return}
   if(el.classList.contains("hnt")){try{hintOff()}catch(e){}return}
   el.classList.remove("in");setTimeout(()=>el.remove(),500)}
 document.addEventListener("pointerdown",e=>{
-  const el=e.target.closest&&e.target.closest("#toast,.tipf,.hnt,#wn,#inst,#vup,#svf");if(!el)return;
+  const el=e.target.closest&&e.target.closest("#toast,.tipf,.hnt,#wn,#inst,#vup,#svf,.adcard");if(!el)return;
   if(e.pointerType==="mouse"&&e.button!==0)return;
   if(e.target.closest("button,input,textarea,select,a"))return;
   if(el.scrollHeight>el.clientHeight+2&&el.scrollTop>0)return;
@@ -2044,7 +2047,7 @@ document.addEventListener("pointerdown",e=>{
     else{el.style.transition="transform .25s var(--sp),opacity .2s var(--ease)";el.style.transform="";el.style.opacity="";setTimeout(()=>{el.style.transition=""},260)}};
   el.addEventListener("pointermove",mv);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
 },true);
-document.addEventListener("click",e=>{const el=e.target.closest&&e.target.closest("#toast,.tipf,.hnt,#wn,#inst,#vup,#svf");if(el&&el._swClick){const fresh=Date.now()-el._swClick<400;el._swClick=0;if(fresh&&!e.target.closest("button,input,textarea,select,a")){e.stopPropagation();e.preventDefault()}}},true);
+document.addEventListener("click",e=>{const el=e.target.closest&&e.target.closest("#toast,.tipf,.hnt,#wn,#inst,#vup,#svf,.adcard");if(el&&el._swClick){const fresh=Date.now()-el._swClick<400;el._swClick=0;if(fresh&&!e.target.closest("button,input,textarea,select,a")){e.stopPropagation();e.preventDefault()}}},true);
 
 /* ---------- Idioma, tema y tamaño de texto ---------- */
 function applyLang(){L=S.lang;document.documentElement.lang=LC[L];document.documentElement.dir=L===3?"rtl":"ltr";document.title=t("title")}
@@ -3052,9 +3055,10 @@ function setV(){
   const row=(k,l,b)=>`<div class="card${V.flash===k?" on":""}"><b>${t(l)}</b>${b}</div>`;
   const dir=V.sdir;V.sdir=null;
   if(!V.sset){
-    const sub={tips:TIP().on?t("abOn"):t("abOff"),help:"",gen:LANGS[L],disp:t(TH),play:t(S.bub?"bubble":S.mini?"miniP":S.dock?"fix":"float"),data:AB().on?t("abOn"):t("abOff"),acct:ACCT.email||""};
+    const sub={tips:TIP().on?t("abOn"):t("abOff"),help:"",gen:LANGS[L],disp:t(TH),play:t(S.bub?"bubble":S.mini?"miniP":S.dock?"fix":"float"),data:AB().on?t("abOn"):t("abOff"),acct:ACCT.email||"",ads:""};
+    if(window.AD&&window.AD.admin===null&&typeof UID!=="undefined"&&UID&&typeof NSX!=="undefined"&&NSX!==":guest")window.adCheck();
     const li=(act,v,icn,c,lbl,val)=>`<button class="srow" data-a="${act}" data-v="${v}"><span class="sic" style="--c:${c}">${ic(icn)}</span><span class="sm1"><b>${t(lbl)}</b></span>${val?`<span class="mut sval">${esc(val)}</span>`:""}${ic("next","flip")}</button>`;
-    $("#app").innerHTML=head("settings")+`<div class="sgl${dir==="back"?" sback":""}"><div class="sgrp">${SCAT.map(([k,i,c,l])=>li("scat",k,i,c,l,sub[k])).join("")}</div>
+    $("#app").innerHTML=head("settings")+`<div class="sgl${dir==="back"?" sback":""}"><div class="sgrp">${SCAT.filter(([k])=>k!=="ads"||(window.AD&&window.AD.admin===true)).map(([k,i,c,l])=>li("scat",k,i,c,l,sub[k])).join("")}</div>
     <div class="sgrp">${li("tab","artist","user","#e8667d","artist",S.artist.name||"")}${li("trash","","trash","#8a8078","trash",S.trash.length?String(S.trash.length):"")}</div></div>`+legal();
     V.flash=null;return;
   }
@@ -3071,6 +3075,7 @@ function setV(){
     const typeCard=`<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#4fa3c4">${ic(ty==="listener"?"compass":"note")}</span><b>${t("typeT")}</b></div><p>${t("typeCur")}: <b>${t(ty==="listener"?"typeLis":"typeArt")}</b></p><p class="mut bkl">${t(ty==="listener"?"typeLisD":"typeArtD")}</p>${ty==="listener"?`<div class="bkb"><button class="pri" data-a="accttype" data-v="artist">${ic("note")}${t("typeToArt")}</button></div>`:(pubN?`<p class="mut bkl">${t("typeBlock")}</p><div class="bkb"><button class="pill" data-a="tab" data-v="artist">${t("typeBlockB")}</button></div>`:`<div class="bkb"><button class="pill" data-a="accttype" data-v="listener">${ic("compass")}${t("typeToLis")}</button></div>`)}</div>`;
     return `<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#d98a3d">${ic("user")}</span><b>${t("sAcct")}</b></div><p>${ACCT.email?t("acIn")+" <b>"+esc(ACCT.email)+"</b>":t("acNone")}</p><p class="mut bkl">${t("acSep")}</p><div class="bkb"><button class="pill${kp?" on":""}" data-a="keept">${t("acKeep")}: ${kp?t("abOn"):t("abOff")}</button></div>${V.cf==="lgo"?`<p>${t("lgoWarn")}</p><div class="bkb"><button class="pill" data-a="bk">${ic("down")}${t("bkExport")}</button><button class="pri" data-a="lgoGo">${ic("out")}${t("lgo")}</button></div>`:`<div class="bkb"><button class="pill" data-a="lgo">${ic("out")}${t("lgo")}</button></div>`}</div>`+typeCard+(window.pushCard?pushCard():"");};  C2.help=()=>`<div class="card"><b>${t("helpGest")}</b><div class="hlp">${HINTS.map(([k,l,icn])=>`<div class="hli">${ic(icn)}<span>${t(l)}</span></div>`).join("")}</div><div class="row"><button class="pill" data-a="hintsreset">${ic("bulb")}${t("hintsReset")}</button></div></div><button class="card stcard" data-a="instopen">${ic("addhome")}<span class="sm1"><b>${t("instHelp")}</b><span class="mut">${t("instT")}</span></span>${ic("next","flip")}</button><button class="card stcard" data-a="fb">${ic("pencil")}<span class="sm1"><b>${t("fbT")}</b><span class="mut">${t("fbSub")}</span></span>${ic("next","flip")}</button><button class="card stcard lrn" data-a="scat" data-v="data"><span class="sti">${ic("disk")}</span><span class="sm1"><b>${t("bkT")}</b><span class="mut">${t("bkHelp")}</span></span>${ic("next","flip")}</button><button class="card stcard" data-a="learnopen">${ic("book")}<span class="sm1"><b>${t("learn")}</b><span class="mut">${t("learnSub")}</span></span>${ic("next","flip")}</button>`;
   C2.data=()=>`<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#c99a3e">${ic("disk")}</span><b>${t("bkT")}</b></div><p>${t("bkWhat")}</p><p class="mut">${t("bkIncl")}</p>${iosSafariTab()?`<p class="bkw">${t("bkIOS")}</p>`:""}<p class="mut bkl" id="stq"></p><div class="bkb"><button class="pri" data-a="bk">${ic("down")}${t("bkExport")}</button><label class="pill">${ic("plus")}${t("bkImport")}<input type="file" accept=".zip,application/zip" data-c="restore" hidden></label></div><p class="mut bkl">${t("bkLast")}: ${abFmt(ABM.file)}</p></div>${abUI()}`;
+  C2.ads=()=>{if(!window.AD||window.AD.admin!==true)return `<div class="card"><p class="mut">${window.adx?window.adx("none"):""}</p></div>`;setTimeout(()=>{try{window.adAdminLoad()}catch(e){}},0);return window.adPanel()};
   $("#app").innerHTML=`<div class="eh"><button class="ib" data-a="sback" aria-label="${t("back")}">${ic("back","flip")}</button><div class="et"><h2>${t(cat[3])}</h2></div><span style="width:40px"></span></div><div class="${dir==="in"?"spush":""}">${C2[cat[0]]()}</div>`;
   V.flash=null;return;
   $("#app").innerHTML=head("settings")+
@@ -6204,16 +6209,17 @@ function openExplore(){
     parked.classList.add("in");
     const bd=parked.querySelector("#expbody");
     if(bd&&Date.now()-EXC.t>120000)expRender(bd);
+    try{if(window.AD&&Date.now()-window.AD.t>120000)window.adLoad();else if(window.adPaint)window.adPaint()}catch(e){}
     return;
   }
   const el=document.createElement("div");el.id="expv";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");if(lng()===3)el.dir="rtl";
   el.innerHTML=`<div class="pvin"><div class="exhd"><div class="pubtop"><button class="ib" id="expx" aria-label="${px("close")}">${icn("x")}</button><b class="ext">${ex("title")}</b><span style="width:40px"></span></div>
-  <div class="sbx exq">${icn("search")}<input id="expq" class="q" type="search" placeholder="${E(ex("srch"))}" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></div></div><div id="expres" hidden></div><div id="expbody"></div></div>`;
+  <div class="sbx exq">${icn("search")}<input id="expq" class="q" type="search" placeholder="${E(ex("srch"))}" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></div></div><div id="expad"></div><div id="expwa"></div><div id="expres" hidden></div><div id="expbody"></div></div>`;
   el._sy=window.scrollY||0;document.body.appendChild(el);el.classList.add("in");document.documentElement.classList.add("pubopen");
   const close=()=>{el.classList.remove("in");if(!document.getElementById("pubv"))document.documentElement.classList.remove("pubopen");el.hidden=true;if(el._sy!=null)window.scrollTo(0,el._sy)};
   el.querySelector("#expx").onclick=close;
   const body=el.querySelector("#expbody"),res=el.querySelector("#expres"),q=el.querySelector("#expq");
-  expRender(body);
+  expRender(body);try{window.adPaint&&window.adPaint();window.adLoad&&window.adLoad()}catch(e){}
   let tm=0,seq=0;
   q.addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(async()=>{
     const v=q.value.normalize("NFC").replace(/[^\p{L}\p{N} ._-]/gu,"").trim().slice(0,40);const my=++seq;
@@ -7040,6 +7046,131 @@ window.blkSocial=(uid,handle,nowBlocked)=>{try{
 }catch(e){}};
 })();
 
+
+/* ---------- anuncios en Explorar ---------- */
+Object.assign(D,{adsT:"Anuncios|Announcements|公告|الإعلانات|Pengumuman|Annonces"});
+const ADX={
+newAd:["Nuevo anuncio","New announcement","新公告","إعلان جديد","Pengumuman baru","Nouvelle annonce"],
+title:["Título","Title","标题","العنوان","Judul","Titre"],
+text:["Texto","Text","文本","النص","Teks","Texte"],
+btn:["Texto del botón","Button text","按钮文字","نص الزر","Teks tombol","Texte du bouton"],
+dest:["Destino del botón","Button destination","按钮目标","وجهة الزر","Tujuan tombol","Destination du bouton"],
+icon:["Icono","Icon","图标","الأيقونة","Ikon","Icône"],
+until:["Termina el (opcional)","Ends on (optional)","结束日期（可选）","ينتهي في (اختياري)","Berakhir pada (opsional)","Se termine le (optionnel)"],
+publish:["Publicar anuncio","Publish announcement","发布公告","نشر الإعلان","Terbitkan pengumuman","Publier l'annonce"],
+save:["Guardar cambios","Save changes","保存更改","حفظ التغييرات","Simpan perubahan","Enregistrer"],
+active:["Activo","Active","已启用","مفعّل","Aktif","Actif"],
+paused:["Pausado","Paused","已暂停","موقوف","Dijeda","En pause"],
+expired:["Caducado","Expired","已过期","منتهٍ","Kedaluwarsa","Expiré"],
+none:["Todavía no hay anuncios.","No announcements yet.","暂无公告。","لا توجد إعلانات بعد.","Belum ada pengumuman.","Pas encore d'annonces."],
+fail:["No se pudo guardar. Inténtalo otra vez.","Could not save. Try again.","无法保存，请重试。","تعذر الحفظ. حاول مرة أخرى.","Tidak dapat menyimpan. Coba lagi.","Impossible d'enregistrer. Réessaie."],
+saved:["Anuncio guardado","Announcement saved","公告已保存","تم حفظ الإعلان","Pengumuman tersimpan","Annonce enregistrée"],
+deleted:["Anuncio borrado","Announcement deleted","公告已删除","تم حذف الإعلان","Pengumuman dihapus","Annonce supprimée"],
+sure:["¿Seguro? Toca otra vez","Sure? Tap again","确定？再点一次","متأكد؟ اضغط مرة أخرى","Yakin? Ketuk lagi","Sûr ? Touche encore"],
+destNone:["Sin botón","No button","无按钮","بدون زر","Tanpa tombol","Sans bouton"],
+destReto:["Abrir el reto semanal","Open the weekly challenge","打开每周挑战","فتح التحدي الأسبوعي","Buka tantangan mingguan","Ouvrir le défi de la semaine"],
+destPerfil:["Abrir Privacidad y datos","Open Privacy & data","打开隐私与数据","فتح الخصوصية والبيانات","Buka Privasi & data","Ouvrir Confidentialité et données"],
+destComponer:["Ir a Componer","Go to Compose","去创作","الذهاب إلى التأليف","Ke Buat lagu","Aller à Composer"],
+destUrl:["Enlace web (https://…)","Web link (https://…)","网页链接（https://…）","رابط ويب (https://…)","Tautan web (https://…)","Lien web (https://…)"],
+edit:["Editar","Edit","编辑","تعديل","Ubah","Modifier"],
+del:["Borrar","Delete","删除","حذف","Hapus","Supprimer"],
+adClose:["Descartar anuncio","Dismiss announcement","关闭公告","إغلاق الإعلان","Tutup pengumuman","Masquer l'annonce"],
+listT:["Tus anuncios","Your announcements","你的公告","إعلاناتك","Pengumumanmu","Tes annonces"],
+waT:["Sigue el canal de Lyricist en WhatsApp","Follow the Lyricist WhatsApp channel","关注 Lyricist 的 WhatsApp 频道","تابع قناة Lyricist على واتساب","Ikuti saluran WhatsApp Lyricist","Suis la chaîne WhatsApp de Lyricist"],
+waD:["Novedades, retos y avisos de la comunidad","News, challenges and community updates","动态、挑战和社区消息","الأخبار والتحديات وإعلانات المجتمع","Kabar, tantangan, dan info komunitas","Nouveautés, défis et infos de la communauté"],
+needTT:["Escribe un título y un texto.","Write a title and a text.","请填写标题和文本。","اكتب عنوانًا ونصًا.","Tulis judul dan teks.","Écris un titre et un texte."]};
+const adx=k=>{const a=ADX[k];if(!a)return k;const i=(typeof L!=="undefined"?L:0);return a[i>=0&&i<6?i:0]||a[0]};
+const adCli=()=>window.lyricSB||null;
+try{Object.assign(P,{wa:'<path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.3-.6.8-.8 1-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.6-1.3.1-.2 0-.4 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.9.9-1.1 2.2-.2 3.9a11.6 11.6 0 0 0 4.5 4c1.7.8 2.4.9 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2 0-.1-.2-.2-.4-.3z"/>'})}catch(e){}
+const adSigned=()=>typeof UID!=="undefined"&&!!UID&&typeof NSX!=="undefined"&&NSX!==":guest";
+const AD={list:null,t:0,busy:false,admin:null,checking:false,editId:null,formOn:true,rows:null,off:new Set(),offLoaded:false};
+function adOffLoad(){if(AD.offLoaded)return;AD.offLoaded=true;if(!adSigned())return;try{const a=JSON.parse(localStorage.getItem("lyricist_ads_off")||"[]");if(Array.isArray(a))a.forEach(id=>AD.off.add(id))}catch(e){}}
+function adOffSave(){if(!adSigned())return;try{localStorage.setItem("lyricist_ads_off",JSON.stringify([...AD.off]))}catch(e){}}
+async function adLoad(){if(AD.busy||!adCli()||!navigator.onLine){adPaint();return}AD.busy=true;
+  try{const now=new Date().toISOString();
+    const r=await adCli().from("anuncios").select("id,titulo,texto,boton,destino,icono,empieza_at,termina_at,created_at").eq("activo",true).lte("empieza_at",now).or("termina_at.is.null,termina_at.gt."+now).order("created_at",{ascending:false}).limit(5);
+    if(r.error)throw r.error;AD.list=r.data||[];AD.t=Date.now();
+  }catch(e){if(!AD.list)AD.list=[]}
+  AD.busy=false;adPaint()}
+function waPaint(){const w=document.getElementById("expwa");if(!w||w.firstChild)return;
+  w.innerHTML=`<a class="adwa" href="https://whatsapp.com/channel/0029Vb9S7jz4Y9lktAskFi2Y" target="_blank" rel="noopener"><span class="adhs">${ic("wa")}</span><span class="sm1"><b>${esc(adx("waT"))}</b><p>${esc(adx("waD"))}</p></span>${ic("next","flip")}</a>`}
+function adPaint(){waPaint();const slot=document.getElementById("expad");if(!slot)return;adOffLoad();
+  const ad=(AD.list||[]).find(a=>!AD.off.has(a.id));
+  if(!ad){if(slot.innerHTML)slot.innerHTML="";return}
+  const cur=slot.querySelector(".adcard");
+  if(cur&&cur.dataset.adid===String(ad.id)&&!cur.classList.contains("out"))return;
+  const go=ad.boton?`<button class="adgo" data-adgo="1">${esc(ad.boton)}</button>`:"";
+  slot.innerHTML=`<div class="adcard" data-adid="${esc(ad.id)}"><span class="adhs">${ic(ad.icono||"spark")}</span><div class="adbd"><b>${esc(ad.titulo)}</b><p>${esc(ad.texto)}</p>${go}<span class="adgrab"></span></div><button class="adx" data-adx="1" aria-label="${esc(adx("adClose"))}">${ic("x")}</button></div>`;
+  const gb=slot.querySelector("[data-adgo]");if(gb)gb.onclick=()=>adGo(ad);
+  const xb=slot.querySelector("[data-adx]");if(xb)xb.onclick=()=>adDismiss(ad.id,slot.querySelector(".adcard"))}
+function adDismiss(id,el){adOffLoad();AD.off.add(id);adOffSave();
+  if(!el){adPaint();return}
+  const v=document.getElementById("expv"),y=v?v.scrollTop:0;
+  el.style.height=el.offsetHeight+"px";
+  requestAnimationFrame(()=>{el.classList.add("out")});
+  const keep=setInterval(()=>{if(v&&v.scrollTop!==y)v.scrollTop=y},16);
+  setTimeout(()=>{adPaint();setTimeout(()=>{clearInterval(keep);if(v&&v.scrollTop!==y)v.scrollTop=y},280)},270)}
+function adGo(ad){const d=String(ad.destino||"");
+  if(/^https:\/\//.test(d)){try{window.open(d,"_blank","noopener")}catch(e){}return}
+  const v=document.getElementById("expv");if(v&&!v.hidden){const x=v.querySelector("#expx");x?x.click():(v.hidden=true)}
+  const openAcc=k=>{V.aacc=k;A.tab(null,"artist");setTimeout(()=>{const dt=document.querySelector(`details.acc[data-k="${k}"]`);if(dt){dt.open=true;try{dt.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}}},140)};
+  if(d==="reto")openAcc("rt");
+  else if(d==="perfil")openAcc("pv");
+  else if(d==="componer")A.tab(null,"home")}
+async function adCheck(){if(AD.checking||AD.admin!==null)return;AD.checking=true;
+  try{if(adSigned()&&adCli()){const r=await adCli().from("app_admins").select("user_id").eq("user_id",UID).maybeSingle();AD.admin=!!(r&&r.data)}else AD.admin=false}catch(e){AD.admin=false}
+  AD.checking=false;
+  if(AD.admin&&typeof V!=="undefined"&&V.name==="settings"&&!V.sset)render()}
+function adPanel(){const ed=(AD.rows||[]).find(r=>r.id===AD.editId)||null;
+  const dest=ed?String(ed.destino||""):"";const isUrl=/^https:\/\//.test(dest);
+  const dsel=isUrl?"url":dest;
+  const fin=ed&&ed.termina_at?String(ed.termina_at).slice(0,16):"";
+  const icons=["spark","flame","trophy","ban","flag","note","star","globe","compass"];
+  return `<div class="card adform"><b>${adx(ed?"edit":"newAd")}</b>
+  <label class="fl">${adx("title")}<input id="adf-titulo" maxlength="120" value="${ed?esc(ed.titulo):""}"></label>
+  <label class="fl">${adx("text")}<textarea id="adf-texto" class="nt" rows="3" maxlength="600">${ed?esc(ed.texto):""}</textarea></label>
+  <label class="fl">${adx("btn")}<input id="adf-boton" maxlength="40" value="${ed?esc(ed.boton||""):""}"></label>
+  <label class="fl">${adx("dest")}<select id="adf-destino">
+    <option value=""${dsel===""?" selected":""}>${adx("destNone")}</option>
+    <option value="reto"${dsel==="reto"?" selected":""}>${adx("destReto")}</option>
+    <option value="perfil"${dsel==="perfil"?" selected":""}>${adx("destPerfil")}</option>
+    <option value="componer"${dsel==="componer"?" selected":""}>${adx("destComponer")}</option>
+    <option value="url"${dsel==="url"?" selected":""}>${adx("destUrl")}</option></select></label>
+  <label class="fl">${adx("destUrl")}<input id="adf-url" inputmode="url" placeholder="https://…" value="${isUrl?esc(dest):""}"></label>
+  <label class="fl">${adx("icon")}<select id="adf-icono">${icons.map(i=>`<option value="${i}"${ed&&ed.icono===i?" selected":""}>${i}</option>`).join("")}</select></label>
+  <label class="fl">${adx("until")}<input id="adf-fin" type="datetime-local" value="${fin}"></label>
+  <div class="row"><button class="exsw${AD.formOn?" on":""}" data-a="adformtog" role="switch" aria-checked="${AD.formOn?"true":"false"}" aria-label="${esc(adx("active"))}"><i></i></button><span class="sm1"><b>${adx("active")}</b></span></div>
+  <div class="row"><button class="pri" data-a="adpub">${ic("spark")}${adx(ed?"save":"publish")}</button>${ed?`<button class="pill" data-a="adnew2">${adx("newAd")}</button>`:""}</div></div>
+  <div class="card"><b>${adx("listT")}</b><div id="adlist"><p class="mut">…</p></div></div>`}
+async function adAdminLoad(){const box=document.getElementById("adlist");if(!box)return;
+  try{const r=await adCli().from("anuncios").select("id,titulo,texto,boton,destino,icono,activo,empieza_at,termina_at,created_at").order("created_at",{ascending:false}).limit(30);
+    if(r.error)throw r.error;AD.rows=r.data||[]}catch(e){AD.rows=AD.rows||[]}
+  adListPaint()}
+function adListPaint(){const box=document.getElementById("adlist");if(!box)return;
+  const now=Date.now();
+  if(!AD.rows||!AD.rows.length){box.innerHTML=`<p class="mut">${adx("none")}</p>`;return}
+  box.innerHTML=AD.rows.map(r=>{const exp=r.termina_at&&Date.parse(r.termina_at)<=now;const st=exp?adx("expired"):(r.activo?adx("active"):adx("paused"));
+    return `<div class="adrow"><span class="adhs">${ic(r.icono||"spark")}</span><span class="sm1"><b>${esc(r.titulo)}</b><small>${esc(r.texto)}</small><span class="adst${r.activo&&!exp?"":" off"}">${st}</span></span><button class="exsw${r.activo?" on":""}" data-a="adtog" data-v="${esc(r.id)}" role="switch" aria-checked="${r.activo?"true":"false"}" aria-label="${esc(adx("active"))}"><i></i></button><button class="pill xs" data-a="aded" data-v="${esc(r.id)}">${adx("edit")}</button><button class="pill xs dgr" data-a="addel" data-v="${esc(r.id)}">${adx("del")}</button></div>`}).join("")}
+Object.assign(A,{
+ adformtog:()=>{AD.formOn=!AD.formOn;render()},
+ adnew2:()=>{AD.editId=null;AD.formOn=true;render()},
+ aded:(id,v)=>{const r=(AD.rows||[]).find(x=>x.id===v);if(!r)return;AD.editId=v;AD.formOn=!!r.activo;render();scrollTo(0,0)},
+ adtog:async(id,v)=>{const r=(AD.rows||[]).find(x=>x.id===v);if(!r)return;
+   try{const q=await adCli().from("anuncios").update({activo:!r.activo,updated_at:new Date().toISOString()}).eq("id",v);if(q.error)throw q.error;r.activo=!r.activo;AD.t=0;adListPaint()}catch(e){msgErr(adx("fail"))}},
+ addel:async(id,v,el)=>{if(el&&!el.dataset.s){el.dataset.s="1";el.textContent=adx("sure");setTimeout(()=>{if(el.isConnected){delete el.dataset.s;el.textContent=adx("del")}},4000);return}
+   if(el)el.disabled=true;
+   try{const q=await adCli().from("anuncios").delete().eq("id",v);if(q.error)throw q.error;AD.rows=(AD.rows||[]).filter(x=>x.id!==v);if(AD.editId===v){AD.editId=null;render()}else adListPaint();AD.t=0;msgOk(adx("deleted"))}catch(e){if(el)el.disabled=false;msgErr(adx("fail"))}},
+ adpub:async(id,v,el)=>{const g=i=>{const n=document.getElementById(i);return n?n.value.trim():""};
+   const titulo=g("adf-titulo").slice(0,120),texto=g("adf-texto").slice(0,600),boton=g("adf-boton").slice(0,40);
+   if(!titulo||!texto){msgErr(adx("needTT"));return}
+   let destino=g("adf-destino");if(destino==="url"){destino=g("adf-url");if(!/^https:\/\//.test(destino)){msgErr(adx("fail"));return}}
+   const finV=g("adf-fin");const termina_at=finV?new Date(finV).toISOString():null;
+   const row={titulo,texto,boton,destino,icono:g("adf-icono")||"spark",activo:AD.formOn,termina_at,updated_at:new Date().toISOString()};
+   if(el)el.disabled=true;
+   try{let q;if(AD.editId)q=await adCli().from("anuncios").update(row).eq("id",AD.editId);else q=await adCli().from("anuncios").insert(row);
+     if(q.error)throw q.error;AD.editId=null;AD.formOn=true;AD.t=0;msgOk(adx("saved"));render()}catch(e){if(el)el.disabled=false;msgErr(adx("fail"))}}
+});
+window.adLoad=adLoad;window.adPaint=adPaint;window.adDismiss=adDismiss;window.adCheck=adCheck;window.adx=adx;window.adPanel=adPanel;window.adAdminLoad=adAdminLoad;window.AD=AD;
 /* ---------- 0.3 beta: menú lateral (tres rayas) y guía interactiva de novedades ---------- */
 const DRX={
 menu:["Menú","Menu","菜单","القائمة","Menu","Menu"],
@@ -8150,6 +8281,7 @@ const FSN=["S","M","L","XL"];
     <div class="card"><b>${nx("now")}</b><div class="row"><button class="pill${S.mini?" on":""}" data-a="pstate" data-v="1">${nx("folded")}</button><button class="pill${S.mini?"":" on"}" data-a="pstate" data-v="0">${nx("open")}</button></div></div></div>`;
     V.flash=null;return}
   if(V.sset)return sv0.apply(this,arguments);
+  if(window.AD&&window.AD.admin===null&&typeof UID!=="undefined"&&UID&&typeof NSX!=="undefined"&&NSX!==":guest")window.adCheck();
   const dir=V.sdir;V.sdir=null;
   const a=S.artist||{},ph=a.photo?`style="background-image:url('${String(a.photo).replace(/'/g,"%27")}')"`:"",nm=a.name||t("artist");
   const row=(act,v,icn,c,lbl,val)=>`<button class="srow" data-a="${act}" data-v="${v}"><span class="sic" style="--c:${c}">${ic(icn)}</span><span class="sm1"><b>${lbl}</b></span>${val?`<span class="mut sval">${esc(val)}</span>`:""}${ic("next","flip")}</button>`;
@@ -8159,6 +8291,7 @@ const FSN=["S","M","L","XL"];
   ${grp(nx("cApp"),row("scat","disp","screen","#4fa3c4",t("sDisp"),t(TH)+" · "+FSN[S.fs|0])+row("scat","play","play","#e8873c",t("sPlay"),nx(S.mini?"folded":"open"))+row("scat","gen","globe","#7d8a99",nx("lang"),LANGS[S.lang|0])+row("scat","tips","bulb","#e0a040",t("sTips"),TIP().on?t("abOn"):t("abOff")))}
   ${grp(nx("cData"),row("scat","data","disk","#c99a3e",t("bkT"),AB().on?t("abOn"):t("abOff"))+row("tab","artist","user","#e8667d",nx("artistP"),a.name||"")+row("trash","","trash","#8a8078",t("trash"),S.trash.length?String(S.trash.length):""))}
   ${grp(nx("cHelp"),row("scat","help","help","#5aa0c8",t("sHelp"),"")+row("fb","","pencil","#e0a040",t("fbT"),"")+row("tourgo","","star","#e8873c",dxl("tour"),""))}
+  ${window.AD&&window.AD.admin===true?grp(t("adsT"),row("scat","ads","spark","#f0b46a",t("adsT"),"")):""}
   </div>`+legal();
   V.flash=null;
 }}
