@@ -39,9 +39,15 @@ button, [role="button"], .btn {
    propia cabecera: body y #app no suman margen extra.
    ========================================================================== */
 
+:root{--sbot:env(safe-area-inset-bottom,0px)}
 body{padding-top:0!important}
 body::after{display:none!important}
 #app{padding-top:0!important}
+#res,#fres{touch-action:pan-y}
+#res.grp{display:flex;flex-direction:column;overflow-anchor:none}
+#res.grp>*{flex:none}
+#res.grp .shelf{margin:0 0 10px}
+#res .grpfill{margin-top:auto}
 #app>.eh:first-child{padding-top:calc(env(safe-area-inset-top,0px) + 10px)}
 
 /* Capa de cabecera: sin fondo propio, solo un velo translúcido que se desvanece */
@@ -58,7 +64,7 @@ body::after{display:none!important}
 
 /* El velo superior es el mismo degradado del fondo, a tamaño de pantalla:
    cubre el contenido sin dejar ninguna línea ni cambio de tono. */
-:root{--bgtop:radial-gradient(75% 45% at 92% 104%,var(--glow2,transparent),transparent 72%) 0 0/100vw 100vh no-repeat,radial-gradient(120% 70% at 50% -8%,var(--g1) 0%,var(--g2) 46%,var(--g3) 100%) 0 0/100vw 100vh no-repeat}
+:root{--bgtop:radial-gradient(75% 45% at 92% 104%,var(--glow2,transparent),transparent 72%) 0 0/100vw var(--fullh,100vh) no-repeat,radial-gradient(120% 70% at 50% -8%,var(--g1) 0%,var(--g2) 46%,var(--g3) 100%) 0 0/100vw var(--fullh,100vh) no-repeat}
 
 /* Zona de la hora y la batería: siempre cubierta con el fondo de la app */
 body::after{display:block!important;content:"";position:fixed;top:0;left:0;right:0;z-index:45;pointer-events:none;height:env(safe-area-inset-top,0px);background:var(--bgtop)}
@@ -120,7 +126,7 @@ body.intro-out #app>:not(.hd),body.intro-out .hd>:not(.hdtop),body.intro-out .hd
 /* ===================================================================   Barra inferior: Explorar como pestaña y selector de Estudio
    ========================================================================== */
 body.exon #bar{z-index:10002}
-body.exon #expv{padding-bottom:calc(var(--nv,84px) + 40px + env(safe-area-inset-bottom,0px))}
+body.exon #expv{padding-bottom:calc(var(--nv,84px) + 40px + var(--sbot))}
 .stseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:12px 0 0;padding:4px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
 .stseg button{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:6px;height:36px;border-radius:999px;font-size:.86rem;color:var(--mut);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .3s var(--ease,ease),color .3s var(--ease,ease)}
 .stseg button .i{width:1rem;height:1rem}
@@ -469,7 +475,7 @@ html{background:var(--g3)}
 #drw .dcard .srow+.srow{border-top:0}
 #drw .dcard .sm1 b{font-weight:500}
 #drw .dcard .sval{max-width:38%}
-#drw .dft{flex:none;margin:auto 0 calc(96px + env(safe-area-inset-bottom,0px))!important;padding-top:6px}
+#drw .dft{flex:none;margin:auto 0 calc(96px + var(--sbot))!important;padding-top:6px}
 
 /* ===================================================================   v0.3.2 beta · Ajustes con portada de cuenta y secciones
    ========================================================================== */
@@ -528,7 +534,7 @@ body.dfrom .xov .pubtop>button:first-child{visibility:hidden}
 #drw .dcard .srow{min-height:var(--drh,48px)!important;padding-block:max(4px,calc((var(--drh,48px) - 30px) / 2))!important}
 #drw .dcap{margin-top:var(--dcm,12px)!important}
 #drw .dcap:first-child{margin-top:min(8px,var(--dcm,12px))!important}
-#drw .dft{margin-bottom:calc(clamp(72px,10dvh,96px) + env(safe-area-inset-bottom,0px))!important}
+#drw .dft{margin-bottom:calc(clamp(72px,10dvh,96px) + var(--sbot))!important}
 
 /* Barra de estado: el color de la zona superior sigue siempre al tema */
 :root[data-theme="light"]{--stb:#fde6ce}
@@ -539,8 +545,8 @@ body.dfrom .xov .pubtop>button:first-child{visibility:hidden}
    color y la funde con la app; la hora (blanca en iPhone) siempre se lee
    ========================================================================== */
 :root,:root[data-theme="dark"]{--stb:#462511}
-:root[data-theme="light"]{--stb:#934419}
-:root[data-theme="gray"]{--stb:#535868}
+:root[data-theme="light"]{--stb:#f6e8d8}
+:root[data-theme="gray"]{--stb:#584e45}
 html{background:var(--stb)}
 body::after,body:not([data-view="home"])::after{display:block!important;content:""!important;position:fixed!important;top:0;left:0;right:0;z-index:10005!important;pointer-events:none;
   height:calc(env(safe-area-inset-top,0px) * 1.6)!important;
@@ -615,7 +621,7 @@ body.edlock .tw{flex:1 1 0;min-height:0;position:relative}
 body.edlock .tw #ta{position:absolute;inset:0;height:auto!important;overflow-y:auto;padding-block:12px 64px;scroll-padding-block:12px 76px;overscroll-behavior:contain}
 body.edlock .tw #ta::after,body.edlock .mir::after{content:"";display:block;height:72px}
 /* Las tarjetas flotantes con contenido largo se desplazan por dentro, sin encadenar al fondo */
-.ovc{max-height:calc(100vh - var(--nv,84px) - 28px - env(safe-area-inset-top,0px));max-height:calc(100dvh - var(--nv,84px) - 28px - env(safe-area-inset-top,0px));overflow-y:auto;overscroll-behavior:contain}
+.ovc{max-height:calc(100vh - var(--nv,84px) - 28px - env(safe-area-inset-top,0px));max-height:calc(var(--fullh,100dvh) - var(--nv,84px) - 28px - env(safe-area-inset-top,0px));overflow-y:auto;overscroll-behavior:contain}
 .ovc textarea{overscroll-behavior:contain}
 #wel{overflow-y:auto;overscroll-behavior:contain}
 #nbp .nbl{overscroll-behavior:contain}
@@ -646,15 +652,15 @@ body:has(#gate:not(.gone))::after,body:has(#splash:not([hidden]))::after{display
 :root[data-theme="light"]{--dp-wash:rgba(255,255,255,0);--dp-lit:rgba(255,255,255,.55);--dp-rim:color-mix(in srgb,var(--ac) 12%,transparent);--dp-sh:rgba(140,80,30,.13);--dp-sh2:rgba(140,80,30,.09);--dp-vig:rgba(150,90,40,.22);--dp-floor:rgba(160,100,50,.16);--dp-grain:.05}
 :root[data-theme="gray"]{--dp-wash:color-mix(in srgb,var(--g1) 45%,transparent);--dp-lit:color-mix(in srgb,#c9d4ff 16%,transparent);--dp-sh:rgba(8,10,22,.32);--dp-sh2:rgba(8,10,22,.2);--dp-vig:rgba(8,10,22,.5);--dp-floor:rgba(8,10,22,.4);--dp-grain:.06}
 :root{--bgtop:
-  radial-gradient(58% 34% at 22% 4%,var(--dp-lit),transparent 72%) 0 0/100vw 100vh no-repeat,
-  radial-gradient(34% 22% at 88% 22%,var(--dp-rim),transparent 70%) 0 0/100vw 100vh no-repeat,
-  radial-gradient(70% 26% at 30% 46%,var(--dp-sh2),transparent 72%) 0 0/100vw 100vh no-repeat,
-  radial-gradient(80% 30% at 76% 74%,var(--dp-sh),transparent 70%) 0 0/100vw 100vh no-repeat,
-  radial-gradient(75% 45% at 92% 104%,var(--glow2,transparent),transparent 72%) 0 0/100vw 100vh no-repeat,
-  radial-gradient(150% 105% at 50% 38%,transparent 52%,var(--dp-vig) 100%) 0 0/100vw 100vh no-repeat,
-  linear-gradient(180deg,transparent 58%,var(--dp-floor) 100%) 0 0/100vw 100vh no-repeat,
-  radial-gradient(120% 62% at 46% 34%,var(--dp-wash),transparent 78%) 0 0/100vw 100vh no-repeat,
-  radial-gradient(120% 70% at 50% -8%,var(--g1) 0%,var(--g2) 46%,var(--g3) 100%) 0 0/100vw 100vh no-repeat}
+  radial-gradient(58% 34% at 22% 4%,var(--dp-lit),transparent 72%) 0 0/100vw var(--fullh,100vh) no-repeat,
+  radial-gradient(34% 22% at 88% 22%,var(--dp-rim),transparent 70%) 0 0/100vw var(--fullh,100vh) no-repeat,
+  radial-gradient(70% 26% at 30% 46%,var(--dp-sh2),transparent 72%) 0 0/100vw var(--fullh,100vh) no-repeat,
+  radial-gradient(80% 30% at 76% 74%,var(--dp-sh),transparent 70%) 0 0/100vw var(--fullh,100vh) no-repeat,
+  radial-gradient(75% 45% at 92% 104%,var(--glow2,transparent),transparent 72%) 0 0/100vw var(--fullh,100vh) no-repeat,
+  radial-gradient(150% 105% at 50% 38%,transparent 52%,var(--dp-vig) 100%) 0 0/100vw var(--fullh,100vh) no-repeat,
+  linear-gradient(180deg,transparent 58%,var(--dp-floor) 100%) 0 0/100vw var(--fullh,100vh) no-repeat,
+  radial-gradient(120% 62% at 46% 34%,var(--dp-wash),transparent 78%) 0 0/100vw var(--fullh,100vh) no-repeat,
+  radial-gradient(120% 70% at 50% -8%,var(--g1) 0%,var(--g2) 46%,var(--g3) 100%) 0 0/100vw var(--fullh,100vh) no-repeat}
 /* grano fijo por encima del fondo y por debajo del contenido */
 body::before{background:var(--bgtop)!important}
 html::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--grain) 0 0/160px 160px repeat;opacity:var(--dp-grain);mix-blend-mode:overlay}
@@ -675,8 +681,10 @@ body{background-color:transparent!important}
    ========================================================================== */
 /* La zona de la hora (safe-area) queda plana en --stb: la franja mide safe-area×1.6 y el color sólido llega al 62.5% (= safe-area entera); el fundido empieza por debajo de la barra de estado */
 :root[data-theme="dark"] body::after,:root[data-theme="dark"] body:not([data-view="home"])::after{background:linear-gradient(180deg,rgb(70,37,17) 0,rgb(70,37,17) 62.5%,rgba(70,37,17,.78) 78%,rgba(70,37,17,.34) 90%,rgba(70,37,17,0))!important}
-:root[data-theme="light"] body::after,:root[data-theme="light"] body:not([data-view="home"])::after{background:linear-gradient(180deg,rgb(147,68,25) 0,rgb(147,68,25) 62.5%,rgba(147,68,25,.78) 78%,rgba(147,68,25,.34) 90%,rgba(147,68,25,0))!important}
-:root[data-theme="gray"] body::after,:root[data-theme="gray"] body:not([data-view="home"])::after{background:linear-gradient(180deg,rgb(83,88,104) 0,rgb(83,88,104) 62.5%,rgba(83,88,104,.78) 78%,rgba(83,88,104,.34) 90%,rgba(83,88,104,0))!important}
+:root[data-theme="light"] body::after,:root[data-theme="light"] body:not([data-view="home"])::after{background:linear-gradient(180deg,rgba(246,232,216,.98) 0,rgba(246,232,216,.95) 62.5%,rgba(246,232,216,.7) 84%,rgba(246,232,216,0))!important}
+:root[data-theme="light"] .hd{background:linear-gradient(180deg,color-mix(in srgb,var(--g2) 97%,transparent) 76%,color-mix(in srgb,var(--g2) 52%,transparent))!important}
+:root[data-theme="light"] #expv .exhd{background:linear-gradient(180deg,color-mix(in srgb,var(--g2) 97%,transparent) 76%,color-mix(in srgb,var(--g2) 52%,transparent))}
+:root[data-theme="gray"] body::after,:root[data-theme="gray"] body:not([data-view="home"])::after{background:linear-gradient(180deg,rgb(88,78,69) 0,rgb(88,78,69) 62.5%,rgba(88,78,69,.78) 78%,rgba(88,78,69,.34) 90%,rgba(88,78,69,0))!important}
 /* Repintado forzado al cambiar de tema (clase thpaint, un frame): iOS se quedaba con el raster anterior de las capas compuestas superiores cuando solo cambiaban las variables del tema; solo un cambio de pestaña lo refrescaba. thpaint invalida de verdad el pintado de las tres capas (franja, fondo y cabecera) y al retirarse se repintan con el tema nuevo, sin tocar el scroll. */
 html.thpaint body::after{display:none!important}
 html.thpaint body::before{background:var(--stb)!important;will-change:auto;transform:none}
@@ -705,7 +713,7 @@ html,body{max-width:100%;overflow-x:clip}
 .favr{display:flex;align-items:center;gap:8px;padding:10px 12px}
 .favr .favmain{flex:1;display:flex;align-items:center;gap:10px;background:none;border:0;color:inherit;text-align:start;cursor:pointer;padding:0;min-width:0}
 .favr .favmain .sm1{display:grid;min-width:0}
-#tch{position:fixed;inset:0;z-index:10001;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 18px calc(22px + env(safe-area-inset-bottom,0px));box-sizing:border-box;background:radial-gradient(140% 90% at 50% 18%,var(--g1),var(--g2) 55%,var(--g3));opacity:0;transition:opacity .45s var(--ease)}
+#tch{position:fixed;inset:0;z-index:10001;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 18px calc(22px + var(--sbot));box-sizing:border-box;background:radial-gradient(140% 90% at 50% 18%,var(--g1),var(--g2) 55%,var(--g3));opacity:0;transition:opacity .45s var(--ease)}
 #tch.in{opacity:1}
 .tchin{width:100%;max-width:420px;display:grid;gap:14px}
 .tchd{text-align:center;display:grid;gap:6px}
@@ -815,7 +823,7 @@ html.thswap *,html.thswap *::before,html.thswap *::after{transition:none!importa
 /* Resplandor del avatar sin borde cuadrado: se desvanece antes del borde
    de su caja para que en el arranque no se vea un cuadro sobre la foto */
 .hd .duo .rgl.gw{-webkit-mask-image:radial-gradient(closest-side,#000 52%,transparent 98%);mask-image:radial-gradient(closest-side,#000 52%,transparent 98%)}
-.hd .fpanel{position:absolute;inset-inline-end:0;top:calc(100% + 8px);width:min(330px,calc(100vw - 32px));max-height:calc(100dvh - 190px);overflow-y:auto;overscroll-behavior:contain;z-index:33;margin:0;background:var(--g2);box-shadow:0 22px 44px -16px rgba(0,0,0,.8);transform-origin:top right;animation:pop .35s var(--sp) both}
+.hd .fpanel{position:absolute;inset-inline-end:0;top:calc(100% + 8px);width:min(330px,calc(100vw - 32px));max-height:calc(var(--fullh,100dvh) - 190px);overflow-y:auto;overscroll-behavior:contain;z-index:33;margin:0;background:var(--g2);box-shadow:0 22px 44px -16px rgba(0,0,0,.8);transform-origin:top right;animation:pop .35s var(--sp) both}
 
 /* Herramientas de audio */
 .atloc{display:flex;gap:8px;align-items:flex-start;margin:10px 2px 4px}
@@ -850,7 +858,7 @@ button,a.psoc,.srow,.pubres,.pfsoc,.cmi .cmain,.ixnt .ixb,.tcc,.gguest,.extr,.th
    al borde inferior. En el navegador 100vh es el viewport de layout,
    el mismo que ya daba inset:0, así que nada cambia allí.
    ========================================================================== */
-body::before,html::after,.scr,.mo,#splash,.fscr,#pubv,#publ,#cxed,#rted,.gate,#drw,#tour,#wel,#expv,#chv,.xov,#nbp,#tch{height:100vh;height:100lvh}
+body::before,html::after,.scr,.mo,#splash,.fscr,#pubv,#publ,#cxed,#rted,.gate,#drw,#tour,#wel,#expv,#chv,.xov,#nbp,#tch,body.kbo{height:100vh;height:100lvh;height:var(--fullh,100lvh)}
 /* iOS 26.0 además recorta las capas fijas totalmente opacas: una
    transparencia mínima (invisible sobre el mismo fondo) lo evita */
 #expv.in,#pubv.in,#chv.in,.xov.in{opacity:.99}
@@ -858,14 +866,14 @@ body::before,html::after,.scr,.mo,#splash,.fscr,#pubv,#publ,#cxed,#rted,.gate,#d
    página bloqueada (pubopen) flota sobre el hueco. En app instalada
    se ancla desde arriba con la altura grande, pegada al borde real.
    --nv es la altura medida de la barra (fit()). */
-html.stda.pubopen #bar{top:calc(100vh - var(--nv,84px));top:calc(100lvh - var(--nv,84px));bottom:auto}
-html.stda.pubopen #bar::before{top:calc(100vh - var(--nv,84px) - 64px);top:calc(100lvh - var(--nv,84px) - 64px);bottom:auto}
+html.stda #bar{top:calc(var(--fullh,100lvh) - var(--nv,84px));bottom:auto}
+html.stda #bar::before{top:calc(var(--fullh,100lvh) - var(--nv,84px) - 64px);bottom:auto}
 /* Editor abierto (edlock) en app instalada: 100dvh se mide contra el viewport
    visual, que en iOS 26 excluye la zona de la hora, y la vista de componer
    quedaba más corta que la pantalla (hueco inferior). Con la altura grande
    (100vh/100lvh) llega al borde real, como las capas fijas de arriba. En el
    navegador se mantiene 100dvh, que sigue bien al teclado. */
-html.stda body.edlock:not(.kbo) #app{height:100vh;height:100lvh}
+html.stda body.edlock:not(.kbo) #app{height:100vh;height:100lvh;height:var(--fullh,100lvh)}
 
 /* Biblioteca especializada: filtros rápidos, estanterías, señales y vista Lista */
 .qfr{margin-top:-2px}
