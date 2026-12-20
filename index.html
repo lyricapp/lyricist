@@ -185,9 +185,9 @@ document.querySelector('meta[name="theme-color"]').setAttribute("content",c);}ca
 </script>
 <link rel="stylesheet" href="./fonts-v1.css">
 <style>
-:root{--g1:#3a2418;--g2:#17110d;--g3:#0a0705;--surf:rgba(255,255,255,.05);--surf2:rgba(255,255,255,.085);--line:rgba(255,255,255,.1);--fg:#f6efe6;--mut:#a1968b;--ac:#f0b46a;--ac2:#e2896a;--acf:#1d1008;--wave:rgba(255,255,255,.2);--onb:rgba(240,180,106,.55);--pl:rgba(26,19,15,.9);--fs:1;--nv:84px;--pd:0px;--kb:0px;--ease:cubic-bezier(.2,.8,.2,1);--w1:#ff9d8a;--w2:#ffd39a;--w3:#86cdb8;color-scheme:dark}
-:root[data-theme="light"]{--g1:#f3e6d3;--g2:#f7f0e6;--g3:#fcf8f1;--surf:rgba(255,255,255,.72);--surf2:rgba(255,255,255,.95);--line:rgba(30,35,80,.11);--fg:#2a1d14;--mut:#7d6e60;--ac:#b4531c;--ac2:#d98a3d;--acf:#fff;--wave:rgba(30,35,80,.2);--onb:rgba(180,83,28,.5);--pl:rgba(255,255,255,.93);--w1:#f2705c;--w2:#e8a23c;--w3:#2f9c85;color-scheme:light}
-:root[data-theme="gray"]{--g1:#6a5f56;--g2:#443c35;--g3:#2f2a26;--surf:rgba(255,255,255,.08);--surf2:rgba(255,255,255,.13);--line:rgba(255,255,255,.14);--fg:#f2f3f7;--mut:#c4b8ac;--ac:#f2c27d;--ac2:#eaa081;--acf:#1d1008;--wave:rgba(255,255,255,.26);--onb:rgba(242,194,125,.6);--pl:rgba(52,46,41,.93);--w1:#ff9d8a;--w2:#ffd39a;--w3:#9ad8c4}
+:root{--g1:#3a2418;--g2:#17110d;--g3:#0a0705;--surf:rgba(255,255,255,.05);--surf2:rgba(255,255,255,.085);--line:rgba(255,255,255,.1);--fg:#f6efe6;--mut:#a1968b;--ac:#f0b46a;--ac2:#e2896a;--acf:#1d1008;--wave:rgba(255,255,255,.2);--onb:rgba(240,180,106,.55);--pl:rgba(26,19,15,.97);--fs:1;--nv:84px;--pd:0px;--kb:0px;--ease:cubic-bezier(.2,.8,.2,1);--w1:#ff9d8a;--w2:#ffd39a;--w3:#86cdb8;color-scheme:dark}
+:root[data-theme="light"]{--g1:#f3e6d3;--g2:#f7f0e6;--g3:#fcf8f1;--surf:rgba(255,255,255,.72);--surf2:rgba(255,255,255,.95);--line:rgba(30,35,80,.11);--fg:#2a1d14;--mut:#7d6e60;--ac:#b4531c;--ac2:#d98a3d;--acf:#fff;--wave:rgba(30,35,80,.2);--onb:rgba(180,83,28,.5);--pl:rgba(255,252,247,.98);--w1:#f2705c;--w2:#e8a23c;--w3:#2f9c85;color-scheme:light}
+:root[data-theme="gray"]{--g1:#6a5f56;--g2:#443c35;--g3:#2f2a26;--surf:rgba(255,255,255,.08);--surf2:rgba(255,255,255,.13);--line:rgba(255,255,255,.14);--fg:#f2f3f7;--mut:#c4b8ac;--ac:#f2c27d;--ac2:#eaa081;--acf:#1d1008;--wave:rgba(255,255,255,.26);--onb:rgba(242,194,125,.6);--pl:rgba(52,46,41,.97);--w1:#ff9d8a;--w2:#ffd39a;--w3:#9ad8c4}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:calc(16px*var(--fs));background:var(--g3)}
 html,body{margin:0}
@@ -2520,6 +2520,7 @@ const plBox=()=>{const l=parseFloat(pl.style.left)||0,t=parseFloat(pl.style.top)
 function clamp(){if(bAnim||dr)return;const r=plBox();pl.style.left=Math.min(Math.max(0,r.left),Math.max(0,innerWidth-r.width))+"px";pl.style.top=Math.min(Math.max(0,r.top),Math.max(0,(window.__fullH?__fullH():innerHeight)-r.height))+"px"}
 function fit(){
   const rt=document.documentElement.style,nv=$("#bar").offsetHeight,dock=!pl.hidden&&S.dock&&!S.bub,ph=dock?pl.offsetHeight:0;
+  if(!fit._ro&&window.ResizeObserver){fit._ro=1;let lph=-1;try{new ResizeObserver(()=>{const h=(!pl.hidden&&S.dock&&!S.bub)?pl.offsetHeight:0;if(Math.abs(h-lph)>1){lph=h;fit()}}).observe(pl)}catch(e){}}
   rt.setProperty("--nv",$("#bar").getBoundingClientRect().height+"px");rt.setProperty("--pd",ph+"px");
   $("#app").style.paddingBottom=(nv+ph+28)+"px";try{grpFit()}catch(e){}
   if(!pl.hidden&&!S.bub&&!S.dock&&pl.style.left)clamp();
@@ -2845,13 +2846,13 @@ function qfCur(){if(V.qf==="dorm")return"dorm";if(V.st==="1"&&!V.aud)return"prog
 function qfApply(k,toggle){const off=toggle&&qfCur()===k&&k!=="all";
   if(k==="all"||off){V.st="";V.aud="";V.qf=""}else if(k==="prog"){V.st="1";V.aud="";V.qf=""}else if(k==="pub"){V.st="3";V.aud="";V.qf=""}else if(k==="take"){V.aud="take";V.st="";V.qf=""}else if(k==="nobeat"){V.aud="nobeat";V.st="";V.qf=""}else if(k==="dorm"){V.qf="dorm";V.st="";V.aud=""}fSave()}
 function qfRow(inF){const cur=qfCur(),pill=(k,label)=>`<button class="pill${cur===k?" on":""}" data-a="qf" data-v="${k}" aria-pressed="${cur===k}">${label}</button>`;
-  return `<div class="pr qfr">${pill("all",t("all"))}${pill("prog",t("st1"))}${pill("nobeat",t("qfNoBeat"))}${pill("take",t("withTake"))}${pill("dorm",t("qfDorm"))}${pill("pub",t("st3"))}</div><div class="row vwrow">${inF?"":`<button class="pill${V.grp?" on":""}" data-a="grp" aria-pressed="${!!V.grp}">${ic("structure")}${t("grpT")}</button>`}<span class="seg2"><button class="${V.view!=="list"?"on":""}" data-a="vw" data-v="cards" aria-pressed="${V.view!=="list"}">${t("vwCards")}</button><button class="${V.view==="list"?"on":""}" data-a="vw" data-v="list" aria-pressed="${V.view==="list"}">${t("vwList")}</button></span></div>`}
+   return `<div class="qfr qftab">${pill("all",t("all"))}${pill("prog",t("st1"))}${pill("nobeat",t("qfNoBeat"))}${pill("take",t("withTake"))}${pill("dorm",t("qfDorm"))}${pill("pub",t("st3"))}${inF?"":`<button class="pill${V.grp?" on":""}" data-a="grp" aria-pressed="${!!V.grp}">${ic("structure")}${t("grpT")}</button>`}<button class="pill on vwtog${inF?" wide":""}" data-a="vw" data-v="${V.view==="list"?"cards":"list"}" aria-pressed="true" aria-label="${t("vwCards")} / ${t("vwList")}">${ic(V.view==="list"?"grip":"layers")}${t(V.view==="list"?"vwList":"vwCards")}</button></div>`}
 function anch(el,fn){if(!el){fn();return}const y0=el.getBoundingClientRect().top;fn();if(!el.isConnected)return;const d=el.getBoundingClientRect().top-y0;if(Math.abs(d)>1)scrollBy(0,d)}
 function fCount(){return (V.color?1:0)+(V.ord!=="recent"&&V.ord!=="man"?1:0)+(V.st!==""?1:0)+(V.gen?1:0)+(V.fold?1:0)+(V.aud?1:0)+(V.qf?1:0)}
 function fBadge(){const b=document.querySelector(".fbtn");if(!b)return;const n=fCount();b.classList.toggle("on",!!(V.fp||n));let bd=b.querySelector(".bd");if(n){if(!bd){bd=document.createElement("i");bd.className="bd";b.appendChild(bd)}bd.textContent=n}else if(bd)bd.remove()}
 function qfSync(){const cur=qfCur();document.querySelectorAll('.qfr [data-a="qf"]').forEach(p=>{const on=p.dataset.v===cur;p.classList.toggle("on",on);p.setAttribute("aria-pressed",on)});
   document.querySelectorAll('[data-a="grp"]').forEach(p=>{p.classList.toggle("on",!!V.grp);p.setAttribute("aria-pressed",!!V.grp)});
-  document.querySelectorAll('[data-a="vw"]').forEach(p=>{const on=(p.dataset.v==="list")===(V.view==="list");p.classList.toggle("on",on);p.setAttribute("aria-pressed",on)});
+  document.querySelectorAll('[data-a="vw"]').forEach(p=>{if(p.classList.contains("vwtog")){p.dataset.v=V.view==="list"?"cards":"list";p.innerHTML=ic(V.view==="list"?"grip":"layers")+t(V.view==="list"?"vwList":"vwCards");p.classList.add("on");p.setAttribute("aria-pressed","true")}else{const on=(p.dataset.v==="list")===(V.view==="list");p.classList.toggle("on",on);p.setAttribute("aria-pressed",on)}});
   const set=(c,val)=>{const s=document.querySelector(`select[data-c="${c}"]`);if(s&&s.value!==val)s.value=val};
   set("ord",V.ord);set("fst",V.st);set("ffold",V.fold);set("faud",V.aud);set("fgen",V.gen);
   document.querySelectorAll('.fpanel [data-a="col"]').forEach(d=>d.classList.toggle("on",d.dataset.v===V.color));
@@ -2956,6 +2957,7 @@ function res(){
   else h+=listWrap(Ls);
   if(!Ls.length&&!extra)h+=((q||fAny())?`<p class="mut empty">${t("nomatch")}</p>${fAny()?`<div class="row" style="justify-content:center"><button class="pill" data-a="fclear">${t("clearF")}</button></div>`:""}`:emptyCard(t("empty"),true));
   const el=$("#res");el.classList.toggle("grp",!!grouped);if(!grouped)el.style.minHeight="";
+  const gfx=document.querySelector(".gfix");if(gfx)gfx.classList.toggle("on",!!grouped);
   if(el._h===h){grpFit();return}el._h=h;el.innerHTML=h;grpFit();
 }
 function grpFit(){const el=document.querySelector("#res.grp");if(!el)return;const app=document.getElementById("app");const pb=parseFloat(getComputedStyle(app).paddingBottom)||0;const top=el.getBoundingClientRect().top+scrollY;const fh=window.__fullH?__fullH():innerHeight;const mh=Math.max(0,Math.round(fh-top-pb));if(Math.abs((parseFloat(el.style.minHeight)||0)-mh)>1)el.style.minHeight=mh+"px"}
@@ -2969,9 +2971,10 @@ function filterPanel(){
 }
 function home(){
   const n=(V.color?1:0)+(V.ord!=="recent"&&V.ord!=="man"?1:0)+(V.st!==""?1:0)+(V.gen?1:0)+(V.fold?1:0)+(V.aud?1:0)+(V.qf?1:0);
-  $("#app").innerHTML=`<div class="hd"><div class="hdtop">${hmb()}<h1 class="wm${introState!=="done"?" pre":""}" dir="ltr" lang="en" aria-label="Lyricist">${HL}${[..."yricist"].map((c,i)=>`<span class="lt" style="--i:${i+1}" aria-hidden="true">${c}</span>`).join("")}</h1><div class="row" style="margin:0;flex-wrap:nowrap">${(()=>{const mo=moodOf(),rb=mo?'<b class="rb"></b>':"";return `<span class="duo dh" style="--rc:${mo?mo[1]:"var(--ac)"}"><i class="rgl gw"><b class="ra"></b>${rb}</i><i class="rgl"><b class="ra"></b>${rb}</i><button class="ib avbtn" data-a="tab" data-v="artist" aria-label="${t("profile")}"${avStyle()}>${S.artist.photo?"":ic("user")}</button>${mo?`<i class="mbd sm" data-a="moodcycle" data-lp="mood:0" style="--rc:${mo[1]}">${mji(mo[0])}</i>`:""}</span>`})()}</div></div>${S.artist.name?`<div class="artwrap"><span class="artnm2"><i class="artdot"></i><b class="artname">${esc(S.artist.name)}</b></span>${hkey()}</div>`:""}
+  const gf=!!(V.grp&&!V.q&&!fAny()&&V.ord!=="man");
+  $("#app").innerHTML=`<div class="gfix${gf?" on":""}"><div class="hd"><div class="hdtop">${hmb()}<h1 class="wm${introState!=="done"?" pre":""}" dir="ltr" lang="en" aria-label="Lyricist">${HL}${[..."yricist"].map((c,i)=>`<span class="lt" style="--i:${i+1}" aria-hidden="true">${c}</span>`).join("")}</h1><div class="row" style="margin:0;flex-wrap:nowrap">${(()=>{const mo=moodOf(),rb=mo?'<b class="rb"></b>':"";return `<span class="duo dh" style="--rc:${mo?mo[1]:"var(--ac)"}"><i class="rgl gw"><b class="ra"></b>${rb}</i><i class="rgl"><b class="ra"></b>${rb}</i><button class="ib avbtn" data-a="tab" data-v="artist" aria-label="${t("profile")}"${avStyle()}>${S.artist.photo?"":ic("user")}</button>${mo?`<i class="mbd sm" data-a="moodcycle" data-lp="mood:0" style="--rc:${mo[1]}">${mji(mo[0])}</i>`:""}</span>`})()}</div></div>${S.artist.name?`<div class="artwrap"><span class="artnm2"><i class="artdot"></i><b class="artname">${esc(S.artist.name)}</b></span>${hkey()}</div>`:""}
   <div class="row sr"><div class="sbx">${ic("search")}<input class="q" data-i="search" placeholder="${t("search")}" value="${esc(V.q)}" aria-label="${t("search")}"><button class="ib fbtn${V.fp||n?" on":""}" data-a="fp" aria-label="${t("filters")}">${ic("filter")}${n?`<i class="bd">${n}</i>`:""}</button></div>${V.fp?`<div class="fscr" data-a="fp"></div>`+filterPanel():""}</div></div>
-  ${qfRow()}
+  ${qfRow()}</div>
   ${isStandalone()?"":`<div class="row"><button class="pill on" data-a="instopen">${ic("addhome")}${t("instHelp")}</button></div>`}
   <div id="res"></div>`;
   res();
@@ -5133,7 +5136,7 @@ let introRQ=0;
 function render(){setTimeout(stqFill,0);
   if(introState==="run"){introRQ=1;return}
   if(RR){RQ=1;return}RR=1;DV++;
-  try{document.body.classList.toggle("mnu",!!V.menu);document.body.classList.toggle("edlock",V.name==="song");KB.taR=null;KB.taST=null;document.body.dataset.view=V.name;VIEWS[V.name]();vtx();bar();statics();pUI();modal();mkUI();fit();lcdFit();V.pw=null;gas(0);gKick();foldPhys();asy();hintSoon()}
+  try{document.body.classList.toggle("mnu",!!V.menu);document.body.classList.toggle("edlock",V.name==="song");KB.taR=null;KB.taST=null;document.body.dataset.view=V.name;VIEWS[V.name]();vtx();bar();try{drawerUI()}catch(e){}statics();pUI();modal();mkUI();fit();lcdFit();V.pw=null;gas(0);gKick();foldPhys();asy();hintSoon()}
   catch(err){console.error(err)}finally{RR=0}
   if(RQ){RQ=0;render()}
 }
@@ -5196,7 +5199,7 @@ location.reload()},
   fclear:(id,v,btn)=>{V.color="";V.ord="recent";V.st="";V.gen="";V.fold="";V.aud="";V.qf="";S.sord="recent";fSave();listUI(btn)},
   qf:(id,v,btn)=>{qfApply(v,true);listUI(btn&&btn.closest(".qfr"))},
   grp:(id,v,btn)=>{V.grp=!V.grp;S.grp=V.grp;save();listUI(btn)},
-  vw:(id,v,btn)=>{V.view=v==="list"?"list":"cards";S.view=V.view;save();listUI(btn&&btn.closest(".vwrow"))},
+  vw:(id,v,btn)=>{V.view=v==="list"?"list":"cards";S.view=V.view;save();listUI(btn&&btn.closest(".qfr"))},
   shelf:(id,v,btn)=>{const sec=btn&&btn.closest(".shsec");V.shelfOff=V.shelfOff||{};const off=!V.shelfOff[v];if(off)V.shelfOff[v]=1;else delete V.shelfOff[v];S.shelfOff=V.shelfOff;save();if(sec){const top0=btn.getBoundingClientRect().top;sec.classList.toggle("off",off);btn.setAttribute("aria-expanded",!off);const ch=btn.querySelector(".chv");if(ch)ch.classList.toggle("on",!off);/* la cabecera tocada no se mueve: durante la animación se compensa el scroll para que quede clavada en su sitio (si el navegador recorta el scroll al plegar, el contenido saltaría) */if(!RMQ.matches){const t0=performance.now();let stop=false;const offFn=()=>{stop=true};addEventListener("touchstart",offFn,{passive:true,once:true});addEventListener("wheel",offFn,{passive:true,once:true});const step=()=>{if(stop)return;const d=btn.getBoundingClientRect().top-top0;if(Math.abs(d)>0.5)scrollBy(0,d);if(performance.now()-t0<450)requestAnimationFrame(step)};requestAnimationFrame(step)}}else render()},
   nbgo:(id,v)=>{qfApply(v,false);V.lf=null;V.name="home";V.menu=false;render();scrollTo(0,0)},
   mrec:id=>{openSong(id);V.modal="takes";modal()},
@@ -7093,6 +7096,7 @@ function dbackClose(){
   if(document.getElementById("tour"))tourEnd();
   if(V.modal){V.modal=false;modal()}
 }
+let dbTok=0;
 function dbackUI(){
   let b=document.getElementById("dback");
   if(!b){b=document.createElement("button");b.id="dback";b.type="button";b.innerHTML=`<span class="da">${ic("back","flip")}</span><span class="db">${ic("burger")}</span>`;b.addEventListener("click",()=>A.dback());document.body.appendChild(b)}
@@ -7100,18 +7104,22 @@ function dbackUI(){
   const show=(dest||!!V.drawer)&&V.name!=="song";
   const was=!b.hidden;
   const h=document.querySelector(".hmb");
-  if(show)b.hidden=false;
+  const tok=++dbTok;
+  if(show){b.hidden=false;b.getAnimations().forEach(a=>a.cancel())}
   b.classList.toggle("turn",!!V.drawer);
   b.setAttribute("aria-label",V.drawer?"Cerrar menú":"Volver al menú");
   document.body.classList.toggle("dfrom",dest);
   let flying=false;
   if(!dest&&h&&(show!==was)){
-    /* el botón vuela desde/hacia la posición de las tres rayas de la cabecera, sin aparecer de golpe */
+    /* el botón vuela desde/hacia la posición de las tres rayas de la cabecera, sin aparecer de golpe.
+       La salida se cierra con token + oncancel + temporizador: si la animación se cancela o se
+       sustituye, el botón nunca queda atrapado visible ni invisible. */
     const r=h.getBoundingClientRect(),q=b.getBoundingClientRect();
     if(r.width&&q.width){
       const from=`translate(${r.left-q.left}px,${r.top-q.top}px) scale(${r.width/q.width})`;
       if(show){b.animate([{transform:from,opacity:0},{transform:"none",opacity:1}],{duration:MO.n,easing:MO.sp})}
-      else{flying=true;const a=b.animate([{transform:"none",opacity:1},{transform:from,opacity:0}],{duration:MO.f+120,easing:MO.ease});a.onfinish=()=>{b.hidden=true}}
+      else{flying=true;const a=b.animate([{transform:"none",opacity:1},{transform:from,opacity:0}],{duration:MO.f+120,easing:MO.ease});
+        const done=()=>{if(tok===dbTok)b.hidden=true};a.onfinish=done;a.oncancel=done;setTimeout(done,MO.f+260)}
     }
   }
   if(!show&&!flying)b.hidden=true;

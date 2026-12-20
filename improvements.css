@@ -408,7 +408,7 @@ html.tlock,html.tlock body{overscroll-behavior:none;touch-action:none}
    ========================================================================== */
 :root{--g1:#5a2f16;--g2:#1c120b;--g3:#0c0806;--ac:#ffb85c;--ac2:#ff8a5c;--onb:rgba(255,184,92,.6);--glow2:rgba(255,110,90,.16)}
 :root[data-theme="light"]{--g1:#ffdcb5;--g2:#fbefe2;--g3:#fffaf4;--ac:#c9581a;--ac2:#e0823c;--onb:rgba(201,88,26,.5);--glow2:rgba(255,150,120,.22)}
-:root[data-theme="gray"]{--g1:#6b7185;--g2:#3f4350;--g3:#2a2c35;--ac:#ffc477;--ac2:#ff9f7f;--mut:#c3c6d1;--pl:rgba(52,55,66,.93);--onb:rgba(255,196,119,.6);--glow2:rgba(140,170,255,.16)}
+:root[data-theme="gray"]{--g1:#6b7185;--g2:#3f4350;--g3:#2a2c35;--ac:#ffc477;--ac2:#ff9f7f;--mut:#c3c6d1;--pl:rgba(52,55,66,.97);--onb:rgba(255,196,119,.6);--glow2:rgba(140,170,255,.16)}
 body::before{background:var(--bgtop)!important}
 html{background-color:var(--g3)}
 
@@ -914,3 +914,70 @@ html[dir=rtl] .shelf .chv.on{transform:rotate(90deg)}
 .fsub{font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sgc{flex-wrap:wrap;row-gap:3px}
 .sgp{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+
+/* ===== PR #62: nada se lee a través, botones de arriba siempre visibles,
+   reproductor sin solapes y lista agrupada por capas ===== */
+/* Cabeceras: fondo opaco continuo (sin fundido transparente) y botones sólidos */
+.hd{background:linear-gradient(180deg,var(--g1),var(--g2))!important;margin-top:0!important;padding-top:calc(6px + env(safe-area-inset-top,0px))!important}
+.eh{position:sticky;top:0;z-index:12;background:linear-gradient(180deg,var(--g1),var(--g2));margin:0 -16px;padding:calc(6px + env(safe-area-inset-top,0px)) 16px 6px}
+.stk .eh{position:static;background:none;margin:0;padding:0}
+.hd .ib,.eh .ib,.hmb{background:var(--g2)!important;border:1px solid var(--line)}
+/* Capa fija de Componer agrupado: cabecera + filtros, opaca; la lista pasa por debajo */
+.gfix{display:contents}
+.gfix.on{display:block;position:sticky;top:0;z-index:13;background:linear-gradient(180deg,var(--g1),var(--g2));margin:0 -16px;padding:0 16px 8px;border-bottom:1px solid var(--line)}
+.gfix.on .hd{position:static;background:none!important;margin-bottom:2px!important}
+.gfix .qfr,.gfix .vwrow{background:transparent}
+#res.grp{overflow-anchor:none}
+#res.grp .card,#res.grp .shelf{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#res.grp .shelf{background:var(--g2)}
+/* Flotantes sólidos: menú +, panel de filtros y velo del cajón */
+.menu>button,.menu>label{background:var(--g2)}
+.menu>.pri{background:linear-gradient(120deg,var(--ac),var(--ac2))}
+.fpanel{background:var(--g2)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#drw .dsc{background:rgba(8,5,3,.3)!important}
+/* Pie del cajón: siempre por encima del reproductor y la barra, sin solaparse */
+#drw .dpn{padding-bottom:calc(var(--nv,84px) + var(--pd,0px) + 24px)!important}
+#drw .dft{margin-bottom:0!important;background:var(--g2);border:1px solid var(--line);border-radius:14px;padding:8px 14px;box-shadow:0 10px 26px -14px rgba(0,0,0,.5)}
+/* Pie legal de Ajustes: cada línea en su sitio, sin montarse */
+.legal b{display:block}
+.legal .lgd summary{display:block}
+
+/* Cajón cerrado: nada queda pintado (sin fantasma); abierto: todo visible, sin cascada */
+#drw:not(.in) .sgrp,#drw:not(.in) .dcard,#drw:not(.in) .dft{opacity:0!important;visibility:hidden!important}
+#drw.in .sgrp,#drw.in .dcard,#drw.in .dft{opacity:1;visibility:visible;transition:none}
+
+/* ===== Refinamiento PR #63: acceso al menú integrado (sin botón circular)
+   y búsqueda especializada en tabla compacta ===== */
+/* Menú: chip rectangular integrado en la cabecera, sólido y siempre visible;
+   el panel desplegable no cambia. El botón flotante de volver al menú sigue
+   la misma forma para que ningún botón circular quede en la cabecera. */
+.hd .hdtop>.hmb,.hdrow>.hmb,.eh>.hmb{width:44px;height:44px;border-radius:14px;margin-inline-start:0;margin-inline-end:10px;background:var(--g2)!important;border:1px solid var(--line);color:var(--ac);box-shadow:none}
+.hd .hdtop>.hmb .i,.hdrow>.hmb .i,.eh>.hmb .i{width:1.5rem;height:1.5rem}
+.hd .hdtop>.hmb:active,.hdrow>.hmb:active,.eh>.hmb:active{background:var(--g1)!important}
+#dback{border-radius:14px;width:44px;height:44px;background:var(--g2)}
+/* Filtros especializados: una tabla compacta de 3 columnas con la identidad
+   de Lyricist (superficie, borde y acento de siempre). Cada filtro ocupa solo
+   su celda, con 40 px de alto táctil; Agrupar y Tarjetas/Lista comparten la
+   última fila. Sin desplazamiento horizontal: todo se ve de una vez. */
+.qftab{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--g2);border:1px solid var(--line);border-radius:16px;padding:4px;margin:4px 0 2px}
+.qftab .pill{width:100%;min-width:0;min-height:40px;padding:4px 3px;font-size:.76rem;line-height:1.15;border-radius:11px;justify-content:center;text-align:center;background:var(--g1)}
+.qftab .pill.on{background:linear-gradient(180deg,rgba(240,163,92,.28),rgba(240,163,92,.12))}
+.qftab .pill .i{width:1rem;height:1rem;flex:none}
+.qftab .seg2{display:flex;padding:2px;border-radius:11px;background:var(--g1)}
+.qftab .seg2.wide{grid-column:span 2}
+.qftab .seg2 button{flex:1;min-height:34px;padding:5px 8px;border-radius:9px;font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qftab .seg2 button.on{border-radius:9px;background:var(--g2);box-shadow:inset 0 0 0 1px var(--ac)}
+/* La zona fija se aprieta lo justo: lo ganado lo aprovecha la lista */
+.gfix.on{padding-bottom:6px}
+.gfix.on .sr{margin-top:6px}
+.gfix.on .artwrap{margin-top:0}
+.qftab .pill[data-a="grp"]{min-height:38px}
+.gfix.on .hdtop>.row{padding-top:2px}
+.gfix.on .artnm2{padding-top:4px;padding-bottom:4px}
+.gfix.on .sr{margin-top:4px}
+.gfix.on .sbx .q{padding-top:9px;padding-bottom:9px}
+.qftab{margin-top:3px}
+.qftab .pill[data-a="grp"]{min-height:40px}
+.qftab .seg2 button{min-height:32px}
+.gfix.on{padding-bottom:5px}
+.qftab .vwtog.wide{grid-column:span 2}
