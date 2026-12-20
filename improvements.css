@@ -408,7 +408,7 @@ html.tlock,html.tlock body{overscroll-behavior:none;touch-action:none}
    ========================================================================== */
 :root{--g1:#5a2f16;--g2:#1c120b;--g3:#0c0806;--ac:#ffb85c;--ac2:#ff8a5c;--onb:rgba(255,184,92,.6);--glow2:rgba(255,110,90,.16)}
 :root[data-theme="light"]{--g1:#ffdcb5;--g2:#fbefe2;--g3:#fffaf4;--ac:#c9581a;--ac2:#e0823c;--onb:rgba(201,88,26,.5);--glow2:rgba(255,150,120,.22)}
-:root[data-theme="gray"]{--g1:#6b7185;--g2:#3f4350;--g3:#2a2c35;--ac:#ffc477;--ac2:#ff9f7f;--mut:#c3c6d1;--pl:rgba(52,55,66,.93);--onb:rgba(255,196,119,.6);--glow2:rgba(140,170,255,.16)}
+:root[data-theme="gray"]{--g1:#6b7185;--g2:#3f4350;--g3:#2a2c35;--ac:#ffc477;--ac2:#ff9f7f;--mut:#c3c6d1;--pl:rgba(52,55,66,.97);--onb:rgba(255,196,119,.6);--glow2:rgba(140,170,255,.16)}
 body::before{background:var(--bgtop)!important}
 html{background-color:var(--g3)}
 
@@ -914,3 +914,34 @@ html[dir=rtl] .shelf .chv.on{transform:rotate(90deg)}
 .fsub{font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sgc{flex-wrap:wrap;row-gap:3px}
 .sgp{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+
+/* ===== PR #62: nada se lee a través, botones de arriba siempre visibles,
+   reproductor sin solapes y lista agrupada por capas ===== */
+/* Cabeceras: fondo opaco continuo (sin fundido transparente) y botones sólidos */
+.hd{background:linear-gradient(180deg,var(--g1),var(--g2))!important;margin-top:0!important;padding-top:calc(6px + env(safe-area-inset-top,0px))!important}
+.eh{position:sticky;top:0;z-index:12;background:linear-gradient(180deg,var(--g1),var(--g2));margin:0 -16px;padding:calc(6px + env(safe-area-inset-top,0px)) 16px 6px}
+.stk .eh{position:static;background:none;margin:0;padding:0}
+.hd .ib,.eh .ib,.hmb{background:var(--g2)!important;border:1px solid var(--line)}
+/* Capa fija de Componer agrupado: cabecera + filtros, opaca; la lista pasa por debajo */
+.gfix{display:contents}
+.gfix.on{display:block;position:sticky;top:0;z-index:13;background:linear-gradient(180deg,var(--g1),var(--g2));margin:0 -16px;padding:0 16px 8px;border-bottom:1px solid var(--line)}
+.gfix.on .hd{position:static;background:none!important;margin-bottom:2px!important}
+.gfix .qfr,.gfix .vwrow{background:transparent}
+#res.grp{overflow-anchor:none}
+#res.grp .card,#res.grp .shelf{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#res.grp .shelf{background:var(--g2)}
+/* Flotantes sólidos: menú +, panel de filtros y velo del cajón */
+.menu>button,.menu>label{background:var(--g2)}
+.menu>.pri{background:linear-gradient(120deg,var(--ac),var(--ac2))}
+.fpanel{background:var(--g2)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#drw .dsc{background:rgba(8,5,3,.3)!important}
+/* Pie del cajón: siempre por encima del reproductor y la barra, sin solaparse */
+#drw .dpn{padding-bottom:calc(var(--nv,84px) + var(--pd,0px) + 24px)!important}
+#drw .dft{margin-bottom:0!important;background:var(--g2);border:1px solid var(--line);border-radius:14px;padding:8px 14px;box-shadow:0 10px 26px -14px rgba(0,0,0,.5)}
+/* Pie legal de Ajustes: cada línea en su sitio, sin montarse */
+.legal b{display:block}
+.legal .lgd summary{display:block}
+
+/* Cajón cerrado: nada queda pintado (sin fantasma); abierto: todo visible, sin cascada */
+#drw:not(.in) .sgrp,#drw:not(.in) .dcard,#drw:not(.in) .dft{opacity:0!important;visibility:hidden!important}
+#drw.in .sgrp,#drw.in .dcard,#drw.in .dft{opacity:1;visibility:visible;transition:none}
