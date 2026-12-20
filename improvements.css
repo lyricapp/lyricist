@@ -116,7 +116,7 @@ body:not([data-view="home"])::after{
 /* ===================================================================   Entrada tras iniciar sesión: un solo logotipo en pantalla
    ========================================================================== */
 /* Los textos de la puerta desaparecen al momento; el logo que vuela va por encima */
-.gate.gone .gcore>*:not(.glogo),.gate.gone .ghalo,.gate.gone .gstars{opacity:0!important;transition:opacity .15s ease!important}
+.gate.gone .gcore>*:not(.glogo),.gate.gone .ghalo,.gate.gone .gstars{opacity:0!important;transition:none!important}
 #splash{z-index:10000!important}
 .spw{z-index:10001!important}
 /* Mientras vuela el logo solo se ve el fondo; el resto aparece cuando aterriza */
@@ -227,7 +227,7 @@ body.exon #expv .ext{font-size:1.6rem;font-weight:700;letter-spacing:-.02em;marg
 :root{--stb:#381f10}
 :root[data-theme="light"]{--stb:#fde6ce}
 :root[data-theme="gray"]{--stb:#535868}
-html{background:var(--stb)}
+html{background:var(--bgtop);background-color:var(--g3)}
 /* Si iOS no deja dibujar bajo la barra (zona segura = 0), un fundido del mismo
    color la une con el fondo. Si la deja, la altura queda en 0. */
 body::before{box-shadow:none}
@@ -410,7 +410,7 @@ html.tlock,html.tlock body{overscroll-behavior:none;touch-action:none}
 :root[data-theme="light"]{--g1:#ffdcb5;--g2:#fbefe2;--g3:#fffaf4;--ac:#c9581a;--ac2:#e0823c;--onb:rgba(201,88,26,.5);--glow2:rgba(255,150,120,.22)}
 :root[data-theme="gray"]{--g1:#6b7185;--g2:#3f4350;--g3:#2a2c35;--ac:#ffc477;--ac2:#ff9f7f;--mut:#c3c6d1;--pl:rgba(52,55,66,.93);--onb:rgba(255,196,119,.6);--glow2:rgba(140,170,255,.16)}
 body::before{background:var(--bgtop)!important}
-html{background:var(--g3)}
+html{background-color:var(--g3)}
 
 /* ===================================================================   Menú lateral: sin franja, tarjetas que entran en cascada, con calidez
    ========================================================================== */
@@ -419,12 +419,12 @@ html{background:var(--g3)}
 #drw .dsc{background:radial-gradient(120% 90% at 0% 40%,rgba(8,5,3,.36),rgba(8,5,3,.2))!important}
 #drw .sgrp{background:linear-gradient(160deg,color-mix(in srgb,var(--ac) 9%,var(--g2)),var(--g2) 60%)!important;border-color:color-mix(in srgb,var(--ac) 16%,var(--line))!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-#drw .sgrp,#drw .dft{opacity:0;transform:translateX(-30px) scale(.97);transition:transform .5s var(--sp,cubic-bezier(.34,1.25,.64,1)),opacity .26s var(--ease,ease)}
+#drw .sgrp,#drw .dft{opacity:1;transform:none;transition:none}
 #drw.in .sgrp,#drw.in .dft{opacity:1;transform:none}
-#drw.in .sgrp:nth-of-type(2){transition-delay:50ms}
-#drw.in .sgrp:nth-of-type(3){transition-delay:100ms}
-#drw.in .sgrp:nth-of-type(4){transition-delay:150ms}
-#drw.in .dft{transition-delay:170ms}
+
+
+
+
 #drw .sgrp .srow{transition:background-color .18s var(--ease,ease)}
 #drw .sgrp .srow:active{background:rgba(0,0,0,.2);transform:none}
 :root[data-theme="light"] #drw .dsc{background:rgba(80,50,30,.16)!important}
@@ -547,7 +547,7 @@ body.dfrom .xov .pubtop>button:first-child{visibility:hidden}
 :root,:root[data-theme="dark"]{--stb:#462511}
 :root[data-theme="light"]{--stb:#f6e8d8}
 :root[data-theme="gray"]{--stb:#584e45}
-html{background:var(--stb)}
+html{background:var(--bgtop);background-color:var(--g3)}
 body::after,body:not([data-view="home"])::after{display:block!important;content:""!important;position:fixed!important;top:0;left:0;right:0;z-index:10005!important;pointer-events:none;
   height:calc(env(safe-area-inset-top,0px) * 1.6)!important;
   background:linear-gradient(180deg,var(--stb) 0,var(--stb) 62.5%,color-mix(in srgb,var(--stb) 78%,transparent) 78%,color-mix(in srgb,var(--stb) 34%,transparent) 90%,transparent)!important;
@@ -687,8 +687,8 @@ body{background-color:transparent!important}
 :root[data-theme="gray"] body::after,:root[data-theme="gray"] body:not([data-view="home"])::after{background:linear-gradient(180deg,rgb(88,78,69) 0,rgb(88,78,69) 62.5%,rgba(88,78,69,.78) 78%,rgba(88,78,69,.34) 90%,rgba(88,78,69,0))!important}
 /* Repintado forzado al cambiar de tema (clase thpaint, un frame): iOS se quedaba con el raster anterior de las capas compuestas superiores cuando solo cambiaban las variables del tema; solo un cambio de pestaña lo refrescaba. thpaint invalida de verdad el pintado de las tres capas (franja, fondo y cabecera) y al retirarse se repintan con el tema nuevo, sin tocar el scroll. */
 html.thpaint body::after{display:none!important}
-html.thpaint body::before{background:var(--stb)!important;will-change:auto;transform:none}
-html.thpaint .hd{background:var(--stb)!important}
+html.thpaint body::before{background:var(--bgtop)!important;will-change:auto;transform:none}
+html.thpaint .hd{background:var(--bgtop)!important}
 
 /* ===================================================================   0.3.8 · Mismo tamaño en todas las pantallas y móviles: nada ensancha la página
    ========================================================================== */
@@ -823,7 +823,7 @@ html.thswap *,html.thswap *::before,html.thswap *::after{transition:none!importa
 /* Resplandor del avatar sin borde cuadrado: se desvanece antes del borde
    de su caja para que en el arranque no se vea un cuadro sobre la foto */
 .hd .duo .rgl.gw{-webkit-mask-image:radial-gradient(closest-side,#000 52%,transparent 98%);mask-image:radial-gradient(closest-side,#000 52%,transparent 98%)}
-.hd .fpanel{position:absolute;inset-inline-end:0;top:calc(100% + 8px);width:min(330px,calc(100vw - 32px));max-height:calc(var(--fullh,100dvh) - 190px);overflow-y:auto;overscroll-behavior:contain;z-index:33;margin:0;background:var(--g2);box-shadow:0 22px 44px -16px rgba(0,0,0,.8);transform-origin:top right;animation:pop .35s var(--sp) both}
+.hd .fpanel{position:absolute;inset-inline-end:0;top:calc(100% + 8px);width:min(330px,calc(100vw - 32px));max-height:calc(var(--fullh,100dvh) - 190px);overflow-y:auto;overscroll-behavior:contain;z-index:33;margin:0;background:var(--g2);box-shadow:0 22px 44px -16px rgba(0,0,0,.8);transform-origin:top right;animation:none}
 
 /* Herramientas de audio */
 .atloc{display:flex;gap:8px;align-items:flex-start;margin:10px 2px 4px}
