@@ -42,12 +42,40 @@
             line: (typeof line === "number" && line >= 0) ? line : null,
             col: (typeof col === "number" && col >= 0) ? col : null,
             stack: stack ? cut(stack, 4000) : null,
-            page: noQuery(location.pathname || ""),
+            page: noQuery((location.host || "") + (location.pathname || "")),
             user_agent: cut(navigator.userAgent || "", 500),
             app_version: version()
           })
         }).then(function (r) { if (r && !r.ok) off = true; }).catch(function () { off = true; });
       } catch (e) { /* silencio: el vigilante nunca debe romper la app */ }
+    }
+
+    /* Cuando el navegador enmascara el error («Script error.» sin fuente ni
+       línea, típico de scripts de otro origen sin CORS), el mensaje no dice
+       nada. En ese caso se adjunta un contexto técnico mínimo para poder
+       distinguir el origen probable: host, estado del documento, service
+       worker activo, reproductores incrustados presentes y tipo de
+       navegación. Solo datos técnicos, como el resto del vigilante. */
+    function maskedContext(e) {
+      try {
+        var sw = "sin-sw";
+        try {
+          var c = navigator.serviceWorker && navigator.serviceWorker.controller;
+          if (c) sw = noQuery(c.scriptURL || "sw");
+        } catch (x) {}
+        var nav = "";
+        try {
+          var n = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+          if (n) nav = n.type || "";
+        } catch (x) {}
+        var embeds = 0;
+        try { embeds = document.getElementsByTagName("iframe").length; } catch (x) {}
+        var errName = "";
+        try { if (e && e.error && e.error.name) errName = String(e.error.name); } catch (x) {}
+        return "masked|cross-origin|host=" + (location.host || "") +
+          "|ready=" + (document.readyState || "") +
+          "|sw=" + sw + "|embeds=" + embeds + "|nav=" + nav + "|err=" + errName;
+      } catch (x) { return "masked|cross-origin"; }
     }
 
     /* Registro manual de fallos conocidos (p. ej. micrófono): mismo canal,
@@ -58,9 +86,31 @@
       try {
         if (!e || !e.message) return; // ignora errores de carga de recursos (imágenes, etc.)
         var err = e.error || null;
-        send("error", e.message, e.filename || "", e.lineno, e.colno, err && err.stack ? err.stack : "");
+        var stack = err && err.stack ? err.stack : "";
+        var masked = e.message === "Script error." && !e.filename && !e.lineno;
+        if (masked && !stack) stack = maskedContext(e);
+        else if (!stack && err && err.name) stack = String(err.name);
+        send("error", e.message, e.filename || "", e.lineno, e.colno, stack);
       } catch (x) {}
     });
+
+    /* Fallos de carga de scripts y hojas de estilo (p. ej. un recurso que
+       responde 404 tras un despliegue): se registran aparte, solo con el
+       host y la ruta del recurso, para no confundirlos con errores de
+       código. Las imágenes y demás recursos se siguen ignorando. */
+    window.addEventListener("error", function (e) {
+      try {
+        var t = e && e.target;
+        if (!t || t === window) return;
+        var tag = t.tagName || "";
+        if (tag !== "SCRIPT" && tag !== "LINK") return;
+        var url = t.src || t.href || "";
+        if (!url) return;
+        var hostPath = url;
+        try { var u = new URL(url); hostPath = u.host + u.pathname; } catch (x) {}
+        send("resource", "resource:" + tag.toLowerCase(), hostPath, null, null, "");
+      } catch (x) {}
+    }, true);
 
     window.addEventListener("unhandledrejection", function (e) {
       try {
@@ -8421,7 +8471,7 @@ async function atWav(buf){
   return new Blob(parts,{type:"audio/wav"});
 }
 let lameP=null;
-function atLame(){if(window.lamejs&&lamejs.Mp3Encoder)return Promise.resolve();if(lameP)return lameP;lameP=new Promise((ok,no)=>{const s=document.createElement("script");s.src="./mp3enc.js";s.onload=()=>window.lamejs?ok():no(new Error("lame"));s.onerror=no;document.head.appendChild(s)});return lameP}
+function atLame(){if(window.lamejs&&lamejs.Mp3Encoder)return Promise.resolve();if(lameP)return lameP;lameP=new Promise((ok,no)=>{const s=document.createElement("script");s.crossOrigin="anonymous";s.src="./mp3enc.js";s.onload=()=>window.lamejs?ok():no(new Error("lame"));s.onerror=no;document.head.appendChild(s)});return lameP}
 async function atMp3Main(b,br){
   await atLame();
   const ch=Math.min(2,b.numberOfChannels),sr=b.sampleRate;
