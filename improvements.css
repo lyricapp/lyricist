@@ -922,14 +922,24 @@ html[dir=rtl] .shelf .chv.on{transform:rotate(90deg)}
 .eh{position:sticky;top:0;z-index:12;background:linear-gradient(180deg,var(--g1),var(--g2));margin:0 -16px;padding:calc(6px + env(safe-area-inset-top,0px)) 16px 6px}
 .stk .eh{position:static;background:none;margin:0;padding:0}
 .hd .ib,.eh .ib,.hmb{background:var(--g2)!important;border:1px solid var(--line)}
-/* Capa fija de Componer agrupado: cabecera + filtros, opaca; la lista pasa por debajo */
+/* Capa fija de Componer agrupado: cabecera + filtros, opaca; la lista pasa por debajo.
+   La capa va en position:fixed con un espaciador en el flujo de su altura exacta:
+   en Safari el sticky saltaba al colapsar la barra del navegador y las tarjetas
+   parecían montarse sobre la zona fija. Con fixed + espaciador nada se mueve al
+   desplazar: la lista se desliza dentro de su tarjeta y desaparece por debajo
+   de la capa, con un desvanecido limpio en el borde inferior. */
 .gfix{display:contents}
-.gfix.on{display:block;position:sticky;top:0;z-index:13;background:linear-gradient(180deg,var(--g1),var(--g2));margin:0 -16px;padding:0 16px 8px;border-bottom:1px solid var(--line)}
+.gsp{display:none}
+.gsp.on{display:block}
+.gfix.on{display:block;position:fixed;top:0;left:0;right:0;width:min(640px,100%);margin:0 auto;z-index:13;background:linear-gradient(180deg,var(--g1),var(--g2));padding:0 16px 8px;border-bottom:1px solid var(--line);box-shadow:0 18px 30px -18px rgba(0,0,0,.55)}
+.gfix.on::after{content:"";position:absolute;left:0;right:0;top:100%;height:18px;pointer-events:none;background:linear-gradient(180deg,var(--g2),transparent)}
 .gfix.on .hd{position:static;background:none!important;margin-bottom:2px!important}
 .gfix .qfr,.gfix .vwrow{background:transparent}
-#res.grp{overflow-anchor:none}
-#res.grp .card,#res.grp .shelf{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-#res.grp .shelf{background:var(--g2)}
+#res.grp{overflow-anchor:none;isolation:isolate}
+#res.grp,#res.grp *{overflow-anchor:none}
+#res.grp .card,#res.grp .shelf{position:relative;z-index:0;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#res.grp .shelf{background:var(--g2);box-shadow:0 10px 22px -16px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05)}
+#res.grp .shsec{margin-bottom:2px}
 /* Flotantes sólidos: menú +, panel de filtros y velo del cajón */
 .menu>button,.menu>label{background:var(--g2)}
 .menu>.pri{background:linear-gradient(120deg,var(--ac),var(--ac2))}
@@ -981,3 +991,58 @@ html[dir=rtl] .shelf .chv.on{transform:rotate(90deg)}
 .qftab .seg2 button{min-height:32px}
 .gfix.on{padding-bottom:5px}
 .qftab .vwtog.wide{grid-column:span 2}
+
+/* Anuncios en Explorar */
+#expad:empty{display:none}
+.adcard{position:relative;margin:14px 0 2px;padding:16px 18px 10px;border-radius:24px;overflow:hidden;display:flex;gap:12px;align-items:flex-start;
+  background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--ac) 24%,transparent),transparent 70%),color-mix(in srgb,var(--ac) 8%,var(--g2));
+  border:1px solid color-mix(in srgb,var(--ac) 30%,var(--line));
+  transition:height .25s var(--sp,var(--ease)),opacity .2s var(--ease),margin .25s var(--sp,var(--ease)),padding .25s var(--sp,var(--ease))}
+.adcard.out{height:0!important;opacity:0;margin-top:0;margin-bottom:0;padding-top:0;padding-bottom:0;border-width:0}
+.adhs{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,transparent)}
+.adhs .i{width:1.3rem;height:1.3rem}
+.adbd{flex:1;min-width:0}
+.adbd b{display:block;font-size:1.02rem;padding-inline-end:34px}
+.adbd p{margin:4px 0 0;font-size:.88rem;color:var(--fg);line-height:1.5;text-align:justify;hyphens:auto}
+.adgo{margin-top:10px;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:999px;border:0;font:inherit;font-weight:600;color:var(--acf);background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:0 10px 26px -10px var(--ac);cursor:pointer}
+.adgo:active{transform:none;box-shadow:inset 0 2px 8px rgba(0,0,0,.4)}
+.adx{position:absolute;top:8px;inset-inline-end:8px;width:40px;height:40px;border:0;border-radius:50%;display:grid;place-items:center;color:var(--mut);background:color-mix(in srgb,var(--g2) 70%,transparent);cursor:pointer}
+.adgrab{display:block;width:36px;height:4px;border-radius:99px;background:var(--line);margin:10px auto 0}
+.adrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.adrow:first-of-type{border-top:0}
+.adrow .sm1{flex:1;min-width:0}
+.adrow small{display:block;color:var(--mut)}
+.adst{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ac)}
+.adst.off{color:var(--mut)}
+.adform .row{margin-top:10px}
+#expv{overflow-anchor:none}
+.adwa{display:flex;align-items:center;gap:12px;margin:12px 0 2px;padding:12px 14px;border-radius:20px;text-decoration:none;color:var(--fg);
+  background:color-mix(in srgb,#25d366 9%,var(--g2));border:1px solid color-mix(in srgb,#25d366 34%,var(--line))}
+.adwa .adhs{color:#1faa55;background:color-mix(in srgb,#25d366 16%,transparent)}
+.adwa b{font-size:.95rem}
+.adwa p{margin:2px 0 0;font-size:.8rem;color:var(--mut);line-height:1.4}
+.adwa .i{flex:none}
+.adwa:active{box-shadow:inset 0 2px 8px rgba(0,0,0,.35)}
+
+/* ===== Foto de perfil en todos los paneles: foto o iniciales, nunca huecos =====
+   La foto va como <img> sobre las iniciales: si no carga, se retira y quedan
+   las iniciales. Aplica a cabecera, perfil, Ajustes, barra inferior, cajón,
+   Explorar, comunidad y notificaciones. */
+.avbtn,.av,.shav,.nbav,.cmav,.exka,.dav{position:relative;overflow:hidden}
+.avimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.avin{font-weight:700;letter-spacing:.02em;color:var(--ac);line-height:1}
+.av.big .avin{font-size:2rem}
+.avbtn .avin{font-size:1.35rem}
+.shav .avin{font-size:1.2rem;color:#fff}
+.nbav .avin{font-size:.62rem}
+.cmav .avin{font-size:.85rem}
+.exka .avin{font-size:1.4rem}
+.exch>i{position:relative;overflow:hidden}
+.exch .avin{font-size:.8rem}
+.cmav .cmk2{position:absolute;right:-1px;bottom:-1px;width:17px;height:17px;border-radius:50%;background:var(--g2);border:1px solid var(--line);display:grid;place-items:center;color:var(--ac);font-style:normal}
+.cmav .cmk2 svg{width:10px;height:10px}
+/* Cajón: cabecera con tu foto y tu nombre */
+.davrow{margin-bottom:6px}
+.dav{width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;box-shadow:0 0 0 2px var(--g2),0 0 0 3.5px color-mix(in srgb,var(--ac) 65%,transparent)}
+.dav .avin{font-size:1.05rem;color:#fff}
+.dav .i{width:1.4rem;height:1.4rem}

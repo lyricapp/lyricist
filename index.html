@@ -1436,6 +1436,8 @@ html.pubopen,html.pubopen body{overflow:hidden} html.pubopen:has(#expv,#pubv,#ch
 .fpn{position:absolute;right:22px;top:3px;z-index:1;font-size:.62rem;font-weight:700;color:#4a3a2c;letter-spacing:.02em}
 .phr{display:flex;align-items:center;gap:6px}.phr .ib{width:26px;height:26px;margin:-4px 0 0}.phr .ib .i{width:14px;height:14px}
 
+
+
 /* ---------- 0.3 beta: menú lateral y guía ---------- */
 .hdrow{display:flex;align-items:center;gap:10px}
 .hdrow h2{margin:0}
@@ -1911,7 +1913,7 @@ const BANKS={
   sfx:[["Mixkit","https://mixkit.co/free-sound-effects/"],["Pixabay SFX","https://pixabay.com/sound-effects/"],["SoundBible","https://soundbible.com/"]],
   loop:[["Looperman","https://www.looperman.com/"],["Splice (gratis)","https://splice.com/sounds/free-samples"]]
 };
-const SCAT=[["acct","user","#d98a3d","sAcct"],["data","disk","#c99a3e","bkT"],["gen","globe","#7d8a99","sGen"],["disp","screen","#4fa3c4","sDisp"],["play","play","#e8873c","sPlay"],["tips","bulb","#e0a040","sTips"],["help","help","#5aa0c8","sHelp"]];
+const SCAT=[["acct","user","#d98a3d","sAcct"],["data","disk","#c99a3e","bkT"],["gen","globe","#7d8a99","sGen"],["disp","screen","#4fa3c4","sDisp"],["play","play","#e8873c","sPlay"],["tips","bulb","#e0a040","sTips"],["help","help","#5aa0c8","sHelp"],["ads","spark","#f0b46a","adsT"]];
 const SMAP={acct:"acct",push:"acct",lang:"gen",wlang:"gen",theme:"disp",text:"disp",player:"play",backup:"data",tips:"tips",help:"help"};
 const SETK=[["acct","sAcct"],["tips","sTips"],["help","sHelp"],["lang","language"],["theme","theme"],["text","textsize"],["player","playermode"],["wlang","wlang"],["backup","backup"],["push","pushT"]];
 const ACCEPT="audio/*,video/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.mp4,.mov,.webm,.mkv";
@@ -2024,12 +2026,13 @@ function msgErr(x,act,lb,hint){toastShow("err",x,{act,lb,hint})}
 function msgProg(x){toastShow("prog",x,{stay:true})}
 /* Los avisos suben sobre el reproductor acoplado con var(--pd), que fit() mantiene al día */
 /* Deslizar hacia abajo para descartar cualquier aviso */
-function swDismiss(el){if(el.id==="toast"){tDismiss(true);return}
+function swDismiss(el){if(el.classList&&el.classList.contains("adcard")){try{window.adDismiss(el.dataset.adid,el)}catch(e){el.remove()}return}
+  if(el.id==="toast"){tDismiss(true);return}
   if(el.classList.contains("tipf")){try{A.tipx()}catch(e){el.classList.add("out");setTimeout(()=>el.remove(),320)}return}
   if(el.classList.contains("hnt")){try{hintOff()}catch(e){}return}
   el.classList.remove("in");setTimeout(()=>el.remove(),500)}
 document.addEventListener("pointerdown",e=>{
-  const el=e.target.closest&&e.target.closest("#toast,.tipf,.hnt,#wn,#inst,#vup,#svf");if(!el)return;
+  const el=e.target.closest&&e.target.closest("#toast,.tipf,.hnt,#wn,#inst,#vup,#svf,.adcard");if(!el)return;
   if(e.pointerType==="mouse"&&e.button!==0)return;
   if(e.target.closest("button,input,textarea,select,a"))return;
   if(el.scrollHeight>el.clientHeight+2&&el.scrollTop>0)return;
@@ -2044,7 +2047,7 @@ document.addEventListener("pointerdown",e=>{
     else{el.style.transition="transform .25s var(--sp),opacity .2s var(--ease)";el.style.transform="";el.style.opacity="";setTimeout(()=>{el.style.transition=""},260)}};
   el.addEventListener("pointermove",mv);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
 },true);
-document.addEventListener("click",e=>{const el=e.target.closest&&e.target.closest("#toast,.tipf,.hnt,#wn,#inst,#vup,#svf");if(el&&el._swClick){const fresh=Date.now()-el._swClick<400;el._swClick=0;if(fresh&&!e.target.closest("button,input,textarea,select,a")){e.stopPropagation();e.preventDefault()}}},true);
+document.addEventListener("click",e=>{const el=e.target.closest&&e.target.closest("#toast,.tipf,.hnt,#wn,#inst,#vup,#svf,.adcard");if(el&&el._swClick){const fresh=Date.now()-el._swClick<400;el._swClick=0;if(fresh&&!e.target.closest("button,input,textarea,select,a")){e.stopPropagation();e.preventDefault()}}},true);
 
 /* ---------- Idioma, tema y tamaño de texto ---------- */
 function applyLang(){L=S.lang;document.documentElement.lang=LC[L];document.documentElement.dir=L===3?"rtl":"ltr";document.title=t("title")}
@@ -2958,9 +2961,15 @@ function res(){
   if(!Ls.length&&!extra)h+=((q||fAny())?`<p class="mut empty">${t("nomatch")}</p>${fAny()?`<div class="row" style="justify-content:center"><button class="pill" data-a="fclear">${t("clearF")}</button></div>`:""}`:emptyCard(t("empty"),true));
   const el=$("#res");el.classList.toggle("grp",!!grouped);if(!grouped)el.style.minHeight="";
   const gfx=document.querySelector(".gfix");if(gfx)gfx.classList.toggle("on",!!grouped);
-  if(el._h===h){grpFit();return}el._h=h;el.innerHTML=h;grpFit();
+  if(el._h===h){grpFit();grpSpacer();return}el._h=h;el.innerHTML=h;grpFit();grpSpacer();
 }
 function grpFit(){const el=document.querySelector("#res.grp");if(!el)return;const app=document.getElementById("app");const pb=parseFloat(getComputedStyle(app).paddingBottom)||0;const top=el.getBoundingClientRect().top+scrollY;const fh=window.__fullH?__fullH():innerHeight;const mh=Math.max(0,Math.round(fh-top-pb));if(Math.abs((parseFloat(el.style.minHeight)||0)-mh)>1)el.style.minHeight=mh+"px"}
+/* Capa fija de agrupado: el espaciador reserva en el flujo la altura exacta de
+   la capa (position:fixed), medida al pintar y al cambiar el tamaño de la
+   ventana — nunca durante el desplazamiento, para que nada salte. */
+function grpSpacer(){const gf=document.querySelector(".gfix"),sp=document.querySelector(".gsp");if(!gf||!sp)return;const on=gf.classList.contains("on");sp.classList.toggle("on",on);if(!on){sp.style.height="";return}const h=gf.offsetHeight;window.__gspH=h;if(Math.abs((parseFloat(sp.style.height)||0)-h)>0.5)sp.style.height=h+"px"}
+addEventListener("resize",()=>{try{grpSpacer()}catch(e){}});addEventListener("orientationchange",()=>setTimeout(()=>{try{grpSpacer()}catch(e){}},80));
+try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{try{grpSpacer()}catch(e){}})}catch(e){}
 function filterPanel(){
   return `<div class="card fpanel"><div class="row"><span class="mut">${t("labels")}</span>${dots("col","",V.color)}<button class="ib sm" data-a="labmodal" aria-label="${t("labels")}">${ic("pencil")}</button></div><div class="mut flabn" style="display:${V.color&&lbl(V.color)?"":"none"}">${esc(lbl(V.color)||"")}</div>
   <label class="fl">${t("order")}<select data-c="ord">${["recent","old","az","lines","words","work","rhyme","man"].map(v=>`<option value="${v}"${V.ord===v?" selected":""}>${t(v==="lines"?"ordLines":v==="words"?"ordWords":v==="work"?"ordWork":v==="rhyme"?"ordRhyme":v)}</option>`).join("")}</select></label>
@@ -2972,12 +2981,11 @@ function filterPanel(){
 function home(){
   const n=(V.color?1:0)+(V.ord!=="recent"&&V.ord!=="man"?1:0)+(V.st!==""?1:0)+(V.gen?1:0)+(V.fold?1:0)+(V.aud?1:0)+(V.qf?1:0);
   const gf=!!(V.grp&&!V.q&&!fAny()&&V.ord!=="man");
-  $("#app").innerHTML=`<div class="gfix${gf?" on":""}"><div class="hd"><div class="hdtop">${hmb()}<h1 class="wm${introState!=="done"?" pre":""}" dir="ltr" lang="en" aria-label="Lyricist">${HL}${[..."yricist"].map((c,i)=>`<span class="lt" style="--i:${i+1}" aria-hidden="true">${c}</span>`).join("")}</h1><div class="row" style="margin:0;flex-wrap:nowrap">${(()=>{const mo=moodOf(),rb=mo?'<b class="rb"></b>':"";return `<span class="duo dh" style="--rc:${mo?mo[1]:"var(--ac)"}"><i class="rgl gw"><b class="ra"></b>${rb}</i><i class="rgl"><b class="ra"></b>${rb}</i><button class="ib avbtn" data-a="tab" data-v="artist" aria-label="${t("profile")}"${avStyle()}>${S.artist.photo?"":ic("user")}</button>${mo?`<i class="mbd sm" data-a="moodcycle" data-lp="mood:0" style="--rc:${mo[1]}">${mji(mo[0])}</i>`:""}</span>`})()}</div></div>${S.artist.name?`<div class="artwrap"><span class="artnm2"><i class="artdot"></i><b class="artname">${esc(S.artist.name)}</b></span>${hkey()}</div>`:""}
+  $("#app").innerHTML=`<div class="gsp${gf?" on":""}" aria-hidden="true" style="height:${window.__gspH||0}px"></div><div class="gfix${gf?" on":""}"><div class="hd"><div class="hdtop">${hmb()}<h1 class="wm${introState!=="done"?" pre":""}" dir="ltr" lang="en" aria-label="Lyricist">${HL}${[..."yricist"].map((c,i)=>`<span class="lt" style="--i:${i+1}" aria-hidden="true">${c}</span>`).join("")}</h1><div class="row" style="margin:0;flex-wrap:nowrap">${(()=>{const mo=moodOf(),rb=mo?'<b class="rb"></b>':"";return `<span class="duo dh" style="--rc:${mo?mo[1]:"var(--ac)"}"><i class="rgl gw"><b class="ra"></b>${rb}</i><i class="rgl"><b class="ra"></b>${rb}</i><button class="ib avbtn" data-a="tab" data-v="artist" aria-label="${t("profile")}"${avStyle()}>${myAvIn()}</button>${mo?`<i class="mbd sm" data-a="moodcycle" data-lp="mood:0" style="--rc:${mo[1]}">${mji(mo[0])}</i>`:""}</span>`})()}</div></div>${S.artist.name?`<div class="artwrap"><span class="artnm2"><i class="artdot"></i><b class="artname">${esc(S.artist.name)}</b></span>${hkey()}</div>`:""}
   <div class="row sr"><div class="sbx">${ic("search")}<input class="q" data-i="search" placeholder="${t("search")}" value="${esc(V.q)}" aria-label="${t("search")}"><button class="ib fbtn${V.fp||n?" on":""}" data-a="fp" aria-label="${t("filters")}">${ic("filter")}${n?`<i class="bd">${n}</i>`:""}</button></div>${V.fp?`<div class="fscr" data-a="fp"></div>`+filterPanel():""}</div></div>
   ${qfRow()}</div>
-  ${isStandalone()?"":`<div class="row"><button class="pill on" data-a="instopen">${ic("addhome")}${t("instHelp")}</button></div>`}
   <div id="res"></div>`;
-  res();
+  res();grpSpacer();requestAnimationFrame(()=>grpSpacer());
 }
 const hmb=()=>`<button class="ib hmb" data-a="drawer" aria-label="${typeof dxl==="function"?dxl("menu"):"Menu"}" aria-expanded="${V.drawer?"true":"false"}">${ic("burger")}</button>`;
 const head=k=>`<div class="hd"><div class="hdrow">${hmb()}<h2>${t(k)}</h2></div></div>`;
@@ -3017,7 +3025,7 @@ function artistV(){
   const acc=(k,icn,l,body,sub)=>`<details class="card acc" data-k="${k}"${V.aacc===k?" open":""}><summary><span class="accic">${ic(icn)}</span><span class="sm1"><b>${t(l)}</b>${sub?`<span class="mut">${esc(sub)}</span>`:""}</span>${ic("next","acv")}</summary><div class="accb">${body}</div></details>`;
   $("#app").innerHTML=`<div class="eh">${hmb()}<div class="et"><h2>${t("profile")}</h2></div><button class="ib exb" data-a="explore" aria-label="${typeof dxl==="function"?dxl("explore"):"Explorar"}">${ic("compass")}</button></div>
   <div class="card pfh hc" style="--rc:${mo?mo[1]:"var(--ac)"}"><span class="cbw pban${a.photo?"":" nop"}">${a.photo?`<i style="background-image:url(${a.photo})"></i>`:"<i></i>"}</span>
-  <span class="avw duo dp" style="--rc:${mo?mo[1]:"var(--ac)"}"><i class="rgl gw"><b class="ra"></b><b class="rb"></b></i><i class="rgl"><b class="ra"></b><b class="rb"></b></i><span class="av big" style="${a.photo?`background:center/cover url(${a.photo});border-color:transparent;`:""}--rc:${mo?mo[1]:"transparent"}">${a.photo?"":ic("user")}</span><button class="ib mbd mbig" data-a="moodcycle" data-lp="mood:0" aria-label="${t("moodT")}" style="--rc:${mo?mo[1]:"var(--ac)"}">${mo?mji(mo[0]):ic("pencil")}</button></span>
+  <span class="avw duo dp" style="--rc:${mo?mo[1]:"var(--ac)"}"><i class="rgl gw"><b class="ra"></b><b class="rb"></b></i><i class="rgl"><b class="ra"></b><b class="rb"></b></i><span class="av big" style="--rc:${mo?mo[1]:"transparent"}">${myAvIn()}</span><button class="ib mbd mbig" data-a="moodcycle" data-lp="mood:0" aria-label="${t("moodT")}" style="--rc:${mo?mo[1]:"var(--ac)"}">${mo?mji(mo[0]):ic("pencil")}</button></span>
   <b class="pfn">${esc(a.name||t("noName"))}</b><label class="fl role"><input data-i="art:role" placeholder="${t("rolePh")}" value="${esc(a.role||"")}"></label>
   <div class="pfm">${a.handle?`<span>@${esc(a.handle.replace(/^@/,""))}</span>`:""}${LST()?`<span class="lstbd">${t("lstBadge")}</span>`:""}${mo?`<span>${t("m_"+mo[0])}</span>`:""}</div>
   ${LST()?`<div class="pfs"><span><b>${(S.favs||[]).length}</b>${t("favT")}</span><span><b>${nS}</b>${t("songs")}</span></div>`:`<div class="pfs"><span><b>${nS}</b>${t("songs")}</span><span><b>${nD}</b>${t("st2")}</span><span><b>${nP}</b>${t("st3")}</span></div>`}
@@ -3052,9 +3060,10 @@ function setV(){
   const row=(k,l,b)=>`<div class="card${V.flash===k?" on":""}"><b>${t(l)}</b>${b}</div>`;
   const dir=V.sdir;V.sdir=null;
   if(!V.sset){
-    const sub={tips:TIP().on?t("abOn"):t("abOff"),help:"",gen:LANGS[L],disp:t(TH),play:t(S.bub?"bubble":S.mini?"miniP":S.dock?"fix":"float"),data:AB().on?t("abOn"):t("abOff"),acct:ACCT.email||""};
+    const sub={tips:TIP().on?t("abOn"):t("abOff"),help:"",gen:LANGS[L],disp:t(TH),play:t(S.bub?"bubble":S.mini?"miniP":S.dock?"fix":"float"),data:AB().on?t("abOn"):t("abOff"),acct:ACCT.email||"",ads:""};
+    if(window.AD&&window.AD.admin===null&&typeof UID!=="undefined"&&UID&&typeof NSX!=="undefined"&&NSX!==":guest")window.adCheck();
     const li=(act,v,icn,c,lbl,val)=>`<button class="srow" data-a="${act}" data-v="${v}"><span class="sic" style="--c:${c}">${ic(icn)}</span><span class="sm1"><b>${t(lbl)}</b></span>${val?`<span class="mut sval">${esc(val)}</span>`:""}${ic("next","flip")}</button>`;
-    $("#app").innerHTML=head("settings")+`<div class="sgl${dir==="back"?" sback":""}"><div class="sgrp">${SCAT.map(([k,i,c,l])=>li("scat",k,i,c,l,sub[k])).join("")}</div>
+    $("#app").innerHTML=head("settings")+`<div class="sgl${dir==="back"?" sback":""}"><div class="sgrp">${SCAT.filter(([k])=>k!=="ads"||(window.AD&&window.AD.admin===true)).map(([k,i,c,l])=>li("scat",k,i,c,l,sub[k])).join("")}</div>
     <div class="sgrp">${li("tab","artist","user","#e8667d","artist",S.artist.name||"")}${li("trash","","trash","#8a8078","trash",S.trash.length?String(S.trash.length):"")}</div></div>`+legal();
     V.flash=null;return;
   }
@@ -3069,8 +3078,9 @@ function setV(){
     if(GUEST)return `<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#d98a3d">${ic("user")}</span><b>${t("sAcct")}</b></div><p>${t("gstOn")}</p><p class="mut bkl">${t("gstProfD")}</p><div class="bkb"><button class="pri" data-a="gstgo">${ic("user")}${t("gstGo")}</button><button class="pill" data-a="gstexit">${t("gstExit")}</button></div></div>`+(window.pushCard?pushCard():"");
     const ty=LST()?"listener":"artist",pubN=S.songs.filter(s=>s.pub).length;
     const typeCard=`<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#4fa3c4">${ic(ty==="listener"?"compass":"note")}</span><b>${t("typeT")}</b></div><p>${t("typeCur")}: <b>${t(ty==="listener"?"typeLis":"typeArt")}</b></p><p class="mut bkl">${t(ty==="listener"?"typeLisD":"typeArtD")}</p>${ty==="listener"?`<div class="bkb"><button class="pri" data-a="accttype" data-v="artist">${ic("note")}${t("typeToArt")}</button></div>`:(pubN?`<p class="mut bkl">${t("typeBlock")}</p><div class="bkb"><button class="pill" data-a="tab" data-v="artist">${t("typeBlockB")}</button></div>`:`<div class="bkb"><button class="pill" data-a="accttype" data-v="listener">${ic("compass")}${t("typeToLis")}</button></div>`)}</div>`;
-    return `<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#d98a3d">${ic("user")}</span><b>${t("sAcct")}</b></div><p>${ACCT.email?t("acIn")+" <b>"+esc(ACCT.email)+"</b>":t("acNone")}</p><p class="mut bkl">${t("acSep")}</p><div class="bkb"><button class="pill${kp?" on":""}" data-a="keept">${t("acKeep")}: ${kp?t("abOn"):t("abOff")}</button></div>${V.cf==="lgo"?`<p>${t("lgoWarn")}</p><div class="bkb"><button class="pill" data-a="bk">${ic("down")}${t("bkExport")}</button><button class="pri" data-a="lgoGo">${ic("out")}${t("lgo")}</button></div>`:`<div class="bkb"><button class="pill" data-a="lgo">${ic("out")}${t("lgo")}</button></div>`}</div>`+typeCard+(window.pushCard?pushCard():"");};  C2.help=()=>`<div class="card"><b>${t("helpGest")}</b><div class="hlp">${HINTS.map(([k,l,icn])=>`<div class="hli">${ic(icn)}<span>${t(l)}</span></div>`).join("")}</div><div class="row"><button class="pill" data-a="hintsreset">${ic("bulb")}${t("hintsReset")}</button></div></div><button class="card stcard" data-a="instopen">${ic("addhome")}<span class="sm1"><b>${t("instHelp")}</b><span class="mut">${t("instT")}</span></span>${ic("next","flip")}</button><button class="card stcard" data-a="fb">${ic("pencil")}<span class="sm1"><b>${t("fbT")}</b><span class="mut">${t("fbSub")}</span></span>${ic("next","flip")}</button><button class="card stcard lrn" data-a="scat" data-v="data"><span class="sti">${ic("disk")}</span><span class="sm1"><b>${t("bkT")}</b><span class="mut">${t("bkHelp")}</span></span>${ic("next","flip")}</button><button class="card stcard" data-a="learnopen">${ic("book")}<span class="sm1"><b>${t("learn")}</b><span class="mut">${t("learnSub")}</span></span>${ic("next","flip")}</button>`;
+    return `<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#d98a3d">${ic("user")}</span><b>${t("sAcct")}</b></div><p>${ACCT.email?t("acIn")+" <b>"+esc(ACCT.email)+"</b>":t("acNone")}</p><p class="mut bkl">${t("acSep")}</p><div class="bkb"><button class="pill${kp?" on":""}" data-a="keept">${t("acKeep")}: ${kp?t("abOn"):t("abOff")}</button></div>${V.cf==="lgo"?`<p>${t("lgoWarn")}</p><div class="bkb"><button class="pill" data-a="bk">${ic("down")}${t("bkExport")}</button><button class="pri" data-a="lgoGo">${ic("out")}${t("lgo")}</button></div>`:`<div class="bkb"><button class="pill" data-a="lgo">${ic("out")}${t("lgo")}</button></div>`}</div>`+typeCard+(window.pushCard?pushCard():"");};  C2.help=()=>`<div class="card"><b>${t("helpGest")}</b><div class="hlp">${HINTS.map(([k,l,icn])=>`<div class="hli">${ic(icn)}<span>${t(l)}</span></div>`).join("")}</div><div class="row"><button class="pill" data-a="hintsreset">${ic("bulb")}${t("hintsReset")}</button></div></div><button class="card stcard" data-a="fb">${ic("pencil")}<span class="sm1"><b>${t("fbT")}</b><span class="mut">${t("fbSub")}</span></span>${ic("next","flip")}</button><button class="card stcard lrn" data-a="scat" data-v="data"><span class="sti">${ic("disk")}</span><span class="sm1"><b>${t("bkT")}</b><span class="mut">${t("bkHelp")}</span></span>${ic("next","flip")}</button><button class="card stcard" data-a="learnopen">${ic("book")}<span class="sm1"><b>${t("learn")}</b><span class="mut">${t("learnSub")}</span></span>${ic("next","flip")}</button>`;
   C2.data=()=>`<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#c99a3e">${ic("disk")}</span><b>${t("bkT")}</b></div><p>${t("bkWhat")}</p><p class="mut">${t("bkIncl")}</p>${iosSafariTab()?`<p class="bkw">${t("bkIOS")}</p>`:""}<p class="mut bkl" id="stq"></p><div class="bkb"><button class="pri" data-a="bk">${ic("down")}${t("bkExport")}</button><label class="pill">${ic("plus")}${t("bkImport")}<input type="file" accept=".zip,application/zip" data-c="restore" hidden></label></div><p class="mut bkl">${t("bkLast")}: ${abFmt(ABM.file)}</p></div>${abUI()}`;
+  C2.ads=()=>{if(!window.AD||window.AD.admin!==true)return `<div class="card"><p class="mut">${window.adx?window.adx("none"):""}</p></div>`;setTimeout(()=>{try{window.adAdminLoad()}catch(e){}},0);return window.adPanel()};
   $("#app").innerHTML=`<div class="eh"><button class="ib" data-a="sback" aria-label="${t("back")}">${ic("back","flip")}</button><div class="et"><h2>${t(cat[3])}</h2></div><span style="width:40px"></span></div><div class="${dir==="in"?"spush":""}">${C2[cat[0]]()}</div>`;
   V.flash=null;return;
   $("#app").innerHTML=head("settings")+
@@ -4006,7 +4016,7 @@ function sqStart(){if(sqBooted)return;sqBooted=true;sqArm();
   sqPush(1,()=>welcomeMaybe(),()=>!!document.getElementById("wel"),"wel");
   sqPush(1,sqTour,()=>!!document.getElementById("tour"),"tour");
   sqPush(2,()=>{sqWnPrev=lsG("lyricist-lastver");return whatsNew()},()=>!!document.getElementById("wn"),"wn");
-  sqPush(3,()=>{instShow();return !!document.getElementById("inst")},()=>!!document.getElementById("inst"),"inst")}
+  /* la instalación se explica desde los anuncios: sin tarjeta automática al arrancar */}
 window.afterGate=()=>{setTimeout(sqStart,900);setTimeout(()=>{try{verCheck()}catch(e){}},1500)};
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")verCheck()});
 if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
@@ -4073,7 +4083,7 @@ async function lyImg(){
 const awave=l=>{const pk=l.pk&&l.pk.length>3?l.pk:null,sd=(l.id||"a").split("").reduce((a,x)=>a+x.charCodeAt(0),0);let h="";for(let i=0;i<24;i++){const v=pk?Math.min(1,Math.abs(+pk[Math.floor(i/24*pk.length)]||0)*1.1+.14):.28+.55*Math.abs(Math.sin(i*1.7+sd));h+=`<rect x="${(i*2.6+.6).toFixed(1)}" y="${(12-v*11).toFixed(1)}" width="1.6" height="${(v*22).toFixed(1)}" rx=".8"/>`}return`<svg viewBox="0 0 63 24" preserveAspectRatio="none" aria-hidden="true">${h}</svg>`};
 
 const OWNER="Ricardo Jesús Ngundia Mitogo",VER="0.3.9 beta",DATA_V=2;
-const LEGAL_TXT=[["Aviso legal",`Lyricist es una aplicación de composición musical en fase beta, desarrollada por ${OWNER}. La aplicación, su código, su diseño y su nombre pertenecen a su autor. Las letras, los audios y demás contenidos que publica cada usuario siguen siendo de su autor, que al publicarlos concede a Lyricist permiso para mostrarlos dentro de la app. El uso de Lyricist implica aceptar estos textos. La versión beta se ofrece tal cual, sin garantías, y puede cambiar o interrumpirse.`],["Privacidad",`Quién trata tus datos: ${OWNER}, autor de Lyricist. Contacto: applyricist@gmail.com.<br><br><b>Tu cuenta.</b> Puedes entrar con Google o con tu correo electrónico. Con Google recibimos tu nombre, tu correo y un identificador de Google para reconocerte (y tu foto de Google, si tu cuenta la tiene). Con tu correo, solo usamos esa dirección: te enviamos un código de un solo uso para entrar. Lyricist no guarda contraseñas. Al crear la cuenta eliges si eres oyente o artista, y lo puedes cambiar en Ajustes.<br><br><b>Modo invitado.</b> Si entras como invitado, no se guarda nada tuyo: ni canciones, ni audios, ni ajustes. Al cerrar la app, todo desaparece. La única excepción es el informe técnico anónimo si la app falla.<br><br><b>Tus canciones.</b> Se guardan en tu dispositivo y, si tienes sesión iniciada, se sincronizan con tu cuenta para que las tengas en todos tus dispositivos. Con tus audios pasa lo mismo, como se explica en el apartado «Audios».<br><br><b>Tu perfil público.</b> Solo existe si lo activas, y muestra lo que tú escribes: nombre artístico, @usuario, foto, estilo, enlaces y demás campos del perfil. La ciudad la escribes tú a mano; la app no usa tu ubicación GPS. La ciudad solo se comparte para la función «cerca» si la activas, y puedes cambiarla o borrarla cuando quieras.<br><br><b>Lo que publicas.</b> Las letras publicadas, las colecciones públicas, los beats, los versos en cadenas y duelos, las participaciones en retos, las opiniones, las reacciones, los seguidores y los avisos se guardan asociados a tu cuenta. Si pones tu perfil en privado, tu contenido público deja de mostrarse.<br><br><b>Audios.</b> Tus audios de la biblioteca (los beats y demás archivos que subes o conviertes) y tus tomas de voz se guardan en tu dispositivo y, si tienes sesión iniciada, se sube automáticamente una copia a un almacenamiento privado de Supabase en la Unión Europea (Irlanda), para que no se pierdan si cambias de móvil o si el navegador borra su almacenamiento, y para que puedas escucharlos en tus otros dispositivos. Incluye también los audios que ya tuvieras guardados antes de esta actualización: la primera vez que abras la app con tu sesión iniciada, se copiarán a la nube. La copia es privada: solo se puede acceder a ella con tu cuenta y no se muestra a nadie más. Los archivos muy grandes (más de 50 MB) se quedan solo en tu dispositivo. Lo mismo vale para la imagen de portada que prepares en el diseñador de portadas. Si borras un audio definitivamente (al vaciar la papelera, o cuando lleva 30 días en ella), se elimina de tu dispositivo y de la nube. Los audios que publicas en collabs y beats se guardan también en almacenamiento privado y se reproducen con enlaces temporales; si los borras, sus archivos se eliminan. Nunca grabamos audio sin que tú lo grabes o lo subas. En modo invitado no se sube nada a la nube: los audios de invitado solo viven mientras la app está abierta y desaparecen al cerrarla.<br><br><b>Notificaciones push.</b> Solo si las activas, guardamos la dirección de entrega de tu navegador y sus claves, asociadas a tu cuenta, para enviarte avisos. Los entrega el servicio de notificaciones de tu navegador o dispositivo (Apple, Google o Mozilla). Puedes desactivarlas en Ajustes, y al desactivarlas se borra esa suscripción.<br><br><b>Registro de errores.</b> Cuando la app falla, se envía un informe técnico anónimo (el mensaje y la traza del error, la página donde ocurrió, la versión de la app y el tipo de navegador) para poder arreglarlo. Está diseñado para no incluir tu identificador, tu correo ni lo que escribes. Cuando el micrófono no se puede usar (por ejemplo, si el permiso está denegado o el micrófono está ocupado), se envía un aviso técnico parecido con el nombre técnico del fallo, la página, la versión y el tipo de navegador, para poder corregir los problemas de grabación en cada modelo de móvil. Nunca incluye el audio ni nada de lo que grabes.<br><br><b>Comentarios y denuncias.</b> Si nos envías un comentario, guardamos tu mensaje junto con tu correo de cuenta, la versión de la app, el idioma y datos técnicos del dispositivo, para responderte. Si denuncias un perfil, guardamos tu denuncia y tu cuenta, para poder moderar. Si bloqueas a una persona, guardamos ese bloqueo para que dejéis de veros e interactuar; puedes deshacerlo cuando quieras.<br><br><b>Almacenamiento en tu dispositivo.</b> No usamos cookies de seguimiento. Solo usamos el almacenamiento local necesario para tu sesión, tus ajustes y tus canciones.<br><br><b>Medición de visitas.</b> Para saber cuántas personas visitan Lyricist y qué páginas se leen, usamos Umami, una herramienta de medición que no usa cookies ni identifica a las personas. Recoge solo datos agregados y anónimos: páginas visitadas, país aproximado, tipo de dispositivo y navegador, y la página desde la que llegaste. No guarda tu dirección IP ni permite seguirte entre sitios web, y respeta la señal «No rastrear» de tu navegador. Las estadísticas son privadas, solo las ve el responsable de Lyricist, y se conservan seis meses. Puedes bloquear esta medición con cualquier bloqueador de contenido sin que Lyricist deje de funcionar.<br><br><b>Proveedores.</b> Google, si entras con Google. Supabase, para el inicio de sesión, el envío de los códigos de acceso por correo, la base de datos, los archivos (incluida la copia privada de tus audios) y las notificaciones (datos alojados en la Unión Europea, Irlanda). Vercel, que aloja la web y puede registrar datos técnicos de conexión, como la dirección IP, por seguridad. Apple, Google o Mozilla, solo si activas las notificaciones push. Y si abres un perfil con música enlazada, los reproductores de Spotify, YouTube (en su modo sin cookies), Apple Music o SoundCloud pueden cargarse y tratar datos según sus propias políticas. No vendemos ni cedemos tus datos a nadie más; algunos proveedores pueden tratar datos fuera de la Unión Europea con las garantías que exige la ley europea.<br><br><b>Por qué podemos usarlos.</b> Porque son necesarios para que la app funcione (tu cuenta, tus canciones y lo que publicas); porque tú lo autorizas al activarlo (tu perfil público, la función «cerca» y las notificaciones push); y por interés legítimo en que la app sea segura y funcione bien (informes de error, moderación y registros técnicos).<br><br><b>Cuánto tiempo.</b> Mientras mantengas tu cuenta o tu contenido publicado. La copia en la nube de tus audios se conserva mientras mantengas tu cuenta y el audio en tu biblioteca: al borrar el audio definitivamente, o al borrar tu cuenta, esa copia se elimina. Guardamos copias de seguridad periódicas de los datos de las tablas (cuentas, canciones y publicaciones; no incluyen los archivos de audio), que se conservan un máximo de 4 semanas; los datos borrados desaparecen de ellas al renovarse.<br><br><b>Borrar tu cuenta.</b> En Ajustes, en «Privacidad y datos», toca «Eliminar mi cuenta y todos mis datos» y vuelve a tocar para confirmar. Se borran tu cuenta y tu registro de acceso, tu perfil, tus canciones sincronizadas, lo que hayas publicado, tus audios (incluida su copia en la nube), tus avisos y tus datos del dispositivo. No se puede deshacer: exporta antes una copia de seguridad. Sin la app, escribe a applyricist@gmail.com desde el correo de tu cuenta con el asunto «Borrar mi cuenta»; lo haremos en un máximo de 30 días. Quedan solo excepciones mínimas: las copias de seguridad (máximo 4 semanas), las denuncias sobre tu cuenta y registros mínimos de actividad compartida (como el resultado de un duelo, ya sin tus letras ni tus audios), por seguridad y moderación.<br><br><b>Tus derechos.</b> Puedes pedir el acceso, la rectificación, la supresión, la portabilidad o la limitación de tus datos, u oponerte a su uso, desde la propia app o escribiendo al correo de contacto. Si crees que no hemos atendido bien tu petición, puedes reclamar ante la Agencia Española de Protección de Datos.<br><br><b>Menores.</b> Si tienes menos de 14 años, usa Lyricist con permiso de tus padres o tutores.<br><br><b>Cambios.</b> Esta política puede actualizarse. La versión vigente es la publicada en <a href="./privacidad.html" target="_blank" rel="noopener">lyricist.es/privacidad.html</a>, y este texto recoge lo mismo dentro de la app.`],["Condiciones de uso","Eres responsable del contenido que publiques: debe ser tuyo o contar con permiso de su autor. Queda prohibido publicar contenido ilegal, que vulnere derechos de terceros o que acose o dañe a otras personas. Ante una denuncia, podemos retirar el contenido y, en casos graves, limitar la cuenta. Eres responsable de la actividad realizada con tu cuenta. La versión beta se ofrece sin garantías y puede cambiar o interrumpirse."]];
+const LEGAL_TXT=[["Aviso legal",`Lyricist es una aplicación de composición musical en fase beta, desarrollada por ${OWNER}. La aplicación, su código, su diseño y su nombre pertenecen a su autor. Las letras, los audios y demás contenidos que publica cada usuario siguen siendo de su autor, que al publicarlos concede a Lyricist permiso para mostrarlos dentro de la app. El uso de Lyricist implica aceptar estos textos. La versión beta se ofrece tal cual, sin garantías, y puede cambiar o interrumpirse.`],["Privacidad",`Quién trata tus datos: ${OWNER}, autor de Lyricist. Contacto: applyricist@gmail.com.<br><br><b>Tu cuenta.</b> Puedes entrar con Google o con tu correo electrónico. Con Google recibimos tu nombre, tu correo y un identificador de Google para reconocerte (y tu foto de Google, si tu cuenta la tiene). Con tu correo, solo usamos esa dirección: te enviamos un código de un solo uso para entrar. Lyricist no guarda contraseñas. Al crear la cuenta eliges si eres oyente o artista, y lo puedes cambiar en Ajustes.<br><br><b>Modo invitado.</b> Si entras como invitado, no se guarda nada tuyo: ni canciones, ni audios, ni ajustes. Al cerrar la app, todo desaparece. La única excepción es el informe técnico anónimo si la app falla.<br><br><b>Tus canciones.</b> Se guardan en tu dispositivo y, si tienes sesión iniciada, se sincronizan con tu cuenta para que las tengas en todos tus dispositivos. Con tus audios pasa lo mismo, como se explica en el apartado «Audios».<br><br><b>Tu perfil público.</b> Solo existe si lo activas, y muestra lo que tú escribes: nombre artístico, @usuario, foto, estilo, enlaces y demás campos del perfil. La ciudad la escribes tú a mano; la app no usa tu ubicación GPS. La ciudad solo se comparte para la función «cerca» si la activas, y puedes cambiarla o borrarla cuando quieras.<br><br><b>Lo que publicas.</b> Las letras publicadas, las colecciones públicas, los beats, los versos en cadenas y duelos, las participaciones en retos, las opiniones, las reacciones, los seguidores y los avisos se guardan asociados a tu cuenta. Si pones tu perfil en privado, tu contenido público deja de mostrarse.<br><br><b>Audios.</b> Tus audios de la biblioteca (los beats y demás archivos que subes o conviertes) y tus tomas de voz se guardan en tu dispositivo y, si tienes sesión iniciada, se sube automáticamente una copia a un almacenamiento privado de Supabase en la Unión Europea (Irlanda), para que no se pierdan si cambias de móvil o si el navegador borra su almacenamiento, y para que puedas escucharlos en tus otros dispositivos. Incluye también los audios que ya tuvieras guardados antes de esta actualización: la primera vez que abras la app con tu sesión iniciada, se copiarán a la nube. La copia es privada: solo se puede acceder a ella con tu cuenta y no se muestra a nadie más. Los archivos muy grandes (más de 50 MB) se quedan solo en tu dispositivo. Lo mismo vale para la imagen de portada que prepares en el diseñador de portadas. Si borras un audio definitivamente (al vaciar la papelera, o cuando lleva 30 días en ella), se elimina de tu dispositivo y de la nube. Los audios que publicas en collabs y beats se guardan también en almacenamiento privado y se reproducen con enlaces temporales; si los borras, sus archivos se eliminan. Nunca grabamos audio sin que tú lo grabes o lo subas. En modo invitado no se sube nada a la nube: los audios de invitado solo viven mientras la app está abierta y desaparecen al cerrarla.<br><br><b>Notificaciones push.</b> Solo si las activas, guardamos la dirección de entrega de tu navegador y sus claves, asociadas a tu cuenta, para enviarte avisos. Los entrega el servicio de notificaciones de tu navegador o dispositivo (Apple, Google o Mozilla). Puedes desactivarlas en Ajustes, y al desactivarlas se borra esa suscripción.<br><br><b>Registro de errores.</b> Cuando la app falla, se envía un informe técnico anónimo (el mensaje y la traza del error, la página donde ocurrió, la versión de la app y el tipo de navegador) para poder arreglarlo. Está diseñado para no incluir tu identificador, tu correo ni lo que escribes. Cuando el micrófono no se puede usar (por ejemplo, si el permiso está denegado o el micrófono está ocupado), se envía un aviso técnico parecido con el nombre técnico del fallo, la página, la versión y el tipo de navegador, para poder corregir los problemas de grabación en cada modelo de móvil. Nunca incluye el audio ni nada de lo que grabes.<br><br><b>Comentarios y denuncias.</b> Si nos envías un comentario, guardamos tu mensaje junto con tu correo de cuenta, la versión de la app, el idioma y datos técnicos del dispositivo, para responderte. Si denuncias un perfil, guardamos tu denuncia y tu cuenta, para poder moderar. Si bloqueas a una persona, guardamos ese bloqueo para que dejéis de veros e interactuar; puedes deshacerlo cuando quieras.<br><br><b>Almacenamiento en tu dispositivo.</b> No usamos cookies de seguimiento. Solo usamos el almacenamiento local necesario para tu sesión, tus ajustes, tus canciones y recordar qué anuncios has descartado. El botón del canal de WhatsApp abre un servicio externo (WhatsApp, de Meta); si lo tocas, se aplican sus propias políticas.<br><br><b>Medición de visitas.</b> Para saber cuántas personas visitan Lyricist y qué páginas se leen, usamos Umami, una herramienta de medición que no usa cookies ni identifica a las personas. Recoge solo datos agregados y anónimos: páginas visitadas, país aproximado, tipo de dispositivo y navegador, y la página desde la que llegaste. No guarda tu dirección IP ni permite seguirte entre sitios web, y respeta la señal «No rastrear» de tu navegador. Las estadísticas son privadas, solo las ve el responsable de Lyricist, y se conservan seis meses. Puedes bloquear esta medición con cualquier bloqueador de contenido sin que Lyricist deje de funcionar.<br><br><b>Proveedores.</b> Google, si entras con Google. Supabase, para el inicio de sesión, el envío de los códigos de acceso por correo, la base de datos, los archivos (incluida la copia privada de tus audios) y las notificaciones (datos alojados en la Unión Europea, Irlanda). Vercel, que aloja la web y puede registrar datos técnicos de conexión, como la dirección IP, por seguridad. Apple, Google o Mozilla, solo si activas las notificaciones push. Y si abres un perfil con música enlazada, los reproductores de Spotify, YouTube (en su modo sin cookies), Apple Music o SoundCloud pueden cargarse y tratar datos según sus propias políticas. No vendemos ni cedemos tus datos a nadie más; algunos proveedores pueden tratar datos fuera de la Unión Europea con las garantías que exige la ley europea.<br><br><b>Por qué podemos usarlos.</b> Porque son necesarios para que la app funcione (tu cuenta, tus canciones y lo que publicas); porque tú lo autorizas al activarlo (tu perfil público, la función «cerca» y las notificaciones push); y por interés legítimo en que la app sea segura y funcione bien (informes de error, moderación y registros técnicos).<br><br><b>Cuánto tiempo.</b> Mientras mantengas tu cuenta o tu contenido publicado. La copia en la nube de tus audios se conserva mientras mantengas tu cuenta y el audio en tu biblioteca: al borrar el audio definitivamente, o al borrar tu cuenta, esa copia se elimina. Guardamos copias de seguridad periódicas de los datos de las tablas (cuentas, canciones y publicaciones; no incluyen los archivos de audio), que se conservan un máximo de 4 semanas; los datos borrados desaparecen de ellas al renovarse.<br><br><b>Borrar tu cuenta.</b> En Ajustes, en «Privacidad y datos», toca «Eliminar mi cuenta y todos mis datos» y vuelve a tocar para confirmar. Se borran tu cuenta y tu registro de acceso, tu perfil, tus canciones sincronizadas, lo que hayas publicado, tus audios (incluida su copia en la nube), tus avisos y tus datos del dispositivo. No se puede deshacer: exporta antes una copia de seguridad. Sin la app, escribe a applyricist@gmail.com desde el correo de tu cuenta con el asunto «Borrar mi cuenta»; lo haremos en un máximo de 30 días. Quedan solo excepciones mínimas: las copias de seguridad (máximo 4 semanas), las denuncias sobre tu cuenta y registros mínimos de actividad compartida (como el resultado de un duelo, ya sin tus letras ni tus audios), por seguridad y moderación.<br><br><b>Tus derechos.</b> Puedes pedir el acceso, la rectificación, la supresión, la portabilidad o la limitación de tus datos, u oponerte a su uso, desde la propia app o escribiendo al correo de contacto. Si crees que no hemos atendido bien tu petición, puedes reclamar ante la Agencia Española de Protección de Datos.<br><br><b>Menores.</b> Si tienes menos de 14 años, usa Lyricist con permiso de tus padres o tutores.<br><br><b>Cambios.</b> Esta política puede actualizarse. La versión vigente es la publicada en <a href="./privacidad.html" target="_blank" rel="noopener">lyricist.es/privacidad.html</a>, y este texto recoge lo mismo dentro de la app.`],["Condiciones de uso","Eres responsable del contenido que publiques: debe ser tuyo o contar con permiso de su autor. Queda prohibido publicar contenido ilegal, que vulnere derechos de terceros o que acose o dañe a otras personas. Ante una denuncia, podemos retirar el contenido y, en casos graves, limitar la cuenta. Eres responsable de la actividad realizada con tu cuenta. La versión beta se ofrece sin garantías y puede cambiar o interrumpirse."]];
 const legal=()=>`<div class="legal"><b>Lyricist</b><span>${t("version")} ${VER}</span><span>© 2026 ${OWNER}</span><span>${t("rights")}</span><div class="lgd">${LEGAL_TXT.map(([h,b])=>`<details><summary>${h}</summary><p>${b}</p></details>`).join("")}</div><span class="lgn">Actualizado: diciembre de 2026</span></div>`;
 let lastAct={k:"",t:0};const FASTA=new Set(["ksp","fatog","labpick","rstep","rins","fx","fz","fclr","fal","fscope","skb","skf","fsw","fcp","stbar"]);
 Object.assign(D,{
@@ -4148,7 +4158,14 @@ function rgAt(m,tm){
 }
 let rgLast=-1,rgT=0;
 function rgLoop(){}
-function avStyle(){const a=S.artist||{},m=moodOf(),st=[];if(a.photo)st.push(`background:center/cover url(${a.photo})`);if(m)st.push(`--rc:${m[1]}`);return st.length?` style="${st.join(";")}"`:""}
+function avStyle(){const m=moodOf();return m?` style="--rc:${m[1]}"`:""}
+/* Avatar con respaldo: iniciales (o icono) detrás y la foto encima como <img>;
+   si la foto no carga, la imagen se retira y quedan las iniciales: nunca un
+   hueco ni una imagen rota, en ningún panel. */
+const iniOf=n=>{const s2=String(n||"").trim().replace(/^@/,"");if(!s2)return"";const w=s2.split(/\s+/).filter(Boolean);return esc(((w[0]||"")[0]||"").toUpperCase()+((w[1]||"")[0]||"").toUpperCase())};
+const avImg=(ph,alt)=>ph?`<img class="avimg" src="${ph}" alt="${esc(alt||"")}" loading="lazy" onerror="this.remove()">`:"";
+const avIn=(ph,name,icon)=>{const ini=iniOf(name);return `${ini?`<span class="avin" aria-hidden="true">${ini}</span>`:(icon||"")}${avImg(ph,name)}`};
+const myAvIn=()=>avIn((S.artist||{}).photo,(S.artist||{}).name||"",ic("user"));
 function moodModal(m){
   const cur=(S.artist||{}).mood||"";
   m.innerHTML=`<div class="sheet"><div class="row" style="justify-content:space-between"><b>${t("moodT")}</b><button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div><div class="mgr">${MOODS.map(([k,c,e],i)=>`<button class="mood${cur===k?" on":""}" style="--rc:${c};--i:${i}" data-a="setmood" data-v="${k}"><span class="av">${mji(k)}</span><small class="t">${t("m_"+k)}</small></button>`).join("")}<button class="mood${cur?"":" on"}" style="--i:${MOODS.length}" data-a="setmood" data-v=""><span class="av">${ic("x")}</span><small class="t">${t("m_none")}</small></button></div></div>`;
@@ -6124,10 +6141,10 @@ async function expProfiles(){
   EXC.t=Date.now();return EXC.list;
 }
 const okPh=v=>v&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
-const chip=x=>`<button class="exch" data-h="${E(x.handle)}"><i${okPh(x.photo)?` style="background-image:url(${x.photo})"`:""}>${okPh(x.photo)?"":icn("user")}</i><b>${E(x.name||x.handle)}</b><small>${E(x.genre||("@"+x.handle))}</small></button>`;
+const chip=x=>`<button class="exch" data-h="${E(x.handle)}"><i>${avIn(okPh(x.photo)?x.photo:"",x.name||x.handle,icn("user"))}</i><b>${E(x.name||x.handle)}</b><small>${E(x.genre||("@"+x.handle))}</small></button>`;
 const mcol=m=>{try{const x=MOODS.find(z=>z[0]===m);return x?x[1]:"#f0b46a"}catch(e){return "#f0b46a"}};
 const card=x=>{const ph=okPh(x.photo)?x.photo:"",tag=x.open_collab?`<em class="exkt on"><i></i>${E(ex("tagCol"))}</em>`:(x.near_ok&&x.city)?`<em class="exkt">${icn("pin")}${E(x.city)}</em>`:"";
-  return `<button class="exk" data-h="${E(x.handle)}" style="--rc:${mcol(x.mood)}"><span class="exkb"${ph?` style="background-image:url(${ph})"`:""}></span><i class="exka"${ph?` style="background-image:url(${ph})"`:""}>${ph?"":icn("user")}</i><b>${E(x.name||x.handle)}</b><small>${E(x.genre||("@"+x.handle))}</small>${tag}</button>`};
+  return `<button class="exk" data-h="${E(x.handle)}" style="--rc:${mcol(x.mood)}"><span class="exkb"${ph?` style="background-image:url(${ph})"`:""}></span><i class="exka">${avIn(ph,x.name||x.handle,icn("user"))}</i><b>${E(x.name||x.handle)}</b><small>${E(x.genre||("@"+x.handle))}</small>${tag}</button>`};
 const ghost=(msg,act)=>`<div class="exg"><div class="exgc"><i></i><i></i><i></i></div><p>${E(msg)}</p>${act||""}</div>`;
 const exRow=(k,list,empty,extra,act)=>{const n=list&&list.length||0;return `<section class="exs" data-k="${k}"><div class="exh"><h3>${ex(k)}</h3>${n?`<span class="pcnt">${n}</span>`:""}</div>${extra||""}${n?`<div class="exr">${list.slice(0,16).map(card).join("")}</div>`:empty?ghost(empty,act):""}</section>`};
 const myInfl=()=>String((S.artist||{}).infl||"").split(",").map(nrm).filter(Boolean);
@@ -6204,16 +6221,17 @@ function openExplore(){
     parked.classList.add("in");
     const bd=parked.querySelector("#expbody");
     if(bd&&Date.now()-EXC.t>120000)expRender(bd);
+    try{if(window.AD&&Date.now()-window.AD.t>120000)window.adLoad();else if(window.adPaint)window.adPaint()}catch(e){}
     return;
   }
   const el=document.createElement("div");el.id="expv";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");if(lng()===3)el.dir="rtl";
   el.innerHTML=`<div class="pvin"><div class="exhd"><div class="pubtop"><button class="ib" id="expx" aria-label="${px("close")}">${icn("x")}</button><b class="ext">${ex("title")}</b><span style="width:40px"></span></div>
-  <div class="sbx exq">${icn("search")}<input id="expq" class="q" type="search" placeholder="${E(ex("srch"))}" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></div></div><div id="expres" hidden></div><div id="expbody"></div></div>`;
+  <div class="sbx exq">${icn("search")}<input id="expq" class="q" type="search" placeholder="${E(ex("srch"))}" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></div></div><div id="expad"></div><div id="expwa"></div><div id="expres" hidden></div><div id="expbody"></div></div>`;
   el._sy=window.scrollY||0;document.body.appendChild(el);el.classList.add("in");document.documentElement.classList.add("pubopen");
   const close=()=>{el.classList.remove("in");if(!document.getElementById("pubv"))document.documentElement.classList.remove("pubopen");el.hidden=true;if(el._sy!=null)window.scrollTo(0,el._sy)};
   el.querySelector("#expx").onclick=close;
   const body=el.querySelector("#expbody"),res=el.querySelector("#expres"),q=el.querySelector("#expq");
-  expRender(body);
+  expRender(body);try{window.adPaint&&window.adPaint();window.adLoad&&window.adLoad()}catch(e){}
   let tm=0,seq=0;
   q.addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(async()=>{
     const v=q.value.normalize("NFC").replace(/[^\p{L}\p{N} ._-]/gu,"").trim().slice(0,40);const my=++seq;
@@ -6354,7 +6372,7 @@ async function openPub(h,linkMode){
   const el=document.createElement("div");el.id="pubv";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");
   const dir=lng()===3?"rtl":"";if(dir)el.dir=dir;
   const top=`<div class="pubtop">${linkMode?`<span class="pubbrand">Lyricist</span><button class="pri" id="pubgo">${px("open")}</button>`:`<button class="ib" id="pubx" aria-label="${px("close")}">${icn("x")}</button><span></span>`}</div>`;
-  const kn=!hasCC&&(typeof EXC!=="undefined"?(EXC.list||[]).find(x=>x.handle===h):null);const knH=kn?`<div class="card pfh hc pubhd"><span class="avw duo dp"><span class="av big" style="${/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(kn.photo||"")?`background:center/cover url(${kn.photo});border-color:transparent;`:""}">${/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(kn.photo||"")?"":icn("user")}</span></span><b class="pfn">${E(kn.name||kn.handle)}</b><div class="pfm"><span>@${E(kn.handle)}</span>${kn.genre?`<span>${E(kn.genre)}</span>`:""}</div></div>`:"";el.innerHTML=`<div class="pvin">${top}<div id="pubbody">${hasCC?"":(knH||`<p class="mut pubmsg">${px("loading")}</p>`)}</div></div>`;
+  const kn=!hasCC&&(typeof EXC!=="undefined"?(EXC.list||[]).find(x=>x.handle===h):null);const knH=kn?`<div class="card pfh hc pubhd"><span class="avw duo dp"><span class="av big">${avIn(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(kn.photo||"")?kn.photo:"",kn.name||kn.handle,icn("user"))}</span></span><b class="pfn">${E(kn.name||kn.handle)}</b><div class="pfm"><span>@${E(kn.handle)}</span>${kn.genre?`<span>${E(kn.genre)}</span>`:""}</div></div>`:"";el.innerHTML=`<div class="pvin">${top}<div id="pubbody">${hasCC?"":(knH||`<p class="mut pubmsg">${px("loading")}</p>`)}</div></div>`;
   el._sy=window.scrollY||0;document.body.appendChild(el);el.classList.add("in");document.documentElement.classList.add("pubopen");
   const close=()=>{try{window.collabStop&&window.collabStop()}catch(e){}const l=document.getElementById("publ");if(l)l.remove();el.classList.remove("in");document.documentElement.classList.remove("pubopen");el.remove();if(el._sy!=null)window.scrollTo(0,el._sy)};
   const x=el.querySelector("#pubx");if(x)x.onclick=close;
@@ -6383,7 +6401,7 @@ async function openPub(h,linkMode){
     const lk=(Array.isArray(p.links)?p.links:[]).map(safeUrl).filter(Boolean).map(u=>{const k=socOf(u),n=(SOC.find(x=>x[0]===k)||[])[1]||hostOf(u);return `<a class="psoc" href="${E(u)}" target="_blank" rel="noopener noreferrer nofollow" aria-label="${E(k==="web"?hostOf(u):n)}" title="${E(k==="web"?hostOf(u):n)}" style="--rc:${col}">${socSvg(k)}</a>`}).join("");
     const rb=mo?'<b class="rb"></b>':"";
     const head=`<div class="card pfh hc pubhd" style="--rc:${col}"><span class="cbw pban${ph?"":" nop"}">${ph?`<i style="background-image:url(${ph})"></i>`:"<i></i>"}</span>
-      <span class="avw duo dp" style="--rc:${col}"><i class="rgl gw"><b class="ra"></b>${rb}</i><i class="rgl"><b class="ra"></b>${rb}</i><span class="av big" style="${ph?`background:center/cover url(${ph});border-color:transparent;`:""}--rc:${col}">${ph?"":icn("user")}</span>${mo?`<i class="mbd mbig pubmood" style="--rc:${col}" role="img" aria-label="${E(t("m_"+mo[0]))}">${mji(mo[0])}</i>`:""}</span>
+      <span class="avw duo dp" style="--rc:${col}"><i class="rgl gw"><b class="ra"></b>${rb}</i><i class="rgl"><b class="ra"></b>${rb}</i><span class="av big" style="--rc:${col}">${avIn(ph,p.name||p.handle,icn("user"))}</span>${mo?`<i class="mbd mbig pubmood" style="--rc:${col}" role="img" aria-label="${E(t("m_"+mo[0]))}">${mji(mo[0])}</i>`:""}</span>
       <b class="pfn">${E(p.name||p.handle)}</b><div class="pfm"><span>@${E(p.handle)}</span>${p.account_type==="listener"?`<span class="lstbd">${t("lstBadge")}</span>`:""}${p.genre?`<span>${E(p.genre)}</span>`:""}${mo?`<span>${E(t("m_"+mo[0]))}</span>`:""}</div>
       ${p.tagline?`<p class="pubtag">${E(p.tagline)}</p>`:""}
       ${(p.open_collab||p.city||p.wlang)?`<div class="pbdg">${p.open_collab?`<span class="pbd on" style="--rc:${col}"><i></i>${px2("opencol")}</span>`:""}${p.city?`<span class="pbd">${icn("pin")}${E(p.city)}</span>`:""}${p.wlang?`<span class="pbd">${icn("globe")}${E(p.wlang)}</span>`:""}</div>`:""}
@@ -6832,11 +6850,13 @@ async function loadCM(){
   }catch(e){}
   CM.busy=false;paintCM();bellUI();try{window.__nbPaint&&window.__nbPaint()}catch(e){}
 }
-const av=p=>`<i class="cmav"${p&&okImg(p.photo)?` style="background-image:url(${p.photo})"`:""}>${p&&okImg(p.photo)?"":icn("user")}</i>`;
+const av=p=>`<i class="cmav">${avIn(p&&okImg(p.photo)?p.photo:"",p?(p.name||p.handle||""):"",icn("user"))}</i>`;
 function feedHTML(){if(!CM.feed)return `<p class="mut">${sx("loading")}</p>`;if(!CM.feed.length)return `<p class="mut">${sx("nNone")}</p><div class="row"><button class="pill" data-a="pubfind">${icn("search")}${sx("find")}</button></div>`;
   return CM.feed.map(x=>`<button class="cmi" data-h="${E(x.p.handle)}">${av(x.p)}<span class="sm1"><span><b>${E(x.p.name||x.p.handle)}</b> ${E(sx(x.k).replace("{t}",x.t||"…"))}</span><span class="mut">@${E(x.p.handle)} · ${E(ago(x.d))}</span></span>${icn("next","flip")}</button>`).join("")}
 function actItemHTML(x,s0){const who=x.n||(x.h?"@"+x.h:sx("someone"));const txt=x.k==="fol"?sx("folYou"):sx("rx_"+x.rk);
-  return `<div class="cmi${Date.parse(x.d)>s0?" nw":""}"><button type="button" class="cmain"${x.h?` data-h="${E(x.h)}"`:""}><i class="cmav cmk">${x.k==="fol"?icn("user"):(()=>{try{return mji(x.rk==="touch"?"love":x.rk==="fire"?"fire":"music")}catch(e){return ""}})()}</i><span class="sm1"><span><b>${E(who)}</b> ${E(txt)}</span>${x.line?`<span class="cmq">«${E(x.line)}»</span>`:""}<span class="mut">${x.st?E(sx("inS").replace("{t}",x.st))+" · ":""}${E(ago(x.d))}</span></span>${x.h?icn("next","flip"):""}</button><button type="button" class="nx" data-nx="${E(actKey(x))}" aria-label="${E(bx("rm"))}">${icn("x")}</button></div>`}
+  const prof=(CM.fol||[]).find(p=>p.handle===x.h)||((CM.fers||[]).find(f=>f.h===x.h)||{}).p||((CM.feed||[]).find(f=>f.p&&f.p.handle===x.h)||{}).p||null;
+  const kindI=x.k==="fol"?icn("user"):(()=>{try{return mji(x.rk==="touch"?"love":x.rk==="fire"?"fire":"music")}catch(e){return ""}})();
+  return `<div class="cmi${Date.parse(x.d)>s0?" nw":""}"><button type="button" class="cmain"${x.h?` data-h="${E(x.h)}"`:""}><i class="cmav">${avIn(prof&&okImg(prof.photo)?prof.photo:"",who,kindI)}<b class="cmk2" aria-hidden="true">${kindI}</b></i><span class="sm1"><span><b>${E(who)}</b> ${E(txt)}</span>${x.line?`<span class="cmq">«${E(x.line)}»</span>`:""}<span class="mut">${x.st?E(sx("inS").replace("{t}",x.st))+" · ":""}${E(ago(x.d))}</span></span>${x.h?icn("next","flip"):""}</button><button type="button" class="nx" data-nx="${E(actKey(x))}" aria-label="${E(bx("rm"))}">${icn("x")}</button></div>`}
 function actHTML(){if(!CM.act)return `<p class="mut">${sx("loading")}</p>`;const s0=CM.seen0||0;const nRead=CM.act.filter(x=>Date.parse(x.d)<=aSeen()).length;
   return `<p class="mut" style="margin:0 0 6px">${sx("aNote")}</p>`+(nRead?`<div class="nbtools"><button type="button" class="pill xs${CM.cfBulk?" dgr on":""}" data-nbulk="1">${CM.cfBulk?bx("sure"):bx("rmRead")}</button></div>`:"")+(CM.act.length?CM.act.map(x=>actItemHTML(x,s0)).join(""):`<p class="mut">${sx("aNone")}</p>`)}
 function folHTML(){if(!CM.fol)return `<p class="mut">${sx("loading")}</p>`;if(!CM.fol.length)return `<p class="mut">${sx("sNone")}</p><div class="row"><button class="pill" data-a="pubfind">${icn("search")}${sx("find")}</button></div>`;
@@ -7040,6 +7060,134 @@ window.blkSocial=(uid,handle,nowBlocked)=>{try{
 }catch(e){}};
 })();
 
+
+/* ---------- anuncios en Explorar ---------- */
+Object.assign(D,{adsT:"Anuncios|Announcements|公告|الإعلانات|Pengumuman|Annonces"});
+const ADX={
+newAd:["Nuevo anuncio","New announcement","新公告","إعلان جديد","Pengumuman baru","Nouvelle annonce"],
+title:["Título","Title","标题","العنوان","Judul","Titre"],
+text:["Texto","Text","文本","النص","Teks","Texte"],
+btn:["Texto del botón","Button text","按钮文字","نص الزر","Teks tombol","Texte du bouton"],
+dest:["Destino del botón","Button destination","按钮目标","وجهة الزر","Tujuan tombol","Destination du bouton"],
+icon:["Icono","Icon","图标","الأيقونة","Ikon","Icône"],
+until:["Termina el (opcional)","Ends on (optional)","结束日期（可选）","ينتهي في (اختياري)","Berakhir pada (opsional)","Se termine le (optionnel)"],
+publish:["Publicar anuncio","Publish announcement","发布公告","نشر الإعلان","Terbitkan pengumuman","Publier l'annonce"],
+save:["Guardar cambios","Save changes","保存更改","حفظ التغييرات","Simpan perubahan","Enregistrer"],
+active:["Activo","Active","已启用","مفعّل","Aktif","Actif"],
+paused:["Pausado","Paused","已暂停","موقوف","Dijeda","En pause"],
+expired:["Caducado","Expired","已过期","منتهٍ","Kedaluwarsa","Expiré"],
+none:["Todavía no hay anuncios.","No announcements yet.","暂无公告。","لا توجد إعلانات بعد.","Belum ada pengumuman.","Pas encore d'annonces."],
+fail:["No se pudo guardar. Inténtalo otra vez.","Could not save. Try again.","无法保存，请重试。","تعذر الحفظ. حاول مرة أخرى.","Tidak dapat menyimpan. Coba lagi.","Impossible d'enregistrer. Réessaie."],
+saved:["Anuncio guardado","Announcement saved","公告已保存","تم حفظ الإعلان","Pengumuman tersimpan","Annonce enregistrée"],
+deleted:["Anuncio borrado","Announcement deleted","公告已删除","تم حذف الإعلان","Pengumuman dihapus","Annonce supprimée"],
+sure:["¿Seguro? Toca otra vez","Sure? Tap again","确定？再点一次","متأكد؟ اضغط مرة أخرى","Yakin? Ketuk lagi","Sûr ? Touche encore"],
+destNone:["Sin botón","No button","无按钮","بدون زر","Tanpa tombol","Sans bouton"],
+destReto:["Abrir el reto semanal","Open the weekly challenge","打开每周挑战","فتح التحدي الأسبوعي","Buka tantangan mingguan","Ouvrir le défi de la semaine"],
+destPerfil:["Abrir Privacidad y datos","Open Privacy & data","打开隐私与数据","فتح الخصوصية والبيانات","Buka Privasi & data","Ouvrir Confidentialité et données"],
+destComponer:["Ir a Componer","Go to Compose","去创作","الذهاب إلى التأليف","Ke Buat lagu","Aller à Composer"],
+destInstalar:["Abrir la guía de instalación","Open the install guide","打开安装指南","فتح دليل التثبيت","Buka panduan pemasangan","Ouvrir le guide d’installation"],
+destUrl:["Enlace web (https://…)","Web link (https://…)","网页链接（https://…）","رابط ويب (https://…)","Tautan web (https://…)","Lien web (https://…)"],
+edit:["Editar","Edit","编辑","تعديل","Ubah","Modifier"],
+del:["Borrar","Delete","删除","حذف","Hapus","Supprimer"],
+adClose:["Descartar anuncio","Dismiss announcement","关闭公告","إغلاق الإعلان","Tutup pengumuman","Masquer l'annonce"],
+listT:["Tus anuncios","Your announcements","你的公告","إعلاناتك","Pengumumanmu","Tes annonces"],
+waT:["Sigue el canal de Lyricist en WhatsApp","Follow the Lyricist WhatsApp channel","关注 Lyricist 的 WhatsApp 频道","تابع قناة Lyricist على واتساب","Ikuti saluran WhatsApp Lyricist","Suis la chaîne WhatsApp de Lyricist"],
+waD:["Novedades, retos y avisos de la comunidad","News, challenges and community updates","动态、挑战和社区消息","الأخبار والتحديات وإعلانات المجتمع","Kabar, tantangan, dan info komunitas","Nouveautés, défis et infos de la communauté"],
+needTT:["Escribe un título y un texto.","Write a title and a text.","请填写标题和文本。","اكتب عنوانًا ونصًا.","Tulis judul dan teks.","Écris un titre et un texte."]};
+const adx=k=>{const a=ADX[k];if(!a)return k;const i=(typeof L!=="undefined"?L:0);return a[i>=0&&i<6?i:0]||a[0]};
+const adCli=()=>window.lyricSB||null;
+try{Object.assign(P,{wa:'<path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.3-.6.8-.8 1-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.6-1.3.1-.2 0-.4 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.9.9-1.1 2.2-.2 3.9a11.6 11.6 0 0 0 4.5 4c1.7.8 2.4.9 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2 0-.1-.2-.2-.4-.3z"/>'})}catch(e){}
+const adSigned=()=>typeof UID!=="undefined"&&!!UID&&typeof NSX!=="undefined"&&NSX!==":guest";
+const AD={list:null,t:0,busy:false,admin:null,checking:false,editId:null,formOn:true,rows:null,off:new Set(),offLoaded:false};
+function adOffLoad(){if(AD.offLoaded)return;AD.offLoaded=true;if(!adSigned())return;try{const a=JSON.parse(localStorage.getItem("lyricist_ads_off")||"[]");if(Array.isArray(a))a.forEach(id=>AD.off.add(id))}catch(e){}}
+function adOffSave(){if(!adSigned())return;try{localStorage.setItem("lyricist_ads_off",JSON.stringify([...AD.off]))}catch(e){}}
+async function adLoad(){if(AD.busy||!adCli()||!navigator.onLine){adPaint();return}AD.busy=true;
+  try{const now=new Date().toISOString();
+    const r=await adCli().from("anuncios").select("id,titulo,texto,boton,destino,icono,empieza_at,termina_at,created_at").eq("activo",true).lte("empieza_at",now).or("termina_at.is.null,termina_at.gt."+now).order("created_at",{ascending:false}).limit(5);
+    if(r.error)throw r.error;AD.list=r.data||[];AD.t=Date.now();
+  }catch(e){if(!AD.list)AD.list=[]}
+  AD.busy=false;adPaint()}
+function waPaint(){const w=document.getElementById("expwa");if(!w||w.firstChild)return;
+  w.innerHTML=`<a class="adwa" href="https://whatsapp.com/channel/0029Vb9S7jz4Y9lktAskFi2Y" target="_blank" rel="noopener"><span class="adhs">${ic("wa")}</span><span class="sm1"><b>${esc(adx("waT"))}</b><p>${esc(adx("waD"))}</p></span>${ic("next","flip")}</a>`}
+function adPaint(){waPaint();const slot=document.getElementById("expad");if(!slot)return;adOffLoad();
+  const ad=(AD.list||[]).find(a=>!AD.off.has(a.id));
+  if(!ad){if(slot.innerHTML)slot.innerHTML="";return}
+  const cur=slot.querySelector(".adcard");
+  if(cur&&cur.dataset.adid===String(ad.id)&&!cur.classList.contains("out"))return;
+  const go=ad.boton?`<button class="adgo" data-adgo="1">${esc(ad.boton)}</button>`:"";
+  slot.innerHTML=`<div class="adcard" data-adid="${esc(ad.id)}"><span class="adhs">${ic(ad.icono||"spark")}</span><div class="adbd"><b>${esc(ad.titulo)}</b><p>${esc(ad.texto)}</p>${go}<span class="adgrab"></span></div><button class="adx" data-adx="1" aria-label="${esc(adx("adClose"))}">${ic("x")}</button></div>`;
+  const gb=slot.querySelector("[data-adgo]");if(gb)gb.onclick=()=>adGo(ad);
+  const xb=slot.querySelector("[data-adx]");if(xb)xb.onclick=()=>adDismiss(ad.id,slot.querySelector(".adcard"))}
+function adDismiss(id,el){adOffLoad();AD.off.add(id);adOffSave();
+  if(!el){adPaint();return}
+  const v=document.getElementById("expv"),y=v?v.scrollTop:0;
+  el.style.height=el.offsetHeight+"px";
+  requestAnimationFrame(()=>{el.classList.add("out")});
+  const keep=setInterval(()=>{if(v&&v.scrollTop!==y)v.scrollTop=y},16);
+  setTimeout(()=>{adPaint();setTimeout(()=>{clearInterval(keep);if(v&&v.scrollTop!==y)v.scrollTop=y},280)},270)}
+function adGo(ad){const d=String(ad.destino||"");
+  if(/^https:\/\//.test(d)){try{window.open(d,"_blank","noopener")}catch(e){}return}
+  const v=document.getElementById("expv");if(v&&!v.hidden){const x=v.querySelector("#expx");x?x.click():(v.hidden=true)}
+  if(d==="instalar"){setTimeout(()=>{try{instGo()}catch(e){}},320);return}
+  const openAcc=k=>{V.aacc=k;A.tab(null,"artist");setTimeout(()=>{const dt=document.querySelector(`details.acc[data-k="${k}"]`);if(dt){dt.open=true;try{dt.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}}},140)};
+  if(d==="reto")openAcc("rt");
+  else if(d==="perfil")openAcc("pv");
+  else if(d==="componer")A.tab(null,"home")}
+async function adCheck(){if(AD.checking||AD.admin!==null)return;AD.checking=true;
+  try{if(adSigned()&&adCli()){const r=await adCli().from("app_admins").select("user_id").eq("user_id",UID).maybeSingle();AD.admin=!!(r&&r.data)}else AD.admin=false}catch(e){AD.admin=false}
+  AD.checking=false;
+  if(AD.admin&&typeof V!=="undefined"&&V.name==="settings"&&!V.sset)render()}
+function adPanel(){const ed=(AD.rows||[]).find(r=>r.id===AD.editId)||null;
+  const dest=ed?String(ed.destino||""):"";const isUrl=/^https:\/\//.test(dest);
+  const dsel=isUrl?"url":dest;
+  const fin=ed&&ed.termina_at?String(ed.termina_at).slice(0,16):"";
+  const icons=["spark","flame","trophy","ban","flag","note","star","globe","compass","addhome"];
+  return `<div class="card adform"><b>${adx(ed?"edit":"newAd")}</b>
+  <label class="fl">${adx("title")}<input id="adf-titulo" maxlength="120" value="${ed?esc(ed.titulo):""}"></label>
+  <label class="fl">${adx("text")}<textarea id="adf-texto" class="nt" rows="3" maxlength="600">${ed?esc(ed.texto):""}</textarea></label>
+  <label class="fl">${adx("btn")}<input id="adf-boton" maxlength="40" value="${ed?esc(ed.boton||""):""}"></label>
+  <label class="fl">${adx("dest")}<select id="adf-destino">
+    <option value=""${dsel===""?" selected":""}>${adx("destNone")}</option>
+    <option value="reto"${dsel==="reto"?" selected":""}>${adx("destReto")}</option>
+    <option value="perfil"${dsel==="perfil"?" selected":""}>${adx("destPerfil")}</option>
+    <option value="componer"${dsel==="componer"?" selected":""}>${adx("destComponer")}</option>
+    <option value="instalar"${dsel==="instalar"?" selected":""}>${adx("destInstalar")}</option>
+    <option value="url"${dsel==="url"?" selected":""}>${adx("destUrl")}</option></select></label>
+  <label class="fl">${adx("destUrl")}<input id="adf-url" inputmode="url" placeholder="https://…" value="${isUrl?esc(dest):""}"></label>
+  <label class="fl">${adx("icon")}<select id="adf-icono">${icons.map(i=>`<option value="${i}"${ed&&ed.icono===i?" selected":""}>${i}</option>`).join("")}</select></label>
+  <label class="fl">${adx("until")}<input id="adf-fin" type="datetime-local" value="${fin}"></label>
+  <div class="row"><button class="exsw${AD.formOn?" on":""}" data-a="adformtog" role="switch" aria-checked="${AD.formOn?"true":"false"}" aria-label="${esc(adx("active"))}"><i></i></button><span class="sm1"><b>${adx("active")}</b></span></div>
+  <div class="row"><button class="pri" data-a="adpub">${ic("spark")}${adx(ed?"save":"publish")}</button>${ed?`<button class="pill" data-a="adnew2">${adx("newAd")}</button>`:""}</div></div>
+  <div class="card"><b>${adx("listT")}</b><div id="adlist"><p class="mut">…</p></div></div>`}
+async function adAdminLoad(){const box=document.getElementById("adlist");if(!box)return;
+  try{const r=await adCli().from("anuncios").select("id,titulo,texto,boton,destino,icono,activo,empieza_at,termina_at,created_at").order("created_at",{ascending:false}).limit(30);
+    if(r.error)throw r.error;AD.rows=r.data||[]}catch(e){AD.rows=AD.rows||[]}
+  adListPaint()}
+function adListPaint(){const box=document.getElementById("adlist");if(!box)return;
+  const now=Date.now();
+  if(!AD.rows||!AD.rows.length){box.innerHTML=`<p class="mut">${adx("none")}</p>`;return}
+  box.innerHTML=AD.rows.map(r=>{const exp=r.termina_at&&Date.parse(r.termina_at)<=now;const st=exp?adx("expired"):(r.activo?adx("active"):adx("paused"));
+    return `<div class="adrow"><span class="adhs">${ic(r.icono||"spark")}</span><span class="sm1"><b>${esc(r.titulo)}</b><small>${esc(r.texto)}</small><span class="adst${r.activo&&!exp?"":" off"}">${st}</span></span><button class="exsw${r.activo?" on":""}" data-a="adtog" data-v="${esc(r.id)}" role="switch" aria-checked="${r.activo?"true":"false"}" aria-label="${esc(adx("active"))}"><i></i></button><button class="pill xs" data-a="aded" data-v="${esc(r.id)}">${adx("edit")}</button><button class="pill xs dgr" data-a="addel" data-v="${esc(r.id)}">${adx("del")}</button></div>`}).join("")}
+Object.assign(A,{
+ adformtog:()=>{AD.formOn=!AD.formOn;render()},
+ adnew2:()=>{AD.editId=null;AD.formOn=true;render()},
+ aded:(id,v)=>{const r=(AD.rows||[]).find(x=>x.id===v);if(!r)return;AD.editId=v;AD.formOn=!!r.activo;render();scrollTo(0,0)},
+ adtog:async(id,v)=>{const r=(AD.rows||[]).find(x=>x.id===v);if(!r)return;
+   try{const q=await adCli().from("anuncios").update({activo:!r.activo,updated_at:new Date().toISOString()}).eq("id",v);if(q.error)throw q.error;r.activo=!r.activo;AD.t=0;adListPaint()}catch(e){msgErr(adx("fail"))}},
+ addel:async(id,v,el)=>{if(el&&!el.dataset.s){el.dataset.s="1";el.textContent=adx("sure");setTimeout(()=>{if(el.isConnected){delete el.dataset.s;el.textContent=adx("del")}},4000);return}
+   if(el)el.disabled=true;
+   try{const q=await adCli().from("anuncios").delete().eq("id",v);if(q.error)throw q.error;AD.rows=(AD.rows||[]).filter(x=>x.id!==v);if(AD.editId===v){AD.editId=null;render()}else adListPaint();AD.t=0;msgOk(adx("deleted"))}catch(e){if(el)el.disabled=false;msgErr(adx("fail"))}},
+ adpub:async(id,v,el)=>{const g=i=>{const n=document.getElementById(i);return n?n.value.trim():""};
+   const titulo=g("adf-titulo").slice(0,120),texto=g("adf-texto").slice(0,600),boton=g("adf-boton").slice(0,40);
+   if(!titulo||!texto){msgErr(adx("needTT"));return}
+   let destino=g("adf-destino");if(destino==="url"){destino=g("adf-url");if(!/^https:\/\//.test(destino)){msgErr(adx("fail"));return}}
+   const finV=g("adf-fin");const termina_at=finV?new Date(finV).toISOString():null;
+   const row={titulo,texto,boton,destino,icono:g("adf-icono")||"spark",activo:AD.formOn,termina_at,updated_at:new Date().toISOString()};
+   if(el)el.disabled=true;
+   try{let q;if(AD.editId)q=await adCli().from("anuncios").update(row).eq("id",AD.editId);else q=await adCli().from("anuncios").insert(row);
+     if(q.error)throw q.error;AD.editId=null;AD.formOn=true;AD.t=0;msgOk(adx("saved"));render()}catch(e){if(el)el.disabled=false;msgErr(adx("fail"))}}
+});
+window.adLoad=adLoad;window.adPaint=adPaint;window.adDismiss=adDismiss;window.adCheck=adCheck;window.adx=adx;window.adPanel=adPanel;window.adAdminLoad=adAdminLoad;window.AD=AD;
 /* ---------- 0.3 beta: menú lateral (tres rayas) y guía interactiva de novedades ---------- */
 const DRX={
 menu:["Menú","Menu","菜单","القائمة","Menu","Menu"],
@@ -7134,6 +7282,7 @@ Object.assign(A,{
     else if(v==="settings"){V.sset=null;V.name="settings";render();scrollTo(0,0)}
     else if(v==="acct"||v==="data"||v==="help"){V.name="settings";V.sset=v;V.sdir="in";render();scrollTo(0,0)}
     else if(v==="trash")A.trash();
+    else if(v==="profile"){V.name="artist";render();scrollTo(0,0)}
     else if(v==="trophies"){V.name="trophies";render();scrollTo(0,0)}
     else if(v==="fb")A.fb();
     else if(v==="tour")setTimeout(()=>tourStart(true),380);
@@ -7923,14 +8072,14 @@ window.bar=function(){
     const first=btn.firstElementChild;
     if(!first||first.tagName!=="SPAN"){if(!first||first._h!==ih){const tmp=document.createElement("template");tmp.innerHTML=ih;const el=tmp.content.firstElementChild;el._h=ih;if(first&&first.tagName!=="SPAN")first.replaceWith(el);else btn.insertBefore(el,btn.firstChild)}}
     else{const tmp=document.createElement("template");tmp.innerHTML=ih;const el=tmp.content.firstElementChild;el._h=ih;btn.insertBefore(el,first)}
-    const sp=btn.querySelector("span");const lt=lab(n);if(sp&&sp.textContent!==lt)sp.textContent=lt;
+    const sp=btn.querySelector(":scope > span");const lt=lab(n);if(sp&&sp.textContent!==lt)sp.textContent=lt;
   });
   const pl=nav.querySelector(".plus");
   if(pl){const ph=ic(V.menu?"x":"plus");if(pl._h!==ph){pl._h=ph;pl.innerHTML=ph}}
   placeLit();
 };
 /* Perfil con tu foto, como en las redes */
-const meIc=()=>{const ph=(S.artist||{}).photo;return `<i class="nbav"${ph?` style="background-image:url(${ph})"`:""}>${ph?"":ic("user")}</i>`};
+const meIc=()=>`<i class="nbav">${avIn((S.artist||{}).photo,(S.artist||{}).name||"",ic("user"))}</i>`;
 /* Luz que se desliza detrás del cristal hasta la sección activa */
 let litX=null;
 function placeLit(){const nav=document.querySelector("#bar .nav");if(!nav)return;const L=nav.querySelector(".nlit"),on=nav.querySelector(".nb1.on");if(!L)return;
@@ -8116,8 +8265,10 @@ window.navBack=navBack;
 /* ---- 2. Menú: una sola tarjeta quieta; solo se desliza lo de dentro ---- */
 drawerHTML=function(){
   const li=(v,icn,c,lbl,val)=>`<button class="srow" data-a="dgo" data-v="${v}"><span class="sic" style="--c:${c}">${ic(icn)}</span><span class="sm1"><b>${lbl}</b></span>${val?`<span class="mut sval">${esc(val)}</span>`:""}${ic("next","flip")}</button>`;
+  const da=S.artist||{},dnm=da.name||t("artist"),dsub=da.handle?"@"+String(da.handle).replace(/^@/,""):(ACCT&&ACCT.email||(GUEST?t("gstOn"):""));
   return `<div class="dsc" data-a="drawer"></div><nav class="dpn" aria-label="${dxl("menu")}">
   <div class="sgrp dcard"><div class="dsl">
+  <button class="srow davrow" data-a="dgo" data-v="profile"><span class="dav">${avIn(da.photo,dnm,ic("user"))}</span><span class="sm1"><b>${esc(dnm)}</b>${dsub?`<span class="mut">${esc(dsub)}</span>`:""}</span>${ic("next","flip")}</button>
   ${GUEST?`<button class="srow" data-a="gstgo"><span class="sic" style="--c:#d98a3d">${ic("user")}</span><span class="sm1"><b>${t("gstOn")}</b><span class="mut">${t("gstGo")}</span></span>${ic("next","flip")}</button>`:""}
   <p class="dcap">${nx("cDisc")}</p>
   ${li("explore","compass","#4fa3c4",dxl("explore"))}${li("market","wave","#e8873c",dxl("market"))}${li("trophies","trophy","#e8b84a",nx("trophies"))}
@@ -8150,15 +8301,17 @@ const FSN=["S","M","L","XL"];
     <div class="card"><b>${nx("now")}</b><div class="row"><button class="pill${S.mini?" on":""}" data-a="pstate" data-v="1">${nx("folded")}</button><button class="pill${S.mini?"":" on"}" data-a="pstate" data-v="0">${nx("open")}</button></div></div></div>`;
     V.flash=null;return}
   if(V.sset)return sv0.apply(this,arguments);
+  if(window.AD&&window.AD.admin===null&&typeof UID!=="undefined"&&UID&&typeof NSX!=="undefined"&&NSX!==":guest")window.adCheck();
   const dir=V.sdir;V.sdir=null;
   const a=S.artist||{},ph=a.photo?`style="background-image:url('${String(a.photo).replace(/'/g,"%27")}')"`:"",nm=a.name||t("artist");
   const row=(act,v,icn,c,lbl,val)=>`<button class="srow" data-a="${act}" data-v="${v}"><span class="sic" style="--c:${c}">${ic(icn)}</span><span class="sm1"><b>${lbl}</b></span>${val?`<span class="mut sval">${esc(val)}</span>`:""}${ic("next","flip")}</button>`;
   const grp=(cap,rows)=>`<p class="scap">${cap}</p><div class="sgrp scard">${rows}</div>`;
   $("#app").innerHTML=head("settings")+`<div class="sgl s2${dir==="back"?" sback":""}">
-  <button class="shero" data-a="scat" data-v="acct"><span class="shav${ph?" has":""}" ${ph}>${ph?"":ic("user")}</span><span class="shtx"><b>${esc(nm)}</b><span>${esc(ACCT&&ACCT.email||(GUEST?t("gstOn"):nx("noAcct")))}</span></span>${ACCT&&ACCT.email?`<span class="shok">${ic("check")}${nx("synced")}</span>`:""}${ic("next","flip")}</button>
+  <button class="shero" data-a="scat" data-v="acct"><span class="shav${ph?" has":""}">${avIn(a.photo,nm,ic("user"))}</span><span class="shtx"><b>${esc(nm)}</b><span>${esc(ACCT&&ACCT.email||(GUEST?t("gstOn"):nx("noAcct")))}</span></span>${ACCT&&ACCT.email?`<span class="shok">${ic("check")}${nx("synced")}</span>`:""}${ic("next","flip")}</button>
   ${grp(nx("cApp"),row("scat","disp","screen","#4fa3c4",t("sDisp"),t(TH)+" · "+FSN[S.fs|0])+row("scat","play","play","#e8873c",t("sPlay"),nx(S.mini?"folded":"open"))+row("scat","gen","globe","#7d8a99",nx("lang"),LANGS[S.lang|0])+row("scat","tips","bulb","#e0a040",t("sTips"),TIP().on?t("abOn"):t("abOff")))}
   ${grp(nx("cData"),row("scat","data","disk","#c99a3e",t("bkT"),AB().on?t("abOn"):t("abOff"))+row("tab","artist","user","#e8667d",nx("artistP"),a.name||"")+row("trash","","trash","#8a8078",t("trash"),S.trash.length?String(S.trash.length):""))}
   ${grp(nx("cHelp"),row("scat","help","help","#5aa0c8",t("sHelp"),"")+row("fb","","pencil","#e0a040",t("fbT"),"")+row("tourgo","","star","#e8873c",dxl("tour"),""))}
+  ${window.AD&&window.AD.admin===true?grp(t("adsT"),row("scat","ads","spark","#f0b46a",t("adsT"),"")):""}
   </div>`+legal();
   V.flash=null;
 }}
@@ -9105,7 +9258,7 @@ window.pushCard=()=>{
   if(st==="on")body=`<div class="bkb"><button class="pill on" data-a="pusht">${ic("bell")}${t("pushT")}: ${t("pushStateOn")}</button></div>`;
   else if(st==="off")body=`<div class="bkb"><button class="pri" data-a="pusht">${ic("bell")}${t("pushEnable")}</button></div>`;
   else if(st==="denied")body=`<p class="mut bkl">${t("pushDenied")}</p>`;
-  else if(st==="ios")body=`<p class="mut bkl">${t("pushIOS")}</p><div class="bkb"><button class="pri" data-a="instopen">${ic("addhome")}${t("instHelp")}</button></div>`;
+  else if(st==="ios")body=`<p class="mut bkl">${t("pushIOS")}</p>`;
   else if(st==="guest")body=`<p class="mut bkl">${t("pushGuest")}</p>`;
   else if(st==="soon")body=`<p class="mut bkl">${t("pushSoon")}</p>`;
   return `<div class="card bkc pushc"><div class="bkh"><span class="sic" style="--c:#7a5fd0">${ic("bell")}</span><b>${t("pushT")}</b></div><p>${t("pushSub")}</p>${body}</div>`;
