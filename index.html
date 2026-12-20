@@ -2232,6 +2232,7 @@ function now(){if(!buf)return 0;if(!playing)return pos;let p=pos+(ctx.currentTim
 function vsync(){if(vid.hidden)return;try{vid.currentTime=pos;vid.playbackRate=rate;vid.loop=loop}catch(e){}}
 function stopSrc(){if(src){src.onended=null;try{src.stop()}catch(e){}src=null}}
 function start(){
+  if(ctx&&ctx.state!=="running")ctx.resume().catch(()=>{});
   stopSrc();src=ctx.createBufferSource();src.buffer=buf;src.loop=loop;src.playbackRate.value=rate;src.connect(lo);
   src.onended=()=>{if(playing&&!loop&&now()>=buf.duration-0.05){playing=false;pos=0;vid.pause();pUI()}};
   src.start(0,pos%buf.duration);last=ctx.currentTime;playing=true;bgau&&bgau.play&&bgau.play().catch(()=>{});mediaMeta();
@@ -2278,7 +2279,7 @@ async function loadTrack(id,quiet){
   MISS.delete(id);S.last=id;save();
   const l=cur();
   if(l&&l.video){try{vurl=URL.createObjectURL(new Blob([ab.slice(0)],{type:l.mime||"video/mp4"}));vid.src=vurl;vid.hidden=false}catch(e){}}
-  try{const b=await new Promise((ok,no)=>ctx.decodeAudioData(ab,ok,no));if(curId===id){buf=b;peaks=mkPeaks(b)}}catch(e){msgErr(t("badfmt"),null,null,t("badfmtHint"))}
+  try{const b=await new Promise((ok,no)=>ctx.decodeAudioData(ab.slice(0),ok,no));if(curId===id){buf=b;peaks=mkPeaks(b)}}catch(e){msgErr(t("badfmt"),null,null,t("badfmtHint"))}
   pUI();fit();
 }
 
@@ -2287,7 +2288,7 @@ function mediaMeta(){
   if(!("mediaSession" in navigator))return;
   const l=cur();
   try{
-    navigator.mediaSession.metadata=new MediaMetadata({title:(l&&l.name)||"Lyricist",artist:(S.artist&&S.artist.name)||"Lyricist",album:t("app")||"Lyricist"});
+    navigator.mediaSession.metadata=new MediaMetadata({title:(l&&l.name)||"Lyricist",artist:(S.artist&&S.artist.name)||"Lyricist",album:t("app")||"Lyricist",artwork:[{src:new URL("icon-192.PNG",location.href).href,sizes:"192x192",type:"image/png"},{src:new URL("icon-512.PNG",location.href).href,sizes:"512x512",type:"image/png"}]});
     navigator.mediaSession.playbackState=playing?"playing":"paused";
     navigator.mediaSession.setActionHandler("play",()=>{if(buf&&!playing)start()});
     navigator.mediaSession.setActionHandler("pause",()=>{if(playing)pause()});
@@ -5019,13 +5020,14 @@ const VIEWS={home,web:webV,artist:artistV,settings:setV,covers:coversV,trash:tra
 let RR=0,RQ=0;
 let VK0="";
 function vtx(){
-  const k=[V.name,V.lf||"",V.alf||"",V.name==="song"?V.id:"",V.stats?1:0].join("|"),tx=V.tx;V.tx=null;
-  if(k===VK0)return;const first=!VK0;VK0=k;if(first||RMQ.matches)return;
-  const app=$("#app");app.getAnimations().forEach(a=>a.cancel());
-  let o="50% 0px",tf="translateY(8px)";
-  if(tx&&tx.k==="in"){o=tx.o||o;tf="scale(.97)"}else if(tx&&tx.k==="out"){o=tx.o||"50% 120px";tf="scale(1.015)"}
-  app.style.transformOrigin=o;
-  const a=app.animate([{transform:tf},{transform:"none"}],{duration:260,easing:MO.ease});a.onfinish=a.oncancel=()=>{app.style.transformOrigin=""};
+  const k=[V.name,V.lf||"",V.alf||"",V.name==="song"?V.id:"",V.stats?1:0].join("|");V.tx=null;
+  if(k===VK0)return;VK0=k;
+  /* Cambio de sección rígido: la vista nueva entra ya en su sitio, sin
+     desplazamiento ni escala inicial. Antes #app nacía 8px desplazado (o
+     escalado al entrar/salir de carpetas) y se asentaba en 260ms: ese
+     fotograma desplazado se leía como un salto/micro-parpadeo y la escala
+     como un encogimiento de Componer. */
+  const app=$("#app");if(app){app.getAnimations().forEach(a=>a.cancel());app.style.transform="";app.style.transformOrigin=""}
 }
 const txFrom=el=>{if(!el)return null;const r=el.getBoundingClientRect(),ap=$("#app").getBoundingClientRect();return `${Math.round(r.left+r.width/2-ap.left)}px ${Math.round(r.top+r.height/2-(ap.top+scrollY))}px`};
 let introRQ=0;
@@ -5096,7 +5098,7 @@ location.reload()},
   qf:(id,v,btn)=>{qfApply(v,true);listUI(btn&&btn.closest(".qfr"))},
   grp:(id,v,btn)=>{V.grp=!V.grp;S.grp=V.grp;save();listUI(btn)},
   vw:(id,v,btn)=>{V.view=v==="list"?"list":"cards";S.view=V.view;save();listUI(btn&&btn.closest(".vwrow"))},
-  shelf:(id,v,btn)=>{const sec=btn&&btn.closest(".shsec");V.shelfOff=V.shelfOff||{};const off=!V.shelfOff[v];if(off)V.shelfOff[v]=1;else delete V.shelfOff[v];S.shelfOff=V.shelfOff;save();if(sec){sec.classList.toggle("off",off);btn.setAttribute("aria-expanded",!off);const ch=btn.querySelector(".chv");if(ch)ch.classList.toggle("on",!off)}else render()},
+  shelf:(id,v,btn)=>{const sec=btn&&btn.closest(".shsec");V.shelfOff=V.shelfOff||{};const off=!V.shelfOff[v];if(off)V.shelfOff[v]=1;else delete V.shelfOff[v];S.shelfOff=V.shelfOff;save();if(sec){const top0=btn.getBoundingClientRect().top;sec.classList.toggle("off",off);btn.setAttribute("aria-expanded",!off);const ch=btn.querySelector(".chv");if(ch)ch.classList.toggle("on",!off);/* la cabecera tocada no se mueve: durante la animación se compensa el scroll para que quede clavada en su sitio (si el navegador recorta el scroll al plegar, el contenido saltaría) */if(!RMQ.matches){const t0=performance.now();let stop=false;const offFn=()=>{stop=true};addEventListener("touchstart",offFn,{passive:true,once:true});addEventListener("wheel",offFn,{passive:true,once:true});const step=()=>{if(stop)return;const d=btn.getBoundingClientRect().top-top0;if(Math.abs(d)>0.5)scrollBy(0,d);if(performance.now()-t0<450)requestAnimationFrame(step)};requestAnimationFrame(step)}}else render()},
   nbgo:(id,v)=>{qfApply(v,false);V.lf=null;V.name="home";V.menu=false;render();scrollTo(0,0)},
   mrec:id=>{openSong(id);V.modal="takes";modal()},
   mbeat:id=>{openSong(id);const s=song();mslot=Math.max(0,(s.beats||[]).findIndex(b=>!b));V.modal="slot";modal()},
@@ -7751,9 +7753,35 @@ const isOn=k=>k==="explore"?expOpen():expOpen()?false:k==="studio"?(V.name==="we
 const lab=n=>n[2]==="explore"||n[2]==="studio"?L(n[2]):t(n[2]);
 window.bar=function(){
   const b=$("#bar");document.body.classList.toggle("nonav",V.name==="song");
-  if(V.name==="song"){b.innerHTML="";return}
-  b.innerHTML=`${V.menu?`<div class="scr" data-a="menu"></div><div class="menu"><button class="pri" data-a="newsong">${ic("note")}${t("newsong")}</button><button data-a="newfolder">${ic("folder")}${t("newfolder")}</button><label class="mlbl">${ic("image")}${t("cimg")}<input type="file" accept="image/*" data-c="newcover" hidden></label></div>`:""}
-    <nav class="nav"><i class="nclip" aria-hidden="true"><i class="nlit"></i></i>${NAV.map(n=>n?`<button class="nb1${isOn(n[0])?" on":""}${n[0]==="artist"?" nbme":""}" data-a="tab" data-v="${n[0]}">${n[0]==="artist"?meIc():ic(n[1])}<span>${lab(n)}</span></button>`:`<button class="plus" data-a="menu" aria-label="+">${ic(V.menu?"x":"plus")}</button>`).join("")}</nav>`;
+  /* La barra se actualiza en el sitio: recrear la nav en cada render perdía
+     el estado de presión y repintaba fondo y luz (micro-parpadeo al cambiar
+     de sección). La nav se construye una vez; luego solo cambian clases. */
+  let nav=b.querySelector(".nav");
+  if(V.name==="song"){if(nav)nav.style.display="none";const mb0=b.querySelector(".barmenu");if(mb0&&mb0._h){mb0._h="";mb0.innerHTML=""}return}
+  const sig=NAV.map(n=>n?n[0]:"+").join(",");
+  if(!nav||nav._sig!==sig){
+    /* NAV puede sustituirse al arrancar (script 0.3.1): si cambia, se
+       reconstruyen los botones conservando la luz */
+    const lit=nav?nav.querySelector(".nlit"):null;
+    b.innerHTML=`<div class="barmenu"></div><nav class="nav"><i class="nclip" aria-hidden="true"><i class="nlit"></i></i>${NAV.map(n=>n?`<button class="nb1${n[0]==="artist"?" nbme":""}" data-a="tab" data-v="${n[0]}"><span></span></button>`:`<button class="plus" data-a="menu" aria-label="+"></button>`).join("")}</nav>`;
+    nav=b.querySelector(".nav");nav._sig=sig;
+    if(lit){const nl=nav.querySelector(".nlit");if(nl)nl.replaceWith(lit)}
+  }
+  nav.style.display="";
+  const mb=b.querySelector(".barmenu");
+  const mh=V.menu?`<div class="scr" data-a="menu"></div><div class="menu"><button class="pri" data-a="newsong">${ic("note")}${t("newsong")}</button><button data-a="newfolder">${ic("folder")}${t("newfolder")}</button><label class="mlbl">${ic("image")}${t("cimg")}<input type="file" accept="image/*" data-c="newcover" hidden></label></div>`:"";
+  if(mb&&mb._h!==mh){mb._h=mh;mb.innerHTML=mh}
+  nav.querySelectorAll(".nb1").forEach(btn=>{
+    const n=NAV.find(x=>x&&x[0]===btn.dataset.v);if(!n)return;
+    btn.classList.toggle("on",isOn(n[0]));
+    const ih=n[0]==="artist"?meIc():ic(n[1]);
+    const first=btn.firstElementChild;
+    if(!first||first.tagName!=="SPAN"){if(!first||first._h!==ih){const tmp=document.createElement("template");tmp.innerHTML=ih;const el=tmp.content.firstElementChild;el._h=ih;if(first&&first.tagName!=="SPAN")first.replaceWith(el);else btn.insertBefore(el,btn.firstChild)}}
+    else{const tmp=document.createElement("template");tmp.innerHTML=ih;const el=tmp.content.firstElementChild;el._h=ih;btn.insertBefore(el,first)}
+    const sp=btn.querySelector("span");const lt=lab(n);if(sp&&sp.textContent!==lt)sp.textContent=lt;
+  });
+  const pl=nav.querySelector(".plus");
+  if(pl){const ph=ic(V.menu?"x":"plus");if(pl._h!==ph){pl._h=ph;pl.innerHTML=ph}}
   placeLit();
 };
 /* Perfil con tu foto, como en las redes */
@@ -7765,7 +7793,7 @@ function placeLit(){const nav=document.querySelector("#bar .nav");if(!nav)return
   const x=on.offsetLeft+on.offsetWidth/2;
   if(litX==null||RMQ.matches){L.style.transition="none";L.style.setProperty("--lx",x+"px");L.style.opacity="1";litX=x;return}
   L.style.transition="none";L.style.setProperty("--lx",litX+"px");L.style.opacity="1";void L.offsetWidth;
-  L.style.transition="";if(x!==litX){L.style.willChange="transform";setTimeout(()=>{if(L.isConnected)L.style.willChange=""},600)}requestAnimationFrame(()=>{L.style.setProperty("--lx",x+"px")});litX=x}
+  L.style.transition="";if(x!==litX){L.style.willChange="transform";setTimeout(()=>{if(L.isConnected)L.style.willChange=""},600)}L.style.setProperty("--lx",x+"px");litX=x}
 addEventListener("resize",()=>{litX=null;placeLit()});
 document.addEventListener("transitionend",e=>{if(e.target.classList&&e.target.classList.contains("nlit"))e.target.style.willChange=""});
 /* Explorar como pestaña: la barra queda por encima del explorador */
@@ -8215,27 +8243,57 @@ window.addEventListener("online",()=>{let n=0;const iv=setInterval(()=>{n++;if(t
 try{
 if(typeof loadTrack!=="function"||typeof start!=="function")return;
 const MS="mediaSession" in navigator?navigator.mediaSession:null;
-const fa=document.createElement("audio");fa.id="bgfile";fa.preload="auto";fa.setAttribute("playsinline","");fa.setAttribute("webkit-playsinline","");fa.hidden=true;document.body.appendChild(fa);
+const fa=document.createElement("audio");fa.id="bgfile";fa.preload="auto";fa.setAttribute("playsinline","");fa.setAttribute("webkit-playsinline","");fa.style.cssText="position:fixed;left:-10px;top:-10px;width:1px;height:1px;opacity:0;pointer-events:none";document.body.appendChild(fa);
 try{fa.preservesPitch=false;fa.webkitPreservesPitch=false;fa.mozPreservesPitch=false}catch(e){}
-let furl=null,fid=null,bg=false,busy=false;
+let furl=null,fid=null,bg=false,busy=false,unlocked=false,prepP=null;
 const MIME={mp3:"audio/mpeg",m4a:"audio/mp4",aac:"audio/aac",wav:"audio/wav",flac:"audio/flac",ogg:"audio/ogg",opus:"audio/ogg",webm:"audio/webm",mp4:"audio/mp4"};
 const mimeOf=l=>{if(l.mime&&/^audio\//.test(l.mime))return l.mime;const m=/\.([a-z0-9]+)$/i.exec(l.name||"");return m&&MIME[m[1].toLowerCase()]||l.mime||"audio/mpeg"};
 const drop=()=>{if(furl){try{URL.revokeObjectURL(furl)}catch(e){}}furl=null;fid=null};
 async function prep(id){
   if(!id||(fid===id&&furl))return;
+  if(prepP)return prepP;
+  prepP=(async()=>{
   const l=(S.lib||[]).find(x=>x.id===id);if(!l||l.video){if(!bg)drop();return}
   const mt=mimeOf(l);if(fa.canPlayType&&!fa.canPlayType(mt)){if(!bg)drop();return}
-  try{const v=await aget(id);const ab=v instanceof ArrayBuffer?v:(v&&v.ab);if(!ab||curId!==id||bg)return;
-    drop();furl=URL.createObjectURL(new Blob([ab],{type:mt}));fid=id;fa.src=furl;try{fa.load()}catch(e){}}catch(e){}
+  try{let v=await aget(id);let ab=v instanceof ArrayBuffer?v:(v&&v.ab);
+    if(ab&&ab.byteLength===0){/* buffer separado por una decodificación anterior: pedir una copia fresca */v=await aget(id);const a2=v instanceof ArrayBuffer?v:(v&&v.ab);if(a2&&a2.byteLength)ab=a2}
+    if(!ab||!ab.byteLength||curId!==id||bg)return;
+    drop();furl=URL.createObjectURL(new Blob([ab],{type:mt}));fid=id;fa.src=furl;try{fa.load()}catch(e){}
+    /* si la preparación termina con la música ya sonando en primer plano,
+       desbloquear el elemento ahora (antes nadie lo desbloqueaba y al salir
+       de la app el play() en segundo plano era rechazado) */
+    if(playing&&fid===curId&&document.visibilityState==="visible")arm();
+  }catch(e){}
+  })();
+  try{await prepP}finally{prepP=null}
 }
 /* el reproductor nativo se «desbloquea» con el mismo toque que inicia la reproducción */
-function arm(){if(bg||!furl||fid!==curId)return;try{if(fa.src!==furl)fa.src=furl;fa.muted=true;const p=fa.play();if(p&&p.then)p.then(()=>{if(!bg){fa.pause();fa.muted=false}}).catch(()=>{fa.muted=false})}catch(e){}}
+function arm(){
+  if(bg||!furl||fid!==curId||unlocked)return;
+  try{
+    if(fa.src!==furl)fa.src=furl;
+    /* desbloqueo con el gesto que ya suena: play audible a volumen 0.
+       Un play silenciado puede no contar como activación del usuario en
+       iOS y el play() posterior en segundo plano sería rechazado. */
+    fa.muted=false;fa.volume=0;
+    const p=fa.play();
+    if(p&&p.then)p.then(()=>{unlocked=true;if(!bg){fa.pause();fa.volume=1}}).catch(()=>{fa.volume=1;armRetry()});
+    else{unlocked=true;if(!bg){fa.pause();fa.volume=1}}
+  }catch(e){fa.volume=1;armRetry()}
+}
+function armRetry(){addEventListener("pointerdown",()=>{if(playing&&!bg)arm()},{once:true})}
 {const l0=loadTrack;loadTrack=async function(id){const r=await l0.apply(this,arguments);prep(id);return r}}
-{const s0=start;start=function(){const r=s0.apply(this,arguments);if(!bg)arm();return r}}
+{const s0=start;start=function(){
+  if(bg){/* relevo nativo activo: play manda sobre el nativo y se reintenta el traspaso a WebAudio */
+    fa.play().catch(()=>{});playing=true;meta();try{pUI()}catch(e){}if(document.visibilityState==="visible")fromBg();return}
+  const r=s0.apply(this,arguments);arm();return r}}
+{const p0=pause;pause=function(){
+  if(bg){try{fa.pause()}catch(e){}playing=false;pos=fa.currentTime||pos;meta();try{pUI()}catch(e){}return}
+  return p0.apply(this,arguments)}}
 if(typeof curId!=="undefined"&&curId)setTimeout(()=>prep(curId),1500);
 function meta(){
   if(!MS)return;const l=typeof cur==="function"?cur():null,d=isFinite(fa.duration)&&fa.duration>0?fa.duration:(buf?buf.duration:0);
-  try{MS.metadata=new MediaMetadata({title:(l&&l.name)||"Lyricist",artist:(S.artist&&S.artist.name)||"Lyricist",album:"Lyricist"});
+  try{MS.metadata=new MediaMetadata({title:(l&&l.name)||"Lyricist",artist:(S.artist&&S.artist.name)||"Lyricist",album:"Lyricist",artwork:[{src:new URL("icon-192.PNG",location.href).href,sizes:"192x192",type:"image/png"},{src:new URL("icon-512.PNG",location.href).href,sizes:"512x512",type:"image/png"}]});
     MS.playbackState=fa.paused?"paused":"playing";
     MS.setActionHandler("play",()=>{fa.play().catch(()=>{})});
     MS.setActionHandler("pause",()=>{fa.pause()});
@@ -8246,22 +8304,42 @@ function meta(){
   }catch(e){}
 }
 ["play","pause","seeked","ratechange","loadedmetadata","durationchange"].forEach(ev=>fa.addEventListener(ev,()=>{if(bg)meta()}));
+let _mt=0;fa.addEventListener("timeupdate",()=>{if(!bg)return;const n=Date.now();if(n-_mt<2000)return;_mt=n;meta()});
 function toBg(){
-  if(bg||busy||!playing||!buf||!furl||fid!==curId)return;
+  if(bg||busy||!playing||!buf)return;
+  if(!furl||fid!==curId){/* el relevo aún no está preparado: prepararlo y reintentar al terminar */
+    prep(curId).then(()=>{if(document.visibilityState==="hidden"&&playing&&!bg)toBg()});return}
   const p=now();busy=true;
   try{if(fa.src!==furl)fa.src=furl}catch(e){}
-  fa.loop=!!loop;fa.playbackRate=rate||1;fa.muted=false;
+  fa.loop=!!loop;fa.playbackRate=rate||1;fa.muted=false;fa.volume=1;
   const seek=()=>{try{fa.currentTime=Math.min(p,(fa.duration||p+1)-0.05)}catch(e){}};
   if(fa.readyState>=1)seek();else fa.addEventListener("loadedmetadata",seek,{once:true});
-  let pr;try{pr=fa.play()}catch(e){busy=false;return}
   const go=()=>{busy=false;if(document.visibilityState!=="hidden"){fa.pause();return}
-    bg=true;pos=p;try{stopSrc()}catch(e){}playing=false;try{bgau&&bgau.pause()}catch(e){}try{vid.pause()}catch(e){}meta()};
-  if(pr&&pr.then)pr.then(go).catch(()=>{busy=false});else go();
+    bg=true;pos=p;try{stopSrc()}catch(e){}playing=false;try{bgau&&bgau.pause()}catch(e){}try{vid.pause()}catch(e){}meta();try{pUI()}catch(e){}};
+  const fail=()=>{/* el sistema no dejó sonar en segundo plano: el control queda
+    en el elemento nativo, en pausa en el punto exacto; el play de la pantalla
+    de bloqueo sí tiene activación del usuario y reanuda desde ahí */
+    busy=false;if(document.visibilityState!=="hidden")return;
+    bg=true;pos=p;try{stopSrc()}catch(e){}playing=false;try{bgau&&bgau.pause()}catch(e){}try{fa.pause();seek()}catch(e){}meta();try{pUI()}catch(e){}};
+  const tryPlay=n=>{
+    let pr;try{pr=fa.play()}catch(e){if(n<1)setTimeout(()=>{if(document.visibilityState==="hidden"&&playing)tryPlay(n+1);else busy=false},350);else fail();return}
+    if(pr&&pr.then)pr.then(go).catch(()=>{if(n<1){try{fa.load()}catch(e){}setTimeout(()=>{if(document.visibilityState==="hidden"&&playing)tryPlay(n+1);else busy=false},350)}else fail()});
+    else go();
+  };
+  if(fa.readyState>=2)tryPlay(0);
+  else{let done=false;const onC=()=>{if(done)return;done=true;fa.removeEventListener("canplay",onC);if(document.visibilityState==="hidden"&&playing)tryPlay(0);else busy=false};fa.addEventListener("canplay",onC);setTimeout(onC,1800)}
 }
 async function fromBg(){
   if(!bg)return;
-  try{if(ctx&&ctx.state!=="running")await Promise.race([ctx.resume(),new Promise(r=>setTimeout(r,700))])}catch(e){}
-  if(ctx&&ctx.state!=="running"){addEventListener("pointerdown",()=>fromBg(),{once:true,capture:true});return}
+  /* la interfaz refleja lo que suena desde el primer instante, sin esperar
+     a que el contexto reanude */
+  playing=!fa.paused&&!fa.ended;pos=fa.currentTime||pos;try{pUI()}catch(e){}
+  try{if(ctx&&ctx.state!=="running")await Promise.race([ctx.resume(),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+  if(ctx&&ctx.state!=="running"){
+    /* el contexto aún no reanuda: la interfaz refleja la realidad (lo que
+       suena en el nativo) y play/pausa siguen mandando sobre el nativo */
+    playing=!fa.paused&&!fa.ended;pos=fa.currentTime||pos;meta();try{pUI()}catch(e){}
+    addEventListener("pointerdown",()=>fromBg(),{once:true,capture:true});return}
   const on=!fa.paused&&!fa.ended,t=fa.ended&&!fa.loop?0:(fa.currentTime||0);
   bg=false;fa.pause();
   if(!buf){try{pUI()}catch(e){}return}
@@ -8271,6 +8349,20 @@ async function fromBg(){
 }
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")toBg();else fromBg()});
 addEventListener("pagehide",toBg);
+/* Al abrir una capa completa (Explorar, perfil…) la página se bloquea
+   (pubopen); iOS puede perder el punto de scroll al bloquear/desbloquear.
+   Se guarda al abrir y se restaura al cerrar si la vista no cambió. */
+try{
+  let savedY=null,savedView=null;
+  new MutationObserver(()=>{
+    const on=document.documentElement.classList.contains("pubopen");
+    if(on&&savedY===null){savedY=scrollY;savedView=document.body.dataset.view}
+    else if(!on&&savedY!==null){
+      const y=savedY,v=savedView;savedY=null;
+      if(v&&document.body.dataset.view===v&&v!=="song"&&Math.abs(scrollY-y)>1)requestAnimationFrame(()=>scrollTo(0,y));
+    }
+  }).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
+}catch(e){}
 }catch(e){console.error(e)}
 /* menú de tres rayas abierto: la pantalla de detrás no se mueve ni con la rueda del ratón */
 addEventListener("wheel",e=>{if(document.documentElement.classList.contains("dlock")&&!(e.target.closest&&e.target.closest("#nbp .nbl")))e.preventDefault()},{passive:false});
