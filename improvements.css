@@ -860,3 +860,42 @@ body::before,html::after,.scr,.mo,#splash,.fscr,#pubv,#publ,#cxed,#rted,.gate,#d
    --nv es la altura medida de la barra (fit()). */
 html.stda.pubopen #bar{top:calc(100vh - var(--nv,84px));top:calc(100lvh - var(--nv,84px));bottom:auto}
 html.stda.pubopen #bar::before{top:calc(100vh - var(--nv,84px) - 64px);top:calc(100lvh - var(--nv,84px) - 64px);bottom:auto}
+
+/* Biblioteca especializada: filtros rápidos, estanterías, señales y vista Lista */
+.qfr{margin-top:-2px}
+.vwrow{margin:0 0 6px}
+.shelf{display:flex;align-items:center;gap:10px;width:100%;text-align:start;margin:18px 0 10px;padding:10px 12px;border-radius:16px;background:var(--surf);border:1px solid var(--line)}
+.shelf:active{transform:scale(.985)}
+.shelf .mut{margin-inline-start:auto}
+.shbody{display:grid;grid-template-rows:1fr;transition:grid-template-rows .38s var(--sp)}
+.shsec.off .shbody{grid-template-rows:0fr}
+.shbin{overflow:hidden;min-height:0}
+.shelf .chv{display:inline-flex;flex:none;transition:transform .3s var(--sp)}
+.shelf .chv.on{transform:rotate(90deg)}
+html[dir=rtl] .shelf .chv{transform:scaleX(-1)}
+html[dir=rtl] .shelf .chv.on{transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){.shbody{transition:none}}
+.sig{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.sgc{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:3px 9px;background:var(--surf2)}
+.sgc .i{width:.9rem;height:.9rem}
+.sgc .cd{width:8px;height:8px}
+.sgc.lyr{color:var(--ac);border-color:var(--ac)}
+.miss{margin:10px 0 4px;font-size:.85rem;color:var(--fg)}
+.miss b{color:var(--ac)}
+.miss.warn{display:flex;gap:6px;align-items:center;color:var(--mut)}
+.miss.warn .i{width:1rem;height:1rem;flex:none}
+.mact{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 2px}
+.lwrap{padding:6px 14px}
+.lrow{cursor:pointer}
+.lrow:active{transform:scale(.99)}
+.lrow .tile{width:40px;height:40px}
+.lrow .i{width:.95rem;height:.95rem;vertical-align:-2px}
+.lrow .ldt{flex:none}
+.nbg{grid-template-columns:repeat(4,1fr)}
+.nbc{cursor:pointer}
+.nbc:active{transform:scale(.97)}
+.nbc small{text-align:center}
+.ftot{margin:12px 2px 0}
+.fsub{font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sgc{flex-wrap:wrap;row-gap:3px}
+.sgp{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
