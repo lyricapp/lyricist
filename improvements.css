@@ -289,14 +289,14 @@ body::before{box-shadow:none}
 .nav .nb1,.nav .plus{position:relative;z-index:1}
 .nlit{position:absolute;z-index:0;left:0;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;pointer-events:none;
   background:radial-gradient(closest-side,color-mix(in srgb,var(--ac) 38%,transparent),color-mix(in srgb,var(--ac) 10%,transparent) 60%,transparent);
-  transform:translateX(var(--lx,0px));transition:transform .44s var(--sp,cubic-bezier(.34,1.3,.64,1)),opacity .3s var(--ease,ease);opacity:0}
+  transform:translateX(var(--lx,0px));transition:transform .38s cubic-bezier(.22,1,.36,1),opacity .3s var(--ease,ease);opacity:0}
 .nlit::after{content:"";position:absolute;left:50%;top:-1px;width:26px;height:2px;margin-left:-13px;border-radius:2px;background:var(--ac);box-shadow:0 0 10px 1px var(--ac);opacity:.85;top:calc(50% - 31px)}
-.nav .nb1 .i{transition:transform .44s var(--sp,var(--ease,ease)),color .3s var(--ease,ease)}
+.nav .nb1 .i{transition:transform .3s cubic-bezier(.22,1,.36,1),color .3s var(--ease,ease)}
 .nav .nb1.on .i{transform:translateY(-1px)}
 .nav .nb1 span{transition:color .3s var(--ease,ease)}
 /* Perfil: foto en un anillo */
 .nbav{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:center/cover var(--surf2);color:var(--mut);font-style:normal;
-  box-shadow:0 0 0 1.5px var(--g2),0 0 0 3px rgba(255,255,255,.18);transition:box-shadow .3s var(--ease,ease),transform .44s var(--sp,var(--ease,ease))}
+  box-shadow:0 0 0 1.5px var(--g2),0 0 0 3px rgba(255,255,255,.18);transition:box-shadow .3s var(--ease,ease),transform .3s cubic-bezier(.22,1,.36,1)}
 .nbav .i{width:15px;height:15px}
 .nav .nb1.on .nbav{transform:translateY(-1px);box-shadow:0 0 0 1.5px var(--g2),0 0 0 3px var(--ac),0 0 12px -2px var(--ac)}
 .nav .nb1.nbme{gap:3px}
@@ -860,6 +860,12 @@ body::before,html::after,.scr,.mo,#splash,.fscr,#pubv,#publ,#cxed,#rted,.gate,#d
    --nv es la altura medida de la barra (fit()). */
 html.stda.pubopen #bar{top:calc(100vh - var(--nv,84px));top:calc(100lvh - var(--nv,84px));bottom:auto}
 html.stda.pubopen #bar::before{top:calc(100vh - var(--nv,84px) - 64px);top:calc(100lvh - var(--nv,84px) - 64px);bottom:auto}
+/* Editor abierto (edlock) en app instalada: 100dvh se mide contra el viewport
+   visual, que en iOS 26 excluye la zona de la hora, y la vista de componer
+   quedaba más corta que la pantalla (hueco inferior). Con la altura grande
+   (100vh/100lvh) llega al borde real, como las capas fijas de arriba. En el
+   navegador se mantiene 100dvh, que sigue bien al teclado. */
+html.stda body.edlock:not(.kbo) #app{height:100vh;height:100lvh}
 
 /* Biblioteca especializada: filtros rápidos, estanterías, señales y vista Lista */
 .qfr{margin-top:-2px}
