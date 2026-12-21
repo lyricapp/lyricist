@@ -2590,6 +2590,7 @@ function stepBeat(dir){
   let i=s.beats.indexOf(curId);
   for(let k=0;k<3;k++){i=(i+dir+3)%3;if(s.beats[i]){loadTrack(s.beats[i]);render();return}}
 }
+const DEFCV="icon-512.PNG";function cov(s){return (s&&s.cover)?s.cover:DEFCV}
 function pUI(){
   pl.hidden=!curId;if(pl.hidden){pst="";return}
   const bub=!!S.bub;
@@ -2604,7 +2605,7 @@ function pUI(){
     $("#dk").innerHTML=ic(S.dock?"float":"dock");$("#dk").setAttribute("aria-label",t(S.dock?"float":"fix"));
     $("#lp").classList.toggle("on",loop);$("#sp").textContent=rate+"×";
   }
-  {const cs=curSong2(),cv=cs&&cs.cover?cs.cover:"";if(pl._cv!==cv){pl._cv=cv;pl.style.setProperty("--pcv",cv?`url("${cv}")`:"none");pl.classList.toggle("hcv",!!cv)}}
+  {const cs=curSong2(),cv=cs?cov(cs):DEFCV;if(pl._cv!==cv){pl._cv=cv;pl.style.setProperty("--pcv",`url("${cv}")`);pl.classList.add("hcv")}}
   if(bub)return;
   $("#pname").textContent=l?l.name:t("pick");
   $("#pt").textContent=fmt(now());$("#pd").textContent=fmt(dur());
@@ -2837,7 +2838,7 @@ function sigRow(s){const ch=[];
   if(s.pub)ch.push(`<span class="sgc">${ic("globe")}${t("profile")}</span>`);
   return ch.length?`<span class="sig">${ch.join("")}</span>`:""}
 function missBlock(s){const stt=+((s.info||{}).status)||0,si=structInfo(s),hb=(s.beats||[]).some(Boolean),hc=(s.takes||[]).some(k=>k.chosen),miss=[];
-  if(!si.chorus)miss.push(t("missChorus"));if(!hb)miss.push(t("missBeat"));if(!hc)miss.push(t("missTake"));if(stt>=2&&!s.cover)miss.push(t("missCover"));
+  if(!si.chorus)miss.push(t("missChorus"));if(!hb)miss.push(t("missBeat"));if(!hc)miss.push(t("missTake"));
   let h="";
   if(miss.length)h+=`<div class="miss"><b>${t("missT")}:</b> ${miss.map(esc).join(" · ")}</div><div class="mact">${!hc?`<button class="pill" data-a="mrec" data-id="${s.id}">${ic("mic")}${t("rec")} ${t("take").toLowerCase()}</button>`:""}${!hb?`<button class="pill" data-a="mbeat" data-id="${s.id}">${ic("wave")}${t("add")} ${t("beat").toLowerCase()}</button>`:""}</div>`;
   if(stt===3&&!s.pub)h+=`<div class="miss warn">${ic("globe")}<span>${t("pubHidden")}</span></div>`;
@@ -2845,7 +2846,7 @@ function missBlock(s){const stt=+((s.info||{}).status)||0,si=structInfo(s),hb=(s
 function srow(s){const l=S.lib.find(x=>x.id===s.beats.find(Boolean)),c=s.color||"#f0b46a",stt=+((s.info||{}).status)||0,si=structInfo(s),tk=(s.takes||[]).length,seg=[esc(t("st"+stt))];
   if(l&&l.bpm)seg.push(l.bpm+" BPM");if(l&&l.key)seg.push(esc(l.key));if(tk)seg.push(`${ic("mic")}×${tk}${(s.takes||[]).some(k=>k.chosen)?ic("star"):""}`);
   if(si.parts.length)seg.push(esc(si.parts.slice(0,3).map(p=>p.label+(p.n>1?" ×"+p.n:"")).join(" · ")));if(qLyric(s))seg.push(esc(t("inLyric")));
-  return `<div class="li lrow" data-a="open" data-id="${s.id}" data-ro="s:${s.id}" role="button" aria-label="${esc(s.title||t("untitled"))}"><span class="tile" style="background:${s.cover?`center/cover url(${s.cover})`:c+"2e"};color:${c}">${s.cover?"":ic("note")}</span><span class="sm1"><b>${esc(s.title||t("untitled"))}</b><span class="mut">${seg.join(" · ")}</span></span><span class="mut ldt">${esc(relT(s.updated))}</span></div>`}
+  return `<div class="li lrow" data-a="open" data-id="${s.id}" data-ro="s:${s.id}" role="button" aria-label="${esc(s.title||t("untitled"))}"><span class="tile" style="background:center/cover url(${cov(s)})"></span><span class="sm1"><b>${esc(s.title||t("untitled"))}</b><span class="mut">${seg.join(" · ")}</span></span><span class="mut ldt">${esc(relT(s.updated))}</span></div>`}
 const listWrap=Ls=>V.view==="list"?`<div class="card lwrap">${Ls.map(srow).join("")}</div>`:Ls.map(scard).join("");
 function qfCur(){if(V.qf==="dorm")return"dorm";if(V.st==="1"&&!V.aud)return"prog";if(V.st==="3"&&!V.aud)return"pub";if(V.aud==="take"&&V.st==="")return"take";if(V.aud==="nobeat"&&V.st==="")return"nobeat";if(!V.st&&!V.aud)return"all";return""}
 function qfApply(k,toggle){const off=toggle&&qfCur()===k&&k!=="all";
@@ -3711,7 +3712,7 @@ function faddModal(m){
   const f=S.folders.find(x=>x.id===V.faF);if(!f){V.modal=false;modal();return}
   const sel=V.faSel||(V.faSel=[]),L=sortS(S.songs.filter(s=>s.folder!==f.id));
   m.innerHTML=`<div class="sheet fadd"><div class="row" style="justify-content:space-between"><b>${t("faddT")} · ${esc(f.name)}</b><button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div>
-  <div class="lst">${L.length?L.map(s=>{const on=sel.includes(s.id),c=s.color||"#f0b46a";return `<button class="li${on?" on":""}" data-a="fatog" data-v="${s.id}"><span class="tile" style="background:${s.cover?`center/cover url(${s.cover})`:c+"2e"};color:${c}">${s.cover?"":ic("note")}</span><span class="sm1"><b>${esc(s.title||t("untitled"))}</b><span class="mut">${s.folder?esc(fname(s.folder)):t("none")}</span></span><span class="fck">${ic(on?"check":"plus")}</span></button>`}).join(""):`<p class="mut">${t("faddNone")}</p>`}</div>
+  <div class="lst">${L.length?L.map(s=>{const on=sel.includes(s.id),c=s.color||"#f0b46a";return `<button class="li${on?" on":""}" data-a="fatog" data-v="${s.id}"><span class="tile" style="background:center/cover url(${cov(s)})"></span><span class="sm1"><b>${esc(s.title||t("untitled"))}</b><span class="mut">${s.folder?esc(fname(s.folder)):t("none")}</span></span><span class="fck">${ic(on?"check":"plus")}</span></button>`}).join(""):`<p class="mut">${t("faddNone")}</p>`}</div>
   <button class="pri" style="width:100%" data-a="fago"${sel.length?"":" disabled"}>${t("faddN")}${sel.length?" ("+sel.length+")":""}</button></div>`;
 }
 const ROA={
@@ -3828,7 +3829,7 @@ function statsV(){
   const last=S.songs.slice().sort((a,b)=>(b.updated||0)-(a.updated||0))[0];
   const LN={es:"lgEs",en:"lgEn",zh:"lgZh",ar:"lgAr"};
   const tile=(v,k)=>`<div class="stt"><b>${fnum(v)}</b><small>${t(k)}</small></div>`;
-  const songRow=(s,right,bar)=>`<div class="str" data-a="open" data-id="${s.id}" role="button"><span class="tile" style="background:${s.cover?`center/cover url(${s.cover})`:(s.color||"#f0b46a")+"2e"};color:${s.color||"var(--ac)"}">${s.cover?"":ic("note")}</span><span class="sm1"><b>${esc(s.title||t("untitled"))}</b>${bar!=null?`<span class="stbarx"><i style="transform:scaleX(${(bar/100).toFixed(3)})"></i></span>`:""}</span><span class="mut">${right}</span></div>`;
+  const songRow=(s,right,bar)=>`<div class="str" data-a="open" data-id="${s.id}" role="button"><span class="tile" style="background:center/cover url(${cov(s)})"></span><span class="sm1"><b>${esc(s.title||t("untitled"))}</b>${bar!=null?`<span class="stbarx"><i style="transform:scaleX(${(bar/100).toFixed(3)})"></i></span>`:""}</span><span class="mut">${right}</span></div>`;
   const nOk=Object.keys(S.st.tr).length;
   $("#app").innerHTML=`<div class="eh"><button class="ib" data-a="stback" aria-label="${t("library")}">${ic("back","flip")}</button><div class="et"><h2>${t("stats")}</h2></div><span style="width:40px"></span></div>
   <div class="card sthd"><div class="row"><span class="stlv">${t("rxLvl")} ${l}</span><span class="stxp" id="stxp" data-to="${xp}">${fnum(S.st.xs!=null&&S.st.xs<=xp?S.st.xs:xp)} XP</span></div>
@@ -4205,7 +4206,7 @@ function lyricPreview(s){
 function scard(s){
   const o=V.open===s.id,l=S.lib.find(x=>x.id===s.beats.find(Boolean)),c=s.color||"#f0b46a",stt=+((s.info||{}).status)||0;
   const meta=[s.folder?fname(s.folder):"",l&&l.key,l&&l.bpm?l.bpm+" BPM":"",l&&l.dur?fmt(l.dur):""].filter(Boolean).join(" · ")||`${s.sheets.length} ${t("sheet")}`;
-  return `<div class="card glass${o?" on":""}${s.cover?" hc":""}" data-a="tog" data-id="${s.id}" data-ro="s:${s.id}">${s.cover?`<span class="cbw"><i style="background-image:url(${s.cover})"></i></span>`:""}<span class="cgl" style="--sc:${c}"><i></i></span><span class="slot" style="--sc:${c}"><i class="lg"></i><i class="lo"></i><i class="sc"></i></span><div class="sh"><span class="tile" style="background:${s.cover?`center/cover url(${s.cover})`:c+"2e"};color:${c}">${s.cover?"":ic("note")}</span><span class="sm1"><span class="sttl">${esc(s.title||t("untitled"))}</span><span class="mut">${esc(meta)}</span>${smeta(s)}${sigRow(s)}</span><span class="badge" style="color:${STC[stt]};background:${STC[stt]}24">${t("st"+stt)}</span></div>
+  return `<div class="card glass${o?" on":""} hc" data-a="tog" data-id="${s.id}" data-ro="s:${s.id}"><span class="cbw"><i style="background-image:url(${cov(s)})"></i></span><span class="cgl" style="--sc:${c}"><i></i></span><span class="slot" style="--sc:${c}"><i class="lg"></i><i class="lo"></i><i class="sc"></i></span><div class="sh"><span class="tile" style="background:center/cover url(${cov(s)})"></span><span class="sm1"><span class="sttl">${esc(s.title||t("untitled"))}</span><span class="mut">${esc(meta)}</span>${smeta(s)}${sigRow(s)}</span><span class="badge" style="color:${STC[stt]};background:${STC[stt]}24">${t("st"+stt)}</span></div>
   ${mw(l)}${!o?lyricPreview(s):""}
   ${o?`<div class="scx${V.jo===s.id?" jo":""}">${missBlock(s)}<div class="row cdots">${dots2("scol",s.id,s.color,"s")}${s.color&&lbl(s.color)?`<span class="mut">${esc(lbl(s.color))}</span>`:""}</div><div class="row"><select data-c="smove" data-id="${s.id}" aria-label="${t("folders")}"><option value="">${t("none")}</option>${S.folders.map(x=>`<option value="${x.id}"${x.id===s.folder?" selected":""}>${esc(x.name)}</option>`).join("")}</select><button class="ib sm" data-a="sdup" data-id="${s.id}" aria-label="${t("duplicate")}">${ic("copy")}</button><button class="ib sm" data-a="scopy" data-id="${s.id}" aria-label="${t("copyAct")}">${ic("layers")}</button><button class="ib sm${V.clip&&V.clip.id===s.id&&V.clip.mode==="cut"?" on":""}" data-a="scut" data-id="${s.id}" aria-label="${t("cutAct")}">${ic("scissors")}</button><button class="ib" data-lp="del:song:${s.id}" aria-label="${t("holdToDelete")}">${ic("trash")}</button></div><div class="row scxa">${window.pcInviteBtn?pcInviteBtn(s):""}<button class="pri" data-a="open" data-id="${s.id}">${t("open")}</button></div></div>`:""}</div>`;
 }
@@ -6306,7 +6307,7 @@ function openLyric(s,col,dir,ctx){
   const el=document.createElement("div");el.id="publ";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");if(dir)el.dir=dir;
   const meta=[s.coauthor_handle&&window.pcWith?pcWith(s.coauthor_handle):"",s.genre,s.music_key,s.bpm?s.bpm+" BPM":""].filter(Boolean);
   el.innerHTML=`<div class="pvin"><div class="pubtop"><button class="ib" id="publx" aria-label="${px("back")}">${icn("back","flip")}</button>${ctx&&!(typeof UID!=="undefined"&&UID===ctx.owner)?`<button class="ib favb${window.favHas&&favHas(ctx)?" on":""}" id="publfav" aria-label="${t("favSave")}" aria-pressed="${window.favHas&&favHas(ctx)?"true":"false"}">${icn("star")}</button>`:"<span></span>"}</div>
-  <div class="card hc publh" style="--sc:${col}">${s.cover?`<span class="cbw"><i style="background-image:url(${s.cover})"></i></span>`:`<span class="cgl" style="--sc:${col}"><i></i></span>`}<span class="tile big" style="background:${s.cover?`center/cover url(${s.cover})`:col+"2e"};color:${col}">${s.cover?"":icn("note")}</span><h2>${E(s.title||t("untitled"))}</h2>${meta.length?`<div class="pfm">${meta.map(x=>`<span>${E(x)}</span>`).join("")}</div>`:""}</div>
+  <div class="card hc publh" style="--sc:${col}"><span class="cbw"><i style="background-image:url(${cov(s)})"></i></span><span class="tile big" style="background:center/cover url(${cov(s)})"></span><h2>${E(s.title||t("untitled"))}</h2>${meta.length?`<div class="pfm">${meta.map(x=>`<span>${E(x)}</span>`).join("")}</div>`:""}</div>
   ${s.link?playerHTML(s.link):""}
   ${s.by?`<p class="mut" style="text-align:center;margin:0 0 10px">${E(s.by)}</p>`:""}
   ${ctx&&!(typeof UID!=="undefined"&&UID===ctx.owner)?`<p class="mut rxhint">${px("rxHint")}</p>`:""}
@@ -6420,7 +6421,7 @@ async function openPub(h,linkMode){
       ${lk?`<div class="publk">${lk}</div>`:""}</div>`;
     const cards=songs.length?songs.map((s,i)=>{const meta=[s.coauthor_handle&&window.pcWith?pcWith(s.coauthor_handle):"",s.dedicated_to?IXDED(true)+" @"+s.dedicated_to:"",s.genre,s.music_key,s.bpm?s.bpm+" BPM":""].filter(Boolean).join(" · ");
       const prev=String(s.lyrics||"").split("\n").map(z=>z.trim()).filter(z=>z&&!/^\[.*\]$/.test(z)).slice(0,2);
-      return `<button class="card glass pubsc${s.cover?" hc":""}" data-i="${i}">${s.cover?`<span class="cbw"><i style="background-image:url(${s.cover})"></i></span>`:""}<span class="cgl" style="--sc:${col}"><i></i></span><span class="sh"><span class="tile" style="background:${s.cover?`center/cover url(${s.cover})`:col+"2e"};color:${col}">${s.cover?"":icn("note")}</span><span class="sm1"><span class="sttl">${E(s.title||t("untitled"))}</span>${meta?`<span class="mut">${E(meta)}</span>`:""}</span>${s.link?`<span class="pubpl" style="color:${col}">${icn("play")}</span>`:""}</span>${prev.length?`<span class="pubprev">${prev.map(E).join("<br>")}</span>`:""}</button>`}).join(""):`<p class="mut pubmsg">${px("noLyrics")}</p>`;
+      return `<button class="card glass pubsc hc" data-i="${i}"><span class="cbw"><i style="background-image:url(${cov(s)})"></i></span><span class="cgl" style="--sc:${col}"><i></i></span><span class="sh"><span class="tile" style="background:center/cover url(${cov(s)})"></span><span class="sm1"><span class="sttl">${E(s.title||t("untitled"))}</span>${meta?`<span class="mut">${E(meta)}</span>`:""}</span>${s.link?`<span class="pubpl" style="color:${col}">${icn("play")}</span>`:""}</span>${prev.length?`<span class="pubprev">${prev.map(E).join("<br>")}</span>`:""}</button>`}).join(""):`<p class="mut pubmsg">${px("noLyrics")}</p>`;
     const mus=music.length?music.map(playerHTML).join(""):`<p class="mut pubmsg">${px("noMusic")}</p>`;
     const own=typeof UID!=="undefined"&&UID===p.user_id;
     const isLst=p.account_type==="listener";
@@ -7956,7 +7957,7 @@ async function openColl(id){
     const own=signed()&&UID===c.user_id;
     O.body.innerHTML=`<div class="card chh"><span class="mut">${tx("coT")} · ${tx(c.is_public?"pub":"priv")}</span><h2>${E(c.title)}</h2></div>
       ${items.length?items.map((x,i)=>{const so=songs.find(z=>z.user_id===x.song_user&&z.song_id===x.song_id);const prev=so?String(so.lyrics||"").split("\n").map(z=>z.trim()).filter(z=>z&&!/^\[.*\]$/.test(z)).slice(0,3):[];
-        return `<div class="card glass pubsc"><span class="sh"><span class="sm1"><span class="sttl">${E((so&&so.title)||x.title||"")}</span><span class="mut"><button class="lk" data-h="${E(x.handle||"")}">@${E(x.handle||"")}</button></span></span>${own?`<button class="pill xs" data-rm="${i}">${tx("remove")}</button>`:""}</span>${so?`<span class="pubprev">${prev.map(E).join("<br>")}</span>`:`<span class="mut">${tx("coGone")}</span>`}</div>`}).join(""):`<p class="mut pubmsg">${tx("coNone")}</p>`}
+        return `<div class="card glass pubsc"><span class="sh"><span class="tile" style="background:center/cover url(${cov(so||x)})"></span><span class="sm1"><span class="sttl">${E((so&&so.title)||x.title||"")}</span><span class="mut"><button class="lk" data-h="${E(x.handle||"")}">@${E(x.handle||"")}</button></span></span>${own?`<button class="pill xs" data-rm="${i}">${tx("remove")}</button>`:""}</span>${so?`<span class="pubprev">${prev.map(E).join("<br>")}</span>`:`<span class="mut">${tx("coGone")}</span>`}</div>`}).join(""):`<p class="mut pubmsg">${tx("coNone")}</p>`}
       ${own?`<div class="row" style="justify-content:center"><button class="pill" id="clpub">${tx(c.is_public?"priv":"pub")}</button><button class="pill dgr" id="cldel">${tx("del")}</button></div>`:""}`;
     O.body.querySelectorAll("[data-h]").forEach(x=>x.onclick=()=>openP(x.dataset.h));
     O.body.querySelectorAll("[data-rm]").forEach(b=>b.onclick=async()=>{const x=items[+b.dataset.rm];try{await cli().from("collection_items").delete().eq("collection_id",id).eq("song_user",x.song_user).eq("song_id",x.song_id);X.t=0;draw()}catch(e){msg(tx("fail"))}});
