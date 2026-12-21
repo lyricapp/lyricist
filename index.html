@@ -1022,10 +1022,9 @@ body.kbo .ovc,body.kbo .tipf{bottom:calc(var(--kb,0px) + 12px)}
 .sth h3{margin:0;font-size:.95rem}
 .stc{display:flex;align-items:flex-end;gap:3px;height:120px;padding-top:6px}
 .stb{all:unset;flex:1;height:100%;display:flex;align-items:flex-end;cursor:pointer;-webkit-tap-highlight-color:transparent;min-width:0}
-.stb i{display:block;width:100%;height:max(3px,var(--h));border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--ac),color-mix(in srgb,var(--ac2) 55%,transparent));opacity:.55;transform-origin:50% 100%;animation:stGrow .7s var(--sp) both;animation-delay:calc(var(--i)*16ms);transition:opacity .25s var(--ease)}
+.stb i{display:block;width:100%;height:3px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--ac),color-mix(in srgb,var(--ac2) 55%,transparent));opacity:.55;transition:height .6s var(--sp),opacity .25s var(--ease);transition-delay:calc(var(--i)*16ms),0s}
 .stb.td i{opacity:.8}
 .stb.on i{opacity:1;box-shadow:0 0 12px -2px var(--ac)}
-@keyframes stGrow{from{transform:scaleY(0)}to{transform:none}}
 .stax{display:flex;justify-content:space-between;color:var(--mut);font-size:.68rem;margin-top:6px}
 .stsel{font-size:.82rem;min-height:1.2em;margin-top:8px}
 .str{display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer}
@@ -1048,7 +1047,7 @@ body.kbo .ovc,body.kbo .tipf{bottom:calc(var(--kb,0px) + 12px)}
 .tro.ok .tic{color:#2a1405;background:radial-gradient(circle at 35% 30%,#ffe7b8,#f0b46a 55%,#c9772f);box-shadow:0 0 18px -4px #f0b46a,inset 0 1px 0 rgba(255,255,255,.5);animation:trGlow 3.6s ease-in-out infinite}
 @keyframes trGlow{50%{box-shadow:0 0 26px -2px #f0b46a,inset 0 1px 0 rgba(255,255,255,.5)}}
 :root[data-theme="light"] .tro .tic{background:#efe6dc;box-shadow:inset 0 2px 5px rgba(60,40,20,.18)}
-@media (prefers-reduced-motion:reduce){.tro.ok .tic,.stb i{animation:none}}
+@media (prefers-reduced-motion:reduce){.tro.ok .tic{animation:none}.stb i{transition:none}}
 
 /* ===== v37 ===== */
 /* luz de la tarjeta: dentro de la tarjeta, bajo la foto y la letra, pegada a la línea del tiempo */
@@ -3839,7 +3838,7 @@ function statsV(){
   <div class="stbarx"><i id="stlvb" data-w="${pc.toFixed(1)}"></i></div><span class="mut">${t("rk"+rxRank(l))} · ${fnum(Math.max(0,hi-xp))} XP ${t("stNext")} ${l+1}</span></div>
   <div class="stg">${tile(R.songs,"songs")}${tile(R.done,"stDone")}${tile(R.words,"stWords")}${tile(R.rhy,"rhymes")}${tile(R.streak,"stStreak")}${tile(R.beats,"stBeats")}</div>
   <div class="card"><div class="sth"><h3>${t("stAct")}</h3><div class="seg2">${[7,14,30].map(n=>`<button class="${rng===n?"on":""}" data-a="strng" data-v="${n}">${n}</button>`).join("")}</div></div>
-  <div class="stc">${days.map(([k,v],i)=>`<button class="stb${i===rng-1?" td":""}${V.stsel===k?" on":""}" data-a="stbar" data-v="${k}" style="--h:${(v/mx*100).toFixed(1)}%;--i:${i}" aria-label="${k}: ${v}"><i></i></button>`).join("")}</div>
+  <div class="stc">${days.map(([k,v],i)=>`<button class="stb${i===rng-1?" td":""}${V.stsel===k?" on":""}" data-a="stbar" data-v="${k}" style="--i:${i}" aria-label="${k}: ${v}"><i data-hpx="${Math.max(3,Math.round(v/mx*114))}" style="height:3px"></i></button>`).join("")}</div>
   <div class="stax"><span>${days[0][0].slice(5).split("-").reverse().join("/")}</span><span>${t("stToday")}</span></div>
   <div class="stsel mut" id="stsel">${V.stsel&&days.some(x=>x[0]===V.stsel)?stSelTxt(V.stsel):`${t("stActS")} · <b>${fnum(tot)}</b>`}</div></div>
   ${last?`<div class="card"><div class="sth"><h3>${t("stLast")}</h3></div>${songRow(last,whenS(last.updated||Date.now()))}</div>`:""}
@@ -3847,7 +3846,7 @@ function statsV(){
   <div class="card"><div class="sth"><h3>${t("stState")}</h3></div><div class="stch">${[0,1,2,3].map(i=>`<span>${t("st"+i)}<b>${R.st[i]||0}</b></span>`).join("")}</div>
   ${Object.keys(R.lang).length?`<div class="sth" style="margin-top:14px"><h3>${t("stLang")}</h3></div><div class="stch">${Object.entries(R.lang).map(([k,v])=>`<span>${t(LN[k]||"stOther")}<b>${v}</b></span>`).join("")}</div>`:""}</div>
   <div class="card"><div class="sth"><h3>${t("trophies")}</h3><span class="mut">${nOk}/${TROS.length} ${t("stUnl")}</span></div><div class="trg">${TROS.map(([id,icn,g,f])=>{const ok=!!S.st.tr[id],v=Math.min(g,f(R));return `<div class="tro${ok?" ok":""}" title="${esc(t("trd_"+id))}"><span class="tic">${ic(icn)}</span><b>${t("tr_"+id)}</b><small>${t("trd_"+id)}</small>${ok?"":`<span class="stbarx"><i style="transform:scaleX(${(v/g).toFixed(3)})"></i></span><small>${fnum(v)}/${fnum(g)}</small>`}</div>`}).join("")}</div></div>`;
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=$("#stlvb");if(b)b.style.transform="scaleX("+(+b.dataset.w/100)+")";
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=$("#stlvb");if(b)b.style.transform="scaleX("+(+b.dataset.w/100)+")";document.querySelectorAll(".stc .stb i").forEach(el=>{el.style.height=(+el.dataset.hpx||3)+"px"});
     const e=$("#stxp");if(!e)return;const to=+e.dataset.to,fr=S.st.xs!=null&&S.st.xs<=to?S.st.xs:to;S.st.xs=to;if(fr===to)return;const t0=performance.now();
     const f=ts=>{const p=Math.min(1,(ts-t0)/900),v=Math.round(fr+(to-fr)*(1-Math.pow(1-p,3)));if(!document.body.contains(e))return;e.textContent=fnum(v)+" XP";if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}));
 }
