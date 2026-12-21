@@ -8571,17 +8571,24 @@ async function prep(id){
   try{await prepP}finally{prepP=null}
 }
 /* el reproductor nativo se «desbloquea» con el mismo toque que inicia la reproducción */
+let arming=false,armGen=0;
 function arm(){
-  if(bg||!furl||fid!==curId||unlocked)return;
+  if(bg||!furl||fid!==curId||unlocked||arming)return;
   try{
     if(fa.src!==furl)fa.src=furl;
-    /* desbloqueo con el gesto que ya suena: play audible a volumen 0.
-       Un play silenciado puede no contar como activación del usuario en
-       iOS y el play() posterior en segundo plano sería rechazado. */
+    /* Desbloqueo con el gesto que ya suena: play a volumen 0. En iPhone
+       el volumen programático se ignora y ese play se oye, así que el
+       nativo arranca en la misma posición que WebAudio y se pausa en
+       cuanto empieza a sonar: la ventana audible es de milisegundos y
+       en el punto exacto, sin eco. Un play silenciado puede no contar
+       como activación del usuario en iOS. */
     fa.muted=false;fa.volume=0;
+    try{const t=now();fa.currentTime=Math.min(t,Math.max(0,(isFinite(fa.duration)&&fa.duration?fa.duration:t+1)-0.05))}catch(e){}
+    const done=()=>{fa.removeEventListener("playing",done);unlocked=true;if(!bg){try{fa.pause()}catch(e){}fa.volume=1}};
+    fa.addEventListener("playing",done);
     const p=fa.play();
-    if(p&&p.then)p.then(()=>{unlocked=true;if(!bg){fa.pause();fa.volume=1}}).catch(()=>{fa.volume=1;armRetry()});
-    else{unlocked=true;if(!bg){fa.pause();fa.volume=1}}
+    if(p&&p.then)p.catch(()=>{fa.removeEventListener("playing",done);fa.volume=1;armRetry()});
+    else done();
   }catch(e){fa.volume=1;armRetry()}
 }
 function armRetry(){addEventListener("pointerdown",()=>{if(playing&&!bg)arm()},{once:true})}
@@ -8589,8 +8596,30 @@ function armRetry(){addEventListener("pointerdown",()=>{if(playing&&!bg)arm()},{
 {const s0=start;start=function(){
   if(bg){/* relevo nativo activo: play manda sobre el nativo y se reintenta el traspaso a WebAudio */
     fa.play().catch(()=>{});playing=true;meta();try{pUI()}catch(e){}if(document.visibilityState==="visible")fromBg();return}
+  if(arming)return;
+  if(!unlocked&&furl&&fid===curId&&buf){
+    /* Primera reproducción: el desbloqueo del nativo va ANTES de que
+       suene WebAudio. Si sonaran a la vez, en iPhone se oiría doble
+       (el volumen 0 programático se ignora). El nativo suena un
+       instante en la posición exacta, se pausa, y entonces arranca
+       WebAudio: nunca coinciden. */
+    arming=true;const gen=++armGen,args=arguments,self=this;
+    try{
+      if(fa.src!==furl)fa.src=furl;
+      fa.muted=false;fa.volume=0;
+      try{const t=pos%buf.duration;fa.currentTime=Math.min(t,Math.max(0,(isFinite(fa.duration)&&fa.duration?fa.duration:t+1)-0.05))}catch(e){}
+      let done=false;
+      const go=()=>{if(done)return;done=true;fa.removeEventListener("playing",go);try{fa.pause()}catch(e){}fa.volume=1;arming=false;if(gen!==armGen)return;unlocked=true;s0.apply(self,args)};
+      fa.addEventListener("playing",go);
+      const p=fa.play();
+      if(p&&p.then)p.catch(()=>{if(done)return;done=true;fa.removeEventListener("playing",go);fa.volume=1;arming=false;armRetry();if(gen===armGen)s0.apply(self,args)});
+      setTimeout(()=>{if(!done)go()},700);
+      return;
+    }catch(e){fa.volume=1;arming=false}
+  }
   const r=s0.apply(this,arguments);arm();return r}}
 {const p0=pause;pause=function(){
+  if(arming){armGen++;arming=false;try{fa.pause()}catch(e){}fa.volume=1;return}
   if(bg){try{fa.pause()}catch(e){}playing=false;pos=fa.currentTime||pos;meta();try{pUI()}catch(e){}return}
   return p0.apply(this,arguments)}}
 if(typeof curId!=="undefined"&&curId)setTimeout(()=>prep(curId),1500);
