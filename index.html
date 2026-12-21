@@ -2974,11 +2974,19 @@ function res(){
   const gfx=document.querySelector(".gfix");if(gfx)gfx.classList.toggle("on",!!grouped);
   if(el._h===h){grpFit();grpSpacer();return}el._h=h;el.innerHTML=h;grpFit();grpSpacer();gObserve();
 }
-function grpFit(){const el=document.querySelector("#res.grp");if(!el)return;const app=document.getElementById("app");const pb=parseFloat(getComputedStyle(app).paddingBottom)||0;const top=el.getBoundingClientRect().top+scrollY;const fh=window.__fullH?__fullH():innerHeight;const mh=Math.max(0,Math.round(fh-top-pb));if(Math.abs((parseFloat(el.style.minHeight)||0)-mh)>1)el.style.minHeight=mh+"px"}
+/* Ningún cambio de layout durante el desplazamiento: en Safari el colapso
+   de su barra dispara resize a mitad de gesto y grpFit/grpSpacer cambiaban
+   minHeight/altura del espaciador (y con ello scrollHeight), empujando la
+   lista bajo el dedo. Si hubo scroll en los últimos 200ms, el ajuste se
+   aplaza hasta que el gesto se asienta; fuera del gesto se aplica al
+   momento, como siempre. */
+let _scLast=0,_grpPend=0;addEventListener("scroll",()=>{_scLast=Date.now()},{passive:true});
+function grpDefer(fn){if(Date.now()-_scLast<200){if(!_grpPend){_grpPend=1;setTimeout(()=>{_grpPend=0;fn()},220)}return true}return false}
+function grpFit(){if(grpDefer(grpFit))return;const el=document.querySelector("#res.grp");if(!el)return;const app=document.getElementById("app");const pb=parseFloat(getComputedStyle(app).paddingBottom)||0;const top=el.getBoundingClientRect().top+scrollY;const fh=window.__fullH?__fullH():innerHeight;const mh=Math.max(0,Math.round(fh-top-pb));if(Math.abs((parseFloat(el.style.minHeight)||0)-mh)>1)el.style.minHeight=mh+"px"}
 /* Capa fija de agrupado: el espaciador reserva en el flujo la altura exacta de
    la capa (position:fixed), medida al pintar y al cambiar el tamaño de la
    ventana — nunca durante el desplazamiento, para que nada salte. */
-function grpSpacer(){const gf=document.querySelector(".gfix"),sp=document.querySelector(".gsp");if(!gf||!sp)return;const on=gf.classList.contains("on");sp.classList.toggle("on",on);if(!on){sp.style.height="";return}const h=gf.offsetHeight;window.__gspH=h;if(Math.abs((parseFloat(sp.style.height)||0)-h)>0.5)sp.style.height=h+"px"}
+function grpSpacer(){if(grpDefer(grpSpacer))return;const gf=document.querySelector(".gfix"),sp=document.querySelector(".gsp");if(!gf||!sp)return;const on=gf.classList.contains("on");sp.classList.toggle("on",on);if(!on){sp.style.height="";return}const h=gf.offsetHeight;window.__gspH=h;if(Math.abs((parseFloat(sp.style.height)||0)-h)>0.5)sp.style.height=h+"px"}
 addEventListener("resize",()=>{try{grpSpacer()}catch(e){}});addEventListener("orientationchange",()=>setTimeout(()=>{try{grpSpacer()}catch(e){}},80));
 try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{try{grpSpacer()}catch(e){}})}catch(e){}
 function filterPanel(){
@@ -8018,8 +8026,17 @@ window.ix2MentorsT=()=>tx("mentors");
    #res manda el elástico; fuera de #res, sobre elementos excluidos o con un
    desplazable interno ya en su tope, la guarda bloquea el gesto en el
    principio de la página. #res no tiene descendientes fixed ni sticky, así
-   que su translate no altera ninguna capa fija. */
-(()=>{const K=.45,MAX=90;let y0=null,gy0=0,gx0=0,act=false,tg=null,el=false;
+   que su translate no altera ninguna capa fija.
+   La decisión elástico/nativo se toma UNA vez por gesto, al cruzar los
+   primeros 8px, con las medidas de ese instante: antes se reevaluaba en
+   cada touchmove y, cuando la barra de Safari colapsaba (innerHeight
+   cambia) o el final de la página se alcanzaba a mitad de gesto, el
+   elástico entraba o salía de golpe — la lista cambiaba de velocidad
+   (1:1 nativo a 0,45× translate) o el translate se animaba de vuelta
+   mientras el scroll nativo seguía: el «espasmo» con filas fantasma.
+   Solo si el dedo invierte la dirección más allá de 8px se suelta el
+   elástico (con el translate ya en 0, sin salto) y manda el nativo. */
+(()=>{const K=.45,MAX=90;let y0=null,gy0=0,gx0=0,act=false,tg=null,el=false,lock=0,dir=0;
 const isDrw=()=>{const d=document.getElementById("drw");return !!d&&d.classList.contains("in")};
 const sc=()=>document.scrollingElement;
 const tgt=()=>document.getElementById("res");
@@ -8027,22 +8044,23 @@ const atTop=()=>window.scrollY<=0;
 const atEnd=()=>window.scrollY+innerHeight>=document.documentElement.scrollHeight-2;
 const scrollable=el=>{while(el&&el!==document.body&&el.nodeType===1){const cs=getComputedStyle(el);if(/(auto|scroll)/.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+1&&el.scrollTop>0)return true;el=el.parentElement}return false};
 function release(){if(!act||!tg)return;const t=tg;t.style.transition="translate .44s var(--sp)";t.style.translate="0 0";setTimeout(()=>{t.style.transition="";t.style.translate=""},480);act=false;tg=null}
-document.addEventListener("touchstart",e=>{release();y0=null;act=false;tg=null;el=false;if(e.touches.length!==1)return;gy0=e.touches[0].clientY;gx0=e.touches[0].clientX;if(isDrw())return;const t=e.target;if(!t||!t.closest||!t.closest("#res")||t.closest(".lyr.big,select,input,textarea,[contenteditable],.fpn,.sheet,#nbp"))return;for(let n=t;n&&n.id!=="res";n=n.parentElement){const cs=getComputedStyle(n);if(/(auto|scroll)/.test(cs.overflowY)&&n.scrollHeight>n.clientHeight+1)return}y0=gy0;el=true},{passive:true});
+function drop(){if(tg){tg.style.transition="none";tg.style.translate=""}act=false;tg=null}
+document.addEventListener("touchstart",e=>{release();y0=null;act=false;tg=null;el=false;lock=0;dir=0;if(e.touches.length!==1)return;gy0=e.touches[0].clientY;gx0=e.touches[0].clientX;if(isDrw())return;const t=e.target;if(!t||!t.closest||!t.closest("#res")||t.closest(".lyr.big,select,input,textarea,[contenteditable],.fpn,.sheet,#nbp"))return;for(let n=t;n&&n.id!=="res";n=n.parentElement){const cs=getComputedStyle(n);if(/(auto|scroll)/.test(cs.overflowY)&&n.scrollHeight>n.clientHeight+1)return}y0=gy0;el=true},{passive:true});
 document.addEventListener("touchmove",e=>{if(e.touches.length!==1)return;const cy=e.touches[0].clientY,cx=e.touches[0].clientX;
   if(el&&y0!=null){
-    if(isDrw()){release();el=false;y0=null}
+    if(isDrw()){release();el=false;y0=null;lock=0}
     else{const s=sc();if(s){const dy=cy-y0;
-      if(act||Math.abs(dy)>=8){
-        const ok=(dy>0&&atTop(s))||(dy<0&&atEnd(s));
-        if(ok){const t=tgt();if(t){act=true;tg=t;t.style.transition="none";const p=Math.sign(dy)*Math.min(MAX,Math.abs(dy)*K);t.style.translate=`0 ${p}px`;if(e.cancelable)e.preventDefault();return}}
-        else release();
+      if(lock===0&&Math.abs(dy)>=8){dir=Math.sign(dy);lock=((dy>0&&atTop(s))||(dy<0&&atEnd(s)))?1:2}
+      if(lock===1){
+        if(dy*dir<-8){drop();lock=2}
+        else{const t=tgt();if(t){act=true;tg=t;t.style.transition="none";const p=dir>0?Math.min(MAX,Math.max(0,dy*K)):Math.max(-MAX,Math.min(0,dy*K));t.style.translate=`0 ${p}px`;if(e.cancelable)e.preventDefault();return}}
       }
     }}
   }
   if(e.cancelable){const dy=cy-gy0,dx=cx-gx0;if(dy>4&&Math.abs(dy)>Math.abs(dx)&&(window.scrollY||document.scrollingElement.scrollTop)<=0&&!scrollable(e.target))e.preventDefault()}
 },{passive:false});
-document.addEventListener("touchend",()=>{release();y0=null},{passive:true});
-document.addEventListener("touchcancel",()=>{release();y0=null},{passive:true});
+document.addEventListener("touchend",()=>{release();y0=null;lock=0},{passive:true});
+document.addEventListener("touchcancel",()=>{release();y0=null;lock=0},{passive:true});
 })();
 </script>
 <script>/* 0.3.1: barra inferior Componer · Explorar · + · Estudio · Perfil */
