@@ -447,10 +447,11 @@ html{background-color:var(--g3)}
 .thn{left:10%;right:10%;bottom:6%;height:9%;border-radius:999px}
 .thc[data-th="dark"] .thg{background:radial-gradient(120% 70% at 50% -8%,#5a2f16,#1c120b 46%,#0c0806)}
 .thc[data-th="dark"] .thh{background:#ffb85c}.thc[data-th="dark"] .thl,.thc[data-th="dark"] .thn{background:rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
-.thc[data-th="light"] .thg{background:radial-gradient(120% 70% at 50% -8%,#ffdcb5,#fbefe2 46%,#fffaf4)}
-.thc[data-th="light"] .thh{background:#c9581a}.thc[data-th="light"] .thl,.thc[data-th="light"] .thn{background:#fff;box-shadow:0 2px 6px rgba(120,70,30,.14)}
-.thc[data-th="gray"] .thg{background:radial-gradient(120% 70% at 50% -8%,#6b7185,#3f4350 46%,#2a2c35)}
-.thc[data-th="gray"] .thh{background:#ffc477}.thc[data-th="gray"] .thl,.thc[data-th="gray"] .thn{background:rgba(255,255,255,.12)}
+.thc[data-th="light"] .thg{background:radial-gradient(120% 70% at 50% -8%,#f4d3a4,#f0dfc9 46%,#f8ecdb)}
+.thc[data-th="light"] .thp{box-shadow:0 0 0 1px rgba(120,70,30,.22),0 12px 24px -14px rgba(0,0,0,.8)}
+.thc[data-th="light"] .thh{background:#c9581a}.thc[data-th="light"] .thl,.thc[data-th="light"] .thn{background:#fff;box-shadow:inset 0 0 0 1px rgba(120,70,30,.18),0 2px 6px rgba(120,70,30,.18)}
+.thc[data-th="gray"] .thg{background:radial-gradient(120% 70% at 50% -8%,#74716e,#4a4744 46%,#33302e)}
+.thc[data-th="gray"] .thh{background:#ffc477}.thc[data-th="gray"] .thl,.thc[data-th="gray"] .thn{background:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
 .fsr{display:flex;gap:10px;margin-top:10px}
 .fsb{all:unset;box-sizing:border-box;flex:1;height:56px;border-radius:16px;display:grid;place-items:center;cursor:pointer;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--fg);font-weight:600;transition:background-color .3s var(--ease,ease),box-shadow .3s var(--ease,ease)}
 .fsb.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--acf);border-color:transparent;box-shadow:0 8px 20px -10px var(--ac)}
@@ -1083,3 +1084,63 @@ html[dir=rtl] .shelf .chv.on{transform:rotate(90deg)}
 .card.glass[data-a="tog"]{content-visibility:auto;contain-intrinsic-size:auto 210px}
 .card.hc .cbw i{inset:-14%;filter:blur(20px) saturate(1.35) brightness(.78)}
 .card.glass[data-a="tog"]{transform:translateZ(0)}
+
+/* ===================================================================
+   0.3.9-54 · Pantalla y texto: fondo continuo a toda la altura, sin
+   hueco muerto, bases asentadas y luz de la tarjeta Tema uniforme
+   ========================================================================== */
+/* Fondo propio de la pantalla: una sola capa continua (sin la costura del
+   suelo del fondo general), rígida y a la altura real de la pantalla */
+.dispv{position:relative;display:flex;flex-direction:column;gap:14px;
+  min-height:calc(var(--fullh,100dvh) - var(--nv,84px) - var(--pd,0px) - 84px)}
+.dispv::before{content:"";position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;height:var(--fullh,100lvh);
+  z-index:-1;pointer-events:none;
+  background:radial-gradient(130% 78% at 50% -10%,var(--g1) 0%,var(--g2) 54%,var(--g3) 100%)}
+.dispv>.card{margin-bottom:0}
+/* La tarjeta de tamaño absorbe la altura útil: botones arriba y la muestra
+   anclada abajo, con el mismo aire que el resto de la app */
+.dispv>.card:last-child{flex:1;display:flex;flex-direction:column}
+.dispv .fsr{margin-top:14px}
+.dispv .fsb{height:62px}
+.dispv .fsp{flex:1;display:flex;align-items:center;margin-top:16px;padding:16px}
+/* En claro, el tamaño elegido conserva su degradado (la regla de fondo suave
+   de .fsb en claro ganaba por especificidad y lo dejaba lavado) */
+:root[data-theme="light"] .dispv .fsb.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--acf)}
+/* Tarjeta Tema limpia: superficie más sólida y uniforme, sin mancha de luz;
+   el acento queda en el anillo del tema elegido, con un resplandor corto */
+.dispv>.card:first-child{background:linear-gradient(165deg,var(--surf2),var(--surf) 58%)}
+.dispv .thp{max-height:168px}
+.dispv .thc.on .thp{box-shadow:0 0 0 2px var(--ac),0 8px 20px -10px rgba(0,0,0,.7)}
+/* Bases asentadas: aire inferior real sobre la zona segura y, en app
+   instalada, el reproductor acoplado se ancla por arriba justo sobre la
+   navegación (una sola pieza, sin hueco ni borde cuadrado flotante) */
+#bar{padding-bottom:calc(10px + max(var(--sbot,0px),env(safe-area-inset-bottom,0px)))}
+.nav{padding-bottom:10px}
+body.pdock .plus{translate:0 7px}
+html.stda .pl.dock:not(.bub){top:calc(var(--fullh,100lvh) - var(--nv,84px) - var(--pd,0px))!important;bottom:auto!important}
+html.stda body.nonav .pl.dock:not(.bub){top:calc(var(--fullh,100lvh) - var(--pd,0px) - max(0px,calc(8px + var(--sbot,0px) + var(--kb,0px) - var(--fbot,0px))))!important}
+
+/* ===== Letra grande: cálculos que escalan y bases asentadas en Safari ===== */
+/* En navegador la píldora de Safari ya ocupa la zona segura inferior: la
+   navegación se asienta justo encima con 2px de aire, sin franja sobrante.
+   En app instalada se conserva el aire de siempre (10px + zona segura). */
+#bar{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 2px)}
+html.stda #bar{padding-bottom:calc(10px + max(var(--sbot,0px),env(safe-area-inset-bottom,0px)))}
+/* Metas y títulos de fila en una sola línea: recorte elegante, la fila no crece */
+.li .sm1 b,.li .sm1 .mut,.card.glass .sm1 .mut{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .ldt{white-space:nowrap}
+/* Chips de filtro a letra constante (la de fs1): la etiqueta se lee entera;
+   si un idioma necesita dos líneas, la fila de la rejilla iguala alturas y
+   el espaciador sigue a la cabecera (ResizeObserver), sin solapes */
+.qftab .pill{font-size:calc(.76rem/var(--fs))}
+.qftab .pill .qlb{min-width:0}
+/* Placeholder del buscador a tamaño constante: se lee completo en todo tamaño */
+.sbx .q::placeholder{font-size:calc(.82em/max(var(--fs),1));text-overflow:ellipsis}
+.hd .sbx .q{padding-inline-end:40px}
+/* La última sección agrupada ocupa hasta las bases: sin banda muerta bajo la tarjeta */
+#res.grp .shsec{display:flex;flex-direction:column}
+#res.grp .shsec:not(.off):last-of-type{flex:1}
+#res.grp .shsec .shbody{flex:1}
+#res.grp .shsec .shbin>.lwrap{height:100%;box-sizing:border-box}
+/* Tarjetas con content-visibility: la altura reservada escala con la letra */
+.card.glass[data-a="tog"]{contain-intrinsic-size:auto calc(210px*var(--fs))}
