@@ -1117,4 +1117,30 @@ html[dir=rtl] .shelf .chv.on{transform:rotate(90deg)}
 #bar{padding-bottom:calc(10px + max(var(--sbot,0px),env(safe-area-inset-bottom,0px)))}
 .nav{padding-bottom:10px}
 body.pdock .plus{translate:0 7px}
-html.stda .pl.dock:not(.bub){top:calc(var(--fullh,100lvh) - var(--nv,84px) - var(--pd,0px));bottom:auto!important}
+html.stda .pl.dock:not(.bub){top:calc(var(--fullh,100lvh) - var(--nv,84px) - var(--pd,0px))!important;bottom:auto!important}
+html.stda body.nonav .pl.dock:not(.bub){top:calc(var(--fullh,100lvh) - var(--pd,0px) - max(0px,calc(8px + var(--sbot,0px) + var(--kb,0px) - var(--fbot,0px))))!important}
+
+/* ===== Letra grande: cálculos que escalan y bases asentadas en Safari ===== */
+/* En navegador la píldora de Safari ya ocupa la zona segura inferior: la
+   navegación se asienta justo encima con 2px de aire, sin franja sobrante.
+   En app instalada se conserva el aire de siempre (10px + zona segura). */
+#bar{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 2px)}
+html.stda #bar{padding-bottom:calc(10px + max(var(--sbot,0px),env(safe-area-inset-bottom,0px)))}
+/* Metas y títulos de fila en una sola línea: recorte elegante, la fila no crece */
+.li .sm1 b,.li .sm1 .mut,.card.glass .sm1 .mut{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .ldt{white-space:nowrap}
+/* Chips de filtro a letra constante (la de fs1): la etiqueta se lee entera;
+   si un idioma necesita dos líneas, la fila de la rejilla iguala alturas y
+   el espaciador sigue a la cabecera (ResizeObserver), sin solapes */
+.qftab .pill{font-size:calc(.76rem/var(--fs))}
+.qftab .pill .qlb{min-width:0}
+/* Placeholder del buscador a tamaño constante: se lee completo en todo tamaño */
+.sbx .q::placeholder{font-size:calc(.82em/max(var(--fs),1));text-overflow:ellipsis}
+.hd .sbx .q{padding-inline-end:40px}
+/* La última sección agrupada ocupa hasta las bases: sin banda muerta bajo la tarjeta */
+#res.grp .shsec{display:flex;flex-direction:column}
+#res.grp .shsec:not(.off):last-of-type{flex:1}
+#res.grp .shsec .shbody{flex:1}
+#res.grp .shsec .shbin>.lwrap{height:100%;box-sizing:border-box}
+/* Tarjetas con content-visibility: la altura reservada escala con la letra */
+.card.glass[data-a="tog"]{contain-intrinsic-size:auto calc(210px*var(--fs))}
