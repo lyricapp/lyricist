@@ -8600,7 +8600,20 @@ function armSeq(done){
 }
 function arm(){/* el desbloqueo vive en start() (armSeq); aquí no se toca el nativo con la música sonando */}
 function armRetry(){/* el desbloqueo se reintenta solo en el próximo start() */}
-{const l0=loadTrack;loadTrack=async function(id){const r=await l0.apply(this,arguments);prep(id);return r}}
+/* Desbloqueo dentro del gesto: loadTrack nace de un toque (botón de
+   beat, abrir canción) y su arranque síncrono aún está dentro del
+   gesto; ahí el play() del nativo sí cuenta como activación. Si se
+   espera a que termine la carga asíncrona, el gesto se pierde y iOS
+   rechaza el play en segundo plano. */
+function armGesture(){
+  if(bg||unlocked||arming||!fa.src)return;
+  try{fa.muted=false;fa.volume=0;const p=fa.play();if(p&&p.then)p.then(()=>{unlocked=true;try{fa.pause()}catch(e){}fa.volume=1}).catch(()=>{fa.volume=1})}catch(e){fa.volume=1}
+}
+{const l0=loadTrack;loadTrack=async function(id){armGesture();const r=await l0.apply(this,arguments);prep(id);return r}}
+/* Mantener el nativo caliente en la posición exacta mientras suena
+   WebAudio: al bloquear, el traspaso es un play() inmediato, sin
+   buscar posición ni esperar a que cargue. */
+setInterval(()=>{try{if(!bg&&unlocked&&playing&&fa.paused&&fid===curId&&buf&&Math.abs((fa.currentTime||0)-now())>1.2)fa.currentTime=Math.min(now(),Math.max(0,(fa.duration||now()+1)-0.05))}catch(e){}},1500);
 {const s0=start;start=function(){
   if(bg){/* relevo nativo activo: play manda sobre el nativo y se reintenta el traspaso a WebAudio */
     fa.play().catch(()=>{});playing=true;meta();try{pUI()}catch(e){}if(document.visibilityState==="visible")fromBg();return}
@@ -8637,8 +8650,8 @@ function toBg(){
   try{if(fa.src!==furl)fa.src=furl}catch(e){}
   fa.loop=!!loop;fa.playbackRate=rate||1;fa.muted=false;fa.volume=1;
   const seek=()=>{try{fa.currentTime=Math.min(p,(fa.duration||p+1)-0.05)}catch(e){}};
-  if(fa.readyState>=1)seek();else fa.addEventListener("loadedmetadata",seek,{once:true});
   const go=()=>{busy=false;if(document.visibilityState!=="hidden"){fa.pause();return}
+    seek();
     bg=true;pos=p;try{stopSrc()}catch(e){}playing=false;try{bgau&&bgau.pause()}catch(e){}try{vid.pause()}catch(e){}try{pUI()}catch(e){}meta()};
   const fail=()=>{/* el sistema no dejó sonar en segundo plano: el control queda
     en el elemento nativo, en pausa en el punto exacto; el play de la pantalla
@@ -8646,12 +8659,14 @@ function toBg(){
     busy=false;if(document.visibilityState!=="hidden")return;
     bg=true;pos=p;try{stopSrc()}catch(e){}playing=false;try{bgau&&bgau.pause()}catch(e){}try{fa.pause();seek()}catch(e){}try{pUI()}catch(e){}meta()};
   const tryPlay=n=>{
-    let pr;try{pr=fa.play()}catch(e){if(n<1)setTimeout(()=>{if(document.visibilityState==="hidden"&&playing)tryPlay(n+1);else busy=false},350);else fail();return}
-    if(pr&&pr.then)pr.then(go).catch(()=>{if(n<1){try{fa.load()}catch(e){}setTimeout(()=>{if(document.visibilityState==="hidden"&&playing)tryPlay(n+1);else busy=false},350)}else fail()});
+    let pr;try{pr=fa.play()}catch(e){if(n<1)setTimeout(()=>{if(document.visibilityState==="hidden"&&playing)tryPlay(n+1);else busy=false},300);else fail();return}
+    if(pr&&pr.then)pr.then(go).catch(()=>{if(n<1)setTimeout(()=>{if(document.visibilityState==="hidden"&&playing)tryPlay(n+1);else busy=false},300);else fail()});
     else go();
   };
-  if(fa.readyState>=2)tryPlay(0);
-  else{let done=false;const onC=()=>{if(done)return;done=true;fa.removeEventListener("canplay",onC);if(document.visibilityState==="hidden"&&playing)tryPlay(0);else busy=false};fa.addEventListener("canplay",onC);setTimeout(onC,1800)}
+  /* Play inmediato, sin esperar a canplay: al ocultarse, iOS puede
+     congelar la página y un play diferido nunca llega a ejecutarse.
+     La posición se ajusta al sonar (seek en go). */
+  tryPlay(0);
 }
 async function fromBg(){
   if(!bg)return;
