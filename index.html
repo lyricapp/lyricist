@@ -4762,7 +4762,8 @@ groove:'<circle class="a-pl" cx="12" cy="12" r="10.4" stroke-width=".8"/><g clas
 const mji=k=>`<svg class="mj mj-${k}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MJ[k]||""}</svg>`;
 /* la fase de todas las animaciones se ancla al reloj de la página: nunca se reinician al redibujar */
 function lockAnims(){try{document.querySelectorAll(".mj,.mbd").forEach(el=>el.getAnimations({subtree:true}).forEach(a=>{if(a.startTime!==0)a.startTime=0}))}catch(e){}}
-let lkQ=0;new MutationObserver(()=>{if(!lkQ)lkQ=requestAnimationFrame(()=>{lkQ=0;lockAnims()})}).observe(document.documentElement,{childList:true,subtree:true});
+let lkQ=0;const lkPend=new Set();
+new MutationObserver(ms=>{let any=false;ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType!==1)return;if(n.classList&&(n.classList.contains("mj")||n.classList.contains("mbd"))){lkPend.add(n);any=true}if(n.querySelectorAll)n.querySelectorAll(".mj,.mbd").forEach(el=>{lkPend.add(el);any=true})}));if(any&&!lkQ)lkQ=requestAnimationFrame(()=>{lkQ=0;lkPend.forEach(el=>{try{el.getAnimations({subtree:true}).forEach(a=>{if(a.startTime!==0)a.startTime=0})}catch(e){}});lkPend.clear()})}).observe(document.documentElement,{childList:true,subtree:true});
 /* carpetas: color de carpeta + etiqueta con ranura */
 const fdots=(a,id,cur,none)=>(none?`<button class="dot nn${cur?"":" on"}" data-a="${a}" data-id="${id}" data-v="" aria-label="${t("none")}">${ic("x")}</button>`:"")+PAL().map(c=>`<button class="dot${c===cur?" on":""}" style="background:${c}" data-a="${a}" data-id="${id}" data-v="${c}" aria-label="${t("color")}"></button>`).join("")+`<button class="dot add" data-a="labmodal" aria-label="${t("palAdd")}">${ic("plus")}</button>`;
 Object.assign(D,{fColT:"Color de la carpeta|Folder colour|文件夹颜色|لون المجلد|Warna folder",fTagT:"Etiqueta|Label|标签|التصنيف|Label"});
