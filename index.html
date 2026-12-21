@@ -2380,9 +2380,11 @@ async function loadTrack(id,quiet){
 function mediaMeta(){
   if(typeof bg!=="undefined"&&bg)return;/* en segundo plano manda el nativo (meta): no pisar sus controles ni su posición */
   if(!("mediaSession" in navigator))return;
-  const l=cur();
+  const l=cur(),sg=curSong2(),cv=sg?cov(sg):null,art=[];
+  if(cv&&cv!=="icon-512.PNG"){const m=/^data:image\/([\w.+-]+)/.exec(cv);art.push({src:/^(https?:|blob:|data:)/.test(cv)?cv:new URL(cv,location.href).href,sizes:"512x512",type:m?"image/"+m[1]:"image/png"})}
+  art.push({src:new URL("icon-192.PNG",location.href).href,sizes:"192x192",type:"image/png"},{src:new URL("icon-512.PNG",location.href).href,sizes:"512x512",type:"image/png"});
   try{
-    navigator.mediaSession.metadata=new MediaMetadata({title:(l&&l.name)||"Lyricist",artist:(S.artist&&S.artist.name)||"Lyricist",album:t("app")||"Lyricist",artwork:[{src:new URL("icon-192.PNG",location.href).href,sizes:"192x192",type:"image/png"},{src:new URL("icon-512.PNG",location.href).href,sizes:"512x512",type:"image/png"}]});
+    navigator.mediaSession.metadata=new MediaMetadata({title:(sg&&sg.title)||(l&&l.name)||"Lyricist",artist:(S.artist&&S.artist.name)||"Lyricist",album:t("app")||"Lyricist",artwork:art});
     navigator.mediaSession.playbackState=playing?"playing":"paused";
     navigator.mediaSession.setActionHandler("play",()=>{if(buf&&!playing)start()});
     navigator.mediaSession.setActionHandler("pause",()=>{if(playing)pause()});
@@ -2965,7 +2967,10 @@ function res(){
     if(G.length)h+=`<div class="mut">${t("settings")}</div>${G.map(([k,l])=>`<button class="card rs" data-a="gset" data-v="${k}">${ic("set")}${t(l)}</button>`).join("")}`;
     if(Ls.length)h+=`<div class="mut">${t("songs")}</div>`;
   }
-  const grouped=V.grp&&!q&&!fAny()&&V.ord!=="man"&&Ls.length;
+  /* Agrupar vale con cualquier orden: con orden manual, cada grupo conserva
+     el orden manual de sus canciones (antes el orden manual anulaba el
+     agrupado y el botón parecía no hacer nada tras reordenar arrastrando) */
+  const grouped=V.grp&&!q&&!fAny()&&Ls.length;
   if(grouped){[1,0,2,3].forEach(st=>{const G=Ls.filter(s=>(+((s.info||{}).status)||0)===st);if(!G.length)return;const w=G.reduce((n,s)=>n+sWords(s),0),off=!!(V.shelfOff&&V.shelfOff[st]);
     h+=`<section class="shsec${off?" off":""}" data-st="${st}"><button class="shelf" data-a="shelf" data-v="${st}" aria-expanded="${!off}" aria-label="${t("st"+st)}"><span class="badge" style="color:${STC[st]};background:${STC[st]}24">${t("st"+st)}</span><b>${G.length} ${G.length===1?t("oneSong"):t("songs")}</b><span class="mut">${w} ${t("words")}</span><span class="chv${off?"":" on"}">${ic("next")}</span></button><div class="shbody"><div class="shbin">${listWrap(G)}</div></div></section>`});const nb=nbCard();if(nb)h+=`<div class="grpfill">${nb}</div>`}
   else h+=listWrap(Ls);
@@ -2980,8 +2985,11 @@ function res(){
    lista bajo el dedo. Si hubo scroll en los últimos 200ms, el ajuste se
    aplaza hasta que el gesto se asienta; fuera del gesto se aplica al
    momento, como siempre. */
-let _scLast=0,_grpPend=0;addEventListener("scroll",()=>{_scLast=Date.now()},{passive:true});
-function grpDefer(fn){if(Date.now()-_scLast<200){if(!_grpPend){_grpPend=1;setTimeout(()=>{_grpPend=0;fn()},220)}return true}return false}
+let _scLast=0;addEventListener("scroll",()=>{_scLast=Date.now()},{passive:true});
+/* Cada ajuste aplazado se programa por su cuenta: con una sola bandera
+   compartida, grpFit y grpSpacer se tragaban el turno el uno al otro y el
+   espaciador podía quedarse sin actualizar tras un cambio de vista */
+function grpDefer(fn){if(Date.now()-_scLast<200){if(!fn._pend){fn._pend=1;setTimeout(()=>{fn._pend=0;fn()},220)}return true}return false}
 function grpFit(){if(grpDefer(grpFit))return;const el=document.querySelector("#res.grp");if(!el)return;const app=document.getElementById("app");const pb=parseFloat(getComputedStyle(app).paddingBottom)||0;const top=el.getBoundingClientRect().top+scrollY;const fh=window.__fullH?__fullH():innerHeight;const mh=Math.max(0,Math.round(fh-top-pb));if(Math.abs((parseFloat(el.style.minHeight)||0)-mh)>1)el.style.minHeight=mh+"px"}
 /* Capa fija de agrupado: el espaciador reserva en el flujo la altura exacta de
    la capa (position:fixed), medida al pintar y al cambiar el tamaño de la
@@ -2999,7 +3007,7 @@ function filterPanel(){
 }
 function home(){
   const n=(V.color?1:0)+(V.ord!=="recent"&&V.ord!=="man"?1:0)+(V.st!==""?1:0)+(V.gen?1:0)+(V.fold?1:0)+(V.aud?1:0)+(V.qf?1:0);
-  const gf=!!(V.grp&&!V.q&&!fAny()&&V.ord!=="man");
+  const gf=!!(V.grp&&!V.q&&!fAny());
   $("#app").innerHTML=`<div class="gsp${gf?" on":""}" aria-hidden="true" style="height:${window.__gspH||0}px"></div><div class="gfix${gf?" on":""}"><div class="hd"><div class="hdtop">${hmb()}<h1 class="wm${introState!=="done"?" pre":""}" dir="ltr" lang="en" aria-label="Lyricist">${HL}${[..."yricist"].map((c,i)=>`<span class="lt" style="--i:${i+1}" aria-hidden="true">${c}</span>`).join("")}</h1><div class="row" style="margin:0;flex-wrap:nowrap">${(()=>{const mo=moodOf(),rb=mo?'<b class="rb"></b>':"";return `<span class="duo dh" style="--rc:${mo?mo[1]:"var(--ac)"}"><i class="rgl gw"><b class="ra"></b>${rb}</i><i class="rgl"><b class="ra"></b>${rb}</i><button class="ib avbtn" data-a="tab" data-v="artist" aria-label="${t("profile")}"${avStyle()}>${myAvIn()}</button>${mo?`<i class="mbd sm" data-a="moodcycle" data-lp="mood:0" style="--rc:${mo[1]}">${mji(mo[0])}</i>`:""}</span>`})()}</div></div>${S.artist.name?`<div class="artwrap"><span class="artnm2"><i class="artdot"></i><b class="artname">${esc(S.artist.name)}</b></span>${hkey()}</div>`:""}
   <div class="row sr"><div class="sbx">${ic("search")}<input class="q" data-i="search" placeholder="${t("search")}" value="${esc(V.q)}" aria-label="${t("search")}"><button class="ib fbtn${V.fp||n?" on":""}" data-a="fp" aria-label="${t("filters")}">${ic("filter")}${n?`<i class="bd">${n}</i>`:""}</button></div>${V.fp?`<div class="fscr" data-a="fp"></div>`+filterPanel():""}</div></div>
   ${qfRow()}</div>
@@ -5234,7 +5242,7 @@ location.reload()},
   fp:()=>{V.fp=!V.fp;const sr=document.querySelector(".sr");if(!sr){render();return}if(V.fp){sr.insertAdjacentHTML("beforeend",`<div class="fscr" data-a="fp"></div>`+filterPanel())}else{sr.querySelectorAll(".fscr,.fpanel").forEach(x=>x.remove())}fBadge()},
   fclear:(id,v,btn)=>{V.color="";V.ord="recent";V.st="";V.gen="";V.fold="";V.aud="";V.qf="";S.sord="recent";fSave();listUI(btn)},
   qf:(id,v,btn)=>{qfApply(v,true);listUI(btn&&btn.closest(".qfr"))},
-  grp:(id,v,btn)=>{V.grp=!V.grp;S.grp=V.grp;save();listUI(btn)},
+  grp:(id,v,btn)=>{V.grp=!V.grp;S.grp=V.grp;save();_scLast=0;listUI(btn)},
   vw:(id,v,btn)=>{V.view=v==="list"?"list":"cards";S.view=V.view;save();listUI(btn&&btn.closest(".qfr"))},
   shelf:(id,v,btn)=>{const sec=btn&&btn.closest(".shsec");V.shelfOff=V.shelfOff||{};const off=!V.shelfOff[v];if(off)V.shelfOff[v]=1;else delete V.shelfOff[v];S.shelfOff=V.shelfOff;save();if(sec){const top0=btn.getBoundingClientRect().top;sec.classList.toggle("off",off);btn.setAttribute("aria-expanded",!off);const ch=btn.querySelector(".chv");if(ch)ch.classList.toggle("on",!off);/* la cabecera tocada no se mueve: durante la animación se compensa el scroll para que quede clavada en su sitio (si el navegador recorta el scroll al plegar, el contenido saltaría) */if(!RMQ.matches){const t0=performance.now();let stop=false;const offFn=()=>{stop=true};addEventListener("touchstart",offFn,{passive:true,once:true});addEventListener("wheel",offFn,{passive:true,once:true});const step=()=>{if(stop)return;const d=btn.getBoundingClientRect().top-top0;if(Math.abs(d)>0.5)scrollBy(0,d);if(performance.now()-t0<450)requestAnimationFrame(step)};requestAnimationFrame(step)}}else render()},
   nbgo:(id,v)=>{qfApply(v,false);V.lf=null;V.name="home";V.menu=false;render();scrollTo(0,0)},
@@ -8582,7 +8590,7 @@ if(typeof loadTrack!=="function"||typeof start!=="function")return;
 const MS="mediaSession" in navigator?navigator.mediaSession:null;
 const fa=document.createElement("audio");fa.id="bgfile";fa.preload="auto";fa.setAttribute("playsinline","");fa.setAttribute("webkit-playsinline","");fa.style.cssText="position:fixed;left:-10px;top:-10px;width:1px;height:1px;opacity:0;pointer-events:none";document.body.appendChild(fa);
 try{fa.preservesPitch=false;fa.webkitPreservesPitch=false;fa.mozPreservesPitch=false}catch(e){}
-let furl=null,fid=null,bg=false,busy=false,unlocked=false,prepP=null;
+let furl=null,fid=null,bg=false,busy=false,unlocked=false,prepP=null,bgSeq=0;
 const MIME={mp3:"audio/mpeg",m4a:"audio/mp4",aac:"audio/aac",wav:"audio/wav",flac:"audio/flac",ogg:"audio/ogg",opus:"audio/ogg",webm:"audio/webm",mp4:"audio/mp4"};
 const mimeOf=l=>{if(l.mime&&/^audio\//.test(l.mime))return l.mime;const m=/\.([a-z0-9]+)$/i.exec(l.name||"");return m&&MIME[m[1].toLowerCase()]||l.mime||"audio/mpeg"};
 const drop=()=>{if(furl){try{URL.revokeObjectURL(furl)}catch(e){}}furl=null;fid=null};
@@ -8647,7 +8655,7 @@ function armGesture(){
 setInterval(()=>{try{if(!bg&&unlocked&&playing&&fa.paused&&fid===curId&&buf&&Math.abs((fa.currentTime||0)-now())>1.2)fa.currentTime=Math.min(now(),Math.max(0,(fa.duration||now()+1)-0.05))}catch(e){}},1500);
 {const s0=start;start=function(){
   if(bg){/* relevo nativo activo: play manda sobre el nativo y se reintenta el traspaso a WebAudio */
-    fa.play().catch(()=>{});playing=true;meta();try{pUI()}catch(e){}if(document.visibilityState==="visible")fromBg();return}
+    bgSeq++;fa.play().catch(()=>{});playing=true;meta();try{pUI()}catch(e){}if(document.visibilityState==="visible")fromBg();return}
   if(arming)return;
   if(!unlocked&&furl&&fid===curId&&buf){
     arming=true;armCancel=false;const args=arguments,self=this;
@@ -8657,7 +8665,7 @@ setInterval(()=>{try{if(!bg&&unlocked&&playing&&fa.paused&&fid===curId&&buf&&Mat
   try{fa.pause()}catch(e){}/* una sola ruta audible: el nativo nunca suena junto a WebAudio */
   const r=s0.apply(this,arguments);return r}}
 {const p0=pause;pause=function(){
-  if(bg){try{fa.pause()}catch(e){}playing=false;pos=fa.currentTime||pos;meta();try{pUI()}catch(e){}return}
+  if(bg){bgSeq++;try{fa.pause()}catch(e){}playing=false;pos=fa.currentTime||pos;meta();try{pUI()}catch(e){}return}
   /* la pausa detiene TODAS las rutas: también el nativo precargado y un
      desbloqueo en curso, para que nunca quede una sonando */
   if(arming)armCancel=true;
@@ -8665,18 +8673,29 @@ setInterval(()=>{try{if(!bg&&unlocked&&playing&&fa.paused&&fid===curId&&buf&&Mat
   return p0.apply(this,arguments)}}
 if(typeof curId!=="undefined"&&curId)setTimeout(()=>prep(curId),1500);
 function meta(){
-  if(!MS)return;const l=typeof cur==="function"?cur():null,d=isFinite(fa.duration)&&fa.duration>0?fa.duration:(buf?buf.duration:0);
-  try{MS.metadata=new MediaMetadata({title:(l&&l.name)||"Lyricist",artist:(S.artist&&S.artist.name)||"Lyricist",album:"Lyricist",artwork:[{src:new URL("icon-192.PNG",location.href).href,sizes:"192x192",type:"image/png"},{src:new URL("icon-512.PNG",location.href).href,sizes:"512x512",type:"image/png"}]});
+  if(!MS)return;const l=typeof cur==="function"?cur():null,sg=typeof curSong2==="function"?curSong2():null,d=isFinite(fa.duration)&&fa.duration>0?fa.duration:(buf?buf.duration:0);
+  const cv=sg&&typeof cov==="function"?cov(sg):null,art=[];
+  if(cv&&cv!=="icon-512.PNG"){const m=/^data:image\/([\w.+-]+)/.exec(cv);art.push({src:/^(https?:|blob:|data:)/.test(cv)?cv:new URL(cv,location.href).href,sizes:"512x512",type:m?"image/"+m[1]:"image/png"})}
+  art.push({src:new URL("icon-192.PNG",location.href).href,sizes:"192x192",type:"image/png"},{src:new URL("icon-512.PNG",location.href).href,sizes:"512x512",type:"image/png"});
+  try{MS.metadata=new MediaMetadata({title:(sg&&sg.title)||(l&&l.name)||"Lyricist",artist:(S.artist&&S.artist.name)||"Lyricist",album:"Lyricist",artwork:art});
     MS.playbackState=fa.paused?"paused":"playing";
-    MS.setActionHandler("play",()=>{fa.play().catch(()=>{})});
-    MS.setActionHandler("pause",()=>{fa.pause()});
-    MS.setActionHandler("seekto",e=>{if(e.seekTime==null)return;if(e.fastSeek&&typeof fa.fastSeek==="function")fa.fastSeek(e.seekTime);else fa.currentTime=e.seekTime});
-    MS.setActionHandler("seekbackward",e=>{fa.currentTime=Math.max(0,fa.currentTime-(e.seekOffset||10))});
-    MS.setActionHandler("seekforward",e=>{fa.currentTime=Math.min(d||fa.currentTime,fa.currentTime+(e.seekOffset||10))});
+    /* play/pausa pasan por start()/pause() (los envoltorios de este bloque):
+       en segundo plano mandan sobre el nativo y mantienen posición e
+       interfaz coherentes; la pausa de la pantalla bloqueada actualiza
+       también playbackState vía meta() */
+    MS.setActionHandler("play",()=>{try{start()}catch(e){}});
+    MS.setActionHandler("pause",()=>{try{pause()}catch(e){}});
+    MS.setActionHandler("seekto",e=>{if(e.seekTime==null)return;if(e.fastSeek&&typeof fa.fastSeek==="function")fa.fastSeek(e.seekTime);else fa.currentTime=e.seekTime;meta()});
+    MS.setActionHandler("seekbackward",e=>{fa.currentTime=Math.max(0,fa.currentTime-(e.seekOffset||10));meta()});
+    MS.setActionHandler("seekforward",e=>{fa.currentTime=Math.min(d||fa.currentTime,fa.currentTime+(e.seekOffset||10));meta()});
     if(MS.setPositionState&&d)MS.setPositionState({duration:d,playbackRate:fa.playbackRate||1,position:Math.min(fa.currentTime||0,d)});
   }catch(e){}
 }
-["play","pause","seeked","ratechange","loadedmetadata","durationchange"].forEach(ev=>fa.addEventListener(ev,()=>{if(bg)meta()}));
+/* mediaMeta() (motor WebAudio) no debe pisar la sesión nativa en segundo
+   plano: su guarda `typeof bg` nunca veía el bg de este bloque (ámbito
+   distinto) y dejaba playbackState="paused" con la música sonando */
+if(typeof mediaMeta==="function"){const mm0=mediaMeta;mediaMeta=function(){if(bg){meta();return}mm0()}}
+["play","playing","pause","seeked","ratechange","loadedmetadata","durationchange"].forEach(ev=>fa.addEventListener(ev,()=>{if(bg)meta()}));
 let _mt=0;fa.addEventListener("timeupdate",()=>{if(!bg)return;const n=Date.now();if(n-_mt<2000)return;_mt=n;meta()});
 function toBg(){
   if(bg||busy||!playing||!buf)return;
@@ -8690,12 +8709,22 @@ function toBg(){
   const go=()=>{if(!busy)return;busy=false;clearWd();if(document.visibilityState!=="hidden"){fa.pause();return}
     /* primero se silencia WebAudio y después se ajusta la posición:
        nunca suenan las dos rutas a la vez */
-    bg=true;pos=p;try{stopSrc()}catch(e){}playing=false;try{bgau&&bgau.pause()}catch(e){}try{vid.pause()}catch(e){}seek();try{pUI()}catch(e){}meta()};
+    bg=true;pos=p;try{stopSrc()}catch(e){}playing=false;try{bgau&&bgau.pause()}catch(e){}try{vid.pause()}catch(e){}seek();
+    /* iOS retira la tarjeta de reproducción al pausar bgau (el elemento que
+       la sostenía vía MediaStream): el nativo debe quedar sonando DESPUÉS de
+       ese apagado y la sesión reafirmada tras asentarse el seek, o la
+       pantalla bloqueada se queda sin controles aunque la música suene */
+    try{if(fa.paused&&!fa.ended)fa.play().catch(()=>{})}catch(e){}
+    try{pUI()}catch(e){}meta();
+    const hid=++bgSeq;setTimeout(()=>{if(hid!==bgSeq||!bg||document.visibilityState!=="hidden")return;try{if(fa.paused&&!fa.ended)fa.play().catch(()=>{})}catch(e){}meta()},450)};
   const fail=()=>{/* el sistema no dejó sonar en segundo plano: el control queda
     en el elemento nativo, en pausa en el punto exacto; el play de la pantalla
     de bloqueo sí tiene activación del usuario y reanuda desde ahí */
     if(!busy)return;busy=false;clearWd();if(document.visibilityState!=="hidden")return;
-    bg=true;pos=p;try{stopSrc()}catch(e){}playing=false;try{bgau&&bgau.pause()}catch(e){}try{fa.pause();seek()}catch(e){}try{pUI()}catch(e){}meta()};
+    bg=true;pos=p;try{stopSrc()}catch(e){}playing=false;try{bgau&&bgau.pause()}catch(e){}try{fa.pause();seek()}catch(e){}try{pUI()}catch(e){}meta();
+    /* reafirmar la sesión en pausa tras asentarse el apagado de WebAudio:
+       la tarjeta con su botón de play es la vía de recuperación */
+    const hid=++bgSeq;setTimeout(()=>{if(hid===bgSeq&&bg&&document.visibilityState==="hidden")meta()},450)};
   const tryPlay=n=>{
     let pr;try{pr=fa.play()}catch(e){if(n<1)setTimeout(()=>{if(document.visibilityState==="hidden"&&playing)tryPlay(n+1);else busy=false},300);else fail();return}
     /* iOS puede dejar la promesa de play() sin resolver con el audio ya
@@ -8717,7 +8746,7 @@ let fbBusy=false;
 async function fromBg(){
   /* un solo traspaso de vuelta a la vez: dos fromBg simultáneos dejaban
      `playing` desincronizado de la fuente real y la pausa sin efecto */
-  if(!bg||fbBusy)return;fbBusy=true;
+  if(!bg||fbBusy)return;fbBusy=true;bgSeq++;
   /* la interfaz refleja lo que suena desde el primer instante, sin esperar
      a que el contexto reanude */
   playing=!fa.paused&&!fa.ended;pos=fa.currentTime||pos;try{pUI()}catch(e){}
