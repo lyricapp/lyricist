@@ -2376,6 +2376,7 @@ async function loadTrack(id,quiet){
 
 /* ---------- v27e: reproducción en segundo plano y control del bloqueo ---------- */
 function mediaMeta(){
+  if(typeof bg!=="undefined"&&bg)return;/* en segundo plano manda el nativo (meta): no pisar sus controles ni su posición */
   if(!("mediaSession" in navigator))return;
   const l=cur();
   try{
@@ -8569,44 +8570,47 @@ async function prep(id){
     if(ab&&ab.byteLength===0){/* buffer separado por una decodificación anterior: pedir una copia fresca */v=await aget(id);const a2=v instanceof ArrayBuffer?v:(v&&v.ab);if(a2&&a2.byteLength)ab=a2}
     if(!ab||!ab.byteLength||curId!==id||bg)return;
     drop();furl=URL.createObjectURL(new Blob([ab],{type:mt}));fid=id;if(!arming){fa.src=furl;try{fa.load()}catch(e){}}
-    /* si la preparación termina con la música ya sonando en primer plano,
-       desbloquear el elemento ahora (antes nadie lo desbloqueaba y al salir
-       de la app el play() en segundo plano era rechazado) */
-    if(playing&&fid===curId&&document.visibilityState==="visible")arm();
+    /* si la preparación termina con la música sonando, el nativo no se
+       toca (sonaría doble): el desbloqueo ocurre en el próximo start() */
   }catch(e){}
   })();
   try{await prepP}finally{prepP=null}
 }
 /* el reproductor nativo se «desbloquea» con el mismo toque que inicia la reproducción */
-let arming=false,SIL=null;
-function silUrl(){
-  if(SIL)return SIL;
-  const sr=8000,n=sr/20,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
-  w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
-  SIL=URL.createObjectURL(new Blob([b],{type:"audio/wav"}));return SIL;
-}
-function arm(){
-  if(bg||unlocked||arming)return;
-  /* Desbloqueo inaudible: el nativo reproduce un silencio de 50 ms
-     durante el gesto. iOS cuenta ese play() como activación del
-     usuario y permite el play en segundo plano, pero no suena nada:
-     nunca coincide con WebAudio. Antes se desbloqueaba con el propio
-     beat a volumen 0, que en iPhone se ignora y sonaba doble. */
-  arming=true;
-  const restore=()=>{arming=false;try{if(furl&&fid===curId)fa.src=furl}catch(e){}};
+let arming=false;
+/* Desbloqueo del nativo sin doble sonido: solo ocurre dentro de
+   start(), ANTES de que suene WebAudio. El nativo reproduce el beat
+   real un instante en la posición exacta (en iPhone el volumen 0 se
+   ignora, pero suena solo, sin WebAudio encima), se pausa, la
+   posición pasa a WebAudio y entonces arranca. Nunca coinciden.
+   Desbloquear con un silencio no servía: iOS no lo contaba como
+   reproducción y la pantalla de bloqueo quedaba sin control. */
+function armSeq(done){
   try{
-    fa.muted=false;fa.volume=1;fa.src=silUrl();
+    if(fa.src!==furl)fa.src=furl;
+    fa.muted=false;fa.volume=0;
+    try{const t=pos%buf.duration;fa.currentTime=Math.min(t,Math.max(0,(isFinite(fa.duration)&&fa.duration?fa.duration:t+1)-0.05))}catch(e){}
+    let fin=false;
+    const go=()=>{if(fin)return;fin=true;fa.removeEventListener("playing",go);try{pos=Math.min(Math.max(0,fa.currentTime||pos),buf.duration-0.01)}catch(e){}try{fa.pause()}catch(e){}fa.volume=1;unlocked=true;done()};
+    fa.addEventListener("playing",go);
     const p=fa.play();
-    if(p&&p.then)p.then(()=>{unlocked=true;try{fa.pause()}catch(e){}restore()}).catch(()=>{restore();armRetry()});
-    else{unlocked=true;restore()}
-  }catch(e){restore();armRetry()}
+    if(p&&p.then)p.catch(()=>{if(fin)return;fin=true;fa.removeEventListener("playing",go);fa.volume=1;done()});
+    setTimeout(()=>{if(!fin)go()},700);
+  }catch(e){fa.volume=1;done()}
 }
-function armRetry(){addEventListener("pointerdown",()=>{if(playing&&!bg)arm()},{once:true})}
+function arm(){/* el desbloqueo vive en start() (armSeq); aquí no se toca el nativo con la música sonando */}
+function armRetry(){/* el desbloqueo se reintenta solo en el próximo start() */}
 {const l0=loadTrack;loadTrack=async function(id){const r=await l0.apply(this,arguments);prep(id);return r}}
 {const s0=start;start=function(){
   if(bg){/* relevo nativo activo: play manda sobre el nativo y se reintenta el traspaso a WebAudio */
     fa.play().catch(()=>{});playing=true;meta();try{pUI()}catch(e){}if(document.visibilityState==="visible")fromBg();return}
-  const r=s0.apply(this,arguments);arm();return r}}
+  if(arming)return;
+  if(!unlocked&&furl&&fid===curId&&buf){
+    arming=true;const args=arguments,self=this;
+    armSeq(()=>{arming=false;s0.apply(self,args)});
+    return;
+  }
+  const r=s0.apply(this,arguments);return r}}
 {const p0=pause;pause=function(){
   if(bg){try{fa.pause()}catch(e){}playing=false;pos=fa.currentTime||pos;meta();try{pUI()}catch(e){}return}
   return p0.apply(this,arguments)}}
@@ -8635,12 +8639,12 @@ function toBg(){
   const seek=()=>{try{fa.currentTime=Math.min(p,(fa.duration||p+1)-0.05)}catch(e){}};
   if(fa.readyState>=1)seek();else fa.addEventListener("loadedmetadata",seek,{once:true});
   const go=()=>{busy=false;if(document.visibilityState!=="hidden"){fa.pause();return}
-    bg=true;pos=p;try{stopSrc()}catch(e){}playing=false;try{bgau&&bgau.pause()}catch(e){}try{vid.pause()}catch(e){}meta();try{pUI()}catch(e){}};
+    bg=true;pos=p;try{stopSrc()}catch(e){}playing=false;try{bgau&&bgau.pause()}catch(e){}try{vid.pause()}catch(e){}try{pUI()}catch(e){}meta()};
   const fail=()=>{/* el sistema no dejó sonar en segundo plano: el control queda
     en el elemento nativo, en pausa en el punto exacto; el play de la pantalla
     de bloqueo sí tiene activación del usuario y reanuda desde ahí */
     busy=false;if(document.visibilityState!=="hidden")return;
-    bg=true;pos=p;try{stopSrc()}catch(e){}playing=false;try{bgau&&bgau.pause()}catch(e){}try{fa.pause();seek()}catch(e){}meta();try{pUI()}catch(e){}};
+    bg=true;pos=p;try{stopSrc()}catch(e){}playing=false;try{bgau&&bgau.pause()}catch(e){}try{fa.pause();seek()}catch(e){}try{pUI()}catch(e){}meta()};
   const tryPlay=n=>{
     let pr;try{pr=fa.play()}catch(e){if(n<1)setTimeout(()=>{if(document.visibilityState==="hidden"&&playing)tryPlay(n+1);else busy=false},350);else fail();return}
     if(pr&&pr.then)pr.then(go).catch(()=>{if(n<1){try{fa.load()}catch(e){}setTimeout(()=>{if(document.visibilityState==="hidden"&&playing)tryPlay(n+1);else busy=false},350)}else fail()});
