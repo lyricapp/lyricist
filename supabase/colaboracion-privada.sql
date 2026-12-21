@@ -142,7 +142,7 @@ begin
   insert into public.private_collabs (owner_id, guest_id, title, lyrics, info, color, last_editor)
   values (me, p_guest, left(coalesce(p_title, ''), 120),
           coalesce(p_lyrics, '[]'::jsonb), coalesce(p_info, '{}'::jsonb),
-          case when p_color ~ '^#[0-9a-fA-F]{6}$' then p_color else null end)
+          case when p_color ~ '^#[0-9a-fA-F]{6}$' then p_color else null end, me)
   returning id into nid;
   perform public.pc_notify(p_guest, 'pc_invite', me, nid, p_title);
   return nid;
