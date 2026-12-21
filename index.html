@@ -1022,10 +1022,9 @@ body.kbo .ovc,body.kbo .tipf{bottom:calc(var(--kb,0px) + 12px)}
 .sth h3{margin:0;font-size:.95rem}
 .stc{display:flex;align-items:flex-end;gap:3px;height:120px;padding-top:6px}
 .stb{all:unset;flex:1;height:100%;display:flex;align-items:flex-end;cursor:pointer;-webkit-tap-highlight-color:transparent;min-width:0}
-.stb i{display:block;width:100%;height:max(3px,var(--h));border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--ac),color-mix(in srgb,var(--ac2) 55%,transparent));opacity:.55;transform-origin:50% 100%;animation:stGrow .7s var(--sp) both;animation-delay:calc(var(--i)*16ms);transition:opacity .25s var(--ease)}
+.stb i{display:block;width:100%;height:3px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--ac),color-mix(in srgb,var(--ac2) 55%,transparent));opacity:.55;transition:height .6s var(--sp),opacity .25s var(--ease);transition-delay:calc(var(--i)*16ms),0s}
 .stb.td i{opacity:.8}
 .stb.on i{opacity:1;box-shadow:0 0 12px -2px var(--ac)}
-@keyframes stGrow{from{transform:scaleY(0)}to{transform:none}}
 .stax{display:flex;justify-content:space-between;color:var(--mut);font-size:.68rem;margin-top:6px}
 .stsel{font-size:.82rem;min-height:1.2em;margin-top:8px}
 .str{display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer}
@@ -1048,7 +1047,7 @@ body.kbo .ovc,body.kbo .tipf{bottom:calc(var(--kb,0px) + 12px)}
 .tro.ok .tic{color:#2a1405;background:radial-gradient(circle at 35% 30%,#ffe7b8,#f0b46a 55%,#c9772f);box-shadow:0 0 18px -4px #f0b46a,inset 0 1px 0 rgba(255,255,255,.5);animation:trGlow 3.6s ease-in-out infinite}
 @keyframes trGlow{50%{box-shadow:0 0 26px -2px #f0b46a,inset 0 1px 0 rgba(255,255,255,.5)}}
 :root[data-theme="light"] .tro .tic{background:#efe6dc;box-shadow:inset 0 2px 5px rgba(60,40,20,.18)}
-@media (prefers-reduced-motion:reduce){.tro.ok .tic,.stb i{animation:none}}
+@media (prefers-reduced-motion:reduce){.tro.ok .tic{animation:none}.stb i{transition:none}}
 
 /* ===== v37 ===== */
 /* luz de la tarjeta: dentro de la tarjeta, bajo la foto y la letra, pegada a la línea del tiempo */
@@ -2975,11 +2974,19 @@ function res(){
   const gfx=document.querySelector(".gfix");if(gfx)gfx.classList.toggle("on",!!grouped);
   if(el._h===h){grpFit();grpSpacer();return}el._h=h;el.innerHTML=h;grpFit();grpSpacer();gObserve();
 }
-function grpFit(){const el=document.querySelector("#res.grp");if(!el)return;const app=document.getElementById("app");const pb=parseFloat(getComputedStyle(app).paddingBottom)||0;const top=el.getBoundingClientRect().top+scrollY;const fh=window.__fullH?__fullH():innerHeight;const mh=Math.max(0,Math.round(fh-top-pb));if(Math.abs((parseFloat(el.style.minHeight)||0)-mh)>1)el.style.minHeight=mh+"px"}
+/* Ningún cambio de layout durante el desplazamiento: en Safari el colapso
+   de su barra dispara resize a mitad de gesto y grpFit/grpSpacer cambiaban
+   minHeight/altura del espaciador (y con ello scrollHeight), empujando la
+   lista bajo el dedo. Si hubo scroll en los últimos 200ms, el ajuste se
+   aplaza hasta que el gesto se asienta; fuera del gesto se aplica al
+   momento, como siempre. */
+let _scLast=0,_grpPend=0;addEventListener("scroll",()=>{_scLast=Date.now()},{passive:true});
+function grpDefer(fn){if(Date.now()-_scLast<200){if(!_grpPend){_grpPend=1;setTimeout(()=>{_grpPend=0;fn()},220)}return true}return false}
+function grpFit(){if(grpDefer(grpFit))return;const el=document.querySelector("#res.grp");if(!el)return;const app=document.getElementById("app");const pb=parseFloat(getComputedStyle(app).paddingBottom)||0;const top=el.getBoundingClientRect().top+scrollY;const fh=window.__fullH?__fullH():innerHeight;const mh=Math.max(0,Math.round(fh-top-pb));if(Math.abs((parseFloat(el.style.minHeight)||0)-mh)>1)el.style.minHeight=mh+"px"}
 /* Capa fija de agrupado: el espaciador reserva en el flujo la altura exacta de
    la capa (position:fixed), medida al pintar y al cambiar el tamaño de la
    ventana — nunca durante el desplazamiento, para que nada salte. */
-function grpSpacer(){const gf=document.querySelector(".gfix"),sp=document.querySelector(".gsp");if(!gf||!sp)return;const on=gf.classList.contains("on");sp.classList.toggle("on",on);if(!on){sp.style.height="";return}const h=gf.offsetHeight;window.__gspH=h;if(Math.abs((parseFloat(sp.style.height)||0)-h)>0.5)sp.style.height=h+"px"}
+function grpSpacer(){if(grpDefer(grpSpacer))return;const gf=document.querySelector(".gfix"),sp=document.querySelector(".gsp");if(!gf||!sp)return;const on=gf.classList.contains("on");sp.classList.toggle("on",on);if(!on){sp.style.height="";return}const h=gf.offsetHeight;window.__gspH=h;if(Math.abs((parseFloat(sp.style.height)||0)-h)>0.5)sp.style.height=h+"px"}
 addEventListener("resize",()=>{try{grpSpacer()}catch(e){}});addEventListener("orientationchange",()=>setTimeout(()=>{try{grpSpacer()}catch(e){}},80));
 try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{try{grpSpacer()}catch(e){}})}catch(e){}
 function filterPanel(){
@@ -3839,7 +3846,7 @@ function statsV(){
   <div class="stbarx"><i id="stlvb" data-w="${pc.toFixed(1)}"></i></div><span class="mut">${t("rk"+rxRank(l))} · ${fnum(Math.max(0,hi-xp))} XP ${t("stNext")} ${l+1}</span></div>
   <div class="stg">${tile(R.songs,"songs")}${tile(R.done,"stDone")}${tile(R.words,"stWords")}${tile(R.rhy,"rhymes")}${tile(R.streak,"stStreak")}${tile(R.beats,"stBeats")}</div>
   <div class="card"><div class="sth"><h3>${t("stAct")}</h3><div class="seg2">${[7,14,30].map(n=>`<button class="${rng===n?"on":""}" data-a="strng" data-v="${n}">${n}</button>`).join("")}</div></div>
-  <div class="stc">${days.map(([k,v],i)=>`<button class="stb${i===rng-1?" td":""}${V.stsel===k?" on":""}" data-a="stbar" data-v="${k}" style="--h:${(v/mx*100).toFixed(1)}%;--i:${i}" aria-label="${k}: ${v}"><i></i></button>`).join("")}</div>
+  <div class="stc">${days.map(([k,v],i)=>`<button class="stb${i===rng-1?" td":""}${V.stsel===k?" on":""}" data-a="stbar" data-v="${k}" style="--i:${i}" aria-label="${k}: ${v}"><i data-hpx="${Math.max(3,Math.round(v/mx*114))}" style="height:3px"></i></button>`).join("")}</div>
   <div class="stax"><span>${days[0][0].slice(5).split("-").reverse().join("/")}</span><span>${t("stToday")}</span></div>
   <div class="stsel mut" id="stsel">${V.stsel&&days.some(x=>x[0]===V.stsel)?stSelTxt(V.stsel):`${t("stActS")} · <b>${fnum(tot)}</b>`}</div></div>
   ${last?`<div class="card"><div class="sth"><h3>${t("stLast")}</h3></div>${songRow(last,whenS(last.updated||Date.now()))}</div>`:""}
@@ -3847,7 +3854,7 @@ function statsV(){
   <div class="card"><div class="sth"><h3>${t("stState")}</h3></div><div class="stch">${[0,1,2,3].map(i=>`<span>${t("st"+i)}<b>${R.st[i]||0}</b></span>`).join("")}</div>
   ${Object.keys(R.lang).length?`<div class="sth" style="margin-top:14px"><h3>${t("stLang")}</h3></div><div class="stch">${Object.entries(R.lang).map(([k,v])=>`<span>${t(LN[k]||"stOther")}<b>${v}</b></span>`).join("")}</div>`:""}</div>
   <div class="card"><div class="sth"><h3>${t("trophies")}</h3><span class="mut">${nOk}/${TROS.length} ${t("stUnl")}</span></div><div class="trg">${TROS.map(([id,icn,g,f])=>{const ok=!!S.st.tr[id],v=Math.min(g,f(R));return `<div class="tro${ok?" ok":""}" title="${esc(t("trd_"+id))}"><span class="tic">${ic(icn)}</span><b>${t("tr_"+id)}</b><small>${t("trd_"+id)}</small>${ok?"":`<span class="stbarx"><i style="transform:scaleX(${(v/g).toFixed(3)})"></i></span><small>${fnum(v)}/${fnum(g)}</small>`}</div>`}).join("")}</div></div>`;
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=$("#stlvb");if(b)b.style.transform="scaleX("+(+b.dataset.w/100)+")";
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=$("#stlvb");if(b)b.style.transform="scaleX("+(+b.dataset.w/100)+")";document.querySelectorAll(".stc .stb i").forEach(el=>{el.style.height=(+el.dataset.hpx||3)+"px"});
     const e=$("#stxp");if(!e)return;const to=+e.dataset.to,fr=S.st.xs!=null&&S.st.xs<=to?S.st.xs:to;S.st.xs=to;if(fr===to)return;const t0=performance.now();
     const f=ts=>{const p=Math.min(1,(ts-t0)/900),v=Math.round(fr+(to-fr)*(1-Math.pow(1-p,3)));if(!document.body.contains(e))return;e.textContent=fnum(v)+" XP";if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}));
 }
@@ -8019,8 +8026,17 @@ window.ix2MentorsT=()=>tx("mentors");
    #res manda el elástico; fuera de #res, sobre elementos excluidos o con un
    desplazable interno ya en su tope, la guarda bloquea el gesto en el
    principio de la página. #res no tiene descendientes fixed ni sticky, así
-   que su translate no altera ninguna capa fija. */
-(()=>{const K=.45,MAX=90;let y0=null,gy0=0,gx0=0,act=false,tg=null,el=false;
+   que su translate no altera ninguna capa fija.
+   La decisión elástico/nativo se toma UNA vez por gesto, al cruzar los
+   primeros 8px, con las medidas de ese instante: antes se reevaluaba en
+   cada touchmove y, cuando la barra de Safari colapsaba (innerHeight
+   cambia) o el final de la página se alcanzaba a mitad de gesto, el
+   elástico entraba o salía de golpe — la lista cambiaba de velocidad
+   (1:1 nativo a 0,45× translate) o el translate se animaba de vuelta
+   mientras el scroll nativo seguía: el «espasmo» con filas fantasma.
+   Solo si el dedo invierte la dirección más allá de 8px se suelta el
+   elástico (con el translate ya en 0, sin salto) y manda el nativo. */
+(()=>{const K=.45,MAX=90;let y0=null,gy0=0,gx0=0,act=false,tg=null,el=false,lock=0,dir=0;
 const isDrw=()=>{const d=document.getElementById("drw");return !!d&&d.classList.contains("in")};
 const sc=()=>document.scrollingElement;
 const tgt=()=>document.getElementById("res");
@@ -8028,22 +8044,23 @@ const atTop=()=>window.scrollY<=0;
 const atEnd=()=>window.scrollY+innerHeight>=document.documentElement.scrollHeight-2;
 const scrollable=el=>{while(el&&el!==document.body&&el.nodeType===1){const cs=getComputedStyle(el);if(/(auto|scroll)/.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+1&&el.scrollTop>0)return true;el=el.parentElement}return false};
 function release(){if(!act||!tg)return;const t=tg;t.style.transition="translate .44s var(--sp)";t.style.translate="0 0";setTimeout(()=>{t.style.transition="";t.style.translate=""},480);act=false;tg=null}
-document.addEventListener("touchstart",e=>{release();y0=null;act=false;tg=null;el=false;if(e.touches.length!==1)return;gy0=e.touches[0].clientY;gx0=e.touches[0].clientX;if(isDrw())return;const t=e.target;if(!t||!t.closest||!t.closest("#res")||t.closest(".lyr.big,select,input,textarea,[contenteditable],.fpn,.sheet,#nbp"))return;for(let n=t;n&&n.id!=="res";n=n.parentElement){const cs=getComputedStyle(n);if(/(auto|scroll)/.test(cs.overflowY)&&n.scrollHeight>n.clientHeight+1)return}y0=gy0;el=true},{passive:true});
+function drop(){if(tg){tg.style.transition="none";tg.style.translate=""}act=false;tg=null}
+document.addEventListener("touchstart",e=>{release();y0=null;act=false;tg=null;el=false;lock=0;dir=0;if(e.touches.length!==1)return;gy0=e.touches[0].clientY;gx0=e.touches[0].clientX;if(isDrw())return;const t=e.target;if(!t||!t.closest||!t.closest("#res")||t.closest(".lyr.big,select,input,textarea,[contenteditable],.fpn,.sheet,#nbp"))return;for(let n=t;n&&n.id!=="res";n=n.parentElement){const cs=getComputedStyle(n);if(/(auto|scroll)/.test(cs.overflowY)&&n.scrollHeight>n.clientHeight+1)return}y0=gy0;el=true},{passive:true});
 document.addEventListener("touchmove",e=>{if(e.touches.length!==1)return;const cy=e.touches[0].clientY,cx=e.touches[0].clientX;
   if(el&&y0!=null){
-    if(isDrw()){release();el=false;y0=null}
+    if(isDrw()){release();el=false;y0=null;lock=0}
     else{const s=sc();if(s){const dy=cy-y0;
-      if(act||Math.abs(dy)>=8){
-        const ok=(dy>0&&atTop(s))||(dy<0&&atEnd(s));
-        if(ok){const t=tgt();if(t){act=true;tg=t;t.style.transition="none";const p=Math.sign(dy)*Math.min(MAX,Math.abs(dy)*K);t.style.translate=`0 ${p}px`;if(e.cancelable)e.preventDefault();return}}
-        else release();
+      if(lock===0&&Math.abs(dy)>=8){dir=Math.sign(dy);lock=((dy>0&&atTop(s))||(dy<0&&atEnd(s)))?1:2}
+      if(lock===1){
+        if(dy*dir<-8){drop();lock=2}
+        else{const t=tgt();if(t){act=true;tg=t;t.style.transition="none";const p=dir>0?Math.min(MAX,Math.max(0,dy*K)):Math.max(-MAX,Math.min(0,dy*K));t.style.translate=`0 ${p}px`;if(e.cancelable)e.preventDefault();return}}
       }
     }}
   }
   if(e.cancelable){const dy=cy-gy0,dx=cx-gx0;if(dy>4&&Math.abs(dy)>Math.abs(dx)&&(window.scrollY||document.scrollingElement.scrollTop)<=0&&!scrollable(e.target))e.preventDefault()}
 },{passive:false});
-document.addEventListener("touchend",()=>{release();y0=null},{passive:true});
-document.addEventListener("touchcancel",()=>{release();y0=null},{passive:true});
+document.addEventListener("touchend",()=>{release();y0=null;lock=0},{passive:true});
+document.addEventListener("touchcancel",()=>{release();y0=null;lock=0},{passive:true});
 })();
 </script>
 <script>/* 0.3.1: barra inferior Componer · Explorar · + · Estudio · Perfil */
