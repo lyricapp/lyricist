@@ -9525,7 +9525,7 @@ function pcResH(){
   return X.res.map(p=>`<button class="pcres${X.sel===p.user_id?" on":""}" data-a="pcxpick" data-id="${p.user_id}"><span class="pcav">${avIn(pcOkPh(p.photo)?p.photo:"",p.name||p.handle,ic("user"))}</span><span class="sm1"><b>${esc(p.name||p.handle)}</b><span class="mut">@${esc(p.handle)}${p.genre?" · "+esc(p.genre):""}</span></span>${X.sel===p.user_id?`<span class="pcchip on">${pct("sel")}</span>`:""}</button>`).join("");
 }
 function pcPaint(){
-  const r=document.querySelector("#pcres");if(r)r.innerHTML=pcResH();
+  const r=document.querySelector("#pcres");if(r){r.innerHTML=pcResH();r.scrollTop=0}
   const b=document.querySelector("#pcsend");if(b)b.disabled=!(V.pcx&&V.pcx.sel);
 }
 async function pcSearch(q){
@@ -9563,7 +9563,7 @@ window.pcxModal=m=>{
     return;
   }
   const s=S.songs.find(x=>x.id===X.songId);
-  m.innerHTML=`<div class="sheet">${head(pct("invT"))}<p class="mut pcnote"><b>${esc(s?s.title||t("untitled"):"")}</b></p><input id="pcq" class="pcq" type="search" placeholder="${pct("searchPh")}" value="${esc(X.q||"")}" autocomplete="off" aria-label="${pct("searchPh")}"><div id="pcres">${pcResH()}</div><p class="mut pcnote">${pct("invNote")}</p><button class="pri pcfull" id="pcsend" data-a="pcxsend"${X.sel?"":" disabled"}>${ic("send")}${pct("send")}</button></div>`;
+  m.innerHTML=`<div class="sheet pcsheet">${head(pct("invT"))}<p class="mut pcnote"><b>${esc(s?s.title||t("untitled"):"")}</b></p><input id="pcq" class="pcq" type="search" placeholder="${pct("searchPh")}" value="${esc(X.q||"")}" autocomplete="off" aria-label="${pct("searchPh")}"><div id="pcres">${pcResH()}</div><p class="mut pcnote">${pct("invNote")}</p><button class="pri pcfull" id="pcsend" data-a="pcxsend"${X.sel?"":" disabled"}>${ic("send")}${pct("send")}</button></div>`;
   const q=m.querySelector("#pcq");if(q)setTimeout(()=>q.focus(),80);
 };
 async function pcAfter(id,openIt){
