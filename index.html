@@ -5956,7 +5956,7 @@ async function smallImg(src,max,q){
     const m=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.naturalWidth*m));c.height=Math.max(1,Math.round(im.naturalHeight*m));
     c.getContext("2d").drawImage(im,0,0,c.width,c.height);const v=c.toDataURL("image/jpeg",q||.8);IMC.set(k,v);return v}catch(e){return null}}
 const isRel=s=>+((s.info||{}).status)===3;
-const lyrSheet=s=>(s.sheets||[]).find(x=>(x.type||"lyric")!=="score"&&x.text&&x.text.trim());
+const lyrText=s=>(s.sheets||[]).filter(x=>(x.type||"lyric")!=="score"&&x.text&&x.text.trim()).map(x=>x.text.trim()).join("\n\n");
 const beatOf=s=>S.lib.find(x=>x.id===(s.beats||[]).find(Boolean));
 const musicOf=a=>String(a.music||"").split(/\s*\n\s*/).map(safeUrl).filter(Boolean).slice(0,12);
 async function payload(){
@@ -5965,8 +5965,8 @@ async function payload(){
   const songs=[];
   if(LST()){prof.open_collab=false;prof.mentor_ok=false;prof.mentor_note=null;prof.writing=null;prof.music=[]}
   if(a.pub&&!LST())for(const s of S.songs.filter(x=>x.pub&&isRel(x))){
-    const l=beatOf(s),sh=lyrSheet(s),b=l&&l.bpm?Math.round(+l.bpm):null;
-    songs.push({user_id:UID,song_id:String(s.id),title:String(s.title||"").slice(0,120),lyrics:String((sh&&sh.text)||"").slice(0,20000),genre:String((s.info||{}).genre||"").slice(0,40),cover:s.cover?await smallImg(s.cover,300,.8):null,bpm:b&&b>=20&&b<=400?b:null,music_key:String((l&&l.key)||(s.info||{}).key||"").slice(0,12)||null,link:safeUrl(a["pl_"+s.id])||null,dedicated_to:(()=>{const d=slug(a["dd_"+s.id]||"");return okH(d)&&d!==slug(a.handle)?d:null})()});
+    const l=beatOf(s),b=l&&l.bpm?Math.round(+l.bpm):null;
+    songs.push({user_id:UID,song_id:String(s.id),title:String(s.title||"").slice(0,120),lyrics:lyrText(s).slice(0,20000),genre:String((s.info||{}).genre||"").slice(0,40),cover:s.cover?await smallImg(s.cover,300,.8):null,bpm:b&&b>=20&&b<=400?b:null,music_key:String((l&&l.key)||(s.info||{}).key||"").slice(0,12)||null,link:safeUrl(a["pl_"+s.id])||null,dedicated_to:(()=>{const d=slug(a["dd_"+s.id]||"");return okH(d)&&d!==slug(a.handle)?d:null})()});
   }
   return {prof,songs};
 }
@@ -9427,6 +9427,8 @@ errBlocked:["No podéis invitaros: hay un bloqueo entre vosotros","You can't inv
 errSelf:["No puedes invitarte a ti mismo","You can't invite yourself","不能邀请自己","لا يمكنك دعوة نفسك","Kamu tidak bisa mengundang dirimu","Tu ne peux pas t'inviter toi-même"],
 errArtist:["Esa persona no es un artista público","That person isn't a public artist","对方不是公开艺人","هذا الشخص ليس فنانًا عامًا","Orang itu bukan artis publik","Cette personne n'est pas un artiste public"],
 errMany:["Tienes demasiadas invitaciones pendientes","Too many pending invitations","待处理邀请过多","لديك دعوات معلّقة كثيرة","Terlalu banyak undangan tertunda","Trop d'invitations en attente"],
+errBig:["La canción es demasiado grande para compartirla","The song is too large to share","歌曲太大，无法分享","الأغنية كبيرة جدًا للمشاركة","Lagu terlalu besar untuk dibagikan","La chanson est trop grande pour être partagée"],
+errDup:["Ya tienes una colaboración en curso con esa persona","You already have a collaboration going with that person","你已经与该用户有正在进行的合作","لديك تعاون جارٍ مع هذا الشخص","Kamu sudah punya kolaborasi berjalan dengan orang itu","Tu as déjà une collaboration en cours avec cette personne"],
 errDup:["Ya hay una colaboración abierta con esa persona en esta canción","There's already an open collaboration with them on this song","已与该人有进行中的合作","يوجد تعاون مفتوح معه في هذه الأغنية","Sudah ada kolaborasi terbuka dengannya di lagu ini","Une collaboration est déjà ouverte avec cette personne"],
 errEmpty:["Escribe algo en la canción antes de publicarla","Write something in the song before publishing","发布前先写点内容","اكتب شيئًا في الأغنية قبل نشرها","Tulis sesuatu dulu sebelum menerbitkan","Écris quelque chose avant de publier"],
 errGen:["No se pudo completar. Inténtalo otra vez.","Couldn't complete that. Try again.","未能完成。请重试。","تعذّر الإتمام. حاول مجددًا.","Tidak berhasil. Coba lagi.","Impossible de terminer. Réessaie."],
@@ -9459,7 +9461,7 @@ function pcMap(r,p){
     sheets:lyr.map(sh=>({id:sh.id||uid(),type:sh.type||"lyric",text:sh.text||"",style:sh.style||{font:"Sans",size:20},fmt:sh.fmt||null,ver:[]})),
     info:Object.assign({status:1},r.info||{}),updated:Date.parse(r.updated_at)||Date.now()};
 }
-function pcErr(e){const m=String((e&&e.message)||e||"");const map={pc_listener:"errListener",pc_blocked:"errBlocked",pc_bad_guest:"errArtist",pc_not_guest:"errArtist",pc_too_many:"errMany",pc_no_lyrics:"errEmpty",pc_not_found:"gone",pc_not_party:"gone",pc_not_active:"gone",pc_not_pending:"gone",pc_no_request:"gone",pc_not_published:"gone",pc_already_requested:"gone",pc_gone:"gone"};for(const k in map)if(m.includes(k))return pct(map[k]);return pct("errGen")}
+function pcErr(e){const m=String((e&&e.message)||e||"");const map={pc_listener:"errListener",pc_blocked:"errBlocked",pc_bad_guest:"errArtist",pc_not_guest:"errArtist",pc_too_many:"errMany",pc_too_big:"errBig",pc_dup:"errDup",pc_no_lyrics:"errEmpty",pc_not_found:"gone",pc_not_party:"gone",pc_not_active:"gone",pc_not_pending:"gone",pc_no_request:"gone",pc_not_published:"gone",pc_already_requested:"gone",pc_gone:"gone"};for(const k in map)if(m.includes(k))return pct(map[k]);return pct("errGen")}
 async function pcRpc(name,args){const c=pcCli();if(!c)throw new Error("pc_gone");const r=await c.rpc(name,args||{});if(r.error)throw r.error;return r.data}
 const pcOther=s=>(s._pc&&s._pc.other)||{handle:"",name:"",photo:""};
 const pcIsOwner=s=>s._pc&&s._pc.owner_id===UID;
