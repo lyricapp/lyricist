@@ -6843,9 +6843,9 @@ const actKey=x=>[x.k||"",x.h||x.n||"",x.d||"",x.rk||""].join("|");
 const actHidSet=()=>new Set(Array.isArray(S.actHid)?S.actHid:[]);
 const actVisible=list=>{const hid=actHidSet();return (list||[]).filter(x=>!hid.has(actKey(x)))};
 function actRecount(){CM.newA=(CM.act||[]).filter(x=>Date.parse(x.d)>aSeen()).length;bellUI();try{paintCM()}catch(e){}try{window.__nbPaint&&window.__nbPaint()}catch(e){}}
-function actHideKeys(keys){if(!keys.length)return;const prev=Array.isArray(S.actHid)?S.actHid.slice():[];const set=new Set(prev);keys.forEach(k=>set.add(k));S.actHid=[...set].slice(-300);save();if(CM.act)CM.act=actVisible(CM.act);actRecount();
-  const undo=()=>{S.actHid=prev;save();CM.act=null;loadCM()};
-  try{msgAct(bx("removed"),t("undo"),undo)}catch(e){try{msg(bx("removed"))}catch(x){}}}
+function actHideKeys(keys,label){if(!keys.length)return;const prev=Array.isArray(S.actHid)?S.actHid.slice():[];const prevAct=CM.act?CM.act.slice():null;const set=new Set(prev);keys.forEach(k=>set.add(k));S.actHid=[...set].slice(-300);save();if(CM.act)CM.act=actVisible(CM.act);actRecount();
+  const undo=()=>{S.actHid=prev;save();CM.act=prevAct?actVisible(prevAct):null;actRecount();if(!prevAct)loadCM()};
+  try{msgAct(label||bx("removed"),t("undo"),undo)}catch(e){try{msg(label||bx("removed"))}catch(x){}}}
 function actHideRead(){const s0=aSeen();const keys=(CM.act||[]).filter(x=>Date.parse(x.d)<=s0).map(actKey);actHideKeys(keys)}
 async function loadCM(){
   if(CM.busy||!signed()||!cli()||!navigator.onLine)return;CM.busy=true;
@@ -6883,7 +6883,7 @@ function feedHTML(){if(!CM.feed)return `<p class="mut">${sx("loading")}</p>`;if(
 function actItemHTML(x,s0){const who=x.n||(x.h?"@"+x.h:sx("someone"));const txt=x.k==="fol"?sx("folYou"):sx("rx_"+x.rk);
   const prof=(CM.fol||[]).find(p=>p.handle===x.h)||((CM.fers||[]).find(f=>f.h===x.h)||{}).p||((CM.feed||[]).find(f=>f.p&&f.p.handle===x.h)||{}).p||null;
   const kindI=x.k==="fol"?icn("user"):(()=>{try{return mji(x.rk==="touch"?"love":x.rk==="fire"?"fire":"music")}catch(e){return ""}})();
-  return `<div class="cmi${Date.parse(x.d)>s0?" nw":""}"><button type="button" class="cmain"${x.h?` data-h="${E(x.h)}"`:""}><i class="cmav">${avIn(prof&&okImg(prof.photo)?prof.photo:"",who,kindI)}<b class="cmk2" aria-hidden="true">${kindI}</b></i><span class="sm1"><span><b>${E(who)}</b> ${E(txt)}</span>${x.line?`<span class="cmq">«${E(x.line)}»</span>`:""}<span class="mut">${x.st?E(sx("inS").replace("{t}",x.st))+" · ":""}${E(ago(x.d))}</span></span>${x.h?icn("next","flip"):""}</button><button type="button" class="nx" data-nx="${E(actKey(x))}" aria-label="${E(bx("rm"))}">${icn("x")}</button></div>`}
+  return `<div class="cmi swr swr-act${Date.parse(x.d)>s0?" nw":""}" data-swact="${E(actKey(x))}"><div class="swacts"><button type="button" class="swact arch" data-side="r" data-swarchact="${E(actKey(x))}" aria-label="${E(bx("arch"))}">${icn("arch")}<span>${E(bx("arch"))}</span></button></div><div class="swface"><button type="button" class="cmain"${x.h?` data-h="${E(x.h)}"`:""}><i class="cmav">${avIn(prof&&okImg(prof.photo)?prof.photo:"",who,kindI)}<b class="cmk2" aria-hidden="true">${kindI}</b></i><span class="sm1"><span><b>${E(who)}</b> ${E(txt)}</span>${x.line?`<span class="cmq">«${E(x.line)}»</span>`:""}<span class="mut">${x.st?E(sx("inS").replace("{t}",x.st))+" · ":""}${E(ago(x.d))}</span></span>${x.h?icn("next","flip"):""}</button><button type="button" class="nx" data-nx="${E(actKey(x))}" aria-label="${E(bx("rm"))}">${icn("x")}</button></div></div>`}
 function folHTML(){if(!CM.fol)return `<p class="mut">${sx("loading")}</p>`;if(!CM.fol.length)return `<p class="mut">${sx("sNone")}</p><div class="row"><button class="pill" data-a="pubfind">${icn("search")}${sx("find")}</button></div>`;
   return CM.fol.map(p=>`<div class="cmi cmf"><button class="cmfb" data-h="${E(p.handle)}">${av(p)}<span class="sm1"><b>${E(p.name||p.handle)}</b><span class="mut">@${E(p.handle)}${p.genre?" · "+E(p.genre):""}</span></span></button><button class="pill xs" data-unf="${E(p.user_id)}">${sx("unf")}</button></div>`).join("")}
 function fersHTML(){if(!CM.fers)return `<p class="mut">${sx("loading")}</p>`;
@@ -6947,6 +6947,10 @@ nw:["nuevo","new","新","جديد","baru","nouveau"],nws:["nuevos","new","新","
 rm:["Quitar aviso","Remove notification","移除通知","إزالة الإشعار","Hapus notifikasi","Retirer la notification"],
 rmRead:["Quitar leídos","Clear read","清除已读","إزالة المقروءة","Hapus yang terbaca","Retirer les lus"],
 removed:["Aviso quitado","Notification removed","通知已移除","تمت إزالة الإشعار","Notifikasi dihapus","Notification retirée"],
+arch:["Archivar","Archive","归档","أرشفة","Arsipkan","Archiver"],
+del:["Eliminar","Delete","删除","حذف","Hapus","Supprimer"],
+archOk:["Aviso archivado","Notice archived","通知已归档","تمت أرشفة الإشعار","Notifikasi diarsipkan","Avis archivé"],
+actArchOk:["Actividad archivada","Activity archived","动态已归档","تمت أرشفة النشاط","Aktivitas diarsipkan","Activité archivée"],
 sure:["¿Seguro?","Sure?","确定？","متأكد؟","Yakin?","Sûr ?"],
 ixN:["Avisos de intercambio","Exchange notices","互动通知","إشعارات التبادل","Notifikasi pertukaran","Avis d’échange"],
 actT:["Actividad","Activity","动态","النشاط","Aktivitas","Activité"],
@@ -6989,7 +6993,7 @@ async function bellOpen(){
   let nbAll=false,nbSt=0,nbNtAll=false,nbNtSt=0,nbOpen=null;const NB_N=6;const ntCache={};
   const nbNewIds=new Set((window.ixList?ixList():[]).filter(n=>!n.read).map(n=>n.id));
   const ntItemHTML=n=>{const who=n.from_name||(n.from_handle?"@"+n.from_handle:sx("someone"));const kt=window.ixKindText?ixKindText(n):"";const op=nbOpen===n.id;
-    return `<div class="cmi ntc${nbNewIds.has(n.id)?" nw":""}"><button type="button" class="cmain" data-nt="${E(n.id)}" aria-expanded="${op?"true":"false"}"><i class="cmav">${avIn("",who,icn("bell"))}<b class="cmk2" aria-hidden="true">${icn("bell")}</b></i><span class="sm1"><span><b>${E(who)}</b> ${E(kt)}${n.ref?` <em>${E(n.ref)}</em>`:""}</span><span class="mut">${E(ago(n.created_at))}</span></span>${icn("next","acv")}</button><div class="nbx4${op?" open":""}"${op?"":" inert"}><div class="nbx4i">${op?(ntCache[n.id]||`<p class="mut nbe">${sx("loading")}</p>`):""}</div></div></div>`};
+    return `<div class="cmi ntc${nbNewIds.has(n.id)?" nw":""}"><div class="swr swr-nt" data-swnt="${E(n.id)}"><div class="swacts"><button type="button" class="swact arch" data-side="l" data-swarch="${E(n.id)}" aria-label="${E(bx("arch"))}">${icn("arch")}<span>${E(bx("arch"))}</span></button><button type="button" class="swact del" data-side="r" data-swdel="${E(n.id)}" aria-label="${E(bx("del"))}">${icn("trash")}<span>${E(bx("del"))}</span></button></div><div class="swface"><button type="button" class="cmain" data-nt="${E(n.id)}" aria-expanded="${op?"true":"false"}"><i class="cmav">${avIn("",who,icn("bell"))}<b class="cmk2" aria-hidden="true">${icn("bell")}</b></i><span class="sm1"><span><b>${E(who)}</b> ${E(kt)}${n.ref?` <em>${E(n.ref)}</em>`:""}</span><span class="mut">${E(ago(n.created_at))}</span></span>${icn("next","acv")}</button></div></div><div class="nbx4${op?" open":""}"${op?"":" inert"}><div class="nbx4i">${op?(ntCache[n.id]||`<p class="mut nbe">${sx("loading")}</p>`):""}</div></div></div>`};
   const ntDate=n=>{try{return new Date(n.created_at).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})}catch(e){return ""}};
   const ntLandSong=n=>{if(!n.from_handle)return;openPub(n.from_handle,false);let tries=0;const iv=setInterval(()=>{tries++;const cards=document.querySelectorAll("#pubv .pubsc:not(.prt)");let hit=null;cards.forEach(cd=>{const tEl=cd.querySelector(".sttl");if(tEl&&n.ref&&tEl.textContent.trim()===String(n.ref).trim())hit=cd});if(!hit&&cards.length&&n.ref)cards.forEach(cd=>{if(cd.textContent.includes(n.ref))hit=cd});if(hit){clearInterval(iv);try{hit.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}setTimeout(()=>{try{hit.click()}catch(e){}},350)}else if(tries>16)clearInterval(iv)},250)};
   const ntLandBeat=id=>{if(!id)return;let tries=0;const iv=setInterval(()=>{tries++;const btn=document.querySelector(`#mkv [data-bp="${id}"]`);const card=btn&&btn.closest(".bkx");if(card){clearInterval(iv);try{card.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}card.classList.add("nbflash");setTimeout(()=>card.classList.remove("nbflash"),2400)}else if(tries>16)clearInterval(iv)},250)};
@@ -7042,6 +7046,60 @@ async function bellOpen(){
     ntCache[n.id]=h;
     if(document.getElementById("nbp")===o&&nbOpen===n.id){const btn=L.querySelector(`[data-nt="${n.id}"]`);const wrap=btn&&btn.closest(".ntc");const inner=wrap&&wrap.querySelector(".nbx4i");if(inner){inner.innerHTML=h;ntWire(inner,n)}}
   };
+  /* Deslizar para archivar/eliminar: el gesto horizontal gana tras 12px;
+     el vertical sigue desplazando la lista (touch-action:pan-y) y el toque
+     limpio sigue desplegando el aviso o abriendo el perfil. */
+  const SW_W=88,SW_FULL=150;
+  const swSet=(row,x,anim)=>{const f=row.querySelector(".swface");if(!f)return;f.classList.toggle("swanim",!!anim);f.style.setProperty("--swx",x+"px");row.dataset.swx=x;row.classList.toggle("swopen",x!==0);row.querySelectorAll(".swact").forEach(b=>{const on=(x>0&&b.dataset.side==="l")||(x<0&&b.dataset.side==="r");b.classList.toggle("on",on);b.setAttribute("aria-hidden",on?"false":"true")})};
+  const swCloseOthers=except=>{L.querySelectorAll(".swr.swopen").forEach(r=>{if(r!==except)swSet(r,0,true)})};
+  const swExit=(row,dir,done)=>{const el=row.closest(".ntc")||row;if(el.classList.contains("swout"))return;el.classList.add("swout");const h=el.getBoundingClientRect().height;el.style.height=h+"px";const f=row.querySelector(".swface");if(f){f.classList.add("swanim");f.style.setProperty("--swx",(dir*(el.getBoundingClientRect().width+24))+"px")}requestAnimationFrame(()=>{el.style.height="0px";el.style.opacity="0"});const ms=matchMedia("(prefers-reduced-motion: reduce)").matches?60:300;setTimeout(()=>{done&&done()},ms)};
+  const bindSwipe=()=>{
+    L.querySelectorAll("[data-swarch]").forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.swarch;swExit(b.closest(".swr"),1,()=>{if(window.ixArchiveNotice)ixArchiveNotice(id);else paint()})});
+    L.querySelectorAll("[data-swdel]").forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.swdel;swExit(b.closest(".swr"),-1,()=>{if(window.ixDeleteNotice)ixDeleteNotice(id);else paint()})});
+    L.querySelectorAll("[data-swarchact]").forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.swarchact;swExit(b.closest(".swr"),-1,()=>actHideKeys([k],bx("actArchOk")))});
+    L.querySelectorAll(".swr").forEach(row=>{
+      const face=row.querySelector(".swface");if(!face)return;
+      let pid=null,sx0=0,sy0=0,base=0,lock=0;
+      row.addEventListener("pointerdown",e=>{
+        if(e.button>0||pid!==null)return;if(e.target.closest&&e.target.closest(".swact"))return;
+        pid=e.pointerId;sx0=e.clientX;sy0=e.clientY;base=parseFloat(row.dataset.swx||"0")||0;lock=0;row.dataset.swdx="0";
+        swCloseOthers(row);
+      });
+      row.addEventListener("pointermove",e=>{
+        if(pid!==e.pointerId)return;const dx=e.clientX-sx0,dy=e.clientY-sy0;
+        if(!lock){
+          if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.15){lock=1;face.classList.add("swdrag");try{row.setPointerCapture(pid)}catch(_){}}
+          else if(Math.abs(dy)>12){lock=-1;return}
+          else return;
+        }
+        if(lock!==1)return;
+        e.preventDefault();row.dataset.swdx=dx;
+        let x=base+dx;
+        x=row.classList.contains("swr-act")?Math.min(0,Math.max(-112,x)):Math.max(-112,Math.min(112,x));
+        swSet(row,x,false);
+      });
+      const end=e=>{
+        if(pid!==e.pointerId)return;pid=null;face.classList.remove("swdrag");
+        if(lock!==1){lock=0;return}
+        lock=0;row.dataset.swallow="1";setTimeout(()=>{delete row.dataset.swallow},400);
+        const dx=parseFloat(row.dataset.swdx||"0")||0,isNt=row.classList.contains("swr-nt");
+        if(isNt&&dx>=SW_FULL){swExit(row,1,()=>{if(window.ixArchiveNotice)ixArchiveNotice(row.dataset.swnt)});return}
+        if(isNt&&dx<=-SW_FULL){swExit(row,-1,()=>{if(window.ixDeleteNotice)ixDeleteNotice(row.dataset.swnt)});return}
+        if(!isNt&&dx<=-SW_FULL){swExit(row,-1,()=>actHideKeys([row.dataset.swact],bx("actArchOk")));return}
+        const cur=parseFloat(row.dataset.swx||"0")||0;
+        swSet(row,isNt?(cur>44?SW_W:cur<-44?-SW_W:0):(cur<-44?-SW_W:0),true);
+      };
+      row.addEventListener("pointerup",end);
+      row.addEventListener("pointercancel",end);
+      row.addEventListener("click",e=>{
+        if(row.dataset.swallow&&!(e.target.closest&&e.target.closest(".swact"))){delete row.dataset.swallow;e.preventDefault();e.stopPropagation();return}
+        const cur=parseFloat(row.dataset.swx||"0")||0;
+        if(cur!==0&&!(e.target.closest&&e.target.closest(".swact"))){e.preventDefault();e.stopPropagation();swSet(row,0,true)}
+      },true);
+      row.addEventListener("focusin",e=>{const b=e.target.closest&&e.target.closest(".swact");if(!b)return;swCloseOthers(row);swSet(row,b.dataset.side==="l"?SW_W:-SW_W,true)});
+      row.addEventListener("focusout",e=>{if(!row.contains(e.relatedTarget))swSet(row,0,true)});
+    });
+  };
   const paint=()=>{
     const _st=L.scrollTop;
     const nList=window.ixList?ixList():[];
@@ -7070,6 +7128,7 @@ async function bellOpen(){
       if(!nbAll){nbSt=L.scrollTop;nbAll=true;w.removeAttribute("inert");requestAnimationFrame(()=>w.classList.add("open"))}
       else{nbAll=false;w.classList.remove("open");w.setAttribute("inert","");L.scrollTop=nbSt;setTimeout(()=>{if(document.getElementById("nbp")===o)L.scrollTop=nbSt},480)}
       ab.classList.toggle("open",nbAll);ab.setAttribute("aria-expanded",nbAll?"true":"false");ab.innerHTML=E(nbAll?bx("hide"):bx("all")+" · "+CM.act.length)+icn("next","acv")};
+    bindSwipe();
     L.scrollTop=_st;
   };
   window.__nbPaint=paint;
@@ -7690,18 +7749,32 @@ async function ixLoad(force){
   try{const c=cli();const [r1,r2,r3]=await Promise.all([
       c.from("chains").select("id,title,closed,created_at,chain_verses(count)").eq("user_id",UID).order("created_at",{ascending:false}).limit(30),
       c.from("opinion_requests").select("id,song_title,section,excerpt,open,expires_at,created_at,opinion_notes(id,name,handle,note,created_at)").eq("user_id",UID).order("created_at",{ascending:false}).limit(20),
-      c.from("notices").select("id,kind,from_name,from_handle,ref,ref_id,read,created_at").eq("user_id",UID).order("created_at",{ascending:false}).limit(40)]);
-    IX.chains=r1.data||[];IX.reqs=r2.data||[];IX.notices=r3.data||[];IX.t=Date.now()}catch(e){}
+      c.from("notices").select("id,kind,from_name,from_handle,ref,ref_id,read,archived,created_at").eq("user_id",UID).order("created_at",{ascending:false}).limit(40)]);
+    IX.chains=r1.data||[];IX.reqs=r2.data||[];IX.notices=r3.data||[];IX.t=Date.now();
+    /* Archivados antiguos guardados solo en el dispositivo: se suben a la columna archived */
+    try{const ar0=notArchSet();const legacy=IX.notices.filter(n=>!n.archived&&ar0.has(n.id));if(legacy.length){legacy.forEach(n=>n.archived=true);c.from("notices").update({archived:true}).in("id",legacy.map(n=>n.id)).eq("user_id",UID).then(()=>{},()=>{})}}catch(e){}}catch(e){}
   IX.busy=false;try{window.lyricBellUI&&lyricBellUI()}catch(e){}if(typeof V!=="undefined"&&V.name==="artist")render();
 }
 window.ixLoad=ixLoad;
 try{P.arch='<path d="M4 13h4l1.5 2h5L16 13h4v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M12 3v8M8.5 7.5L12 11l3.5-3.5"/>'}catch(e){}
 const notArchSet=()=>new Set(Array.isArray(S.notArch)?S.notArch:[]);
-const unread=()=>{const ar=notArchSet();return IX.notices.filter(n=>!n.read&&!ar.has(n.id)&&!(IX.pend&&IX.pend[n.id])).length};
+const isArch=n=>!!(n&&(n.archived||notArchSet().has(n.id)));
+const unread=()=>IX.notices.filter(n=>!n.read&&!isArch(n)&&!(IX.pend&&IX.pend[n.id])).length;
 window.ixUnread=unread;
-window.ixList=()=>{const ar=notArchSet();return IX.notices.filter(n=>!ar.has(n.id)&&!(IX.pend&&IX.pend[n.id]))};
+window.ixList=()=>IX.notices.filter(n=>!isArch(n)&&!(IX.pend&&IX.pend[n.id]));
+const ixPaint=()=>{try{window.lyricBellUI&&lyricBellUI()}catch(e){}try{window.__nbPaint&&window.__nbPaint()}catch(e){}if(typeof V!=="undefined"&&V.name==="artist")render()};
+window.ixArchiveNotice=async id=>{const n=IX.notices.find(x=>x.id===id);if(!n||isArch(n))return false;n.archived=true;ixPaint();
+  try{const r=await cli().from("notices").update({archived:true}).eq("id",id).eq("user_id",UID);if(r.error)throw r.error;const s=notArchSet();s.add(id);S.notArch=[...s].slice(-300);save()}
+  catch(e){n.archived=false;ixPaint();msg(ix("fail"));return false}
+  try{msgAct(ix("nArchOk"),t("undo"),()=>window.ixUnarchiveNotice(id))}catch(e){}return true};
+window.ixUnarchiveNotice=async id=>{const n=IX.notices.find(x=>x.id===id);if(!n)return false;const was=n.archived;n.archived=false;S.notArch=(S.notArch||[]).filter(x=>x!==id);save();ixPaint();
+  try{const r=await cli().from("notices").update({archived:false}).eq("id",id).eq("user_id",UID);if(r.error)throw r.error}
+  catch(e){n.archived=was;const s=notArchSet();s.add(id);S.notArch=[...s].slice(-300);save();ixPaint();msg(ix("fail"));return false}return true};
+window.ixDeleteNotice=id=>{if(IX.pend[id])return false;
+  IX.pend[id]=setTimeout(async()=>{delete IX.pend[id];try{const r=await cli().from("notices").delete().eq("id",id).eq("user_id",UID);if(r.error)throw r.error;IX.notices=IX.notices.filter(n=>n.id!==id);S.notArch=(S.notArch||[]).filter(x=>x!==id);save()}catch(e){msg(ix("fail"))}ixPaint()},9000);
+  ixPaint();try{msgAct(ix("nRemoved"),t("undo"),()=>{clearTimeout(IX.pend[id]);delete IX.pend[id];ixPaint()})}catch(e){}return true};
 window.ixKindText=n=>(window.ixKindTxt&&ixKindTxt(n.kind))||ix(n.kind==="dedic"?"nDedic":n.kind==="chain"?"nChain":"nOpin");
-window.ixMarkRead=async()=>{const ids=IX.notices.filter(n=>!n.read).map(n=>n.id);if(!ids.length)return;try{await cli().from("notices").update({read:true}).in("id",ids);IX.notices.forEach(n=>n.read=true);try{window.lyricBellUI&&lyricBellUI()}catch(e){}}catch(e){}};
+window.ixMarkRead=async()=>{const ids=IX.notices.filter(n=>!n.read&&!isArch(n)&&!(IX.pend&&IX.pend[n.id])).map(n=>n.id);if(!ids.length)return;try{await cli().from("notices").update({read:true}).in("id",ids).eq("user_id",UID);IX.notices.forEach(n=>{if(ids.includes(n.id))n.read=true});try{window.lyricBellUI&&lyricBellUI()}catch(e){}}catch(e){}};
 window.ixOpenNotice=n=>{try{if(window.ix2Notice&&ix2Notice(n))return true}catch(e){}
   if(n.kind==="chain"&&n.ref_id&&window.ixOpenChain){ixOpenChain(n.ref_id);return true}
   if(n.kind==="opin"&&n.ref_id){IX.draft["rq_"+n.ref_id]=true;V.aacc="ix";if(V.name!=="artist")A.tab(null,"artist");else render();setTimeout(()=>{const dd=document.querySelector('details.acc[data-k="ix"]');if(dd)dd.open=true},180);return true}
@@ -7730,7 +7803,7 @@ window.ixAcc=()=>{
     const chains=IX.chains.length?IX.chains.map(c=>{const n=(c.chain_verses&&c.chain_verses[0]&&c.chain_verses[0].count)||0;return `<button class="card stcard ixr" data-a="ixchain" data-v="${E(c.id)}">${I("structure")}<span class="sm1"><b>${E(c.title)}</b><span class="mut">${n} ${ix("verses")}${c.closed?" · "+ix("closed"):""}</span></span>${I("next","flip")}</button>`}).join(""):`<p class="mut">${ix("chNone")}</p>`;
     const reqs=IX.reqs.filter(r=>r.open&&new Date(r.expires_at)>new Date());
     const reqH=reqs.length?reqs.map(r=>{const ns=r.opinion_notes||[],op=IX.draft["rq_"+r.id];return `<div class="card ixq"><button class="ixqh" data-a="ixreq" data-v="${E(r.id)}"><span class="sm1"><b>${E(r.section||ix("whole"))}</b><span class="mut">${E(r.song_title||"")} · ${ns.length} ${ix("notes")}</span></span>${I(op?"down":"next",op?"":"flip")}</button>${op?`<p class="ixex">${E(r.excerpt).replace(/\n/g,"<br>")}</p>${ns.length?ns.map(n=>`<div class="ixn"><b>${E(n.name||("@"+(n.handle||"")))}</b><span>${E(n.note)}</span></div>`).join(""):`<p class="mut">${ix("noNotes")}</p>`}<div class="row"><button class="pill xs" data-a="ixreqclose" data-v="${E(r.id)}">${ix("closeReq")}</button><button class="pill xs dgr${IX.cf==="rq"+r.id?" on":""}" data-a="ixreqdel" data-v="${E(r.id)}">${IX.cf==="rq"+r.id?ix("sure"):ix("delReq")}</button></div>`:""}</div>`}).join(""):`<p class="mut">${ix("opNone")}</p>`;
-    const archSet=notArchSet();const visN=IX.notices.filter(n=>!IX.pend[n.id]);const actN=visN.filter(n=>!archSet.has(n.id)),arcN=visN.filter(n=>archSet.has(n.id));
+    const visN=IX.notices.filter(n=>!IX.pend[n.id]);const actN=visN.filter(n=>!isArch(n)),arcN=visN.filter(n=>isArch(n));
     const ntHTML=(n,arch)=>`<div class="ixnt${n.read?"":" new"}"><button class="ixmain" data-a="ixnotice" data-v="${E(n.id)}"><i></i><span><b>${E(n.from_name||("@"+(n.from_handle||"")))}</b> ${(window.ixKindTxt&&ixKindTxt(n.kind))||ix(n.kind==="dedic"?"nDedic":n.kind==="chain"?"nChain":"nOpin")} <em>${E(n.ref||"")}</em></span></button><button class="ixb" data-a="${arch?"ixnunarch":"ixnarch"}" data-v="${E(n.id)}" aria-label="${E(ix(arch?"nUnarch":"nArch"))}">${I(arch?"undo":"arch")}</button><button class="ixb" data-a="ixndel" data-v="${E(n.id)}" aria-label="${E(ix("nDel"))}">${I("x")}</button></div>`;
     const nReadN=actN.filter(n=>n.read).length;
     const nots=(actN.length?actN.slice(0,20).map(n=>ntHTML(n,false)).join(""):`<p class="mut">${ix("nNone")}</p>`)
@@ -7760,13 +7833,13 @@ Object.assign(A,{
   ixreqclose:async(id,v)=>{try{await cli().from("opinion_requests").update({open:false}).eq("id",v);await ixLoad(true)}catch(e){msg(ix("fail"))}},
   ixreqdel:async(id,v)=>{if(IX.cf!=="rq"+v){IX.cf="rq"+v;render();setTimeout(()=>{if(IX.cf==="rq"+v){IX.cf=null;render()}},4000);return}IX.cf=null;try{await cli().from("opinion_requests").delete().eq("id",v);await ixLoad(true)}catch(e){msg(ix("fail"))}},
   ixnotice:(id,v)=>{const n=IX.notices.find(x=>x.id===v);if(!n)return;if(window.ix2Notice&&ix2Notice(n))return;if(n.kind==="chain"&&n.ref_id)openChain(n.ref_id);else if(n.kind==="opin"&&n.ref_id){IX.draft["rq_"+n.ref_id]=true;render()}else if(n.from_handle&&window.lyricOpenPub)window.lyricOpenPub(n.from_handle,false)},
-  ixnarch:(id,v)=>{const s=new Set(Array.isArray(S.notArch)?S.notArch:[]);s.add(v);S.notArch=[...s].slice(-300);save();render();try{window.lyricBellUI&&lyricBellUI()}catch(e){}try{msgAct(ix("nArchOk"),t("undo"),()=>{S.notArch=(S.notArch||[]).filter(x=>x!==v);save();render();try{window.lyricBellUI&&lyricBellUI()}catch(e){}})}catch(e){}},
-  ixnunarch:(id,v)=>{S.notArch=(S.notArch||[]).filter(x=>x!==v);save();render();try{window.lyricBellUI&&lyricBellUI()}catch(e){}},
+  ixnarch:(id,v)=>{window.ixArchiveNotice&&ixArchiveNotice(v)},
+  ixnunarch:(id,v)=>{window.ixUnarchiveNotice&&ixUnarchiveNotice(v)},
   ixnshowarch:()=>{IX.showArch=!IX.showArch;render()},
-  ixndel:(id,v)=>{if(IX.pend[v])return;IX.pend[v]=setTimeout(async()=>{delete IX.pend[v];try{const r=await cli().from("notices").delete().eq("id",v).eq("user_id",UID);if(r.error)throw r.error;IX.notices=IX.notices.filter(n=>n.id!==v);S.notArch=(S.notArch||[]).filter(x=>x!==v);save()}catch(e){msg(ix("fail"))}render();try{window.lyricBellUI&&lyricBellUI()}catch(e){}},5000);render();try{window.lyricBellUI&&lyricBellUI()}catch(e){}try{msgAct(ix("nRemoved"),t("undo"),()=>{clearTimeout(IX.pend[v]);delete IX.pend[v];render();try{window.lyricBellUI&&lyricBellUI()}catch(e){}})}catch(e){}},
-  ixndelread:()=>{if(IX.cf!=="ndelread"){IX.cf="ndelread";render();setTimeout(()=>{if(IX.cf==="ndelread"){IX.cf=null;render()}},4000);return}IX.cf=null;const ar=notArchSet();const ids=IX.notices.filter(n=>n.read&&!ar.has(n.id)&&!IX.pend[n.id]).map(n=>n.id);if(!ids.length){render();return}
-    const tm=setTimeout(async()=>{ids.forEach(x=>delete IX.pend[x]);try{const r=await cli().from("notices").delete().in("id",ids).eq("user_id",UID);if(r.error)throw r.error;IX.notices=IX.notices.filter(n=>!ids.includes(n.id))}catch(e){msg(ix("fail"))}render();try{window.lyricBellUI&&lyricBellUI()}catch(e){}},5000);
-    ids.forEach(x=>IX.pend[x]=tm);render();try{window.lyricBellUI&&lyricBellUI()}catch(e){}try{msgAct(ix("nRemoved"),t("undo"),()=>{clearTimeout(tm);ids.forEach(x=>delete IX.pend[x]);render();try{window.lyricBellUI&&lyricBellUI()}catch(e){}})}catch(e){}}
+  ixndel:(id,v)=>{window.ixDeleteNotice&&ixDeleteNotice(v)},
+  ixndelread:()=>{if(IX.cf!=="ndelread"){IX.cf="ndelread";render();setTimeout(()=>{if(IX.cf==="ndelread"){IX.cf=null;render()}},4000);return}IX.cf=null;const ids=IX.notices.filter(n=>n.read&&!isArch(n)&&!IX.pend[n.id]).map(n=>n.id);if(!ids.length){render();return}
+    const tm=setTimeout(async()=>{ids.forEach(x=>delete IX.pend[x]);try{const r=await cli().from("notices").delete().in("id",ids).eq("user_id",UID);if(r.error)throw r.error;IX.notices=IX.notices.filter(n=>!ids.includes(n.id))}catch(e){msg(ix("fail"))}ixPaint()},9000);
+    ids.forEach(x=>IX.pend[x]=tm);ixPaint();try{msgAct(ix("nRemoved"),t("undo"),()=>{clearTimeout(tm);ids.forEach(x=>delete IX.pend[x]);ixPaint()})}catch(e){}}
 });
 
 /* Vista de una cadena */
