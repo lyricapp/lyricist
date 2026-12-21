@@ -6884,8 +6884,6 @@ function actItemHTML(x,s0){const who=x.n||(x.h?"@"+x.h:sx("someone"));const txt=
   const prof=(CM.fol||[]).find(p=>p.handle===x.h)||((CM.fers||[]).find(f=>f.h===x.h)||{}).p||((CM.feed||[]).find(f=>f.p&&f.p.handle===x.h)||{}).p||null;
   const kindI=x.k==="fol"?icn("user"):(()=>{try{return mji(x.rk==="touch"?"love":x.rk==="fire"?"fire":"music")}catch(e){return ""}})();
   return `<div class="cmi${Date.parse(x.d)>s0?" nw":""}"><button type="button" class="cmain"${x.h?` data-h="${E(x.h)}"`:""}><i class="cmav">${avIn(prof&&okImg(prof.photo)?prof.photo:"",who,kindI)}<b class="cmk2" aria-hidden="true">${kindI}</b></i><span class="sm1"><span><b>${E(who)}</b> ${E(txt)}</span>${x.line?`<span class="cmq">«${E(x.line)}»</span>`:""}<span class="mut">${x.st?E(sx("inS").replace("{t}",x.st))+" · ":""}${E(ago(x.d))}</span></span>${x.h?icn("next","flip"):""}</button><button type="button" class="nx" data-nx="${E(actKey(x))}" aria-label="${E(bx("rm"))}">${icn("x")}</button></div>`}
-function actHTML(){if(!CM.act)return `<p class="mut">${sx("loading")}</p>`;const s0=CM.seen0||0;const nRead=CM.act.filter(x=>Date.parse(x.d)<=aSeen()).length;
-  return `<p class="mut" style="margin:0 0 6px">${sx("aNote")}</p>`+(nRead?`<div class="nbtools"><button type="button" class="pill xs${CM.cfBulk?" dgr on":""}" data-nbulk="1">${CM.cfBulk?bx("sure"):bx("rmRead")}</button></div>`:"")+(CM.act.length?CM.act.map(x=>actItemHTML(x,s0)).join(""):`<p class="mut">${sx("aNone")}</p>`)}
 function folHTML(){if(!CM.fol)return `<p class="mut">${sx("loading")}</p>`;if(!CM.fol.length)return `<p class="mut">${sx("sNone")}</p><div class="row"><button class="pill" data-a="pubfind">${icn("search")}${sx("find")}</button></div>`;
   return CM.fol.map(p=>`<div class="cmi cmf"><button class="cmfb" data-h="${E(p.handle)}">${av(p)}<span class="sm1"><b>${E(p.name||p.handle)}</b><span class="mut">@${E(p.handle)}${p.genre?" · "+E(p.genre):""}</span></span></button><button class="pill xs" data-unf="${E(p.user_id)}">${sx("unf")}</button></div>`).join("")}
 function fersHTML(){if(!CM.fers)return `<p class="mut">${sx("loading")}</p>`;
@@ -6903,9 +6901,8 @@ window.folStat=()=>{const ok=signed();if(ok&&!CM.busy&&CM.fers==null)setTimeout(
 function paintCM(){
   const box=document.getElementById("cmbox");if(!box)return;
   const set=(id,h)=>{const e=box.querySelector(id);if(e)e.innerHTML=h};
-  set("#cmN",feedHTML());set("#cmA",actHTML());set("#cmF",fersHTML());set("#cmS",folHTML());paintFolStat();
+  set("#cmN",feedHTML());set("#cmF",fersHTML());set("#cmS",folHTML());paintFolStat();
   const sub=document.getElementById("cmsub");if(sub)sub.textContent=CM.newA?CM.newA+" "+sx("nNew"):"";
-  const dot=box.querySelector('[data-cmt="a"] .cmdot');if(dot)dot.hidden=!CM.newA;
   box.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>openPub(b.dataset.h));
   box.querySelectorAll("[data-fb]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await cli().from("follows").insert({followee:b.dataset.fb});if(r.error)throw r.error;try{window.pushPing&&pushPing(b.dataset.fb,"follow",null,null,"./#n=prof:"+encodeURIComponent(window.pushMe?pushMe():""))}catch(e){}CM.feed=null;CM.fol=null;const f=(CM.fers||[]).find(x=>x.id===b.dataset.fb);if(f)f.me=true;CM.nFing=(CM.nFing||0)+1;paintCM();setTimeout(loadCM,400)}catch(e){b.disabled=false;toast(sx("fail"))}});
   box.querySelectorAll("[data-unf]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await cli().from("follows").delete().eq("follower",UID).eq("followee",b.dataset.unf);if(r.error)throw r.error;CM.fol=CM.fol.filter(p=>p.user_id!==b.dataset.unf);CM.nFing=Math.max(0,(CM.nFing||1)-1);(CM.fers||[]).forEach(x=>{if(x.id===b.dataset.unf)x.me=false});CM.feed=(CM.feed||[]).filter(x=>x.u!==b.dataset.unf);paintCM()}catch(e){b.disabled=false;toast(sx("fail"))}});
@@ -6915,13 +6912,13 @@ function paintCM(){
 function cmTab(k){CM.tab=k;const box=document.getElementById("cmbox");if(!box)return;
   box.querySelectorAll("[data-cmt]").forEach(b=>{const on=b.dataset.cmt===k;b.classList.toggle("on",on);b.setAttribute("aria-selected",on?"true":"false")});
   box.querySelectorAll(".cmpane").forEach(p=>p.classList.toggle("act",p.dataset.p===k));
-  if(k==="a"&&CM.act){CM.seen0=aSeen();aMark(CM.act[0]?Date.parse(CM.act[0].d):Date.now());CM.newA=0;bellUI();const sub=document.getElementById("cmsub");if(sub)sub.textContent="";const dot=box.querySelector('[data-cmt="a"] .cmdot');if(dot)dot.hidden=true}}
+}
 window.socialAcc=()=>{
   const ok=signed();if(ok&&!CM.busy&&CM.feed==null)setTimeout(loadCM,0);
-  const tb=(k,l,i)=>`<button class="pill${CM.tab===k?" on":""}" role="tab" aria-selected="${CM.tab===k}" data-cmt="${k}">${icn(i)}${sx(l)}${k==="a"?`<i class="cmdot"${CM.newA?"":" hidden"}></i>`:""}</button>`;
-  const body=ok?`<div id="cmbox"><div class="pubtabs cmtabs" role="tablist">${tb("n","tN","star")}${tb("a","tA","flame")}${tb("f","tF","user")}${tb("s","tS","check")}</div>
-    <div class="pubpanes"><div class="pubpane cmpane${CM.tab==="n"?" act":""}" data-p="n" id="cmN">${feedHTML()}</div><div class="pubpane cmpane${CM.tab==="a"?" act":""}" data-p="a" id="cmA">${actHTML()}</div><div class="pubpane cmpane${CM.tab==="f"?" act":""}" data-p="f" id="cmF">${fersHTML()}</div><div class="pubpane cmpane${CM.tab==="s"?" act":""}" data-p="s" id="cmS">${folHTML()}</div></div></div>`:`<p class="mut">${sx("login")}</p>`;
-  setTimeout(()=>{const box=document.getElementById("cmbox");if(!box)return;box.querySelectorAll("[data-cmt]").forEach(b=>b.onclick=()=>cmTab(b.dataset.cmt));paintCM();if(CM.tab==="a")cmTab("a")},0);
+  const tb=(k,l,i)=>`<button class="pill${CM.tab===k?" on":""}" role="tab" aria-selected="${CM.tab===k}" data-cmt="${k}">${icn(i)}${sx(l)}</button>`;
+  const body=ok?`<div id="cmbox"><div class="pubtabs cmtabs" role="tablist">${tb("n","tN","star")}${tb("f","tF","user")}${tb("s","tS","check")}</div>
+    <div class="pubpanes"><div class="pubpane cmpane${CM.tab==="n"?" act":""}" data-p="n" id="cmN">${feedHTML()}</div><div class="pubpane cmpane${CM.tab==="f"?" act":""}" data-p="f" id="cmF">${fersHTML()}</div><div class="pubpane cmpane${CM.tab==="s"?" act":""}" data-p="s" id="cmS">${folHTML()}</div></div></div>`:`<p class="mut">${sx("login")}</p>`;
+  setTimeout(()=>{const box=document.getElementById("cmbox");if(!box)return;box.querySelectorAll("[data-cmt]").forEach(b=>b.onclick=()=>cmTab(b.dataset.cmt));paintCM()},0);
   return `<details class="card acc" data-k="cm"${V.aacc==="cm"?" open":""}><summary>${icn("globe")}<span class="sm1"><b>${sx("cmT")}</b><span class="mut" id="cmsub">${CM.newA?CM.newA+" "+sx("nNew"):""}</span></span>${icn("next","acv")}</summary><div class="accb">${body}</div></details>`+rtAcc();
 };
 Object.assign(A,{openfol:()=>{CM.tab="f";V.aacc="cm";render();setTimeout(()=>{const d=document.querySelector('details.acc[data-k="cm"]');if(d){d.open=true;try{d.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}}cmTab("f")},60)}});
@@ -6943,6 +6940,7 @@ setTimeout(checkAct,9500);
 const BX={t:["Avisos","Notifications","通知","الإشعارات","Notifikasi","Notifications"],
 none:["Todavía no hay avisos. Cuando alguien te siga o reaccione a tus versos, lo verás aquí.","No notifications yet. When someone follows you or reacts to your lines, you’ll see it here.","还没有通知。有人关注你或回应你的歌词时，会显示在这里。","لا إشعارات بعد. عندما يتابعك أحد أو يتفاعل مع أبياتك ستراه هنا.","Belum ada notifikasi. Saat ada yang mengikutimu atau bereaksi pada baitmu, akan muncul di sini.","Pas encore de notifications. Quand quelqu’un te suit ou réagit à tes vers, tu le verras ici."],
 all:["Ver toda la actividad","See all activity","查看全部动态","عرض كل النشاط","Lihat semua aktivitas","Voir toute l’activité"],
+hide:["Ocultar actividad","Hide activity","收起动态","إخفاء النشاط","Sembunyikan aktivitas","Masquer l’activité"],
 read:["Todo al día","All caught up","已全部看完","أنت مطّلع على كل شيء","Sudah terbaca semua","Tout est à jour"],
 nw:["nuevo","new","新","جديد","baru","nouveau"],nws:["nuevos","new","新","جديدة","baru","nouveaux"],
 rm:["Quitar aviso","Remove notification","移除通知","إزالة الإشعار","Hapus notifikasi","Retirer la notification"],
@@ -6975,20 +6973,23 @@ async function bellOpen(){
   o.querySelector(".nbs").onclick=bellClose;o.querySelector(".nbx").onclick=bellClose;
   o.addEventListener("touchmove",e=>{const l=e.target.closest&&e.target.closest(".nbl");if((!l||l.scrollHeight<=l.clientHeight+1)&&e.cancelable)e.preventDefault()},{passive:false});
   const L=o.querySelector(".nbl"),TL=o.querySelector(".nbtools"),FT=o.querySelector(".nbf");
+  let nbAll=false,nbSt=0;const NB_N=6;
   const paint=()=>{
     if(!CM.act){L.innerHTML=`<p class="mut nbe">${navigator.onLine?sx("loading"):sx("offline")}</p>`;TL.innerHTML="";return}
     const s0=CM.seen0||0;const nRead=CM.act.filter(x=>Date.parse(x.d)<=aSeen()).length;
     TL.innerHTML=nRead?`<button type="button" class="pill xs${CM.cfBulk?" dgr on":""}" data-nbulk="1">${CM.cfBulk?bx("sure"):bx("rmRead")}</button>`:"";
     const tb=TL.querySelector("[data-nbulk]");if(tb)tb.onclick=()=>{if(!CM.cfBulk){CM.cfBulk=true;paint();setTimeout(()=>{if(CM.cfBulk){CM.cfBulk=false;paint()}},4000);return}CM.cfBulk=false;actHideRead()};
-    L.innerHTML=CM.act.length?CM.act.slice(0,40).map(x=>actItemHTML(x,s0)).join("")
+    L.innerHTML=CM.act.length?CM.act.slice(0,NB_N).map(x=>actItemHTML(x,s0)).join("")+(CM.act.length>NB_N?`<div class="nbx2${nbAll?" open":""}"${nbAll?"":" inert"}><div class="nbx2i">${CM.act.slice(NB_N).map(x=>actItemHTML(x,s0)).join("")}</div></div>`:"")
       :`<p class="mut nbe">${E(bx("none"))}</p>`;
     L.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{bellClose();openPub(b.dataset.h)});
     L.querySelectorAll("[data-nx]").forEach(b=>b.onclick=e=>{e.stopPropagation();actHideKeys([b.dataset.nx])});
     let nN=0;try{nN=window.ixUnread?window.ixUnread():0}catch(e){}
-    FT.innerHTML=(nN?`<button type="button" class="pill nbix">${E(bx("ixN"))} · ${nN}${icn("next","flip")}</button>`:"")+`<button type="button" class="pill nball">${E(bx("all"))}${icn("next","flip")}</button>`;
+    FT.innerHTML=(nN?`<button type="button" class="pill nbix">${E(bx("ixN"))} · ${nN}${icn("next","flip")}</button>`:"")+(CM.act.length>NB_N?`<button type="button" class="pill nball${nbAll?" open":""}" aria-expanded="${nbAll?"true":"false"}">${E(nbAll?bx("hide"):bx("all")+" · "+CM.act.length)}${icn("next","acv")}</button>`:"");
     const ib=FT.querySelector(".nbix");if(ib)ib.onclick=()=>{bellClose();V.aacc="ix";if(V.name!=="artist")A.tab(null,"artist");else render();setTimeout(()=>{const dd=document.querySelector('details.acc[data-k="ix"]');if(dd){dd.open=true;try{dd.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}}},160)};
-    FT.querySelector(".nball").onclick=()=>{bellClose();CM.tab="a";V.aacc="cm";if(V.name!=="artist")A.tab(null,"artist");else render();
-      setTimeout(()=>{const d=document.querySelector('details.acc[data-k="cm"]');if(d){d.open=true;try{d.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}}cmTab("a")},160)};
+    const ab=FT.querySelector(".nball");if(ab)ab.onclick=()=>{const w=L.querySelector(".nbx2");if(!w)return;
+      if(!nbAll){nbSt=L.scrollTop;nbAll=true;w.removeAttribute("inert");requestAnimationFrame(()=>w.classList.add("open"))}
+      else{nbAll=false;w.classList.remove("open");w.setAttribute("inert","");L.scrollTop=nbSt;setTimeout(()=>{if(document.getElementById("nbp")===o)L.scrollTop=nbSt},480)}
+      ab.classList.toggle("open",nbAll);ab.setAttribute("aria-expanded",nbAll?"true":"false");ab.innerHTML=E(nbAll?bx("hide"):bx("all")+" · "+CM.act.length)+icn("next","acv")};
   };
   window.__nbPaint=paint;
   paint();
