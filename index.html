@@ -8047,6 +8047,11 @@ function release(){if(!act||!tg)return;const t=tg;t.style.transition="translate 
 function drop(){if(tg){tg.style.transition="none";tg.style.translate=""}act=false;tg=null}
 document.addEventListener("touchstart",e=>{release();y0=null;act=false;tg=null;el=false;lock=0;dir=0;if(e.touches.length!==1)return;gy0=e.touches[0].clientY;gx0=e.touches[0].clientX;if(isDrw())return;const t=e.target;if(!t||!t.closest||!t.closest("#res")||t.closest(".lyr.big,select,input,textarea,[contenteditable],.fpn,.sheet,#nbp"))return;for(let n=t;n&&n.id!=="res";n=n.parentElement){const cs=getComputedStyle(n);if(/(auto|scroll)/.test(cs.overflowY)&&n.scrollHeight>n.clientHeight+1)return}y0=gy0;el=true},{passive:true});
 document.addEventListener("touchmove",e=>{if(e.touches.length!==1)return;const cy=e.touches[0].clientY,cx=e.touches[0].clientX;
+  /* Con un arrastre de reordenar activo manda el arrastre: el elástico se
+     suelta y no vuelve a entrar en este gesto (si no, #res se traslada
+     entero mientras la fila sigue al dedo y «el resto de la lista» se
+     desplaza también). El scroll ya lo bloquea TL con preventDefault. */
+  if(typeof RO!=="undefined"&&RO.p&&RO.p.on){drop();lock=2;el=false;y0=null;return}
   if(el&&y0!=null){
     if(isDrw()){release();el=false;y0=null;lock=0}
     else{const s=sc();if(s){const dy=cy-y0;
