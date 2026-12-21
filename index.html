@@ -6925,6 +6925,7 @@ Object.assign(A,{openfol:()=>{CM.tab="f";V.aacc="cm";render();setTimeout(()=>{co
 /* avisos: nuevos seguidores y reacciones */
 async function checkAct(){
   if(!signed()||!cli()||!navigator.onLine)return;const s0=aSeen();
+  try{window.ixLoad&&ixLoad(false)}catch(e){}
   try{const c=cli(),since=new Date(s0||0).toISOString();
     const [f,r]=await Promise.all([c.from("follows").select("name,handle,created_at").eq("followee",UID).gt("created_at",since).order("created_at",{ascending:true}).limit(10),
       c.from("reactions").select("name,handle,kind,created_at").eq("target_user",UID).gt("created_at",since).order("created_at",{ascending:true}).limit(10)]);
@@ -6935,7 +6936,7 @@ async function checkAct(){
     if(L.length!==was&&typeof V!=="undefined"&&V.name==="artist")render();
   }catch(e){}
 }
-setTimeout(checkAct,9500);
+setTimeout(checkAct,3000);setTimeout(checkAct,9500);
 /* 0.3.6: campana de avisos junto al logo; al entrar ya no salen avisos repetidos */
 const BX={t:["Avisos","Notifications","通知","الإشعارات","Notifikasi","Notifications"],
 none:["Todavía no hay avisos. Cuando alguien te siga o reaccione a tus versos, lo verás aquí.","No notifications yet. When someone follows you or reacts to your lines, you’ll see it here.","还没有通知。有人关注你或回应你的歌词时，会显示在这里。","لا إشعارات بعد. عندما يتابعك أحد أو يتفاعل مع أبياتك ستراه هنا.","Belum ada notifikasi. Saat ada yang mengikutimu atau bereaksi pada baitmu, akan muncul di sini.","Pas encore de notifications. Quand quelqu’un te suit ou réagit à tes vers, tu le verras ici."],
@@ -6947,18 +6948,18 @@ rm:["Quitar aviso","Remove notification","移除通知","إزالة الإشعا
 rmRead:["Quitar leídos","Clear read","清除已读","إزالة المقروءة","Hapus yang terbaca","Retirer les lus"],
 removed:["Aviso quitado","Notification removed","通知已移除","تمت إزالة الإشعار","Notifikasi dihapus","Notification retirée"],
 sure:["¿Seguro?","Sure?","确定？","متأكد؟","Yakin?","Sûr ?"],
-ixN:["Avisos de intercambio","Exchange notices","互动通知","إشعارات التبادل","Notifikasi pertukaran","Avis d’échange"]};
+ixN:["Avisos de intercambio","Exchange notices","互动通知","إشعارات التبادل","Notifikasi pertukaran","Avis d’échange"],
+actT:["Actividad","Activity","动态","النشاط","Aktivitas","Activité"]};
 const bx=k=>{const a=BX[k];return a[lng()]||a[0]};
 const bellSVG=()=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="nbGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6a93b"/><stop offset=".52" stop-color="#ec4899"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>${P.bell}</svg>`;
 function bellUI(pulse){
   const hd=document.querySelector("#app .hdtop");if(!hd)return;
   let b=hd.querySelector(".nbell");
-  if(!signed()){if(b)b.remove();return}
   if(!b){b=document.createElement("button");b.type="button";b.className="ib nbell";b.innerHTML=bellSVG()+'<i class="nbd" hidden></i>';
-    b.addEventListener("click",e=>{e.stopPropagation();e.preventDefault();bellOpen()});
+    b.addEventListener("click",e=>{e.stopPropagation();e.preventDefault();if(signed())bellOpen();else if(window.lyricShowGate)lyricShowGate()});
     const h1=hd.querySelector("h1");if(h1)h1.after(b);else hd.prepend(b)}
   let nN=0;try{nN=window.ixUnread?window.ixUnread():0}catch(e){}
-  const n=(CM.newA|0)+nN,d=b.querySelector(".nbd");d.hidden=!n;d.textContent=n>9?"9+":String(n);
+  const n=signed()?((CM.newA|0)+nN):0,d=b.querySelector(".nbd");d.hidden=!n;d.textContent=n>9?"9+":String(n);
   b.setAttribute("aria-label",bx("t")+(n?" · "+n+" "+bx(n===1?"nw":"nws"):""));b.classList.toggle("has",!!n);
   if(pulse&&n){b.classList.remove("ring");void b.offsetWidth;b.classList.add("ring")}
 }
@@ -6974,17 +6975,23 @@ async function bellOpen(){
   o.addEventListener("touchmove",e=>{const l=e.target.closest&&e.target.closest(".nbl");if((!l||l.scrollHeight<=l.clientHeight+1)&&e.cancelable)e.preventDefault()},{passive:false});
   const L=o.querySelector(".nbl"),TL=o.querySelector(".nbtools"),FT=o.querySelector(".nbf");
   let nbAll=false,nbSt=0;const NB_N=6;
+  const nbNewIds=new Set((window.ixList?ixList():[]).filter(n=>!n.read).map(n=>n.id));
+  const ntItemHTML=n=>{const who=n.from_name||(n.from_handle?"@"+n.from_handle:sx("someone"));const kt=window.ixKindText?ixKindText(n):"";
+    return `<div class="cmi${nbNewIds.has(n.id)?" nw":""}"><button type="button" class="cmain" data-nt="${E(n.id)}"><i class="cmav">${avIn("",who,icn("bell"))}<b class="cmk2" aria-hidden="true">${icn("bell")}</b></i><span class="sm1"><span><b>${E(who)}</b> ${E(kt)}${n.ref?` <em>${E(n.ref)}</em>`:""}</span><span class="mut">${E(ago(n.created_at))}</span></span>${icn("next","flip")}</button></div>`};
   const paint=()=>{
-    if(!CM.act){L.innerHTML=`<p class="mut nbe">${navigator.onLine?sx("loading"):sx("offline")}</p>`;TL.innerHTML="";return}
-    const s0=CM.seen0||0;const nRead=CM.act.filter(x=>Date.parse(x.d)<=aSeen()).length;
+    const nList=window.ixList?ixList():[];
+    if(!CM.act&&!nList.length){L.innerHTML=`<p class="mut nbe">${navigator.onLine?sx("loading"):sx("offline")}</p>`;TL.innerHTML="";return}
+    const s0=CM.seen0||0;const nRead=(CM.act||[]).filter(x=>Date.parse(x.d)<=aSeen()).length;
     TL.innerHTML=nRead?`<button type="button" class="pill xs${CM.cfBulk?" dgr on":""}" data-nbulk="1">${CM.cfBulk?bx("sure"):bx("rmRead")}</button>`:"";
     const tb=TL.querySelector("[data-nbulk]");if(tb)tb.onclick=()=>{if(!CM.cfBulk){CM.cfBulk=true;paint();setTimeout(()=>{if(CM.cfBulk){CM.cfBulk=false;paint()}},4000);return}CM.cfBulk=false;actHideRead()};
-    L.innerHTML=CM.act.length?CM.act.slice(0,NB_N).map(x=>actItemHTML(x,s0)).join("")+(CM.act.length>NB_N?`<div class="nbx2${nbAll?" open":""}"${nbAll?"":" inert"}><div class="nbx2i">${CM.act.slice(NB_N).map(x=>actItemHTML(x,s0)).join("")}</div></div>`:"")
-      :`<p class="mut nbe">${E(bx("none"))}</p>`;
+    const actH=!CM.act?`<p class="mut nbe">${navigator.onLine?sx("loading"):sx("offline")}</p>`:(CM.act.length?CM.act.slice(0,NB_N).map(x=>actItemHTML(x,s0)).join("")+(CM.act.length>NB_N?`<div class="nbx2${nbAll?" open":""}"${nbAll?"":" inert"}><div class="nbx2i">${CM.act.slice(NB_N).map(x=>actItemHTML(x,s0)).join("")}</div></div>`:""):"");
+    const ntH=nList.length?nList.slice(0,NB_N).map(ntItemHTML).join(""):"";
+    L.innerHTML=(ntH?`<p class="nbsub">${E(bx("ixN"))}</p>`+ntH:"")+((CM.act&&CM.act.length&&ntH)?`<p class="nbsub">${E(bx("actT"))}</p>`:"")+(actH||(!ntH?`<p class="mut nbe">${E(bx("none"))}</p>`:""));
     L.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{bellClose();openPub(b.dataset.h)});
     L.querySelectorAll("[data-nx]").forEach(b=>b.onclick=e=>{e.stopPropagation();actHideKeys([b.dataset.nx])});
-    let nN=0;try{nN=window.ixUnread?window.ixUnread():0}catch(e){}
-    FT.innerHTML=(nN?`<button type="button" class="pill nbix">${E(bx("ixN"))} · ${nN}${icn("next","flip")}</button>`:"")+(CM.act.length>NB_N?`<button type="button" class="pill nball${nbAll?" open":""}" aria-expanded="${nbAll?"true":"false"}">${E(nbAll?bx("hide"):bx("all")+" · "+CM.act.length)}${icn("next","acv")}</button>`:"");
+    L.querySelectorAll("[data-nt]").forEach(b=>b.onclick=()=>{const n=(window.ixList?ixList():[]).find(x=>x.id===b.dataset.nt);if(!n)return;bellClose();if(window.ixOpenNotice)ixOpenNotice(n)});
+    const nTot=nList.length;
+    FT.innerHTML=(nTot?`<button type="button" class="pill nbix">${E(bx("ixN"))} · ${nTot}${icn("next","flip")}</button>`:"")+((CM.act&&CM.act.length>NB_N)?`<button type="button" class="pill nball${nbAll?" open":""}" aria-expanded="${nbAll?"true":"false"}">${E(nbAll?bx("hide"):bx("all")+" · "+CM.act.length)}${icn("next","acv")}</button>`:"");
     const ib=FT.querySelector(".nbix");if(ib)ib.onclick=()=>{bellClose();V.aacc="ix";if(V.name!=="artist")A.tab(null,"artist");else render();setTimeout(()=>{const dd=document.querySelector('details.acc[data-k="ix"]');if(dd){dd.open=true;try{dd.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}}},160)};
     const ab=FT.querySelector(".nball");if(ab)ab.onclick=()=>{const w=L.querySelector(".nbx2");if(!w)return;
       if(!nbAll){nbSt=L.scrollTop;nbAll=true;w.removeAttribute("inert");requestAnimationFrame(()=>w.classList.add("open"))}
@@ -6993,10 +7000,12 @@ async function bellOpen(){
   };
   window.__nbPaint=paint;
   paint();
+  if(signed()&&navigator.onLine){try{Promise.resolve(window.ixLoad?ixLoad(false):null).then(()=>{if(document.getElementById("nbp")===o){(window.ixList?ixList():[]).forEach(n=>{if(!n.read)nbNewIds.add(n.id)});paint()}})}catch(e){}}
   if(!CM.act&&signed()&&navigator.onLine){if(!CM.busy)loadCM();for(let i=0;i<40&&!CM.act&&document.getElementById("nbp")===o;i++)await new Promise(r=>setTimeout(r,200))}
   if(document.getElementById("nbp")!==o)return;
   CM.seen0=aSeen();paint();
   if(CM.act){aMark(CM.act[0]?Math.max(Date.parse(CM.act[0].d),aSeen()):Date.now());CM.newA=0;bellUI();try{paintCM()}catch(e){}}
+  setTimeout(()=>{if(document.getElementById("nbp")===o&&window.ixMarkRead)ixMarkRead()},1400);
 }
 addEventListener("keydown",e=>{if(e.key==="Escape")bellClose()});
 {const app=document.getElementById("app");if(app)new MutationObserver(()=>{bellUI();if(V.name!=="home")bellClose()}).observe(app,{childList:true});setTimeout(bellUI,0)}
@@ -7616,6 +7625,14 @@ try{P.arch='<path d="M4 13h4l1.5 2h5L16 13h4v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>
 const notArchSet=()=>new Set(Array.isArray(S.notArch)?S.notArch:[]);
 const unread=()=>{const ar=notArchSet();return IX.notices.filter(n=>!n.read&&!ar.has(n.id)&&!(IX.pend&&IX.pend[n.id])).length};
 window.ixUnread=unread;
+window.ixList=()=>{const ar=notArchSet();return IX.notices.filter(n=>!ar.has(n.id)&&!(IX.pend&&IX.pend[n.id]))};
+window.ixKindText=n=>(window.ixKindTxt&&ixKindTxt(n.kind))||ix(n.kind==="dedic"?"nDedic":n.kind==="chain"?"nChain":"nOpin");
+window.ixMarkRead=async()=>{const ids=IX.notices.filter(n=>!n.read).map(n=>n.id);if(!ids.length)return;try{await cli().from("notices").update({read:true}).in("id",ids);IX.notices.forEach(n=>n.read=true);try{window.lyricBellUI&&lyricBellUI()}catch(e){}}catch(e){}};
+window.ixOpenNotice=n=>{try{if(window.ix2Notice&&ix2Notice(n))return true}catch(e){}
+  if(n.kind==="chain"&&n.ref_id&&window.ixOpenChain){ixOpenChain(n.ref_id);return true}
+  if(n.kind==="opin"&&n.ref_id){IX.draft["rq_"+n.ref_id]=true;V.aacc="ix";if(V.name!=="artist")A.tab(null,"artist");else render();setTimeout(()=>{const dd=document.querySelector('details.acc[data-k="ix"]');if(dd)dd.open=true},180);return true}
+  if(n.from_handle&&window.lyricOpenPub){lyricOpenPub(n.from_handle,false);return true}
+  V.aacc="ix";if(V.name!=="artist")A.tab(null,"artist");else render();setTimeout(()=>{const dd=document.querySelector('details.acc[data-k="ix"]');if(dd)dd.open=true},180);return true};
 const dIn=(k,ph,rows,max)=>rows?`<textarea class="nt" data-ix="${k}" rows="${rows}" maxlength="${max}" placeholder="${E(ph)}">${E(IX.draft[k]||"")}</textarea>`:`<label class="fl"><input data-ix="${k}" maxlength="${max}" placeholder="${E(ph)}" value="${E(IX.draft[k]||"")}"></label>`;
 const lyrOf=s=>{const sh=(s.sheets||[]).find(h=>(h.type||"lyric")!=="score"&&h.text&&h.text.trim());return sh?sh.text:""};
 function sectionsOf(tx){const out=[];let cur=null;String(tx||"").split("\n").forEach(ln=>{const m=ln.trim().match(/^\[([^\]]{1,40})\]/);if(m){cur={n:m[1].replace(/\s+\d{1,2}:\d{2}$/,"").trim(),l:[]};out.push(cur)}else if(cur&&ln.trim())cur.l.push(ln)});return out.filter(x=>x.l.length)}
