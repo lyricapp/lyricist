@@ -6843,9 +6843,9 @@ const actKey=x=>[x.k||"",x.h||x.n||"",x.d||"",x.rk||""].join("|");
 const actHidSet=()=>new Set(Array.isArray(S.actHid)?S.actHid:[]);
 const actVisible=list=>{const hid=actHidSet();return (list||[]).filter(x=>!hid.has(actKey(x)))};
 function actRecount(){CM.newA=(CM.act||[]).filter(x=>Date.parse(x.d)>aSeen()).length;bellUI();try{paintCM()}catch(e){}try{window.__nbPaint&&window.__nbPaint()}catch(e){}}
-function actHideKeys(keys){if(!keys.length)return;const prev=Array.isArray(S.actHid)?S.actHid.slice():[];const set=new Set(prev);keys.forEach(k=>set.add(k));S.actHid=[...set].slice(-300);save();if(CM.act)CM.act=actVisible(CM.act);actRecount();
-  const undo=()=>{S.actHid=prev;save();CM.act=null;loadCM()};
-  try{msgAct(bx("removed"),t("undo"),undo)}catch(e){try{msg(bx("removed"))}catch(x){}}}
+function actHideKeys(keys,label){if(!keys.length)return;const prev=Array.isArray(S.actHid)?S.actHid.slice():[];const prevAct=CM.act?CM.act.slice():null;const set=new Set(prev);keys.forEach(k=>set.add(k));S.actHid=[...set].slice(-300);save();if(CM.act)CM.act=actVisible(CM.act);actRecount();
+  const undo=()=>{S.actHid=prev;save();CM.act=prevAct?actVisible(prevAct):null;actRecount();if(!prevAct)loadCM()};
+  try{msgAct(label||bx("removed"),t("undo"),undo)}catch(e){try{msg(label||bx("removed"))}catch(x){}}}
 function actHideRead(){const s0=aSeen();const keys=(CM.act||[]).filter(x=>Date.parse(x.d)<=s0).map(actKey);actHideKeys(keys)}
 async function loadCM(){
   if(CM.busy||!signed()||!cli()||!navigator.onLine)return;CM.busy=true;
@@ -6883,9 +6883,7 @@ function feedHTML(){if(!CM.feed)return `<p class="mut">${sx("loading")}</p>`;if(
 function actItemHTML(x,s0){const who=x.n||(x.h?"@"+x.h:sx("someone"));const txt=x.k==="fol"?sx("folYou"):sx("rx_"+x.rk);
   const prof=(CM.fol||[]).find(p=>p.handle===x.h)||((CM.fers||[]).find(f=>f.h===x.h)||{}).p||((CM.feed||[]).find(f=>f.p&&f.p.handle===x.h)||{}).p||null;
   const kindI=x.k==="fol"?icn("user"):(()=>{try{return mji(x.rk==="touch"?"love":x.rk==="fire"?"fire":"music")}catch(e){return ""}})();
-  return `<div class="cmi${Date.parse(x.d)>s0?" nw":""}"><button type="button" class="cmain"${x.h?` data-h="${E(x.h)}"`:""}><i class="cmav">${avIn(prof&&okImg(prof.photo)?prof.photo:"",who,kindI)}<b class="cmk2" aria-hidden="true">${kindI}</b></i><span class="sm1"><span><b>${E(who)}</b> ${E(txt)}</span>${x.line?`<span class="cmq">«${E(x.line)}»</span>`:""}<span class="mut">${x.st?E(sx("inS").replace("{t}",x.st))+" · ":""}${E(ago(x.d))}</span></span>${x.h?icn("next","flip"):""}</button><button type="button" class="nx" data-nx="${E(actKey(x))}" aria-label="${E(bx("rm"))}">${icn("x")}</button></div>`}
-function actHTML(){if(!CM.act)return `<p class="mut">${sx("loading")}</p>`;const s0=CM.seen0||0;const nRead=CM.act.filter(x=>Date.parse(x.d)<=aSeen()).length;
-  return `<p class="mut" style="margin:0 0 6px">${sx("aNote")}</p>`+(nRead?`<div class="nbtools"><button type="button" class="pill xs${CM.cfBulk?" dgr on":""}" data-nbulk="1">${CM.cfBulk?bx("sure"):bx("rmRead")}</button></div>`:"")+(CM.act.length?CM.act.map(x=>actItemHTML(x,s0)).join(""):`<p class="mut">${sx("aNone")}</p>`)}
+  return `<div class="cmi swr swr-act${Date.parse(x.d)>s0?" nw":""}" data-swact="${E(actKey(x))}"><div class="swacts"><button type="button" class="swact arch" data-side="r" data-swarchact="${E(actKey(x))}" aria-label="${E(bx("arch"))}">${icn("arch")}<span>${E(bx("arch"))}</span></button></div><div class="swface"><button type="button" class="cmain"${x.h?` data-h="${E(x.h)}"`:""}><i class="cmav">${avIn(prof&&okImg(prof.photo)?prof.photo:"",who,kindI)}<b class="cmk2" aria-hidden="true">${kindI}</b></i><span class="sm1"><span><b>${E(who)}</b> ${E(txt)}</span>${x.line?`<span class="cmq">«${E(x.line)}»</span>`:""}<span class="mut">${x.st?E(sx("inS").replace("{t}",x.st))+" · ":""}${E(ago(x.d))}</span></span>${x.h?icn("next","flip"):""}</button><button type="button" class="nx" data-nx="${E(actKey(x))}" aria-label="${E(bx("rm"))}">${icn("x")}</button></div></div>`}
 function folHTML(){if(!CM.fol)return `<p class="mut">${sx("loading")}</p>`;if(!CM.fol.length)return `<p class="mut">${sx("sNone")}</p><div class="row"><button class="pill" data-a="pubfind">${icn("search")}${sx("find")}</button></div>`;
   return CM.fol.map(p=>`<div class="cmi cmf"><button class="cmfb" data-h="${E(p.handle)}">${av(p)}<span class="sm1"><b>${E(p.name||p.handle)}</b><span class="mut">@${E(p.handle)}${p.genre?" · "+E(p.genre):""}</span></span></button><button class="pill xs" data-unf="${E(p.user_id)}">${sx("unf")}</button></div>`).join("")}
 function fersHTML(){if(!CM.fers)return `<p class="mut">${sx("loading")}</p>`;
@@ -6903,9 +6901,8 @@ window.folStat=()=>{const ok=signed();if(ok&&!CM.busy&&CM.fers==null)setTimeout(
 function paintCM(){
   const box=document.getElementById("cmbox");if(!box)return;
   const set=(id,h)=>{const e=box.querySelector(id);if(e)e.innerHTML=h};
-  set("#cmN",feedHTML());set("#cmA",actHTML());set("#cmF",fersHTML());set("#cmS",folHTML());paintFolStat();
+  set("#cmN",feedHTML());set("#cmF",fersHTML());set("#cmS",folHTML());paintFolStat();
   const sub=document.getElementById("cmsub");if(sub)sub.textContent=CM.newA?CM.newA+" "+sx("nNew"):"";
-  const dot=box.querySelector('[data-cmt="a"] .cmdot');if(dot)dot.hidden=!CM.newA;
   box.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>openPub(b.dataset.h));
   box.querySelectorAll("[data-fb]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await cli().from("follows").insert({followee:b.dataset.fb});if(r.error)throw r.error;try{window.pushPing&&pushPing(b.dataset.fb,"follow",null,null,"./#n=prof:"+encodeURIComponent(window.pushMe?pushMe():""))}catch(e){}CM.feed=null;CM.fol=null;const f=(CM.fers||[]).find(x=>x.id===b.dataset.fb);if(f)f.me=true;CM.nFing=(CM.nFing||0)+1;paintCM();setTimeout(loadCM,400)}catch(e){b.disabled=false;toast(sx("fail"))}});
   box.querySelectorAll("[data-unf]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await cli().from("follows").delete().eq("follower",UID).eq("followee",b.dataset.unf);if(r.error)throw r.error;CM.fol=CM.fol.filter(p=>p.user_id!==b.dataset.unf);CM.nFing=Math.max(0,(CM.nFing||1)-1);(CM.fers||[]).forEach(x=>{if(x.id===b.dataset.unf)x.me=false});CM.feed=(CM.feed||[]).filter(x=>x.u!==b.dataset.unf);paintCM()}catch(e){b.disabled=false;toast(sx("fail"))}});
@@ -6915,19 +6912,20 @@ function paintCM(){
 function cmTab(k){CM.tab=k;const box=document.getElementById("cmbox");if(!box)return;
   box.querySelectorAll("[data-cmt]").forEach(b=>{const on=b.dataset.cmt===k;b.classList.toggle("on",on);b.setAttribute("aria-selected",on?"true":"false")});
   box.querySelectorAll(".cmpane").forEach(p=>p.classList.toggle("act",p.dataset.p===k));
-  if(k==="a"&&CM.act){CM.seen0=aSeen();aMark(CM.act[0]?Date.parse(CM.act[0].d):Date.now());CM.newA=0;bellUI();const sub=document.getElementById("cmsub");if(sub)sub.textContent="";const dot=box.querySelector('[data-cmt="a"] .cmdot');if(dot)dot.hidden=true}}
+}
 window.socialAcc=()=>{
   const ok=signed();if(ok&&!CM.busy&&CM.feed==null)setTimeout(loadCM,0);
-  const tb=(k,l,i)=>`<button class="pill${CM.tab===k?" on":""}" role="tab" aria-selected="${CM.tab===k}" data-cmt="${k}">${icn(i)}${sx(l)}${k==="a"?`<i class="cmdot"${CM.newA?"":" hidden"}></i>`:""}</button>`;
-  const body=ok?`<div id="cmbox"><div class="pubtabs cmtabs" role="tablist">${tb("n","tN","star")}${tb("a","tA","flame")}${tb("f","tF","user")}${tb("s","tS","check")}</div>
-    <div class="pubpanes"><div class="pubpane cmpane${CM.tab==="n"?" act":""}" data-p="n" id="cmN">${feedHTML()}</div><div class="pubpane cmpane${CM.tab==="a"?" act":""}" data-p="a" id="cmA">${actHTML()}</div><div class="pubpane cmpane${CM.tab==="f"?" act":""}" data-p="f" id="cmF">${fersHTML()}</div><div class="pubpane cmpane${CM.tab==="s"?" act":""}" data-p="s" id="cmS">${folHTML()}</div></div></div>`:`<p class="mut">${sx("login")}</p>`;
-  setTimeout(()=>{const box=document.getElementById("cmbox");if(!box)return;box.querySelectorAll("[data-cmt]").forEach(b=>b.onclick=()=>cmTab(b.dataset.cmt));paintCM();if(CM.tab==="a")cmTab("a")},0);
+  const tb=(k,l,i)=>`<button class="pill${CM.tab===k?" on":""}" role="tab" aria-selected="${CM.tab===k}" data-cmt="${k}">${icn(i)}${sx(l)}</button>`;
+  const body=ok?`<div id="cmbox"><div class="pubtabs cmtabs" role="tablist">${tb("n","tN","star")}${tb("f","tF","user")}${tb("s","tS","check")}</div>
+    <div class="pubpanes"><div class="pubpane cmpane${CM.tab==="n"?" act":""}" data-p="n" id="cmN">${feedHTML()}</div><div class="pubpane cmpane${CM.tab==="f"?" act":""}" data-p="f" id="cmF">${fersHTML()}</div><div class="pubpane cmpane${CM.tab==="s"?" act":""}" data-p="s" id="cmS">${folHTML()}</div></div></div>`:`<p class="mut">${sx("login")}</p>`;
+  setTimeout(()=>{const box=document.getElementById("cmbox");if(!box)return;box.querySelectorAll("[data-cmt]").forEach(b=>b.onclick=()=>cmTab(b.dataset.cmt));paintCM()},0);
   return `<details class="card acc" data-k="cm"${V.aacc==="cm"?" open":""}><summary>${icn("globe")}<span class="sm1"><b>${sx("cmT")}</b><span class="mut" id="cmsub">${CM.newA?CM.newA+" "+sx("nNew"):""}</span></span>${icn("next","acv")}</summary><div class="accb">${body}</div></details>`+rtAcc();
 };
 Object.assign(A,{openfol:()=>{CM.tab="f";V.aacc="cm";render();setTimeout(()=>{const d=document.querySelector('details.acc[data-k="cm"]');if(d){d.open=true;try{d.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}}cmTab("f")},60)}});
 /* avisos: nuevos seguidores y reacciones */
 async function checkAct(){
   if(!signed()||!cli()||!navigator.onLine)return;const s0=aSeen();
+  try{window.ixLoad&&ixLoad(false)}catch(e){}
   try{const c=cli(),since=new Date(s0||0).toISOString();
     const [f,r]=await Promise.all([c.from("follows").select("name,handle,created_at").eq("followee",UID).gt("created_at",since).order("created_at",{ascending:true}).limit(10),
       c.from("reactions").select("name,handle,kind,created_at").eq("target_user",UID).gt("created_at",since).order("created_at",{ascending:true}).limit(10)]);
@@ -6938,29 +6936,46 @@ async function checkAct(){
     if(L.length!==was&&typeof V!=="undefined"&&V.name==="artist")render();
   }catch(e){}
 }
-setTimeout(checkAct,9500);
+setTimeout(checkAct,3000);setTimeout(checkAct,9500);
 /* 0.3.6: campana de avisos junto al logo; al entrar ya no salen avisos repetidos */
 const BX={t:["Avisos","Notifications","通知","الإشعارات","Notifikasi","Notifications"],
 none:["Todavía no hay avisos. Cuando alguien te siga o reaccione a tus versos, lo verás aquí.","No notifications yet. When someone follows you or reacts to your lines, you’ll see it here.","还没有通知。有人关注你或回应你的歌词时，会显示在这里。","لا إشعارات بعد. عندما يتابعك أحد أو يتفاعل مع أبياتك ستراه هنا.","Belum ada notifikasi. Saat ada yang mengikutimu atau bereaksi pada baitmu, akan muncul di sini.","Pas encore de notifications. Quand quelqu’un te suit ou réagit à tes vers, tu le verras ici."],
 all:["Ver toda la actividad","See all activity","查看全部动态","عرض كل النشاط","Lihat semua aktivitas","Voir toute l’activité"],
+hide:["Ocultar actividad","Hide activity","收起动态","إخفاء النشاط","Sembunyikan aktivitas","Masquer l’activité"],
 read:["Todo al día","All caught up","已全部看完","أنت مطّلع على كل شيء","Sudah terbaca semua","Tout est à jour"],
 nw:["nuevo","new","新","جديد","baru","nouveau"],nws:["nuevos","new","新","جديدة","baru","nouveaux"],
 rm:["Quitar aviso","Remove notification","移除通知","إزالة الإشعار","Hapus notifikasi","Retirer la notification"],
 rmRead:["Quitar leídos","Clear read","清除已读","إزالة المقروءة","Hapus yang terbaca","Retirer les lus"],
 removed:["Aviso quitado","Notification removed","通知已移除","تمت إزالة الإشعار","Notifikasi dihapus","Notification retirée"],
+arch:["Archivar","Archive","归档","أرشفة","Arsipkan","Archiver"],
+del:["Eliminar","Delete","删除","حذف","Hapus","Supprimer"],
+archOk:["Aviso archivado","Notice archived","通知已归档","تمت أرشفة الإشعار","Notifikasi diarsipkan","Avis archivé"],
+actArchOk:["Actividad archivada","Activity archived","动态已归档","تمت أرشفة النشاط","Aktivitas diarsipkan","Activité archivée"],
 sure:["¿Seguro?","Sure?","确定？","متأكد؟","Yakin?","Sûr ?"],
-ixN:["Avisos de intercambio","Exchange notices","互动通知","إشعارات التبادل","Notifikasi pertukaran","Avis d’échange"]};
+ixN:["Avisos de intercambio","Exchange notices","互动通知","إشعارات التبادل","Notifikasi pertukaran","Avis d’échange"],
+actT:["Actividad","Activity","动态","النشاط","Aktivitas","Activité"],
+ntAll:["Ver todos los avisos","See all notices","查看全部通知","عرض كل الإشعارات","Lihat semua pemberitahuan","Voir toutes les notifications"],
+ntHide:["Ocultar avisos","Hide notices","收起通知","إخفاء الإشعارات","Sembunyikan pemberitahuan","Masquer les notifications"],
+vSong:["Ver canción","View song","查看歌曲","عرض الأغنية","Lihat lagu","Voir la chanson"],
+vProf:["Ver perfil","View profile","查看主页","عرض الملف","Lihat profil","Voir le profil"],
+oChain:["Abrir cadena","Open chain","打开接龙","فتح السلسلة","Buka rantai","Ouvrir la chaîne"],
+oDuel:["Abrir duelo","Open duel","打开对决","فتح المبارزة","Buka duel","Ouvrir le duel"],
+vMarket:["Ver en el mercado","View in market","在市场查看","عرض في السوق","Lihat di pasar","Voir dans le marché"],
+reply:["Responder","Reply","回复","الرد","Balas","Répondre"],
+openB:["Abrir","Open","打开","فتح","Buka","Ouvrir"],
+gone:["Este contenido ya no está disponible.","This content is no longer available.","此内容已不可用。","هذا المحتوى لم يعد متاحًا.","Konten ini tidak lagi tersedia.","Ce contenu n’est plus disponible."],
+ntVerses:["versos","verses","段","أبيات","bait","couplets"],
+mine2:["Tú","You","你","أنت","Kamu","Toi"]};
 const bx=k=>{const a=BX[k];return a[lng()]||a[0]};
 const bellSVG=()=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="nbGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6a93b"/><stop offset=".52" stop-color="#ec4899"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>${P.bell}</svg>`;
 function bellUI(pulse){
   const hd=document.querySelector("#app .hdtop");if(!hd)return;
   let b=hd.querySelector(".nbell");
-  if(!signed()){if(b)b.remove();return}
   if(!b){b=document.createElement("button");b.type="button";b.className="ib nbell";b.innerHTML=bellSVG()+'<i class="nbd" hidden></i>';
-    b.addEventListener("click",e=>{e.stopPropagation();e.preventDefault();bellOpen()});
+    b.addEventListener("click",e=>{e.stopPropagation();e.preventDefault();if(signed())bellOpen();else if(window.lyricShowGate)lyricShowGate()});
     const h1=hd.querySelector("h1");if(h1)h1.after(b);else hd.prepend(b)}
   let nN=0;try{nN=window.ixUnread?window.ixUnread():0}catch(e){}
-  const n=(CM.newA|0)+nN,d=b.querySelector(".nbd");d.hidden=!n;d.textContent=n>9?"9+":String(n);
+  const n=signed()?((CM.newA|0)+nN):0,d=b.querySelector(".nbd");d.hidden=!n;d.textContent=n>9?"9+":String(n);
   b.setAttribute("aria-label",bx("t")+(n?" · "+n+" "+bx(n===1?"nw":"nws"):""));b.classList.toggle("has",!!n);
   if(pulse&&n){b.classList.remove("ring");void b.offsetWidth;b.classList.add("ring")}
 }
@@ -6975,27 +6990,155 @@ async function bellOpen(){
   o.querySelector(".nbs").onclick=bellClose;o.querySelector(".nbx").onclick=bellClose;
   o.addEventListener("touchmove",e=>{const l=e.target.closest&&e.target.closest(".nbl");if((!l||l.scrollHeight<=l.clientHeight+1)&&e.cancelable)e.preventDefault()},{passive:false});
   const L=o.querySelector(".nbl"),TL=o.querySelector(".nbtools"),FT=o.querySelector(".nbf");
+  let nbAll=false,nbSt=0,nbNtAll=false,nbNtSt=0,nbOpen=null;const NB_N=6;const ntCache={};
+  const nbNewIds=new Set((window.ixList?ixList():[]).filter(n=>!n.read).map(n=>n.id));
+  const ntItemHTML=n=>{const who=n.from_name||(n.from_handle?"@"+n.from_handle:sx("someone"));const kt=window.ixKindText?ixKindText(n):"";const op=nbOpen===n.id;
+    return `<div class="cmi ntc${nbNewIds.has(n.id)?" nw":""}"><div class="swr swr-nt" data-swnt="${E(n.id)}"><div class="swacts"><button type="button" class="swact arch" data-side="l" data-swarch="${E(n.id)}" aria-label="${E(bx("arch"))}">${icn("arch")}<span>${E(bx("arch"))}</span></button><button type="button" class="swact del" data-side="r" data-swdel="${E(n.id)}" aria-label="${E(bx("del"))}">${icn("trash")}<span>${E(bx("del"))}</span></button></div><div class="swface"><button type="button" class="cmain" data-nt="${E(n.id)}" aria-expanded="${op?"true":"false"}"><i class="cmav">${avIn("",who,icn("bell"))}<b class="cmk2" aria-hidden="true">${icn("bell")}</b></i><span class="sm1"><span><b>${E(who)}</b> ${E(kt)}${n.ref?` <em>${E(n.ref)}</em>`:""}</span><span class="mut">${E(ago(n.created_at))}</span></span>${icn("next","acv")}</button></div></div><div class="nbx4${op?" open":""}"${op?"":" inert"}><div class="nbx4i">${op?(ntCache[n.id]||`<p class="mut nbe">${sx("loading")}</p>`):""}</div></div></div>`};
+  const ntDate=n=>{try{return new Date(n.created_at).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})}catch(e){return ""}};
+  const ntLandSong=n=>{if(!n.from_handle)return;openPub(n.from_handle,false);let tries=0;const iv=setInterval(()=>{tries++;const cards=document.querySelectorAll("#pubv .pubsc:not(.prt)");let hit=null;cards.forEach(cd=>{const tEl=cd.querySelector(".sttl");if(tEl&&n.ref&&tEl.textContent.trim()===String(n.ref).trim())hit=cd});if(!hit&&cards.length&&n.ref)cards.forEach(cd=>{if(cd.textContent.includes(n.ref))hit=cd});if(hit){clearInterval(iv);try{hit.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}setTimeout(()=>{try{hit.click()}catch(e){}},350)}else if(tries>16)clearInterval(iv)},250)};
+  const ntLandBeat=id=>{if(!id)return;let tries=0;const iv=setInterval(()=>{tries++;const btn=document.querySelector(`#mkv [data-bp="${id}"]`);const card=btn&&btn.closest(".bkx");if(card){clearInterval(iv);try{card.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}card.classList.add("nbflash");setTimeout(()=>card.classList.remove("nbflash"),2400)}else if(tries>16)clearInterval(iv)},250)};
+  const ntLandMentor=id=>{try{if(typeof S!=="undefined"&&S.artist)S.artist.mentor=true;if(V.name!=="artist")A.tab(null,"artist");V.aacc="ix";render();if(window.ix2Load)ix2Load(true)}catch(e){}let tries=0;const iv=setInterval(()=>{tries++;if(V.aacc!=="ix"){V.aacc="ix";try{render()}catch(e){}}const dd=document.querySelector('details.acc[data-k="ix"]');if(dd&&!dd.open)dd.open=true;const ta=document.querySelector(`textarea[data-x2="mn_${id}"]`);if(ta){clearInterval(iv);try{ta.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}setTimeout(()=>{try{ta.focus()}catch(e){}},400)}else if(tries>24)clearInterval(iv)},250)};
+  const ntWire=(scope,n)=>{scope.querySelectorAll("[data-nact]").forEach(b=>b.onclick=ev=>{ev.stopPropagation();const a=b.dataset.nact;
+    if(a==="prof"&&n.from_handle){bellClose();openPub(n.from_handle,false)}
+    else if(a==="chain"&&n.ref_id){bellClose();if(window.ixOpenChain)ixOpenChain(n.ref_id)}
+    else if(a==="duel"&&n.ref_id){bellClose();if(window.openDuel)openDuel(n.ref_id)}
+    else if(a==="market"){bellClose();if(window.openMarket)openMarket("mine");ntLandBeat(n.ref_id)}
+    else if(a==="mysong"){bellClose();openSong(n.ref_id)}
+    else if(a==="song"){bellClose();ntLandSong(n)}
+    else if(a==="reply"){bellClose();ntLandMentor(n.ref_id)}
+    else if(a==="open"){bellClose();if(window.ixOpenNotice)ixOpenNotice(n)}})};
+  const ntFetch=async n=>{
+    if(ntCache[n.id])return;
+    const c=window.lyricSB;let h="";
+    const who=n.from_name||(n.from_handle?"@"+n.from_handle:sx("someone"));
+    let photo="";
+    try{if(c&&n.from_handle){const rp=await c.from("profiles").select("photo").eq("handle",n.from_handle).maybeSingle();if(rp&&rp.data&&/^data:image\/(jpeg|png|webp);base64,/.test(rp.data.photo||""))photo=rp.data.photo}}catch(e){}
+    const head=`<div class="ntwho"><span class="av">${avIn(photo,who,icn("user"))}</span><span class="sm1"><b>${E(who)}</b>${n.from_handle?`<span class="mut">@${E(n.from_handle)}</span>`:""}<span class="mut">${E(ago(n.created_at))}${ntDate(n)?" · "+E(ntDate(n)):""}</span></span></div>`;
+    const profBtn=n.from_handle?`<button type="button" class="pill xs" data-nact="prof">${bx("vProf")}</button>`:"";
+    const goneH=head+`<p class="mut">${bx("gone")}</p><div class="row ntact">${profBtn}</div>`;
+    try{
+      if(n.kind==="opin"&&n.ref_id&&c){const r=await c.from("opinion_requests").select("id,song_title,section,excerpt,open,created_at,opinion_notes(id,name,handle,note,created_at)").eq("id",n.ref_id).maybeSingle();const q=r&&r.data;
+        if(q){const ns=(q.opinion_notes||[]).slice().sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at));
+          h=head+`<p class="ntmeta"><b>${E(q.section||q.song_title||n.ref||"")}</b>${q.song_title&&q.section?` <span class="mut">${E(q.song_title)}</span>`:""}</p>${q.excerpt?`<p class="ntex">${E(q.excerpt).replace(/\n/g,"<br>")}</p>`:""}`+(ns.length?ns.map(x=>`<div class="ntnote${n.from_handle&&x.handle===n.from_handle?" hl":""}"><b>${E(x.name||("@"+(x.handle||"")))}</b><span class="mut">${E(ago(x.created_at))}</span><p>${E(x.note)}</p></div>`).join(""):`<p class="mut">${bx("gone")}</p>`)+`<div class="row ntact">${profBtn}</div>`;
+        }else h=goneH;
+      }else if(n.kind==="chain"&&n.ref_id&&c){const [r1,r2]=await Promise.all([c.from("chains").select("id,title,closed,name,handle").eq("id",n.ref_id).maybeSingle(),c.from("chain_verses").select("id,name,handle,bars,removed,created_at").eq("chain_id",n.ref_id).order("created_at")]);const ch=r1&&r1.data,vs=(r2&&r2.data)||[];
+        if(ch){h=head+`<p class="ntmeta"><b>${E(ch.title||n.ref||"")}</b> <span class="mut">${vs.filter(v=>!v.removed).length} ${bx("ntVerses")}</span></p><div class="ntverses">${vs.map((v,i)=>v.removed?`<div class="ntv rm"><span class="chn">${i+1}</span><em>—</em></div>`:`<div class="ntv${n.from_handle&&v.handle===n.from_handle?" hl":""}"><span class="chn">${i+1}</span><div><b>${E(v.name||("@"+(v.handle||"")))}</b><p>${E(v.bars).replace(/\n/g,"<br>")}</p></div></div>`).join("")}</div><div class="row ntact"><button type="button" class="pill xs" data-nact="chain">${bx("oChain")}</button>${profBtn}</div>`;
+        }else h=goneH;
+      }else if((n.kind==="dedic"||n.kind==="song")&&c){let so=null;try{let uid2=null;if(n.from_handle){const rp=await c.from("profiles").select("user_id").eq("handle",n.from_handle).maybeSingle();uid2=rp&&rp.data&&rp.data.user_id}let q=c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,dedicated_to,updated_at");if(uid2)q=q.eq("user_id",uid2);if(n.ref_id)q=q.eq("song_id",n.ref_id);const r=await q.maybeSingle();so=r&&r.data}catch(e){}
+        if(so){const lines=String(so.lyrics||"").split("\n").map(z=>z.trim()).filter(z=>z&&!/^\[.*\]$/.test(z)).slice(0,6);const meta=[so.genre,so.music_key,so.bpm?so.bpm+" BPM":""].filter(Boolean).join(" · ");
+          h=head+`<div class="ntsong">${/^data:image\//.test(so.cover||"")?`<span class="ntcov" style="background-image:url(${so.cover})"></span>`:""}<span class="sm1"><b>${E(so.title||n.ref||"")}</b>${meta?`<span class="mut">${E(meta)}</span>`:""}</span></div>${lines.length?`<p class="ntex">${lines.map(E).join("<br>")}</p>`:""}<div class="row ntact"><button type="button" class="pill xs" data-nact="song">${bx("vSong")}</button>${profBtn}</div>`;
+        }else h=head+`<p class="ntmeta"><b>${E(n.ref||"")}</b></p><p class="mut">${bx("gone")}</p><div class="row ntact">${profBtn}</div>`;
+      }else if(n.kind==="saved"&&c){let so=null;try{const r=await c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key").eq("user_id",UID).eq("song_id",n.ref_id).maybeSingle();so=r&&r.data}catch(e){}
+        const mine=(typeof S!=="undefined"&&S.songs)?S.songs.find(x=>String(x.id)===String(n.ref_id)):null;
+        h=head+`<p class="ntmeta"><b>${E((so&&so.title)||(mine&&mine.title)||n.ref||"")}</b></p>${so&&so.lyrics?`<p class="ntex">${String(so.lyrics).split("\n").map(z=>z.trim()).filter(z=>z&&!/^\[.*\]$/.test(z)).slice(0,6).map(E).join("<br>")}</p>`:""}<div class="row ntact">${mine?`<button type="button" class="pill xs" data-nact="mysong">${bx("vSong")}</button>`:""}${profBtn}</div>`;
+      }else if(n.kind==="beat"&&c){let b=null;try{const r=await c.from("beats").select("id,title,genre,bpm,music_key,uses,created_at").eq("id",n.ref_id).maybeSingle();b=r&&r.data}catch(e){}
+        if(b){const meta=[b.genre,b.music_key,b.bpm?b.bpm+" BPM":""].filter(Boolean).join(" · ");h=head+`<p class="ntmeta"><b>${E(b.title||n.ref||"")}</b>${meta?`<span class="mut"> ${E(meta)}</span>`:""}</p><div class="row ntact"><button type="button" class="pill xs" data-nact="market">${bx("vMarket")}</button>${profBtn}</div>`}
+        else h=head+`<p class="ntmeta"><b>${E(n.ref||"")}</b></p><div class="row ntact"><button type="button" class="pill xs" data-nact="market">${bx("vMarket")}</button>${profBtn}</div>`;
+      }else if(String(n.kind||"").startsWith("duel")&&n.ref_id&&c){let d=null,bars=[];try{const [r1,r2]=await Promise.all([c.from("duels").select("*").eq("id",n.ref_id).maybeSingle(),c.from("duel_bars").select("user_id,bars,updated_at").eq("duel_id",n.ref_id)]);d=r1&&r1.data;bars=(r2&&r2.data)||[]}catch(e){}
+        if(d){const side=(u,nm,hd)=>{const bb=bars.find(x=>x.user_id===u);return `<div class="ntnote"><b>${E(u===UID?bx("mine2"):(nm||("@"+(hd||""))))}</b>${bb?`<p>${E(bb.bars).replace(/\n/g,"<br>")}</p>`:`<p class="mut">—</p>`}</div>`};h=head+`<p class="ntmeta"><b>${E(d.title||n.ref||"")}</b></p>${side(d.challenger,d.ch_name,d.ch_handle)}${side(d.opponent,d.op_name,d.op_handle)}<div class="row ntact"><button type="button" class="pill xs" data-nact="duel">${bx("oDuel")}</button>${profBtn}</div>`}
+        else h=goneH;
+      }else if(n.kind==="mentor"&&n.ref_id&&c){let q=null;try{const r=await c.from("opinion_requests").select("id,song_title,section,excerpt,created_at").eq("id",n.ref_id).maybeSingle();q=r&&r.data}catch(e){}
+        if(q){h=head+`<p class="ntmeta"><b>${E(q.section||q.song_title||n.ref||"")}</b>${q.song_title&&q.section?` <span class="mut">${E(q.song_title)}</span>`:""}</p>${q.excerpt?`<p class="ntex">${E(q.excerpt).replace(/\n/g,"<br>")}</p>`:""}<div class="row ntact"><button type="button" class="pill xs" data-nact="reply">${bx("reply")}</button>${profBtn}</div>`}
+        else h=goneH;
+      }else if(String(n.kind||"").startsWith("pc_")){h=head+`<p class="ntmeta"><b>${E(n.ref||"")}</b></p><div class="row ntact"><button type="button" class="pill xs" data-nact="open">${bx("openB")}</button>${profBtn}</div>`;
+      }else{h=head+`<p class="ntmeta"><b>${E(n.ref||"")}</b></p><div class="row ntact">${profBtn}</div>`}
+    }catch(e){h=goneH}
+    ntCache[n.id]=h;
+    if(document.getElementById("nbp")===o&&nbOpen===n.id){const btn=L.querySelector(`[data-nt="${n.id}"]`);const wrap=btn&&btn.closest(".ntc");const inner=wrap&&wrap.querySelector(".nbx4i");if(inner){inner.innerHTML=h;ntWire(inner,n)}}
+  };
+  /* Deslizar para archivar/eliminar: el gesto horizontal gana tras 12px;
+     el vertical sigue desplazando la lista (touch-action:pan-y) y el toque
+     limpio sigue desplegando el aviso o abriendo el perfil. */
+  const SW_W=88,SW_FULL=150;
+  const swSet=(row,x,anim)=>{const f=row.querySelector(".swface");if(!f)return;f.classList.toggle("swanim",!!anim);f.style.setProperty("--swx",x+"px");row.dataset.swx=x;row.classList.toggle("swopen",x!==0);row.querySelectorAll(".swact").forEach(b=>{const on=(x>0&&b.dataset.side==="l")||(x<0&&b.dataset.side==="r");b.classList.toggle("on",on);b.setAttribute("aria-hidden",on?"false":"true")})};
+  const swCloseOthers=except=>{L.querySelectorAll(".swr.swopen").forEach(r=>{if(r!==except)swSet(r,0,true)})};
+  const swExit=(row,dir,done)=>{const el=row.closest(".ntc")||row;if(el.classList.contains("swout"))return;el.classList.add("swout");const h=el.getBoundingClientRect().height;el.style.height=h+"px";const f=row.querySelector(".swface");if(f){f.classList.add("swanim");f.style.setProperty("--swx",(dir*(el.getBoundingClientRect().width+24))+"px")}requestAnimationFrame(()=>{el.style.height="0px";el.style.opacity="0"});const ms=matchMedia("(prefers-reduced-motion: reduce)").matches?60:300;setTimeout(()=>{done&&done()},ms)};
+  const bindSwipe=()=>{
+    L.querySelectorAll("[data-swarch]").forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.swarch;swExit(b.closest(".swr"),1,()=>{if(window.ixArchiveNotice)ixArchiveNotice(id);else paint()})});
+    L.querySelectorAll("[data-swdel]").forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.swdel;swExit(b.closest(".swr"),-1,()=>{if(window.ixDeleteNotice)ixDeleteNotice(id);else paint()})});
+    L.querySelectorAll("[data-swarchact]").forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.swarchact;swExit(b.closest(".swr"),-1,()=>actHideKeys([k],bx("actArchOk")))});
+    L.querySelectorAll(".swr").forEach(row=>{
+      const face=row.querySelector(".swface");if(!face)return;
+      let pid=null,sx0=0,sy0=0,base=0,lock=0;
+      row.addEventListener("pointerdown",e=>{
+        if(e.button>0||pid!==null)return;if(e.target.closest&&e.target.closest(".swact"))return;
+        pid=e.pointerId;sx0=e.clientX;sy0=e.clientY;base=parseFloat(row.dataset.swx||"0")||0;lock=0;row.dataset.swdx="0";
+        swCloseOthers(row);
+      });
+      row.addEventListener("pointermove",e=>{
+        if(pid!==e.pointerId)return;const dx=e.clientX-sx0,dy=e.clientY-sy0;
+        if(!lock){
+          if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.15){lock=1;face.classList.add("swdrag");try{row.setPointerCapture(pid)}catch(_){}}
+          else if(Math.abs(dy)>12){lock=-1;return}
+          else return;
+        }
+        if(lock!==1)return;
+        e.preventDefault();row.dataset.swdx=dx;
+        let x=base+dx;
+        x=row.classList.contains("swr-act")?Math.min(0,Math.max(-112,x)):Math.max(-112,Math.min(112,x));
+        swSet(row,x,false);
+      });
+      const end=e=>{
+        if(pid!==e.pointerId)return;pid=null;face.classList.remove("swdrag");
+        if(lock!==1){lock=0;return}
+        lock=0;row.dataset.swallow="1";setTimeout(()=>{delete row.dataset.swallow},400);
+        const dx=parseFloat(row.dataset.swdx||"0")||0,isNt=row.classList.contains("swr-nt");
+        if(isNt&&dx>=SW_FULL){swExit(row,1,()=>{if(window.ixArchiveNotice)ixArchiveNotice(row.dataset.swnt)});return}
+        if(isNt&&dx<=-SW_FULL){swExit(row,-1,()=>{if(window.ixDeleteNotice)ixDeleteNotice(row.dataset.swnt)});return}
+        if(!isNt&&dx<=-SW_FULL){swExit(row,-1,()=>actHideKeys([row.dataset.swact],bx("actArchOk")));return}
+        const cur=parseFloat(row.dataset.swx||"0")||0;
+        swSet(row,isNt?(cur>44?SW_W:cur<-44?-SW_W:0):(cur<-44?-SW_W:0),true);
+      };
+      row.addEventListener("pointerup",end);
+      row.addEventListener("pointercancel",end);
+      row.addEventListener("click",e=>{
+        if(row.dataset.swallow&&!(e.target.closest&&e.target.closest(".swact"))){delete row.dataset.swallow;e.preventDefault();e.stopPropagation();return}
+        const cur=parseFloat(row.dataset.swx||"0")||0;
+        if(cur!==0&&!(e.target.closest&&e.target.closest(".swact"))){e.preventDefault();e.stopPropagation();swSet(row,0,true)}
+      },true);
+      row.addEventListener("focusin",e=>{const b=e.target.closest&&e.target.closest(".swact");if(!b)return;swCloseOthers(row);swSet(row,b.dataset.side==="l"?SW_W:-SW_W,true)});
+      row.addEventListener("focusout",e=>{if(!row.contains(e.relatedTarget))swSet(row,0,true)});
+    });
+  };
   const paint=()=>{
-    if(!CM.act){L.innerHTML=`<p class="mut nbe">${navigator.onLine?sx("loading"):sx("offline")}</p>`;TL.innerHTML="";return}
-    const s0=CM.seen0||0;const nRead=CM.act.filter(x=>Date.parse(x.d)<=aSeen()).length;
+    const _st=L.scrollTop;
+    const nList=window.ixList?ixList():[];
+    if(!CM.act&&!nList.length){L.innerHTML=`<p class="mut nbe">${navigator.onLine?sx("loading"):sx("offline")}</p>`;TL.innerHTML="";return}
+    const s0=CM.seen0||0;const nRead=(CM.act||[]).filter(x=>Date.parse(x.d)<=aSeen()).length;
     TL.innerHTML=nRead?`<button type="button" class="pill xs${CM.cfBulk?" dgr on":""}" data-nbulk="1">${CM.cfBulk?bx("sure"):bx("rmRead")}</button>`:"";
     const tb=TL.querySelector("[data-nbulk]");if(tb)tb.onclick=()=>{if(!CM.cfBulk){CM.cfBulk=true;paint();setTimeout(()=>{if(CM.cfBulk){CM.cfBulk=false;paint()}},4000);return}CM.cfBulk=false;actHideRead()};
-    L.innerHTML=CM.act.length?CM.act.slice(0,40).map(x=>actItemHTML(x,s0)).join("")
-      :`<p class="mut nbe">${E(bx("none"))}</p>`;
+    const actH=!CM.act?`<p class="mut nbe">${navigator.onLine?sx("loading"):sx("offline")}</p>`:(CM.act.length?CM.act.slice(0,NB_N).map(x=>actItemHTML(x,s0)).join("")+(CM.act.length>NB_N?`<div class="nbx2${nbAll?" open":""}"${nbAll?"":" inert"}><div class="nbx2i">${CM.act.slice(NB_N).map(x=>actItemHTML(x,s0)).join("")}</div></div>`:""):"");
+    const ntH=nList.length?nList.slice(0,NB_N).map(ntItemHTML).join("")+(nList.length>NB_N?`<div class="nbx3${nbNtAll?" open":""}"${nbNtAll?"":" inert"}><div class="nbx3i">${nList.slice(NB_N).map(ntItemHTML).join("")}</div></div>`:""):"";
+    L.innerHTML=(ntH?`<p class="nbsub">${E(bx("ixN"))}</p>`+ntH:"")+((CM.act&&CM.act.length&&ntH)?`<p class="nbsub">${E(bx("actT"))}</p>`:"")+(actH||(!ntH?`<p class="mut nbe">${E(bx("none"))}</p>`:""));
     L.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{bellClose();openPub(b.dataset.h)});
     L.querySelectorAll("[data-nx]").forEach(b=>b.onclick=e=>{e.stopPropagation();actHideKeys([b.dataset.nx])});
-    let nN=0;try{nN=window.ixUnread?window.ixUnread():0}catch(e){}
-    FT.innerHTML=(nN?`<button type="button" class="pill nbix">${E(bx("ixN"))} · ${nN}${icn("next","flip")}</button>`:"")+`<button type="button" class="pill nball">${E(bx("all"))}${icn("next","flip")}</button>`;
-    const ib=FT.querySelector(".nbix");if(ib)ib.onclick=()=>{bellClose();V.aacc="ix";if(V.name!=="artist")A.tab(null,"artist");else render();setTimeout(()=>{const dd=document.querySelector('details.acc[data-k="ix"]');if(dd){dd.open=true;try{dd.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}}},160)};
-    FT.querySelector(".nball").onclick=()=>{bellClose();CM.tab="a";V.aacc="cm";if(V.name!=="artist")A.tab(null,"artist");else render();
-      setTimeout(()=>{const d=document.querySelector('details.acc[data-k="cm"]');if(d){d.open=true;try{d.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}}cmTab("a")},160)};
+    L.querySelectorAll("[data-nt]").forEach(b=>b.onclick=()=>{const id=b.dataset.nt;const n=(window.ixList?ixList():[]).find(x=>x.id===id);if(!n)return;const wrap=b.closest(".ntc");const box=wrap&&wrap.querySelector(".nbx4");if(!box)return;
+      if(nbOpen===id){nbOpen=null;box.classList.remove("open");box.setAttribute("inert","");b.setAttribute("aria-expanded","false");const st0=L.scrollTop;setTimeout(()=>{if(document.getElementById("nbp")===o)L.scrollTop=st0},480);return}
+      if(nbOpen){const ob=L.querySelector(`[data-nt="${nbOpen}"]`);const ow=ob&&ob.closest(".ntc");const obx=ow&&ow.querySelector(".nbx4");if(obx){obx.classList.remove("open");obx.setAttribute("inert","")}if(ob)ob.setAttribute("aria-expanded","false")}
+      nbOpen=id;box.removeAttribute("inert");requestAnimationFrame(()=>box.classList.add("open"));b.setAttribute("aria-expanded","true");
+      const inner=box.querySelector(".nbx4i");if(ntCache[id]){inner.innerHTML=ntCache[id];ntWire(inner,n)}else{inner.innerHTML=`<p class="mut nbe">${sx("loading")}</p>`;ntFetch(n)}});
+    if(nbOpen){const _n=(window.ixList?ixList():[]).find(x=>x.id===nbOpen);const _in=L.querySelector(".ntc .nbx4.open .nbx4i");if(_n&&_in){if(ntCache[nbOpen])ntWire(_in,_n);else ntFetch(_n)}}
+    const nTot=nList.length;
+    FT.innerHTML=((nTot>NB_N)?`<button type="button" class="pill nbix${nbNtAll?" open":""}" aria-expanded="${nbNtAll?"true":"false"}">${E(nbNtAll?bx("ntHide"):bx("ntAll")+" · "+nTot)}${icn("next","acv")}</button>`:"")+((CM.act&&CM.act.length>NB_N)?`<button type="button" class="pill nball${nbAll?" open":""}" aria-expanded="${nbAll?"true":"false"}">${E(nbAll?bx("hide"):bx("all")+" · "+CM.act.length)}${icn("next","acv")}</button>`:"");
+    const ib=FT.querySelector(".nbix");if(ib)ib.onclick=()=>{const w=L.querySelector(".nbx3");if(!w)return;
+      if(!nbNtAll){nbNtSt=L.scrollTop;nbNtAll=true;w.removeAttribute("inert");requestAnimationFrame(()=>w.classList.add("open"))}
+      else{nbNtAll=false;w.classList.remove("open");w.setAttribute("inert","");L.scrollTop=nbNtSt;setTimeout(()=>{if(document.getElementById("nbp")===o)L.scrollTop=nbNtSt},480)}
+      ib.classList.toggle("open",nbNtAll);ib.setAttribute("aria-expanded",nbNtAll?"true":"false");ib.innerHTML=E(nbNtAll?bx("ntHide"):bx("ntAll")+" · "+nTot)+icn("next","acv")};
+    const ab=FT.querySelector(".nball");if(ab)ab.onclick=()=>{const w=L.querySelector(".nbx2");if(!w)return;
+      if(!nbAll){nbSt=L.scrollTop;nbAll=true;w.removeAttribute("inert");requestAnimationFrame(()=>w.classList.add("open"))}
+      else{nbAll=false;w.classList.remove("open");w.setAttribute("inert","");L.scrollTop=nbSt;setTimeout(()=>{if(document.getElementById("nbp")===o)L.scrollTop=nbSt},480)}
+      ab.classList.toggle("open",nbAll);ab.setAttribute("aria-expanded",nbAll?"true":"false");ab.innerHTML=E(nbAll?bx("hide"):bx("all")+" · "+CM.act.length)+icn("next","acv")};
+    bindSwipe();
+    L.scrollTop=_st;
   };
   window.__nbPaint=paint;
   paint();
+  if(signed()&&navigator.onLine){try{Promise.resolve(window.ixLoad?ixLoad(false):null).then(()=>{if(document.getElementById("nbp")===o){(window.ixList?ixList():[]).forEach(n=>{if(!n.read)nbNewIds.add(n.id)});paint()}})}catch(e){}}
   if(!CM.act&&signed()&&navigator.onLine){if(!CM.busy)loadCM();for(let i=0;i<40&&!CM.act&&document.getElementById("nbp")===o;i++)await new Promise(r=>setTimeout(r,200))}
   if(document.getElementById("nbp")!==o)return;
   CM.seen0=aSeen();paint();
   if(CM.act){aMark(CM.act[0]?Math.max(Date.parse(CM.act[0].d),aSeen()):Date.now());CM.newA=0;bellUI();try{paintCM()}catch(e){}}
+  setTimeout(()=>{if(document.getElementById("nbp")===o&&window.ixMarkRead)ixMarkRead()},1400);
 }
 addEventListener("keydown",e=>{if(e.key==="Escape")bellClose()});
 {const app=document.getElementById("app");if(app)new MutationObserver(()=>{bellUI();if(V.name!=="home")bellClose()}).observe(app,{childList:true});setTimeout(bellUI,0)}
@@ -7606,15 +7749,37 @@ async function ixLoad(force){
   try{const c=cli();const [r1,r2,r3]=await Promise.all([
       c.from("chains").select("id,title,closed,created_at,chain_verses(count)").eq("user_id",UID).order("created_at",{ascending:false}).limit(30),
       c.from("opinion_requests").select("id,song_title,section,excerpt,open,expires_at,created_at,opinion_notes(id,name,handle,note,created_at)").eq("user_id",UID).order("created_at",{ascending:false}).limit(20),
-      c.from("notices").select("id,kind,from_name,from_handle,ref,ref_id,read,created_at").eq("user_id",UID).order("created_at",{ascending:false}).limit(40)]);
-    IX.chains=r1.data||[];IX.reqs=r2.data||[];IX.notices=r3.data||[];IX.t=Date.now()}catch(e){}
+      c.from("notices").select("id,kind,from_name,from_handle,ref,ref_id,read,archived,created_at").eq("user_id",UID).order("created_at",{ascending:false}).limit(40)]);
+    IX.chains=r1.data||[];IX.reqs=r2.data||[];IX.notices=r3.data||[];IX.t=Date.now();
+    /* Archivados antiguos guardados solo en el dispositivo: se suben a la columna archived */
+    try{const ar0=notArchSet();const legacy=IX.notices.filter(n=>!n.archived&&ar0.has(n.id));if(legacy.length){legacy.forEach(n=>n.archived=true);c.from("notices").update({archived:true}).in("id",legacy.map(n=>n.id)).eq("user_id",UID).then(()=>{},()=>{})}}catch(e){}}catch(e){}
   IX.busy=false;try{window.lyricBellUI&&lyricBellUI()}catch(e){}if(typeof V!=="undefined"&&V.name==="artist")render();
 }
 window.ixLoad=ixLoad;
 try{P.arch='<path d="M4 13h4l1.5 2h5L16 13h4v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M12 3v8M8.5 7.5L12 11l3.5-3.5"/>'}catch(e){}
 const notArchSet=()=>new Set(Array.isArray(S.notArch)?S.notArch:[]);
-const unread=()=>{const ar=notArchSet();return IX.notices.filter(n=>!n.read&&!ar.has(n.id)&&!(IX.pend&&IX.pend[n.id])).length};
+const isArch=n=>!!(n&&(n.archived||notArchSet().has(n.id)));
+const unread=()=>IX.notices.filter(n=>!n.read&&!isArch(n)&&!(IX.pend&&IX.pend[n.id])).length;
 window.ixUnread=unread;
+window.ixList=()=>IX.notices.filter(n=>!isArch(n)&&!(IX.pend&&IX.pend[n.id]));
+const ixPaint=()=>{try{window.lyricBellUI&&lyricBellUI()}catch(e){}try{window.__nbPaint&&window.__nbPaint()}catch(e){}if(typeof V!=="undefined"&&V.name==="artist")render()};
+window.ixArchiveNotice=async id=>{const n=IX.notices.find(x=>x.id===id);if(!n||isArch(n))return false;n.archived=true;ixPaint();
+  try{const r=await cli().from("notices").update({archived:true}).eq("id",id).eq("user_id",UID);if(r.error)throw r.error;const s=notArchSet();s.add(id);S.notArch=[...s].slice(-300);save()}
+  catch(e){n.archived=false;ixPaint();msg(ix("fail"));return false}
+  try{msgAct(ix("nArchOk"),t("undo"),()=>window.ixUnarchiveNotice(id))}catch(e){}return true};
+window.ixUnarchiveNotice=async id=>{const n=IX.notices.find(x=>x.id===id);if(!n)return false;const was=n.archived;n.archived=false;S.notArch=(S.notArch||[]).filter(x=>x!==id);save();ixPaint();
+  try{const r=await cli().from("notices").update({archived:false}).eq("id",id).eq("user_id",UID);if(r.error)throw r.error}
+  catch(e){n.archived=was;const s=notArchSet();s.add(id);S.notArch=[...s].slice(-300);save();ixPaint();msg(ix("fail"));return false}return true};
+window.ixDeleteNotice=id=>{if(IX.pend[id])return false;
+  IX.pend[id]=setTimeout(async()=>{delete IX.pend[id];try{const r=await cli().from("notices").delete().eq("id",id).eq("user_id",UID);if(r.error)throw r.error;IX.notices=IX.notices.filter(n=>n.id!==id);S.notArch=(S.notArch||[]).filter(x=>x!==id);save()}catch(e){msg(ix("fail"))}ixPaint()},9000);
+  ixPaint();try{msgAct(ix("nRemoved"),t("undo"),()=>{clearTimeout(IX.pend[id]);delete IX.pend[id];ixPaint()})}catch(e){}return true};
+window.ixKindText=n=>(window.ixKindTxt&&ixKindTxt(n.kind))||ix(n.kind==="dedic"?"nDedic":n.kind==="chain"?"nChain":"nOpin");
+window.ixMarkRead=async()=>{const ids=IX.notices.filter(n=>!n.read&&!isArch(n)&&!(IX.pend&&IX.pend[n.id])).map(n=>n.id);if(!ids.length)return;try{await cli().from("notices").update({read:true}).in("id",ids).eq("user_id",UID);IX.notices.forEach(n=>{if(ids.includes(n.id))n.read=true});try{window.lyricBellUI&&lyricBellUI()}catch(e){}}catch(e){}};
+window.ixOpenNotice=n=>{try{if(window.ix2Notice&&ix2Notice(n))return true}catch(e){}
+  if(n.kind==="chain"&&n.ref_id&&window.ixOpenChain){ixOpenChain(n.ref_id);return true}
+  if(n.kind==="opin"&&n.ref_id){IX.draft["rq_"+n.ref_id]=true;V.aacc="ix";if(V.name!=="artist")A.tab(null,"artist");else render();setTimeout(()=>{const dd=document.querySelector('details.acc[data-k="ix"]');if(dd)dd.open=true},180);return true}
+  if(n.from_handle&&window.lyricOpenPub){lyricOpenPub(n.from_handle,false);return true}
+  V.aacc="ix";if(V.name!=="artist")A.tab(null,"artist");else render();setTimeout(()=>{const dd=document.querySelector('details.acc[data-k="ix"]');if(dd)dd.open=true},180);return true};
 const dIn=(k,ph,rows,max)=>rows?`<textarea class="nt" data-ix="${k}" rows="${rows}" maxlength="${max}" placeholder="${E(ph)}">${E(IX.draft[k]||"")}</textarea>`:`<label class="fl"><input data-ix="${k}" maxlength="${max}" placeholder="${E(ph)}" value="${E(IX.draft[k]||"")}"></label>`;
 const lyrOf=s=>{const sh=(s.sheets||[]).find(h=>(h.type||"lyric")!=="score"&&h.text&&h.text.trim());return sh?sh.text:""};
 function sectionsOf(tx){const out=[];let cur=null;String(tx||"").split("\n").forEach(ln=>{const m=ln.trim().match(/^\[([^\]]{1,40})\]/);if(m){cur={n:m[1].replace(/\s+\d{1,2}:\d{2}$/,"").trim(),l:[]};out.push(cur)}else if(cur&&ln.trim())cur.l.push(ln)});return out.filter(x=>x.l.length)}
@@ -7638,7 +7803,7 @@ window.ixAcc=()=>{
     const chains=IX.chains.length?IX.chains.map(c=>{const n=(c.chain_verses&&c.chain_verses[0]&&c.chain_verses[0].count)||0;return `<button class="card stcard ixr" data-a="ixchain" data-v="${E(c.id)}">${I("structure")}<span class="sm1"><b>${E(c.title)}</b><span class="mut">${n} ${ix("verses")}${c.closed?" · "+ix("closed"):""}</span></span>${I("next","flip")}</button>`}).join(""):`<p class="mut">${ix("chNone")}</p>`;
     const reqs=IX.reqs.filter(r=>r.open&&new Date(r.expires_at)>new Date());
     const reqH=reqs.length?reqs.map(r=>{const ns=r.opinion_notes||[],op=IX.draft["rq_"+r.id];return `<div class="card ixq"><button class="ixqh" data-a="ixreq" data-v="${E(r.id)}"><span class="sm1"><b>${E(r.section||ix("whole"))}</b><span class="mut">${E(r.song_title||"")} · ${ns.length} ${ix("notes")}</span></span>${I(op?"down":"next",op?"":"flip")}</button>${op?`<p class="ixex">${E(r.excerpt).replace(/\n/g,"<br>")}</p>${ns.length?ns.map(n=>`<div class="ixn"><b>${E(n.name||("@"+(n.handle||"")))}</b><span>${E(n.note)}</span></div>`).join(""):`<p class="mut">${ix("noNotes")}</p>`}<div class="row"><button class="pill xs" data-a="ixreqclose" data-v="${E(r.id)}">${ix("closeReq")}</button><button class="pill xs dgr${IX.cf==="rq"+r.id?" on":""}" data-a="ixreqdel" data-v="${E(r.id)}">${IX.cf==="rq"+r.id?ix("sure"):ix("delReq")}</button></div>`:""}</div>`}).join(""):`<p class="mut">${ix("opNone")}</p>`;
-    const archSet=notArchSet();const visN=IX.notices.filter(n=>!IX.pend[n.id]);const actN=visN.filter(n=>!archSet.has(n.id)),arcN=visN.filter(n=>archSet.has(n.id));
+    const visN=IX.notices.filter(n=>!IX.pend[n.id]);const actN=visN.filter(n=>!isArch(n)),arcN=visN.filter(n=>isArch(n));
     const ntHTML=(n,arch)=>`<div class="ixnt${n.read?"":" new"}"><button class="ixmain" data-a="ixnotice" data-v="${E(n.id)}"><i></i><span><b>${E(n.from_name||("@"+(n.from_handle||"")))}</b> ${(window.ixKindTxt&&ixKindTxt(n.kind))||ix(n.kind==="dedic"?"nDedic":n.kind==="chain"?"nChain":"nOpin")} <em>${E(n.ref||"")}</em></span></button><button class="ixb" data-a="${arch?"ixnunarch":"ixnarch"}" data-v="${E(n.id)}" aria-label="${E(ix(arch?"nUnarch":"nArch"))}">${I(arch?"undo":"arch")}</button><button class="ixb" data-a="ixndel" data-v="${E(n.id)}" aria-label="${E(ix("nDel"))}">${I("x")}</button></div>`;
     const nReadN=actN.filter(n=>n.read).length;
     const nots=(actN.length?actN.slice(0,20).map(n=>ntHTML(n,false)).join(""):`<p class="mut">${ix("nNone")}</p>`)
@@ -7668,13 +7833,13 @@ Object.assign(A,{
   ixreqclose:async(id,v)=>{try{await cli().from("opinion_requests").update({open:false}).eq("id",v);await ixLoad(true)}catch(e){msg(ix("fail"))}},
   ixreqdel:async(id,v)=>{if(IX.cf!=="rq"+v){IX.cf="rq"+v;render();setTimeout(()=>{if(IX.cf==="rq"+v){IX.cf=null;render()}},4000);return}IX.cf=null;try{await cli().from("opinion_requests").delete().eq("id",v);await ixLoad(true)}catch(e){msg(ix("fail"))}},
   ixnotice:(id,v)=>{const n=IX.notices.find(x=>x.id===v);if(!n)return;if(window.ix2Notice&&ix2Notice(n))return;if(n.kind==="chain"&&n.ref_id)openChain(n.ref_id);else if(n.kind==="opin"&&n.ref_id){IX.draft["rq_"+n.ref_id]=true;render()}else if(n.from_handle&&window.lyricOpenPub)window.lyricOpenPub(n.from_handle,false)},
-  ixnarch:(id,v)=>{const s=new Set(Array.isArray(S.notArch)?S.notArch:[]);s.add(v);S.notArch=[...s].slice(-300);save();render();try{window.lyricBellUI&&lyricBellUI()}catch(e){}try{msgAct(ix("nArchOk"),t("undo"),()=>{S.notArch=(S.notArch||[]).filter(x=>x!==v);save();render();try{window.lyricBellUI&&lyricBellUI()}catch(e){}})}catch(e){}},
-  ixnunarch:(id,v)=>{S.notArch=(S.notArch||[]).filter(x=>x!==v);save();render();try{window.lyricBellUI&&lyricBellUI()}catch(e){}},
+  ixnarch:(id,v)=>{window.ixArchiveNotice&&ixArchiveNotice(v)},
+  ixnunarch:(id,v)=>{window.ixUnarchiveNotice&&ixUnarchiveNotice(v)},
   ixnshowarch:()=>{IX.showArch=!IX.showArch;render()},
-  ixndel:(id,v)=>{if(IX.pend[v])return;IX.pend[v]=setTimeout(async()=>{delete IX.pend[v];try{const r=await cli().from("notices").delete().eq("id",v).eq("user_id",UID);if(r.error)throw r.error;IX.notices=IX.notices.filter(n=>n.id!==v);S.notArch=(S.notArch||[]).filter(x=>x!==v);save()}catch(e){msg(ix("fail"))}render();try{window.lyricBellUI&&lyricBellUI()}catch(e){}},5000);render();try{window.lyricBellUI&&lyricBellUI()}catch(e){}try{msgAct(ix("nRemoved"),t("undo"),()=>{clearTimeout(IX.pend[v]);delete IX.pend[v];render();try{window.lyricBellUI&&lyricBellUI()}catch(e){}})}catch(e){}},
-  ixndelread:()=>{if(IX.cf!=="ndelread"){IX.cf="ndelread";render();setTimeout(()=>{if(IX.cf==="ndelread"){IX.cf=null;render()}},4000);return}IX.cf=null;const ar=notArchSet();const ids=IX.notices.filter(n=>n.read&&!ar.has(n.id)&&!IX.pend[n.id]).map(n=>n.id);if(!ids.length){render();return}
-    const tm=setTimeout(async()=>{ids.forEach(x=>delete IX.pend[x]);try{const r=await cli().from("notices").delete().in("id",ids).eq("user_id",UID);if(r.error)throw r.error;IX.notices=IX.notices.filter(n=>!ids.includes(n.id))}catch(e){msg(ix("fail"))}render();try{window.lyricBellUI&&lyricBellUI()}catch(e){}},5000);
-    ids.forEach(x=>IX.pend[x]=tm);render();try{window.lyricBellUI&&lyricBellUI()}catch(e){}try{msgAct(ix("nRemoved"),t("undo"),()=>{clearTimeout(tm);ids.forEach(x=>delete IX.pend[x]);render();try{window.lyricBellUI&&lyricBellUI()}catch(e){}})}catch(e){}}
+  ixndel:(id,v)=>{window.ixDeleteNotice&&ixDeleteNotice(v)},
+  ixndelread:()=>{if(IX.cf!=="ndelread"){IX.cf="ndelread";render();setTimeout(()=>{if(IX.cf==="ndelread"){IX.cf=null;render()}},4000);return}IX.cf=null;const ids=IX.notices.filter(n=>n.read&&!isArch(n)&&!IX.pend[n.id]).map(n=>n.id);if(!ids.length){render();return}
+    const tm=setTimeout(async()=>{ids.forEach(x=>delete IX.pend[x]);try{const r=await cli().from("notices").delete().in("id",ids).eq("user_id",UID);if(r.error)throw r.error;IX.notices=IX.notices.filter(n=>!ids.includes(n.id))}catch(e){msg(ix("fail"))}ixPaint()},9000);
+    ids.forEach(x=>IX.pend[x]=tm);ixPaint();try{msgAct(ix("nRemoved"),t("undo"),()=>{clearTimeout(tm);ids.forEach(x=>delete IX.pend[x]);ixPaint()})}catch(e){}}
 });
 
 /* Vista de una cadena */
