@@ -1960,7 +1960,7 @@ if(S.sord)V.ord=S.sord;if(S.alfOrd)V.alfOrd=S.alfOrd;if(S.filt){V.color=S.filt.c
 const song=()=>S.songs.find(s=>s.id===V.id)||(window.PC?PC.get(V.id):null);
 const sheet=()=>{const s=song();return s.sheets[V.sheet]||s.sheets[0]};
 const newSheet=(ty)=>({id:uid(),type:ty||"lyric",text:"",style:{font:ty==="score"?"Mono":"Sans",size:20,color:"",bold:false}});
-const touch=()=>{const s=song();if(!s)return;s.updated=Date.now();if(s._pc){window.PC&&PC.saveSoon(s)}else save()};
+const touch=()=>{const s=song();if(!s)return;s.updated=Date.now();if(s._pc){window.PC&&PC.saveSoon(s);window.pcSaveLocal&&pcSaveLocal(s)}else save()};
 const fname=id=>{const f=S.folders.find(x=>x.id===id);return f?f.name:""};
 const info=()=>{const s=song();s.info=s.info||{};return s.info};
 const dots2=(a,id,cur,k)=>{const c=cur&&PAL().includes(cur)?cur:"";return `<button class="pill xs tgb${c?" set":""}" data-a="labbub" data-v="${k}" data-id="${id}" style="--tc:${c||"var(--ac)"}">${c?`<i class="tgd"></i>`:ic("tag")}<span>${c&&lbl(c)?esc(lbl(c)):t("tagOne")}</span></button>`};
@@ -3122,7 +3122,7 @@ function editor(){
     <div class="pnl" id="p-style"${V.pn==="style"?"":" hidden"}>${fmtBar()}</div>
   <div class="pnl" id="p-info"${V.pn==="info"?"":" hidden"}>${infoCard()}</div></div>
   <div class="hl" id="hl"><div class="hlw">
-  <div class="bt" style="--bsc:${/^#[0-9a-f]{6}$/i.test(s.color||"")?s.color:"var(--ac)"}">${s._pc&&window.pcBar?pcBar(s):`${[0,1,2].map(i=>{const x=S.lib.find(y=>y.id===s.beats[i]);return `<button class="bb${x?"":" e1"}${x&&x.id===curId&&playing?" on":""}" data-a="beat" data-v="${i}"${x?` data-bid="${x.id}" data-lp="slot:${i}"`:""}><i class="bglw"></i><span class="bm"><span class="bh"><small>${t("beat")} ${i+1}</small><i class="led">${x?"":ic("plus")}</i></span><span class="lcd${x?"":" off"}${V.pw===i?" pw":""}"><span class="lcdt">${esc(x?x.name:t("add"))}</span></span></span></button>`}).join("")}${tkBtn(s)}`}</div>
+  <div class="bt" style="--bsc:${/^#[0-9a-f]{6}$/i.test(s.color||"")?s.color:"var(--ac)"}">${s._pc&&window.pcBar?pcBar(s):""}${[0,1,2].map(i=>{const x=S.lib.find(y=>y.id===s.beats[i]);return `<button class="bb${x?"":" e1"}${x&&x.id===curId&&playing?" on":""}" data-a="beat" data-v="${i}"${x?` data-bid="${x.id}" data-lp="slot:${i}"`:""}><i class="bglw"></i><span class="bm"><span class="bh"><small>${t("beat")} ${i+1}</small><i class="led">${x?"":ic("plus")}</i></span><span class="lcd${x?"":" off"}${V.pw===i?" pw":""}"><span class="lcdt">${esc(x?x.name:t("add"))}</span></span></span></button>`}).join("")}${tkBtn(s)}</div>
   <div class="row" id="lm"></div>
   ${isScore?scoreRow():""}</div></div>
   <div class="paper"><div class="phd"><span>${t("sheet")} ${V.sheet+1}</span><span class="phr"><span id="cnt"></span><button class="ib sm" data-a="lyimg" aria-label="${t("lyImg")}">${ic("image")}</button></span></div><div class="tw"><div class="mir" id="mir" aria-hidden="true"></div><div id="ta" data-i="text" data-ph="${isScore?t("scorePh"):t("lyric")}" contenteditable="plaintext-only" role="textbox" aria-multiline="true" spellcheck="true"></div><div class="gut" id="gut" aria-hidden="true"></div></div></div>`;
@@ -7837,6 +7837,7 @@ function openMarket(tab){
   draw();
 }
 window.openMarket=openMarket;
+window.ov=ov;
 window.mkCard=()=>`<button class="card stcard" data-a="mkopen">${I("wave")}<span class="sm1"><b>${tx("mkT")}</b><span class="mut">${tx("mkSub")}</span></span>${I("next","flip")}</button>`;
 
 /* Palabra del día: misma palabra para todos en el mismo idioma, cambia cada día (UTC) */
@@ -9407,11 +9408,17 @@ const pcCli=()=>window.lyricSB||null;
 const pcOkPh=v=>v&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
 window.pcWith=h=>pct("with")+" @"+h;
 const pcStrip=sheets=>(sheets||[]).map(sh=>({id:sh.id,type:sh.type||"lyric",text:sh.text||"",style:sh.style||{font:"Sans",size:20},fmt:sh.fmt||null}));
+const pcLocAll=()=>{try{return JSON.parse(localStorage.getItem("lyricist-pc-local")||"{}")}catch(e){return{}}};
+const pcLocal=id=>pcLocAll()[id]||{};
+function pcSaveLocal(s){try{const all=pcLocAll();all[s.id]={beats:s.beats||[null,null,null],takes:s.takes||[]};localStorage.setItem("lyricist-pc-local",JSON.stringify(all))}catch(e){}}
+function pcDropLocal(id){try{const all=pcLocAll();delete all[id];localStorage.setItem("lyricist-pc-local",JSON.stringify(all))}catch(e){}}
+window.pcSaveLocal=pcSaveLocal;
 function pcMap(r,p){
   const other=p||{handle:"",name:"",photo:""};
   const lyr=(Array.isArray(r.lyrics)&&r.lyrics.length?r.lyrics:[{id:"s1",type:"lyric",text:"",style:{font:"Sans",size:20}}]);
+  const loc=pcLocal(r.id);
   return {id:r.id,_pc:{owner_id:r.owner_id,guest_id:r.guest_id,status:r.status,publish_requested_by:r.publish_requested_by||null,published_song_id:r.published_song_id||null,last_editor:r.last_editor||null,other},
-    title:r.title||"",color:r.color||"",folder:"",beats:[null,null,null],takes:[],
+    title:r.title||"",color:r.color||"",folder:"",beats:Array.isArray(loc.beats)?loc.beats:[null,null,null],takes:Array.isArray(loc.takes)?loc.takes:[],
     sheets:lyr.map(sh=>({id:sh.id||uid(),type:sh.type||"lyric",text:sh.text||"",style:sh.style||{font:"Sans",size:20},fmt:sh.fmt||null,ver:[]})),
     info:Object.assign({status:1},r.info||{}),updated:Date.parse(r.updated_at)||Date.now()};
 }
@@ -9562,10 +9569,14 @@ window.pcxModal=m=>{
     m.innerHTML=`<div class="sheet">${head(pct("unpub"))}<p class="mut pcnote">${pct("unpubQ")}</p><div class="row pcrow2"><button class="pill pri2" data-a="pcxunpub2" data-id="${X.cid}">${pct("unpub")}</button><button class="pill" data-a="mclose">${pct("cancel")}</button></div></div>`;
     return;
   }
-  const s=S.songs.find(x=>x.id===X.songId);
-  m.innerHTML=`<div class="sheet pcsheet">${head(pct("invT"))}<p class="mut pcnote"><b>${esc(s?s.title||t("untitled"):"")}</b></p><input id="pcq" class="pcq" type="search" placeholder="${pct("searchPh")}" value="${esc(X.q||"")}" autocomplete="off" aria-label="${pct("searchPh")}"><div id="pcres">${pcResH()}</div><p class="mut pcnote">${pct("invNote")}</p><button class="pri pcfull" id="pcsend" data-a="pcxsend"${X.sel?"":" disabled"}>${ic("send")}${pct("send")}</button></div>`;
-  const q=m.querySelector("#pcq");if(q)setTimeout(()=>q.focus(),80);
 };
+function pcInviteOv(){
+  const X=V.pcx;if(!X)return;
+  const s=S.songs.find(x=>x.id===X.songId);
+  const O=window.ov("pcxv",pct("invT"),10003);PC._ov=O;
+  O.body.innerHTML=`<p class="mut pcnote"><b>${esc(s?s.title||t("untitled"):"")}</b></p><div class="sbx exq">${ic("search")}<input id="pcq" class="q" type="search" placeholder="${pct("searchPh")}" value="${esc(X.q||"")}" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="${pct("searchPh")}"></div><div id="pcres">${pcResH()}</div><p class="mut pcnote">${pct("invNote")}</p><button class="pri pcfull" id="pcsend" data-a="pcxsend"${X.sel?"":" disabled"}>${ic("send")}${pct("send")}</button>`;
+  const q=O.body.querySelector("#pcq");if(q)setTimeout(()=>q.focus(),340);
+}
 async function pcAfter(id,openIt){
   await PC.load(true);
   if(openIt&&id&&PC.get(id)){openSong(id);return}
@@ -9573,7 +9584,7 @@ async function pcAfter(id,openIt){
   if(V.name==="web")render();
 }
 Object.assign(A,{
-  pcxinv:id=>{V.pcx={mode:"invite",songId:id,q:"",res:[],sel:null};V.modal="pcx";modal()},
+  pcxinv:id=>{V.pcx={mode:"invite",songId:id,q:"",res:[],sel:null};pcInviteOv()},
   pcxpick:id=>{if(V.pcx){V.pcx.sel=id;pcPaint()}},
   pcxsend:async()=>{
     const X=V.pcx;if(!X||!X.sel)return;
@@ -9581,7 +9592,7 @@ Object.assign(A,{
     const info={};["genre","key","date","producer","notes"].forEach(k=>{if(s.info&&s.info[k])info[k]=s.info[k]});
     try{
       await pcRpc("pc_invite",{p_guest:X.sel,p_title:(s.title||t("untitled")).slice(0,120),p_lyrics:pcStrip(s.sheets),p_info:info,p_color:s.color||null});
-      V.modal=null;modal();msgOk(pct("sent"));await PC.load(true);if(V.name==="web")render();
+      if(PC._ov){PC._ov.close();PC._ov=null}msgOk(pct("sent"));await PC.load(true);if(V.name==="web")render();
     }catch(e){msgErr(pcErr(e))}
   },
   pcxacc:async id=>{
@@ -9605,13 +9616,14 @@ Object.assign(A,{
     try{
       if(v==="copy"&&s)pcSaveCopy(s);
       await pcRpc("pc_end",{p_id:id});
+      pcDropLocal(id);
       V.modal=null;modal();msgOk(v==="copy"?pct("copied"):pct("ended"));
       await PC.load(true);V.name="web";V.menu=false;render();scrollTo(0,0);
     }catch(e){msgErr(pcErr(e))}
   },
   pcxcopy:id=>{const s=PC.get(id);if(!s)return;pcSaveCopy(s);msgOk(pct("copied"))},
   pcxdel:async id=>{
-    try{const r=await pcCli().from("private_collabs").delete().eq("id",id);if(r.error)throw r.error;await PC.load(true);if(V.name==="song"){V.name="web"}render()}
+    try{const r=await pcCli().from("private_collabs").delete().eq("id",id);if(r.error)throw r.error;pcDropLocal(id);await PC.load(true);if(V.name==="song"){V.name="web"}render()}
     catch(e){msgErr(pcErr(e))}
   }
 });
