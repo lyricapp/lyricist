@@ -6949,7 +6949,19 @@ rmRead:["Quitar leídos","Clear read","清除已读","إزالة المقروء�
 removed:["Aviso quitado","Notification removed","通知已移除","تمت إزالة الإشعار","Notifikasi dihapus","Notification retirée"],
 sure:["¿Seguro?","Sure?","确定？","متأكد؟","Yakin?","Sûr ?"],
 ixN:["Avisos de intercambio","Exchange notices","互动通知","إشعارات التبادل","Notifikasi pertukaran","Avis d’échange"],
-actT:["Actividad","Activity","动态","النشاط","Aktivitas","Activité"]};
+actT:["Actividad","Activity","动态","النشاط","Aktivitas","Activité"],
+ntAll:["Ver todos los avisos","See all notices","查看全部通知","عرض كل الإشعارات","Lihat semua pemberitahuan","Voir toutes les notifications"],
+ntHide:["Ocultar avisos","Hide notices","收起通知","إخفاء الإشعارات","Sembunyikan pemberitahuan","Masquer les notifications"],
+vSong:["Ver canción","View song","查看歌曲","عرض الأغنية","Lihat lagu","Voir la chanson"],
+vProf:["Ver perfil","View profile","查看主页","عرض الملف","Lihat profil","Voir le profil"],
+oChain:["Abrir cadena","Open chain","打开接龙","فتح السلسلة","Buka rantai","Ouvrir la chaîne"],
+oDuel:["Abrir duelo","Open duel","打开对决","فتح المبارزة","Buka duel","Ouvrir le duel"],
+vMarket:["Ver en el mercado","View in market","在市场查看","عرض في السوق","Lihat di pasar","Voir dans le marché"],
+reply:["Responder","Reply","回复","الرد","Balas","Répondre"],
+openB:["Abrir","Open","打开","فتح","Buka","Ouvrir"],
+gone:["Este contenido ya no está disponible.","This content is no longer available.","此内容已不可用。","هذا المحتوى لم يعد متاحًا.","Konten ini tidak lagi tersedia.","Ce contenu n’est plus disponible."],
+ntVerses:["versos","verses","段","أبيات","bait","couplets"],
+mine2:["Tú","You","你","أنت","Kamu","Toi"]};
 const bx=k=>{const a=BX[k];return a[lng()]||a[0]};
 const bellSVG=()=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="nbGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6a93b"/><stop offset=".52" stop-color="#ec4899"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>${P.bell}</svg>`;
 function bellUI(pulse){
@@ -6974,29 +6986,91 @@ async function bellOpen(){
   o.querySelector(".nbs").onclick=bellClose;o.querySelector(".nbx").onclick=bellClose;
   o.addEventListener("touchmove",e=>{const l=e.target.closest&&e.target.closest(".nbl");if((!l||l.scrollHeight<=l.clientHeight+1)&&e.cancelable)e.preventDefault()},{passive:false});
   const L=o.querySelector(".nbl"),TL=o.querySelector(".nbtools"),FT=o.querySelector(".nbf");
-  let nbAll=false,nbSt=0;const NB_N=6;
+  let nbAll=false,nbSt=0,nbNtAll=false,nbNtSt=0,nbOpen=null;const NB_N=6;const ntCache={};
   const nbNewIds=new Set((window.ixList?ixList():[]).filter(n=>!n.read).map(n=>n.id));
-  const ntItemHTML=n=>{const who=n.from_name||(n.from_handle?"@"+n.from_handle:sx("someone"));const kt=window.ixKindText?ixKindText(n):"";
-    return `<div class="cmi${nbNewIds.has(n.id)?" nw":""}"><button type="button" class="cmain" data-nt="${E(n.id)}"><i class="cmav">${avIn("",who,icn("bell"))}<b class="cmk2" aria-hidden="true">${icn("bell")}</b></i><span class="sm1"><span><b>${E(who)}</b> ${E(kt)}${n.ref?` <em>${E(n.ref)}</em>`:""}</span><span class="mut">${E(ago(n.created_at))}</span></span>${icn("next","flip")}</button></div>`};
+  const ntItemHTML=n=>{const who=n.from_name||(n.from_handle?"@"+n.from_handle:sx("someone"));const kt=window.ixKindText?ixKindText(n):"";const op=nbOpen===n.id;
+    return `<div class="cmi ntc${nbNewIds.has(n.id)?" nw":""}"><button type="button" class="cmain" data-nt="${E(n.id)}" aria-expanded="${op?"true":"false"}"><i class="cmav">${avIn("",who,icn("bell"))}<b class="cmk2" aria-hidden="true">${icn("bell")}</b></i><span class="sm1"><span><b>${E(who)}</b> ${E(kt)}${n.ref?` <em>${E(n.ref)}</em>`:""}</span><span class="mut">${E(ago(n.created_at))}</span></span>${icn("next","acv")}</button><div class="nbx4${op?" open":""}"${op?"":" inert"}><div class="nbx4i">${op?(ntCache[n.id]||`<p class="mut nbe">${sx("loading")}</p>`):""}</div></div></div>`};
+  const ntDate=n=>{try{return new Date(n.created_at).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})}catch(e){return ""}};
+  const ntLandSong=n=>{if(!n.from_handle)return;openPub(n.from_handle,false);let tries=0;const iv=setInterval(()=>{tries++;const cards=document.querySelectorAll("#pubv .pubsc:not(.prt)");let hit=null;cards.forEach(cd=>{const tEl=cd.querySelector(".sttl");if(tEl&&n.ref&&tEl.textContent.trim()===String(n.ref).trim())hit=cd});if(!hit&&cards.length&&n.ref)cards.forEach(cd=>{if(cd.textContent.includes(n.ref))hit=cd});if(hit){clearInterval(iv);try{hit.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}setTimeout(()=>{try{hit.click()}catch(e){}},350)}else if(tries>16)clearInterval(iv)},250)};
+  const ntLandBeat=id=>{if(!id)return;let tries=0;const iv=setInterval(()=>{tries++;const btn=document.querySelector(`#mkv [data-bp="${id}"]`);const card=btn&&btn.closest(".bkx");if(card){clearInterval(iv);try{card.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}card.classList.add("nbflash");setTimeout(()=>card.classList.remove("nbflash"),2400)}else if(tries>16)clearInterval(iv)},250)};
+  const ntLandMentor=id=>{try{if(typeof S!=="undefined"&&S.artist)S.artist.mentor=true;if(V.name!=="artist")A.tab(null,"artist");V.aacc="ix";render();if(window.ix2Load)ix2Load(true)}catch(e){}let tries=0;const iv=setInterval(()=>{tries++;if(V.aacc!=="ix"){V.aacc="ix";try{render()}catch(e){}}const dd=document.querySelector('details.acc[data-k="ix"]');if(dd&&!dd.open)dd.open=true;const ta=document.querySelector(`textarea[data-x2="mn_${id}"]`);if(ta){clearInterval(iv);try{ta.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}setTimeout(()=>{try{ta.focus()}catch(e){}},400)}else if(tries>24)clearInterval(iv)},250)};
+  const ntWire=(scope,n)=>{scope.querySelectorAll("[data-nact]").forEach(b=>b.onclick=ev=>{ev.stopPropagation();const a=b.dataset.nact;
+    if(a==="prof"&&n.from_handle){bellClose();openPub(n.from_handle,false)}
+    else if(a==="chain"&&n.ref_id){bellClose();if(window.ixOpenChain)ixOpenChain(n.ref_id)}
+    else if(a==="duel"&&n.ref_id){bellClose();if(window.openDuel)openDuel(n.ref_id)}
+    else if(a==="market"){bellClose();if(window.openMarket)openMarket("mine");ntLandBeat(n.ref_id)}
+    else if(a==="mysong"){bellClose();openSong(n.ref_id)}
+    else if(a==="song"){bellClose();ntLandSong(n)}
+    else if(a==="reply"){bellClose();ntLandMentor(n.ref_id)}
+    else if(a==="open"){bellClose();if(window.ixOpenNotice)ixOpenNotice(n)}})};
+  const ntFetch=async n=>{
+    if(ntCache[n.id])return;
+    const c=window.lyricSB;let h="";
+    const who=n.from_name||(n.from_handle?"@"+n.from_handle:sx("someone"));
+    let photo="";
+    try{if(c&&n.from_handle){const rp=await c.from("profiles").select("photo").eq("handle",n.from_handle).maybeSingle();if(rp&&rp.data&&/^data:image\/(jpeg|png|webp);base64,/.test(rp.data.photo||""))photo=rp.data.photo}}catch(e){}
+    const head=`<div class="ntwho"><span class="av">${avIn(photo,who,icn("user"))}</span><span class="sm1"><b>${E(who)}</b>${n.from_handle?`<span class="mut">@${E(n.from_handle)}</span>`:""}<span class="mut">${E(ago(n.created_at))}${ntDate(n)?" · "+E(ntDate(n)):""}</span></span></div>`;
+    const profBtn=n.from_handle?`<button type="button" class="pill xs" data-nact="prof">${bx("vProf")}</button>`:"";
+    const goneH=head+`<p class="mut">${bx("gone")}</p><div class="row ntact">${profBtn}</div>`;
+    try{
+      if(n.kind==="opin"&&n.ref_id&&c){const r=await c.from("opinion_requests").select("id,song_title,section,excerpt,open,created_at,opinion_notes(id,name,handle,note,created_at)").eq("id",n.ref_id).maybeSingle();const q=r&&r.data;
+        if(q){const ns=(q.opinion_notes||[]).slice().sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at));
+          h=head+`<p class="ntmeta"><b>${E(q.section||q.song_title||n.ref||"")}</b>${q.song_title&&q.section?` <span class="mut">${E(q.song_title)}</span>`:""}</p>${q.excerpt?`<p class="ntex">${E(q.excerpt).replace(/\n/g,"<br>")}</p>`:""}`+(ns.length?ns.map(x=>`<div class="ntnote${n.from_handle&&x.handle===n.from_handle?" hl":""}"><b>${E(x.name||("@"+(x.handle||"")))}</b><span class="mut">${E(ago(x.created_at))}</span><p>${E(x.note)}</p></div>`).join(""):`<p class="mut">${bx("gone")}</p>`)+`<div class="row ntact">${profBtn}</div>`;
+        }else h=goneH;
+      }else if(n.kind==="chain"&&n.ref_id&&c){const [r1,r2]=await Promise.all([c.from("chains").select("id,title,closed,name,handle").eq("id",n.ref_id).maybeSingle(),c.from("chain_verses").select("id,name,handle,bars,removed,created_at").eq("chain_id",n.ref_id).order("created_at")]);const ch=r1&&r1.data,vs=(r2&&r2.data)||[];
+        if(ch){h=head+`<p class="ntmeta"><b>${E(ch.title||n.ref||"")}</b> <span class="mut">${vs.filter(v=>!v.removed).length} ${bx("ntVerses")}</span></p><div class="ntverses">${vs.map((v,i)=>v.removed?`<div class="ntv rm"><span class="chn">${i+1}</span><em>—</em></div>`:`<div class="ntv${n.from_handle&&v.handle===n.from_handle?" hl":""}"><span class="chn">${i+1}</span><div><b>${E(v.name||("@"+(v.handle||"")))}</b><p>${E(v.bars).replace(/\n/g,"<br>")}</p></div></div>`).join("")}</div><div class="row ntact"><button type="button" class="pill xs" data-nact="chain">${bx("oChain")}</button>${profBtn}</div>`;
+        }else h=goneH;
+      }else if((n.kind==="dedic"||n.kind==="song")&&c){let so=null;try{let uid2=null;if(n.from_handle){const rp=await c.from("profiles").select("user_id").eq("handle",n.from_handle).maybeSingle();uid2=rp&&rp.data&&rp.data.user_id}let q=c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,dedicated_to,updated_at");if(uid2)q=q.eq("user_id",uid2);if(n.ref_id)q=q.eq("song_id",n.ref_id);const r=await q.maybeSingle();so=r&&r.data}catch(e){}
+        if(so){const lines=String(so.lyrics||"").split("\n").map(z=>z.trim()).filter(z=>z&&!/^\[.*\]$/.test(z)).slice(0,6);const meta=[so.genre,so.music_key,so.bpm?so.bpm+" BPM":""].filter(Boolean).join(" · ");
+          h=head+`<div class="ntsong">${/^data:image\//.test(so.cover||"")?`<span class="ntcov" style="background-image:url(${so.cover})"></span>`:""}<span class="sm1"><b>${E(so.title||n.ref||"")}</b>${meta?`<span class="mut">${E(meta)}</span>`:""}</span></div>${lines.length?`<p class="ntex">${lines.map(E).join("<br>")}</p>`:""}<div class="row ntact"><button type="button" class="pill xs" data-nact="song">${bx("vSong")}</button>${profBtn}</div>`;
+        }else h=head+`<p class="ntmeta"><b>${E(n.ref||"")}</b></p><p class="mut">${bx("gone")}</p><div class="row ntact">${profBtn}</div>`;
+      }else if(n.kind==="saved"&&c){let so=null;try{const r=await c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key").eq("user_id",UID).eq("song_id",n.ref_id).maybeSingle();so=r&&r.data}catch(e){}
+        const mine=(typeof S!=="undefined"&&S.songs)?S.songs.find(x=>String(x.id)===String(n.ref_id)):null;
+        h=head+`<p class="ntmeta"><b>${E((so&&so.title)||(mine&&mine.title)||n.ref||"")}</b></p>${so&&so.lyrics?`<p class="ntex">${String(so.lyrics).split("\n").map(z=>z.trim()).filter(z=>z&&!/^\[.*\]$/.test(z)).slice(0,6).map(E).join("<br>")}</p>`:""}<div class="row ntact">${mine?`<button type="button" class="pill xs" data-nact="mysong">${bx("vSong")}</button>`:""}${profBtn}</div>`;
+      }else if(n.kind==="beat"&&c){let b=null;try{const r=await c.from("beats").select("id,title,genre,bpm,music_key,uses,created_at").eq("id",n.ref_id).maybeSingle();b=r&&r.data}catch(e){}
+        if(b){const meta=[b.genre,b.music_key,b.bpm?b.bpm+" BPM":""].filter(Boolean).join(" · ");h=head+`<p class="ntmeta"><b>${E(b.title||n.ref||"")}</b>${meta?`<span class="mut"> ${E(meta)}</span>`:""}</p><div class="row ntact"><button type="button" class="pill xs" data-nact="market">${bx("vMarket")}</button>${profBtn}</div>`}
+        else h=head+`<p class="ntmeta"><b>${E(n.ref||"")}</b></p><div class="row ntact"><button type="button" class="pill xs" data-nact="market">${bx("vMarket")}</button>${profBtn}</div>`;
+      }else if(String(n.kind||"").startsWith("duel")&&n.ref_id&&c){let d=null,bars=[];try{const [r1,r2]=await Promise.all([c.from("duels").select("*").eq("id",n.ref_id).maybeSingle(),c.from("duel_bars").select("user_id,bars,updated_at").eq("duel_id",n.ref_id)]);d=r1&&r1.data;bars=(r2&&r2.data)||[]}catch(e){}
+        if(d){const side=(u,nm,hd)=>{const bb=bars.find(x=>x.user_id===u);return `<div class="ntnote"><b>${E(u===UID?bx("mine2"):(nm||("@"+(hd||""))))}</b>${bb?`<p>${E(bb.bars).replace(/\n/g,"<br>")}</p>`:`<p class="mut">—</p>`}</div>`};h=head+`<p class="ntmeta"><b>${E(d.title||n.ref||"")}</b></p>${side(d.challenger,d.ch_name,d.ch_handle)}${side(d.opponent,d.op_name,d.op_handle)}<div class="row ntact"><button type="button" class="pill xs" data-nact="duel">${bx("oDuel")}</button>${profBtn}</div>`}
+        else h=goneH;
+      }else if(n.kind==="mentor"&&n.ref_id&&c){let q=null;try{const r=await c.from("opinion_requests").select("id,song_title,section,excerpt,created_at").eq("id",n.ref_id).maybeSingle();q=r&&r.data}catch(e){}
+        if(q){h=head+`<p class="ntmeta"><b>${E(q.section||q.song_title||n.ref||"")}</b>${q.song_title&&q.section?` <span class="mut">${E(q.song_title)}</span>`:""}</p>${q.excerpt?`<p class="ntex">${E(q.excerpt).replace(/\n/g,"<br>")}</p>`:""}<div class="row ntact"><button type="button" class="pill xs" data-nact="reply">${bx("reply")}</button>${profBtn}</div>`}
+        else h=goneH;
+      }else if(String(n.kind||"").startsWith("pc_")){h=head+`<p class="ntmeta"><b>${E(n.ref||"")}</b></p><div class="row ntact"><button type="button" class="pill xs" data-nact="open">${bx("openB")}</button>${profBtn}</div>`;
+      }else{h=head+`<p class="ntmeta"><b>${E(n.ref||"")}</b></p><div class="row ntact">${profBtn}</div>`}
+    }catch(e){h=goneH}
+    ntCache[n.id]=h;
+    if(document.getElementById("nbp")===o&&nbOpen===n.id){const btn=L.querySelector(`[data-nt="${n.id}"]`);const wrap=btn&&btn.closest(".ntc");const inner=wrap&&wrap.querySelector(".nbx4i");if(inner){inner.innerHTML=h;ntWire(inner,n)}}
+  };
   const paint=()=>{
+    const _st=L.scrollTop;
     const nList=window.ixList?ixList():[];
     if(!CM.act&&!nList.length){L.innerHTML=`<p class="mut nbe">${navigator.onLine?sx("loading"):sx("offline")}</p>`;TL.innerHTML="";return}
     const s0=CM.seen0||0;const nRead=(CM.act||[]).filter(x=>Date.parse(x.d)<=aSeen()).length;
     TL.innerHTML=nRead?`<button type="button" class="pill xs${CM.cfBulk?" dgr on":""}" data-nbulk="1">${CM.cfBulk?bx("sure"):bx("rmRead")}</button>`:"";
     const tb=TL.querySelector("[data-nbulk]");if(tb)tb.onclick=()=>{if(!CM.cfBulk){CM.cfBulk=true;paint();setTimeout(()=>{if(CM.cfBulk){CM.cfBulk=false;paint()}},4000);return}CM.cfBulk=false;actHideRead()};
     const actH=!CM.act?`<p class="mut nbe">${navigator.onLine?sx("loading"):sx("offline")}</p>`:(CM.act.length?CM.act.slice(0,NB_N).map(x=>actItemHTML(x,s0)).join("")+(CM.act.length>NB_N?`<div class="nbx2${nbAll?" open":""}"${nbAll?"":" inert"}><div class="nbx2i">${CM.act.slice(NB_N).map(x=>actItemHTML(x,s0)).join("")}</div></div>`:""):"");
-    const ntH=nList.length?nList.slice(0,NB_N).map(ntItemHTML).join(""):"";
+    const ntH=nList.length?nList.slice(0,NB_N).map(ntItemHTML).join("")+(nList.length>NB_N?`<div class="nbx3${nbNtAll?" open":""}"${nbNtAll?"":" inert"}><div class="nbx3i">${nList.slice(NB_N).map(ntItemHTML).join("")}</div></div>`:""):"";
     L.innerHTML=(ntH?`<p class="nbsub">${E(bx("ixN"))}</p>`+ntH:"")+((CM.act&&CM.act.length&&ntH)?`<p class="nbsub">${E(bx("actT"))}</p>`:"")+(actH||(!ntH?`<p class="mut nbe">${E(bx("none"))}</p>`:""));
     L.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{bellClose();openPub(b.dataset.h)});
     L.querySelectorAll("[data-nx]").forEach(b=>b.onclick=e=>{e.stopPropagation();actHideKeys([b.dataset.nx])});
-    L.querySelectorAll("[data-nt]").forEach(b=>b.onclick=()=>{const n=(window.ixList?ixList():[]).find(x=>x.id===b.dataset.nt);if(!n)return;bellClose();if(window.ixOpenNotice)ixOpenNotice(n)});
+    L.querySelectorAll("[data-nt]").forEach(b=>b.onclick=()=>{const id=b.dataset.nt;const n=(window.ixList?ixList():[]).find(x=>x.id===id);if(!n)return;const wrap=b.closest(".ntc");const box=wrap&&wrap.querySelector(".nbx4");if(!box)return;
+      if(nbOpen===id){nbOpen=null;box.classList.remove("open");box.setAttribute("inert","");b.setAttribute("aria-expanded","false");const st0=L.scrollTop;setTimeout(()=>{if(document.getElementById("nbp")===o)L.scrollTop=st0},480);return}
+      if(nbOpen){const ob=L.querySelector(`[data-nt="${nbOpen}"]`);const ow=ob&&ob.closest(".ntc");const obx=ow&&ow.querySelector(".nbx4");if(obx){obx.classList.remove("open");obx.setAttribute("inert","")}if(ob)ob.setAttribute("aria-expanded","false")}
+      nbOpen=id;box.removeAttribute("inert");requestAnimationFrame(()=>box.classList.add("open"));b.setAttribute("aria-expanded","true");
+      const inner=box.querySelector(".nbx4i");if(ntCache[id]){inner.innerHTML=ntCache[id];ntWire(inner,n)}else{inner.innerHTML=`<p class="mut nbe">${sx("loading")}</p>`;ntFetch(n)}});
+    if(nbOpen){const _n=(window.ixList?ixList():[]).find(x=>x.id===nbOpen);const _in=L.querySelector(".ntc .nbx4.open .nbx4i");if(_n&&_in){if(ntCache[nbOpen])ntWire(_in,_n);else ntFetch(_n)}}
     const nTot=nList.length;
-    FT.innerHTML=(nTot?`<button type="button" class="pill nbix">${E(bx("ixN"))} · ${nTot}${icn("next","flip")}</button>`:"")+((CM.act&&CM.act.length>NB_N)?`<button type="button" class="pill nball${nbAll?" open":""}" aria-expanded="${nbAll?"true":"false"}">${E(nbAll?bx("hide"):bx("all")+" · "+CM.act.length)}${icn("next","acv")}</button>`:"");
-    const ib=FT.querySelector(".nbix");if(ib)ib.onclick=()=>{bellClose();V.aacc="ix";if(V.name!=="artist")A.tab(null,"artist");else render();setTimeout(()=>{const dd=document.querySelector('details.acc[data-k="ix"]');if(dd){dd.open=true;try{dd.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}}},160)};
+    FT.innerHTML=((nTot>NB_N)?`<button type="button" class="pill nbix${nbNtAll?" open":""}" aria-expanded="${nbNtAll?"true":"false"}">${E(nbNtAll?bx("ntHide"):bx("ntAll")+" · "+nTot)}${icn("next","acv")}</button>`:"")+((CM.act&&CM.act.length>NB_N)?`<button type="button" class="pill nball${nbAll?" open":""}" aria-expanded="${nbAll?"true":"false"}">${E(nbAll?bx("hide"):bx("all")+" · "+CM.act.length)}${icn("next","acv")}</button>`:"");
+    const ib=FT.querySelector(".nbix");if(ib)ib.onclick=()=>{const w=L.querySelector(".nbx3");if(!w)return;
+      if(!nbNtAll){nbNtSt=L.scrollTop;nbNtAll=true;w.removeAttribute("inert");requestAnimationFrame(()=>w.classList.add("open"))}
+      else{nbNtAll=false;w.classList.remove("open");w.setAttribute("inert","");L.scrollTop=nbNtSt;setTimeout(()=>{if(document.getElementById("nbp")===o)L.scrollTop=nbNtSt},480)}
+      ib.classList.toggle("open",nbNtAll);ib.setAttribute("aria-expanded",nbNtAll?"true":"false");ib.innerHTML=E(nbNtAll?bx("ntHide"):bx("ntAll")+" · "+nTot)+icn("next","acv")};
     const ab=FT.querySelector(".nball");if(ab)ab.onclick=()=>{const w=L.querySelector(".nbx2");if(!w)return;
       if(!nbAll){nbSt=L.scrollTop;nbAll=true;w.removeAttribute("inert");requestAnimationFrame(()=>w.classList.add("open"))}
       else{nbAll=false;w.classList.remove("open");w.setAttribute("inert","");L.scrollTop=nbSt;setTimeout(()=>{if(document.getElementById("nbp")===o)L.scrollTop=nbSt},480)}
       ab.classList.toggle("open",nbAll);ab.setAttribute("aria-expanded",nbAll?"true":"false");ab.innerHTML=E(nbAll?bx("hide"):bx("all")+" · "+CM.act.length)+icn("next","acv")};
+    L.scrollTop=_st;
   };
   window.__nbPaint=paint;
   paint();
