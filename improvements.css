@@ -1144,3 +1144,33 @@ html.stda #bar{padding-bottom:calc(10px + max(var(--sbot,0px),env(safe-area-inse
 #res.grp .shsec .shbin>.lwrap{height:100%;box-sizing:border-box}
 /* Tarjetas con content-visibility: la altura reservada escala con la letra */
 .card.glass[data-a="tog"]{contain-intrinsic-size:auto calc(210px*var(--fs))}
+
+/* ===== Cabeceras sueltas (2026-12-21): iconos libres sin círculo ni caja,
+   logo protagonista y aire. Solo cabeceras principales; subvistas intactas. ===== */
+.hd .hdtop{gap:10px;min-height:76px}
+.hd .hdtop>h1.wm{font-size:clamp(2rem,10.2vw,2.55rem);margin-inline-end:auto!important;line-height:1}
+.hd .hdtop>h1.wm .lg{width:.8em;height:.84em}
+.hd .hdtop>.hmb,.hdrow>.hmb,.eh>.hmb,.eh>.exb,.hd .hdtop>.nbell{
+  width:48px!important;height:48px!important;flex:none;display:grid;place-items:center;
+  background:transparent!important;border:0!important;border-radius:14px;
+  box-shadow:none!important;color:var(--fg);padding:0;
+  transition:transform .12s var(--ease),color .2s var(--ease)}
+.hd .hdtop>.hmb,.hdrow>.hmb,.eh>.hmb{margin-inline-start:-12px!important;margin-inline-end:0!important}
+.hd .hdtop>.hmb .i,.hdrow>.hmb .i,.eh>.hmb .i,.eh>.exb .i{width:1.7rem;height:1.7rem}
+.hd .hdtop>.nbell{margin-inline-end:10px;margin-top:0;color:var(--mut)}
+.hd .hdtop>.nbell .i{width:1.65rem;height:1.65rem}
+.hd .hdtop>.nbell.has{color:var(--ac)}
+.hd .hdtop>.nbell .nbd{top:5px;inset-inline-end:3px}
+.hd .hdtop>.nbell[aria-expanded="true"]{background:transparent!important;border:0!important;color:var(--fg)}
+.hd .hdtop>.hmb:active,.hdrow>.hmb:active,.eh>.hmb:active,.eh>.exb:active,.hd .hdtop>.nbell:active{
+  transform:scale(.9);background:transparent!important;box-shadow:none!important}
+.hd .hdtop .avbtn{transition:transform .12s var(--ease)}
+.hd .hdtop .avbtn:active{transform:scale(.94)}
+.hd .artwrap{margin-top:14px}
+.hd .hdtop>.row{align-self:center;padding-top:0!important}
+.hd .sr{margin-top:12px}
+.hdrow{display:flex;align-items:center;gap:10px;min-height:56px}
+.hdrow h2,.eh h2{font-size:1.65rem;font-weight:700;letter-spacing:-.02em;margin:0}
+.eh:has(>.hmb){grid-template-columns:48px 1fr 48px;min-height:56px}
+.eh>.exb{margin-inline-end:-12px;justify-self:end}
+.exhd .ext{font-size:1.8rem;letter-spacing:-.02em}
