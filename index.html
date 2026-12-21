@@ -2967,7 +2967,10 @@ function res(){
     if(G.length)h+=`<div class="mut">${t("settings")}</div>${G.map(([k,l])=>`<button class="card rs" data-a="gset" data-v="${k}">${ic("set")}${t(l)}</button>`).join("")}`;
     if(Ls.length)h+=`<div class="mut">${t("songs")}</div>`;
   }
-  const grouped=V.grp&&!q&&!fAny()&&V.ord!=="man"&&Ls.length;
+  /* Agrupar vale con cualquier orden: con orden manual, cada grupo conserva
+     el orden manual de sus canciones (antes el orden manual anulaba el
+     agrupado y el botón parecía no hacer nada tras reordenar arrastrando) */
+  const grouped=V.grp&&!q&&!fAny()&&Ls.length;
   if(grouped){[1,0,2,3].forEach(st=>{const G=Ls.filter(s=>(+((s.info||{}).status)||0)===st);if(!G.length)return;const w=G.reduce((n,s)=>n+sWords(s),0),off=!!(V.shelfOff&&V.shelfOff[st]);
     h+=`<section class="shsec${off?" off":""}" data-st="${st}"><button class="shelf" data-a="shelf" data-v="${st}" aria-expanded="${!off}" aria-label="${t("st"+st)}"><span class="badge" style="color:${STC[st]};background:${STC[st]}24">${t("st"+st)}</span><b>${G.length} ${G.length===1?t("oneSong"):t("songs")}</b><span class="mut">${w} ${t("words")}</span><span class="chv${off?"":" on"}">${ic("next")}</span></button><div class="shbody"><div class="shbin">${listWrap(G)}</div></div></section>`});const nb=nbCard();if(nb)h+=`<div class="grpfill">${nb}</div>`}
   else h+=listWrap(Ls);
@@ -2982,8 +2985,11 @@ function res(){
    lista bajo el dedo. Si hubo scroll en los últimos 200ms, el ajuste se
    aplaza hasta que el gesto se asienta; fuera del gesto se aplica al
    momento, como siempre. */
-let _scLast=0,_grpPend=0;addEventListener("scroll",()=>{_scLast=Date.now()},{passive:true});
-function grpDefer(fn){if(Date.now()-_scLast<200){if(!_grpPend){_grpPend=1;setTimeout(()=>{_grpPend=0;fn()},220)}return true}return false}
+let _scLast=0;addEventListener("scroll",()=>{_scLast=Date.now()},{passive:true});
+/* Cada ajuste aplazado se programa por su cuenta: con una sola bandera
+   compartida, grpFit y grpSpacer se tragaban el turno el uno al otro y el
+   espaciador podía quedarse sin actualizar tras un cambio de vista */
+function grpDefer(fn){if(Date.now()-_scLast<200){if(!fn._pend){fn._pend=1;setTimeout(()=>{fn._pend=0;fn()},220)}return true}return false}
 function grpFit(){if(grpDefer(grpFit))return;const el=document.querySelector("#res.grp");if(!el)return;const app=document.getElementById("app");const pb=parseFloat(getComputedStyle(app).paddingBottom)||0;const top=el.getBoundingClientRect().top+scrollY;const fh=window.__fullH?__fullH():innerHeight;const mh=Math.max(0,Math.round(fh-top-pb));if(Math.abs((parseFloat(el.style.minHeight)||0)-mh)>1)el.style.minHeight=mh+"px"}
 /* Capa fija de agrupado: el espaciador reserva en el flujo la altura exacta de
    la capa (position:fixed), medida al pintar y al cambiar el tamaño de la
@@ -3001,7 +3007,7 @@ function filterPanel(){
 }
 function home(){
   const n=(V.color?1:0)+(V.ord!=="recent"&&V.ord!=="man"?1:0)+(V.st!==""?1:0)+(V.gen?1:0)+(V.fold?1:0)+(V.aud?1:0)+(V.qf?1:0);
-  const gf=!!(V.grp&&!V.q&&!fAny()&&V.ord!=="man");
+  const gf=!!(V.grp&&!V.q&&!fAny());
   $("#app").innerHTML=`<div class="gsp${gf?" on":""}" aria-hidden="true" style="height:${window.__gspH||0}px"></div><div class="gfix${gf?" on":""}"><div class="hd"><div class="hdtop">${hmb()}<h1 class="wm${introState!=="done"?" pre":""}" dir="ltr" lang="en" aria-label="Lyricist">${HL}${[..."yricist"].map((c,i)=>`<span class="lt" style="--i:${i+1}" aria-hidden="true">${c}</span>`).join("")}</h1><div class="row" style="margin:0;flex-wrap:nowrap">${(()=>{const mo=moodOf(),rb=mo?'<b class="rb"></b>':"";return `<span class="duo dh" style="--rc:${mo?mo[1]:"var(--ac)"}"><i class="rgl gw"><b class="ra"></b>${rb}</i><i class="rgl"><b class="ra"></b>${rb}</i><button class="ib avbtn" data-a="tab" data-v="artist" aria-label="${t("profile")}"${avStyle()}>${myAvIn()}</button>${mo?`<i class="mbd sm" data-a="moodcycle" data-lp="mood:0" style="--rc:${mo[1]}">${mji(mo[0])}</i>`:""}</span>`})()}</div></div>${S.artist.name?`<div class="artwrap"><span class="artnm2"><i class="artdot"></i><b class="artname">${esc(S.artist.name)}</b></span>${hkey()}</div>`:""}
   <div class="row sr"><div class="sbx">${ic("search")}<input class="q" data-i="search" placeholder="${t("search")}" value="${esc(V.q)}" aria-label="${t("search")}"><button class="ib fbtn${V.fp||n?" on":""}" data-a="fp" aria-label="${t("filters")}">${ic("filter")}${n?`<i class="bd">${n}</i>`:""}</button></div>${V.fp?`<div class="fscr" data-a="fp"></div>`+filterPanel():""}</div></div>
   ${qfRow()}</div>
@@ -5236,7 +5242,7 @@ location.reload()},
   fp:()=>{V.fp=!V.fp;const sr=document.querySelector(".sr");if(!sr){render();return}if(V.fp){sr.insertAdjacentHTML("beforeend",`<div class="fscr" data-a="fp"></div>`+filterPanel())}else{sr.querySelectorAll(".fscr,.fpanel").forEach(x=>x.remove())}fBadge()},
   fclear:(id,v,btn)=>{V.color="";V.ord="recent";V.st="";V.gen="";V.fold="";V.aud="";V.qf="";S.sord="recent";fSave();listUI(btn)},
   qf:(id,v,btn)=>{qfApply(v,true);listUI(btn&&btn.closest(".qfr"))},
-  grp:(id,v,btn)=>{V.grp=!V.grp;S.grp=V.grp;save();listUI(btn)},
+  grp:(id,v,btn)=>{V.grp=!V.grp;S.grp=V.grp;save();_scLast=0;listUI(btn)},
   vw:(id,v,btn)=>{V.view=v==="list"?"list":"cards";S.view=V.view;save();listUI(btn&&btn.closest(".qfr"))},
   shelf:(id,v,btn)=>{const sec=btn&&btn.closest(".shsec");V.shelfOff=V.shelfOff||{};const off=!V.shelfOff[v];if(off)V.shelfOff[v]=1;else delete V.shelfOff[v];S.shelfOff=V.shelfOff;save();if(sec){const top0=btn.getBoundingClientRect().top;sec.classList.toggle("off",off);btn.setAttribute("aria-expanded",!off);const ch=btn.querySelector(".chv");if(ch)ch.classList.toggle("on",!off);/* la cabecera tocada no se mueve: durante la animación se compensa el scroll para que quede clavada en su sitio (si el navegador recorta el scroll al plegar, el contenido saltaría) */if(!RMQ.matches){const t0=performance.now();let stop=false;const offFn=()=>{stop=true};addEventListener("touchstart",offFn,{passive:true,once:true});addEventListener("wheel",offFn,{passive:true,once:true});const step=()=>{if(stop)return;const d=btn.getBoundingClientRect().top-top0;if(Math.abs(d)>0.5)scrollBy(0,d);if(performance.now()-t0<450)requestAnimationFrame(step)};requestAnimationFrame(step)}}else render()},
   nbgo:(id,v)=>{qfApply(v,false);V.lf=null;V.name="home";V.menu=false;render();scrollTo(0,0)},
