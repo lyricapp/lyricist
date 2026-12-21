@@ -1676,7 +1676,8 @@ details.acc[open] .acv{transform:rotate(90deg)}
 </style>
 
 <link rel="stylesheet" href="./improvements.css"></head>
-<body><noscript><main style="max-width:640px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;color:#f5efe6;background:#14100c"><h1>Lyricist — tu cuaderno para componer</h1><p>Escribe tus letras con rimas y estructura, graba tomas de voz sobre tus beats, guarda tus canciones y compártelas con otros artistas. Entra con Google o con un código enviado a tu correo, o explora como invitado.</p><p>Lyricist necesita JavaScript para funcionar: actívalo en tu navegador para componer.</p></main></noscript>
+<body>
+<noscript><main style="max-width:640px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;color:#f5efe6;background:#14100c"><h1>Lyricist — tu cuaderno para componer</h1><p>Escribe tus letras con rimas y estructura, graba tomas de voz sobre tus beats, guarda tus canciones y compártelas con otros artistas. Entra con Google o con un código enviado a tu correo, o explora como invitado.</p><p>Lyricist necesita JavaScript para funcionar: actívalo en tu navegador para componer.</p></main></noscript>
 <div id="app"></div>
 <div id="bar"></div>
 <div id="player" class="pl" hidden><i class="pbg"><i></i></i>
@@ -1957,10 +1958,10 @@ lt1:"Dépose ton œuvre",lb1:"Déposer paroles et musique te donne une preuve d�
 };
 let V={name:"home",id:null,folder:"all",color:"",ord:"recent",st:"",gen:"",fold:"",aud:"",qf:"",grp:true,view:"cards",q:"",fp:false,open:null,sheet:0,menu:false,modal:false,info:false,pn:"",wq:"",flash:null,alfOrd:"recent",alfType:"all",alfColor:"",alfFp:false,addsheetMenu:false,scMode:"solfeo"};
 if(S.sord)V.ord=S.sord;if(S.alfOrd)V.alfOrd=S.alfOrd;if(S.filt){V.color=S.filt.color||"";V.st=S.filt.st||"";V.gen=S.filt.gen||"";V.fold=S.filt.fold||"";V.aud=S.filt.aud||"";V.qf=S.filt.qf||"";if(V.fold&&V.fold!=="none"&&!S.folders.some(f=>f.id===V.fold))V.fold=""}V.grp=S.grp!==false;V.view=S.view==="list"?"list":"cards";V.shelfOff=(S.shelfOff&&typeof S.shelfOff==="object")?S.shelfOff:{};const fSave=()=>{S.filt={color:V.color,st:V.st,gen:V.gen,fold:V.fold,aud:V.aud,qf:V.qf};save()};
-const song=()=>S.songs.find(s=>s.id===V.id);
+const song=()=>S.songs.find(s=>s.id===V.id)||(window.PC?PC.get(V.id):null);
 const sheet=()=>{const s=song();return s.sheets[V.sheet]||s.sheets[0]};
 const newSheet=(ty)=>({id:uid(),type:ty||"lyric",text:"",style:{font:ty==="score"?"Mono":"Sans",size:20,color:"",bold:false}});
-const touch=()=>{song().updated=Date.now();save()};
+const touch=()=>{const s=song();if(!s)return;s.updated=Date.now();if(s._pc){window.PC&&PC.saveSoon(s);window.pcSaveLocal&&pcSaveLocal(s)}else save()};
 const fname=id=>{const f=S.folders.find(x=>x.id===id);return f?f.name:""};
 const info=()=>{const s=song();s.info=s.info||{};return s.info};
 const dots2=(a,id,cur,k)=>{const c=cur&&PAL().includes(cur)?cur:"";return `<button class="pill xs tgb${c?" set":""}" data-a="labbub" data-v="${k}" data-id="${id}" style="--tc:${c||"var(--ac)"}">${c?`<i class="tgd"></i>`:ic("tag")}<span>${c&&lbl(c)?esc(lbl(c)):t("tagOne")}</span></button>`};
@@ -2054,7 +2055,8 @@ function applyLang(){L=S.lang;document.documentElement.lang=LC[L];document.docum
 function applyFs(){document.documentElement.style.setProperty("--fs",FS[S.fs])}
 let TH="dark",col={ac:"#f0b46a",ac2:"#e2896a",wave:"rgba(255,255,255,.2)",fg:"#f6efe6",w1:"#ff9d8a",w2:"#ffd39a",w3:"#86cdb8"};
 addEventListener("resize",()=>{GG++});
-let gsT=0;addEventListener("scroll",()=>{if(!gsT)gsT=requestAnimationFrame(()=>{gsT=0;gas(0)})},{passive:true,capture:true});
+/* Los lienzos de las tarjetas se pintan al entrar en pantalla vía
+   IntersectionObserver (sin lecturas de layout en cada frame de scroll). */
 /* Meta theme-color: nodo nuevo en cada cambio (iOS a veces ignora el cambio de atributo y solo reacciona al reemplazar el nodo) */
 const stbMeta=c=>{const m=document.createElement("meta");m.name="theme-color";m.setAttribute("content",c);const o=document.querySelector('meta[name="theme-color"]');if(o)o.replaceWith(m);else document.head.prepend(m)};
 function theme(x){GG++;
@@ -2375,6 +2377,7 @@ async function loadTrack(id,quiet){
 
 /* ---------- v27e: reproducción en segundo plano y control del bloqueo ---------- */
 function mediaMeta(){
+  if(typeof bg!=="undefined"&&bg)return;/* en segundo plano manda el nativo (meta): no pisar sus controles ni su posición */
   if(!("mediaSession" in navigator))return;
   const l=cur();
   try{
@@ -2588,6 +2591,7 @@ function stepBeat(dir){
   let i=s.beats.indexOf(curId);
   for(let k=0;k<3;k++){i=(i+dir+3)%3;if(s.beats[i]){loadTrack(s.beats[i]);render();return}}
 }
+const DEFCV="icon-512.PNG";function cov(s){return (s&&s.cover)?s.cover:DEFCV}
 function pUI(){
   pl.hidden=!curId;if(pl.hidden){pst="";return}
   const bub=!!S.bub;
@@ -2602,7 +2606,7 @@ function pUI(){
     $("#dk").innerHTML=ic(S.dock?"float":"dock");$("#dk").setAttribute("aria-label",t(S.dock?"float":"fix"));
     $("#lp").classList.toggle("on",loop);$("#sp").textContent=rate+"×";
   }
-  {const cs=curSong2(),cv=cs&&cs.cover?cs.cover:"";if(pl._cv!==cv){pl._cv=cv;pl.style.setProperty("--pcv",cv?`url("${cv}")`:"none");pl.classList.toggle("hcv",!!cv)}}
+  {const cs=curSong2(),cv=cs?cov(cs):DEFCV;if(pl._cv!==cv){pl._cv=cv;pl.style.setProperty("--pcv",`url("${cv}")`);pl.classList.add("hcv")}}
   if(bub)return;
   $("#pname").textContent=l?l.name:t("pick");
   $("#pt").textContent=fmt(now());$("#pd").textContent=fmt(dur());
@@ -2760,7 +2764,7 @@ function detectKey(ch,sr){
 /* ---------- Biblioteca de audios ---------- */
 const libList=m=>S.lib.length?S.lib.map(l=>`<div class="li"><span class="tile" style="background:var(--surf2);color:var(--ac)">${ic(l.video?"video":"wave")}</span><span class="sm1"><b>${esc(l.name)}</b><span class="mut">${l.bpm||"–"} BPM · ${esc(l.key||"–")}${l.dur?" · "+fmt(l.dur):""}</span></span><button class="sm ib" data-a="${m?"use":"play1"}" data-v="${l.id}" aria-label="${t("use")}">${ic("play")}</button><button class="ib" data-a="ldel" data-v="${l.id}" aria-label="${t("del")}">${ic("trash")}</button></div>`).join(""):`<p class="mut">${t("libempty")}</p>`;
 function modal(){
-  const m=$("#modal");m.hidden=!V.modal;document.body.classList.toggle("mlock",!!V.modal);try{slSync()}catch(e){}if(!V.modal)return;if(V.modal==="ver"){verModal(m);return}if(V.modal==="takes"){takesModal(m);return}if(V.modal==="photo"){photoModal(m);return}if(V.modal==="mood"){moodModal(m);return}if(V.modal==="labels"){labelsModal(m);return}if(V.modal==="ctx"){ctxModal(m);return}if(V.modal==="fadd"){faddModal(m);return}if(V.modal==="te"){teModal(m);return}if(V.modal==="snaps"){snapsModal(m);return}if(V.modal==="file"){fileModal(m);return}
+  const m=$("#modal");m.hidden=!V.modal;document.body.classList.toggle("mlock",!!V.modal);try{slSync()}catch(e){}if(!V.modal)return;if(V.modal==="ver"){verModal(m);return}if(V.modal==="takes"){takesModal(m);return}if(V.modal==="photo"){photoModal(m);return}if(V.modal==="mood"){moodModal(m);return}if(V.modal==="labels"){labelsModal(m);return}if(V.modal==="ctx"){ctxModal(m);return}if(V.modal==="fadd"){faddModal(m);return}if(V.modal==="te"){teModal(m);return}if(V.modal==="snaps"){snapsModal(m);return}if(V.modal==="file"){fileModal(m);return}if(V.modal==="pcx"&&window.pcxModal){pcxModal(m);return}
   m.innerHTML=`<div class="sheet"><div class="row" style="justify-content:space-between"><b>${V.modal==="slot"?t("beat")+" "+(mslot+1):t("audios")}</b><button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div>
   <label class="pri up">${ic("plus")}${t("upload")}<input id="file" type="file" accept="${ACCEPT}" hidden></label>${libList(true)}</div>`;
   $("#file").onchange=upload;
@@ -2835,7 +2839,7 @@ function sigRow(s){const ch=[];
   if(s.pub)ch.push(`<span class="sgc">${ic("globe")}${t("profile")}</span>`);
   return ch.length?`<span class="sig">${ch.join("")}</span>`:""}
 function missBlock(s){const stt=+((s.info||{}).status)||0,si=structInfo(s),hb=(s.beats||[]).some(Boolean),hc=(s.takes||[]).some(k=>k.chosen),miss=[];
-  if(!si.chorus)miss.push(t("missChorus"));if(!hb)miss.push(t("missBeat"));if(!hc)miss.push(t("missTake"));if(stt>=2&&!s.cover)miss.push(t("missCover"));
+  if(!si.chorus)miss.push(t("missChorus"));if(!hb)miss.push(t("missBeat"));if(!hc)miss.push(t("missTake"));
   let h="";
   if(miss.length)h+=`<div class="miss"><b>${t("missT")}:</b> ${miss.map(esc).join(" · ")}</div><div class="mact">${!hc?`<button class="pill" data-a="mrec" data-id="${s.id}">${ic("mic")}${t("rec")} ${t("take").toLowerCase()}</button>`:""}${!hb?`<button class="pill" data-a="mbeat" data-id="${s.id}">${ic("wave")}${t("add")} ${t("beat").toLowerCase()}</button>`:""}</div>`;
   if(stt===3&&!s.pub)h+=`<div class="miss warn">${ic("globe")}<span>${t("pubHidden")}</span></div>`;
@@ -2843,7 +2847,7 @@ function missBlock(s){const stt=+((s.info||{}).status)||0,si=structInfo(s),hb=(s
 function srow(s){const l=S.lib.find(x=>x.id===s.beats.find(Boolean)),c=s.color||"#f0b46a",stt=+((s.info||{}).status)||0,si=structInfo(s),tk=(s.takes||[]).length,seg=[esc(t("st"+stt))];
   if(l&&l.bpm)seg.push(l.bpm+" BPM");if(l&&l.key)seg.push(esc(l.key));if(tk)seg.push(`${ic("mic")}×${tk}${(s.takes||[]).some(k=>k.chosen)?ic("star"):""}`);
   if(si.parts.length)seg.push(esc(si.parts.slice(0,3).map(p=>p.label+(p.n>1?" ×"+p.n:"")).join(" · ")));if(qLyric(s))seg.push(esc(t("inLyric")));
-  return `<div class="li lrow" data-a="open" data-id="${s.id}" data-ro="s:${s.id}" role="button" aria-label="${esc(s.title||t("untitled"))}"><span class="tile" style="background:${s.cover?`center/cover url(${s.cover})`:c+"2e"};color:${c}">${s.cover?"":ic("note")}</span><span class="sm1"><b>${esc(s.title||t("untitled"))}</b><span class="mut">${seg.join(" · ")}</span></span><span class="mut ldt">${esc(relT(s.updated))}</span></div>`}
+  return `<div class="li lrow" data-a="open" data-id="${s.id}" data-ro="s:${s.id}" role="button" aria-label="${esc(s.title||t("untitled"))}"><span class="tile" style="background:center/cover url(${cov(s)})"></span><span class="sm1"><b>${esc(s.title||t("untitled"))}</b><span class="mut">${seg.join(" · ")}</span></span><span class="mut ldt">${esc(relT(s.updated))}</span></div>`}
 const listWrap=Ls=>V.view==="list"?`<div class="card lwrap">${Ls.map(srow).join("")}</div>`:Ls.map(scard).join("");
 function qfCur(){if(V.qf==="dorm")return"dorm";if(V.st==="1"&&!V.aud)return"prog";if(V.st==="3"&&!V.aud)return"pub";if(V.aud==="take"&&V.st==="")return"take";if(V.aud==="nobeat"&&V.st==="")return"nobeat";if(!V.st&&!V.aud)return"all";return""}
 function qfApply(k,toggle){const off=toggle&&qfCur()===k&&k!=="all";
@@ -2890,13 +2894,19 @@ const SMC=new WeakMap(),PK0=Array.from({length:40},(_,i)=>.16+.06*Math.sin(i*.5)
 function gEnv(l){const pk=(l&&l.pk&&l.pk.length>3)?l.pk:PK0;let c=SMC.get(pk);
   if(!c){c=pk.map((_,i)=>{let a=0,n=0;for(let k=-3;k<=3;k++){const v=pk[i+k];if(v!==undefined){a+=v;n++}}return a/n});SMC.set(pk,c)}
   return x=>{const f=x*(c.length-1),a=Math.floor(f),b=Math.min(c.length-1,a+1);return c[a]*(1-(f-a))+c[b]*(f-a)}}
+const gVis=new Set();let gIO=null;
+function gObserve(){
+  if(!("IntersectionObserver" in window))return;
+  if(!gIO)gIO=new IntersectionObserver(es=>{let any=false;es.forEach(e=>{if(e.isIntersecting){gVis.add(e.target);any=true}else gVis.delete(e.target)});if(any)gas(0)},{rootMargin:"140px 0px"});
+  document.querySelectorAll("canvas.gas").forEach(cv=>{if(!cv._go){cv._go=1;gIO.observe(cv)}});
+}
 function gas(dt){
-  dt=dt||0;const cs=document.querySelectorAll("canvas.gas");if(!cs.length)return false;
+  dt=dt||0;const cs=document.querySelectorAll("canvas.gas");if(!cs.length)return false;gObserve();
   const d=Math.min(devicePixelRatio||1,2),lt=TH==="light",rtl=document.documentElement.dir==="rtl";let anim=false;
   const KC={},LBM=new Map(S.lib.map(x=>[x.id,x]));cs.forEach(cv=>{
     const k0=cv.dataset.l||"x",kk=k0+":"+(KC[k0]=(KC[k0]||0)+1);
     const mine=!!curId&&cv.dataset.l===curId,l=LBM.get(cv.dataset.l);
-    if(!mine){if(cv._g===GG)return;if(dt&&cv._g!==-1)return;const r=cv.getBoundingClientRect();if(r.bottom<-80||r.top>innerHeight+80)return}
+    if(!mine){if(cv._g===GG)return;if(dt&&cv._g!==-1)return;if(gIO){if(!gVis.has(cv))return}else{const r=cv.getBoundingClientRect();if(r.bottom<-80||r.top>innerHeight+80)return}}
     const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
     if(!mine)cv._g=GG;else{cv._g=-1;anim=true}
     let st=GM[kk];if(!st)st=GM[kk]={ph:0,sp:.03,cx:.5,lv:0};
@@ -2904,7 +2914,7 @@ function gas(dt){
       st.sp+=((playing?1:.05)-st.sp)*(dt?Math.min(1,dt/450):1);st.ph+=dt/1000*st.sp*1.1;
       st.lv+=(lvl-st.lv)*(dt?Math.min(1,dt/120):1);
       const prog=dur()?Math.min(1,now()/dur()):.5;st.cx+=(prog-st.cx)*(dt?Math.min(1,dt/200):1);
-      const r=cv.getBoundingClientRect();if(r.bottom<-30||r.top>innerHeight+30)return;
+      if(gIO){if(!gVis.has(cv))return}else{const r=cv.getBoundingClientRect();if(r.bottom<-30||r.top>innerHeight+30)return}
     }
     if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
     const g=cv.getContext("2d"),env=gEnv(l),mid=h/2,s0=sd(k0);
@@ -2961,7 +2971,7 @@ function res(){
   if(!Ls.length&&!extra)h+=((q||fAny())?`<p class="mut empty">${t("nomatch")}</p>${fAny()?`<div class="row" style="justify-content:center"><button class="pill" data-a="fclear">${t("clearF")}</button></div>`:""}`:emptyCard(t("empty"),true));
   const el=$("#res");el.classList.toggle("grp",!!grouped);if(!grouped)el.style.minHeight="";
   const gfx=document.querySelector(".gfix");if(gfx)gfx.classList.toggle("on",!!grouped);
-  if(el._h===h){grpFit();grpSpacer();return}el._h=h;el.innerHTML=h;grpFit();grpSpacer();
+  if(el._h===h){grpFit();grpSpacer();return}el._h=h;el.innerHTML=h;grpFit();grpSpacer();gObserve();
 }
 function grpFit(){const el=document.querySelector("#res.grp");if(!el)return;const app=document.getElementById("app");const pb=parseFloat(getComputedStyle(app).paddingBottom)||0;const top=el.getBoundingClientRect().top+scrollY;const fh=window.__fullH?__fullH():innerHeight;const mh=Math.max(0,Math.round(fh-top-pb));if(Math.abs((parseFloat(el.style.minHeight)||0)-mh)>1)el.style.minHeight=mh+"px"}
 /* Capa fija de agrupado: el espaciador reserva en el flujo la altura exacta de
@@ -3003,7 +3013,7 @@ function webV(){
   if(V.learn)return learnV();
   if(V.lf&&(V.lf==="none"||S.folders.some(f=>f.id===V.lf)))return folderV();
   if(V.alf){audioFolderV();return}
-  $("#app").innerHTML=head("library")+nbCard()+(window.mkCard?mkCard():"")+stCard()+learnCard()+foldersCard()+audioFoldersCard()+ungroupedCard()+`<button class="card stcard" data-a="trash"><span class="sti">${ic("trash")}</span><span class="sm1"><b>${t("trash")}</b><span class="mut">${S.trash.length}</span></span>${ic("next","flip")}</button>`;
+  $("#app").innerHTML=head("library")+nbCard()+(window.mkCard?mkCard():"")+(window.pcCard?pcCard():"")+stCard()+learnCard()+foldersCard()+audioFoldersCard()+ungroupedCard()+`<button class="card stcard" data-a="trash"><span class="sti">${ic("trash")}</span><span class="sm1"><b>${t("trash")}</b><span class="mut">${S.trash.length}</span></span>${ic("next","flip")}</button>`;
   $("#file2").onchange=upload;
 }
 const TR_P=[{n:"Racha de escritura",d:"14 días seguidos",ic:"note"},{n:"Primera canción",d:"Terminada",ic:"star"},{n:"Colaborador",d:"5 beats compartidos",ic:"wave"}];
@@ -3098,10 +3108,10 @@ const tgLabel=n=>{const m=n.trim().match(/^(.*?)\s*(\d+)?$/),ik=TGI[(m[1]||"").t
 function lm(){const e=$("#lm");if(!e)return;const h=tags().map((g,i)=>`<span class="chip"><button class="lk" data-a="lgo" data-v="${i}" data-lp="tag:${i}" aria-label="${esc(g.name)}">${tgLabel(g.name)}${g.t!=null?" "+fmt(g.t):""}</button></span>`).join("")||`<span class="mut">${t("tagsHint")}</span>`;if(e._h!==h){e._h=h;e.innerHTML=h}}
 function infoCard(){
   const I=info(),f=(k,l)=>`<label class="fl">${t(l)}<input data-i="info:${k}" value="${esc(I[k]||"")}"></label>`,l=cur();
-  return `<div class="card">${f("genre","genre")}${f("producer","producer")}${f("key","key")}${f("date","date")}
-  <label class="fl">${t("status")}<select data-c="status">${[0,1,2,3].map(i=>`<option value="${i}"${i===(+I.status||0)?" selected":""}>${t("st"+i)}</option>`).join("")}</select></label>
-  ${+I.status===3?`<div class="pubg"><div class="cap">${ic("send")}${t("pubT")} <span class="mut">· ${t("pubHint")}</span></div>${f("isrc","isrc")}${f("upc","upc")}</div>`:""}
-  <label class="fl">${t("folders")}<select data-c="smove" data-id="${song().id}"><option value="">${t("none")}</option>${S.folders.map(x=>`<option value="${x.id}"${x.id===song().folder?" selected":""}>${esc(x.name)}</option>`).join("")}</select></label>
+  return `<div class="card">${window.pcInfoSec?pcInfoSec(song()):""}${f("genre","genre")}${f("producer","producer")}${f("key","key")}${f("date","date")}
+  ${song()._pc?"":`<label class="fl">${t("status")}<select data-c="status">${[0,1,2,3].map(i=>`<option value="${i}"${i===(+I.status||0)?" selected":""}>${t("st"+i)}</option>`).join("")}</select></label>
+  ${+I.status===3?`<div class="pubg"><div class="cap">${ic("send")}${t("pubT")} <span class="mut">· ${t("pubHint")}</span></div>${f("isrc","isrc")}${f("upc","upc")}</div>`:""}`}
+  ${song()._pc?"":`<label class="fl">${t("folders")}<select data-c="smove" data-id="${song().id}"><option value="">${t("none")}</option>${S.folders.map(x=>`<option value="${x.id}"${x.id===song().folder?" selected":""}>${esc(x.name)}</option>`).join("")}</select></label>`}
   <label class="fl">${t("notes")}<textarea class="nt" data-i="info:notes">${esc(I.notes||"")}</textarea></label>
   ${l?`<p class="mut">${l.bpm||"–"} BPM · ${esc(l.key||"–")}</p>`:""}
   <div class="row"><button class="pill" data-a="expdf">${ic("file")}${t("expPdf")}</button><button class="pill" data-a="expzip">${ic("down")}${t("expZip")}</button></div>
@@ -3109,7 +3119,7 @@ function infoCard(){
 }
 function editor(){
   const s=song(),l=cur(),st=sheet().style,stt=+info().status||0,h=uh();
-  const sub=[t("st"+stt),l&&l.bpm?l.bpm+" BPM":"",l&&l.key].filter(Boolean).join(" · ");
+  const sub=s._pc&&window.pcSub?pcSub(s):[t("st"+stt),l&&l.bpm?l.bpm+" BPM":"",l&&l.key].filter(Boolean).join(" · ");
   const tg=["tIntro","tVerse","tChorus","tBridge","tOutro"].map((k,i)=>`<button class="pill lb tgb" data-a="ins" data-v="${k}" aria-label="${t(k)}" title="${t(k)}">${ic(["sIntro","sVerse","sChorus","sBridge","sOutro"][i])}<small class="t">${t(k)}</small></button>`).join("");
   const isScore=sheet().type==="score";
   $("#app").innerHTML=`<div class="stk"><div class="eh"><button class="ib" data-a="back" aria-label="${t("songs")}">${ic("back","flip")}</button>
@@ -3122,7 +3132,7 @@ function editor(){
     <div class="pnl" id="p-style"${V.pn==="style"?"":" hidden"}>${fmtBar()}</div>
   <div class="pnl" id="p-info"${V.pn==="info"?"":" hidden"}>${infoCard()}</div></div>
   <div class="hl" id="hl"><div class="hlw">
-  <div class="bt" style="--bsc:${/^#[0-9a-f]{6}$/i.test(s.color||"")?s.color:"var(--ac)"}">${[0,1,2].map(i=>{const x=S.lib.find(y=>y.id===s.beats[i]);return `<button class="bb${x?"":" e1"}${x&&x.id===curId&&playing?" on":""}" data-a="beat" data-v="${i}"${x?` data-bid="${x.id}" data-lp="slot:${i}"`:""}><i class="bglw"></i><span class="bm"><span class="bh"><small>${t("beat")} ${i+1}</small><i class="led">${x?"":ic("plus")}</i></span><span class="lcd${x?"":" off"}${V.pw===i?" pw":""}"><span class="lcdt">${esc(x?x.name:t("add"))}</span></span></span></button>`}).join("")}${tkBtn(s)}</div>
+  <div class="bt" style="--bsc:${/^#[0-9a-f]{6}$/i.test(s.color||"")?s.color:"var(--ac)"}">${s._pc&&window.pcBar?pcBar(s):""}${[0,1,2].map(i=>{const x=S.lib.find(y=>y.id===s.beats[i]);return `<button class="bb${x?"":" e1"}${x&&x.id===curId&&playing?" on":""}" data-a="beat" data-v="${i}"${x?` data-bid="${x.id}" data-lp="slot:${i}"`:""}><i class="bglw"></i><span class="bm"><span class="bh"><small>${t("beat")} ${i+1}</small><i class="led">${x?"":ic("plus")}</i></span><span class="lcd${x?"":" off"}${V.pw===i?" pw":""}"><span class="lcdt">${esc(x?x.name:t("add"))}</span></span></span></button>`}).join("")}${tkBtn(s)}</div>
   <div class="row" id="lm"></div>
   ${isScore?scoreRow():""}</div></div>
   <div class="paper"><div class="phd"><span>${t("sheet")} ${V.sheet+1}</span><span class="phr"><span id="cnt"></span><button class="ib sm" data-a="lyimg" aria-label="${t("lyImg")}">${ic("image")}</button></span></div><div class="tw"><div class="mir" id="mir" aria-hidden="true"></div><div id="ta" data-i="text" data-ph="${isScore?t("scorePh"):t("lyric")}" contenteditable="plaintext-only" role="textbox" aria-multiline="true" spellcheck="true"></div><div class="gut" id="gut" aria-hidden="true"></div></div></div>`;
@@ -3703,7 +3713,7 @@ function faddModal(m){
   const f=S.folders.find(x=>x.id===V.faF);if(!f){V.modal=false;modal();return}
   const sel=V.faSel||(V.faSel=[]),L=sortS(S.songs.filter(s=>s.folder!==f.id));
   m.innerHTML=`<div class="sheet fadd"><div class="row" style="justify-content:space-between"><b>${t("faddT")} · ${esc(f.name)}</b><button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div>
-  <div class="lst">${L.length?L.map(s=>{const on=sel.includes(s.id),c=s.color||"#f0b46a";return `<button class="li${on?" on":""}" data-a="fatog" data-v="${s.id}"><span class="tile" style="background:${s.cover?`center/cover url(${s.cover})`:c+"2e"};color:${c}">${s.cover?"":ic("note")}</span><span class="sm1"><b>${esc(s.title||t("untitled"))}</b><span class="mut">${s.folder?esc(fname(s.folder)):t("none")}</span></span><span class="fck">${ic(on?"check":"plus")}</span></button>`}).join(""):`<p class="mut">${t("faddNone")}</p>`}</div>
+  <div class="lst">${L.length?L.map(s=>{const on=sel.includes(s.id),c=s.color||"#f0b46a";return `<button class="li${on?" on":""}" data-a="fatog" data-v="${s.id}"><span class="tile" style="background:center/cover url(${cov(s)})"></span><span class="sm1"><b>${esc(s.title||t("untitled"))}</b><span class="mut">${s.folder?esc(fname(s.folder)):t("none")}</span></span><span class="fck">${ic(on?"check":"plus")}</span></button>`}).join(""):`<p class="mut">${t("faddNone")}</p>`}</div>
   <button class="pri" style="width:100%" data-a="fago"${sel.length?"":" disabled"}>${t("faddN")}${sel.length?" ("+sel.length+")":""}</button></div>`;
 }
 const ROA={
@@ -3820,7 +3830,7 @@ function statsV(){
   const last=S.songs.slice().sort((a,b)=>(b.updated||0)-(a.updated||0))[0];
   const LN={es:"lgEs",en:"lgEn",zh:"lgZh",ar:"lgAr"};
   const tile=(v,k)=>`<div class="stt"><b>${fnum(v)}</b><small>${t(k)}</small></div>`;
-  const songRow=(s,right,bar)=>`<div class="str" data-a="open" data-id="${s.id}" role="button"><span class="tile" style="background:${s.cover?`center/cover url(${s.cover})`:(s.color||"#f0b46a")+"2e"};color:${s.color||"var(--ac)"}">${s.cover?"":ic("note")}</span><span class="sm1"><b>${esc(s.title||t("untitled"))}</b>${bar!=null?`<span class="stbarx"><i style="transform:scaleX(${(bar/100).toFixed(3)})"></i></span>`:""}</span><span class="mut">${right}</span></div>`;
+  const songRow=(s,right,bar)=>`<div class="str" data-a="open" data-id="${s.id}" role="button"><span class="tile" style="background:center/cover url(${cov(s)})"></span><span class="sm1"><b>${esc(s.title||t("untitled"))}</b>${bar!=null?`<span class="stbarx"><i style="transform:scaleX(${(bar/100).toFixed(3)})"></i></span>`:""}</span><span class="mut">${right}</span></div>`;
   const nOk=Object.keys(S.st.tr).length;
   $("#app").innerHTML=`<div class="eh"><button class="ib" data-a="stback" aria-label="${t("library")}">${ic("back","flip")}</button><div class="et"><h2>${t("stats")}</h2></div><span style="width:40px"></span></div>
   <div class="card sthd"><div class="row"><span class="stlv">${t("rxLvl")} ${l}</span><span class="stxp" id="stxp" data-to="${xp}">${fnum(S.st.xs!=null&&S.st.xs<=xp?S.st.xs:xp)} XP</span></div>
@@ -4083,7 +4093,7 @@ async function lyImg(){
 const awave=l=>{const pk=l.pk&&l.pk.length>3?l.pk:null,sd=(l.id||"a").split("").reduce((a,x)=>a+x.charCodeAt(0),0);let h="";for(let i=0;i<24;i++){const v=pk?Math.min(1,Math.abs(+pk[Math.floor(i/24*pk.length)]||0)*1.1+.14):.28+.55*Math.abs(Math.sin(i*1.7+sd));h+=`<rect x="${(i*2.6+.6).toFixed(1)}" y="${(12-v*11).toFixed(1)}" width="1.6" height="${(v*22).toFixed(1)}" rx=".8"/>`}return`<svg viewBox="0 0 63 24" preserveAspectRatio="none" aria-hidden="true">${h}</svg>`};
 
 const OWNER="Ricardo Jesús Ngundia Mitogo",VER="0.3.9 beta",DATA_V=2;
-const LEGAL_TXT=[["Aviso legal",`Lyricist es una aplicación de composición musical en fase beta, desarrollada por ${OWNER}. La aplicación, su código, su diseño y su nombre pertenecen a su autor. Las letras, los audios y demás contenidos que publica cada usuario siguen siendo de su autor, que al publicarlos concede a Lyricist permiso para mostrarlos dentro de la app. El uso de Lyricist implica aceptar estos textos. La versión beta se ofrece tal cual, sin garantías, y puede cambiar o interrumpirse.`],["Privacidad",`Quién trata tus datos: ${OWNER}, autor de Lyricist. Contacto: applyricist@gmail.com.<br><br><b>Tu cuenta.</b> Puedes entrar con Google o con tu correo electrónico. Con Google recibimos tu nombre, tu correo y un identificador de Google para reconocerte (y tu foto de Google, si tu cuenta la tiene). Con tu correo, solo usamos esa dirección: te enviamos un código de un solo uso para entrar. Lyricist no guarda contraseñas. Al crear la cuenta eliges si eres oyente o artista, y lo puedes cambiar en Ajustes.<br><br><b>Modo invitado.</b> Si entras como invitado, no se guarda nada tuyo: ni canciones, ni audios, ni ajustes. Al cerrar la app, todo desaparece. La única excepción es el informe técnico anónimo si la app falla.<br><br><b>Tus canciones.</b> Se guardan en tu dispositivo y, si tienes sesión iniciada, se sincronizan con tu cuenta para que las tengas en todos tus dispositivos. Con tus audios pasa lo mismo, como se explica en el apartado «Audios».<br><br><b>Tu perfil público.</b> Solo existe si lo activas, y muestra lo que tú escribes: nombre artístico, @usuario, foto, estilo, enlaces y demás campos del perfil. La ciudad la escribes tú a mano; la app no usa tu ubicación GPS. La ciudad solo se comparte para la función «cerca» si la activas, y puedes cambiarla o borrarla cuando quieras.<br><br><b>Lo que publicas.</b> Las letras publicadas, las colecciones públicas, los beats, los versos en cadenas y duelos, las participaciones en retos, las opiniones, las reacciones, los seguidores y los avisos se guardan asociados a tu cuenta. Si pones tu perfil en privado, tu contenido público deja de mostrarse.<br><br><b>Audios.</b> Tus audios de la biblioteca (los beats y demás archivos que subes o conviertes) y tus tomas de voz se guardan en tu dispositivo y, si tienes sesión iniciada, se sube automáticamente una copia a un almacenamiento privado de Supabase en la Unión Europea (Irlanda), para que no se pierdan si cambias de móvil o si el navegador borra su almacenamiento, y para que puedas escucharlos en tus otros dispositivos. Incluye también los audios que ya tuvieras guardados antes de esta actualización: la primera vez que abras la app con tu sesión iniciada, se copiarán a la nube. La copia es privada: solo se puede acceder a ella con tu cuenta y no se muestra a nadie más. Los archivos muy grandes (más de 50 MB) se quedan solo en tu dispositivo. Lo mismo vale para la imagen de portada que prepares en el diseñador de portadas. Si borras un audio definitivamente (al vaciar la papelera, o cuando lleva 30 días en ella), se elimina de tu dispositivo y de la nube. Los audios que publicas en collabs y beats se guardan también en almacenamiento privado y se reproducen con enlaces temporales; si los borras, sus archivos se eliminan. Nunca grabamos audio sin que tú lo grabes o lo subas. En modo invitado no se sube nada a la nube: los audios de invitado solo viven mientras la app está abierta y desaparecen al cerrarla.<br><br><b>Notificaciones push.</b> Solo si las activas, guardamos la dirección de entrega de tu navegador y sus claves, asociadas a tu cuenta, para enviarte avisos. Los entrega el servicio de notificaciones de tu navegador o dispositivo (Apple, Google o Mozilla). Puedes desactivarlas en Ajustes, y al desactivarlas se borra esa suscripción.<br><br><b>Registro de errores.</b> Cuando la app falla, se envía un informe técnico anónimo (el mensaje y la traza del error, la página donde ocurrió, la versión de la app y el tipo de navegador) para poder arreglarlo. Está diseñado para no incluir tu identificador, tu correo ni lo que escribes. Cuando el micrófono no se puede usar (por ejemplo, si el permiso está denegado o el micrófono está ocupado), se envía un aviso técnico parecido con el nombre técnico del fallo, la página, la versión y el tipo de navegador, para poder corregir los problemas de grabación en cada modelo de móvil. Nunca incluye el audio ni nada de lo que grabes.<br><br><b>Comentarios y denuncias.</b> Si nos envías un comentario, guardamos tu mensaje junto con tu correo de cuenta, la versión de la app, el idioma y datos técnicos del dispositivo, para responderte. Si denuncias un perfil, guardamos tu denuncia y tu cuenta, para poder moderar. Si bloqueas a una persona, guardamos ese bloqueo para que dejéis de veros e interactuar; puedes deshacerlo cuando quieras.<br><br><b>Almacenamiento en tu dispositivo.</b> No usamos cookies de seguimiento. Solo usamos el almacenamiento local necesario para tu sesión, tus ajustes, tus canciones y recordar qué anuncios has descartado. El botón del canal de WhatsApp abre un servicio externo (WhatsApp, de Meta); si lo tocas, se aplican sus propias políticas.<br><br><b>Medición de visitas.</b> Para saber cuántas personas visitan Lyricist y qué páginas se leen, usamos Umami, una herramienta de medición que no usa cookies ni identifica a las personas. Recoge solo datos agregados y anónimos: páginas visitadas, país aproximado, tipo de dispositivo y navegador, y la página desde la que llegaste. No guarda tu dirección IP ni permite seguirte entre sitios web, y respeta la señal «No rastrear» de tu navegador. Las estadísticas son privadas, solo las ve el responsable de Lyricist, y se conservan seis meses. Puedes bloquear esta medición con cualquier bloqueador de contenido sin que Lyricist deje de funcionar.<br><br><b>Proveedores.</b> Google, si entras con Google. Supabase, para el inicio de sesión, el envío de los códigos de acceso por correo, la base de datos, los archivos (incluida la copia privada de tus audios) y las notificaciones (datos alojados en la Unión Europea, Irlanda). Vercel, que aloja la web y puede registrar datos técnicos de conexión, como la dirección IP, por seguridad. Apple, Google o Mozilla, solo si activas las notificaciones push. Y si abres un perfil con música enlazada, los reproductores de Spotify, YouTube (en su modo sin cookies), Apple Music o SoundCloud pueden cargarse y tratar datos según sus propias políticas. No vendemos ni cedemos tus datos a nadie más; algunos proveedores pueden tratar datos fuera de la Unión Europea con las garantías que exige la ley europea.<br><br><b>Por qué podemos usarlos.</b> Porque son necesarios para que la app funcione (tu cuenta, tus canciones y lo que publicas); porque tú lo autorizas al activarlo (tu perfil público, la función «cerca» y las notificaciones push); y por interés legítimo en que la app sea segura y funcione bien (informes de error, moderación y registros técnicos).<br><br><b>Cuánto tiempo.</b> Mientras mantengas tu cuenta o tu contenido publicado. La copia en la nube de tus audios se conserva mientras mantengas tu cuenta y el audio en tu biblioteca: al borrar el audio definitivamente, o al borrar tu cuenta, esa copia se elimina. Guardamos copias de seguridad periódicas de los datos de las tablas (cuentas, canciones y publicaciones; no incluyen los archivos de audio), que se conservan un máximo de 4 semanas; los datos borrados desaparecen de ellas al renovarse.<br><br><b>Borrar tu cuenta.</b> En Ajustes, en «Privacidad y datos», toca «Eliminar mi cuenta y todos mis datos» y vuelve a tocar para confirmar. Se borran tu cuenta y tu registro de acceso, tu perfil, tus canciones sincronizadas, lo que hayas publicado, tus audios (incluida su copia en la nube), tus avisos y tus datos del dispositivo. No se puede deshacer: exporta antes una copia de seguridad. Sin la app, escribe a applyricist@gmail.com desde el correo de tu cuenta con el asunto «Borrar mi cuenta»; lo haremos en un máximo de 30 días. Quedan solo excepciones mínimas: las copias de seguridad (máximo 4 semanas), las denuncias sobre tu cuenta y registros mínimos de actividad compartida (como el resultado de un duelo, ya sin tus letras ni tus audios), por seguridad y moderación.<br><br><b>Tus derechos.</b> Puedes pedir el acceso, la rectificación, la supresión, la portabilidad o la limitación de tus datos, u oponerte a su uso, desde la propia app o escribiendo al correo de contacto. Si crees que no hemos atendido bien tu petición, puedes reclamar ante la Agencia Española de Protección de Datos.<br><br><b>Menores.</b> Si tienes menos de 14 años, usa Lyricist con permiso de tus padres o tutores.<br><br><b>Cambios.</b> Esta política puede actualizarse. La versión vigente es la publicada en <a href="./privacidad.html" target="_blank" rel="noopener">lyricist.es/privacidad.html</a>, y este texto recoge lo mismo dentro de la app.`],["Condiciones de uso","Eres responsable del contenido que publiques: debe ser tuyo o contar con permiso de su autor. Queda prohibido publicar contenido ilegal, que vulnere derechos de terceros o que acose o dañe a otras personas. Ante una denuncia, podemos retirar el contenido y, en casos graves, limitar la cuenta. Eres responsable de la actividad realizada con tu cuenta. La versión beta se ofrece sin garantías y puede cambiar o interrumpirse."]];
+const LEGAL_TXT=[["Aviso legal",`Lyricist es una aplicación de composición musical en fase beta, desarrollada por ${OWNER}. La aplicación, su código, su diseño y su nombre pertenecen a su autor. Las letras, los audios y demás contenidos que publica cada usuario siguen siendo de su autor, que al publicarlos concede a Lyricist permiso para mostrarlos dentro de la app. El uso de Lyricist implica aceptar estos textos. La versión beta se ofrece tal cual, sin garantías, y puede cambiar o interrumpirse.`],["Privacidad",`Quién trata tus datos: ${OWNER}, autor de Lyricist. Contacto: applyricist@gmail.com.<br><br><b>Tu cuenta.</b> Puedes entrar con Google o con tu correo electrónico. Con Google recibimos tu nombre, tu correo y un identificador de Google para reconocerte (y tu foto de Google, si tu cuenta la tiene). Con tu correo, solo usamos esa dirección: te enviamos un código de un solo uso para entrar. Lyricist no guarda contraseñas. Al crear la cuenta eliges si eres oyente o artista, y lo puedes cambiar en Ajustes.<br><br><b>Modo invitado.</b> Si entras como invitado, no se guarda nada tuyo: ni canciones, ni audios, ni ajustes. Al cerrar la app, todo desaparece. La única excepción es el informe técnico anónimo si la app falla.<br><br><b>Tus canciones.</b> Se guardan en tu dispositivo y, si tienes sesión iniciada, se sincronizan con tu cuenta para que las tengas en todos tus dispositivos. Con tus audios pasa lo mismo, como se explica en el apartado «Audios».<br><br><b>Tu perfil público.</b> Solo existe si lo activas, y muestra lo que tú escribes: nombre artístico, @usuario, foto, estilo, enlaces y demás campos del perfil. La ciudad la escribes tú a mano; la app no usa tu ubicación GPS. La ciudad solo se comparte para la función «cerca» si la activas, y puedes cambiarla o borrarla cuando quieras.<br><br><b>Lo que publicas.</b> Las letras publicadas, las colecciones públicas, los beats, los versos en cadenas y duelos, las participaciones en retos, las opiniones, las reacciones, los seguidores y los avisos se guardan asociados a tu cuenta. Si pones tu perfil en privado, tu contenido público deja de mostrarse.<br><br><b>Colaboraciones privadas.</b> Si invitas a otro artista a trabajar en una canción, la copia compartida solo es visible para vosotros dos. No aparece en Explorar, duelos ni perfiles. La otra persona no ve la letra hasta que acepta la invitación. Publicarla requiere que ambos estéis de acuerdo, y la canción pública muestra el crédito de los dos. Si la colaboración termina, cada uno conserva lo suyo: el dueño conserva su canción y el invitado deja de ver la copia compartida.<br><br><b>Audios.</b> Tus audios de la biblioteca (los beats y demás archivos que subes o conviertes) y tus tomas de voz se guardan en tu dispositivo y, si tienes sesión iniciada, se sube automáticamente una copia a un almacenamiento privado de Supabase en la Unión Europea (Irlanda), para que no se pierdan si cambias de móvil o si el navegador borra su almacenamiento, y para que puedas escucharlos en tus otros dispositivos. Incluye también los audios que ya tuvieras guardados antes de esta actualización: la primera vez que abras la app con tu sesión iniciada, se copiarán a la nube. La copia es privada: solo se puede acceder a ella con tu cuenta y no se muestra a nadie más. Los archivos muy grandes (más de 50 MB) se quedan solo en tu dispositivo. Lo mismo vale para la imagen de portada que prepares en el diseñador de portadas. Si borras un audio definitivamente (al vaciar la papelera, o cuando lleva 30 días en ella), se elimina de tu dispositivo y de la nube. Los audios que publicas en collabs y beats se guardan también en almacenamiento privado y se reproducen con enlaces temporales; si los borras, sus archivos se eliminan. Nunca grabamos audio sin que tú lo grabes o lo subas. En modo invitado no se sube nada a la nube: los audios de invitado solo viven mientras la app está abierta y desaparecen al cerrarla.<br><br><b>Notificaciones push.</b> Solo si las activas, guardamos la dirección de entrega de tu navegador y sus claves, asociadas a tu cuenta, para enviarte avisos. Los entrega el servicio de notificaciones de tu navegador o dispositivo (Apple, Google o Mozilla). Puedes desactivarlas en Ajustes, y al desactivarlas se borra esa suscripción.<br><br><b>Registro de errores.</b> Cuando la app falla, se envía un informe técnico anónimo (el mensaje y la traza del error, la página donde ocurrió, la versión de la app y el tipo de navegador) para poder arreglarlo. Está diseñado para no incluir tu identificador, tu correo ni lo que escribes. Cuando el micrófono no se puede usar (por ejemplo, si el permiso está denegado o el micrófono está ocupado), se envía un aviso técnico parecido con el nombre técnico del fallo, la página, la versión y el tipo de navegador, para poder corregir los problemas de grabación en cada modelo de móvil. Nunca incluye el audio ni nada de lo que grabes.<br><br><b>Comentarios y denuncias.</b> Si nos envías un comentario, guardamos tu mensaje junto con tu correo de cuenta, la versión de la app, el idioma y datos técnicos del dispositivo, para responderte. Si denuncias un perfil, guardamos tu denuncia y tu cuenta, para poder moderar. Si bloqueas a una persona, guardamos ese bloqueo para que dejéis de veros e interactuar; puedes deshacerlo cuando quieras.<br><br><b>Almacenamiento en tu dispositivo.</b> No usamos cookies de seguimiento. Solo usamos el almacenamiento local necesario para tu sesión, tus ajustes, tus canciones y recordar qué anuncios has descartado. El botón del canal de WhatsApp abre un servicio externo (WhatsApp, de Meta); si lo tocas, se aplican sus propias políticas.<br><br><b>Medición de visitas.</b> Para saber cuántas personas visitan Lyricist y qué páginas se leen, usamos Umami, una herramienta de medición que no usa cookies ni identifica a las personas. Recoge solo datos agregados y anónimos: páginas visitadas, país aproximado, tipo de dispositivo y navegador, y la página desde la que llegaste. No guarda tu dirección IP ni permite seguirte entre sitios web, y respeta la señal «No rastrear» de tu navegador. Las estadísticas son privadas, solo las ve el responsable de Lyricist, y se conservan seis meses. Puedes bloquear esta medición con cualquier bloqueador de contenido sin que Lyricist deje de funcionar.<br><br><b>Proveedores.</b> Google, si entras con Google. Supabase, para el inicio de sesión, el envío de los códigos de acceso por correo, la base de datos, los archivos (incluida la copia privada de tus audios) y las notificaciones (datos alojados en la Unión Europea, Irlanda). Vercel, que aloja la web y puede registrar datos técnicos de conexión, como la dirección IP, por seguridad. Apple, Google o Mozilla, solo si activas las notificaciones push. Y si abres un perfil con música enlazada, los reproductores de Spotify, YouTube (en su modo sin cookies), Apple Music o SoundCloud pueden cargarse y tratar datos según sus propias políticas. No vendemos ni cedemos tus datos a nadie más; algunos proveedores pueden tratar datos fuera de la Unión Europea con las garantías que exige la ley europea.<br><br><b>Por qué podemos usarlos.</b> Porque son necesarios para que la app funcione (tu cuenta, tus canciones y lo que publicas); porque tú lo autorizas al activarlo (tu perfil público, la función «cerca» y las notificaciones push); y por interés legítimo en que la app sea segura y funcione bien (informes de error, moderación y registros técnicos).<br><br><b>Cuánto tiempo.</b> Mientras mantengas tu cuenta o tu contenido publicado. La copia en la nube de tus audios se conserva mientras mantengas tu cuenta y el audio en tu biblioteca: al borrar el audio definitivamente, o al borrar tu cuenta, esa copia se elimina. Guardamos copias de seguridad periódicas de los datos de las tablas (cuentas, canciones y publicaciones; no incluyen los archivos de audio), que se conservan un máximo de 4 semanas; los datos borrados desaparecen de ellas al renovarse.<br><br><b>Borrar tu cuenta.</b> En Ajustes, en «Privacidad y datos», toca «Eliminar mi cuenta y todos mis datos» y vuelve a tocar para confirmar. Se borran tu cuenta y tu registro de acceso, tu perfil, tus canciones sincronizadas, lo que hayas publicado, tus audios (incluida su copia en la nube), tus avisos y tus datos del dispositivo. No se puede deshacer: exporta antes una copia de seguridad. Sin la app, escribe a applyricist@gmail.com desde el correo de tu cuenta con el asunto «Borrar mi cuenta»; lo haremos en un máximo de 30 días. Quedan solo excepciones mínimas: las copias de seguridad (máximo 4 semanas), las denuncias sobre tu cuenta y registros mínimos de actividad compartida (como el resultado de un duelo, ya sin tus letras ni tus audios), por seguridad y moderación.<br><br><b>Tus derechos.</b> Puedes pedir el acceso, la rectificación, la supresión, la portabilidad o la limitación de tus datos, u oponerte a su uso, desde la propia app o escribiendo al correo de contacto. Si crees que no hemos atendido bien tu petición, puedes reclamar ante la Agencia Española de Protección de Datos.<br><br><b>Menores.</b> Si tienes menos de 14 años, usa Lyricist con permiso de tus padres o tutores.<br><br><b>Cambios.</b> Esta política puede actualizarse. La versión vigente es la publicada en <a href="./privacidad.html" target="_blank" rel="noopener">lyricist.es/privacidad.html</a>, y este texto recoge lo mismo dentro de la app.`],["Condiciones de uso","Eres responsable del contenido que publiques: debe ser tuyo o contar con permiso de su autor. Queda prohibido publicar contenido ilegal, que vulnere derechos de terceros o que acose o dañe a otras personas. Ante una denuncia, podemos retirar el contenido y, en casos graves, limitar la cuenta. Eres responsable de la actividad realizada con tu cuenta. La versión beta se ofrece sin garantías y puede cambiar o interrumpirse."]];
 const legal=()=>`<div class="legal"><b>Lyricist</b><span>${t("version")} ${VER}</span><span>© 2026 ${OWNER}</span><span>${t("rights")}</span><div class="lgd">${LEGAL_TXT.map(([h,b])=>`<details><summary>${h}</summary><p>${b}</p></details>`).join("")}</div><span class="lgn">Actualizado: diciembre de 2026</span></div>`;
 let lastAct={k:"",t:0};const FASTA=new Set(["ksp","fatog","labpick","rstep","rins","fx","fz","fclr","fal","fscope","skb","skf","fsw","fcp","stbar"]);
 Object.assign(D,{
@@ -4197,9 +4207,9 @@ function lyricPreview(s){
 function scard(s){
   const o=V.open===s.id,l=S.lib.find(x=>x.id===s.beats.find(Boolean)),c=s.color||"#f0b46a",stt=+((s.info||{}).status)||0;
   const meta=[s.folder?fname(s.folder):"",l&&l.key,l&&l.bpm?l.bpm+" BPM":"",l&&l.dur?fmt(l.dur):""].filter(Boolean).join(" · ")||`${s.sheets.length} ${t("sheet")}`;
-  return `<div class="card glass${o?" on":""}${s.cover?" hc":""}" data-a="tog" data-id="${s.id}" data-ro="s:${s.id}">${s.cover?`<span class="cbw"><i style="background-image:url(${s.cover})"></i></span>`:""}<span class="cgl" style="--sc:${c}"><i></i></span><span class="slot" style="--sc:${c}"><i class="lg"></i><i class="lo"></i><i class="sc"></i></span><div class="sh"><span class="tile" style="background:${s.cover?`center/cover url(${s.cover})`:c+"2e"};color:${c}">${s.cover?"":ic("note")}</span><span class="sm1"><span class="sttl">${esc(s.title||t("untitled"))}</span><span class="mut">${esc(meta)}</span>${smeta(s)}${sigRow(s)}</span><span class="badge" style="color:${STC[stt]};background:${STC[stt]}24">${t("st"+stt)}</span></div>
+  return `<div class="card glass${o?" on":""} hc" data-a="tog" data-id="${s.id}" data-ro="s:${s.id}"><span class="cbw"><i style="background-image:url(${cov(s)})"></i></span><span class="cgl" style="--sc:${c}"><i></i></span><span class="slot" style="--sc:${c}"><i class="lg"></i><i class="lo"></i><i class="sc"></i></span><div class="sh"><span class="tile" style="background:center/cover url(${cov(s)})"></span><span class="sm1"><span class="sttl">${esc(s.title||t("untitled"))}</span><span class="mut">${esc(meta)}</span>${smeta(s)}${sigRow(s)}</span><span class="badge" style="color:${STC[stt]};background:${STC[stt]}24">${t("st"+stt)}</span></div>
   ${mw(l)}${!o?lyricPreview(s):""}
-  ${o?`<div class="scx${V.jo===s.id?" jo":""}">${missBlock(s)}<div class="row cdots">${dots2("scol",s.id,s.color,"s")}${s.color&&lbl(s.color)?`<span class="mut">${esc(lbl(s.color))}</span>`:""}</div><div class="row"><select data-c="smove" data-id="${s.id}" aria-label="${t("folders")}"><option value="">${t("none")}</option>${S.folders.map(x=>`<option value="${x.id}"${x.id===s.folder?" selected":""}>${esc(x.name)}</option>`).join("")}</select><button class="ib sm" data-a="sdup" data-id="${s.id}" aria-label="${t("duplicate")}">${ic("copy")}</button><button class="ib sm" data-a="scopy" data-id="${s.id}" aria-label="${t("copyAct")}">${ic("layers")}</button><button class="ib sm${V.clip&&V.clip.id===s.id&&V.clip.mode==="cut"?" on":""}" data-a="scut" data-id="${s.id}" aria-label="${t("cutAct")}">${ic("scissors")}</button><button class="ib" data-lp="del:song:${s.id}" aria-label="${t("holdToDelete")}">${ic("trash")}</button><button class="pri" data-a="open" data-id="${s.id}">${t("open")}</button></div></div>`:""}</div>`;
+  ${o?`<div class="scx${V.jo===s.id?" jo":""}">${missBlock(s)}<div class="row cdots">${dots2("scol",s.id,s.color,"s")}${s.color&&lbl(s.color)?`<span class="mut">${esc(lbl(s.color))}</span>`:""}</div><div class="row"><select data-c="smove" data-id="${s.id}" aria-label="${t("folders")}"><option value="">${t("none")}</option>${S.folders.map(x=>`<option value="${x.id}"${x.id===s.folder?" selected":""}>${esc(x.name)}</option>`).join("")}</select><button class="ib sm" data-a="sdup" data-id="${s.id}" aria-label="${t("duplicate")}">${ic("copy")}</button><button class="ib sm" data-a="scopy" data-id="${s.id}" aria-label="${t("copyAct")}">${ic("layers")}</button><button class="ib sm${V.clip&&V.clip.id===s.id&&V.clip.mode==="cut"?" on":""}" data-a="scut" data-id="${s.id}" aria-label="${t("cutAct")}">${ic("scissors")}</button><button class="ib" data-lp="del:song:${s.id}" aria-label="${t("holdToDelete")}">${ic("trash")}</button></div><div class="row scxa">${window.pcInviteBtn?pcInviteBtn(s):""}<button class="pri" data-a="open" data-id="${s.id}">${t("open")}</button></div></div>`:""}</div>`;
 }
 /* ---------- v27: grabación de voz (solo micrófono) y filtro de escucha ---------- */
 const MIX=()=>S.mix=Object.assign({f:1,bal:.5},S.mix||{});
@@ -5188,7 +5198,7 @@ try{const r=await c.from("beats").select("path").eq("user_id",me);const ps=(r.da
 for(const b of ["collab","beats","audios"]){try{const l=await c.storage.from(b).list(me,{limit:1000});const ps=(l.data||[]).map(x=>me+"/"+x.name);if(ps.length)await c.storage.from(b).remove(ps)}catch(e){}}
 const del=async(t,col)=>{try{await c.from(t).delete().eq(col,me)}catch(e){}};
 await del("collab_joins","user_id");await del("collabs","user_id");await del("beats","user_id");
-await del("push_subscriptions","user_id");await del("public_songs","user_id");await del("collections","user_id");await del("collection_items","song_user");
+await del("push_subscriptions","user_id");await del("public_songs","user_id");await del("private_collabs","owner_id");await del("collections","user_id");await del("collection_items","song_user");
 await del("chains","user_id");await del("chain_verses","user_id");await del("challenge_entries","user_id");await del("challenge_trophies","user_id");await del("word_bars","user_id");
 try{await c.from("duels").delete().eq("challenger",me).eq("status","pending")}catch(e){}
 await del("duel_bars","user_id");await del("duel_votes","voter");
@@ -5400,7 +5410,7 @@ document.addEventListener("change",e=>{
   if(c==="restore"){const f=x.files[0];x.value="";restoreBackup(f)}
   if(c==="newcover"){V.name="covers";V.menu=false;bar();cload({target:x})}
 });
-function editor_sub(){const e=document.querySelector(".et .mut");if(!e||V.name!=="song")return;const l=cur();e.textContent=[t("st"+(+info().status||0)),l&&l.bpm?l.bpm+" BPM":"",l&&l.key].filter(Boolean).join(" · ")}
+function editor_sub(){const e=document.querySelector(".et .mut");if(!e||V.name!=="song")return;const s=song();if(s&&s._pc&&window.pcSub){e.textContent=pcSub(s);return}const l=cur();e.textContent=[t("st"+(+info().status||0)),l&&l.bpm?l.bpm+" BPM":"",l&&l.key].filter(Boolean).join(" · ")}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 document.addEventListener("selectionchange",()=>{if(V.pn==="rhyme"&&document.activeElement&&document.activeElement.id==="ta")rhQ()});
 addEventListener("resize",mirror);
@@ -5947,7 +5957,7 @@ async function smallImg(src,max,q){
     const m=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.naturalWidth*m));c.height=Math.max(1,Math.round(im.naturalHeight*m));
     c.getContext("2d").drawImage(im,0,0,c.width,c.height);const v=c.toDataURL("image/jpeg",q||.8);IMC.set(k,v);return v}catch(e){return null}}
 const isRel=s=>+((s.info||{}).status)===3;
-const lyrSheet=s=>(s.sheets||[]).find(x=>(x.type||"lyric")!=="score"&&x.text&&x.text.trim());
+const lyrText=s=>(s.sheets||[]).filter(x=>(x.type||"lyric")!=="score"&&x.text&&x.text.trim()).map(x=>x.text.trim()).join("\n\n");
 const beatOf=s=>S.lib.find(x=>x.id===(s.beats||[]).find(Boolean));
 const musicOf=a=>String(a.music||"").split(/\s*\n\s*/).map(safeUrl).filter(Boolean).slice(0,12);
 async function payload(){
@@ -5956,8 +5966,8 @@ async function payload(){
   const songs=[];
   if(LST()){prof.open_collab=false;prof.mentor_ok=false;prof.mentor_note=null;prof.writing=null;prof.music=[]}
   if(a.pub&&!LST())for(const s of S.songs.filter(x=>x.pub&&isRel(x))){
-    const l=beatOf(s),sh=lyrSheet(s),b=l&&l.bpm?Math.round(+l.bpm):null;
-    songs.push({user_id:UID,song_id:String(s.id),title:String(s.title||"").slice(0,120),lyrics:String((sh&&sh.text)||"").slice(0,20000),genre:String((s.info||{}).genre||"").slice(0,40),cover:s.cover?await smallImg(s.cover,300,.8):null,bpm:b&&b>=20&&b<=400?b:null,music_key:String((l&&l.key)||(s.info||{}).key||"").slice(0,12)||null,link:safeUrl(a["pl_"+s.id])||null,dedicated_to:(()=>{const d=slug(a["dd_"+s.id]||"");return okH(d)&&d!==slug(a.handle)?d:null})()});
+    const l=beatOf(s),b=l&&l.bpm?Math.round(+l.bpm):null;
+    songs.push({user_id:UID,song_id:String(s.id),title:String(s.title||"").slice(0,120),lyrics:lyrText(s).slice(0,20000),genre:String((s.info||{}).genre||"").slice(0,40),cover:s.cover?await smallImg(s.cover,300,.8):null,bpm:b&&b>=20&&b<=400?b:null,music_key:String((l&&l.key)||(s.info||{}).key||"").slice(0,12)||null,link:safeUrl(a["pl_"+s.id])||null,dedicated_to:(()=>{const d=slug(a["dd_"+s.id]||"");return okH(d)&&d!==slug(a.handle)?d:null})()});
   }
   return {prof,songs};
 }
@@ -6296,9 +6306,9 @@ function bindRx(root,ctx){
 function openLyric(s,col,dir,ctx){
   const old=document.getElementById("publ");if(old)old.remove();
   const el=document.createElement("div");el.id="publ";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");if(dir)el.dir=dir;
-  const meta=[s.genre,s.music_key,s.bpm?s.bpm+" BPM":""].filter(Boolean);
+  const meta=[s.coauthor_handle&&window.pcWith?pcWith(s.coauthor_handle):"",s.genre,s.music_key,s.bpm?s.bpm+" BPM":""].filter(Boolean);
   el.innerHTML=`<div class="pvin"><div class="pubtop"><button class="ib" id="publx" aria-label="${px("back")}">${icn("back","flip")}</button>${ctx&&!(typeof UID!=="undefined"&&UID===ctx.owner)?`<button class="ib favb${window.favHas&&favHas(ctx)?" on":""}" id="publfav" aria-label="${t("favSave")}" aria-pressed="${window.favHas&&favHas(ctx)?"true":"false"}">${icn("star")}</button>`:"<span></span>"}</div>
-  <div class="card hc publh" style="--sc:${col}">${s.cover?`<span class="cbw"><i style="background-image:url(${s.cover})"></i></span>`:`<span class="cgl" style="--sc:${col}"><i></i></span>`}<span class="tile big" style="background:${s.cover?`center/cover url(${s.cover})`:col+"2e"};color:${col}">${s.cover?"":icn("note")}</span><h2>${E(s.title||t("untitled"))}</h2>${meta.length?`<div class="pfm">${meta.map(x=>`<span>${E(x)}</span>`).join("")}</div>`:""}</div>
+  <div class="card hc publh" style="--sc:${col}"><span class="cbw"><i style="background-image:url(${cov(s)})"></i></span><span class="tile big" style="background:center/cover url(${cov(s)})"></span><h2>${E(s.title||t("untitled"))}</h2>${meta.length?`<div class="pfm">${meta.map(x=>`<span>${E(x)}</span>`).join("")}</div>`:""}</div>
   ${s.link?playerHTML(s.link):""}
   ${s.by?`<p class="mut" style="text-align:center;margin:0 0 10px">${E(s.by)}</p>`:""}
   ${ctx&&!(typeof UID!=="undefined"&&UID===ctx.owner)?`<p class="mut rxhint">${px("rxHint")}</p>`:""}
@@ -6387,7 +6397,7 @@ async function openPub(h,linkMode){
     if(r.error)r=await c.from("profiles").select("user_id,handle,name,tagline,genre,photo,links,music,mood,is_public,trophies,open_collab,writing,influences,wlang,mentor_ok,mentor_note").eq("handle",h).maybeSingle();
     if(r.error)throw r.error;p=r.data;if(!p||(!p.is_public&&p.user_id!==UID)){nf();return} try{await blkEnsure()}catch(e){} if(BLK.has(p.user_id)){nf();return}
     try{const pc=await c.rpc("profile_city",{p_user:p.user_id});p.city=(pc&&pc.data)||null}catch(e){p.city=null}
-    const r2=await c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,link,updated_at,dedicated_to").eq("user_id",p.user_id).order("updated_at",{ascending:false});
+    let r2=await c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,link,updated_at,dedicated_to,coauthor_handle,coauthor_name").eq("user_id",p.user_id).order("updated_at",{ascending:false});if(r2.error)r2=await c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,link,updated_at,dedicated_to").eq("user_id",p.user_id).order("updated_at",{ascending:false});
     songs=(r2.data||[]).filter(s=>(s.lyrics||"").trim()||(s.title||"").trim());
     ENTS=[];CTR=[];try{const [r4,r5]=await Promise.all([c.from("challenge_entries").select("id,title,lyrics,created_at,challenges(title)").eq("user_id",p.user_id).order("created_at",{ascending:false}).limit(60),c.from("challenge_trophies").select("challenge_id,title,earned_at").eq("user_id",p.user_id).order("earned_at",{ascending:false})]);ENTS=(r4.data||[]).filter(e=>(e.lyrics||"").trim());CTR=r5.data||[]}catch(e){}
     const mo0=(typeof MOODS!=="undefined"&&p.mood)?MOODS.find(m=>m[0]===p.mood):null;
@@ -6410,9 +6420,9 @@ async function openPub(h,linkMode){
       ${(typeof UID!=="undefined"&&UID===p.user_id)?"":`<button class="pill pubfol" id="pubfol"></button><span class="mut" id="pubfolm" aria-live="polite" style="font-size:.8rem"></span>`}
       <div class="pfs${CO?"":" pfs2"}"><span><b>${songs.length}</b>${px(songs.length===1?"nPub1":"nPub")}</span><span><b>${music.length}</b>${px("tabM")}</span>${CO?`<span><b>${CO.n}</b>${E(CO.label)}</span>`:""}</div>
       ${lk?`<div class="publk">${lk}</div>`:""}</div>`;
-    const cards=songs.length?songs.map((s,i)=>{const meta=[s.dedicated_to?IXDED(true)+" @"+s.dedicated_to:"",s.genre,s.music_key,s.bpm?s.bpm+" BPM":""].filter(Boolean).join(" · ");
+    const cards=songs.length?songs.map((s,i)=>{const meta=[s.coauthor_handle&&window.pcWith?pcWith(s.coauthor_handle):"",s.dedicated_to?IXDED(true)+" @"+s.dedicated_to:"",s.genre,s.music_key,s.bpm?s.bpm+" BPM":""].filter(Boolean).join(" · ");
       const prev=String(s.lyrics||"").split("\n").map(z=>z.trim()).filter(z=>z&&!/^\[.*\]$/.test(z)).slice(0,2);
-      return `<button class="card glass pubsc${s.cover?" hc":""}" data-i="${i}">${s.cover?`<span class="cbw"><i style="background-image:url(${s.cover})"></i></span>`:""}<span class="cgl" style="--sc:${col}"><i></i></span><span class="sh"><span class="tile" style="background:${s.cover?`center/cover url(${s.cover})`:col+"2e"};color:${col}">${s.cover?"":icn("note")}</span><span class="sm1"><span class="sttl">${E(s.title||t("untitled"))}</span>${meta?`<span class="mut">${E(meta)}</span>`:""}</span>${s.link?`<span class="pubpl" style="color:${col}">${icn("play")}</span>`:""}</span>${prev.length?`<span class="pubprev">${prev.map(E).join("<br>")}</span>`:""}</button>`}).join(""):`<p class="mut pubmsg">${px("noLyrics")}</p>`;
+      return `<button class="card glass pubsc hc" data-i="${i}"><span class="cbw"><i style="background-image:url(${cov(s)})"></i></span><span class="cgl" style="--sc:${col}"><i></i></span><span class="sh"><span class="tile" style="background:center/cover url(${cov(s)})"></span><span class="sm1"><span class="sttl">${E(s.title||t("untitled"))}</span>${meta?`<span class="mut">${E(meta)}</span>`:""}</span>${s.link?`<span class="pubpl" style="color:${col}">${icn("play")}</span>`:""}</span>${prev.length?`<span class="pubprev">${prev.map(E).join("<br>")}</span>`:""}</button>`}).join(""):`<p class="mut pubmsg">${px("noLyrics")}</p>`;
     const mus=music.length?music.map(playerHTML).join(""):`<p class="mut pubmsg">${px("noMusic")}</p>`;
     const own=typeof UID!=="undefined"&&UID===p.user_id;
     const isLst=p.account_type==="listener";
@@ -7837,6 +7847,7 @@ function openMarket(tab){
   draw();
 }
 window.openMarket=openMarket;
+window.ov=ov;
 window.mkCard=()=>`<button class="card stcard" data-a="mkopen">${I("wave")}<span class="sm1"><b>${tx("mkT")}</b><span class="mut">${tx("mkSub")}</span></span>${I("next","flip")}</button>`;
 
 /* Palabra del día: misma palabra para todos en el mismo idioma, cambia cada día (UTC) */
@@ -7947,7 +7958,7 @@ async function openColl(id){
     const own=signed()&&UID===c.user_id;
     O.body.innerHTML=`<div class="card chh"><span class="mut">${tx("coT")} · ${tx(c.is_public?"pub":"priv")}</span><h2>${E(c.title)}</h2></div>
       ${items.length?items.map((x,i)=>{const so=songs.find(z=>z.user_id===x.song_user&&z.song_id===x.song_id);const prev=so?String(so.lyrics||"").split("\n").map(z=>z.trim()).filter(z=>z&&!/^\[.*\]$/.test(z)).slice(0,3):[];
-        return `<div class="card glass pubsc"><span class="sh"><span class="sm1"><span class="sttl">${E((so&&so.title)||x.title||"")}</span><span class="mut"><button class="lk" data-h="${E(x.handle||"")}">@${E(x.handle||"")}</button></span></span>${own?`<button class="pill xs" data-rm="${i}">${tx("remove")}</button>`:""}</span>${so?`<span class="pubprev">${prev.map(E).join("<br>")}</span>`:`<span class="mut">${tx("coGone")}</span>`}</div>`}).join(""):`<p class="mut pubmsg">${tx("coNone")}</p>`}
+        return `<div class="card glass pubsc"><span class="sh"><span class="tile" style="background:center/cover url(${cov(so||x)})"></span><span class="sm1"><span class="sttl">${E((so&&so.title)||x.title||"")}</span><span class="mut"><button class="lk" data-h="${E(x.handle||"")}">@${E(x.handle||"")}</button></span></span>${own?`<button class="pill xs" data-rm="${i}">${tx("remove")}</button>`:""}</span>${so?`<span class="pubprev">${prev.map(E).join("<br>")}</span>`:`<span class="mut">${tx("coGone")}</span>`}</div>`}).join(""):`<p class="mut pubmsg">${tx("coNone")}</p>`}
       ${own?`<div class="row" style="justify-content:center"><button class="pill" id="clpub">${tx(c.is_public?"priv":"pub")}</button><button class="pill dgr" id="cldel">${tx("del")}</button></div>`:""}`;
     O.body.querySelectorAll("[data-h]").forEach(x=>x.onclick=()=>openP(x.dataset.h));
     O.body.querySelectorAll("[data-rm]").forEach(b=>b.onclick=async()=>{const x=items[+b.dataset.rm];try{await cli().from("collection_items").delete().eq("collection_id",id).eq("song_user",x.song_user).eq("song_id",x.song_id);X.t=0;draw()}catch(e){msg(tx("fail"))}});
@@ -8438,8 +8449,8 @@ function gstPrompt(){
 }
 function lstNotice(){msg(t("lstNoPub"),()=>{V.name="settings";V.sset="acct";V.sdir="in";render();scrollTo(0,0)},t("typeChg"))}
 window.lyricGstPrompt=gstPrompt;
-const GST_SEL='[data-a="pubtog"],[data-a="pubsong"],[data-a="pubdel"],[data-a="pubopencol"],[data-a="pubshowfol"],[data-a="pubcopy"],[data-a="pubshare"],[data-a="pubqr"],[data-a="pubview"],[data-a="exgopb"],[data-a="nearok"],[data-a="x2dlgo"],[data-a="x2wd"],[data-a="x2ment"],[data-a="ixchstart"],[data-a="ixopask"],[data-a="fb"],#pubfol,.rxb,#pubrps,[data-vote],[data-rqs],#mtask,#mtsend,#chsend,#rtjoin,#rtgo,#mku,#dlsave,#dlacc,.cxjoin button,#publfav,[data-a="atdl"],[data-a="atbeat"],[data-a="cexp"],[data-a="expdf"],[data-a="expzip"],[data-a="lyimg"],[data-a="fshare"],[data-a="fileopen"],[data-a="bk"],[data-a="wipe"],[data-a="abnow"],[data-a="abon"],[data-a="abrest"],[data-a="abview"],[data-a="x2conew"],[data-a="x2mans"],[data-a="x2wddel"],[data-a="ixreq"],[data-a="ixreqdel"],[data-a="exinvite"],[data-buse],[data-bdel],[data-tb="up"],[data-tb="mine"],label.pri.up';
-const LST_SEL='[data-a="pubsong"],[data-a="pubopencol"],[data-a="x2dlgo"],[data-a="x2wd"],[data-a="x2ment"],[data-a="ixchstart"],[data-a="ixopask"],#chsend,#rtjoin,#rtgo,#mku,#dlsave,#dlacc,.cxjoin button,#mtask,#mtsend';
+const GST_SEL='[data-a="pubtog"],[data-a="pubsong"],[data-a="pubdel"],[data-a="pubopencol"],[data-a="pubshowfol"],[data-a="pubcopy"],[data-a="pubshare"],[data-a="pubqr"],[data-a="pubview"],[data-a="exgopb"],[data-a="nearok"],[data-a="x2dlgo"],[data-a="x2wd"],[data-a="x2ment"],[data-a="ixchstart"],[data-a="ixopask"],[data-a="fb"],#pubfol,.rxb,#pubrps,[data-vote],[data-rqs],#mtask,#mtsend,#chsend,#rtjoin,#rtgo,#mku,#dlsave,#dlacc,.cxjoin button,#publfav,[data-a="atdl"],[data-a="atbeat"],[data-a="cexp"],[data-a="expdf"],[data-a="expzip"],[data-a="lyimg"],[data-a="fshare"],[data-a="fileopen"],[data-a="bk"],[data-a="wipe"],[data-a="abnow"],[data-a="abon"],[data-a="abrest"],[data-a="abview"],[data-a="x2conew"],[data-a="x2mans"],[data-a="x2wddel"],[data-a="ixreq"],[data-a="ixreqdel"],[data-a="exinvite"],[data-buse],[data-bdel],[data-tb="up"],[data-tb="mine"],label.pri.up,[data-a^="pcx"]';
+const LST_SEL='[data-a="pubsong"],[data-a="pubopencol"],[data-a="x2dlgo"],[data-a="x2wd"],[data-a="x2ment"],[data-a="ixchstart"],[data-a="ixopask"],#chsend,#rtjoin,#rtgo,#mku,#dlsave,#dlacc,.cxjoin button,#mtask,#mtsend,[data-a^="pcx"]';
 document.addEventListener("click",e=>{
   if(!GUEST&&!LST())return;
   const b=e.target.closest&&e.target.closest(GUEST?GST_SEL:LST_SEL);if(!b)return;
@@ -8560,35 +8571,61 @@ async function prep(id){
   try{let v=await aget(id);let ab=v instanceof ArrayBuffer?v:(v&&v.ab);
     if(ab&&ab.byteLength===0){/* buffer separado por una decodificación anterior: pedir una copia fresca */v=await aget(id);const a2=v instanceof ArrayBuffer?v:(v&&v.ab);if(a2&&a2.byteLength)ab=a2}
     if(!ab||!ab.byteLength||curId!==id||bg)return;
-    drop();furl=URL.createObjectURL(new Blob([ab],{type:mt}));fid=id;fa.src=furl;try{fa.load()}catch(e){}
-    /* si la preparación termina con la música ya sonando en primer plano,
-       desbloquear el elemento ahora (antes nadie lo desbloqueaba y al salir
-       de la app el play() en segundo plano era rechazado) */
-    if(playing&&fid===curId&&document.visibilityState==="visible")arm();
+    drop();furl=URL.createObjectURL(new Blob([ab],{type:mt}));fid=id;if(!arming){fa.src=furl;try{fa.load()}catch(e){}}
+    /* si la preparación termina con la música sonando, el nativo no se
+       toca (sonaría doble): el desbloqueo ocurre en el próximo start() */
   }catch(e){}
   })();
   try{await prepP}finally{prepP=null}
 }
 /* el reproductor nativo se «desbloquea» con el mismo toque que inicia la reproducción */
-function arm(){
-  if(bg||!furl||fid!==curId||unlocked)return;
+let arming=false;
+/* Desbloqueo del nativo sin doble sonido: solo ocurre dentro de
+   start(), ANTES de que suene WebAudio. El nativo reproduce el beat
+   real un instante en la posición exacta (en iPhone el volumen 0 se
+   ignora, pero suena solo, sin WebAudio encima), se pausa, la
+   posición pasa a WebAudio y entonces arranca. Nunca coinciden.
+   Desbloquear con un silencio no servía: iOS no lo contaba como
+   reproducción y la pantalla de bloqueo quedaba sin control. */
+function armSeq(done){
   try{
     if(fa.src!==furl)fa.src=furl;
-    /* desbloqueo con el gesto que ya suena: play audible a volumen 0.
-       Un play silenciado puede no contar como activación del usuario en
-       iOS y el play() posterior en segundo plano sería rechazado. */
     fa.muted=false;fa.volume=0;
+    try{const t=pos%buf.duration;fa.currentTime=Math.min(t,Math.max(0,(isFinite(fa.duration)&&fa.duration?fa.duration:t+1)-0.05))}catch(e){}
+    let fin=false;
+    const go=()=>{if(fin)return;fin=true;fa.removeEventListener("playing",go);try{pos=Math.min(Math.max(0,fa.currentTime||pos),buf.duration-0.01)}catch(e){}try{fa.pause()}catch(e){}fa.volume=1;unlocked=true;done()};
+    fa.addEventListener("playing",go);
     const p=fa.play();
-    if(p&&p.then)p.then(()=>{unlocked=true;if(!bg){fa.pause();fa.volume=1}}).catch(()=>{fa.volume=1;armRetry()});
-    else{unlocked=true;if(!bg){fa.pause();fa.volume=1}}
-  }catch(e){fa.volume=1;armRetry()}
+    if(p&&p.then)p.catch(()=>{if(fin)return;fin=true;fa.removeEventListener("playing",go);fa.volume=1;done()});
+    setTimeout(()=>{if(!fin)go()},700);
+  }catch(e){fa.volume=1;done()}
 }
-function armRetry(){addEventListener("pointerdown",()=>{if(playing&&!bg)arm()},{once:true})}
-{const l0=loadTrack;loadTrack=async function(id){const r=await l0.apply(this,arguments);prep(id);return r}}
+function arm(){/* el desbloqueo vive en start() (armSeq); aquí no se toca el nativo con la música sonando */}
+function armRetry(){/* el desbloqueo se reintenta solo en el próximo start() */}
+/* Desbloqueo dentro del gesto: loadTrack nace de un toque (botón de
+   beat, abrir canción) y su arranque síncrono aún está dentro del
+   gesto; ahí el play() del nativo sí cuenta como activación. Si se
+   espera a que termine la carga asíncrona, el gesto se pierde y iOS
+   rechaza el play en segundo plano. */
+function armGesture(){
+  if(bg||unlocked||arming||!fa.src)return;
+  try{fa.muted=false;fa.volume=0;const p=fa.play();if(p&&p.then)p.then(()=>{unlocked=true;try{fa.pause()}catch(e){}fa.volume=1}).catch(()=>{fa.volume=1})}catch(e){fa.volume=1}
+}
+{const l0=loadTrack;loadTrack=async function(id){armGesture();const r=await l0.apply(this,arguments);prep(id);return r}}
+/* Mantener el nativo caliente en la posición exacta mientras suena
+   WebAudio: al bloquear, el traspaso es un play() inmediato, sin
+   buscar posición ni esperar a que cargue. */
+setInterval(()=>{try{if(!bg&&unlocked&&playing&&fa.paused&&fid===curId&&buf&&Math.abs((fa.currentTime||0)-now())>1.2)fa.currentTime=Math.min(now(),Math.max(0,(fa.duration||now()+1)-0.05))}catch(e){}},1500);
 {const s0=start;start=function(){
   if(bg){/* relevo nativo activo: play manda sobre el nativo y se reintenta el traspaso a WebAudio */
     fa.play().catch(()=>{});playing=true;meta();try{pUI()}catch(e){}if(document.visibilityState==="visible")fromBg();return}
-  const r=s0.apply(this,arguments);arm();return r}}
+  if(arming)return;
+  if(!unlocked&&furl&&fid===curId&&buf){
+    arming=true;const args=arguments,self=this;
+    armSeq(()=>{arming=false;s0.apply(self,args)});
+    return;
+  }
+  const r=s0.apply(this,arguments);return r}}
 {const p0=pause;pause=function(){
   if(bg){try{fa.pause()}catch(e){}playing=false;pos=fa.currentTime||pos;meta();try{pUI()}catch(e){}return}
   return p0.apply(this,arguments)}}
@@ -8615,21 +8652,23 @@ function toBg(){
   try{if(fa.src!==furl)fa.src=furl}catch(e){}
   fa.loop=!!loop;fa.playbackRate=rate||1;fa.muted=false;fa.volume=1;
   const seek=()=>{try{fa.currentTime=Math.min(p,(fa.duration||p+1)-0.05)}catch(e){}};
-  if(fa.readyState>=1)seek();else fa.addEventListener("loadedmetadata",seek,{once:true});
   const go=()=>{busy=false;if(document.visibilityState!=="hidden"){fa.pause();return}
-    bg=true;pos=p;try{stopSrc()}catch(e){}playing=false;try{bgau&&bgau.pause()}catch(e){}try{vid.pause()}catch(e){}meta();try{pUI()}catch(e){}};
+    seek();
+    bg=true;pos=p;try{stopSrc()}catch(e){}playing=false;try{bgau&&bgau.pause()}catch(e){}try{vid.pause()}catch(e){}try{pUI()}catch(e){}meta()};
   const fail=()=>{/* el sistema no dejó sonar en segundo plano: el control queda
     en el elemento nativo, en pausa en el punto exacto; el play de la pantalla
     de bloqueo sí tiene activación del usuario y reanuda desde ahí */
     busy=false;if(document.visibilityState!=="hidden")return;
-    bg=true;pos=p;try{stopSrc()}catch(e){}playing=false;try{bgau&&bgau.pause()}catch(e){}try{fa.pause();seek()}catch(e){}meta();try{pUI()}catch(e){}};
+    bg=true;pos=p;try{stopSrc()}catch(e){}playing=false;try{bgau&&bgau.pause()}catch(e){}try{fa.pause();seek()}catch(e){}try{pUI()}catch(e){}meta()};
   const tryPlay=n=>{
-    let pr;try{pr=fa.play()}catch(e){if(n<1)setTimeout(()=>{if(document.visibilityState==="hidden"&&playing)tryPlay(n+1);else busy=false},350);else fail();return}
-    if(pr&&pr.then)pr.then(go).catch(()=>{if(n<1){try{fa.load()}catch(e){}setTimeout(()=>{if(document.visibilityState==="hidden"&&playing)tryPlay(n+1);else busy=false},350)}else fail()});
+    let pr;try{pr=fa.play()}catch(e){if(n<1)setTimeout(()=>{if(document.visibilityState==="hidden"&&playing)tryPlay(n+1);else busy=false},300);else fail();return}
+    if(pr&&pr.then)pr.then(go).catch(()=>{if(n<1)setTimeout(()=>{if(document.visibilityState==="hidden"&&playing)tryPlay(n+1);else busy=false},300);else fail()});
     else go();
   };
-  if(fa.readyState>=2)tryPlay(0);
-  else{let done=false;const onC=()=>{if(done)return;done=true;fa.removeEventListener("canplay",onC);if(document.visibilityState==="hidden"&&playing)tryPlay(0);else busy=false};fa.addEventListener("canplay",onC);setTimeout(onC,1800)}
+  /* Play inmediato, sin esperar a canplay: al ocultarse, iOS puede
+     congelar la página y un play diferido nunca llega a ejecutarse.
+     La posición se ajusta al sonar (seek en go). */
+  tryPlay(0);
 }
 async function fromBg(){
   if(!bg)return;
@@ -9324,6 +9363,332 @@ function pushRoute(){
 addEventListener("hashchange",pushRoute);
 setTimeout(pushRoute,1200);})();
 </script>
+<script>
+/* ---------- v0.3.9: colaboración privada (1 a 1, solo letra) ----------
+   La copia compartida vive en private_collabs (servidor, RLS estricta).
+   Nunca entra en S.songs ni en user_data: la canción original del dueño
+   queda intacta y la compartida solo existe en memoria (PC.rows).
+   Publicar exige el sí de los dos (RPC en servidor). Sin audios en v1. */
+const PCT={
+title:["Colaboración privada","Private collaboration","私密合作","تعاون خاص","Kolaborasi pribadi","Collaboration privée"],
+invite:["Invitar a colaborar","Invite to collaborate","邀请合作","دعوة للتعاون","Undang berkolaborasi","Inviter à collaborer"],
+invT:["Invitar a colaborar en privado","Invite to a private collaboration","邀请私密合作","دعوة لتعاون خاص","Undang kolaborasi pribadi","Inviter à une collaboration privée"],
+invNote:["Solo vosotros dos veréis esta canción. No aparecerá en Explorar, duelos ni perfiles. Hasta que acepte, no verá la letra.","Only the two of you will see this song. It won't appear in Explore, duels or profiles. Until they accept, they won't see the lyrics.","只有你们两人能看到这首歌。它不会出现在探索、决斗或个人主页中。在对方接受之前，他们看不到歌词。","ستريان هذه الأغنية أنتما الاثنان فقط. لن تظهر في الاستكشاف أو المبارزات أو الملفات. ولن يرى كلماتها قبل أن يقبل.","Hanya kalian berdua yang melihat lagu ini. Tidak akan muncul di Jelajahi, duel, atau profil. Sebelum menerima, ia tidak melihat liriknya.","Vous seuls verrez cette chanson. Elle n'apparaîtra ni dans Explorer, ni dans les duels, ni sur les profils. Avant d'accepter, l'autre ne verra pas les paroles."],
+searchPh:["Busca por nombre o @usuario","Search by name or @username","按名字或 @用户名搜索","ابحث بالاسم أو @اسم المستخدم","Cari nama atau @username","Chercher par nom ou @pseudo"],
+searching:["Buscando…","Searching…","搜索中…","جارٍ البحث…","Mencari…","Recherche…"],
+cancel:["Cancelar","Cancel","取消","إلغاء","Batal","Annuler"],
+noRes:["Ningún artista con ese nombre","No artist with that name","没有这个名字的艺人","لا فنان بهذا الاسم","Tidak ada artis dengan nama itu","Aucun artiste avec ce nom"],
+sel:["Elegido","Chosen","已选","تم الاختيار","Dipilih","Choisi"],
+send:["Enviar invitación","Send invitation","发送邀请","إرسال الدعوة","Kirim undangan","Envoyer l'invitation"],
+sent:["Invitación enviada. La verá en su campana.","Invitation sent. They'll see it in their bell.","邀请已发送。对方会在铃铛里看到。","أُرسلت الدعوة. سيراها في الجرس.","Undangan terkirim. Ia akan melihatnya di lonceng.","Invitation envoyée. L'autre la verra dans sa cloche."],
+invitesT:["Invitaciones","Invitations","邀请","الدعوات","Undangan","Invitations"],
+invFrom:["te invita a colaborar en esta canción","invites you to collaborate on this song","邀请你合作这首歌","يدعوك للتعاون في هذه الأغنية","mengundangmu berkolaborasi di lagu ini","t'invite à collaborer sur cette chanson"],
+accept:["Aceptar","Accept","接受","قبول","Terima","Accepter"],
+decline:["Rechazar","Decline","拒绝","رفض","Tolak","Refuser"],
+accepted:["Ya compartís esta canción. Está en tu Biblioteca.","You now share this song. It's in your Library.","你们已共享这首歌。它在你的资料库里。","أصبحتما تتشاركان هذه الأغنية. إنها في مكتبتك.","Kalian kini berbagi lagu ini. Ada di Perpustakaanmu.","Vous partagez maintenant cette chanson. Elle est dans ta Bibliothèque."],
+declined:["Invitación rechazada","Invitation declined","已拒绝邀请","رُفضت الدعوة","Undangan ditolak","Invitation refusée"],
+sharedT:["Colaboraciones privadas","Private collaborations","私密合作","التعاونات الخاصة","Kolaborasi pribadi","Collaborations privées"],
+with:["con","with","与","مع","dengan","avec"],
+priv:["Privada","Private","私密","خاصة","Pribadi","Privée"],
+onlyYou:["Solo entre tú y","Just between you and","仅限你与","بينك وبين","Hanya antara kamu dan","Entre toi et"],
+lastBy:["Último cambio de","Last edited by","最后编辑：","آخر تعديل من","Terakhir diubah oleh","Dernière modification par"],
+waitFor:["Esperando a","Waiting for","等待","بانتظار","Menunggu","En attente de"],
+invTo:["Invitaste a","You invited","你邀请了","دعوتَ","Kamu mengundang","Tu as invité"],
+propPub:["Proponer publicar","Propose publishing","提议发布","اقتراح النشر","Usulkan terbitkan","Proposer de publier"],
+propBy:["propone publicar esta canción","proposes publishing this song","提议发布这首歌","يقترح نشر هذه الأغنية","mengusulkan menerbitkan lagu ini","propose de publier cette chanson"],
+approve:["Aprobar y publicar","Approve and publish","批准并发布","الموافقة والنشر","Setujui dan terbitkan","Approuver et publier"],
+reject:["No publicar","Don't publish","不发布","عدم النشر","Jangan terbitkan","Ne pas publier"],
+withdraw:["Retirar propuesta","Withdraw proposal","撤回提议","سحب الاقتراح","Tarik usulan","Retirer la proposition"],
+waitingYes:["Esperando el sí de","Waiting for approval from","等待批准：","بانتظار موافقة","Menunggu persetujuan","En attente du oui de"],
+published:["Publicada","Published","已发布","منشورة","Terbit","Publiée"],
+unpub:["Retirar de público","Remove from public","取消公开","إزالة من العلن","Hapus dari publik","Retirer du public"],
+unpubQ:["¿Retirar esta canción de público? Dejará de verse en perfiles y en Explorar. La colaboración privada sigue.","Remove this song from public? It will stop showing in profiles and Explore. The private collaboration continues.","取消这首歌的公开？它将不再出现在主页和探索中。私密合作继续。","إزالة هذه الأغنية من العلن؟ ستتوقف عن الظهور في الملفات والاستكشاف. التعاون الخاص يستمر.","Hapus lagu ini dari publik? Lagu tidak akan tampil di profil dan Jelajahi. Kolaborasi pribadi berlanjut.","Retirer cette chanson du public ? Elle ne s'affichera plus sur les profils ni dans Explorer. La collaboration privée continue."],
+pubDone:["Canción publicada con crédito para los dos","Song published with credit for both","歌曲已发布，双方均有署名","نُشرت الأغنية مع ذكر الاثنين","Lagu terbit dengan kredit untuk berdua","Chanson publiée avec le crédit pour vous deux"],
+pubNote:["Publicar necesita el sí de los dos. Al publicar, la canción llevará vuestro crédito: los dos nombres.","Publishing needs both of you to say yes. The published song will credit both names.","发布需要双方同意。发布后歌曲将署名两人。","النشر يحتاج موافقة الاثنين. ستحمل الأغنية اسمَيكما.","Menerbitkan butuh persetujuan berdua. Lagu akan mencantumkan nama kalian berdua.","Publier demande le oui des deux. La chanson créditera vos deux noms."],
+noBeats:["En esta versión compartís solo la letra: los beats y audios siguen siendo de cada uno.","In this version you share only the lyrics: beats and audios stay personal.","此版本仅共享歌词：节拍和音频仍归个人。","في هذا الإصدار تتشاركان الكلمات فقط: الإيقاعات والصوتيات تبقى شخصية.","Di versi ini kalian hanya berbagi lirik: beat dan audio tetap pribadi.","Dans cette version, vous partagez seulement les paroles : beats et audios restent personnels."],
+end:["Terminar colaboración","End collaboration","结束合作","إنهاء التعاون","Akhiri kolaborasi","Terminer la collaboration"],
+endGuest:["Dejarás de ver esta canción. El dueño conserva su copia.","You'll stop seeing this song. The owner keeps their copy.","你将看不到这首歌。所有者保留其副本。","ستتوقف عن رؤية هذه الأغنية. يحتفظ المالك بنسخته.","Kamu tidak akan melihat lagu ini lagi. Pemilik menyimpan salinannya.","Tu ne verras plus cette chanson. Le propriétaire garde sa copie."],
+endOwner:["Dejará de ver esta canción. Tu copia se queda contigo.","They'll stop seeing this song. Your copy stays with you.","对方将看不到这首歌。你的副本保留在你这里。","سيتوقف عن رؤية هذه الأغنية. نسختك تبقى معك.","Ia tidak akan melihat lagu ini lagi. Salinanmu tetap milikmu.","L'autre ne verra plus cette chanson. Ta copie reste à toi."],
+endCopy:["Guardar copia y terminar","Save a copy and end","保存副本并结束","حفظ نسخة وإنهاء","Simpan salinan dan akhiri","Garder une copie et terminer"],
+endNoCopy:["Terminar sin copia","End without a copy","不保存直接结束","إنهاء دون نسخة","Akhiri tanpa salinan","Terminer sans copie"],
+ended:["Colaboración terminada","Collaboration ended","合作已结束","انتهى التعاون","Kolaborasi berakhir","Collaboration terminée"],
+endedTxt:["La colaboración terminó. Esta copia es solo tuya.","The collaboration ended. This copy is yours alone.","合作已结束。此副本仅归你所有。","انتهى التعاون. هذه النسخة لك وحدك.","Kolaborasi berakhir. Salinan ini hanya milikmu.","La collaboration est terminée. Cette copie n'est qu'à toi."],
+saveCopy:["Guardar una copia en mis canciones","Save a copy to my songs","保存副本到我的歌曲","حفظ نسخة في أغانيّ","Simpan salinan ke laguku","Garder une copie dans mes chansons"],
+copied:["Copia guardada en tus canciones","Copy saved to your songs","副本已保存到你的歌曲","حُفظت النسخة في أغانيك","Salinan tersimpan di lagumu","Copie gardée dans tes chansons"],
+copySuf:[" (copia)"," (copy)","（副本）"," (نسخة)"," (salinan)"," (copie)"],
+delEnded:["Borrar esta copia","Delete this copy","删除此副本","حذف هذه النسخة","Hapus salinan ini","Supprimer cette copie"],
+cancelInv:["Cancelar invitación","Cancel invitation","取消邀请","إلغاء الدعوة","Batalkan undangan","Annuler l'invitation"],
+cancelQ:["¿Cancelar esta invitación? Todavía no ha visto la letra.","Cancel this invitation? They haven't seen the lyrics yet.","取消此邀请？对方还没看到歌词。","إلغاء هذه الدعوة؟ لم يرَ الكلمات بعد.","Batalkan undangan ini? Ia belum melihat liriknya.","Annuler cette invitation ? L'autre n'a pas encore vu les paroles."],
+empty:["Aún no tienes colaboraciones privadas. Invita a un artista desde una de tus canciones.","No private collaborations yet. Invite an artist from one of your songs.","暂无私密合作。从你的歌曲中邀请一位艺人吧。","لا تعاونات خاصة بعد. ادعُ فنانًا من إحدى أغانيك.","Belum ada kolaborasi pribadi. Undang artis dari salah satu lagumu.","Pas encore de collaboration privée. Invite un artiste depuis une de tes chansons."],
+saving:["Guardando…","Saving…","保存中…","جارٍ الحفظ…","Menyimpan…","Enregistrement…"],
+saved:["Guardado","Saved","已保存","تم الحفظ","Tersimpan","Enregistré"],
+gone:["Esta colaboración ya no está disponible","This collaboration is no longer available","此合作已不可用","لم يعد هذا التعاون متاحًا","Kolaborasi ini tidak lagi tersedia","Cette collaboration n'est plus disponible"],
+errListener:["Las cuentas oyente no pueden colaborar en canciones","Listener accounts can't collaborate on songs","听众账号不能合作歌曲","حسابات المستمعين لا يمكنها التعاون في الأغاني","Akun pendengar tidak bisa berkolaborasi lagu","Les comptes auditeurs ne peuvent pas collaborer"],
+errBlocked:["No podéis invitaros: hay un bloqueo entre vosotros","You can't invite each other: one of you blocked the other","你们无法互相邀请：存在屏蔽","لا يمكنكما دعوة بعضكما: يوجد حظر","Kalian tidak bisa saling mengundang: ada pemblokiran","Vous ne pouvez pas vous inviter : il y a un blocage"],
+errSelf:["No puedes invitarte a ti mismo","You can't invite yourself","不能邀请自己","لا يمكنك دعوة نفسك","Kamu tidak bisa mengundang dirimu","Tu ne peux pas t'inviter toi-même"],
+errArtist:["Esa persona no es un artista público","That person isn't a public artist","对方不是公开艺人","هذا الشخص ليس فنانًا عامًا","Orang itu bukan artis publik","Cette personne n'est pas un artiste public"],
+errMany:["Tienes demasiadas invitaciones pendientes","Too many pending invitations","待处理邀请过多","لديك دعوات معلّقة كثيرة","Terlalu banyak undangan tertunda","Trop d'invitations en attente"],
+errBig:["La canción es demasiado grande para compartirla","The song is too large to share","歌曲太大，无法分享","الأغنية كبيرة جدًا للمشاركة","Lagu terlalu besar untuk dibagikan","La chanson est trop grande pour être partagée"],
+errDup:["Ya tienes una colaboración en curso con esa persona","You already have a collaboration going with that person","你已经与该用户有正在进行的合作","لديك تعاون جارٍ مع هذا الشخص","Kamu sudah punya kolaborasi berjalan dengan orang itu","Tu as déjà une collaboration en cours avec cette personne"],
+errDup:["Ya hay una colaboración abierta con esa persona en esta canción","There's already an open collaboration with them on this song","已与该人有进行中的合作","يوجد تعاون مفتوح معه في هذه الأغنية","Sudah ada kolaborasi terbuka dengannya di lagu ini","Une collaboration est déjà ouverte avec cette personne"],
+errEmpty:["Escribe algo en la canción antes de publicarla","Write something in the song before publishing","发布前先写点内容","اكتب شيئًا في الأغنية قبل نشرها","Tulis sesuatu dulu sebelum menerbitkan","Écris quelque chose avant de publier"],
+errGen:["No se pudo completar. Inténtalo otra vez.","Couldn't complete that. Try again.","未能完成。请重试。","تعذّر الإتمام. حاول مجددًا.","Tidak berhasil. Coba lagi.","Impossible de terminer. Réessaie."],
+k_invite:["te invita a colaborar en privado","invites you to a private collaboration","邀请你私密合作","يدعوك لتعاون خاص","mengundangmu kolaborasi pribadi","t'invite à une collaboration privée"],
+k_accept:["aceptó colaborar contigo","accepted your collaboration","接受了与你的合作","قبل التعاون معك","menerima kolaborasimu","a accepté ta collaboration"],
+k_decline:["rechazó la colaboración","declined the collaboration","拒绝了合作","رفض التعاون","menolak kolaborasi","a refusé la collaboration"],
+k_publish:["propone publicar vuestra canción","proposes publishing your song","提议发布你们的歌曲","يقترح نشر أغنيتكما","mengusulkan menerbitkan lagu kalian","propose de publier votre chanson"],
+k_published:["Vuestra canción ya está publicada","Your song is now published","你们的歌曲已发布","أغنيتكما منشورة الآن","Lagu kalian sudah terbit","Votre chanson est publiée"],
+k_preject:["prefiere no publicar por ahora","prefers not to publish for now","暂时不想发布","يفضّل عدم النشر الآن","memilih belum menerbitkan","préfère ne pas publier pour l'instant"],
+k_unpub:["retiró la canción de público","removed the song from public","已取消歌曲公开","أزال الأغنية من العلن","menghapus lagu dari publik","a retiré la chanson du public"],
+k_ended:["terminó la colaboración","ended the collaboration","结束了合作","أنهى التعاون","mengakhiri kolaborasi","a terminé la collaboration"]
+};
+const pct=k=>{const a=PCT[k];if(!a)return k;const i=S.lang|0;return a[i>=0&&i<6?i:0]};
+const pcSigned=()=>typeof UID!=="undefined"&&!!UID&&typeof NSX!=="undefined"&&NSX!==":guest";
+const pcCli=()=>window.lyricSB||null;
+const pcOkPh=v=>v&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
+window.pcWith=h=>pct("with")+" @"+h;
+const pcStrip=sheets=>(sheets||[]).map(sh=>({id:sh.id,type:sh.type||"lyric",text:sh.text||"",style:sh.style||{font:"Sans",size:20},fmt:sh.fmt||null}));
+const pcLocAll=()=>{try{return JSON.parse(localStorage.getItem("lyricist-pc-local")||"{}")}catch(e){return{}}};
+const pcLocal=id=>pcLocAll()[id]||{};
+function pcSaveLocal(s){try{const all=pcLocAll();all[s.id]={beats:s.beats||[null,null,null],takes:s.takes||[]};localStorage.setItem("lyricist-pc-local",JSON.stringify(all))}catch(e){}}
+function pcDropLocal(id){try{const all=pcLocAll();delete all[id];localStorage.setItem("lyricist-pc-local",JSON.stringify(all))}catch(e){}}
+window.pcSaveLocal=pcSaveLocal;
+function pcMap(r,p){
+  const other=p||{handle:"",name:"",photo:""};
+  const lyr=(Array.isArray(r.lyrics)&&r.lyrics.length?r.lyrics:[{id:"s1",type:"lyric",text:"",style:{font:"Sans",size:20}}]);
+  const loc=pcLocal(r.id);
+  return {id:r.id,_pc:{owner_id:r.owner_id,guest_id:r.guest_id,status:r.status,publish_requested_by:r.publish_requested_by||null,published_song_id:r.published_song_id||null,last_editor:r.last_editor||null,other},
+    title:r.title||"",color:r.color||"",folder:"",beats:Array.isArray(loc.beats)?loc.beats:[null,null,null],takes:Array.isArray(loc.takes)?loc.takes:[],
+    sheets:lyr.map(sh=>({id:sh.id||uid(),type:sh.type||"lyric",text:sh.text||"",style:sh.style||{font:"Sans",size:20},fmt:sh.fmt||null,ver:[]})),
+    info:Object.assign({status:1},r.info||{}),updated:Date.parse(r.updated_at)||Date.now()};
+}
+function pcErr(e){const m=String((e&&e.message)||e||"");const map={pc_listener:"errListener",pc_blocked:"errBlocked",pc_bad_guest:"errArtist",pc_not_guest:"errArtist",pc_too_many:"errMany",pc_too_big:"errBig",pc_dup:"errDup",pc_no_lyrics:"errEmpty",pc_not_found:"gone",pc_not_party:"gone",pc_not_active:"gone",pc_not_pending:"gone",pc_no_request:"gone",pc_not_published:"gone",pc_already_requested:"gone",pc_gone:"gone"};for(const k in map)if(m.includes(k))return pct(map[k]);return pct("errGen")}
+async function pcRpc(name,args){const c=pcCli();if(!c)throw new Error("pc_gone");const r=await c.rpc(name,args||{});if(r.error)throw r.error;return r.data}
+const pcOther=s=>(s._pc&&s._pc.other)||{handle:"",name:"",photo:""};
+const pcIsOwner=s=>s._pc&&s._pc.owner_id===UID;
+function pcSv(cid,txt){const e=document.querySelector('[data-pcsv="'+cid+'"]');if(e)e.textContent=txt}
+const PC={rows:[],inv:[],loaded:false,_p:null,_tm:{},_uid:null,_st:null,
+  get(id){return this.rows.find(r=>r.id===id)||null},
+  async load(force){
+    if(!pcSigned()||GUEST||LST()||!pcCli()){this.rows=[];this.inv=[];this.loaded=false;return}
+    if(this._p&&!force)return this._p;
+    this._p=(async()=>{
+      try{
+        const c=pcCli();
+        const [r1,r2]=await Promise.all([
+          c.from("private_collabs").select("id,owner_id,guest_id,title,lyrics,info,color,status,publish_requested_by,published_song_id,last_editor,updated_at").order("updated_at",{ascending:false}),
+          c.rpc("pc_my_invites")
+        ]);
+        if(r1.error)throw r1.error;
+        const rows=r1.data||[];
+        const others=[...new Set(rows.map(r=>r.owner_id===UID?r.guest_id:r.owner_id).filter(Boolean))];
+        const profs={};
+        if(others.length){try{const rp=await c.from("profiles").select("user_id,handle,name,photo").in("user_id",others);(rp.data||[]).forEach(p=>profs[p.user_id]=p)}catch(e){}}
+        this.rows=rows.map(r=>pcMap(r,profs[r.owner_id===UID?r.guest_id:r.owner_id]));
+        this.inv=(r2&&!r2.error&&r2.data)||[];
+        this.loaded=true;this._uid=UID;
+      }catch(e){this.loaded=false}
+      this._p=null;
+    })();
+    return this._p;
+  },
+  saveSoon(s){const cid=s.id;clearTimeout(this._tm[cid]);pcSv(cid,pct("saving"));this._tm[cid]=setTimeout(()=>this.flush(s),900)},
+  async flush(s){
+    const cid=s.id;delete this._tm[cid];
+    try{
+      const r=await pcCli().from("private_collabs").update({title:(s.title||"").slice(0,120),lyrics:pcStrip(s.sheets),info:s.info||{},color:s.color||null}).eq("id",cid).select("id,updated_at,last_editor");
+      if(r.error)throw r.error;
+      if(!r.data||!r.data.length)throw new Error("pc_gone");
+      s._pc.last_editor=r.data[0].last_editor;s.updated=Date.parse(r.data[0].updated_at)||Date.now();
+      pcSv(cid,pct("saved"));
+    }catch(e){
+      pcSv(cid,"");msgErr(pcErr(e));
+      if(String((e&&e.message)||"").includes("pc_gone")){await this.load(true);if(V.name==="song"&&V.id===cid){V.name=V.ret||"web";render()}}
+    }
+  },
+  flushAll(){this.rows.forEach(s=>{if(this._tm[s.id]){clearTimeout(this._tm[s.id]);this.flush(s)}})}
+};
+window.PC=PC;
+function pcSaveCopy(s){
+  const cp={id:uid(),title:(s.title||t("untitled"))+pct("copySuf"),color:s.color||"",folder:"",beats:[null,null,null],
+    sheets:pcStrip(s.sheets).map(sh=>Object.assign(sh,{id:uid(),ver:[]})),
+    info:Object.assign({},s.info,{status:1}),takes:[],updated:Date.now()};
+  S.songs.unshift(cp);save();return cp;
+}
+function pcPubActs(s,small){
+  const o=pcOther(s),st=s._pc.status,req=s._pc.publish_requested_by,pub=!!s._pc.published_song_id,sm=small?" sm":"";
+  if(st==="ended")return `<span class="pcchip">${pct("ended")}</span>`;
+  if(st==="declined")return `<span class="pcchip">${pct("declined")}</span>`;
+  if(st!=="active")return `<span class="pcchip">${pct("waitFor")} @${esc(o.handle)}</span>`;
+  if(pub)return `<span class="pcchip on">${ic("send")}${pct("published")}</span><button class="pill${sm}" data-a="pcxunpub" data-id="${s.id}">${pct("unpub")}</button>`;
+  if(req&&req!==UID)return `<span class="pcchip warn">@${esc(o.handle)} ${pct("propBy")}</span><button class="pill${sm} pri2" data-a="pcxapp" data-id="${s.id}">${pct("approve")}</button><button class="pill${sm}" data-a="pcxrej" data-id="${s.id}">${pct("reject")}</button>`;
+  if(req===UID)return `<span class="pcchip">${pct("waitingYes")} @${esc(o.handle)}</span><button class="pill${sm}" data-a="pcxwd" data-id="${s.id}">${pct("withdraw")}</button>`;
+  return `<button class="pill${sm}" data-a="pcxprop" data-id="${s.id}">${ic("send")}${pct("propPub")}</button>`;
+}
+window.pcBar=s=>{
+  const o=pcOther(s);
+  const sub=s._pc.last_editor&&s._pc.last_editor!==UID?pct("lastBy")+" @"+o.handle:pct("onlyYou")+" @"+o.handle;
+  return `<div class="pcbar"><span class="pcav">${avIn(pcOkPh(o.photo)?o.photo:"",o.name||o.handle,ic("user"))}</span><span class="sm1"><b>@${esc(o.handle||"")}</b><span class="mut" data-pcsv="${s.id}">${esc(sub)}</span></span><span class="pcacts">${pcPubActs(s,true)}</span></div>`;
+};
+window.pcSub=s=>pct("priv")+" · "+pct("with")+" @"+(pcOther(s).handle||"");
+window.pcInfoSec=s=>{
+  if(!pcSigned()||GUEST||LST())return"";
+  if(s&&s._pc){
+    const o=pcOther(s),own=pcIsOwner(s);
+    return `<div class="pcsec"><div class="cap">${ic("send")}${pct("title")} · @${esc(o.handle)}</div>
+    <p class="mut pcnote">${pct("onlyYou")} @${esc(o.handle)}. ${pct("pubNote")}</p>
+    <div class="row pcrow2">${pcPubActs(s,false)}</div>
+    <div class="row pcrow2"><button class="pill" data-a="pcxcopy" data-id="${s.id}">${ic("copy")}${pct("saveCopy")}</button>${s._pc.status==="active"?`<button class="pill" data-a="pcxend" data-id="${s.id}">${pct("end")}</button>`:""}${s._pc.status==="ended"&&own?`<button class="pill" data-a="pcxdel" data-id="${s.id}">${ic("trash")}${pct("delEnded")}</button>`:""}</div>
+    <p class="mut pcnote">${s._pc.status==="ended"?pct("endedTxt"):pct("noBeats")}</p></div>`;
+  }
+  return `<div class="pcsec"><div class="cap">${ic("send")}${pct("title")}</div><p class="mut pcnote">${pct("invNote")}</p><button class="pill" data-a="pcxinv" data-id="${s.id}">${ic("send")}${pct("invite")}</button></div>`;
+};
+window.pcInviteBtn=s=>(pcSigned()&&!GUEST&&!LST())?`<button class="pill" data-a="pcxinv" data-id="${s.id}">${ic("send")}${pct("invite")}</button>`:"";
+window.pcCard=()=>{
+  if(!pcSigned()||GUEST||LST())return"";
+  if(!PC.loaded&&!PC._p)PC.load().then(()=>{if(V.name==="web"&&!V.modal)render()});
+  const inv=PC.inv||[],rows=PC.rows||[];
+  const invH=inv.map(i=>`<div class="pcrow"><span class="pcav">${avIn(pcOkPh(i.owner_photo)?i.owner_photo:"",i.owner_name||i.owner_handle,ic("user"))}</span><span class="sm1"><b>${esc(i.title||t("untitled"))}</b><span class="mut">@${esc(i.owner_handle)} ${pct("invFrom")}</span></span><span class="pcacts"><button class="pill sm pri2" data-a="pcxacc" data-id="${i.id}">${pct("accept")}</button><button class="pill sm" data-a="pcxdec" data-id="${i.id}">${pct("decline")}</button></span></div>`).join("");
+  const rowH=rows.map(s=>{
+    const o=pcOther(s),own=pcIsOwner(s),st=s._pc.status;
+    let chip="";
+    if(st==="pending")chip=`<span class="pcchip">${pct("waitFor")} @${esc(o.handle)}</span>`;
+    else if(st==="ended")chip=`<span class="pcchip">${pct("ended")}</span>`;
+    else if(st==="declined")chip=`<span class="pcchip">${pct("declined")}</span>`;
+    else if(s._pc.published_song_id)chip=`<span class="pcchip on">${pct("published")}</span>`;
+    else if(s._pc.publish_requested_by&&s._pc.publish_requested_by!==UID)chip=`<span class="pcchip warn">${pct("propBy")}</span>`;
+    else chip=`<span class="pcchip">${pct("priv")}</span>`;
+    const acts=st==="pending"?`<button class="pill sm" data-a="pcxend" data-id="${s.id}">${pct("cancelInv")}</button>`:((st==="ended"||st==="declined")?`<button class="pill sm" data-a="pcxdel" data-id="${s.id}">${ic("trash")}${pct("delEnded")}</button>`:"");
+    return `<div class="pcrow">${st==="declined"?`<span class="pcmain">`:`<button class="pcmain" data-a="pcxopen" data-id="${s.id}">`}<span class="pcav">${avIn(pcOkPh(o.photo)?o.photo:"",o.name||o.handle,ic("user"))}</span><span class="sm1"><b>${esc(s.title||t("untitled"))}</b><span class="mut">${own?pct("invTo"):pct("with")} @${esc(o.handle)}</span></span>${st==="declined"?"</span>":"</button>"}${chip}${acts}</div>`;
+  }).join("");
+  const n=inv.length+rows.length;
+  return `<div class="card pccard"><div class="sth"><h3>${ic("send")}${pct("sharedT")}</h3>${n?`<span class="pcnt">${n}</span>`:""}</div>${invH}${rowH}${n?"":`<p class="mut pcnote">${pct("empty")}</p>`}</div>`;
+};
+function pcResH(){
+  const X=V.pcx||{};
+  if(X.searching)return `<p class="mut pcnote">${pct("searching")}</p>`;
+  if(!X.q||X.q.length<2)return"";
+  if(!X.res||!X.res.length)return `<p class="mut pcnote">${pct("noRes")}</p>`;
+  return X.res.map(p=>`<button class="pcres${X.sel===p.user_id?" on":""}" data-a="pcxpick" data-id="${p.user_id}"><span class="pcav">${avIn(pcOkPh(p.photo)?p.photo:"",p.name||p.handle,ic("user"))}</span><span class="sm1"><b>${esc(p.name||p.handle)}</b><span class="mut">@${esc(p.handle)}${p.genre?" · "+esc(p.genre):""}</span></span>${X.sel===p.user_id?`<span class="pcchip on">${pct("sel")}</span>`:""}</button>`).join("");
+}
+function pcPaint(){
+  const r=document.querySelector("#pcres");if(r){r.innerHTML=pcResH();r.scrollTop=0}
+  const b=document.querySelector("#pcsend");if(b)b.disabled=!(V.pcx&&V.pcx.sel);
+}
+async function pcSearch(q){
+  const X=V.pcx;if(!X||X.mode!=="invite")return;
+  const clean=String(q||"").replace(/[%(),]/g," ").trim();
+  if(clean.length<2){X.res=[];X.searching=false;pcPaint();return}
+  X.searching=true;pcPaint();
+  try{
+    const c=pcCli();
+    let r=await c.from("profiles").select("user_id,handle,name,genre,photo,account_type").eq("is_public",true).or(`name.ilike.%${clean}%,handle.ilike.%${clean}%`).limit(12);
+    if(r.error)r=await c.from("profiles").select("user_id,handle,name,genre,photo").eq("is_public",true).or(`name.ilike.%${clean}%,handle.ilike.%${clean}%`).limit(12);
+    let list=(r.data||[]).filter(p=>p.user_id!==UID&&p.handle&&(!p.account_type||p.account_type==="artist"));
+    try{if(!PC._blk){const rb=await c.from("user_blocks").select("blocked").eq("blocker",UID);PC._blk=new Set((rb.data||[]).map(x=>x.blocked))}list=list.filter(p=>!PC._blk.has(p.user_id))}catch(e){}
+    X.res=list;
+  }catch(e){X.res=[]}
+  X.searching=false;pcPaint();
+}
+window.pcxModal=m=>{
+  const X=V.pcx||{};
+  const head=tt=>`<div class="row" style="justify-content:space-between"><b>${tt}</b><button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div>`;
+  if(X.mode==="invites"){
+    const inv=PC.inv||[];
+    m.innerHTML=`<div class="sheet">${head(pct("invitesT"))}${inv.length?inv.map(i=>`<div class="pcrow"><span class="pcav">${avIn(pcOkPh(i.owner_photo)?i.owner_photo:"",i.owner_name||i.owner_handle,ic("user"))}</span><span class="sm1"><b>${esc(i.title||t("untitled"))}</b><span class="mut">@${esc(i.owner_handle)} ${pct("invFrom")}</span></span><span class="pcacts"><button class="pill sm pri2" data-a="pcxacc" data-id="${i.id}">${pct("accept")}</button><button class="pill sm" data-a="pcxdec" data-id="${i.id}">${pct("decline")}</button></span></div>`).join(""):`<p class="mut pcnote">${pct("gone")}</p>`}<p class="mut pcnote">${pct("invNote")}</p></div>`;
+    return;
+  }
+  if(X.mode==="end"){
+    const s=PC.get(X.cid);if(!s){m.innerHTML=`<div class="sheet">${head(pct("end"))}<p class="mut pcnote">${pct("gone")}</p></div>`;return}
+    const own=pcIsOwner(s),pend=s._pc.status==="pending";
+    m.innerHTML=`<div class="sheet">${head(pend?pct("cancelInv"):pct("end"))}<p class="mut pcnote"><b>${esc(s.title||t("untitled"))}</b> — ${pend?pct("cancelQ"):(own?pct("endOwner"):pct("endGuest"))}</p><div class="row pcrow2"><button class="pill pri2" data-a="pcxend2" data-id="${s.id}" data-v="copy">${ic("copy")}${pct("endCopy")}</button><button class="pill" data-a="pcxend2" data-id="${s.id}" data-v="nocopy">${pct("endNoCopy")}</button></div></div>`;
+    return;
+  }
+  if(X.mode==="unpub"){
+    const s=PC.get(X.cid);
+    m.innerHTML=`<div class="sheet">${head(pct("unpub"))}<p class="mut pcnote">${pct("unpubQ")}</p><div class="row pcrow2"><button class="pill pri2" data-a="pcxunpub2" data-id="${X.cid}">${pct("unpub")}</button><button class="pill" data-a="mclose">${pct("cancel")}</button></div></div>`;
+    return;
+  }
+};
+function pcInviteOv(){
+  const X=V.pcx;if(!X)return;
+  const s=S.songs.find(x=>x.id===X.songId);
+  const O=window.ov("pcxv",pct("invT"),10003);PC._ov=O;
+  O.body.innerHTML=`<p class="mut pcnote"><b>${esc(s?s.title||t("untitled"):"")}</b></p><div class="sbx exq">${ic("search")}<input id="pcq" class="q" type="search" placeholder="${pct("searchPh")}" value="${esc(X.q||"")}" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="${pct("searchPh")}"></div><div id="pcres">${pcResH()}</div><p class="mut pcnote">${pct("invNote")}</p><button class="pri pcfull" id="pcsend" data-a="pcxsend"${X.sel?"":" disabled"}>${ic("send")}${pct("send")}</button>`;
+  const q=O.body.querySelector("#pcq");if(q)setTimeout(()=>q.focus(),340);
+}
+async function pcAfter(id,openIt){
+  await PC.load(true);
+  if(openIt&&id&&PC.get(id)){openSong(id);return}
+  if(V.name==="song"&&V.id&&PC.get(V.id)){render();return}
+  if(V.name==="web")render();
+}
+Object.assign(A,{
+  pcxinv:id=>{V.pcx={mode:"invite",songId:id,q:"",res:[],sel:null};pcInviteOv()},
+  pcxpick:id=>{if(V.pcx){V.pcx.sel=id;pcPaint()}},
+  pcxsend:async()=>{
+    const X=V.pcx;if(!X||!X.sel)return;
+    const s=S.songs.find(x=>x.id===X.songId);if(!s){msgErr(pct("gone"));return}
+    const info={};["genre","key","date","producer","notes"].forEach(k=>{if(s.info&&s.info[k])info[k]=s.info[k]});
+    try{
+      await pcRpc("pc_invite",{p_guest:X.sel,p_title:(s.title||t("untitled")).slice(0,120),p_lyrics:pcStrip(s.sheets),p_info:info,p_color:s.color||null});
+      if(PC._ov){PC._ov.close();PC._ov=null}msgOk(pct("sent"));await PC.load(true);if(V.name==="web")render();
+    }catch(e){msgErr(pcErr(e))}
+  },
+  pcxacc:async id=>{
+    try{await pcRpc("pc_respond",{p_id:id,p_accept:true});msgOk(pct("accepted"));if(V.modal==="pcx"){V.modal=null;modal()}await pcAfter(id,true)}
+    catch(e){msgErr(pcErr(e))}
+  },
+  pcxdec:async id=>{
+    try{await pcRpc("pc_respond",{p_id:id,p_accept:false});msgOk(pct("declined"));await PC.load(true);if(V.modal==="pcx")modal();else if(V.name==="web")render()}
+    catch(e){msgErr(pcErr(e))}
+  },
+  pcxopen:async id=>{await PC.load(true);if(!PC.get(id)){msgErr(pct("gone"));if(V.name==="web")render();return}openSong(id)},
+  pcxprop:async id=>{try{await pcRpc("pc_propose_publish",{p_id:id});await pcAfter(id)}catch(e){msgErr(pcErr(e))}},
+  pcxapp:async id=>{try{await pcRpc("pc_approve_publish",{p_id:id});msgOk(pct("pubDone"));await pcAfter(id)}catch(e){msgErr(pcErr(e))}},
+  pcxrej:async id=>{try{await pcRpc("pc_reject_publish",{p_id:id});await pcAfter(id)}catch(e){msgErr(pcErr(e))}},
+  pcxwd:async id=>{try{await pcRpc("pc_withdraw_publish",{p_id:id});await pcAfter(id)}catch(e){msgErr(pcErr(e))}},
+  pcxunpub:id=>{V.pcx={mode:"unpub",cid:id};V.modal="pcx";modal()},
+  pcxunpub2:async id=>{try{await pcRpc("pc_unpublish",{p_id:id});V.modal=null;modal();await pcAfter(id)}catch(e){msgErr(pcErr(e))}},
+  pcxend:id=>{V.pcx={mode:"end",cid:id};V.modal="pcx";modal()},
+  pcxend2:async(id,v)=>{
+    const s=PC.get(id);
+    try{
+      if(v==="copy"&&s)pcSaveCopy(s);
+      await pcRpc("pc_end",{p_id:id});
+      pcDropLocal(id);
+      V.modal=null;modal();msgOk(v==="copy"?pct("copied"):pct("ended"));
+      await PC.load(true);V.name="web";V.menu=false;render();scrollTo(0,0);
+    }catch(e){msgErr(pcErr(e))}
+  },
+  pcxcopy:id=>{const s=PC.get(id);if(!s)return;pcSaveCopy(s);msgOk(pct("copied"))},
+  pcxdel:async id=>{
+    try{const r=await pcCli().from("private_collabs").delete().eq("id",id);if(r.error)throw r.error;pcDropLocal(id);await PC.load(true);if(V.name==="song"){V.name="web"}render()}
+    catch(e){msgErr(pcErr(e))}
+  }
+});
+document.addEventListener("input",e=>{
+  if(e.target&&e.target.id==="pcq"&&V.pcx){V.pcx.q=e.target.value;clearTimeout(PC._st);PC._st=setTimeout(()=>pcSearch(e.target.value),350)}
+});
+async function pcNotice(n){
+  try{await pcCli().from("notices").update({read:true}).eq("id",n.id)}catch(e){}
+  try{window.ixLoad&&ixLoad()}catch(e){}
+  await PC.load(true);
+  if(n.kind==="pc_invite"){V.pcx={mode:"invites"};V.modal="pcx";modal();return}
+  const s=n.ref_id&&PC.get(n.ref_id);
+  if(s&&(n.kind==="pc_accept"||n.kind==="pc_publish"||n.kind==="pc_published")){openSong(s.id);return}
+  V.name="web";V.menu=false;render();scrollTo(0,0);
+}
+try{
+  const _kt=window.ixKindTxt;if(_kt)window.ixKindTxt=k=>{const kk=String(k||"");return kk.startsWith("pc_")?pct("k_"+kk.slice(3)):_kt(k)};
+  const _n2=window.ix2Notice;if(_n2)window.ix2Notice=n=>{if(n&&String(n.kind||"").startsWith("pc_")){pcNotice(n);return}_n2(n)};
+}catch(e){}
+try{const _bk=A.back;if(_bk)A.back=(...a)=>{PC.flushAll();return _bk(...a)}}catch(e){}
+addEventListener("pagehide",()=>PC.flushAll());
+setInterval(()=>{if(pcSigned()&&UID&&UID!==PC._uid)PC.load(true).then(()=>{if(V.name==="web"&&!V.modal)render()})},3000);
+setTimeout(()=>PC.load(),1200);
+</script>
+
 <script defer src="./umami-loader.js"></script>
 </body>
 </html>
