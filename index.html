@@ -2332,7 +2332,7 @@ function start(){
   if(!vid.hidden){vsync();vid.play().catch(()=>{})}
   pUI();tick();
 }
-function pause(){if(!playing)return;pos=now();stopSrc();playing=false;vid.pause();vsync();pUI();mediaMeta()}
+function pause(){if(playing)pos=now();stopSrc();playing=false;vid.pause();vsync();pUI();mediaMeta()}
 function seekTo(p){pos=Math.min(Math.max(p,0),buf.duration-0.01);if(playing)start();else{vsync();pUI()}}
 function setRate(r){if(playing){pos=now();last=ctx.currentTime}rate=r;if(src)src.playbackRate.value=r;vsync();pUI()}
 
@@ -8603,7 +8603,7 @@ async function prep(id){
   try{await prepP}finally{prepP=null}
 }
 /* el reproductor nativo se «desbloquea» con el mismo toque que inicia la reproducción */
-let arming=false;
+let arming=false,armCancel=false;
 /* Desbloqueo del nativo sin doble sonido: solo ocurre dentro de
    start(), ANTES de que suene WebAudio. El nativo reproduce el beat
    real un instante en la posición exacta (en iPhone el volumen 0 se
@@ -8617,7 +8617,12 @@ function armSeq(done){
     fa.muted=false;fa.volume=0;
     try{const t=pos%buf.duration;fa.currentTime=Math.min(t,Math.max(0,(isFinite(fa.duration)&&fa.duration?fa.duration:t+1)-0.05))}catch(e){}
     let fin=false;
-    const go=()=>{if(fin)return;fin=true;fa.removeEventListener("playing",go);try{pos=Math.min(Math.max(0,fa.currentTime||pos),buf.duration-0.01)}catch(e){}try{fa.pause()}catch(e){}fa.volume=1;unlocked=true;done()};
+    const go=()=>{if(fin)return;fin=true;fa.removeEventListener("playing",go);try{pos=Math.min(Math.max(0,fa.currentTime||pos),buf.duration-0.01)}catch(e){}try{fa.pause()}catch(e){}fa.volume=1;unlocked=true;
+      /* iOS puede arrancar el play() pendiente después de este pause():
+         se reverifica dos veces y se vuelve a pausar si el nativo sonara
+         en primer plano (nunca debe sonar junto a WebAudio) */
+      [120,600].forEach(ms=>setTimeout(()=>{try{if(!bg&&fa&&!fa.paused)fa.pause()}catch(e){}},ms));
+      done()};
     fa.addEventListener("playing",go);
     const p=fa.play();
     if(p&&p.then)p.catch(()=>{if(fin)return;fin=true;fa.removeEventListener("playing",go);fa.volume=1;done()});
@@ -8633,7 +8638,7 @@ function armRetry(){/* el desbloqueo se reintenta solo en el próximo start() */
    rechaza el play en segundo plano. */
 function armGesture(){
   if(bg||unlocked||arming||!fa.src)return;
-  try{fa.muted=false;fa.volume=0;const p=fa.play();if(p&&p.then)p.then(()=>{unlocked=true;try{fa.pause()}catch(e){}fa.volume=1}).catch(()=>{fa.volume=1})}catch(e){fa.volume=1}
+  try{fa.muted=false;fa.volume=0;const p=fa.play();if(p&&p.then)p.then(()=>{unlocked=true;try{fa.pause()}catch(e){}fa.volume=1;setTimeout(()=>{try{if(!bg&&fa&&!fa.paused)fa.pause()}catch(e){}},150)}).catch(()=>{fa.volume=1})}catch(e){fa.volume=1}
 }
 {const l0=loadTrack;loadTrack=async function(id){armGesture();const r=await l0.apply(this,arguments);prep(id);return r}}
 /* Mantener el nativo caliente en la posición exacta mientras suena
@@ -8645,13 +8650,18 @@ setInterval(()=>{try{if(!bg&&unlocked&&playing&&fa.paused&&fid===curId&&buf&&Mat
     fa.play().catch(()=>{});playing=true;meta();try{pUI()}catch(e){}if(document.visibilityState==="visible")fromBg();return}
   if(arming)return;
   if(!unlocked&&furl&&fid===curId&&buf){
-    arming=true;const args=arguments,self=this;
-    armSeq(()=>{arming=false;s0.apply(self,args)});
+    arming=true;armCancel=false;const args=arguments,self=this;
+    armSeq(()=>{arming=false;if(armCancel){armCancel=false;return}try{fa.pause()}catch(e){}s0.apply(self,args)});
     return;
   }
+  try{fa.pause()}catch(e){}/* una sola ruta audible: el nativo nunca suena junto a WebAudio */
   const r=s0.apply(this,arguments);return r}}
 {const p0=pause;pause=function(){
   if(bg){try{fa.pause()}catch(e){}playing=false;pos=fa.currentTime||pos;meta();try{pUI()}catch(e){}return}
+  /* la pausa detiene TODAS las rutas: también el nativo precargado y un
+     desbloqueo en curso, para que nunca quede una sonando */
+  if(arming)armCancel=true;
+  try{fa.pause()}catch(e){}
   return p0.apply(this,arguments)}}
 if(typeof curId!=="undefined"&&curId)setTimeout(()=>prep(curId),1500);
 function meta(){
@@ -8676,17 +8686,26 @@ function toBg(){
   try{if(fa.src!==furl)fa.src=furl}catch(e){}
   fa.loop=!!loop;fa.playbackRate=rate||1;fa.muted=false;fa.volume=1;
   const seek=()=>{try{fa.currentTime=Math.min(p,(fa.duration||p+1)-0.05)}catch(e){}};
-  const go=()=>{busy=false;if(document.visibilityState!=="hidden"){fa.pause();return}
-    seek();
-    bg=true;pos=p;try{stopSrc()}catch(e){}playing=false;try{bgau&&bgau.pause()}catch(e){}try{vid.pause()}catch(e){}try{pUI()}catch(e){}meta()};
+  let wd1=0,wd2=0;const clearWd=()=>{clearTimeout(wd1);clearTimeout(wd2)};
+  const go=()=>{if(!busy)return;busy=false;clearWd();if(document.visibilityState!=="hidden"){fa.pause();return}
+    /* primero se silencia WebAudio y después se ajusta la posición:
+       nunca suenan las dos rutas a la vez */
+    bg=true;pos=p;try{stopSrc()}catch(e){}playing=false;try{bgau&&bgau.pause()}catch(e){}try{vid.pause()}catch(e){}seek();try{pUI()}catch(e){}meta()};
   const fail=()=>{/* el sistema no dejó sonar en segundo plano: el control queda
     en el elemento nativo, en pausa en el punto exacto; el play de la pantalla
     de bloqueo sí tiene activación del usuario y reanuda desde ahí */
-    busy=false;if(document.visibilityState!=="hidden")return;
+    if(!busy)return;busy=false;clearWd();if(document.visibilityState!=="hidden")return;
     bg=true;pos=p;try{stopSrc()}catch(e){}playing=false;try{bgau&&bgau.pause()}catch(e){}try{fa.pause();seek()}catch(e){}try{pUI()}catch(e){}meta()};
   const tryPlay=n=>{
     let pr;try{pr=fa.play()}catch(e){if(n<1)setTimeout(()=>{if(document.visibilityState==="hidden"&&playing)tryPlay(n+1);else busy=false},300);else fail();return}
-    if(pr&&pr.then)pr.then(go).catch(()=>{if(n<1)setTimeout(()=>{if(document.visibilityState==="hidden"&&playing)tryPlay(n+1);else busy=false},300);else fail()});
+    /* iOS puede dejar la promesa de play() sin resolver con el audio ya
+       sonando: sin esta vigilancia el traspaso nunca se completa y suenan
+       las dos rutas. Si el nativo ya suena, se completa el traspaso; si
+       sigue en pausa, se cae al estado de control en pausa. */
+    clearWd();
+    wd1=setTimeout(()=>{if(busy&&document.visibilityState==="hidden"&&playing&&!fa.paused&&!fa.ended)go()},600);
+    wd2=setTimeout(()=>{if(busy&&document.visibilityState==="hidden"&&playing){if(!fa.paused&&!fa.ended)go();else fail()}},1600);
+    if(pr&&pr.then)pr.then(go).catch(()=>{if(n<1)setTimeout(()=>{if(document.visibilityState==="hidden"&&playing)tryPlay(n+1);else{busy=false;clearWd()}},300);else fail()});
     else go();
   };
   /* Play inmediato, sin esperar a canplay: al ocultarse, iOS puede
@@ -8694,8 +8713,11 @@ function toBg(){
      La posición se ajusta al sonar (seek en go). */
   tryPlay(0);
 }
+let fbBusy=false;
 async function fromBg(){
-  if(!bg)return;
+  /* un solo traspaso de vuelta a la vez: dos fromBg simultáneos dejaban
+     `playing` desincronizado de la fuente real y la pausa sin efecto */
+  if(!bg||fbBusy)return;fbBusy=true;
   /* la interfaz refleja lo que suena desde el primer instante, sin esperar
      a que el contexto reanude */
   playing=!fa.paused&&!fa.ended;pos=fa.currentTime||pos;try{pUI()}catch(e){}
@@ -8703,14 +8725,16 @@ async function fromBg(){
   if(ctx&&ctx.state!=="running"){
     /* el contexto aún no reanuda: la interfaz refleja la realidad (lo que
        suena en el nativo) y play/pausa siguen mandando sobre el nativo */
-    playing=!fa.paused&&!fa.ended;pos=fa.currentTime||pos;meta();try{pUI()}catch(e){}
+    playing=!fa.paused&&!fa.ended;pos=fa.currentTime||pos;meta();try{pUI()}catch(e){}fbBusy=false;
     addEventListener("pointerdown",()=>fromBg(),{once:true,capture:true});return}
+  if(!bg){fbBusy=false;return}
   const on=!fa.paused&&!fa.ended,t=fa.ended&&!fa.loop?0:(fa.currentTime||0);
   bg=false;fa.pause();
-  if(!buf){try{pUI()}catch(e){}return}
+  if(!buf){fbBusy=false;try{pUI()}catch(e){}return}
   pos=Math.min(Math.max(0,t),buf.duration-0.01);
   if(rate!==(fa.playbackRate||1)&&fa.playbackRate)rate=fa.playbackRate;
   if(on)start();else{playing=false;try{vsync();pUI();mediaMeta()}catch(e){}}
+  fbBusy=false;
 }
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")toBg();else fromBg()});
 addEventListener("pagehide",toBg);
