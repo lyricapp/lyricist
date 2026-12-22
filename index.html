@@ -1915,7 +1915,7 @@ const BANKS={
   sfx:[["Mixkit","https://mixkit.co/free-sound-effects/"],["Pixabay SFX","https://pixabay.com/sound-effects/"],["SoundBible","https://soundbible.com/"]],
   loop:[["Looperman","https://www.looperman.com/"],["Splice (gratis)","https://splice.com/sounds/free-samples"]]
 };
-const SCAT=[["acct","user","#d98a3d","sAcct"],["data","disk","#c99a3e","bkT"],["gen","globe","#7d8a99","sGen"],["disp","screen","#4fa3c4","sDisp"],["play","play","#e8873c","sPlay"],["tips","bulb","#e0a040","sTips"],["help","help","#5aa0c8","sHelp"],["ads","spark","#f0b46a","adsT"]];
+const SCAT=[["acct","user","#d98a3d","sAcct"],["data","disk","#c99a3e","bkT"],["gen","globe","#7d8a99","sGen"],["disp","screen","#4fa3c4","sDisp"],["play","play","#e8873c","sPlay"],["tips","bulb","#e0a040","sTips"],["help","help","#5aa0c8","sHelp"],["ads","spark","#f0b46a","adsT"],["legal","file","#f0b46a","lgT"]];
 const SMAP={acct:"acct",push:"acct",lang:"gen",wlang:"gen",theme:"disp",text:"disp",player:"play",backup:"data",tips:"tips",help:"help"};
 const SETK=[["acct","sAcct"],["tips","sTips"],["help","sHelp"],["lang","language"],["theme","theme"],["text","textsize"],["player","playermode"],["wlang","wlang"],["backup","backup"],["push","pushT"]];
 const ACCEPT="audio/*,video/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.mp4,.mov,.webm,.mkv";
@@ -3077,10 +3077,10 @@ function setV(){
   const row=(k,l,b)=>`<div class="card${V.flash===k?" on":""}"><b>${t(l)}</b>${b}</div>`;
   const dir=V.sdir;V.sdir=null;
   if(!V.sset){
-    const sub={tips:TIP().on?t("abOn"):t("abOff"),help:"",gen:LANGS[L],disp:t(TH),play:t(S.bub?"bubble":S.mini?"miniP":S.dock?"fix":"float"),data:AB().on?t("abOn"):t("abOff"),acct:ACCT.email||"",ads:""};
+    const sub={tips:TIP().on?t("abOn"):t("abOff"),help:"",gen:LANGS[L],disp:t(TH),play:t(S.bub?"bubble":S.mini?"miniP":S.dock?"fix":"float"),data:AB().on?t("abOn"):t("abOff"),acct:ACCT.email||"",ads:"",legal:""};
     if(window.AD&&window.AD.admin===null&&typeof UID!=="undefined"&&UID&&typeof NSX!=="undefined"&&NSX!==":guest")window.adCheck();
     const li=(act,v,icn,c,lbl,val)=>`<button class="srow" data-a="${act}" data-v="${v}"><span class="sic" style="--c:${c}">${ic(icn)}</span><span class="sm1"><b>${t(lbl)}</b></span>${val?`<span class="mut sval">${esc(val)}</span>`:""}${ic("next","flip")}</button>`;
-    $("#app").innerHTML=head("settings")+`<div class="sgl${dir==="back"?" sback":""}"><div class="sgrp">${SCAT.filter(([k])=>k!=="ads"||(window.AD&&window.AD.admin===true)).map(([k,i,c,l])=>li("scat",k,i,c,l,sub[k])).join("")}</div>
+    $("#app").innerHTML=head("settings")+`<div class="sgl${dir==="back"?" sback":""}"><div class="sgrp">${SCAT.filter(([k])=>(k!=="ads"||(window.AD&&window.AD.admin===true))&&(k!=="legal"||(window.lgFounder&&window.lgFounder()))).map(([k,i,c,l])=>li("scat",k,i,c,l,sub[k])).join("")}</div>
     <div class="sgrp">${li("tab","artist","user","#e8667d","artist",S.artist.name||"")}${li("trash","","trash","#8a8078","trash",S.trash.length?String(S.trash.length):"")}</div></div>`+legal();
     V.flash=null;return;
   }
@@ -3098,6 +3098,7 @@ function setV(){
     return `<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#d98a3d">${ic("user")}</span><b>${t("sAcct")}</b></div><p>${ACCT.email?t("acIn")+" <b>"+esc(ACCT.email)+"</b>":t("acNone")}</p><p class="mut bkl">${t("acSep")}</p><div class="bkb"><button class="pill${kp?" on":""}" data-a="keept">${t("acKeep")}: ${kp?t("abOn"):t("abOff")}</button></div>${V.cf==="lgo"?`<p>${t("lgoWarn")}</p><div class="bkb"><button class="pill" data-a="bk">${ic("down")}${t("bkExport")}</button><button class="pri" data-a="lgoGo">${ic("out")}${t("lgo")}</button></div>`:`<div class="bkb"><button class="pill" data-a="lgo">${ic("out")}${t("lgo")}</button></div>`}</div>`+typeCard+(window.pushCard?pushCard():"");};  C2.help=()=>`<div class="card"><b>${t("helpGest")}</b><div class="hlp">${HINTS.map(([k,l,icn])=>`<div class="hli">${ic(icn)}<span>${t(l)}</span></div>`).join("")}</div><div class="row"><button class="pill" data-a="hintsreset">${ic("bulb")}${t("hintsReset")}</button></div></div><button class="card stcard" data-a="fb">${ic("pencil")}<span class="sm1"><b>${t("fbT")}</b><span class="mut">${t("fbSub")}</span></span>${ic("next","flip")}</button><button class="card stcard lrn" data-a="scat" data-v="data"><span class="sti">${ic("disk")}</span><span class="sm1"><b>${t("bkT")}</b><span class="mut">${t("bkHelp")}</span></span>${ic("next","flip")}</button><button class="card stcard" data-a="learnopen">${ic("book")}<span class="sm1"><b>${t("learn")}</b><span class="mut">${t("learnSub")}</span></span>${ic("next","flip")}</button>`;
   C2.data=()=>`<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#c99a3e">${ic("disk")}</span><b>${t("bkT")}</b></div><p>${t("bkWhat")}</p><p class="mut">${t("bkIncl")}</p>${iosSafariTab()?`<p class="bkw">${t("bkIOS")}</p>`:""}<p class="mut bkl" id="stq"></p><div class="bkb"><button class="pri" data-a="bk">${ic("down")}${t("bkExport")}</button><label class="pill">${ic("plus")}${t("bkImport")}<input type="file" accept=".zip,application/zip" data-c="restore" hidden></label></div><p class="mut bkl">${t("bkLast")}: ${abFmt(ABM.file)}</p></div>${abUI()}`;
   C2.ads=()=>{if(!window.AD||window.AD.admin!==true)return `<div class="card"><p class="mut">${window.adx?window.adx("none"):""}</p></div>`;setTimeout(()=>{try{window.adAdminLoad()}catch(e){}},0);return window.adPanel()};
+  C2.legal=()=>window.lgPanel?window.lgPanel():`<div class="card"><p class="mut">${t("lgT")}</p></div>`;
   $("#app").innerHTML=`<div class="eh"><button class="ib" data-a="sback" aria-label="${t("back")}">${ic("back","flip")}</button><div class="et"><h2>${t(cat[3])}</h2></div><span style="width:40px"></span></div><div class="${dir==="in"?"spush":""}">${C2[cat[0]]()}</div>`;
   V.flash=null;return;
   $("#app").innerHTML=head("settings")+
@@ -4101,7 +4102,7 @@ const awave=l=>{const pk=l.pk&&l.pk.length>3?l.pk:null,sd=(l.id||"a").split("").
 
 const OWNER="Ricardo Jesús Ngundia Mitogo",VER="0.3.9 beta",DATA_V=2;
 const LEGAL_TXT=[["Aviso legal",`Lyricist es una aplicación de composición musical en fase beta, desarrollada por ${OWNER}. La aplicación, su código, su diseño y su nombre pertenecen a su autor. Las letras, los audios y demás contenidos que publica cada usuario siguen siendo de su autor, que al publicarlos concede a Lyricist permiso para mostrarlos dentro de la app. El uso de Lyricist implica aceptar estos textos. La versión beta se ofrece tal cual, sin garantías, y puede cambiar o interrumpirse.`],["Privacidad",`Quién trata tus datos: ${OWNER}, autor de Lyricist. Contacto: applyricist@gmail.com.<br><br><b>Tu cuenta.</b> Puedes entrar con Google o con tu correo electrónico. Con Google recibimos tu nombre, tu correo y un identificador de Google para reconocerte (y tu foto de Google, si tu cuenta la tiene). Con tu correo, solo usamos esa dirección: te enviamos un código de un solo uso para entrar. Lyricist no guarda contraseñas. Al crear la cuenta eliges si eres oyente o artista, y lo puedes cambiar en Ajustes.<br><br><b>Modo invitado.</b> Si entras como invitado, no se guarda nada tuyo: ni canciones, ni audios, ni ajustes. Al cerrar la app, todo desaparece. La única excepción es el informe técnico anónimo si la app falla.<br><br><b>Tus canciones.</b> Se guardan en tu dispositivo y, si tienes sesión iniciada, se sincronizan con tu cuenta para que las tengas en todos tus dispositivos. Con tus audios pasa lo mismo, como se explica en el apartado «Audios».<br><br><b>Tu perfil público.</b> Solo existe si lo activas, y muestra lo que tú escribes: nombre artístico, @usuario, foto, estilo, enlaces y demás campos del perfil. La ciudad la escribes tú a mano; la app no usa tu ubicación GPS. La ciudad solo se comparte para la función «cerca» si la activas, y puedes cambiarla o borrarla cuando quieras.<br><br><b>Lo que publicas.</b> Las letras publicadas, las colecciones públicas, los beats, los versos en cadenas y duelos, las participaciones en retos, las opiniones, las reacciones, los seguidores y los avisos se guardan asociados a tu cuenta. Si pones tu perfil en privado, tu contenido público deja de mostrarse.<br><br><b>Colaboraciones privadas.</b> Si invitas a otro artista a trabajar en una canción, la copia compartida solo es visible para vosotros dos. No aparece en Explorar, duelos ni perfiles. La otra persona no ve la letra hasta que acepta la invitación. Publicarla requiere que ambos estéis de acuerdo, y la canción pública muestra el crédito de los dos. Si la colaboración termina, cada uno conserva lo suyo: el dueño conserva su canción y el invitado deja de ver la copia compartida.<br><br><b>Audios.</b> Tus audios de la biblioteca (los beats y demás archivos que subes o conviertes) y tus tomas de voz se guardan en tu dispositivo y, si tienes sesión iniciada, se sube automáticamente una copia a un almacenamiento privado de Supabase en la Unión Europea (Irlanda), para que no se pierdan si cambias de móvil o si el navegador borra su almacenamiento, y para que puedas escucharlos en tus otros dispositivos. Incluye también los audios que ya tuvieras guardados antes de esta actualización: la primera vez que abras la app con tu sesión iniciada, se copiarán a la nube. La copia es privada: solo se puede acceder a ella con tu cuenta y no se muestra a nadie más. Los archivos muy grandes (más de 50 MB) se quedan solo en tu dispositivo. Lo mismo vale para la imagen de portada que prepares en el diseñador de portadas. Si borras un audio definitivamente (al vaciar la papelera, o cuando lleva 30 días en ella), se elimina de tu dispositivo y de la nube. Los audios que publicas en collabs y beats se guardan también en almacenamiento privado y se reproducen con enlaces temporales; si los borras, sus archivos se eliminan. Nunca grabamos audio sin que tú lo grabes o lo subas. En modo invitado no se sube nada a la nube: los audios de invitado solo viven mientras la app está abierta y desaparecen al cerrarla.<br><br><b>Notificaciones push.</b> Solo si las activas, guardamos la dirección de entrega de tu navegador y sus claves, asociadas a tu cuenta, para enviarte avisos. Los entrega el servicio de notificaciones de tu navegador o dispositivo (Apple, Google o Mozilla). Puedes desactivarlas en Ajustes, y al desactivarlas se borra esa suscripción.<br><br><b>Registro de errores.</b> Cuando la app falla, se envía un informe técnico anónimo (el mensaje y la traza del error, la página donde ocurrió, la versión de la app y el tipo de navegador) para poder arreglarlo. Está diseñado para no incluir tu identificador, tu correo ni lo que escribes. Cuando el micrófono no se puede usar (por ejemplo, si el permiso está denegado o el micrófono está ocupado), se envía un aviso técnico parecido con el nombre técnico del fallo, la página, la versión y el tipo de navegador, para poder corregir los problemas de grabación en cada modelo de móvil. Nunca incluye el audio ni nada de lo que grabes.<br><br><b>Comentarios y denuncias.</b> Si nos envías un comentario, guardamos tu mensaje junto con tu correo de cuenta, la versión de la app, el idioma y datos técnicos del dispositivo, para responderte. Si denuncias un perfil, guardamos tu denuncia y tu cuenta, para poder moderar. Si bloqueas a una persona, guardamos ese bloqueo para que dejéis de veros e interactuar; puedes deshacerlo cuando quieras.<br><br><b>Almacenamiento en tu dispositivo.</b> No usamos cookies de seguimiento. Solo usamos el almacenamiento local necesario para tu sesión, tus ajustes, tus canciones y recordar qué anuncios has descartado. El botón del canal de WhatsApp abre un servicio externo (WhatsApp, de Meta); si lo tocas, se aplican sus propias políticas.<br><br><b>Medición de visitas.</b> Para saber cuántas personas visitan Lyricist y qué páginas se leen, usamos Umami, una herramienta de medición que no usa cookies ni identifica a las personas. Recoge solo datos agregados y anónimos: páginas visitadas, país aproximado, tipo de dispositivo y navegador, y la página desde la que llegaste. No guarda tu dirección IP ni permite seguirte entre sitios web, y respeta la señal «No rastrear» de tu navegador. Las estadísticas son privadas, solo las ve el responsable de Lyricist, y se conservan seis meses. Puedes bloquear esta medición con cualquier bloqueador de contenido sin que Lyricist deje de funcionar.<br><br><b>Proveedores.</b> Google, si entras con Google. Supabase, para el inicio de sesión, el envío de los códigos de acceso por correo, la base de datos, los archivos (incluida la copia privada de tus audios) y las notificaciones (datos alojados en la Unión Europea, Irlanda). Vercel, que aloja la web y puede registrar datos técnicos de conexión, como la dirección IP, por seguridad. Apple, Google o Mozilla, solo si activas las notificaciones push. Y si abres un perfil con música enlazada, los reproductores de Spotify, YouTube (en su modo sin cookies), Apple Music o SoundCloud pueden cargarse y tratar datos según sus propias políticas. No vendemos ni cedemos tus datos a nadie más; algunos proveedores pueden tratar datos fuera de la Unión Europea con las garantías que exige la ley europea.<br><br><b>Por qué podemos usarlos.</b> Porque son necesarios para que la app funcione (tu cuenta, tus canciones y lo que publicas); porque tú lo autorizas al activarlo (tu perfil público, la función «cerca» y las notificaciones push); y por interés legítimo en que la app sea segura y funcione bien (informes de error, moderación y registros técnicos).<br><br><b>Cuánto tiempo.</b> Mientras mantengas tu cuenta o tu contenido publicado. La copia en la nube de tus audios se conserva mientras mantengas tu cuenta y el audio en tu biblioteca: al borrar el audio definitivamente, o al borrar tu cuenta, esa copia se elimina. Guardamos copias de seguridad periódicas de los datos de las tablas (cuentas, canciones y publicaciones; no incluyen los archivos de audio), que se conservan un máximo de 4 semanas; los datos borrados desaparecen de ellas al renovarse.<br><br><b>Borrar tu cuenta.</b> En Ajustes, en «Privacidad y datos», toca «Eliminar mi cuenta y todos mis datos» y vuelve a tocar para confirmar. Se borran tu cuenta y tu registro de acceso, tu perfil, tus canciones sincronizadas, lo que hayas publicado, tus audios (incluida su copia en la nube), tus avisos y tus datos del dispositivo. No se puede deshacer: exporta antes una copia de seguridad. Sin la app, escribe a applyricist@gmail.com desde el correo de tu cuenta con el asunto «Borrar mi cuenta»; lo haremos en un máximo de 30 días. Quedan solo excepciones mínimas: las copias de seguridad (máximo 4 semanas), las denuncias sobre tu cuenta y registros mínimos de actividad compartida (como el resultado de un duelo, ya sin tus letras ni tus audios), por seguridad y moderación.<br><br><b>Tus derechos.</b> Puedes pedir el acceso, la rectificación, la supresión, la portabilidad o la limitación de tus datos, u oponerte a su uso, desde la propia app o escribiendo al correo de contacto. Si crees que no hemos atendido bien tu petición, puedes reclamar ante la Agencia Española de Protección de Datos.<br><br><b>Menores.</b> Si tienes menos de 14 años, usa Lyricist con permiso de tus padres o tutores.<br><br><b>Cambios.</b> Esta política puede actualizarse. La versión vigente es la publicada en <a href="./privacidad.html" target="_blank" rel="noopener">lyricist.es/privacidad.html</a>, y este texto recoge lo mismo dentro de la app.`],["Condiciones de uso","Eres responsable del contenido que publiques: debe ser tuyo o contar con permiso de su autor. Queda prohibido publicar contenido ilegal, que vulnere derechos de terceros o que acose o dañe a otras personas. Ante una denuncia, podemos retirar el contenido y, en casos graves, limitar la cuenta. Eres responsable de la actividad realizada con tu cuenta. La versión beta se ofrece sin garantías y puede cambiar o interrumpirse."]];
-const legal=()=>`<div class="legal"><b>Lyricist</b><span>${t("version")} ${VER}</span><span>© 2026 ${OWNER}</span><span>${t("rights")}</span><div class="lgd">${LEGAL_TXT.map(([h,b])=>`<details><summary>${h}</summary><p>${b}</p></details>`).join("")}</div><span class="lgn">Actualizado: diciembre de 2026</span></div>`;
+const legal=()=>{const items=window.lgItems?window.lgItems():LEGAL_TXT;const upd=window.lgUpdated?window.lgUpdated():"Actualizado: diciembre de 2026";const body=b=>window.lgBodyHTML?window.lgBodyHTML(b):`<p>${b}</p>`;return `<div class="legal"><b>Lyricist</b><span>${t("version")} ${VER}</span><span>© 2026 ${OWNER}</span><span>${t("rights")}</span><div class="lgd">${items.map(([h,b])=>`<details><summary>${h}</summary><div class="lgb">${body(b)}</div></details>`).join("")}</div><span class="lgn">${upd}</span></div>`};
 let lastAct={k:"",t:0};const FASTA=new Set(["ksp","fatog","labpick","rstep","rins","fx","fz","fclr","fal","fscope","skb","skf","fsw","fcp","stbar"]);
 Object.assign(D,{
 miniP:"Mini|Mini|迷你|مصغّر|Mini",
@@ -8513,6 +8514,7 @@ const FSN=["S","M","L","XL"];
   ${grp(nx("cData"),row("scat","data","disk","#c99a3e",t("bkT"),AB().on?t("abOn"):t("abOff"))+row("tab","artist","user","#e8667d",nx("artistP"),a.name||"")+row("trash","","trash","#8a8078",t("trash"),S.trash.length?String(S.trash.length):""))}
   ${grp(nx("cHelp"),row("scat","help","help","#5aa0c8",t("sHelp"),"")+row("fb","","pencil","#e0a040",t("fbT"),"")+row("tourgo","","star","#e8873c",dxl("tour"),""))}
   ${window.AD&&window.AD.admin===true?grp(t("adsT"),row("scat","ads","spark","#f0b46a",t("adsT"),"")):""}
+  ${window.lgFounder&&window.lgFounder()?grp(t("lgT"),row("scat","legal","file","#f0b46a",t("lgT"),"")):""}
   </div>`+legal();
   V.flash=null;
 }}
@@ -9922,6 +9924,171 @@ try{const _bk=A.back;if(_bk)A.back=(...a)=>{PC.flushAll();return _bk(...a)}}catc
 addEventListener("pagehide",()=>PC.flushAll());
 setInterval(()=>{if(pcSigned()&&UID&&UID!==PC._uid)PC.load(true).then(()=>{if(V.name==="web"&&!V.modal)render()})},3000);
 setTimeout(()=>PC.load(),1200);
+
+/* ---------- editor de textos legales (solo fundador) ---------- */
+/* Los textos de la sección legal viven en public.legal_texts y se editan
+   desde Ajustes sin desplegar código. La escritura va por la RPC
+   save_legal_text, que comprueba en el servidor que quien guarda es la
+   cuenta del fundador; aquí solo se decide si la sección se muestra.
+   Si la red falla, la sección usa los textos incluidos en el código. */
+Object.assign(D,{
+lgT:"Textos legales|Legal texts|法律文本|النصوص القانونية|Teks hukum|Textes juridiques",
+lgEdit:"Editar|Edit|编辑|تحرير|Ubah|Modifier",
+lgTitle:"Título|Title|标题|العنوان|Judul|Titre",
+lgBody:"Texto|Text|文本|النص|Isi|Texte",
+lgPrev:"Vista previa|Preview|预览|معاينة|Pratinjau|Aperçu",
+lgSave:"Guardar y publicar|Save and publish|保存并发布|حفظ ونشر|Simpan dan terbitkan|Enregistrer et publier",
+lgConfirm:"Esto se publica al instante en la app para todo el mundo. Toca otra vez para confirmar.|This publishes instantly in the app for everyone. Tap again to confirm.|这将立即在应用中向所有人发布。再次点按确认。|سيُنشَر هذا فورًا في التطبيق للجميع. انقر مرة أخرى للتأكيد.|Ini langsung diterbitkan di aplikasi untuk semua orang. Ketuk lagi untuk mengonfirmasi.|Ceci est publié instantanément dans l'app pour tout le monde. Touchez à nouveau pour confirmer.",
+lgSaved:"Texto legal publicado|Legal text published|法律文本已发布|تم نشر النص القانوني|Teks hukum diterbitkan|Texte juridique publié",
+lgErr:"No se pudo guardar. Revisa tu conexión e inténtalo otra vez.|Could not save. Check your connection and try again.|无法保存。请检查连接后重试。|تعذّر الحفظ. تحقق من الاتصال وحاول مجددًا.|Tidak dapat menyimpan. Periksa koneksi dan coba lagi.|Impossible d'enregistrer. Vérifiez la connexion et réessayez.",
+lgHist:"Historial|History|历史记录|السجل|Riwayat|Historique",
+lgRestore:"Restaurar|Restore|恢复|استعادة|Pulihkan|Restaurer",
+lgRestored:"Versión restaurada y publicada|Version restored and published|版本已恢复并发布|تمت استعادة النسخة ونشرها|Versi dipulihkan dan diterbitkan|Version restaurée et publiée",
+lgNoHist:"Todavía no hay versiones anteriores.|No previous versions yet.|暂无以前的版本。|لا توجد نسخ سابقة بعد.|Belum ada versi sebelumnya.|Aucune version précédente pour le moment.",
+lgUpdated:"Actualizado|Updated|更新于|آخر تحديث|Diperbarui|Mis à jour",
+lgLangNote:"Si un idioma no tiene texto, la app muestra el español.|If a language has no text, the app shows Spanish.|如果某种语言没有文本，应用会显示西班牙语。|إذا لم يكن للغة نص، يعرض التطبيق الإسبانية.|Jika bahasa tidak memiliki teks, aplikasi menampilkan bahasa Spanyol.|Si une langue n'a pas de texte, l'app affiche l'espagnol.",
+lgEmpty:"Escribe el título y el texto antes de guardar.|Write the title and text before saving.|保存前请填写标题和文本。|اكتب العنوان والنص قبل الحفظ.|Tulis judul dan isi sebelum menyimpan.|Écrivez le titre et le texte avant d'enregistrer.",
+lgClose:"Cerrar editor|Close editor|关闭编辑器|إغلاق المحرر|Tutup editor|Fermer l'éditeur",
+lgHint:"Escribe normal: deja una línea en blanco entre apartados y empieza los encabezados con ##.|Write normally: leave a blank line between sections and start headings with ##.|正常书写：段落之间空一行，标题以 ## 开头。|اكتب بشكل طبيعي: اترك سطرًا فارغًا بين الأقسام وابدأ العناوين بـ ##.|Tulis seperti biasa: beri baris kosong antar bagian dan awali judul dengan ##.|Écrivez normalement : une ligne vide entre les sections et les titres commencent par ##."
+});
+const LGXF="3bc4c63b-08a4-4867-b89d-1e4f5282556e";
+const LGXK=[["aviso_legal",0],["privacidad",1],["condiciones",2]];
+const LGX={rows:null,loaded:false,busy:false,edit:null,lang:"es",draft:null,hist:null,histBusy:false,cf:null};
+const lgEsc=x=>String(x==null?"":x).replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+window.lgBodyHTML=b=>String(b||"").split(/<br\s*\/?>\s*<br\s*\/?>/).map(p=>p.trim()).filter(Boolean).map(p=>{
+  const m=p.match(/^<b>([\s\S]*?)<\/b>\s*([\s\S]*)$/);
+  return m?`<h4>${m[1]}</h4>${m[2]?`<p>${m[2]}</p>`:""}`:`<p>${p}</p>`;
+}).join("");
+const lgToPlain=b=>String(b||"").split(/<br\s*\/?>\s*<br\s*\/?>/).map(p=>{
+  p=p.trim().replace(/<a\s+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g,"[$2]($1)");
+  const m=p.match(/^<b>([\s\S]*?)<\/b>\s*([\s\S]*)$/);
+  return m?("## "+m[1].trim()+(m[2]?"\n"+m[2].trim():"")):p;
+}).join("\n\n");
+const lgFromPlain=t=>String(t||"").split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean).map(p=>{
+  const lines=p.split("\n").map(x=>x.trim()).filter(Boolean);
+  let head="";
+  if(lines[0]&&lines[0].startsWith("## ")){head=lines.shift().slice(3).trim()}
+  let body=lgEsc(lines.join(" ")).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  return head?("<b>"+lgEsc(head)+"</b>"+(body?" "+body:"")):body;
+}).join("<br><br>");
+window.lgToPlain=lgToPlain;window.lgFromPlain=lgFromPlain;
+window.lgFounder=()=>typeof UID!=="undefined"&&UID===LGXF&&!GUEST;
+const lgRow=(k,lang)=>(LGX.rows||[]).find(r=>r.key===k&&r.lang===lang)||null;
+window.lgItems=()=>{
+  if(!LGX.loaded&&!LGX.busy)setTimeout(()=>lgLoad(),0);
+  if(!LGX.rows)return LEGAL_TXT;
+  return LGXK.map(([k,i])=>{const r=lgRow(k,LC[L])||lgRow(k,"es");return r?[r.title,r.body]:LEGAL_TXT[i]});
+};
+window.lgUpdated=()=>{
+  if(!LGX.rows||!LGX.rows.length)return "Actualizado: diciembre de 2026";
+  const mx=Math.max(...LGX.rows.map(r=>Date.parse(r.updated_at)||0));
+  if(!mx)return "Actualizado: diciembre de 2026";
+  try{return t("lgUpdated")+": "+new Intl.DateTimeFormat(LC[L],{day:"numeric",month:"long",year:"numeric"}).format(new Date(mx))}
+  catch(e){return t("lgUpdated")+": "+new Date(mx).toISOString().slice(0,10)}
+};
+async function lgLoad(force){
+  if(LGX.busy||(LGX.loaded&&!force))return;
+  const c=window.lyricSB;if(!c)return;
+  LGX.busy=true;
+  try{
+    const r=await c.from("legal_texts").select("key,lang,title,body,updated_at");
+    if(!r.error&&Array.isArray(r.data)&&r.data.length){
+      LGX.rows=r.data;LGX.loaded=true;
+      if(typeof V!=="undefined"&&V.name==="settings")render();
+    }
+  }catch(e){}
+  LGX.busy=false;
+}
+async function lgHistLoad(){
+  if(LGX.histBusy||!window.lgFounder())return;
+  const c=window.lyricSB;if(!c)return;
+  LGX.histBusy=true;
+  try{
+    const r=await c.from("legal_texts_history").select("id,key,lang,title,archived_at").order("archived_at",{ascending:false}).limit(30);
+    if(!r.error&&Array.isArray(r.data)){LGX.hist=r.data;if(typeof V!=="undefined"&&V.name==="settings"&&V.sset==="legal")render()}
+  }catch(e){}
+  LGX.histBusy=false;
+}
+const lgDate=iso=>{try{return new Intl.DateTimeFormat(LC[L],{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(new Date(iso))}catch(e){return String(iso||"").slice(0,16)}};
+const lgKeyName=k=>{const r=lgRow(k,LC[L])||lgRow(k,"es");if(r)return r.title;const f=LGXK.find(x=>x[0]===k);return f?LEGAL_TXT[f[1]][0]:k};
+window.lgPanel=()=>{
+  if(!window.lgFounder())return `<div class="card"><p class="mut">${t("lgT")}</p></div>`;
+  if(!LGX.loaded)setTimeout(()=>lgLoad(true),0);
+  if(LGX.hist===null)setTimeout(()=>lgHistLoad(),0);
+  const list=LGXK.map(([k,i])=>{
+    const langs=(LGX.rows||[]).filter(r=>r.key===k).map(r=>r.lang);
+    const r=lgRow(k,"es");
+    return `<div class="lgrow"><div class="lgm"><b>${lgEsc(lgKeyName(k))}</b><span class="mut">${langs.length?langs.map(x=>x.toUpperCase()).join(" · "):"ES"}${r?" · "+lgEsc(lgDate(r.updated_at)):""}</span></div><button class="pill" data-a="lgedit" data-v="${k}">${ic("pencil")}${t("lgEdit")}</button></div>`;
+  }).join("");
+  let ed="";
+  if(LGX.edit){
+    const k=LGX.edit,lang=LGX.lang;
+    const row=lgRow(k,lang);
+    const d=(LGX.draft&&LGX.draft.key===k&&LGX.draft.lang===lang)?LGX.draft:null;
+    const title=d?d.title:(row?row.title:"");
+    const body=d?d.body:lgToPlain(row?row.body:"");
+    const cf=LGX.cf==="s:"+k+":"+lang;
+    ed=`<div class="card lgform"><b>${lgEsc(lgKeyName(k))}</b>
+      <div class="row lgpills">${LC.map((c,i)=>`<button class="pill${c===lang?" on":""}" data-a="lglang" data-v="${c}">${LANGS[i]}</button>`).join("")}</div>
+      <p class="mut">${t("lgLangNote")}</p>
+      <label class="fl">${t("lgTitle")}<input id="lgf-title" maxlength="200" value="${lgEsc(title)}"></label>
+      <label class="fl">${t("lgBody")}<textarea class="nt lgta" id="lgf-body">${lgEsc(body)}</textarea></label><p class="mut">${t("lgHint")}</p>
+      <div class="lgpv"><span class="mut">${t("lgPrev")}</span><div class="legal lgprev"><div class="lgd"><details open><summary id="lgp-t">${lgEsc(title)}</summary><div class="lgb" id="lgp-b">${window.lgBodyHTML(lgFromPlain(body))}</div></details></div></div></div>
+      ${cf?`<p class="lgwarn">${t("lgConfirm")}</p>`:""}
+      <div class="row"><button class="pri" data-a="lgsave">${ic("check")}${t("lgSave")}</button><button class="pill" data-a="lgclose">${t("lgClose")}</button></div>
+    </div>`;
+  }
+  const hist=(LGX.hist&&LGX.hist.length)?LGX.hist.map(h=>`<div class="lgrow"><div class="lgm"><b>${lgEsc(h.title)}</b><span class="mut">${lgEsc(lgKeyName(h.key))} · ${lgEsc(String(h.lang).toUpperCase())} · ${lgEsc(lgDate(h.archived_at))}</span></div><button class="pill${LGX.cf==="r:"+h.id?" on":""}" data-a="lgrestore" data-v="${h.id}">${t("lgRestore")}</button></div>`).join(""):`<p class="mut">${t("lgNoHist")}</p>`;
+  return `<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#f0b46a">${ic("file")}</span><b>${t("lgT")}</b></div>${list}</div>`
+    +ed
+    +`<div class="card"><b>${t("lgHist")}</b>${LGX.cf&&LGX.cf.startsWith("r:")?`<p class="lgwarn">${t("lgConfirm")}</p>`:""}${hist}</div>`;
+};
+document.addEventListener("input",e=>{
+  if(!e.target||(e.target.id!=="lgf-title"&&e.target.id!=="lgf-body"))return;
+  const ti=document.getElementById("lgf-title"),bo=document.getElementById("lgf-body");
+  if(!ti||!bo)return;
+  LGX.draft={key:LGX.edit,lang:LGX.lang,title:ti.value,body:bo.value};
+  LGX.cf=null;
+  const pt=document.getElementById("lgp-t"),pb=document.getElementById("lgp-b");
+  if(pt)pt.textContent=ti.value;
+  if(pb)pb.innerHTML=window.lgBodyHTML(lgFromPlain(bo.value));
+});
+Object.assign(A,{
+  lgedit:(id,v)=>{LGX.edit=v;LGX.lang=lgRow(v,LC[L])?LC[L]:"es";LGX.cf=null;render()},
+  lglang:(id,v)=>{LGX.lang=v;LGX.cf=null;render()},
+  lgclose:()=>{LGX.edit=null;LGX.cf=null;render()},
+  lgsave:async()=>{
+    const ti=document.getElementById("lgf-title"),bo=document.getElementById("lgf-body");
+    if(!ti||!bo||!LGX.edit)return;
+    const title=ti.value.trim(),body=lgFromPlain(bo.value);
+    if(!title||!body){msgErr(t("lgEmpty"));return}
+    const cfk="s:"+LGX.edit+":"+LGX.lang;
+    if(LGX.cf!==cfk){LGX.draft={key:LGX.edit,lang:LGX.lang,title:ti.value,body:bo.value};LGX.cf=cfk;render();return}
+    const c=window.lyricSB;
+    if(!c||!navigator.onLine){msgErr(t("lgErr"));return}
+    try{
+      const r=await c.rpc("save_legal_text",{p_key:LGX.edit,p_lang:LGX.lang,p_title:title,p_body:body});
+      if(r.error)throw r.error;
+      LGX.cf=null;LGX.draft=null;
+      await lgLoad(true);LGX.hist=null;lgHistLoad();
+      msgOk(t("lgSaved"));render();
+    }catch(e){msgErr(t("lgErr"))}
+  },
+  lgrestore:async(id,v)=>{
+    const cfk="r:"+v;
+    if(LGX.cf!==cfk){LGX.cf=cfk;render();return}
+    const c=window.lyricSB;
+    if(!c||!navigator.onLine){msgErr(t("lgErr"));return}
+    try{
+      const r=await c.rpc("restore_legal_text",{p_id:+v});
+      if(r.error)throw r.error;
+      LGX.cf=null;LGX.draft=null;
+      await lgLoad(true);LGX.hist=null;lgHistLoad();
+      msgOk(t("lgRestored"));render();
+    }catch(e){msgErr(t("lgErr"))}
+  }
+});
+setTimeout(()=>lgLoad(),900);
 </script>
 
 <script defer src="./umami-loader.js"></script>
