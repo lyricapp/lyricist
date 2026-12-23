@@ -2991,7 +2991,7 @@ function qfSync(){const cur=qfCur();document.querySelectorAll('.qfr [data-a="qf"
   const ln=document.querySelector(".flabn");if(ln){const tx=V.color&&lbl(V.color);ln.textContent=tx||"";ln.style.display=tx?"":"none"}
   fBadge()}
 function fres(){const c=S.folders.find(f=>f.id===V.lf),none=V.lf==="none";if(!c&&!none)return;const raw=S.songs.filter(x=>none?!x.folder:x.folder===V.lf),Ls=sortS(raw.filter(fMatch)),el=$("#fres");if(!el)return;
-  el.innerHTML=(V.clip?`<button class="pill" style="width:100%;margin:0 0 10px" data-a="spaste">${ic("plus")}${t("pasteHere")}</button>`:"")+(Ls.length?listWrap(Ls):(raw.length&&fAny()?`<p class="mut empty">${t("nomatch")}</p><div class="row" style="justify-content:center"><button class="pill" data-a="fclear">${t("clearF")}</button></div>`:emptyCard(t("folderEmpty"),false)))}
+  el.innerHTML=(V.clip?`<button class="pill" style="width:100%;margin:0 0 10px" data-a="spaste">${ic("plus")}${t("pasteHere")}</button>`:"")+(Ls.length?listWrap(Ls):(raw.length&&fAny()?`<div class="card emptyres">${ic("search")}<p class="mut">${t("nomatch")}</p><button class="pill" data-a="fclear">${t("clearF")}</button></div>`:emptyCard(t("folderEmpty"),false)))}
 function listUI(anchorEl){anch(anchorEl||document.querySelector(".qfr")||document.querySelector(".sr"),()=>{qfSync();const r=$("#res");if(r){res();asy(r)}else if($("#fres")){fres();asy($("#fres"))}gas(0);gKick()})}
 function tagUI(f){const caps=document.querySelectorAll(".ftag .cap");if(caps[1])caps[1].innerHTML=`${t("fTagT")}${f.tag&&lbl(f.tag)?` · <b>${esc(lbl(f.tag))}</b>`:""}`;const b=document.querySelector('[data-a="labbub"][data-v="f"]');if(b){const tp=document.createElement("div");tp.innerHTML=dots2("ftag",f.id,f.tag||"","f");b.replaceWith(tp.firstElementChild)}}
 function nbCard(){const n1=S.songs.filter(s=>(+((s.info||{}).status)||0)===1).length,nb=S.songs.filter(s=>!(s.beats||[]).some(Boolean)).length,nd=S.songs.filter(dormP).length,np=S.songs.filter(s=>(+((s.info||{}).status)||0)===3).length;
@@ -3097,9 +3097,12 @@ function res(){
   if(grouped){[1,0,2,3].forEach(st=>{const G=Ls.filter(s=>(+((s.info||{}).status)||0)===st);if(!G.length)return;const w=G.reduce((n,s)=>n+sWords(s),0),off=!!(V.shelfOff&&V.shelfOff[st]);
     h+=`<section class="shsec${off?" off":""}" data-st="${st}"><button class="shelf" data-a="shelf" data-v="${st}" aria-expanded="${!off}" aria-label="${t("st"+st)}"><span class="badge" style="color:${STC[st]};background:${STC[st]}24">${t("st"+st)}</span><b>${G.length} ${G.length===1?t("oneSong"):t("songs")}</b><span class="mut">${w} ${t("words")}</span><span class="chv${off?"":" on"}">${ic("next")}</span></button><div class="shbody"><div class="shbin">${listWrap(G)}</div></div></section>`});const nb=nbCard();if(nb)h+=`<div class="grpfill">${nb}</div>`}
   else h+=listWrap(Ls);
-  if(!Ls.length&&!extra)h+=((q||fAny())?`<p class="mut empty">${t("nomatch")}</p>${fAny()?`<div class="row" style="justify-content:center"><button class="pill" data-a="fclear">${t("clearF")}</button></div>`:""}`:emptyCard(t("empty"),true));
-  const el=$("#res");el.classList.toggle("grp",!!grouped);if(!grouped)el.style.minHeight="";
-  const gfx=document.querySelector(".gfix");if(gfx)gfx.classList.toggle("on",!!grouped);
+  if(!Ls.length&&!extra)h+=((q||fAny())?`<div class="card emptyres">${ic("search")}<p class="mut">${t("nomatch")}</p>${fAny()?`<button class="pill" data-a="fclear">${t("clearF")}</button>`:""}</div>`:emptyCard(t("empty"),true));
+  const el=$("#res");el.classList.toggle("grp",!!grouped);
+  /* La cabecera de Componer no cambia de capa ni de fondo al filtrar o
+     quedarse sin resultados: siempre la misma capa fija con su espaciador,
+     y #res conserva su altura de pantalla (grpFit) para que nada salte. */
+  const gfx=document.querySelector(".gfix");if(gfx)gfx.classList.add("on");
   if(el._h===h){grpFit();grpSpacer();return}el._h=h;el.innerHTML=h;grpFit();grpSpacer();gObserve();
 }
 /* Ningún cambio de layout durante el desplazamiento: en Safari el colapso
@@ -3113,7 +3116,7 @@ let _scLast=0;addEventListener("scroll",()=>{_scLast=Date.now()},{passive:true})
    compartida, grpFit y grpSpacer se tragaban el turno el uno al otro y el
    espaciador podía quedarse sin actualizar tras un cambio de vista */
 function grpDefer(fn){if(Date.now()-_scLast<200){if(!fn._pend){fn._pend=1;setTimeout(()=>{fn._pend=0;fn()},220)}return true}return false}
-function grpFit(){if(grpDefer(grpFit))return;const el=document.querySelector("#res.grp");if(!el)return;const app=document.getElementById("app");const pb=parseFloat(getComputedStyle(app).paddingBottom)||0;const top=el.getBoundingClientRect().top+scrollY;const fh=window.__fullH?__fullH():innerHeight;const mh=Math.max(0,Math.round(fh-top-pb));if(Math.abs((parseFloat(el.style.minHeight)||0)-mh)>1)el.style.minHeight=mh+"px"}
+function grpFit(){if(grpDefer(grpFit))return;const el=document.querySelector("#res");if(!el)return;const app=document.getElementById("app");const pb=parseFloat(getComputedStyle(app).paddingBottom)||0;const top=el.getBoundingClientRect().top+scrollY;const fh=window.__fullH?__fullH():innerHeight;const mh=Math.max(0,Math.round(fh-top-pb));if(Math.abs((parseFloat(el.style.minHeight)||0)-mh)>1)el.style.minHeight=mh+"px"}
 /* Capa fija de agrupado: el espaciador reserva en el flujo la altura exacta de
    la capa (position:fixed), medida al pintar y al cambiar el tamaño de la
    ventana — nunca durante el desplazamiento, para que nada salte. */
@@ -3130,7 +3133,7 @@ function filterPanel(){
 }
 function home(){
   const n=(V.color?1:0)+(V.ord!=="recent"&&V.ord!=="man"?1:0)+(V.st!==""?1:0)+(V.gen?1:0)+(V.fold?1:0)+(V.aud?1:0)+(V.qf?1:0);
-  const gf=!!(V.grp&&!V.q&&!fAny());
+  const gf=true;
   $("#app").innerHTML=`<div class="gsp${gf?" on":""}" aria-hidden="true" style="height:${window.__gspH||0}px"></div><div class="gfix${gf?" on":""}"><div class="hd"><div class="hdtop">${hmb()}<h1 class="wm${introState!=="done"?" pre":""}" dir="ltr" lang="en" aria-label="Lyricist">${HL}${[..."yricist"].map((c,i)=>`<span class="lt" style="--i:${i+1}" aria-hidden="true">${c}</span>`).join("")}</h1><div class="row" style="margin:0;flex-wrap:nowrap">${(()=>{const mo=moodOf(),rb=mo?'<b class="rb"></b>':"";return `<span class="duo dh" style="--rc:${mo?mo[1]:"var(--ac)"}"><i class="rgl gw"><b class="ra"></b>${rb}</i><i class="rgl"><b class="ra"></b>${rb}</i><button class="ib avbtn" data-a="tab" data-v="artist" aria-label="${t("profile")}"${avStyle()}>${myAvIn()}</button>${mo?`<i class="mbd sm" data-a="moodcycle" data-lp="mood:0" style="--rc:${mo[1]}">${mji(mo[0])}</i>`:""}</span>`})()}</div></div>${S.artist.name?`<div class="artwrap"><span class="artnm2"><i class="artdot"></i><b class="artname">${esc(S.artist.name)}</b></span>${hkey()}</div>`:""}
   <div class="row sr"><div class="sbx">${ic("search")}<input class="q" data-i="search" placeholder="${t("search")}" value="${esc(V.q)}" aria-label="${t("search")}"><button class="ib fbtn${V.fp||n?" on":""}" data-a="fp" aria-label="${t("filters")}">${ic("filter")}${n?`<i class="bd">${n}</i>`:""}</button></div>${V.fp?`<div class="fscr" data-a="fp"></div>`+filterPanel():""}</div></div>
   ${qfRow()}</div>
