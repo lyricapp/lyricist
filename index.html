@@ -10088,12 +10088,14 @@ window.pcxModal=m=>{
     return;
   }
 };
-function pcInviteOv(){
+function pcInviteOv(err){
   const X=V.pcx;if(!X)return;
   const s=S.songs.find(x=>x.id===X.songId);
   const O=window.ov("pcxv",pct("invT"),10003);PC._ov=O;
-  O.body.innerHTML=`<p class="mut pcnote"><b>${esc(s?s.title||t("untitled"):"")}</b></p><div class="sbx exq">${ic("search")}<input id="pcq" class="q" type="search" placeholder="${pct("searchPh")}" value="${esc(X.q||"")}" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="${pct("searchPh")}"></div><div id="pcres">${pcResH()}</div><p class="mut pcnote">${pct("invNote")}</p><button class="pri pcfull" id="pcsend" data-a="pcxsend"${X.sel?"":" disabled"}>${ic("send")}${pct("send")}</button>`;
-  const q=O.body.querySelector("#pcq");if(q)setTimeout(()=>q.focus(),340);
+  const backBtn=O.el.querySelector(".xovx");if(backBtn){backBtn.setAttribute("aria-label",t("back"));backBtn.style.visibility="visible"}
+  O.body.innerHTML=`<p class="mut pcnote"><b>${esc(s?s.title||t("untitled"):pct("gone"))}</b></p>${err?`<p class="mut pcnote" id="pcerr" role="alert">${esc(err)}</p>`:`<p class="mut pcnote" id="pcerr" role="alert" hidden></p>`}<div class="sbx exq">${ic("search")}<input id="pcq" class="q" type="search" placeholder="${pct("searchPh")}" value="${esc(X.q||"")}" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="${pct("searchPh")}"></div><div id="pcres">${pcResH()}</div><p class="mut pcnote">${pct("invNote")}</p><button class="pri pcfull" id="pcsend" data-a="pcxsend"${X.sel?"":" disabled"}>${ic("send")}${pct("send")}</button><button class="pill pcfull" id="pcback">${ic("back","flip")}${t("back")}</button>`;
+  const bb=O.body.querySelector("#pcback");if(bb)bb.onclick=()=>{O.close();if(PC._ov===O)PC._ov=null};
+  const q=O.body.querySelector("#pcq");if(q&&!err)setTimeout(()=>q.focus(),340);
 }
 async function pcAfter(id,openIt){
   await PC.load(true);
@@ -10113,7 +10115,7 @@ Object.assign(A,{
       const beatId=(s.beats||[]).find(b=>b&&(S.lib||[]).some(l=>l.id===b&&!l.video));
       if(nid&&beatId){try{await pcShareTrack(nid,beatId)}catch(e){}}
       if(PC._ov){PC._ov.close();PC._ov=null}msgOk(pct("sent"));await PC.load(true);if(V.name==="web")render();
-    }catch(e){msgErr(pcErr(e))}
+    }catch(e){const m=pcErr(e);if(PC._ov&&document.getElementById("pcxv")){const n=document.getElementById("pcerr");if(n){n.textContent=m;n.hidden=false}else pcInviteOv(m)}else pcInviteOv(m);msgErr(m)}
   },
   pcxacc:async id=>{
     try{await pcRpc("pc_respond",{p_id:id,p_accept:true});msgOk(pct("accepted"));if(V.modal==="pcx"){V.modal=null;modal()}await pcAfter(id,true)}
