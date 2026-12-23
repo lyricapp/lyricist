@@ -14,9 +14,9 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;
 function isField(el){
   if(!el||!el.matches)return false;
   if(el.id==="ta"||el.classList.contains("ti"))return true;
-  if(el.matches('input[type="search"],input:not([type])')){
+  if(el.matches('input[type="search"],input:not([type]),input.q,[data-i="search"]')){
     var ph=(el.getAttribute("placeholder")||"").toLowerCase();
-    return /busc|search/.test(ph)||el.type==="search";
+    return /busc|search/.test(ph)||el.type==="search"||el.classList.contains("q")||el.dataset.i==="search";
   }
   return false;
 }
@@ -345,6 +345,11 @@ function hook(){
     if(isField(el))arm(el);
   });
 }
+/* Armar ANTES del foco: si inputmode llega en focusin, iOS ya decidió
+   abrir su teclado y coexisten. En pointerdown aún no hay foco. */
+document.addEventListener("pointerdown",function(e){
+  if(isField(e.target))arm(e.target);
+},true);
 document.addEventListener("focusin",function(e){
   if(isField(e.target)){arm(e.target);target=e.target;showDock(true);smartCaps();queueSug()}
   else if(e.target.matches&&e.target.matches("input,textarea,select,[contenteditable]")){
