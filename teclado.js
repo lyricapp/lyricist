@@ -57,6 +57,24 @@ function selRange(el){
   var n=(el.value||"").length;return[n,n];
 }
 function setSel(el,pos){try{el.selectionStart=el.selectionEnd=pos}catch(e){}}
+function beforeTail(el,n){
+  if(!el)return"";
+  if(el.id!=="ta"&&!el.isContentEditable)return (el.value||"").slice(Math.max(0,selRange(el)[0]-n),selRange(el)[0]);
+  var s=getSelection();
+  if(s&&s.rangeCount&&el.contains(s.getRangeAt(0).startContainer)){
+    var node=s.getRangeAt(0).startContainer,off=s.getRangeAt(0).startOffset,out="";
+    if(node.nodeType===3)out=node.textContent.slice(0,off);
+    else out=[].slice.call(node.childNodes,0,off).map(function(x){return x.textContent}).join("");
+    var cur=node;
+    while(out.length<n&&cur&&cur!==el){
+      var prev=cur.previousSibling;
+      while(prev&&out.length<n){out=prev.textContent+out;prev=prev.previousSibling}
+      cur=cur.parentNode;
+    }
+    return out.slice(-n);
+  }
+  return el.textContent.slice(-n);
+}
 function beforeCursor(el){
   if(el.id==="ta"||el.isContentEditable){
     var s=getSelection();
@@ -117,20 +135,20 @@ var lastSpace=0;
 function smartCaps(){
   var el=target||ta();if(!el||mode!=="letras")return;
   if(noCaps(el)){if(may&&!mayLock){may=false;paintKeys()}return}
-  var pre=beforeCursor(el);
+  var pre=beforeTail(el,24);
   var want=pre===""||/[.!?…]\s$/.test(pre)||/\n\s*$/.test(pre);
   if(want!==may&&!mayLock){may=want;paintKeys()}
 }
 function afterType(txt){
   if(txt===" "&&isMulti(target||ta())&&!noCaps(target||ta())){
     var now=Date.now(),el=target||ta();
-    if(now-lastSpace<450&&el&&/\S $/.test(beforeCursor(el))){
+    if(now-lastSpace<450&&el&&/\S $/.test(beforeTail(el,8))){
       del();del();insert(". ");lastSpace=0;return;
     }
     lastSpace=now;
   }
   if(may&&!mayLock&&/[a-záéíóúñü]/i.test(txt)){may=false;paintKeys()}
-  smartCaps();queueSug();queueLights();keepCaret();
+  smartCaps();queueSug();queueLights();if(!keepCaret._r)keepCaret._r=requestAnimationFrame(function(){keepCaret._r=0;keepCaret()});
 }
 function keepCaret(){
   try{var s=getSelection();if(s&&s.rangeCount){var r=s.getRangeAt(0).cloneRange();r.collapse(true);
@@ -289,7 +307,7 @@ function paintSug(){
   fitDock();restoreText(sn,false);
 }
 var sugT=0;
-function queueSug(){clearTimeout(sugT);sugT=setTimeout(paintSug,120)}
+function queueSug(){clearTimeout(sugT);sugT=setTimeout(paintSug,420)}
 
 /* ---------- pulsación inteligente, invisible ----------
    Como el teclado del iPhone: las teclas que se ven no cambian,
@@ -304,7 +322,7 @@ var probCache={},dictNorm={};
 function normW(w){return w.toLowerCase().replace(/[áàäâ]/g,"a").replace(/[éèëê]/g,"e").replace(/[íìïî]/g,"i").replace(/[óòöô]/g,"o").replace(/[úùüû]/g,"u").replace(/ç/g,"c")}
 function nextProbs(){
   var el=target||ta();if(!el)return null;
-  var pre=beforeCursor(el);
+  var pre=beforeTail(el,160);
   var toks=normW(pre).match(/[a-zñ']+/g)||[];
   var endsWord=/[a-zñ']$/i.test(pre);
   var prefix=endsWord?(toks[toks.length-1]||""):"";
@@ -359,8 +377,12 @@ function resolveKey(e,b){
   if(dx<r.width*.3&&dy<r.height*.34)return b; /* centro: sin corrección */
   var probs=nextProbs();if(!probs)return b;
   var p0=probs[normW(b.dataset.v)]||0,best=b,bestScore=1e9;
-  dock.querySelectorAll('.keys [data-k="ch"]').forEach(function(k){
-    var kr=k.getBoundingClientRect();
+  if(!resolveKey._c||Date.now()-resolveKey._t>1500){
+    resolveKey._c=[].map.call(dock.querySelectorAll('.keys [data-k="ch"]'),function(k){return[k,k.getBoundingClientRect()]});
+    resolveKey._t=Date.now();
+  }
+  resolveKey._c.forEach(function(pair){
+    var k=pair[0],kr=pair[1];
     var cx=kr.left+kr.width/2,cy=kr.top+kr.height/2;
     var dist=Math.hypot(e.clientX-cx,(e.clientY-cy)*1.35);
     if(dist>kr.width*1.7)return;
@@ -374,21 +396,20 @@ function resolveKey(e,b){
 /* Lupa elegante sobre la tecla pulsada: flota, no desplaza nada. */
 var loupeEl=null;
 function showLoupe(b){
-  hideLoupe();
-  if(!kbSet.lupa||!b||!dock)return;
+  if(!kbSet.lupa||!b||!dock){hideLoupe();return}
   var label=b.dataset.k==="space"?"␣":b.dataset.k==="del"?"⌫":b.dataset.k==="may"?(mayLock?"⇪":"⇧"):
     b.dataset.k==="ch"?(may||mayLock?b.dataset.v.toUpperCase():b.dataset.v):(b.textContent||"").trim();
   if(!label)return;
-  loupeEl=document.createElement("div");loupeEl.className="kbloupe";loupeEl.textContent=label;
-  loupeEl.setAttribute("aria-hidden","true");
-  dock.appendChild(loupeEl);
+  if(!loupeEl){loupeEl=document.createElement("div");loupeEl.className="kbloupe";
+    loupeEl.setAttribute("aria-hidden","true");dock.appendChild(loupeEl)}
+  loupeEl.classList.remove("on");loupeEl.textContent=label;
   var dr=dock.getBoundingClientRect(),br=b.getBoundingClientRect();
   var w=loupeEl.offsetWidth;
   loupeEl.style.left=Math.max(6,Math.min(br.left-dr.left+br.width/2-w/2,dr.width-w-6))+"px";
   loupeEl.style.bottom=(dr.bottom-br.top+8)+"px";
   requestAnimationFrame(function(){if(loupeEl)loupeEl.classList.add("on")});
 }
-function hideLoupe(){if(loupeEl){loupeEl.remove();loupeEl=null}}
+function hideLoupe(){if(loupeEl)loupeEl.classList.remove("on")}
 
 /* ---------- capas del teclado ---------- */
 var LAYOUTS={
@@ -497,6 +518,17 @@ function kbSetHtml(){
 function fitDock(){if(dock&&!dock.hidden)document.documentElement.style.setProperty("--lkbh",dock.offsetHeight+"px")}
 function paintKeys(){
   if(!dock)return;
+  /* Mayúsculas sin repintar el teclado: solo cambian las letras.
+     Repintar todo en cada tecla era latencia visible. */
+  if(mode==="letras"){
+    var done=false;
+    dock.querySelectorAll('.keys [data-k="ch"]').forEach(function(b){
+      var v=b.dataset.v;if(v&&v.length===1&&/[a-zñç]/i.test(v)){b.textContent=may||mayLock?v.toUpperCase():v;done=true}
+    });
+    var mb=dock.querySelector('.keys [data-k="may"]');
+    if(mb){mb.textContent=mayLock?"⇪":"⇧";mb.classList.toggle("on",may||mayLock)}
+    if(done)return;
+  }
   var box=dock.querySelector(".keys");if(box)box.innerHTML=keysHtml();
   var tools=dock.querySelector(".tools");
   if(tools)tools.outerHTML=toolsHtml();
@@ -514,7 +546,7 @@ function showDock(v){
   if(v){paint();requestAnimationFrame(fitDock)}
   else document.documentElement.style.removeProperty("--lkbh");
 }
-var pressT=0,repT=0,longFired=false,resolvedBtn=null,resolvedAt=0;
+var pressT=0,repT=0,longFired=false,resolvedBtn=null,resolvedAt=0,downDone=false,downChar="";
 function clearPress(){clearTimeout(pressT);clearInterval(repT)}
 function build(){
   if(dock)return;
@@ -530,7 +562,15 @@ function build(){
        la elegida, para que lo que se ve sea lo que se escribe. */
     b=resolveKey(e,b);resolvedBtn=b;resolvedAt=Date.now();
     if(b.closest(".keys")){b.classList.add("hitpress");showLoupe(b)}
-    longFired=false;clearPress();
+    longFired=false;clearPress();downDone=false;downChar="";
+    /* Respuesta inmediata: la letra entra al tocar, no al soltar.
+       Esperar al click era la latencia que se sentía. */
+    var dk=b.dataset.k,dv=b.dataset.v||"";
+    if(dk==="ch"){downChar=may||mayLock?dv.toUpperCase():dv;insert(downChar);downDone=true}
+    else if(dk==="space"){insert(" ");downDone=true}
+    else if(dk==="verso"){insert("\n");downDone=true}
+    else if(dk==="del"){del();downDone=true}
+    else if(dk==="may"&&!e.repeat){if(mayLock){mayLock=false;may=false}else may=!may;paintKeys();downDone=true}
     if(b.dataset.k==="del"){
       pressT=setTimeout(function(){longFired=true;repT=setInterval(del,60)},420);
     }else if(b.dataset.k==="ch"&&ACC[b.dataset.v]){
@@ -545,13 +585,14 @@ function build(){
   });
   dock.addEventListener("click",function(e){
     var pop=e.target.closest(".accpop button");
-    if(pop){insert(pop.dataset.v);hideAcc();return}
+    if(pop){if(downChar)del();insert(pop.dataset.v);downChar="";hideAcc();return}
     hideAcc();
     if(longFired){longFired=false;return}
     var b=e.target.closest("[data-k]");if(!b)return;
     if(resolvedBtn&&Date.now()-resolvedAt<900&&b.closest(".keys"))b=resolvedBtn;
     resolvedBtn=null;
     var k=b.dataset.k,v=b.dataset.v||"";
+    if(downDone&&(k==="ch"||k==="space"||k==="verso"||k==="del"||k==="may")){downDone=false;return}
     if(k==="ch"){var ch=may||mayLock?v.toUpperCase():v;insert(ch)}
     else if(k==="sug"){var pre2=beforeCursor(target||ta());insert((pre2&&!/\s$/.test(pre2)?" ":"")+v+" ")}
     else if(k==="space")insert(" ");
@@ -635,7 +676,7 @@ function lights(){
   document.querySelectorAll("#p-sheets .sht").forEach(function(b){addLed(b)});
 }
 var lightT=0;
-function queueLights(){clearTimeout(lightT);lightT=setTimeout(lights,240)}
+function queueLights(){clearTimeout(lightT);lightT=setTimeout(lights,700)}
 function dressPanels(){
   try{
     if(typeof song==="function"){
