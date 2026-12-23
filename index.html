@@ -4191,12 +4191,18 @@ ok:["¡Gracias! Tu mensaje ha llegado","Thanks! Your message got through","谢�
 err:["No se pudo enviar. Prueba otra vez o compártelo en otra app","Couldn’t send. Try again or share it in another app","发送失败。请重试或用其他应用分享","تعذّر الإرسال. حاول مجددًا أو شاركها عبر تطبيق آخر","Gagal mengirim. Coba lagi atau bagikan di aplikasi lain","Envoi impossible. Réessaie ou partage-le dans une autre app"],
 empty:["Escribe algo antes de enviar","Write something before sending","发送前请先写点内容","اكتب شيئًا قبل الإرسال","Tulis sesuatu sebelum mengirim","Écris quelque chose avant d’envoyer"]};
 const fbL=k=>{const i=S.lang|0;return FBX[k][i>=0&&i<6?i:0]};
-async function sendFb(){
+async function sendFb(fromDrawer){
   if(document.getElementById("fbd"))return;try{sqStage("__p")}catch(e){}
+  const backDrawer=!!fromDrawer,backSettings=!backDrawer&&V.name==="settings",backY=Math.round(scrollY);
   const el=document.createElement("div");el.id="fbd";el.className="ovc";let kind="idea";
   el.innerHTML=`<div class="ovh"><b>${t("fbT")}</b><button class="ib sm" id="fbx" aria-label="${t("clsT")}">${ic("x")}</button></div><div class="fbkd"><button class="pill" data-k="idea" aria-pressed="true">${fbL("idea")}</button><button class="pill" data-k="fallo" aria-pressed="false">${fbL("bug")}</button></div><textarea class="nt" id="fbm" maxlength="3000" rows="6" placeholder="${esc(fbL("ph"))}"></textarea><div class="bkb"><button class="pri" id="fbs">${fbL("send")}</button><button class="lk" id="fbsh">${fbL("share")}</button></div>`;
   document.body.appendChild(el);el.classList.add("in");
-  const ta=el.querySelector("#fbm"),close=()=>{el.classList.remove("in");setTimeout(()=>el.remove(),500)};
+  const ta=el.querySelector("#fbm");let closed=false;
+  const close=()=>{if(closed)return;closed=true;el.classList.remove("in");setTimeout(()=>el.remove(),500);
+    /* Al cerrar se vuelve a donde se abrió: el menú de tres rayas o Ajustes,
+       nunca a la intemperie sobre la página de fondo. */
+    if(backDrawer){V.drawer=true;drawerUI()}
+    else if(backSettings){V.name="settings";render();scrollTo(0,backY);requestAnimationFrame(()=>scrollTo(0,backY))}};
   el.querySelector("#fbx").onclick=close;
   el.querySelectorAll(".fbkd .pill").forEach(b=>b.onclick=()=>{kind=b.dataset.k;el.querySelectorAll(".fbkd .pill").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"))});
   el.querySelector("#fbsh").onclick=()=>{const v=ta.value.trim();close();sendFbShare(v?("["+fbL(kind==="idea"?"idea":"bug")+"] "+v):"")};
@@ -5506,7 +5512,7 @@ location.reload()},
   lgoGo:()=>{V.cf=null;window.lyricSignOut&&window.lyricSignOut()},
   keept:()=>{window.lyricKeep&&window.lyricKeep(!window.lyricKeep());render()},
   instopen:()=>{try{sqManual("inst")}catch(e){}instGo()},
-  fb:()=>sendFb(),
+  fb:(id,v,b)=>sendFb(!!(b&&b.closest&&b.closest("#drw"))),
   lyimg:()=>lyImg(),
   paldel:(id,v)=>{const P=PAL().slice(),i=+v,old=P.splice(i,1)[0],aff=[],lab=(S.labels||{})[old];S.pal=P;
     if(!P.includes(old)){S.songs.forEach(s=>{if(s.color===old){s.color="";aff.push(s)}});S.folders.forEach(f=>{if(f.color===old){f.color=P[0]||"#f0b46a";aff.push(f)}});if(S.labels)delete S.labels[old]}
@@ -7631,7 +7637,7 @@ Object.assign(A,{
     else if(v==="trash")A.trash();
     else if(v==="profile"){V.name="artist";render();scrollTo(0,0)}
     else if(v==="trophies"){V.name="trophies";render();scrollTo(0,0)}
-    else if(v==="fb")A.fb();
+    else if(v==="fb")sendFb(true);
     else if(v==="tour")setTimeout(()=>tourStart(true),380);
     else if(v==="wel")setTimeout(welcomeStart,380)}
 });
