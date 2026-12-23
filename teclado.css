@@ -743,7 +743,9 @@ button.exk:active{transform:translateY(2px);
    poco no cancela el toque ni apaga la lupa a mitad. */
 #lkb .krow button.hitpress{background:color-mix(in srgb,var(--ac) 34%,transparent)}
 #lkb .keys button{touch-action:none}
-.kbloupe{position:fixed;z-index:55;pointer-events:none;min-width:66px;height:76px;padding:0 14px;
+/* Por encima del dock (#lkb vive en z 10020): con z menor la lupa
+   se encendía en cada toque pero quedaba tapada tras el teclado. */
+.kbloupe{position:fixed;z-index:10025;pointer-events:none;min-width:66px;height:76px;padding:0 14px;
   display:grid;place-items:center;border-radius:24px 24px 24px 24px/28px 28px 20px 20px;
   font-size:2.15rem;font-weight:650;color:var(--fg);white-space:nowrap;
   background:linear-gradient(180deg,color-mix(in srgb,var(--g1) 55%,var(--g2)),var(--g2));

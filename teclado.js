@@ -617,6 +617,17 @@ function build(){
      el dedo, y apagaba la lupa a mitad de toque. Solo cancela la
      pulsación larga; la lupa se va al soltar. */
   dock.addEventListener("pointerleave",function(){clearPress()});
+  /* Respaldo táctil para Safari iOS: si un aviso de puntero se
+     pierde, el toque real enciende la lupa igual, en cada toque.
+     Es idempotente con pointerdown (misma tecla, mismo sitio) y
+     no inserta nada: la letra sigue entrando una sola vez. */
+  dock.addEventListener("touchstart",function(e){
+    var b=e.target.closest&&e.target.closest("[data-k]");
+    if(b&&b.closest(".keys"))showLoupe(resolvedBtn&&Date.now()-resolvedAt<900?resolvedBtn:b);
+  },{passive:true});
+  ["touchend","touchcancel"].forEach(function(ev){
+    dock.addEventListener(ev,function(){hideLoupe()},{passive:true});
+  });
   dock.addEventListener("click",function(e){
     var pop=e.target.closest(".accpop button");
     if(pop){if(downChar)del();insert(pop.dataset.v);downChar="";hideAcc();return}

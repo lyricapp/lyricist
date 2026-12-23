@@ -1,4 +1,4 @@
-const C="lyricist-0.3.9-120";
+const C="lyricist-0.3.9-121";
 const wait=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("t")),ms))]);
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.allSettled(["./","./index.html","./improvements.css","./teclado.css","./teclado.js","./fonts-v1.css","./manifest.webmanifest","./mp3enc.js","./umami-loader.js","./icon-192.PNG","./icon-512.PNG"].map(u=>c.add(u)))))});
 /* Al activar una versión nueva solo se retiran las cachés antiguas de
