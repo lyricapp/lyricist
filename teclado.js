@@ -238,8 +238,10 @@ function paintSug(){
   var gtitle=gw?(s.repeated?"Red flag: «"+gw+"» ya se repitió en la hoja"+(gr?", rima con «"+gr+"» ya escrita":"")+" (×"+s.repCount+")":"Green flag: «"+gw+"» es nueva en la hoja"):"";
   var guide='<span class="rguide '+(s.repeated?"red":"green")+'" title="'+esc(gtitle)+'" aria-label="'+esc(gtitle)+'"><i></i><span class="rword"><b>'+esc(gw)+'</b><small>'+esc(gstate)+'</small></span>'+(s.repeated&&s.repCount>1?'<sup aria-label="aparece '+s.repCount+' veces">×'+s.repCount+'</sup>':"")+'</span>'+
     '<button data-k="rimamode" class="rmodekb" role="switch" aria-checked="'+(rimaMode==="a")+'" aria-label="Rimas consonantes o asonantes"><span class="rico" aria-hidden="true">⇄</span><span class="rseg"><span class="'+(rimaMode==="c"?"on":"")+'">conso</span><span class="'+(rimaMode==="a"?"on":"")+'">aso</span></span></button>';
-  box.innerHTML='<div class="sug">'+guide+(cells||'<button data-k="hidrimas" class="rpill"><b>—</b></button>')+
-    '<button data-k="hidrimas" class="rhide" aria-label="Quitar sugerencias"><b>⌄</b></button></div>';
+  /* Un solo cierre de rimas: el ⌄ fijo a la derecha de la tira. Sin
+     sugerencias, el guión es solo un hueco, nunca otro botón. */
+  box.innerHTML='<div class="sugrow"><div class="sug">'+guide+(cells||'<span class="rempty" aria-hidden="true">—</span>')+
+    '</div><button data-k="hidrimas" class="rhide" aria-label="Minimizar rimas"><b>⌄</b></button></div>';
   fitDock();restoreText(sn,false);
 }
 var sugT=0;
