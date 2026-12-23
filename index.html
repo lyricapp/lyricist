@@ -3174,17 +3174,17 @@ const TR_H=[{n:"Canción más escuchada",d:"Semana 49 · te la quitó @lunarbeat
    ahora solo la cuenta fundadora puede activar los colores Pro;
    las demás cuentas pueden mirarlos, pero no se guardan ni se
    publican en su perfil. */
-const TEXV=[["terciopelo",0,["Terciopelo","Velvet","天鹅绒","مخمل","Beludru","Velours"]],["medianoche",1,["Medianoche","Midnight","午夜蓝","منتصف الليل","Tengah malam","Minuit"]],["esmeralda",1,["Esmeralda","Emerald","祖母绿","زمردي","Zamrud","Émeraude"]],["onix",1,["Ónix","Onyx","玛瑙","عقيق","Oniks","Onyx"]]];
+const TEXV=[["terciopelo",0,["Terciopelo","Velvet","天鹅绒","مخمل","Beludru","Velours"]],["marfil",1,["Marfil","Ivory","象牙白","عاجي","Gading","Ivoire"]],["grafito",1,["Grafito","Graphite","石墨灰","غرافيت","Grafit","Graphite"]],["medianoche",1,["Medianoche","Midnight","午夜蓝","منتصف الليل","Tengah malam","Minuit"]],["esmeralda",1,["Esmeralda","Emerald","祖母绿","زمردي","Zamrud","Émeraude"]]];
 const texFounder=()=>{try{return !!(window.lgFounder&&lgFounder())}catch(e){return false}};
 const texSaved=()=>{try{const v=localStorage.getItem("lyricist-tex-trofeos");const x=TEXV.find(y=>y[0]===v);if(!x)return "terciopelo";return (x[1]&&!texFounder())?"terciopelo":v}catch(e){return "terciopelo"}};
 function trophiesV(){
   const L6=S.lang|0,tx=texSaved(),pro=texFounder();
   const tT=["Textura de la vitrina","Showcase texture","展柜纹理","قوام الواجهة","Tekstur etalase","Texture de la vitrine"][L6]||"Textura de la vitrina";
-  const tN=["Los colores Pro llegan pronto: tócalos para verlos sobre tus trofeos. Por ahora solo la cuenta fundadora puede activarlos.","Pro colours are coming soon: tap to see them under your trophies. For now only the founder account can activate them.","Pro 纹理即将推出:点按即可在奖杯下预览。","قوام Pro قادم قريبًا: المس لرؤيته تحت جوائزك.","Tekstur Pro segera hadir: ketuk untuk melihatnya di bawah trofimu.","Les textures Pro arrivent bientôt : touche pour les voir sous tes trophées."][L6]||"";
+  const tN=["Los cinco cojines se quedan igual en claro, oscuro y gris. Los Pro llegan pronto: tócalos para verlos sobre tus trofeos. Por ahora solo la cuenta fundadora puede activarlos.","The five cushions stay the same in light, dark and grey. Pro colours are coming soon: tap to see them under your trophies. For now only the founder account can activate them.","Pro 纹理即将推出:点按即可在奖杯下预览。","قوام Pro قادم قريبًا: المس لرؤيته تحت جوائزك.","Tekstur Pro segera hadir: ketuk untuk melihatnya di bawah trofimu.","Les textures Pro arrivent bientôt : touche pour les voir sous tes trophées."][L6]||"";
   $("#app").innerHTML=`<div class="eh"><button class="ib" data-a="tab" data-v="artist" aria-label="Perfil">${ic("back","flip")}</button><div class="et"><h2>Trofeos</h2></div><span style="width:40px"></span></div>
-  <h3 class="trh">${tT}</h3>
+  <section class="texsec"><h3 class="trh">${tT}</h3>
   <div class="texrow">${TEXV.map(x=>`<button class="texb" data-tex="${x[0]}" aria-pressed="${x[0]===tx}"><i></i><span>${x[2][L6]||x[2][0]}${x[1]?`<em>PRO</em>`:""}</span></button>`).join("")}</div>
-  <p class="mut trsub">${tN}</p>
+  <p class="mut trsub">${tN}</p></section>
   <h3 class="trh">Permanentes</h3>
   <div class="trg" data-tex="${tx}">${TR_P.map(x=>`<div class="trc"><span class="trico">${ic(x.ic)}</span><b>${esc(x.n)}</b><span class="mut">${esc(x.d)}</span></div>`).join("")}</div>
   <h3 class="trh">En disputa</h3>
@@ -3214,7 +3214,7 @@ function artistV(){
   <div class="row pfp"><label class="pill">${ic("camera")}${t(a.photo?"photoChange":"photoAdd")}<input type="file" accept="image/*" data-c="photo" hidden></label>${a.photo?`<button class="ib sm" data-a="photodel" aria-label="${t("photoDel")}">${ic("trash")}</button>`:""}</div></div>
   ${GUEST?"":(window.colabAcc?colabAcc():((window.collabAcc?window.collabAcc():"")+(window.ixAcc?window.ixAcc():"")))}
   ${GUEST?`<div class="card gstcard"><b>${t("gstOn")}</b><p class="mut">${t("gstProfD")}</p><div class="row"><button class="pri" data-a="gstgo">${ic("user")}${t("gstGo")}</button><button class="pill" data-a="gstexit">${t("gstExit")}</button></div></div>`:`<button class="pubhero" data-a="pubview">${ic("globe")}<span>Ver mi perfil público</span></button>`}
-  <button class="trhero" data-a="tab" data-v="trophies">${ic("star")}<span>Mis trofeos</span>${ic("next","flip")}</button>
+  <button class="trhero" data-tex="${texSaved()}" data-a="tab" data-v="trophies">${ic("star")}<span>Mis trofeos</span>${ic("next","flip")}</button>
   ${window.pubAcc?window.pubAcc():""}
   ${GUEST?"":(window.socialAcc?window.socialAcc():"")}
   ${window.favAcc?window.favAcc():""}

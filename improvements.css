@@ -1935,3 +1935,90 @@ body[data-view="artist"] .socr{
     inset -2px 0 3px -2px rgba(0,0,0,.3),
     0 2px 0 color-mix(in srgb,var(--ac) 22%,rgba(0,0,0,.4)),
     0 8px 16px -12px rgba(0,0,0,.6)!important}
+
+
+/* Cojines de trofeos: los cinco mejores en su sección, fijos.
+   El cojín elegido no cambia al cambiar de modo: claro, oscuro
+   y gris enseñan el mismo cojín, con su marco, sus tarjetas y
+   su grabado. Terciopelo para todos; Marfil, Grafito,
+   Medianoche y Esmeralda son Pro y por ahora solo la cuenta
+   fundadora puede activarlos. Misma bandeja en Mis trofeos,
+   Estadísticas y el perfil público. */
+.texsec{margin:16px 0 6px;padding:14px 14px 12px;border-radius:24px;
+ border:1px solid color-mix(in srgb,var(--ac) 34%,var(--line));
+ background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 7%,transparent),transparent 55%),var(--g2);
+ box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 24%,transparent),
+  inset 2px 0 3px -2px color-mix(in srgb,#fff 16%,transparent),
+  inset -2px 0 3px -2px rgba(0,0,0,.28),inset 0 -10px 16px -12px rgba(0,0,0,.45),
+  0 3px 0 color-mix(in srgb,var(--ac) 24%,rgba(0,0,0,.35)),0 16px 30px -22px rgba(0,0,0,.65)}
+.texsec .trh{margin:2px 2px 10px}
+.texsec .trsub{margin:10px 2px 2px;text-align:justify;hyphens:auto;line-height:1.5}
+.texsec .texrow{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0}
+.texsec .texb{padding:4px 0 2px}
+.texsec .texb span{font-size:.72rem}
+@media (max-width:380px){.texsec .texrow{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .texsec .texb span{font-size:.66rem}}
+[data-tex="terciopelo"]{--cush:var(--texvelvet);--texframe:#f0b46a;--texframe2:rgba(240,180,106,.55);
+ --texcard:rgba(28,5,11,.74);--texfg:#fff3df;--texmut:#f0d7b4;--texglow:rgba(240,180,106,.65);
+ --texeng:#f3d29a;--texengtop:rgba(20,0,4,.85);--texengbot:rgba(255,235,200,.3)}
+[data-tex="marfil"]{--cush:var(--texlight);--texframe:#b97a2e;--texframe2:rgba(185,122,46,.5);
+ --texcard:rgba(255,251,242,.9);--texfg:#3a2410;--texmut:#6f4c27;--texglow:rgba(201,119,47,.45);
+ --texeng:#8a5a1e;--texengtop:rgba(90,50,10,.35);--texengbot:rgba(255,255,255,.8)}
+[data-tex="grafito"]{--cush:var(--texgray);--texframe:#d8c49a;--texframe2:rgba(216,196,154,.55);
+ --texcard:rgba(22,22,27,.8);--texfg:#f6f1e7;--texmut:#ddd5c3;--texglow:rgba(216,196,154,.55);
+ --texeng:#e6d7b8;--texengtop:rgba(0,0,0,.85);--texengbot:rgba(255,246,224,.28)}
+[data-tex="medianoche"]{--cush:var(--texvelvet);--texframe:#e8c98a;--texframe2:rgba(232,201,138,.55);
+ --texcard:rgba(8,14,38,.78);--texfg:#eef2ff;--texmut:#c7d2f2;--texglow:rgba(150,175,255,.55);
+ --texeng:#dbe4ff;--texengtop:rgba(0,2,18,.85);--texengbot:rgba(230,238,255,.3)}
+[data-tex="esmeralda"]{--cush:var(--texvelvet);--texframe:#e8c98a;--texframe2:rgba(232,201,138,.55);
+ --texcard:rgba(4,32,24,.78);--texfg:#eafff3;--texmut:#bfe8d2;--texglow:rgba(120,230,180,.5);
+ --texeng:#d8f3e2;--texengtop:rgba(0,16,8,.85);--texengbot:rgba(230,255,240,.3)}
+:root[data-theme] .trg[data-tex],:root[data-theme] .ptrg[data-tex],:root[data-theme] .pvit[data-tex]{
+ --tex:var(--cush);
+ background:
+  var(--dust1) 14px 20px/170px 132px repeat,
+  var(--dust2) 74px 44px/238px 186px repeat,
+  var(--dust3) 34px 96px/314px 244px repeat,
+  radial-gradient(38% 30% at 0% 0%,var(--texglow),transparent 70%),
+  radial-gradient(38% 30% at 100% 0%,var(--texglow),transparent 70%),
+  radial-gradient(38% 30% at 0% 100%,var(--texglow),transparent 70%),
+  radial-gradient(38% 30% at 100% 100%,var(--texglow),transparent 70%),
+  var(--cush) center top/100% auto repeat-y,#3a0a12!important;
+ border:1px solid var(--texframe)!important;
+ box-shadow:inset 0 1px 0 rgba(255,235,200,.8),inset 0 0 0 1px var(--texframe2),
+  inset 0 0 0 5px rgba(0,0,0,.16),inset 0 0 0 6px var(--texframe2),
+  inset 0 0 0 10px rgba(0,0,0,.12),inset 0 0 0 11px var(--texframe2),
+  inset 3px 0 7px -3px rgba(255,225,180,.5),inset -3px 0 7px -3px rgba(0,0,0,.6),
+  inset 0 -22px 30px -20px rgba(0,0,0,.75),0 3px 0 color-mix(in srgb,var(--texframe) 55%,rgba(0,0,0,.55)),
+  0 18px 34px -22px rgba(0,0,0,.85),0 0 34px -12px var(--texglow)!important}
+:root[data-theme] .trg[data-tex="medianoche"],:root[data-theme] .ptrg[data-tex="medianoche"],:root[data-theme] .pvit[data-tex="medianoche"]{
+ background:var(--dust1) 14px 20px/170px 132px repeat,var(--dust2) 74px 44px/238px 186px repeat,
+  linear-gradient(#27479e,#27479e),var(--cush) center top/100% auto repeat-y,#101d42!important;
+ background-blend-mode:normal,normal,color,normal!important}
+:root[data-theme] .trg[data-tex="esmeralda"],:root[data-theme] .ptrg[data-tex="esmeralda"],:root[data-theme] .pvit[data-tex="esmeralda"]{
+ background:var(--dust1) 14px 20px/170px 132px repeat,var(--dust2) 74px 44px/238px 186px repeat,
+  linear-gradient(#0e7a55,#0e7a55),var(--cush) center top/100% auto repeat-y,#06382a!important;
+ background-blend-mode:normal,normal,color,normal!important}
+.texb i{--tex:var(--cush);background:var(--dust1) 6px 8px/90px 70px repeat,var(--cush) center/cover no-repeat,#3a0a12;
+ border:1px solid var(--texframe);
+ box-shadow:inset 0 1px 0 rgba(255,240,210,.7),inset 0 0 0 1px var(--texframe2),
+  inset 0 -12px 16px -10px rgba(0,0,0,.7),0 3px 0 color-mix(in srgb,var(--texframe) 50%,rgba(0,0,0,.5)),
+  0 12px 22px -16px rgba(0,0,0,.85)}
+.texb[data-tex="medianoche"] i{background:var(--dust1) 6px 8px/90px 70px repeat,linear-gradient(#27479e,#27479e),var(--cush) center/cover no-repeat,#101d42;background-blend-mode:normal,color,normal}
+.texb[data-tex="esmeralda"] i{background:var(--dust1) 6px 8px/90px 70px repeat,linear-gradient(#0e7a55,#0e7a55),var(--cush) center/cover no-repeat,#06382a;background-blend-mode:normal,color,normal}
+:root[data-theme] .trhero[data-tex]{color:var(--texfg)!important;border:1px solid var(--texframe)!important;
+ background:linear-gradient(90deg,color-mix(in srgb,var(--texcard) 88%,transparent),color-mix(in srgb,var(--texcard) 62%,transparent)),
+  var(--dust1) 10px 8px/150px 110px repeat,var(--cush) center/cover no-repeat!important;
+ box-shadow:inset 0 1px 0 rgba(255,240,210,.65),inset 0 0 0 1px var(--texframe2),
+  inset 0 -14px 20px -14px rgba(0,0,0,.6),0 3px 0 color-mix(in srgb,var(--texframe) 50%,rgba(0,0,0,.5)),
+  0 16px 30px -20px rgba(0,0,0,.85),0 0 26px -12px var(--texglow)!important}
+:root[data-theme] .trhero[data-tex="medianoche"]{
+ background:linear-gradient(90deg,color-mix(in srgb,var(--texcard) 88%,transparent),color-mix(in srgb,var(--texcard) 62%,transparent)),
+  var(--dust1) 10px 8px/150px 110px repeat,linear-gradient(#27479e,#27479e),var(--cush) center/cover no-repeat!important;
+ background-blend-mode:normal,normal,color,normal!important}
+:root[data-theme] .trhero[data-tex="esmeralda"]{
+ background:linear-gradient(90deg,color-mix(in srgb,var(--texcard) 88%,transparent),color-mix(in srgb,var(--texcard) 62%,transparent)),
+  var(--dust1) 10px 8px/150px 110px repeat,linear-gradient(#0e7a55,#0e7a55),var(--cush) center/cover no-repeat!important;
+ background-blend-mode:normal,normal,color,normal!important}
+:root[data-theme] .pvit[data-tex]>b{color:var(--texfg)!important}
+:root[data-theme] .ptrg[data-tex] .ptro small,:root[data-theme] .pvit[data-tex] .ptro small{color:var(--texmut)!important}
