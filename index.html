@@ -195,7 +195,7 @@ document.querySelector('meta[name="theme-color"]').setAttribute("content",c);}ca
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:calc(16px*var(--fs));background:var(--g3)}
 html,body{margin:0}
 [hidden]{display:none!important}
-body{color:var(--fg);font:1rem/1.4 -apple-system,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;touch-action:manipulation;overflow-x:hidden;padding-top:env(safe-area-inset-top,0px)}
+body{color:var(--fg);font:1rem/1.4 -apple-system,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;touch-action:pan-x pan-y;overflow-x:hidden;padding-top:env(safe-area-inset-top,0px)}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(120% 70% at 50% -8%,var(--g1) 0%,var(--g2) 46%,var(--g3) 100%)}
 #app{max-width:640px;margin:auto;padding:12px 16px 120px}
 .i{width:1.25rem;height:1.25rem;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -1745,10 +1745,17 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 const fmt=x=>{x=Math.max(0,x|0);return (x/60|0)+":"+String(x%60).padStart(2,"0")};
 let W0=innerWidth,VH0=innerHeight;document.documentElement.style.setProperty("--vh0",VH0+"px");
 
-/* ---------- Sin zoom ---------- */
-const pinchOwn=e=>!!(e.target&&e.target.closest&&e.target.closest(".pl,canvas,.lyr.big"));
-["gesturestart","gesturechange","gestureend"].forEach(n=>document.addEventListener(n,e=>{if(pinchOwn(e))e.preventDefault()}));
-document.addEventListener("touchmove",e=>{if(e.touches.length>1&&pinchOwn(e))e.preventDefault()},{passive:false});
+/* ---------- Sin zoom de página ----------
+   El gesto de dos dedos no amplía la app en ninguna parte. La única
+   excepción es el recuadro de edición de fotografías (portada #cv y
+   foto de perfil #phc), donde el mismo gesto acerca la imagen con
+   los manejadores propios de esos lienzos; por eso también ahí se
+   detiene el gesto del navegador, para que no se duplique con el
+   de la foto. El desplazamiento con un dedo no se toca y el tamaño
+   de texto del sistema sigue mandando: no se limita la escala en
+   la etiqueta viewport. */
+["gesturestart","gesturechange","gestureend"].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
+document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 const VM=document.querySelector('meta[name=viewport]'),VC=VM.getAttribute("content");
 function lockZoom(){VM.setAttribute("content",VC.replace("maximum-scale=1,","maximum-scale=1.0001,"));requestAnimationFrame(()=>VM.setAttribute("content",VC))}
 document.addEventListener("focusout",()=>setTimeout(()=>{if(window.visualViewport&&visualViewport.scale>1.01)lockZoom()},150));
@@ -10612,9 +10619,10 @@ window.colabBtn=()=>{
 try{Object.assign(A,{colabopen:()=>{V.aacc="colab";A.tab(null,"artist");setTimeout(()=>{const d=document.querySelector('details.acc[data-k="colab"]');if(d){d.open=true;try{d.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}}},160)}})}catch(e){}
 })();
 </script>
-<script>/* Reproductor afinado: detener, fundido al salir de la sección
-   y memoria de pausa. La pantalla bloqueada no es salir de la sección:
-   ahí sigue mandando el control del sistema como hasta ahora. */
+<script>/* Reproductor afinado: detener y memoria de pausa. Al cambiar de
+   sección solo se detiene con fundido el reproductor de colaboraciones;
+   el reproductor global sigue sonando. La pantalla bloqueada tampoco
+   es salir de la sección: ahí sigue mandando el control del sistema. */
 (function(){
 try{
   const bs=document.querySelector("#bstop");if(bs&&typeof ic==="function")bs.innerHTML=ic("stop");
@@ -10623,7 +10631,6 @@ try{
   new MutationObserver(()=>{
     const v=document.body.dataset.view||"";
     if(v&&lastView&&v!==lastView){
-      if(typeof playing!=="undefined"&&playing&&typeof fadeStopPlayer==="function")fadeStopPlayer(false);
       if(window.pcFadeStop)pcFadeStop(false);
     }
     if(v)lastView=v;
