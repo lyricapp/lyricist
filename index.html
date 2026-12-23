@@ -10612,9 +10612,10 @@ window.colabBtn=()=>{
 try{Object.assign(A,{colabopen:()=>{V.aacc="colab";A.tab(null,"artist");setTimeout(()=>{const d=document.querySelector('details.acc[data-k="colab"]');if(d){d.open=true;try{d.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}}},160)}})}catch(e){}
 })();
 </script>
-<script>/* Reproductor afinado: detener, fundido al salir de la sección
-   y memoria de pausa. La pantalla bloqueada no es salir de la sección:
-   ahí sigue mandando el control del sistema como hasta ahora. */
+<script>/* Reproductor afinado: detener y memoria de pausa. Al cambiar de
+   sección solo se detiene con fundido el reproductor de colaboraciones;
+   el reproductor global sigue sonando. La pantalla bloqueada tampoco
+   es salir de la sección: ahí sigue mandando el control del sistema. */
 (function(){
 try{
   const bs=document.querySelector("#bstop");if(bs&&typeof ic==="function")bs.innerHTML=ic("stop");
@@ -10623,7 +10624,6 @@ try{
   new MutationObserver(()=>{
     const v=document.body.dataset.view||"";
     if(v&&lastView&&v!==lastView){
-      if(typeof playing!=="undefined"&&playing&&typeof fadeStopPlayer==="function")fadeStopPlayer(false);
       if(window.pcFadeStop)pcFadeStop(false);
     }
     if(v)lastView=v;
