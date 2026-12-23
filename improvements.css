@@ -2022,3 +2022,70 @@ body[data-view="artist"] .socr{
  background-blend-mode:normal,normal,color,normal!important}
 :root[data-theme] .pvit[data-tex]>b{color:var(--texfg)!important}
 :root[data-theme] .ptrg[data-tex] .ptro small,:root[data-theme] .pvit[data-tex] .ptro small{color:var(--texmut)!important}
+
+/* Cojín de trofeos iluminado: son trofeos, el cojín se ilumina
+   elegantemente, no tan tenue, con el color de luz que le queda
+   bien a cada cojín —grafito (gris/negro) se ilumina en blanco;
+   terciopelo en dorado cálido, marfil en rosa champán, medianoche
+   en hielo azulado y esmeralda en menta—. Foco cenital y resplandor
+   ambiental con partículas dentro que derivan muy despacio: solo
+   transform y opacidad sobre una capa, sin blur ni repintados, no
+   come recursos. Solo donde está mostrado el trofeo: las bandejas
+   desplegadas (Mis trofeos, Estadísticas, vitrina y acordeón del
+   perfil público al abrirlo) y el botón «Mis trofeos». Nada en el
+   selector de texturas ni en el resto de la app. */
+[data-tex="terciopelo"]{--texlit:255,205,130}
+[data-tex="marfil"]{--texlit:232,152,128}
+[data-tex="grafito"]{--texlit:255,255,255}
+[data-tex="medianoche"]{--texlit:168,204,255}
+[data-tex="esmeralda"]{--texlit:164,255,204}
+.trg[data-tex],.ptrg[data-tex],.pvit[data-tex],.trhero[data-tex]{
+ --texlit:255,205,130;position:relative;isolation:isolate;overflow:hidden}
+.trg[data-tex="terciopelo"],.ptrg[data-tex="terciopelo"],.pvit[data-tex="terciopelo"],.trhero[data-tex="terciopelo"]{--texlit:255,205,130}
+.trg[data-tex="marfil"],.ptrg[data-tex="marfil"],.pvit[data-tex="marfil"],.trhero[data-tex="marfil"]{--texlit:232,152,128}
+.trg[data-tex="grafito"],.ptrg[data-tex="grafito"],.pvit[data-tex="grafito"],.trhero[data-tex="grafito"]{--texlit:255,255,255}
+.trg[data-tex="medianoche"],.ptrg[data-tex="medianoche"],.pvit[data-tex="medianoche"],.trhero[data-tex="medianoche"]{--texlit:168,204,255}
+.trg[data-tex="esmeralda"],.ptrg[data-tex="esmeralda"],.pvit[data-tex="esmeralda"],.trhero[data-tex="esmeralda"]{--texlit:164,255,204}
+.trg[data-tex]::before,.ptrg[data-tex]::before,.pvit[data-tex]::before,.trhero[data-tex]::before{
+ content:"";position:absolute;inset:-14% -6%;z-index:0;pointer-events:none;
+ border-radius:inherit;
+ background:
+  radial-gradient(circle,rgba(var(--texlit),.9) 0 1px,transparent 2.1px) 18px 26px/148px 112px repeat,
+  radial-gradient(circle,rgba(var(--texlit),.65) 0 1.5px,transparent 2.8px) 82px 58px/224px 176px repeat,
+  radial-gradient(circle,rgba(var(--texlit),.5) 0 .8px,transparent 1.8px) 44px 96px/296px 232px repeat,
+  radial-gradient(125% 72% at 50% -16%,rgba(var(--texlit),.62),rgba(var(--texlit),.24) 44%,transparent 70%),
+  radial-gradient(85% 62% at 50% 40%,rgba(var(--texlit),.20),transparent 72%),
+  radial-gradient(70% 46% at 50% 108%,rgba(var(--texlit),.16),transparent 70%);
+ animation:texLuz 9s ease-in-out infinite alternate}
+@keyframes texLuz{
+ from{transform:translate3d(0,7px,0);opacity:.84}
+ to{transform:translate3d(0,-9px,0);opacity:1}}
+.trg[data-tex]>*,.ptrg[data-tex]>*,.pvit[data-tex]>*,.trhero[data-tex]>*{
+ position:relative;z-index:1}
+.trg[data-tex]::after,.ptrg[data-tex]::after,.pvit[data-tex]::after{z-index:1}
+/* Acordeón cerrado: ni luz ni partículas trabajando a escondidas. */
+details:not([open]) .ptrg[data-tex]::before{animation:none}
+@media (prefers-reduced-motion:reduce){
+ .trg[data-tex]::before,.ptrg[data-tex]::before,.pvit[data-tex]::before,.trhero[data-tex]::before{animation:none}}
+/* El resplandor sale también del marco, en el color de su luz. */
+:root[data-theme] .trg[data-tex],:root[data-theme] .ptrg[data-tex],:root[data-theme] .pvit[data-tex]{
+ box-shadow:inset 0 1px 0 rgba(255,235,200,.8),inset 0 0 0 1px var(--texframe2),
+  inset 0 0 0 5px rgba(0,0,0,.16),inset 0 0 0 6px var(--texframe2),
+  inset 0 0 0 10px rgba(0,0,0,.12),inset 0 0 0 11px var(--texframe2),
+  inset 0 26px 34px -24px rgba(var(--texlit),.75),
+  inset 3px 0 7px -3px rgba(255,225,180,.5),inset -3px 0 7px -3px rgba(0,0,0,.6),
+  inset 0 -22px 30px -20px rgba(0,0,0,.75),0 3px 0 color-mix(in srgb,var(--texframe) 55%,rgba(0,0,0,.55)),
+  0 18px 34px -22px rgba(0,0,0,.85),0 0 46px -10px rgba(var(--texlit),.55)!important}
+:root[data-theme] .trhero[data-tex]{
+ box-shadow:inset 0 1px 0 rgba(255,240,210,.65),inset 0 0 0 1px var(--texframe2),
+  inset 0 20px 26px -20px rgba(var(--texlit),.8),
+  inset 0 -14px 20px -14px rgba(0,0,0,.6),0 3px 0 color-mix(in srgb,var(--texframe) 50%,rgba(0,0,0,.5)),
+  0 16px 30px -20px rgba(0,0,0,.85),0 0 38px -10px rgba(var(--texlit),.55)!important}
+/* Sin Pro, las demás opciones se enseñan con blur elegante: se
+   intuye el cojín y su color, pero no se ve bien. El gris, que es
+   el suyo, se ve nítido; nombre y distintivo PRO quedan legibles
+   y tocar una opción velada sigue explicando la regla. */
+.texsec .texb.texlock{overflow:hidden}
+.texsec .texb.texlock i{filter:blur(6px) saturate(.82) brightness(.94);
+ transform:scale(1.14)}
+.texsec .texb.texlock:active i{transform:scale(1.14) translateY(1px)}
