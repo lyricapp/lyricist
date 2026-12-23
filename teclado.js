@@ -373,19 +373,24 @@ function resolveKey(e,b){
   var el=target||ta();
   if(!el||noCaps(el)||numericField(el))return b;
   var r=b.getBoundingClientRect();
-  var dx=Math.abs(e.clientX-(r.left+r.width/2)),dy=Math.abs(e.clientY-(r.top+r.height/2));
-  if(dx<r.width*.3&&dy<r.height*.34)return b; /* centro: sin corrección */
+  /* La fila tocada manda siempre: el campo invisible solo desplaza
+     la frontera lateral entre vecinas de la misma fila, nunca salta
+     a la fila de arriba ni a la de abajo. Y solo cerca del borde
+     izquierdo o derecho; en el resto de la tecla, el dedo manda.
+     Sin posiciones guardadas: se miden en el momento, porque el
+     dock se mueve al abrir rimas o ajustes y una foto vieja de las
+     teclas elegía la fila equivocada. */
+  var dx=e.clientX-(r.left+r.width/2);
+  if(Math.abs(dx)<r.width*.32)return b;
+  var row=b.closest(".krow");if(!row)return b;
   var probs=nextProbs();if(!probs)return b;
   var p0=probs[normW(b.dataset.v)]||0,best=b,bestScore=1e9;
-  if(!resolveKey._c||Date.now()-resolveKey._t>1500){
-    resolveKey._c=[].map.call(dock.querySelectorAll('.keys [data-k="ch"]'),function(k){return[k,k.getBoundingClientRect()]});
-    resolveKey._t=Date.now();
-  }
-  resolveKey._c.forEach(function(pair){
-    var k=pair[0],kr=pair[1];
-    var cx=kr.left+kr.width/2,cy=kr.top+kr.height/2;
-    var dist=Math.hypot(e.clientX-cx,(e.clientY-cy)*1.35);
-    if(dist>kr.width*1.7)return;
+  [].forEach.call(row.querySelectorAll('[data-k="ch"]'),function(k){
+    var kr=k.getBoundingClientRect();
+    if(Math.abs(kr.top-r.top)>2)return; /* misma fila, sin excepción */
+    var cx=kr.left+kr.width/2;
+    var dist=Math.abs(e.clientX-cx);
+    if(dist>kr.width*1.15)return;
     var p=probs[normW(k.dataset.v)]||0;
     var odds=Math.max(-2.2,Math.min(2.2,Math.log((p+.004)/(p0+.004))));
     var score=dist-kr.width*.17*odds;
@@ -401,12 +406,16 @@ function showLoupe(b){
     b.dataset.k==="ch"?(may||mayLock?b.dataset.v.toUpperCase():b.dataset.v):(b.textContent||"").trim();
   if(!label)return;
   if(!loupeEl){loupeEl=document.createElement("div");loupeEl.className="kbloupe";
-    loupeEl.setAttribute("aria-hidden","true");dock.appendChild(loupeEl)}
+    loupeEl.setAttribute("aria-hidden","true")}
+  if(loupeEl.parentNode!==dock)dock.appendChild(loupeEl);
   loupeEl.classList.remove("on");loupeEl.textContent=label;
+  /* Sobre la tecla tocada, medido en el momento y contando el
+     desplazamiento interno del dock: ni una fila más arriba. */
   var dr=dock.getBoundingClientRect(),br=b.getBoundingClientRect();
-  var w=loupeEl.offsetWidth;
-  loupeEl.style.left=Math.max(6,Math.min(br.left-dr.left+br.width/2-w/2,dr.width-w-6))+"px";
-  loupeEl.style.bottom=(dr.bottom-br.top+8)+"px";
+  var w=loupeEl.offsetWidth,h=loupeEl.offsetHeight;
+  loupeEl.style.left=Math.max(6,Math.min(br.left-dr.left+dock.scrollLeft+br.width/2-w/2,dr.width-w-6))+"px";
+  loupeEl.style.top=(br.top-dr.top+dock.scrollTop-h-8)+"px";
+  loupeEl.style.bottom="auto";
   requestAnimationFrame(function(){if(loupeEl)loupeEl.classList.add("on")});
 }
 function hideLoupe(){if(loupeEl)loupeEl.classList.remove("on")}
@@ -647,8 +656,9 @@ function showAcc(b){
   }).join("");
   dock.appendChild(pop);
   var dr=dock.getBoundingClientRect(),br=b.getBoundingClientRect();
-  pop.style.left=Math.max(6,Math.min(br.left-dr.left-10,dr.width-pop.offsetWidth-6))+"px";
-  pop.style.bottom=(dr.bottom-br.top+6)+"px";
+  pop.style.left=Math.max(6,Math.min(br.left-dr.left+dock.scrollLeft-10,dr.width-pop.offsetWidth-6))+"px";
+  pop.style.top=(br.top-dr.top+dock.scrollTop-pop.offsetHeight-6)+"px";
+  pop.style.bottom="auto";
 }
 function hideAcc(){var p=dock&&dock.querySelector(".accpop");if(p)p.remove()}
 
