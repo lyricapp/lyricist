@@ -1362,3 +1362,31 @@ button.on:not(.nb1):not(.plus):not(.lk) .i,.pill.on .i{color:var(--ac)}
 
 /* Menú inferior: opacidad total, nada se transparenta entre capas */
 .nav,:root[data-theme="light"] .nav,:root[data-theme="gray"] .nav{background:linear-gradient(180deg,color-mix(in srgb,#fff 6%,var(--pls)),var(--pls) 45%,color-mix(in srgb,#000 8%,var(--pls)))!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* Menú de tres rayas: velo con blur espectacular y foco en la tarjeta.
+   El blur vive solo en la capa fija del menú abierto; el scroll de la
+   página no lo paga y la tarjeta queda sólida, sin transparentar. */
+#drw .dsc{
+  background:radial-gradient(120% 90% at 0% 38%,color-mix(in srgb,var(--ac) 14%,transparent),transparent 55%),rgba(8,5,3,.52)!important;
+  -webkit-backdrop-filter:blur(30px) saturate(1.45) brightness(.68);
+  backdrop-filter:blur(30px) saturate(1.45) brightness(.68)}
+:root[data-theme="light"] #drw .dsc{
+  background:radial-gradient(120% 90% at 0% 38%,color-mix(in srgb,var(--ac) 16%,transparent),transparent 55%),rgba(96,58,28,.34)!important;
+  -webkit-backdrop-filter:blur(30px) saturate(1.5) brightness(1.04);
+  backdrop-filter:blur(30px) saturate(1.5) brightness(1.04)}
+:root[data-theme="gray"] #drw .dsc{
+  background:radial-gradient(120% 90% at 0% 38%,color-mix(in srgb,var(--ac) 12%,transparent),transparent 55%),rgba(24,26,34,.52)!important;
+  -webkit-backdrop-filter:blur(30px) saturate(1.35) brightness(.74);
+  backdrop-filter:blur(30px) saturate(1.35) brightness(.74)}
+#drw .sgrp,#drw .dft{
+  background:linear-gradient(165deg,color-mix(in srgb,var(--ac) 10%,var(--pls)),var(--pls) 58%)!important;
+  border:1px solid color-mix(in srgb,var(--ac) 22%,var(--line))!important;
+  border-radius:24px!important;
+  box-shadow:0 30px 60px -18px rgba(0,0,0,.75),0 12px 28px -12px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.14),inset 0 -8px 18px -12px rgba(0,0,0,.65)!important}
+:root[data-theme="light"] #drw .sgrp,:root[data-theme="light"] #drw .dft{
+  box-shadow:0 30px 60px -20px rgba(96,52,16,.45),0 12px 28px -14px rgba(96,52,16,.35),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -8px 18px -14px rgba(96,52,16,.35)!important}
+/* Explorar: la tarjeta de abajo («Afina lo que ves») deja de transparentar */
+.extl{background:linear-gradient(165deg,color-mix(in srgb,var(--ac) 8%,var(--pls)),var(--pls) 60%)!important;
+  border-color:color-mix(in srgb,var(--ac) 20%,var(--line))!important;
+  box-shadow:0 22px 44px -20px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.12),inset 0 -8px 18px -14px rgba(0,0,0,.6)}
+:root[data-theme="light"] .extl{box-shadow:0 22px 44px -22px rgba(96,52,16,.4),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -8px 18px -14px rgba(96,52,16,.3)}
