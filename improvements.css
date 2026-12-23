@@ -1873,3 +1873,65 @@ body[data-view="covers"] .pill{
  background:
   linear-gradient(90deg,transparent,var(--texframe2)) left center/30px 1px no-repeat,
   linear-gradient(90deg,var(--texframe2),transparent) right center/30px 1px no-repeat}
+
+/* Perfil: todas las tarjetas con los mismos bordes y cantos de
+   cristal que la tarjeta que contiene la foto de perfil
+   (.pfh.hc.glassedge), como ya rige en el lado público, Ajustes
+   y Estudio: borde de cristal de 1px, radio 24, luz superior,
+   grosor lateral, canto inferior y caída, en claro, oscuro y
+   gris. Aplica a la propia tarjeta de foto, colaboraciones,
+   invitado, «Ver mi perfil público», perfil público, comunidad,
+   redes, favoritos y acordeones (personal, contacto, plan y
+   privacidad). «Mis trofeos» conserva su cojín épico con marco
+   dorado, como se pidió antes. Las píldoras y las
+   mini-estadísticas conservan su forma, con el mismo borde y
+   canto. */
+body[data-view="artist"] .card,
+body[data-view="artist"] .sgrp,
+body[data-view="artist"] .pubhero{
+  border:1px solid color-mix(in srgb,#fff 18%,var(--gedge,var(--line)))!important;
+  border-radius:24px!important;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb,#fff 34%,transparent),
+    inset 0 20px 28px -24px var(--ghi,rgba(255,244,226,.13)),
+    inset 0 -14px 22px -18px rgba(0,0,0,.42),
+    inset 2px 0 3px -2px color-mix(in srgb,#fff 26%,transparent),
+    inset -2px 0 3px -2px rgba(0,0,0,.3),
+    0 3px 0 color-mix(in srgb,var(--ac) 26%,rgba(0,0,0,.42)),
+    0 7px 0 -3px rgba(0,0,0,.28),
+    0 22px 36px -24px rgba(0,0,0,.68)!important}
+body[data-view="artist"] .pubhero{animation:none!important}
+:root[data-theme="light"] body[data-view="artist"] .card,
+:root[data-theme="light"] body[data-view="artist"] .sgrp,
+:root[data-theme="light"] body[data-view="artist"] .pubhero{
+  box-shadow:
+    inset 0 1px 0 #fff,inset 0 20px 28px -24px #fff,
+    inset 0 -14px 22px -18px rgba(122,82,42,.34),
+    inset 2px 0 3px -2px rgba(255,255,255,.9),
+    inset -2px 0 3px -2px rgba(122,82,42,.28),
+    0 3px 0 color-mix(in srgb,var(--ac) 34%,rgba(122,82,42,.3)),
+    0 7px 0 -3px rgba(122,82,42,.24),
+    0 22px 34px -24px rgba(74,44,18,.46)!important}
+body[data-view="artist"] button.card:active,
+body[data-view="artist"] .pubhero:active{
+  transform:translateY(1px)!important;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb,#fff 22%,transparent),
+    inset 0 -10px 18px -14px rgba(0,0,0,.5),
+    inset 2px 0 3px -2px color-mix(in srgb,#fff 18%,transparent),
+    inset -2px 0 3px -2px rgba(0,0,0,.34),
+    0 2px 0 color-mix(in srgb,var(--ac) 26%,rgba(0,0,0,.42)),
+    0 16px 28px -22px rgba(0,0,0,.62)!important}
+/* Las píldoras de Perfil conservan su forma, con el mismo borde de
+   cristal y el canto inferior de la arquitectura común. */
+body[data-view="artist"] .pill,
+body[data-view="artist"] .pfs span,
+body[data-view="artist"] .socr{
+  border-color:color-mix(in srgb,#fff 18%,var(--gedge,var(--line)))!important;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb,#fff 34%,transparent),
+    inset 0 -8px 12px -10px rgba(0,0,0,.42),
+    inset 2px 0 3px -2px color-mix(in srgb,#fff 22%,transparent),
+    inset -2px 0 3px -2px rgba(0,0,0,.3),
+    0 2px 0 color-mix(in srgb,var(--ac) 22%,rgba(0,0,0,.4)),
+    0 8px 16px -12px rgba(0,0,0,.6)!important}
