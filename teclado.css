@@ -589,3 +589,13 @@ body.grey .pcconfirm{background:linear-gradient(150deg,rgba(70,70,74,.94),rgba(4
     radial-gradient(58% 34% at 50% 88%,rgba(74,44,18,.34),transparent 72%),
     radial-gradient(90% 70% at 50% 30%,color-mix(in srgb,var(--ac) 16%,transparent),transparent 68%)}
 @media (prefers-reduced-motion:reduce){.csl.card{transition:none}}
+
+/* Portadas: la profundidad sigue al dedo, sin animación posterior que
+   llegue tarde. --d vale 0 en el centro y 1 lejos de él. */
+.csl.card{transition:none;opacity:calc(1 - var(--d,1)*.66);
+  transform:translate3d(0,calc(var(--d,1)*16px),calc((1 - var(--d,1))*196px - 150px))
+    rotateX(calc(2deg + var(--d,1)*7deg)) scale(calc(1.02 - var(--d,1)*.16));
+  filter:brightness(calc(1.05 - var(--d,1)*.33)) saturate(calc(1 - var(--d,1)*.18))}
+.csl.cur,.csl:not(.cur){opacity:calc(1 - var(--d,0)*.66)}
+.csl .pvw,.csl.cur .pvw{filter:drop-shadow(0 26px 24px rgba(0,0,0,.58))}
+@media (prefers-reduced-motion:reduce){.csl.card{transition:none}}
