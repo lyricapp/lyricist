@@ -3169,22 +3169,102 @@ function webV(){
 const TR_P=[{n:"Racha de escritura",d:"14 días seguidos",ic:"note"},{n:"Primera canción",d:"Terminada",ic:"star"},{n:"Colaborador",d:"5 beats compartidos",ic:"wave"}];
 const TR_D=[{n:"Racha de escritura",h:"@lunarbeat",p:62,days:9,ic:"note"},{n:"Canción más escuchada",h:"@mariposa.ro",p:40,days:9,ic:"wave"},{n:"Más reaccionado",h:"@tu_perfil",p:78,days:9,ic:"star"}];
 const TR_H=[{n:"Canción más escuchada",d:"Semana 49 · te la quitó @lunarbeat",ic:"wave"},{n:"Racha de escritura",d:"Noviembre · te la quitó @mariposa.ro",ic:"note"}];
-/* Texturas de la vitrina: cinco cojines épicos. Solo Pro puede
-   alternar y su elección se publica al instante en el perfil
-   público. Los perfiles privados y los que no son Pro no pueden
-   alternar: se quedan siempre con el gris (grafito). Por ahora
-   solo la cuenta de Ricardo puede activar Pro. */
+/* Texturas de la vitrina: cinco cojines épicos. La elección se
+   publica al instante en el perfil público; quien no puede
+   alternar se queda siempre con el gris (grafito). */
 const TEXV=[["terciopelo",1,["Terciopelo","Velvet","天鹅绒","مخمل","Beludru","Velours"]],["marfil",1,["Marfil","Ivory","象牙白","عاجي","Gading","Ivoire"]],["grafito",0,["Grafito","Graphite","石墨灰","غرافيت","Grafit","Graphite"]],["medianoche",1,["Medianoche","Midnight","午夜蓝","منتصف الليل","Tengah malam","Minuit"]],["esmeralda",1,["Esmeralda","Emerald","祖母绿","زمردي","Zamrud","Émeraude"]]];
 const texFounder=()=>{try{return !!(window.lgFounder&&lgFounder())}catch(e){return false}};
 const texCan=()=>texFounder()&&!!(S.artist&&S.artist.pub);
-const texSaved=()=>{if(!texCan())return "grafito";try{const v=localStorage.getItem("lyricist-tex-trofeos");return TEXV.some(y=>y[0]===v)?v:"grafito"}catch(e){return "grafito"}};
+const texValid=v=>TEXV.some(y=>y[0]===v);
+const texKey=()=>"lyricist-tex-trofeos:"+((typeof UID!=="undefined"&&UID)||"");
+/* El cojín elegido se recuerda en la cuenta (S.artist, que se sincroniza
+   con user_data) y en este dispositivo por cuenta. Al iniciar sesión en
+   otro origen o dispositivo se recupera también del perfil publicado
+   antes de publicar nada, para que un arranque sin la elección local
+   nunca sobrescriba el cojín guardado con el gris. */
+const texRemembered=()=>{
+  const cand=[];
+  try{if(S.artist&&texValid(S.artist.tex))cand.push([S.artist.tex,+S.artist.texAt||0])}catch(e){}
+  try{const r=JSON.parse(localStorage.getItem(texKey())||"null");if(r&&texValid(r.v))cand.push([r.v,+r.at||0])}catch(e){}
+  try{const v=localStorage.getItem("lyricist-tex-trofeos");if(texValid(v))cand.push([v,0])}catch(e){}
+  if(!cand.length)return "grafito";
+  cand.sort((a,b)=>b[1]-a[1]);return cand[0][0];
+};
+const texSaved=()=>texCan()?texRemembered():"grafito";
+const texPayload=()=>texFounder()?texRemembered():"grafito";
+let texRestoredFor=null,texRestoreP=null,texChoseHere=false;
+const texStore=(v,at)=>{try{S.artist=S.artist||{};S.artist.tex=v;S.artist.texAt=at||Date.now()}catch(e){}
+  try{localStorage.setItem(texKey(),JSON.stringify({v,at:S.artist.texAt}));localStorage.setItem("lyricist-tex-trofeos",v)}catch(e){}};
+const texPaint=()=>{const v=texSaved();
+  document.querySelectorAll(".trg[data-tex],.trhero[data-tex]").forEach(g=>{g.dataset.tex=v});
+  document.querySelectorAll(".texb").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tex===v)));};
+const texSet=v=>{if(!texValid(v))return;texChoseHere=true;texRestoredFor=(typeof UID!=="undefined"&&UID)||null;
+  texStore(v,Date.now());try{save()}catch(e){}texPaint()};
+window.texRestore=()=>{
+  if(!texFounder()||typeof UID==="undefined"||!UID||!window.lyricSB)return Promise.resolve(true);
+  if(texRestoredFor===UID)return Promise.resolve(true);
+  if(texRestoreP)return texRestoreP;
+  texRestoreP=(async()=>{
+    try{
+      const r=await window.lyricSB.from("profiles").select("trophies,is_public,updated_at").eq("user_id",UID).maybeSingle();
+      if(r.error)throw r.error;
+      const sv=r.data&&r.data.trophies&&texValid(r.data.trophies.tex)?r.data.trophies.tex:null;
+      if(sv&&!texChoseHere){
+        const localAt=Math.max(+((S.artist||{}).texAt)||0,(()=>{try{return +(JSON.parse(localStorage.getItem(texKey())||"null")||{}).at||0}catch(e){return 0}})());
+        const serverAt=Date.parse((r.data&&r.data.updated_at)||"")||0;
+        /* El perfil manda si es más nuevo que la elección local o si aquí
+           no hay elección; una elección local aún sin publicar manda. */
+        if(sv!==texRemembered()&&(serverAt>localAt||(!localAt&&sv!=="grafito"))){
+          texStore(sv,Math.max(Date.now(),serverAt));try{save()}catch(e){}texPaint();
+        }else if(sv===texRemembered()&&sv!=="grafito"){texStore(sv,Math.max(localAt,serverAt)||Date.now())}
+      }
+      texRestoredFor=UID;texPaint();return true;
+    }catch(e){return false}
+    finally{texRestoreP=null}
+  })();
+  return texRestoreP;
+};
+/* Al entrar, recuperar el cojín en cuanto exista cliente de sesión. */
+(()=>{let n=0;const iv=setInterval(()=>{n++;
+  if(texFounder()&&window.lyricSB){clearInterval(iv);window.texRestore()}
+  else if(n>40)clearInterval(iv)},500)})();
+/* Partículas en movimiento solo donde el trofeo se muestra con su
+   nombre (.trg/.ptrg/.pvit) y solo mientras esa bandeja está en
+   pantalla: IntersectionObserver enciende .texlive al entrar y lo
+   apaga al salir, al cerrar el acordeón o al ocultar la app. El
+   botón «Mis trofeos» y el selector no se mueven nunca. */
+const texIO=("IntersectionObserver" in window)?new IntersectionObserver(es=>{
+  es.forEach(e=>{e.target.classList.toggle("texlive",!!e.isIntersecting&&document.visibilityState==="visible")});
+},{threshold:.01}):null;
+const texSeen=new WeakSet();
+const texArm=root=>{
+  if(!texIO)return;
+  const scan=n=>{if(!n||n.nodeType!==1)return;
+    const list=n.matches&&n.matches(".trg[data-tex],.ptrg[data-tex],.pvit[data-tex]")?[n]:[];
+    if(n.querySelectorAll)n.querySelectorAll(".trg[data-tex],.ptrg[data-tex],.pvit[data-tex]").forEach(x=>list.push(x));
+    list.forEach(x=>{if(!texSeen.has(x)){texSeen.add(x);texIO.observe(x)}})};
+  scan(root||document.body);
+};
+window.texArm=texArm;
+if(texIO&&window.MutationObserver){
+  new MutationObserver(ms=>{ms.forEach(m=>{
+    m.addedNodes.forEach(n=>texArm(n));
+    m.removedNodes.forEach(n=>{if(n&&n.nodeType===1){if(n.matches&&n.matches(".trg,.ptrg,.pvit")){texIO.unobserve(n);texSeen.delete(n)}
+      if(n.querySelectorAll)n.querySelectorAll(".trg,.ptrg,.pvit").forEach(x=>{texIO.unobserve(x);texSeen.delete(x)})}});
+  })}).observe(document.documentElement,{childList:true,subtree:true});
+  document.addEventListener("visibilitychange",()=>{
+    if(document.visibilityState!=="visible"){document.querySelectorAll(".texlive").forEach(x=>x.classList.remove("texlive"))}
+    else document.querySelectorAll(".trg[data-tex],.ptrg[data-tex],.pvit[data-tex]").forEach(x=>{texIO.unobserve(x);texSeen.delete(x);texArm(x)});
+  });
+  setTimeout(()=>texArm(document.body),0);
+}
 function trophiesV(){
   const L6=S.lang|0,tx=texSaved(),pro=texCan();
   const tT=["Textura de la vitrina","Showcase texture","展柜纹理","قوام الواجهة","Tekstur etalase","Texture de la vitrine"][L6]||"Textura de la vitrina";
-  const tN=["Los cinco cojines se quedan igual en claro, oscuro y gris. Con Pro, el que elijas se actualiza al instante en tu perfil público. Los perfiles privados y los que no son Pro no pueden alternar: se quedan con el gris. Por ahora solo la cuenta de Ricardo puede activar Pro.","The five cushions stay the same in light, dark and grey. With Pro, your choice updates instantly on your public profile. Private and non-Pro profiles cannot switch: they stay on grey. For now only Ricardo's account can activate Pro.","五个坐垫在浅色、深色和灰色下保持不变。Pro 选择会即时更新到公开主页。私密和非 Pro 主页不能切换,只能用灰色。目前只有 Ricardo 的账户可以激活 Pro。","تبقى الوسائد الخمس كما هي في الفاتح والداكن والرمادي. مع Pro يُحدَّث اختيارك فورًا في ملفك العام. الملفات الخاصة وغير Pro لا تستطيع التبديل: تبقى على الرمادي. حاليًا حساب Ricardo وحده يستطيع تفعيل Pro.","Kelima bantal tetap sama di terang, gelap, dan abu-abu. Dengan Pro, pilihanmu langsung diperbarui di profil publik. Profil privat dan non-Pro tidak bisa berganti: tetap abu-abu. Untuk saat ini hanya akun Ricardo yang bisa mengaktifkan Pro.","Les cinq coussins restent identiques en clair, sombre et gris. Avec Pro, ton choix se met à jour instantanément sur ton profil public. Les profils privés et non Pro ne peuvent pas alterner : ils restent en gris. Pour l'instant, seul le compte de Ricardo peut activer Pro."][L6]||"";
+  const tN=["Los cinco cojines se quedan igual en claro, oscuro y gris. El que elijas se actualiza al instante en tu perfil público.","The five cushions stay the same in light, dark and grey. Your choice updates instantly on your public profile.","五个坐垫在浅色、深色和灰色下保持不变。你的选择会即时更新到公开主页。","تبقى الوسائد الخمس كما هي في الفاتح والداكن والرمادي. يُحدَّث اختيارك فورًا في ملفك العام.","Kelima bantal tetap sama di terang, gelap, dan abu-abu. Pilihanmu langsung diperbarui di profil publik.","Les cinq coussins restent identiques en clair, sombre et gris. Ton choix se met à jour instantanément sur ton profil public."][L6]||"";
   $("#app").innerHTML=`<div class="eh"><button class="ib" data-a="tab" data-v="artist" aria-label="Perfil">${ic("back","flip")}</button><div class="et"><h2>Trofeos</h2></div><span style="width:40px"></span></div>
   <section class="texsec"><h3 class="trh">${tT}</h3>
-  <div class="texrow">${TEXV.map(x=>`<button class="texb${!pro&&x[1]?" texlock":""}" data-tex="${x[0]}" aria-pressed="${x[0]===tx}"><i></i><span>${x[2][L6]||x[2][0]}${x[1]?`<em>PRO</em>`:""}</span></button>`).join("")}</div>
+  <div class="texrow">${TEXV.map(x=>`<button class="texb${!pro&&x[1]?" texlock":""}" data-tex="${x[0]}" aria-pressed="${x[0]===tx}"><i></i><span>${x[2][L6]||x[2][0]}</span></button>`).join("")}</div>
   <p class="mut trsub">${tN}</p></section>
   <h3 class="trh">Permanentes</h3>
   <div class="trg" data-tex="${tx}">${TR_P.map(x=>`<div class="trc"><span class="trico">${ic(x.ic)}</span><b>${esc(x.n)}</b><span class="mut">${esc(x.d)}</span></div>`).join("")}</div>
@@ -3195,10 +3275,8 @@ function trophiesV(){
   <div class="trg" data-tex="${tx}">${TR_H.map(x=>`<div class="trc"><span class="trico">${ic(x.ic)}</span><b>${esc(x.n)}</b><span class="mut">${esc(x.d)}</span></div>`).join("")}</div>`;
   document.querySelectorAll(".texb").forEach(b=>b.addEventListener("click",()=>{
     const v=b.dataset.tex;
-    if(!pro){msg(tN);return}
-    try{localStorage.setItem("lyricist-tex-trofeos",v)}catch(e){}
-    document.querySelectorAll(".trg,.trhero").forEach(g=>g.dataset.tex=v);
-    document.querySelectorAll(".texb").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+    if(!pro){msg(["Este cojín aún no está disponible.","This cushion is not available yet.","这个坐垫尚未开放。","هذه الوسادة غير متاحة بعد.","Bantal ini belum tersedia.","Ce coussin n’est pas encore disponible."][L6]||"Este cojín aún no está disponible.");return}
+    texSet(v);
     try{PUBC.delete(slug(S.artist.handle))}catch(e){}
     if(typeof publish==="function")publish(true);
   }));
@@ -5967,7 +6045,12 @@ const byId=(a,b,pick)=>{const m=new Map();(a||[]).forEach(x=>x&&m.set(x.id,x));(
 function merge(R,L){const o=Object.assign({},R);
   o.songs=byId(R.songs,L.songs,(r,l)=>((l.updated||0)>(r.updated||0)?l:r));
   ["folders","lib","libFolders","trash","favs"].forEach(k=>o[k]=byId(R[k],L[k]));
-  o.xp=Math.max(R.xp||0,L.xp||0);return o}
+  o.xp=Math.max(R.xp||0,L.xp||0);
+  try{const ra=(R.artist||{}),la=(L.artist||{});
+    if(la.tex&&(+la.texAt||0)>=(+ra.texAt||0))o.artist=Object.assign({},ra,{tex:la.tex,texAt:la.texAt});
+    else if(ra.tex)o.artist=Object.assign({},ra);
+  }catch(e){}
+  return o}
 /* Aplica el estado sincronizado sin recargar la página: normaliza, reaplica idioma/tamaño
    y redibuja la vista actual conservando el scroll. Si el editor está abierto no se
    redibuja bajo el usuario: el estado ya está en memoria y se verá al navegar. */
@@ -6171,6 +6254,12 @@ async function payload(){
 }
 async function publish(show){
   if(typeof UID==="undefined"||!UID||!cli()||typeof NSX==="undefined"||NSX===":guest")return;
+  if(window.texRestore&&window.lgFounder&&lgFounder()){
+    const okTex=await window.texRestore();
+    if(!okTex&&typeof texRemembered==="function"&&texRemembered()==="grafito"){
+      clearTimeout(ptm);ptm=setTimeout(()=>publish(false),15000);return;
+    }
+  }
   const a=S.artist||{};const last=hget();
   if(!a.pub&&last==null)return;
   if(a.pub&&!okH(slug(a.handle))){setSt(px("needH"),show);return}
@@ -6580,7 +6669,7 @@ function pubTrEditor(){
     return `<div class="trsr${ft?" ft":""}"><span class="trsi">${trIco(id)}</span><span class="sm1"><b>${E(t("tr_"+id))}</b></span><button class="pill xs${sh?" on":""}" data-a="trshow" data-v="${E(id)}" aria-pressed="${sh}">${sh?icn("check"):""}${px2("show")}</button><button class="ib sm trst${ft?" on":""}" data-a="trfeat" data-v="${E(id)}" aria-pressed="${ft}" aria-label="${E(px2("feat"))}">${ic("star")}</button></div>`}).join("")}</div></div>`;
 }
 function pubTrPayload(){const ok=new Set(trList().map(x=>x[0])),T=trSel();const feat=T.feat.filter(x=>ok.has(x)).slice(0,5);const shown=[...new Set(T.shown.filter(x=>ok.has(x)).concat(feat))].slice(0,40);
-  const at={};shown.forEach(id=>{at[id]=S.st.tr[id]||0});return {shown,feat,at,tex:texSaved()}}
+  const at={};shown.forEach(id=>{at[id]=S.st.tr[id]||0});return {shown,feat,at,tex:texPayload()}}
 function pubExtraHTML(p,ents,ctr,col){
   const T=(p.trophies&&typeof p.trophies==="object")?p.trophies:{},known=id=>!!trMeta(id);
   const shown=(Array.isArray(T.shown)?T.shown:[]).filter(known),feat=(Array.isArray(T.feat)?T.feat:[]).filter(known).slice(0,5);
