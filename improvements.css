@@ -1390,3 +1390,50 @@ button.on:not(.nb1):not(.plus):not(.lk) .i,.pill.on .i{color:var(--ac)}
   border-color:color-mix(in srgb,var(--ac) 20%,var(--line))!important;
   box-shadow:0 22px 44px -20px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.12),inset 0 -8px 18px -14px rgba(0,0,0,.6)}
 :root[data-theme="light"] .extl{box-shadow:0 22px 44px -22px rgba(96,52,16,.4),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -8px 18px -14px rgba(96,52,16,.3)}
+
+/* Ajustes: trazos perfectos y canto de cristal con profundidad.
+   Filosofía única: un solo trazo limpio por pieza, luz arriba, grosor
+   lateral y canto inferior grueso dentro de la tarjeta contenedora,
+   caída profunda debajo. Nada se escapa de su tarjeta ni de su píldora. */
+:root{--setedge:rgba(255,214,170,.34);--setseam:rgba(255,255,255,.16);--setside:rgba(255,255,255,.07);--setcanto:rgba(0,0,0,.62);--setdrop:rgba(0,0,0,.72);--setpill:rgba(255,214,170,.3)}
+:root[data-theme="light"]{--setedge:rgba(160,90,40,.34);--setseam:rgba(255,255,255,.92);--setside:rgba(255,255,255,.55);--setcanto:rgba(122,66,24,.34);--setdrop:rgba(96,52,16,.42);--setpill:rgba(160,90,40,.32)}
+:root[data-theme="gray"]{--setedge:rgba(210,220,255,.3);--setseam:rgba(255,255,255,.18);--setside:rgba(255,255,255,.08);--setcanto:rgba(8,10,16,.62);--setdrop:rgba(5,6,10,.72);--setpill:rgba(210,220,255,.28)}
+body[data-view="settings"] .card,
+body[data-view="settings"] .sgrp{
+  border:1px solid var(--setedge)!important;
+  border-radius:26px!important;
+  background:linear-gradient(165deg,color-mix(in srgb,var(--ac) 9%,var(--pls)),var(--pls) 56%,color-mix(in srgb,#000 7%,var(--pls)))!important;
+  box-shadow:
+    inset 0 1px 0 var(--setseam),
+    inset 0 0 0 1px var(--setside),
+    inset 3px 0 6px -3px var(--setside),
+    inset -3px 0 6px -3px var(--setside),
+    inset 0 -10px 16px -8px var(--setcanto),
+    inset 0 -3px 0 -1px color-mix(in srgb,var(--ac) 26%,transparent),
+    0 26px 48px -20px var(--setdrop),
+    0 10px 22px -12px var(--setdrop)!important}
+body[data-view="settings"] .sgrp{margin-bottom:18px}
+body[data-view="settings"] .card{margin-bottom:16px}
+body[data-view="settings"] .pill{
+  min-height:42px;
+  border:1px solid var(--setpill)!important;
+  border-radius:999px!important;
+  background:linear-gradient(180deg,color-mix(in srgb,#fff 9%,var(--pls)),var(--pls) 54%,color-mix(in srgb,#000 8%,var(--pls)))!important;
+  box-shadow:
+    inset 0 1px 0 var(--setseam),
+    inset 0 -4px 7px -4px var(--setcanto),
+    0 7px 14px -8px var(--setdrop)!important}
+body[data-view="settings"] .pill .i{stroke-width:1.8}
+body[data-view="settings"] .pill.on{
+  border-color:color-mix(in srgb,var(--ac) 82%,transparent)!important;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 40%,var(--pls)),color-mix(in srgb,var(--ac) 20%,var(--pls)))!important;
+  box-shadow:
+    inset 0 1px 0 var(--setseam),
+    inset 0 -4px 7px -4px var(--setcanto),
+    0 0 0 1px color-mix(in srgb,var(--ac) 42%,transparent),
+    0 10px 20px -10px var(--ac)!important}
+body[data-view="settings"] .pill:active{
+  transform:translateY(1px) scale(.985);
+  box-shadow:inset 0 2px 8px var(--setcanto),inset 0 -1px 0 var(--setseam)!important}
+body[data-view="settings"] .srow+.srow{border-top:0}
+body[data-view="settings"] .sgrp .srow{border-radius:18px}
