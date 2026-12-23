@@ -2136,16 +2136,102 @@ const GST_MEM=new Map();
 const audSB=()=>{try{return(!GUEST&&typeof UID!=="undefined"&&UID&&window.lyricSB&&window.lyricSB.storage)?window.lyricSB:null}catch(e){return null}};
 const audPath=k=>(typeof UID!=="undefined"?UID:"")+"/"+k;
 const audBlob=v=>v instanceof Blob?v:(v&&v.ab instanceof ArrayBuffer?new Blob([v.ab],{type:v.type||"audio/webm"}):new Blob([v]));
+
+/* Beats en R2: la función beats-r2 firma cada subida y lectura tras
+   comprobar permisos en servidor; las claves nunca llegan al cliente.
+   Se guarda el original tal cual (máx. 50 MB) y, junto a él, una copia
+   de reproducción a 192 kbps con sufijo .play.mp3. Si la copia no se
+   puede generar en este dispositivo, se reproduce el original. Los
+   beats antiguos que aún vivan en el almacenamiento anterior se siguen
+   leyendo de allí como respaldo. */
+const isBeatKey=k=>!!k&&k!=="snaps"&&k!=="cover-img"&&k.indexOf("take-")!==0;
+async function r2Call(body){
+  const sb=audSB();if(!sb||!sb.functions)throw new Error("r2");
+  const r=await sb.functions.invoke("beats-r2",{body});
+  if(r.error||!r.data||!r.data.ok)throw new Error("r2");
+  return r.data;
+}
+async function r2Put(area,path,blob){
+  const d=await r2Call({action:"sign-put",area,path,size:blob.size,contentType:(blob.type||"audio/mpeg").split(";")[0]});
+  const r=await fetch(d.url,{method:"PUT",headers:{"Content-Type":(blob.type||"audio/mpeg").split(";")[0]},body:blob});
+  if(!r.ok)throw new Error("r2put");
+}
+async function r2GetUrl(area,path,preferPlay){
+  const d=await r2Call({action:"sign-get",area,path,preferPlay:!!preferPlay});
+  return d.url;
+}
+async function r2Download(area,path,preferPlay){
+  const url=await r2GetUrl(area,path,preferPlay);
+  const r=await fetch(url);if(!r.ok)throw new Error("r2get");
+  return r;
+}
+async function r2Remove(area,path){
+  for(const pth of[path,path+".play.mp3"]){
+    try{const d=await r2Call({action:"sign-delete",area,path:pth});await fetch(d.url,{method:"DELETE"})}catch(e){}
+  }
+}
+let _lameP2=null;
+function r2Lame(){
+  if(window.lamejs&&lamejs.Mp3Encoder)return Promise.resolve();
+  if(_lameP2)return _lameP2;
+  _lameP2=new Promise((ok,no)=>{const sc=document.createElement("script");sc.crossOrigin="anonymous";sc.src="./mp3enc.js";sc.onload=()=>window.lamejs?ok():no(new Error("lame"));sc.onerror=no;document.head.appendChild(sc)});
+  return _lameP2;
+}
+/* Copia de reproducción a 192 kbps. Devuelve null si el original ya es
+   ligero o si este dispositivo no puede decodificarlo; nunca bloquea la
+   subida del original. */
+async function r2PlayCopy(blob){
+  try{
+    if(!blob||!blob.size)return null;
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+    const ac=new AC();
+    let buf;
+    const ab=await blob.arrayBuffer();try{buf=await new Promise((ok,no)=>ac.decodeAudioData(ab,ok,no))}
+    finally{try{ac.close()}catch(e){}}
+    if(!buf||!buf.duration)return null;
+    if(blob.size*8/buf.duration<=200000)return null;
+    await r2Lame();
+    const ch=Math.min(2,buf.numberOfChannels);
+    let sr=buf.sampleRate,b=buf;
+    if(![8000,11025,12000,16000,22050,24000,32000,44100,48000].includes(sr)){
+      const oc=new OfflineAudioContext(ch,Math.ceil(buf.duration*44100),44100);
+      const src=oc.createBufferSource();src.buffer=buf;src.connect(oc.destination);src.start();
+      b=await oc.startRendering();sr=44100;
+    }
+    const enc=new lamejs.Mp3Encoder(ch,sr,192);
+    const L=b.getChannelData(0),R=ch>1?b.getChannelData(1):L;
+    const parts=[],N=b.length,step=1152*64;
+    const li=new Int16Array(step),ri=new Int16Array(step);
+    for(let o=0;o<N;o+=step){
+      const m=Math.min(step,N-o);
+      for(let i=0;i<m;i++){let v=L[o+i]*32767;li[i]=v>32767?32767:v<-32768?-32768:v;v=R[o+i]*32767;ri[i]=v>32767?32767:v<-32768?-32768:v}
+      const d=enc.encodeBuffer(li.subarray(0,m),ri.subarray(0,m));if(d.length)parts.push(new Uint8Array(d));
+      if(o%(step*16)===0)await new Promise(r=>setTimeout(r,0));
+    }
+    const f=enc.flush();if(f.length)parts.push(new Uint8Array(f));
+    const out=new Blob(parts,{type:"audio/mpeg"});
+    return out.size&&out.size<blob.size?out:null;
+  }catch(e){return null}
+}
+/* Sube original y copia ligera; la copia es mejor esfuerzo. */
+async function r2UploadBeat(area,path,blob){
+  const playP=r2PlayCopy(blob).catch(()=>null);
+  await r2Put(area,path,blob);
+  const play=await playP;
+  if(play){try{await r2Put(area,path+".play.mp3",play)}catch(e){}}
+}
+window.r2Beat={put:r2Put,getUrl:r2GetUrl,download:r2Download,remove:r2Remove,upload:r2UploadBeat,call:r2Call};
 let _audUpQ=Promise.resolve(),_audUpN=0,_audUpShown=false,_audUpT=null;
 function audCloudUp(k,v,force,quiet){
   const sb=audSB();if(!sb||k==="snaps")return;
-  if(quiet){_audUpQ=_audUpQ.then(async()=>{try{const b=audBlob(v);if(b&&b.size&&b.size<=52428800)await sb.storage.from("audios").upload(audPath(k),b,{contentType:b.type||"application/octet-stream",upsert:true,cacheControl:"604800"})}catch(e){}});return}
+  if(quiet){_audUpQ=_audUpQ.then(async()=>{try{const b=audBlob(v);if(b&&b.size&&b.size<=52428800){if(isBeatKey(k))await r2UploadBeat("library",audPath(k),b);else await sb.storage.from("audios").upload(audPath(k),b,{contentType:b.type||"application/octet-stream",upsert:true,cacheControl:"604800"})}}catch(e){}});return}
   _audUpN++;
   if(_audUpN===1){clearTimeout(_audUpT);_audUpT=setTimeout(()=>{if(_audUpN>0){_audUpShown=true;try{msgProg(t("upCloud"))}catch(e){}}},1200)}
   _audUpQ=_audUpQ.then(async()=>{
     let ok=false;
     try{
       const b=audBlob(v);if(!b||!b.size||b.size>52428800)ok=true;
+      else if(isBeatKey(k)){await r2UploadBeat("library",audPath(k),b);ok=true}
       else{const r=await sb.storage.from("audios").upload(audPath(k),b,{contentType:b.type||"application/octet-stream",upsert:true,cacheControl:"604800"});ok=!(r&&r.error)}
     }catch(e){ok=false}
     _audUpN=Math.max(0,_audUpN-1);
@@ -2156,6 +2242,9 @@ function audCloudUp(k,v,force,quiet){
 }
 async function audCloudDown(k){
   const sb=audSB();if(!sb||k==="snaps")return null;
+  if(isBeatKey(k)){
+    try{const r=await r2Download("library",audPath(k),false);return await r.arrayBuffer()}catch(e){}
+  }
   try{
     const {data,error}=await sb.storage.from("audios").download(audPath(k));
     if(error||!data)return null;
@@ -2190,6 +2279,7 @@ async function audBeatDown(k){
     }
     if(!path)return null;
     try{const u=window.cxSign?await window.cxSign("beats",path):"";if(u){const rr=await fetch(u);if(rr.ok)return await rr.arrayBuffer()}}catch(e){}
+    try{const r=await r2Download("published",path,false);return await r.arrayBuffer()}catch(e){}
     try{const {data,error}=await sb.storage.from("beats").download(path);if(!error&&data)return await data.arrayBuffer()}catch(e){}
     return null;
   }catch(e){return null}
@@ -2211,13 +2301,17 @@ async function audSync(){
   if(!sb){if(_audSyncWait<10){_audSyncWait++;setTimeout(()=>audSync(),3000)}return}
   if(!navigator.onLine){addEventListener("online",()=>audSync(),{once:true});return}
   _audSyncDone=true;
+  /* Una sola vez por dispositivo, la cuenta fundadora fija el CORS del
+     contenedor de beats para los orígenes de Lyricist y su preview. */
+  try{if(window.lgFounder&&lgFounder()&&!localStorage.getItem("lyricist-r2-cors")){r2Call({action:"cors"}).then(()=>localStorage.setItem("lyricist-r2-cors","1")).catch(()=>{})}}catch(e){}
   let shown=false,showT=null;
   try{
     await idbMigrate();
     const d=await idb();
     const keys=await idbKeys(d);
-    let cloud=new Set(),listOk=true;
+    let cloud=new Set(),r2cloud=new Set(),listOk=true;
     try{const {data,error}=await sb.storage.from("audios").list(UID,{limit:1000});if(error)listOk=false;(data||[]).forEach(x=>x&&x.name&&cloud.add(x.name))}catch(e){listOk=false}
+    try{const d=await r2Call({action:"list"});(d.names||[]).forEach(n=>r2cloud.add(n))}catch(e){listOk=false}
     /* si el listado falló (corte transitorio), un reintento diferido: la
        reconciliación no debe darse por hecha sin haber podido mirar */
     if(!listOk&&!_audSyncRetried){_audSyncRetried=true;setTimeout(()=>{_audSyncDone=false;audSync()},15000)}
@@ -2233,18 +2327,18 @@ async function audSync(){
     /* trabajo real según el listado: subir lo local que la nube no tiene y
        bajar lo que falta en local y consta en la nube o puede estar en
        beats. Sin trabajo no se muestra ningún progreso. */
-    const up=uniq.filter(k=>keys.includes(k)&&!cloud.has(k));
-    const down=uniq.filter(k=>!keys.includes(k)&&(cloud.has(k)||libIds.has(k)));
+    const up=uniq.filter(k=>keys.includes(k)&&(isBeatKey(k)?!r2cloud.has(k):!cloud.has(k)));
+    const down=uniq.filter(k=>!keys.includes(k)&&(cloud.has(k)||r2cloud.has(k)||libIds.has(k)));
     if(up.length||down.length)showT=setTimeout(()=>{shown=true;try{msgProg(t("audRec"))}catch(e){}},1200);
     let moved=0;
     for(const k of up){
       const v=await idbGet(d,k);if(v==null)continue;
-      try{const b=audBlob(v);if(!b||!b.size||b.size>52428800)continue;const r=await sb.storage.from("audios").upload(audPath(k),b,{contentType:b.type||"application/octet-stream",upsert:true,cacheControl:"604800"});if(!(r&&r.error))moved++}catch(e){}
+      try{const b=audBlob(v);if(!b||!b.size||b.size>52428800)continue;if(isBeatKey(k)){await r2UploadBeat("library",audPath(k),b);moved++}else{const r=await sb.storage.from("audios").upload(audPath(k),b,{contentType:b.type||"application/octet-stream",upsert:true,cacheControl:"604800"});if(!(r&&r.error))moved++}}catch(e){}
     }
     /* baja lo que falta en local: primero la copia privada y, si no está,
        el contenedor de beats publicados */
     for(const k of down){
-      let v=cloud.has(k)?await audCloudDown(k):null;
+      let v=(cloud.has(k)||r2cloud.has(k))?await audCloudDown(k):null;
       if(v==null){const ab=await audBeatDown(k);if(ab!=null){v=ab;audCloudUp(k,ab,false,true)}}
       if(v!=null){await idbPut(d,k,v);moved++;_audRecN++;
         if(MISS.has(k)){MISS.delete(k);if(k===curId)loadTrack(k,true)}}
@@ -2294,7 +2388,7 @@ async function aget(k){
 async function adel(k){
   if(GUEST){GST_MEM.delete(k);return}
   try{const d=await idb();d.transaction("a","readwrite").objectStore("a").delete(k)}catch(e){}
-  const sb=audSB();if(sb&&k!=="snaps")try{sb.storage.from("audios").remove([audPath(k)])}catch(e){}
+  const sb=audSB();if(sb&&k!=="snaps"){try{sb.storage.from("audios").remove([audPath(k)])}catch(e){}if(isBeatKey(k))r2Remove("library",audPath(k))}
 }
 /* Vacía los audios del dispositivo: la base canónica y las heredadas.
    Lo usan «borrar datos del dispositivo» y el borrado de cuenta; antes
@@ -6547,6 +6641,10 @@ async function signUrl(bucket,path){
   if(!path)return "";
   const k=bucket+"/"+path,hit=SIGNC.get(k);
   if(hit&&hit.exp>Date.now()+60000)return hit.url;
+  if((bucket==="beats"||bucket==="collab")&&window.r2Beat){
+    try{const url=await window.r2Beat.getUrl(bucket==="beats"?"published":"collab",path,true);
+      SIGNC.set(k,{url,exp:Date.now()+3600000});return url}catch(e){}
+  }
   try{const {data,error}=await cli().storage.from(bucket).createSignedUrl(path,3600);
     if(error||!data||!data.signedUrl)throw error||0;
     SIGNC.set(k,{url:data.signedUrl,exp:Date.now()+3600000});return data.signedUrl;
@@ -6610,7 +6708,7 @@ async function loadMine(){
   if(MLOAD)return;if(!signed()||!cli()||!navigator.onLine)return;MLOAD=true;
   try{const c=cli();const r=await c.from("collabs").select("id,title,note,mood_img,audio_path,voice_path,frag_secs,bpm,music_key,created_at,expires_at").eq("user_id",UID).order("created_at",{ascending:false});
     if(r.error)throw r.error;const all=r.data||[],now=Date.now(),old=all.filter(x=>Date.parse(x.expires_at)<=now),act=all.filter(x=>Date.parse(x.expires_at)>now);
-    if(old.length){const paths=old.flatMap(x=>[x.audio_path,x.voice_path].filter(Boolean));try{if(paths.length)await c.storage.from("collab").remove(paths)}catch(e){}try{await c.from("collabs").delete().in("id",old.map(x=>x.id))}catch(e){}}
+    if(old.length){const paths=old.flatMap(x=>[x.audio_path,x.voice_path].filter(Boolean));try{if(paths.length)await c.storage.from("collab").remove(paths)}catch(e){}try{for(const x of old)if(x.audio_path&&window.r2Beat)await window.r2Beat.remove("collab",x.audio_path)}catch(e){}try{await c.from("collabs").delete().in("id",old.map(x=>x.id))}catch(e){}}
     let joins=[];if(act.length){const j=await c.from("collab_joins").select("id,collab_id,name,handle,message,created_at").in("collab_id",act.map(x=>x.id)).order("created_at",{ascending:false});joins=j.data||[]}
     act.forEach(x=>x.joins=joins.filter(j=>j.collab_id===x.id));MINE=act;
   }catch(e){}
@@ -6633,7 +6731,7 @@ function bindMine(box){
   box.querySelectorAll("[data-cxdel]").forEach(b=>b.onclick=async()=>{
     if(!b.dataset.sure){b.dataset.sure="1";b.innerHTML=icn("trash")+cx("sure");setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.innerHTML=icn("trash")+cx("close")}},4000);return}
     const x=MINE.find(m=>m.id===b.dataset.cxdel);if(!x)return;b.disabled=true;
-    try{const c=cli();try{await c.storage.from("collab").remove([x.audio_path,x.voice_path].filter(Boolean))}catch(e){}const r=await c.from("collabs").delete().eq("id",x.id);if(r.error)throw r.error;MINE=MINE.filter(m=>m!==x);box.innerHTML=mineHTML();bindMine(box);const sub=document.getElementById("cxsub");if(sub)sub.textContent=subTxt()}catch(e){b.disabled=false;toast(cx("fail"))}
+    try{const c=cli();try{await c.storage.from("collab").remove([x.audio_path,x.voice_path].filter(Boolean))}catch(e){}try{if(x.audio_path&&window.r2Beat)await window.r2Beat.remove("collab",x.audio_path)}catch(e){}const r=await c.from("collabs").delete().eq("id",x.id);if(r.error)throw r.error;MINE=MINE.filter(m=>m!==x);box.innerHTML=mineHTML();bindMine(box);const sub=document.getElementById("cxsub");if(sub)sub.textContent=subTxt()}catch(e){b.disabled=false;toast(cx("fail"))}
   });
 }
 window.collabAcc=()=>{
@@ -6721,14 +6819,15 @@ function openEditor(mode){
     if(st.busy||!st.buf)return;if(!navigator.onLine||!cli()||!signed()){m(cx("offline"));return}
     stopPv();stopRec();st.busy=true;const go=$e("#cxgo");go.disabled=true;
     const ac=new(window.AudioContext||window.webkitAudioContext)();try{ac.resume&&ac.resume()}catch(e){}
-    const up=[];
+    const up=[];let vp=null;
     try{
       const L=Math.min(st.len,st.dur-st.start);m(cx("prep"));
       const frag=await renderFrag(ac,st.buf,st.start,L,p=>m(cx("prep")+" "+Math.round(p*100)+"%"));try{ac.close()}catch(e){}
       m(cx("up"));const c=cli(),id=(crypto.randomUUID?crypto.randomUUID():([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,x=>(x^crypto.getRandomValues(new Uint8Array(1))[0]&15>>x/4).toString(16)));
       const ap=`${UID}/${id}-b.${extOf(frag.type)}`;
-      let r=await c.storage.from("collab").upload(ap,frag,{contentType:frag.type||"audio/mp4",upsert:false,cacheControl:"604800"});if(r.error)throw r.error;up.push(ap);
-      let vp=null;if(st.voice){vp=`${UID}/${id}-v.${extOf(st.voice.type)}`;r=await c.storage.from("collab").upload(vp,st.voice,{contentType:st.voice.type||"audio/mp4",upsert:false,cacheControl:"604800"});if(r.error)throw r.error;up.push(vp)}
+      await window.r2Beat.upload("collab",ap,frag);up.push(ap);
+      let r;
+      if(st.voice){vp=`${UID}/${id}-v.${extOf(st.voice.type)}`;r=await c.storage.from("collab").upload(vp,st.voice,{contentType:st.voice.type||"audio/mp4",upsert:false,cacheControl:"604800"});if(r.error)throw r.error;up.push(vp)}
       const s=S.songs.find(x=>x.id===st.sid),l=S.lib.find(x=>x.id===beatId())||{},bpm=l.bpm?Math.round(+l.bpm):null;
       if(CH){const tt=($e("#cxtitle").value.trim()||String((s&&s.title)||"")).slice(0,80)||"Reto";
         const ci=await c.from("challenges").insert({id,title:tt,prompt:$e("#cxnote").value.trim().slice(0,500)||null,beat_path:ap,frag_secs:Math.round(L),bpm:bpm&&bpm>=20&&bpm<=400?bpm:null,music_key:String(l.key||(s&&s.info||{}).key||"").slice(0,12)||null,ends_at:new Date(Date.now()+st.days*864e5-6e4).toISOString()});
@@ -6736,7 +6835,7 @@ function openEditor(mode){
       const ins=await c.from("collabs").insert({id,title:String((s&&s.title)||"").slice(0,80),note:$e("#cxnote").value.trim().slice(0,500)||null,mood_img:st.img,audio_path:ap,voice_path:vp,frag_secs:Math.round(L),bpm:bpm&&bpm>=20&&bpm<=400?bpm:null,music_key:String(l.key||(s&&s.info||{}).key||"").slice(0,12)||null,expires_at:new Date(Date.now()+st.days*864e5-6e4).toISOString()});
       if(ins.error){if(/collab_limit/.test(ins.error.message||"")){m(cx("limit"));throw "lim"}throw ins.error}
       toast(cx("done"));close();MINE=null;loadMine();
-    }catch(e){try{if(up.length)await cli().storage.from("collab").remove(up)}catch(x){}if(e!=="lim")m(cx("fail"));go.disabled=false;st.busy=false;try{ac.close()}catch(x){}}
+    }catch(e){try{for(const pth of up)await window.r2Beat.remove("collab",pth)}catch(x){}try{if(vp)await cli().storage.from("collab").remove([vp])}catch(x){}if(e!=="lim")m(cx("fail"));go.disabled=false;st.busy=false;try{ac.close()}catch(x){}}
   };
   loadBeat();
 }
@@ -7914,12 +8013,12 @@ use:["Usar este beat","Use this beat","使用这个伴奏","استخدم هذا 
 used:["Añadido a tu biblioteca con crédito a","Added to your library, credited to","已加入你的音乐库,署名","أُضيف إلى مكتبتك مع ذكر","Ditambahkan ke pustaka, kredit untuk","Ajouté à ta bibliothèque, crédité à"],
 uses:["usos","uses","次使用","استخدامات","pemakaian","utilisations"],
 noBeats:["Aún no hay beats. ¡Sé el primero en subir uno!","No beats yet. Be the first to upload one!","还没有伴奏,来上传第一个吧!","لا إيقاعات بعد. كن أول من يرفع واحدًا!","Belum ada beat. Jadilah yang pertama!","Pas encore de beats. Sois le premier à en publier un !"],
-upNote:["Sube solo beats tuyos o con permiso. Máximo 10 MB (mejor en MP3).","Only upload beats that are yours or that you have permission for. Max 10 MB (MP3 works best).","只上传自己的或已获授权的伴奏。最大 10 MB(建议 MP3)。","ارفع إيقاعاتك أو ما لديك إذن به فقط. الحد 10 ميغابايت (يفضّل MP3).","Unggah hanya beat milikmu atau yang diizinkan. Maks 10 MB (lebih baik MP3).","Publie seulement tes beats ou ceux autorisés. 10 Mo max (MP3 idéal)."],
+upNote:["Sube solo beats tuyos o con permiso. Máximo 50 MB (mejor en MP3).","Only upload beats that are yours or that you have permission for. Max 50 MB (MP3 works best).","只上传自己的或已获授权的伴奏。最大 50 MB(建议 MP3)。","ارفع إيقاعاتك أو ما لديك إذن به فقط. الحد 50 ميغابايت (يفضّل MP3).","Unggah hanya beat milikmu atau yang diizinkan. Maks 50 MB (lebih baik MP3).","Publie seulement tes beats ou ceux autorisés. 50 Mo max (MP3 idéal)."],
 pick:["Elige un audio de tu biblioteca","Pick an audio from your library","从音乐库选择音频","اختر مقطعًا من مكتبتك","Pilih audio dari pustakamu","Choisis un audio de ta bibliothèque"],
 noLib:["Tu biblioteca está vacía. Sube primero un audio en Biblioteca.","Your library is empty. Add an audio in Library first.","你的音乐库是空的,请先在音乐库添加音频。","مكتبتك فارغة. أضف مقطعًا في المكتبة أولًا.","Pustakamu kosong. Tambahkan audio di Pustaka dulu.","Ta bibliothèque est vide. Ajoute d’abord un audio dans Bibliothèque."],
 title:["Título","Title","标题","العنوان","Judul","Titre"],genre:["Género","Genre","风格","النوع","Genre","Genre"],
 publish:["Publicar beat","Publish beat","发布伴奏","انشر الإيقاع","Terbitkan beat","Publier le beat"],
-tooBig:["Ese audio pesa más de 10 MB. Prueba con una versión en MP3.","That audio is over 10 MB. Try an MP3 version.","该音频超过 10 MB,请尝试 MP3 版本。","هذا المقطع أكبر من 10 ميغابايت. جرّب نسخة MP3.","Audio lebih dari 10 MB. Coba versi MP3.","Cet audio dépasse 10 Mo. Essaie une version MP3."],
+tooBig:["Ese audio pesa más de 50 MB. Prueba con una versión en MP3.","That audio is over 50 MB. Try an MP3 version.","该音频超过 50 MB,请尝试 MP3 版本。","هذا المقطع أكبر من 50 ميغابايت. جرّب نسخة MP3.","Audio lebih dari 50 MB. Coba versi MP3.","Cet audio dépasse 50 Mo. Essaie une version MP3."],
 uploading:["Subiendo…","Uploading…","上传中…","جارٍ الرفع…","Mengunggah…","Envoi…"],
 upOk:["Beat publicado","Beat published","伴奏已发布","نُشر الإيقاع","Beat diterbitkan","Beat publié"],
 noMine:["Aún no has subido beats","You haven’t uploaded beats yet","你还没有上传伴奏","لم ترفع إيقاعات بعد","Belum mengunggah beat","Tu n’as encore publié aucun beat"],
@@ -7985,7 +8084,7 @@ function playToggle(btn,url,id){try{if(AU.a&&AU.id===id&&!AU.a.paused){AU.a.paus
 const beatUrl=async path=>{try{if(window.cxSign)return await window.cxSign("beats",path)}catch(e){}return""};
 async function importBeat(b){
   msg(tx("loading"));
-  try{const bu=await beatUrl(b.path);if(!bu)throw 0;const r=await fetch(bu);if(!r.ok)throw 0;const ab=await r.arrayBuffer();ensureCtx();
+  try{let r=null;try{r=await window.r2Beat.download("published",b.path,false)}catch(e){const bu=await beatUrl(b.path);if(!bu)throw 0;r=await fetch(bu);if(!r.ok)throw 0}const ab=await r.arrayBuffer();ensureCtx();
     const buf=await new Promise((ok,no)=>ctx.decodeAudioData(ab.slice(0),ok,no));const id=uid(),ch=buf.getChannelData(0);
     const savedOk=await aput(id,ab);
     S.lib.push({id,folder:"",name:`${b.title} (prod. @${b.handle||""})`,bpm:b.bpm||detectBPM(ch,buf.sampleRate),key:b.music_key||detectKey(ch,buf.sampleRate),dur:buf.duration,pk:mkPeaks(buf).filter((_,i)=>i%5===0).map(v=>+v.toFixed(2)),video:false,mime:r.headers.get("content-type")||"audio/mpeg",marks:[],color:"",created:Date.now(),credit:{by:b.handle||"",name:b.name||"",beat:b.id}});
@@ -7998,7 +8097,7 @@ function wireBeats(box,list,after){
   box.querySelectorAll("[data-buse]").forEach(x=>x.onclick=()=>{const b=list.find(z=>z.id===x.dataset.buse);if(b)importBeat(b)});
   box.querySelectorAll("[data-h]").forEach(x=>x.onclick=e=>{e.stopPropagation();openP(x.dataset.h)});
   let cf=null;box.querySelectorAll("[data-bdel]").forEach(x=>x.onclick=async()=>{const id=x.dataset.bdel;if(cf!==id){cf=id;x.textContent=tx("sure");return}const b=list.find(z=>z.id===id);
-    try{await cli().storage.from("beats").remove([b.path]);const r=await cli().from("beats").delete().eq("id",id);if(r.error)throw r.error;after&&after()}catch(e){msg(tx("fail"))}});
+    try{try{await cli().storage.from("beats").remove([b.path])}catch(e){}if(window.r2Beat)await window.r2Beat.remove("published",b.path);const r=await cli().from("beats").delete().eq("id",id);if(r.error)throw r.error;after&&after()}catch(e){msg(tx("fail"))}});
 }
 function openMarket(tab){
   const O=ov("mkv",tx("mkT"),10002);let cur=tab||"ex";
@@ -8018,11 +8117,11 @@ function openMarket(tab){
       box.innerHTML=`<div class="card" style="display:grid;gap:10px"><label class="fl">${tx("pick")}<select id="mkp">${lib.map(x=>`<option value="${E(x.id)}">${E(x.name||"audio")}</option>`).join("")}</select></label><label class="fl">${tx("title")}<input id="mkt" maxlength="80" value="${E(lib[0].name||"")}"></label><label class="fl">${tx("genre")}<input id="mkg" maxlength="40" value="${E((S.artist||{}).genre||"")}"></label><p class="mut" style="margin:0">${tx("upNote")}</p><div class="row"><button class="pri" id="mku">${I("plus")}${tx("publish")}</button></div><p class="mut" id="mkm" aria-live="polite"></p></div>`;
       const sel=box.querySelector("#mkp"),tt=box.querySelector("#mkt");sel.onchange=()=>{const x=lib.find(z=>z.id===sel.value);if(x)tt.value=x.name||""};
       box.querySelector("#mku").onclick=async()=>{const x=lib.find(z=>z.id===sel.value),m=box.querySelector("#mkm"),bt=box.querySelector("#mku");if(!x)return;const raw=await aget(x.id);if(!raw){m.textContent=tx("fail");return}
-        const blob=raw instanceof Blob?raw:new Blob([raw],{type:x.mime||"audio/mpeg"});if(blob.size>10485760){m.textContent=tx("tooBig");return}
+        const blob=raw instanceof Blob?raw:new Blob([raw],{type:x.mime||"audio/mpeg"});if(blob.size>52428800){m.textContent=tx("tooBig");return}
         bt.disabled=true;m.textContent=tx("uploading");msgProg(tx("uploading"));const typ=(blob.type||x.mime||"audio/mpeg").split(";")[0],ext=/wav/.test(typ)?"wav":/ogg/.test(typ)?"ogg":/webm/.test(typ)?"webm":/mp4|m4a|aac/.test(typ)?"m4a":"mp3";
         const path=`${UID}/${(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2))}.${ext}`,mm=me();
-        try{const u=await cli().storage.from("beats").upload(path,blob,{contentType:typ,upsert:false,cacheControl:"604800"});if(u.error)throw u.error;
-          const b=Math.round(+x.bpm||0);const r=await cli().from("beats").insert({user_id:UID,name:mm.name,handle:mm.handle,title:String(tt.value||x.name||"Beat").trim().slice(0,80),genre:String(box.querySelector("#mkg").value||"").trim().slice(0,40)||null,bpm:b>=20&&b<=400?b:null,music_key:String(x.key||"").slice(0,12)||null,path}).select("id").single();if(r.error){cli().storage.from("beats").remove([path]);throw r.error}if(r.data&&r.data.id){x.pubBeat=r.data.id;save()}
+        try{await window.r2Beat.upload("published",path,blob);
+          const b=Math.round(+x.bpm||0);const r=await cli().from("beats").insert({user_id:UID,name:mm.name,handle:mm.handle,title:String(tt.value||x.name||"Beat").trim().slice(0,80),genre:String(box.querySelector("#mkg").value||"").trim().slice(0,40)||null,bpm:b>=20&&b<=400?b:null,music_key:String(x.key||"").slice(0,12)||null,path}).select("id").single();if(r.error){window.r2Beat.remove("published",path);throw r.error}if(r.data&&r.data.id){x.pubBeat=r.data.id;save()}
           m.textContent=tx("upOk");msgOk(tx("upOk"));setTimeout(()=>{cur="mine";draw()},700)}catch(e){const em=/size|large|413/i.test(String(e&&e.message))?tx("tooBig"):tx("fail");m.textContent=em;bt.disabled=false;msgErr(em,()=>bt.click(),t("retry"))}};return}
     if(cur==="mine"){let list=[];try{const r=await cli().from("beats").select("id,user_id,name,handle,title,genre,bpm,music_key,path,uses,created_at").eq("user_id",UID).order("created_at",{ascending:false});list=r.data||[]}catch(e){}
       box.innerHTML=list.length?list.map(b=>beatCard(b,true)).join(""):`<p class="mut pubmsg">${tx("noMine")}</p>`;wireBeats(box,list,draw)}
@@ -9740,9 +9839,10 @@ async function pcPlayTrack(btn,id,path){
     if(pcAudio)pcAudio.pause();
     if(pcAudioId!==id||!pcAudioUrl){
       btn.disabled=true;
-      const {data,error}=await pcCli().storage.from("audios").download(path);
+      let data=null;
+      try{const r=await window.r2Beat.download("library",path,true);data=await r.blob()}catch(e){}
+      if(!data){const r=await pcCli().storage.from("audios").download(path);if(r.error||!r.data){btn.disabled=false;throw r.error||new Error("track")}data=r.data}
       btn.disabled=false;
-      if(error||!data)throw error||new Error("track");
       if(pcAudioUrl)URL.revokeObjectURL(pcAudioUrl);
       pcAudioUrl=URL.createObjectURL(data);pcAudioId=id;
     }
@@ -9758,8 +9858,7 @@ async function pcShareTrack(collabId,libId){
   const blob=ab instanceof Blob?ab:new Blob([ab],{type:l.mime||"audio/mpeg"});
   if(blob.size>52428800)throw new Error("pc_too_big");
   const path=UID+"/"+libId;
-  const up=await pcCli().storage.from("audios").upload(path,blob,{contentType:blob.type||l.mime||"audio/mpeg",upsert:true,cacheControl:"604800"});
-  if(up.error)throw up.error;
+  await window.r2Beat.upload("library",path,blob);
   await pcRpc("pc_set_track",{p_id:collabId,p_path:path,p_name:String(l.name||"").slice(0,160),p_mime:String(blob.type||l.mime||"").slice(0,80),p_size:blob.size});
 }
 function pcSv(cid,txt){const e=document.querySelector('[data-pcsv="'+cid+'"]');if(e)e.textContent=txt}
