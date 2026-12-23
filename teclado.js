@@ -95,6 +95,68 @@ function keepCaret(){
       if(rc.bottom>xr.bottom-8)x.scrollTop+=rc.bottom-(xr.bottom-24)}}}catch(e){}
 }
 
+/* Rimas sin desplazar: foto de scroll/cursor antes de tocar y
+   restauración después, también tras los repintados diferidos. */
+function snapText(){
+  var x=ta();if(!x)return null;
+  var a=null,b=null;
+  try{var sel=getSelection();
+    if(sel&&sel.rangeCount&&x.contains(sel.getRangeAt(0).startContainer)){
+      var r=document.createRange();r.selectNodeContents(x);
+      r.setEnd(sel.getRangeAt(0).startContainer,sel.getRangeAt(0).startOffset);a=r.toString().length;
+      var r2=document.createRange();r2.selectNodeContents(x);
+      r2.setEnd(sel.getRangeAt(0).endContainer,sel.getRangeAt(0).endOffset);b=r2.toString().length;
+    }}catch(e){}
+  return{st:x.scrollTop,a:a,b:b,wy:window.scrollY};
+}
+function restoreText(sn,keepCursor){
+  if(!sn)return;var x=ta();if(!x)return;
+  if(x.scrollTop!==sn.st)x.scrollTop=sn.st;
+  if(window.scrollY!==sn.wy)window.scrollTo(0,sn.wy);
+  if(keepCursor&&sn.a!==null&&document.activeElement===x){
+    try{var sel=getSelection(),cur=null;
+      if(sel&&sel.rangeCount&&x.contains(sel.getRangeAt(0).startContainer)){
+        var r=document.createRange();r.selectNodeContents(x);
+        r.setEnd(sel.getRangeAt(0).startContainer,sel.getRangeAt(0).startOffset);cur=r.toString().length;}
+      if(cur!==sn.a){
+        var walker=document.createTreeWalker(x,NodeFilter.SHOW_TEXT),node,left=sn.a,leftB=sn.b===null?sn.a:sn.b,sn2=null,en=null;
+        while(node=walker.nextNode()){
+          if(sn2===null&&left<=node.length)sn2=[node,left];
+          if(leftB<=node.length){en=[node,leftB];break}
+          left-=node.length;leftB-=node.length;
+        }
+        var rg=document.createRange();
+        if(sn2&&en){rg.setStart(sn2[0],sn2[1]);rg.setEnd(en[0],en[1])}
+        else{rg.selectNodeContents(x);rg.collapse(false)}
+        sel.removeAllRanges();sel.addRange(rg);
+        if(x.scrollTop!==sn.st)x.scrollTop=sn.st;
+      }}catch(e){}
+  }
+}
+function holdText(sn,keepCursor){
+  restoreText(sn,keepCursor);
+  requestAnimationFrame(function(){restoreText(sn,keepCursor)});
+  setTimeout(function(){restoreText(sn,keepCursor)},90);
+  setTimeout(function(){restoreText(sn,keepCursor)},340);
+}
+var RHYME_BTN='#p-rhyme button,[data-a="pn"][data-v="rhyme"],#lkb [data-k="tool"][data-v="rhyme"],#lkb [data-k="sug"],#lkb [data-k="hidrimas"],#lkb [data-k="showrimas"]';
+var rhymeSnap=null,rhymeInsert=false;
+document.addEventListener("pointerdown",function(e){
+  var b=e.target.closest&&e.target.closest(RHYME_BTN);if(!b)return;
+  /* Sin robar el foco al texto: ahí nacía el salto del cursor. */
+  e.preventDefault();
+  rhymeSnap=snapText();
+  rhymeInsert=b.dataset.a==="rins"||b.dataset.k==="sug";
+},true);
+document.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest(RHYME_BTN);if(!b)return;
+  var sn=rhymeSnap||snapText(),ins=rhymeInsert||b.dataset.a==="rins"||b.dataset.k==="sug";
+  rhymeSnap=null;
+  /* Tras la acción de la app y sus repintados: mismo sitio siempre.
+     Al insertar una rima el cursor avanza, el scroll no. */
+  setTimeout(function(){holdText(sn,!ins)},0);
+},true);
+
 /* ---------- sugerencias de rima, quitables ---------- */
 function rhymeSugs(){
   try{
@@ -113,10 +175,11 @@ function rhymeSugs(){
 }
 function paintSug(){
   if(!dock||dock.hidden)return;
+  var sn=snapText();
   var box=dock.querySelector(".sugwrap");if(!box)return;
   var inEditor=target&&target.id==="ta";
-  if(mode!=="letras"||!inEditor){box.innerHTML="";fitDock();return}
-  if(!showRimas){box.innerHTML='<button class="asa" data-k="showrimas">rimas</button>';fitDock();return}
+  if(mode!=="letras"||!inEditor){box.innerHTML="";fitDock();restoreText(sn,false);return}
+  if(!showRimas){box.innerHTML='<button class="asa" data-k="showrimas">rimas</button>';fitDock();restoreText(sn,false);return}
   var s=rhymeSugs();
   var cells=s.map(function(o,i){
     var syl="";try{if(typeof sylLine==="function")syl=sylLine(o.w,"es")+" síl."}catch(e){}
@@ -124,7 +187,7 @@ function paintSug(){
   }).join("");
   box.innerHTML='<div class="sug">'+(cells||'<button data-k="hidrimas"><b>—</b><small>sin rima aún</small></button>')+
     '<button data-k="hidrimas" style="flex:0 0 44px" aria-label="Quitar sugerencias"><b>⌄</b><small>quitar</small></button></div>';
-  fitDock();
+  fitDock();restoreText(sn,false);
 }
 var sugT=0;
 function queueSug(){clearTimeout(sugT);sugT=setTimeout(paintSug,260)}
