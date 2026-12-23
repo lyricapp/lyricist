@@ -9920,6 +9920,10 @@ copySuf:[" (copia)"," (copy)","（副本）"," (نسخة)"," (salinan)"," (copie
 delEnded:["Borrar esta copia","Delete this copy","删除此副本","حذف هذه النسخة","Hapus salinan ini","Supprimer cette copie"],
 cancelInv:["Cancelar invitación","Cancel invitation","取消邀请","إلغاء الدعوة","Batalkan undangan","Annuler l'invitation"],
 cancelQ:["¿Cancelar esta invitación? Todavía no ha visto la letra.","Cancel this invitation? They haven't seen the lyrics yet.","取消此邀请？对方还没看到歌词。","إلغاء هذه الدعوة؟ لم يرَ الكلمات بعد.","Batalkan undangan ini? Ia belum melihat liriknya.","Annuler cette invitation ? L'autre n'a pas encore vu les paroles."],
+slideEnd:["Desliza para terminar","Slide to end","滑动结束","اسحب للإنهاء","Geser untuk mengakhiri","Glisser pour terminer"],
+slideCancel:["Desliza para cancelar","Slide to cancel","滑动取消","اسحب للإلغاء","Geser untuk membatalkan","Glisser pour annuler"],
+slideKeep:["Quedarme","Keep it","保留","البقاء","Tetap","Rester"],
+keepCopy:["Guardar mi copia","Save my copy","保存我的副本","حفظ نسختي","Simpan salinanku","Garder ma copie"],
 empty:["Aún no tienes colaboraciones privadas. Invita a un artista desde una de tus canciones.","No private collaborations yet. Invite an artist from one of your songs.","暂无私密合作。从你的歌曲中邀请一位艺人吧。","لا تعاونات خاصة بعد. ادعُ فنانًا من إحدى أغانيك.","Belum ada kolaborasi pribadi. Undang artis dari salah satu lagumu.","Pas encore de collaboration privée. Invite un artiste depuis une de tes chansons."],
 saving:["Guardando…","Saving…","保存中…","جارٍ الحفظ…","Menyimpan…","Enregistrement…"],
 saved:["Guardado","Saved","已保存","تم الحفظ","Tersimpan","Enregistré"],
@@ -10224,7 +10228,18 @@ window.pcxModal=m=>{
   if(X.mode==="end"){
     const s=PC.get(X.cid);if(!s){m.innerHTML=`<div class="sheet">${head(pct("end"))}<p class="mut pcnote">${pct("gone")}</p></div>`;return}
     const own=pcIsOwner(s),pend=s._pc.status==="pending";
-    m.innerHTML=`<div class="sheet">${head(pend?pct("cancelInv"):pct("end"))}<p class="mut pcnote"><b>${esc(s.title||t("untitled"))}</b> — ${pend?pct("cancelQ"):(own?pct("endOwner"):pct("endGuest"))}</p><div class="row pcrow2"><button class="pill pri2" data-a="pcxend2" data-id="${s.id}" data-v="copy">${ic("copy")}${pct("endCopy")}</button><button class="pill" data-a="pcxend2" data-id="${s.id}" data-v="nocopy">${pct("endNoCopy")}</button></div></div>`;
+    m.innerHTML=`<div class="pcconfirm" role="alertdialog" aria-label="${pend?pct("cancelInv"):pct("end")}"><div class="pcc-glow pcc-glow-l"></div><div class="pcc-glow pcc-glow-r"></div><b class="pcc-t">${pend?pct("cancelInv"):pct("end")}</b><p class="mut pcnote"><b>${esc(s.title||t("untitled"))}</b> — ${pend?pct("cancelQ"):(own?pct("endOwner"):pct("endGuest"))}</p>${pend?"":`<label class="pcc-copy"><span>${ic("copy")}${pct("keepCopy")}</span><input type="checkbox" id="pcccopy" checked><i></i></label>`}<div class="pcc-slide" id="pccslide"><button class="pcc-side pcc-keep" data-a="mclose">${pct("slideKeep")}</button><div class="pcc-knob" id="pccknob" role="slider" aria-label="${pend?pct("slideCancel"):pct("slideEnd")}">›</div><button class="pcc-side pcc-end" id="pccend">${pend?pct("slideCancel"):pct("slideEnd")}</button></div></div>`;
+    const knob=m.querySelector("#pccknob"),track=m.querySelector("#pccslide");
+    const finish=()=>{const cp=m.querySelector("#pcccopy");A.pcxend2(s.id,(!pend&&cp&&cp.checked)?"copy":"nocopy")};
+    m.querySelector("#pccend").onclick=finish;
+    if(knob&&track){let x0=null,dx=0;const max=()=>Math.max(40,track.clientWidth/2-34);
+      knob.addEventListener("pointerdown",e=>{x0=e.clientX;dx=0;knob.setPointerCapture(e.pointerId);track.classList.add("drag")});
+      knob.addEventListener("pointermove",e=>{if(x0===null)return;dx=Math.max(-max(),Math.min(max(),e.clientX-x0));knob.style.transform=`translateX(${dx}px)`;track.style.setProperty("--pcc",String(dx/max()))});
+      const up=()=>{if(x0===null)return;const m2=max();track.classList.remove("drag");
+        if(dx>m2*.72){knob.style.transform=`translateX(${m2}px)`;finish()}
+        else if(dx<-m2*.72){V.modal=null;modal()}
+        else{knob.style.transform="";track.style.setProperty("--pcc","0")}x0=null;dx=0};
+      knob.addEventListener("pointerup",up);knob.addEventListener("pointercancel",up);}
     return;
   }
   if(X.mode==="trackwarn"){
