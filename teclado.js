@@ -9,7 +9,7 @@
 var LSR="lyricist-teclado-rimas",LSM="lyricist-rimas-modo";
 var rimaMode="c";try{rimaMode=localStorage.getItem(LSM)==="a"?"a":"c"}catch(e){}
 var mode="letras",lang="es",may=false,mayLock=false,oct=4,dur="",alt="",target=null,dock=null;
-var showRimas=true;try{showRimas=localStorage.getItem(LSR)!=="0"}catch(e){}
+var showRimas=true,showFmt=false;try{showRimas=localStorage.getItem(LSR)!=="0"}catch(e){}
 function ta(){return document.getElementById("ta")}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function isField(el){
@@ -140,7 +140,7 @@ function holdText(sn,keepCursor){
   setTimeout(function(){restoreText(sn,keepCursor)},90);
   setTimeout(function(){restoreText(sn,keepCursor)},340);
 }
-var RHYME_BTN='#p-rhyme button,[data-a="pn"][data-v="rhyme"],#lkb [data-k="tool"][data-v="rhyme"],#lkb [data-k="sug"],#lkb [data-k="hidrimas"],#lkb [data-k="showrimas"],#lkb [data-k="rimamode"]';
+var RHYME_BTN='#lkb [data-k="tool"][data-v="texto"],#lkb .fmtwrap button,#p-rhyme button,[data-a="pn"][data-v="rhyme"],#lkb [data-k="tool"][data-v="rhyme"],#lkb [data-k="sug"],#lkb [data-k="hidrimas"],#lkb [data-k="showrimas"],#lkb [data-k="rimamode"]';
 var rhymeSnap=null,rhymeInsert=false;
 document.addEventListener("pointerdown",function(e){
   var b=e.target.closest&&e.target.closest(RHYME_BTN);if(!b)return;
@@ -297,11 +297,27 @@ function keysHtml(){
   }).join("");
 }
 function toolsHtml(){
-  var t=[["tags","Estructura"],["voz","Voz"],["solfeo","Solfeo"],["lang",lang.toUpperCase()],["hide","⌄ ocultar"]];
+  var t=[["tags","Estructura"],["voz","Voz"],["texto","Texto"],["solfeo","Solfeo"],["lang",lang.toUpperCase()],["hide","⌄ ocultar"]];
   return '<div class="tools">'+t.map(function(x){
-    var hot=(x[0]==="solfeo"&&mode==="solfeo");
-    return '<button data-k="tool" data-v="'+x[0]+'" class="'+(hot?"on":"")+(x[0]==="hide"?" hidekb":"")+'"'+(x[0]==="hide"?' aria-label="Ocultar teclado"':"")+'>'+x[1]+'</button>';
+    var hot=(x[0]==="solfeo"&&mode==="solfeo")||(x[0]==="texto"&&showFmt);
+    return '<button data-k="tool" data-v="'+x[0]+'" class="'+(hot?"on":"")+(x[0]==="hide"?" hidekb":"")+'"'+(x[0]==="hide"?' aria-label="Ocultar teclado"':"")+(x[0]==="texto"?' aria-pressed="'+showFmt+'"':"")+'>'+x[1]+'</button>';
   }).join("")+'</div>';
+}
+/* Texto vive en el teclado: el botón Texto despliega su sección como
+   tira deslizable dentro del dock. Se mueve el nodo real del panel,
+   así fuente, tamaño, negrita, color y resaltado siguen siendo los
+   de la app, sin perder ninguna función ni desplazar el texto. */
+function paintFmt(){
+  if(!dock)return;
+  var wrap=dock.querySelector(".fmtwrap");if(!wrap)return;
+  wrap.hidden=!showFmt;
+  if(showFmt){
+    var p=document.getElementById("p-style");
+    if(p){p.hidden=false;if(p.parentElement!==wrap)wrap.appendChild(p)}
+    else if(typeof fmtBar==="function")wrap.innerHTML='<div class="pnl" id="p-style">'+fmtBar()+'</div>';
+    dressPanels();
+  }
+  fitDock();
 }
 function fitDock(){if(dock&&!dock.hidden)document.documentElement.style.setProperty("--lkbh",dock.offsetHeight+"px")}
 function paintKeys(){
@@ -312,8 +328,8 @@ function paintKeys(){
 }
 function paint(){
   if(!dock)return;
-  dock.innerHTML='<div class="sugwrap"></div>'+toolsHtml()+'<div class="keys">'+keysHtml()+'</div>';
-  paintSug();fitDock();
+  dock.innerHTML='<div class="sugwrap"></div>'+toolsHtml()+'<div class="fmtwrap" hidden></div><div class="keys">'+keysHtml()+'</div>';
+  paintSug();paintFmt();fitDock();
 }
 function showDock(v){
   if(!dock)build();
@@ -330,6 +346,8 @@ function build(){
   dock.setAttribute("role","group");dock.setAttribute("aria-label","Teclado de Lyricist");
   document.body.appendChild(dock);
   dock.addEventListener("pointerdown",function(e){
+    /* Fuente y color personalizado necesitan su gesto nativo. */
+    if(e.target.closest&&e.target.closest(".fmtwrap select,.fmtwrap input,.fmtwrap label"))return;
     e.preventDefault();
     var b=e.target.closest("[data-k]");if(!b)return;
     longFired=false;clearPress();
@@ -370,6 +388,7 @@ function build(){
       if(v==="hide"){showDock(false);if(document.activeElement)document.activeElement.blur()}
       else if(v==="solfeo"){mode=mode==="solfeo"?"letras":"solfeo";paint()}
       else if(v==="lang"){lang=lang==="es"?"en":lang==="en"?"fr":"es";if(mode==="solfeo")mode="letras";paint()}
+      else if(v==="texto"){showFmt=!showFmt;paintFmt();paintKeys()}
       else if(v==="voz"){var tb=document.querySelector('[data-a="takes"]');if(tb)tb.click()}
       else{var pb=document.querySelector('[data-a="pn"][data-v="'+v+'"]');if(pb)pb.click();queueLights()}
     }
@@ -459,6 +478,9 @@ function hook(){
     if(!target)target=x;
     if(dock&&dock.hidden&&document.activeElement===x)showDock(true);
     dressPanels();
+    /* Si el editor se repintó, Texto vuelve a la tira del teclado. */
+    if(showFmt&&dock&&!dock.hidden){var fp=document.getElementById("p-style"),fw=dock.querySelector(".fmtwrap");
+      if(fp&&fw&&fp.parentElement!==fw)paintFmt()}
   }else if(dock&&!dock.hidden&&!(target&&document.contains(target)&&isField(target))){
     showDock(false);
   }
@@ -475,6 +497,7 @@ document.addEventListener("pointerdown",function(e){
 },true);
 document.addEventListener("focusin",function(e){
   if(isField(e.target)){arm(e.target);target=e.target;showDock(true);smartCaps();queueSug()}
+  else if(e.target.closest&&e.target.closest("#lkb .fmtwrap")){/* fuente/color de Texto: el teclado se queda */}
   else if(e.target.matches&&e.target.matches("input,textarea,select,[contenteditable]")){
     /* Campo ajeno (cuenta, etc.): el nuestro se retira, nunca juntos */
     if(dock&&!dock.hidden)showDock(false);
