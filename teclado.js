@@ -6,7 +6,8 @@
    estado real o no está. Todo redondeado, nada se desborda. */
 (function(){
 "use strict";
-var LSR="lyricist-teclado-rimas";
+var LSR="lyricist-teclado-rimas",LSM="lyricist-rimas-modo";
+var rimaMode="c";try{rimaMode=localStorage.getItem(LSM)==="a"?"a":"c"}catch(e){}
 var mode="letras",lang="es",may=false,mayLock=false,oct=4,dur="",alt="",target=null,dock=null;
 var showRimas=true;try{showRimas=localStorage.getItem(LSR)!=="0"}catch(e){}
 function ta(){return document.getElementById("ta")}
@@ -139,7 +140,7 @@ function holdText(sn,keepCursor){
   setTimeout(function(){restoreText(sn,keepCursor)},90);
   setTimeout(function(){restoreText(sn,keepCursor)},340);
 }
-var RHYME_BTN='#p-rhyme button,[data-a="pn"][data-v="rhyme"],#lkb [data-k="tool"][data-v="rhyme"],#lkb [data-k="sug"],#lkb [data-k="hidrimas"],#lkb [data-k="showrimas"]';
+var RHYME_BTN='#p-rhyme button,[data-a="pn"][data-v="rhyme"],#lkb [data-k="tool"][data-v="rhyme"],#lkb [data-k="sug"],#lkb [data-k="hidrimas"],#lkb [data-k="showrimas"],#lkb [data-k="rimamode"]';
 var rhymeSnap=null,rhymeInsert=false;
 document.addEventListener("pointerdown",function(e){
   var b=e.target.closest&&e.target.closest(RHYME_BTN);if(!b)return;
@@ -163,15 +164,22 @@ function rhymeSugs(){
     if(typeof rsrc!=="function"||typeof rhFind!=="function")return[];
     var r=rsrc();if(!r.sel)return[];
     var lang=(typeof wlang==="function")?wlang():"es";
-    var f=rhFind(r.sel,lang);if(!f)return[];
-    var used={};(ta()?ta().textContent:"").toLowerCase().split(/[^\p{L}]+/u).forEach(function(w){used[w]=1});
-    var out=[];
-    [["propia",f.own||[]],["consonante",f.c||[]],["sonante",f.a||[]]].forEach(function(g){
-      g[1].forEach(function(w){
-        if(out.length<14&&w.toLowerCase()!==r.sel.toLowerCase()&&!out.some(function(o){return o.w===w}))
-          out.push({w:w,used:!!used[w.toLowerCase()],kind:g[0]});
-      });
+    /* Asonantes siempre disponibles para el interruptor, sin tocar el ajuste de la app. */
+    var prevMode;try{prevMode=S.rmode;S.rmode="a"}catch(e2){}
+    var f=rhFind(r.sel,lang);
+    try{if(prevMode!==undefined)S.rmode=prevMode}catch(e2){}
+    if(!f)return[];
+    var counts={};(ta()?ta().textContent:"").toLowerCase().split(/[^\p{L}]+/u).forEach(function(w){if(w)counts[w]=(counts[w]||0)+1});
+    var sel=r.sel.toLowerCase();
+    /* Repetida: la palabra ya salió o una rima suya ya está en la hoja. */
+    var repeated=(counts[sel]||0)>1||(f.own||[]).concat(f.c||[],f.a||[]).some(function(w){return w.toLowerCase()!==sel&&counts[w.toLowerCase()]});
+    var out=[],kind=rimaMode==="c"?"consonante":"asonante";
+    (rimaMode==="c"?(f.c||[]):(f.a||[])).forEach(function(w){
+      /* Solo rimas no usadas aún en esta hoja. */
+      if(out.length<14&&w.toLowerCase()!==sel&&!counts[w.toLowerCase()]&&!out.some(function(o){return o.w===w}))
+        out.push({w:w,kind:kind});
     });
+    out.repeated=repeated;
     return out;
   }catch(e){return[]}
 }
@@ -185,9 +193,11 @@ function paintSug(){
   var s=rhymeSugs();
   var cells=s.map(function(o,i){
     var syl="";try{if(typeof sylLine==="function")syl=sylLine(o.w,"es")+" síl."}catch(e){}
-    return '<button data-k="sug" data-v="'+esc(o.w)+'" class="'+(i===0?"hot":"")+'"><b>'+esc(o.w)+'</b><small>'+(o.used?"ya usada":esc((o.kind?o.kind+" · ":"")+(syl||"rima")))+'</small></button>';
+    return '<button data-k="sug" data-v="'+esc(o.w)+'" class="'+(i===0?"hot":"")+'"><b>'+esc(o.w)+'</b><small>'+esc(o.kind+" · "+(syl||"rima"))+'</small></button>';
   }).join("");
-  box.innerHTML='<div class="sug">'+(cells||'<button data-k="hidrimas"><b>—</b><small>sin rima aún</small></button>')+
+  var guide='<span class="rguide'+(s.repeated?" lit":"")+'" title="Luz encendida: esta rima ya se repitió en la hoja"><i></i><small>'+(s.repeated?"repetida":"nueva")+'</small></span>'+
+    '<button data-k="rimamode" class="rmodekb" aria-label="Alternar consonantes y asonantes"><b>'+(rimaMode==="c"?"consonantes":"asonantes")+'</b><small>⇄ alternar</small></button>';
+  box.innerHTML='<div class="sug">'+guide+(cells||'<button data-k="hidrimas"><b>—</b><small>sin rima nueva</small></button>')+
     '<button data-k="hidrimas" style="flex:0 0 44px" aria-label="Quitar sugerencias"><b>⌄</b><small>quitar</small></button></div>';
   fitDock();restoreText(sn,false);
 }
@@ -307,6 +317,7 @@ function build(){
     else if(k==="layer"){mode=v==="123"?"nums":v==="#+="?"syms":v==="emoji"?"emoji":"letras";paint()}
     else if(k==="hidrimas"){showRimas=false;try{localStorage.setItem(LSR,"0")}catch(e2){}paintSug()}
     else if(k==="showrimas"){showRimas=true;try{localStorage.setItem(LSR,"1")}catch(e2){}paintSug()}
+    else if(k==="rimamode"){rimaMode=rimaMode==="c"?"a":"c";try{localStorage.setItem(LSM,rimaMode)}catch(e2){}paintSug()}
     else if(k==="dur"){dur=dur===v?"":v;paintKeys()}
     else if(k==="alt"){alt=alt===v?"":v;paintKeys()}
     else if(k==="oct"){oct=Math.max(1,Math.min(7,oct+(+v)));paintKeys()}
