@@ -1136,8 +1136,14 @@ html.stda #bar{padding-bottom:calc(10px + max(var(--sbot,0px),env(safe-area-inse
 /* Chips de filtro a letra constante (la de fs1): la etiqueta se lee entera;
    si un idioma necesita dos líneas, la fila de la rejilla iguala alturas y
    el espaciador sigue a la cabecera (ResizeObserver), sin solapes */
-.qftab .pill{font-size:calc(.76rem/var(--fs))}
+.qftab .pill{font-size:calc(.71rem/var(--fs))}
 .qftab .pill .qlb{min-width:0}
+/* En el móvil la etiqueta va bajo el icono y usa todo el ancho de su
+   celda: ninguna palabra se parte por dentro («Dormidas», «Publicada»,
+   «Kelompokkan»…) en ninguno de los 6 idiomas y nada se sale de su
+   píldora. Las etiquetas de varias palabras parten solo entre palabras. */
+.qftab .pill{flex-direction:column;gap:2px;letter-spacing:0;min-height:54px;padding:6px 2px;overflow-wrap:normal;word-break:normal;hyphens:none}
+.qftab .pill .qlb{max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:none}
 /* Placeholder del buscador a tamaño constante: se lee completo en todo tamaño */
 .sbx .q::placeholder{font-size:calc(.82em/max(var(--fs),1));text-overflow:ellipsis}
 .hd .sbx .q{padding-inline-end:40px}

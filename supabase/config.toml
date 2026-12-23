@@ -1,0 +1,10 @@
+# Configuración de Supabase de Lyricist.
+# beats-r2 se despliega sin verificación JWT de la pasarela: el visitante
+# sin sesión envía la clave publicable, que no es un JWT, y aun así debe
+# poder escuchar beats publicados y fragmentos públicos. La función
+# comprueba la sesión ella misma con auth.getUser() en cada acción y
+# solo deja sin sesión la lectura (sign-get) de published y collab.
+# No quitar: un despliegue sin este ajuste devolvería el 401 a visitantes.
+
+[functions.beats-r2]
+verify_jwt = false

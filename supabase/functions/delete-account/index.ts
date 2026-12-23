@@ -91,7 +91,12 @@ async function r2Fetch(method: string, key: string, query = ""): Promise<Respons
   });
 }
 async function delR2(uid: string, fails: string[]): Promise<void> {
-  if (!R2_BUCKET || !R2_ENDPOINT || !R2_KEY || !R2_SECRET) return;
+  // Sin claves de R2 no se puede borrar esa parte: se anota como fallo
+  // para no dar por completo un borrado que dejó audios en el contenedor.
+  if (!R2_BUCKET || !R2_ENDPOINT || !R2_KEY || !R2_SECRET) {
+    fails.push("r2.config");
+    return;
+  }
   for (const area of ["library", "published", "collab"]) {
     const prefix = `${area}/${uid}/`;
     let token = "";
