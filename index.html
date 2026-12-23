@@ -5357,12 +5357,10 @@ function cin(x){const k=x.dataset.i.slice(2);C[k]=(k==="z"||k==="ts"||k==="q")?+
 function coversV(){
   const p=pre(),seg=(act,o,c)=>`<div class="row">${o.map(([v,l])=>`<button class="pill${String(v)===String(c)?" on":""}" data-a="${act}" data-v="${v}">${l}</button>`).join("")}</div>`;
   const ar=pr=>{const k=26/Math.max(pr.w,pr.h);return `<span class="arw"><span class="ar" style="width:${Math.max(6,pr.w*k)}px;height:${Math.max(6,pr.h*k)}px"></span></span>`};
-  const saved=S.songs.filter(x=>x.cover);
   $("#app").innerHTML=head("covers")+`<div class="cca" aria-label="${t("platformPreview")}">${PRE.map(x=>`<div class="card csl" data-v="${x.id}"><div class="csh">${ar(x)}<span class="sm1"><b>${esc(x.p)}</b><span class="mut">${x.k?t(x.k)+" · ":""}${x.w} × ${x.h} px</span></span></div><div class="pvw">${pvHTML(x,true)}</div></div>`).join("")}</div>
   <div class="ccdots">${PRE.map(x=>`<i class="${x.id===C.pre?"on":""}" data-a="cpre" data-v="${x.id}" role="button" aria-label="${esc(x.p)}"></i>`).join("")}</div>
   <div class="card"><div class="cstage"><canvas id="cv"></canvas></div><div class="mut" id="cdim" style="text-align:center;margin-top:8px">${p.w} × ${p.h} px</div></div>
   <p class="mut">${t("cnote")}</p>
-  ${saved.length?`<div class="card"><b>${t("savedCovers")}</b><div class="pr" style="margin-top:8px">${saved.map(x=>`<button class="pill xs" data-a="reusecover" data-v="${x.id}" style="padding:4px 10px 4px 4px"><span style="display:inline-block;width:32px;height:32px;border-radius:7px;background:center/cover url(${x.cover});vertical-align:middle;margin-inline-end:6px"></span>${esc(x.title||t("untitled"))}</button>`).join("")}</div></div>`:""}
   <div class="card">
   ${seg("cfit",[["cover",t("cfill")],["contain",t("cfitb")]],C.fit)}
   <label class="fl">${t("czoom")}<input type="range" id="cz" min=".2" max="6" step=".01" value="${C.z}" data-i="c:z"></label>
