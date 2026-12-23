@@ -442,11 +442,12 @@ function keysHtml(){
     }).join("")+'</div>';
   }).join("");
 }
+var KBICO='<svg class="kbico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7.5h9M17.5 7.5H20M4 16.5h3.5M12 16.5h8"/><circle cx="15.2" cy="7.5" r="2.3"/><circle cx="9.7" cy="16.5" r="2.3"/></svg>';
 function toolsHtml(){
   /* En el editor, sus herramientas. En cualquier otro campo, solo
      idioma y ocultar: nada que apunte a paneles que no están. */
-  var t=isEditor(target)?[["tags","Estructura"],["voz","Voz"],["solfeo","Solfeo"],["lang",lang.toUpperCase()],["kbset","⚙"],["hide","⌄ ocultar"]]
-                        :[["lang",lang.toUpperCase()],["kbset","⚙"],["hide","⌄ ocultar"]];
+  var t=isEditor(target)?[["tags","Estructura"],["voz","Voz"],["solfeo","Solfeo"],["lang",lang.toUpperCase()],["kbset",KBICO],["hide","⌄ ocultar"]]
+                        :[["lang",lang.toUpperCase()],["kbset",KBICO],["hide","⌄ ocultar"]];
   return '<div class="tools">'+t.map(function(x){
     var hot=(x[0]==="solfeo"&&mode==="solfeo")||(x[0]==="texto"&&showFmt)||(x[0]==="kbset"&&kbSet.open);
     return '<button data-k="tool" data-v="'+x[0]+'" class="'+(hot?"on":"")+(x[0]==="hide"?" hidekb":"")+'"'+(x[0]==="hide"?' aria-label="Ocultar teclado"':x[0]==="kbset"?' aria-label="Ajustes del teclado" aria-expanded="'+kbSet.open+'"':"")+(x[0]==="texto"?' aria-pressed="'+showFmt+'"':"")+'>'+x[1]+'</button>';
@@ -465,14 +466,33 @@ function paintFmt(){
 }
 function kbSetHtml(){
   if(!kbSet.open)return '<div class="kbset" hidden></div>';
+  var ico={
+    lupa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="5.2" y="3.4" width="13.6" height="13.6" rx="4.6"/><path d="M9.4 20.2h5.2M12 17v3.2"/></svg>',
+    smart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4.5 15.5c3.2-6.8 12.8-6.8 15 0"/><circle cx="12" cy="16.8" r="1.7"/><path d="M12 5.2v2.1M5.8 8l1.5 1.5M18.2 8l-1.5 1.5"/></svg>',
+    rimas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 6.2c2.3-1.3 4.7-1.3 7 .4 2.3-1.7 4.7-1.7 7-.4v11.6c-2.3-1.3-4.7-1.3-7 .4-2.3-1.7-4.7-1.7-7-.4z"/><path d="M12 6.6v11.6"/></svg>',
+    lang:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c2.4 2.3 3.6 5 3.6 8.2s-1.2 5.9-3.6 8.2c-2.4-2.3-3.6-5-3.6-8.2s1.2-5.9 3.6-8.2z"/></svg>'};
   function sw(k,label,desc,on){
-    return '<button class="kbrow" data-k="kbsw" data-v="'+k+'" role="switch" aria-checked="'+on+'"><span><b>'+label+'</b><small>'+desc+'</small></span><i class="kbsw'+(on?" on":"")+'"></i></button>';
+    return '<button class="kbrow'+(on?" on":"")+'" data-k="kbsw" data-v="'+k+'" role="switch" aria-checked="'+on+'" aria-label="'+label+'">'+
+      '<span class="kbtile" aria-hidden="true">'+ico[k]+'<i class="kbled"></i></span>'+
+      '<span class="kbtx"><b>'+label+'</b><small>'+desc+'</small></span>'+
+      '<i class="kbsw'+(on?" on":"")+'" aria-hidden="true"><i></i></i></button>';
   }
-  return '<div class="kbset" role="group" aria-label="Ajustes del teclado">'+
+  var langs=[["es","ES"],["en","EN"],["fr","FR"]].map(function(x){
+    return '<button data-k="kblang" data-v="'+x[0]+'" class="'+(lang===x[0]?"on":"")+'" aria-pressed="'+(lang===x[0])+'">'+x[1]+'<i class="kbled"></i></button>';
+  }).join("");
+  return '<section class="kbset" role="group" aria-label="Ajustes del teclado">'+
+    '<header class="kbhead"><span class="kbtile main" aria-hidden="true">'+KBICO+'</span>'+
+    '<span class="kbtx"><b>Teclado</b><small>A tu manera, sin salir del verso</small></span>'+
+    '<button class="kbclose" data-k="kbclose" aria-label="Cerrar ajustes del teclado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m7 7 10 10M17 7 7 17"/></svg></button></header>'+
+    '<div class="kbgroup"><span class="kblab">Escritura</span>'+
     sw("lupa","Lupa","La tecla crece sobre tu dedo al pulsar",kbSet.lupa)+
-    sw("smart","Pulsación inteligente","El campo invisible se adapta a la letra probable",kbSet.smart)+
-    sw("rimas","Rimas","Sugerencias sobre el teclado en el editor",showRimas)+
-    '<button class="kbrow" data-k="kblang"><span><b>Idioma</b><small>Disposición de las letras</small></span><b class="kblang">'+lang.toUpperCase()+'</b></button></div>';
+    sw("smart","Pulsación inteligente","El campo invisible se adapta a la letra probable",kbSet.smart)+'</div>'+
+    '<div class="kbgroup"><span class="kblab">Verso</span>'+
+    sw("rimas","Rimas","Sugerencias sobre el teclado en el editor",showRimas)+'</div>'+
+    '<div class="kbgroup"><span class="kblab">Idioma</span>'+
+    '<div class="kbrow langrow"><span class="kbtile" aria-hidden="true">'+ico.lang+'</span>'+
+    '<span class="kbtx"><b>Disposición</b><small>Orden de las letras</small></span>'+
+    '<span class="kbseg" role="group" aria-label="Idioma del teclado">'+langs+'</span></div></div></section>';
 }
 function fitDock(){if(dock&&!dock.hidden)document.documentElement.style.setProperty("--lkbh",dock.offsetHeight+"px")}
 function paintKeys(){
@@ -549,12 +569,17 @@ function build(){
     else if(k==="showrimas"){showRimas=true;try{localStorage.setItem(LSR,"1")}catch(e2){}paintSug()}
     else if(k==="rimamode"){rimaMode=rimaMode==="c"?"a":"c";try{localStorage.setItem(LSM,rimaMode)}catch(e2){}paintSug()}
     else if(k==="kbsw"){
-      if(v==="lupa")kbSet.lupa=!kbSet.lupa;
-      else if(v==="smart")kbSet.smart=!kbSet.smart;
-      else if(v==="rimas"){showRimas=!showRimas;try{localStorage.setItem(LSR,showRimas?"1":"0")}catch(e2){}}
-      saveKbSet();paint();
+      var on;
+      if(v==="lupa")on=kbSet.lupa=!kbSet.lupa;
+      else if(v==="smart")on=kbSet.smart=!kbSet.smart;
+      else{on=showRimas=!showRimas;try{localStorage.setItem(LSR,showRimas?"1":"0")}catch(e2){}}
+      saveKbSet();
+      b.classList.toggle("on",on);b.setAttribute("aria-checked",on);
+      var swi=b.querySelector(".kbsw");if(swi)swi.classList.toggle("on",on);
+      if(v==="rimas")paintSug();
     }
-    else if(k==="kblang"){lang=lang==="es"?"en":lang==="en"?"fr":"es";if(mode==="solfeo")mode="letras";probCache={};paint()}
+    else if(k==="kbclose"){kbSet.open=false;paint()}
+    else if(k==="kblang"&&v){lang=v;if(mode==="solfeo")mode="letras";probCache={};paint()}
     else if(k==="dur"){dur=dur===v?"":v;paintKeys()}
     else if(k==="alt"){alt=alt===v?"":v;paintKeys()}
     else if(k==="oct"){oct=Math.max(1,Math.min(7,oct+(+v)));paintKeys()}

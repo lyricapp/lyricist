@@ -754,21 +754,98 @@ button.exk:active{transform:translateY(2px);
 :root[data-theme="light"] #lkb .kbloupe::after{background:linear-gradient(180deg,#f7ead6,rgba(247,234,214,.7))}
 :root[data-theme="gray"] #lkb .kbloupe{background:linear-gradient(180deg,#4a423a,#3a332d)}
 :root[data-theme="gray"] #lkb .kbloupe::after{background:linear-gradient(180deg,#3a332d,rgba(58,51,45,.7))}
-/* Ajustes del teclado: propuesta dentro del propio dock */
-#lkb .kbset{margin-bottom:6px;padding:6px;border-radius:22px;
-  background:linear-gradient(180deg,color-mix(in srgb,var(--g1) 30%,var(--g2)),var(--g2));
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 16px 30px -20px rgba(0,0,0,.7)}
-#lkb .kbrow{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;border:0;
-  border-radius:16px;padding:8px 10px;background:transparent;color:var(--fg);font:inherit;text-align:left}
-#lkb .kbrow span{flex:1;min-width:0}
-#lkb .kbrow b{display:block;font-size:.9rem}
-#lkb .kbrow small{display:block;font-size:.72rem;color:var(--mut);line-height:1.25}
-#lkb .kbrow .kblang{font-size:.9rem;color:var(--ac)}
-#lkb .kbsw{flex:none;width:48px;height:29px;border-radius:99px;position:relative;
-  background:rgba(127,127,127,.32);box-shadow:inset 0 1px 3px rgba(0,0,0,.35);transition:background .18s ease}
-#lkb .kbsw::after{content:"";position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;
-  background:linear-gradient(180deg,#fff,#e8e2d8);box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .18s cubic-bezier(.2,1.2,.4,1)}
-#lkb .kbsw.on{background:linear-gradient(180deg,#ffa25e,#f47f3e)}
-#lkb .kbsw.on::after{transform:translateX(19px)}
-:root[data-theme="light"] #lkb .kbset{background:linear-gradient(180deg,#fffdf9,#f7ead6)}
-:root[data-theme="gray"] #lkb .kbset{background:linear-gradient(180deg,#463d35,#3a332d)}
+/* Ajustes del teclado: panel-dispositivo de la casa.
+   Cristal tintado con canto, iconografía propia de trazo fino,
+   LED que solo se enciende con un estado real. Todo redondeado,
+   nada se sale de su tarjeta y ningún subajuste queda a medias. */
+#lkb .tools .kbico{width:19px;height:19px;display:block;margin:auto}
+#lkb .kbset{margin-bottom:7px;padding:10px;border-radius:26px;overflow:hidden;
+  background:radial-gradient(130% 90% at 50% -30%,color-mix(in srgb,var(--ac) 20%,transparent),transparent 58%),
+    linear-gradient(180deg,color-mix(in srgb,var(--g1) 46%,var(--g2)),var(--g2));
+  border-bottom:5px solid color-mix(in srgb,var(--ac) 34%,rgba(0,0,0,.55));
+  box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ac) 26%,transparent),
+    inset 0 3px 0 rgba(255,255,255,.14),inset 0 -18px 26px -18px rgba(0,0,0,.62),
+    inset 7px 0 10px -7px rgba(255,255,255,.18),inset -7px 0 10px -7px rgba(0,0,0,.5),
+    0 10px 0 -4px rgba(0,0,0,.34),0 30px 44px -26px rgba(0,0,0,.85);
+  animation:kbsetin .34s cubic-bezier(.2,1.08,.3,1) both}
+@keyframes kbsetin{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+#lkb .kbhead{display:flex;align-items:center;gap:10px;padding:2px 2px 9px}
+#lkb .kbtx{flex:1;min-width:0;text-align:left}
+#lkb .kbtx b{display:block;font-size:.94rem;font-weight:700;letter-spacing:.01em;line-height:1.15}
+#lkb .kbtx small{display:block;font-size:.71rem;color:var(--mut);line-height:1.3;margin-top:1px}
+#lkb .kbhead .kbtx b{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:1.08rem;letter-spacing:.05em;
+  background:linear-gradient(100deg,#f6c177,#f47f3e 48%,#e75477);-webkit-background-clip:text;background-clip:text;color:transparent}
+#lkb .kbtile{position:relative;flex:none;width:40px;height:40px;border-radius:14px;display:grid;place-items:center;
+  color:var(--mut);background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));
+  border-bottom:3px solid rgba(0,0,0,.42);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 2px 0 rgba(255,255,255,.13),
+    inset 0 -10px 14px -10px rgba(0,0,0,.55),0 5px 10px -6px rgba(0,0,0,.7);
+  transition:color .22s ease,box-shadow .22s ease}
+#lkb .kbtile svg{width:22px;height:22px}
+#lkb .kbtile.main{color:var(--ac)}
+#lkb .kbrow.on .kbtile{color:var(--ac);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 48%,transparent),inset 0 2px 0 rgba(255,255,255,.16),
+    inset 0 -10px 14px -10px rgba(0,0,0,.5),inset 0 0 18px -6px color-mix(in srgb,var(--ac) 62%,transparent),
+    0 5px 12px -6px rgba(0,0,0,.7)}
+#lkb .kbled{position:absolute;left:50%;bottom:3.5px;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.3),rgba(0,0,0,.6) 72%);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.75),0 1px 0 rgba(255,255,255,.06);transition:background .22s ease,box-shadow .22s ease}
+#lkb .kbrow.on .kbled,#lkb .kbseg button.on .kbled{
+  background:radial-gradient(circle at 38% 32%,#fffbe9 0,#ffe3a1 34%,var(--ac) 72%,color-mix(in srgb,var(--ac) 55%,#7a3c00));
+  box-shadow:0 0 7px 2px color-mix(in srgb,var(--ac) 65%,transparent),0 0 2px 0 #ffe9c4,inset 0 -1px 2px rgba(122,60,0,.55)}
+#lkb .kbclose{flex:none;width:34px;height:34px;border:0;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03));color:var(--mut);
+  border-bottom:3px solid rgba(0,0,0,.4);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 2px 0 rgba(255,255,255,.13),0 5px 10px -6px rgba(0,0,0,.7)}
+#lkb .kbclose svg{width:16px;height:16px}
+#lkb .kbclose:active{transform:translateY(1px)}
+#lkb .kbgroup{margin-top:7px;padding:7px;border-radius:20px;
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(0,0,0,.13));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),inset 0 2px 0 rgba(255,255,255,.05),inset 0 -12px 18px -14px rgba(0,0,0,.55)}
+#lkb .kbgroup:first-of-type{margin-top:0}
+#lkb .kblab{display:block;padding:1px 6px 6px;font-size:.6rem;font-weight:700;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--mut)}
+#lkb .kbrow{display:flex;align-items:center;gap:11px;width:100%;box-sizing:border-box;border:0;
+  border-radius:17px;padding:7px 8px;background:transparent;color:var(--fg);font:inherit;text-align:left;
+  transition:background .22s ease}
+#lkb button.kbrow:active{background:color-mix(in srgb,var(--ac) 14%,transparent)}
+#lkb .kbsw{flex:none;width:52px;height:31px;border-radius:99px;position:relative;
+  background:linear-gradient(180deg,rgba(0,0,0,.42),rgba(255,255,255,.06));
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.07);
+  transition:background .24s ease,box-shadow .24s ease}
+#lkb .kbsw i{position:absolute;top:3px;left:3px;width:25px;height:25px;border-radius:50%;
+  background:radial-gradient(circle at 34% 28%,#fff,#efe6d8 58%,#cfc2ae);
+  box-shadow:0 3px 7px rgba(0,0,0,.45),inset 0 -3px 5px rgba(122,82,42,.28),inset 0 1px 0 #fff;
+  transition:transform .26s cubic-bezier(.2,1.25,.35,1)}
+#lkb .kbsw.on{background:linear-gradient(180deg,#ffa25e,#f47f3e);
+  box-shadow:inset 0 2px 5px rgba(122,60,0,.45),inset 0 -1px 0 rgba(255,255,255,.28),
+    0 0 14px -3px color-mix(in srgb,var(--ac) 72%,transparent)}
+#lkb .kbsw.on i{transform:translateX(21px)}
+#lkb .kbseg{flex:none;display:flex;gap:3px;padding:3px;border-radius:99px;
+  background:linear-gradient(180deg,rgba(0,0,0,.4),rgba(255,255,255,.05));
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.5),inset 0 -1px 0 rgba(255,255,255,.09),inset 0 0 0 1px rgba(255,255,255,.06)}
+#lkb .kbseg button{position:relative;border:0;border-radius:99px;padding:7px 11px 10px;background:transparent;
+  color:var(--mut);font:inherit;font-size:.78rem;font-weight:800;letter-spacing:.06em;
+  transition:background .22s ease,color .22s ease,box-shadow .22s ease}
+#lkb .kbseg button .kbled{bottom:3px}
+#lkb .kbseg button.on{color:#2a1608;background:linear-gradient(180deg,#ffa25e,#f47f3e);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.4),inset 0 -8px 12px -8px rgba(122,60,0,.55),0 4px 10px -5px rgba(0,0,0,.65)}
+:root[data-theme="light"] #lkb .kbset{background:radial-gradient(130% 90% at 50% -30%,rgba(240,180,106,.34),transparent 58%),
+    linear-gradient(180deg,#fffdf9,#f7ead6);
+  border-bottom-color:color-mix(in srgb,var(--ac) 48%,rgba(122,82,42,.6));
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9),inset 0 3px 0 #fff,
+    inset 0 -18px 26px -18px rgba(122,82,42,.42),inset 7px 0 10px -7px rgba(255,255,255,.95),
+    inset -7px 0 10px -7px rgba(122,82,42,.4),0 10px 0 -4px rgba(122,82,42,.3),0 30px 44px -26px rgba(74,44,18,.55)}
+:root[data-theme="light"] #lkb .kbgroup{background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(247,234,214,.55));
+  box-shadow:inset 0 0 0 1px rgba(122,82,42,.12),inset 0 2px 0 #fff,inset 0 -12px 18px -14px rgba(122,82,42,.35)}
+:root[data-theme="light"] #lkb .kbtile,:root[data-theme="light"] #lkb .kbclose{
+  background:linear-gradient(180deg,#fff,#fbf2e2);border-bottom-color:rgba(122,82,42,.42);
+  box-shadow:inset 0 0 0 1px rgba(122,82,42,.14),inset 0 2px 0 #fff,
+    inset 0 -10px 14px -10px rgba(122,82,42,.32),0 5px 10px -6px rgba(74,44,18,.4)}
+:root[data-theme="light"] #lkb .kbsw{background:linear-gradient(180deg,rgba(122,82,42,.3),rgba(255,255,255,.65));
+  box-shadow:inset 0 2px 5px rgba(122,82,42,.4),inset 0 -1px 0 #fff}
+:root[data-theme="light"] #lkb .kbseg{background:linear-gradient(180deg,rgba(122,82,42,.26),rgba(255,255,255,.7));
+  box-shadow:inset 0 2px 5px rgba(122,82,42,.36),inset 0 -1px 0 #fff}
+:root[data-theme="gray"] #lkb .kbset{background:radial-gradient(130% 90% at 50% -30%,color-mix(in srgb,var(--ac) 18%,transparent),transparent 58%),
+    linear-gradient(180deg,#4a423a,#3a332d)}
+@media (prefers-reduced-motion:reduce){#lkb .kbset{animation:none}#lkb .kbsw i{transition:none}}
