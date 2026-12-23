@@ -398,44 +398,45 @@ function resolveKey(e,b){
   });
   return best;
 }
-/* Lupa elegante sobre la tecla pulsada: flota, no desplaza nada. */
-var loupeEl=null,loupeAt=0,loupeHideT=0;
+/* Lupa elegante sobre la tecla pulsada: flota, no desplaza nada.
+   Vive fuera del dock, fija en pantalla: dentro, cualquier
+   repintado del teclado (paint al recuperar el foco al insertar,
+   abrir ajustes, cambiar de capa) la desprendía en ese mismo
+   toque y la lupa no se veía; al siguiente toque volvía. De ahí
+   el «cada dos toques». Fuera del dock ningún repintado la toca,
+   y tampoco la recorta el desplazamiento interno del teclado. */
+var loupeEl=null,loupeAt=0,loupeHideT=0,loupeGen=0;
 function showLoupe(b){
-  clearTimeout(loupeHideT);
+  clearTimeout(loupeHideT);loupeGen++;
   if(!kbSet.lupa||!b||!dock){hideLoupe();return}
   var label=b.dataset.k==="space"?"␣":b.dataset.k==="del"?"⌫":b.dataset.k==="may"?(mayLock?"⇪":"⇧"):
     b.dataset.k==="ch"?(may||mayLock?b.dataset.v.toUpperCase():b.dataset.v):(b.textContent||"").trim();
   if(!label)return;
   if(!loupeEl){loupeEl=document.createElement("div");loupeEl.className="kbloupe";
     loupeEl.setAttribute("aria-hidden","true")}
-  if(loupeEl.parentNode!==dock)dock.appendChild(loupeEl);
-  /* Si ya estaba visible (toques seguidos), no se apaga para
-     volver a encenderse: se mueve a la tecla nueva sin parpadeo. */
-  var wasOn=loupeEl.classList.contains("on");
-  if(!wasOn)loupeEl.classList.remove("on");
+  if(loupeEl.parentNode!==document.body)document.body.appendChild(loupeEl);
   loupeEl.textContent=label;
-  /* Sobre la tecla tocada, medido en el momento y contando el
-     desplazamiento interno del dock: ni una fila más arriba. */
-  var dr=dock.getBoundingClientRect(),br=b.getBoundingClientRect();
+  /* Sobre la tecla tocada, medido en el momento en coordenadas de
+     pantalla: ni una fila más arriba, sin contar desplazamientos. */
+  var br=b.getBoundingClientRect();
   var w=loupeEl.offsetWidth,h=loupeEl.offsetHeight;
-  loupeEl.style.left=Math.max(6,Math.min(br.left-dr.left+dock.scrollLeft+br.width/2-w/2,dr.width-w-6))+"px";
-  loupeEl.style.top=(br.top-dr.top+dock.scrollTop-h-8)+"px";
-  loupeEl.style.bottom="auto";
-  /* Al instante, sin esperar al siguiente fotograma: con la espera
-     y un fundido lento, un toque rápido soltaba antes de que la
-     lupa llegara a verse y solo se notaba cada dos toques. */
-  void loupeEl.offsetWidth;
+  loupeEl.style.left=Math.max(6,Math.min(br.left+br.width/2-w/2,window.innerWidth-w-6))+"px";
+  loupeEl.style.top=Math.max(6,br.top-h-8)+"px";
+  /* Visible al instante, sin fundido de entrada: la clase .on no
+     transiciona la opacidad, así un toque rápido la ve entera. */
   loupeEl.classList.add("on");loupeAt=Date.now();
 }
 function hideLoupe(){
   if(!loupeEl)return;
   /* Cada toque se ve: si el dedo soltó enseguida, la lupa aguanta
-     un instante mínimo antes de irse. El siguiente toque cancela
-     esta salida y la reengancha sobre su tecla. */
-  var left=120-(Date.now()-loupeAt);
+     un mínimo antes de irse. El temporizador lleva la generación
+     de su toque: uno viejo nunca apaga la lupa de un toque nuevo. */
+  var gen=loupeGen,left=260-(Date.now()-loupeAt);
   clearTimeout(loupeHideT);
   if(left>0&&loupeEl.classList.contains("on")){
-    loupeHideT=setTimeout(function(){if(loupeEl)loupeEl.classList.remove("on")},left);
+    loupeHideT=setTimeout(function(){
+      if(loupeEl&&gen===loupeGen)loupeEl.classList.remove("on");
+    },left);
   }else loupeEl.classList.remove("on");
 }
 
@@ -607,10 +608,15 @@ function build(){
       pressT=setTimeout(function(){longFired=true;mayLock=true;may=false;paintKeys()},420);
     }
   });
-  ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
+  ["pointerup","pointercancel"].forEach(function(ev){
     dock.addEventListener(ev,function(){clearPress();hideLoupe();
       dock.querySelectorAll(".hitpress").forEach(function(x){x.classList.remove("hitpress")})});
   });
+  /* Salir del dock con el dedo puesto no apaga la lupa: en el
+     iPhone ese aviso llega también al repintarse lo que hay bajo
+     el dedo, y apagaba la lupa a mitad de toque. Solo cancela la
+     pulsación larga; la lupa se va al soltar. */
+  dock.addEventListener("pointerleave",function(){clearPress()});
   dock.addEventListener("click",function(e){
     var pop=e.target.closest(".accpop button");
     if(pop){if(downChar)del();insert(pop.dataset.v);downChar="";hideAcc();return}
