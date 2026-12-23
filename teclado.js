@@ -35,6 +35,7 @@ function beforeCursor(el){
 }
 function insert(txt){
   var el=target||ta();if(!el)return;
+  var st0=el.id==="ta"?el.scrollTop:null;
   if(el.id==="ta"||el.isContentEditable){
     if(document.activeElement!==el)el.focus({preventScroll:true});
     var ok=false;
@@ -47,7 +48,9 @@ function insert(txt){
     el.selectionStart=el.selectionEnd=a2+txt.length;
     try{el.dispatchEvent(new InputEvent("input",{bubbles:true,inputType:"insertText",data:txt}))}catch(e3){}
   }
+  if(st0!==null&&txt==="\n")el.scrollTop=st0;
   afterType(txt);
+  if(st0!==null&&txt==="\n")el.scrollTop=st0;
 }
 function del(){
   var el=target||ta();if(!el)return;
@@ -89,8 +92,7 @@ function keepCaret(){
   try{var s=getSelection();if(s&&s.rangeCount){var r=s.getRangeAt(0).cloneRange();r.collapse(true);
     var rc=r.getBoundingClientRect(),x=ta();
     if(x&&rc.height>=0){var xr=x.getBoundingClientRect();
-      if(rc.bottom>xr.bottom-8)x.scrollTop+=rc.bottom-(xr.bottom-24);
-      else if(rc.top<xr.top+8)x.scrollTop-=xr.top+24-rc.top}}}catch(e){}
+      if(rc.bottom>xr.bottom-8)x.scrollTop+=rc.bottom-(xr.bottom-24)}}}catch(e){}
 }
 
 /* ---------- sugerencias de rima, quitables ---------- */
@@ -125,7 +127,7 @@ function paintSug(){
   fitDock();
 }
 var sugT=0;
-function queueSug(){clearTimeout(sugT);sugT=setTimeout(paintSug,200)}
+function queueSug(){clearTimeout(sugT);sugT=setTimeout(paintSug,260)}
 
 /* ---------- capas del teclado ---------- */
 var LAYOUTS={
@@ -293,14 +295,14 @@ function lights(){
   document.querySelectorAll("#p-sheets .sht").forEach(function(b){addLed(b)});
 }
 var lightT=0;
-function queueLights(){clearTimeout(lightT);lightT=setTimeout(lights,160)}
+function queueLights(){clearTimeout(lightT);lightT=setTimeout(lights,240)}
 function dressPanels(){
   try{
     if(typeof song==="function"){
       var s=song();
       document.querySelectorAll("#p-sheets .sht[data-v]").forEach(function(el){
         var sh=s.sheets[+el.dataset.v];if(!sh||el.querySelector(".first"))return;
-        var first=(sh.text||"").split("\n").filter(function(l){return l.trim()&&l.trim()[0]!=="["})[0]||"en blanco";
+        var first=(sh.text||"").trim()?"con escritura":"en blanco";
         var sp=document.createElement("span");sp.className="first";sp.textContent=first;
         el.appendChild(sp);
       });
@@ -341,6 +343,8 @@ function hook(){
   }else if(dock&&!dock.hidden&&!(target&&document.contains(target)&&isField(target))){
     showDock(false);
   }
+  var accs=document.querySelectorAll("details.acc[open]");
+  if(accs.length>1&&!document.body._accTidy){document.body._accTidy=1;accs.forEach(function(d,i){if(i>0)d.removeAttribute("open")})}
   document.querySelectorAll('input[type="search"],input:not([type])').forEach(function(el){
     if(isField(el))arm(el);
   });
@@ -360,6 +364,6 @@ document.addEventListener("focusin",function(e){
 document.addEventListener("selectionchange",function(){
   if(target&&target.id==="ta"){queueSug();queueLights()}
 });
-setInterval(hook,900);
+setInterval(hook,1400);
 hook();
 })();

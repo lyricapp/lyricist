@@ -5110,7 +5110,7 @@ function coversV(){
 /* ---------- Deshacer / rehacer y versiones del texto ---------- */
 const UH={},LS={};
 const uh=()=>{const sh=sheet();let h=UH[sh.id];if(!h)h=UH[sh.id]={u:[],uf:[],r:[],rf:[],cur:sh.text,cf:FJ(),t:0};if(h.cur!==sh.text){h.cur=sh.text;h.cf=FJ();h.u=[];h.uf=[];h.r=[];h.rf=[]}return h};
-function ver(sh,prev){if(!prev||!prev.trim())return;sh.ver=sh.ver||[];if(sh.ver[0]&&sh.ver[0].text===prev)return;sh.ver.unshift({t:Date.now(),text:prev});if(sh.ver.length>15)sh.ver.length=15}
+function ver(sh,prev){if(!prev||!prev.trim())return;sh.ver=sh.ver||[];if(sh.ver[0]&&sh.ver[0].text===prev)return;sh.ver.unshift({t:Date.now(),text:prev});if(sh.ver.length>3)sh.ver.length=3}
 function uhUI(){const h=uh(),u=$("#undo"),r=$("#redo");if(u)u.disabled=!h.u.length;if(r)r.disabled=!h.r.length}
 function textChanged(txt){
   const sh=sheet(),h=uh(),now=Date.now(),prev=h.cur;if(txt===prev)return;try{stType(sh,prev,txt)}catch(e){}
