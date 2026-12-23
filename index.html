@@ -8495,7 +8495,7 @@ const cSel0=window.cSel;if(typeof cSel0==="function")window.cSel=function(id){cS
 const fCov=VIEWS.covers;VIEWS.covers=function(){fCov.apply(this,arguments);curMark();
   const d=document.querySelector(".ccdots");if(!d)return;let on=false,last="";
   const pick=x=>{const ds=[...d.querySelectorAll("i")];let best=null,bd=1e9;ds.forEach(i=>{const r=i.getBoundingClientRect(),c=r.left+r.width/2,q=Math.abs(c-x);if(q<bd){bd=q;best=i}});
-    if(best&&best.dataset.v!==last){last=best.dataset.v;cGo(last,true)}};
+    if(best&&best.dataset.v!==last){const ds2=[...d.querySelectorAll("i")],ci=ds2.findIndex(i=>i.dataset.v===last),bi=ds2.indexOf(best);last=ds2[ci+(bi>ci?1:-1)].dataset.v;cGo(last,false)}};
   d.addEventListener("pointerdown",e=>{on=true;last=C.pre;d.classList.add("drag");try{d.setPointerCapture(e.pointerId)}catch(_){}pick(e.clientX);e.preventDefault()});
   d.addEventListener("pointermove",e=>{if(on)pick(e.clientX)});
   const end=()=>{on=false;d.classList.remove("drag")};d.addEventListener("pointerup",end);d.addEventListener("pointercancel",end);
