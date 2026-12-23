@@ -351,3 +351,27 @@ button.exk:active{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 55%,tra
 /* Botón recoger/desplegar: misma forma siempre, solo cambia de sitio */
 #pm{width:40px;height:40px;flex:none;border-radius:50%}
 .pl.mini #pm,.pl:not(.mini) #pm{width:40px;height:40px}
+
+/* Legibilidad por modo: cada modo con sus colores, superficies sólidas,
+   primario protegido y cristal contenido. Nada translúcido al scroll. */
+:root{--fg:#f6efe6;--mut:#c9bcb0;--pls:#211712;--surf:#211712;--surf2:#2b1f18;--line:rgba(255,240,220,.16)}
+:root[data-theme="gray"]{--fg:#f6f1ea;--mut:#d8cec2;--pls:#3a332d;--surf:#3a332d;--surf2:#463d35;--line:rgba(255,245,230,.2)}
+:root[data-theme="light"]{--fg:#241610;--mut:#5c4a38;--pls:#fffaf2;--surf:#fffaf2;--surf2:#ffffff;--line:rgba(74,44,18,.22)}
+body{color:var(--fg)}
+.mut,.scap,.srow .sval{color:var(--mut)}
+button:not(.nb1):not(.plus):not(.lk):not(.pri):not(.gbtn):not(.gmb):not(.glk),.pill:not(.pri){color:var(--fg)}
+button.pri,.pill.pri,.menu .pri{background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--acf);border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 16px -8px var(--ac)}
+button.on:not(.pri),.pill.on:not(.pri){color:var(--fg)}
+.card,.sgrp,details.acc,.stt,.tro,.exb,.extl,.exg,.exstart,.q,.fl input,.fl select,.nt{background:var(--surf);color:var(--fg);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 16px 32px -22px rgba(0,0,0,.65)}
+:root[data-theme="light"] .card,:root[data-theme="light"] .sgrp,:root[data-theme="light"] details.acc{background:#fffaf2;box-shadow:inset 0 1px 0 #fff,0 16px 30px -22px rgba(74,44,18,.45)}
+.hd,#expv .exhd,#expv{background-color:var(--g3)}
+.nav,#bar{background:var(--pls);color:var(--fg)}
+/* Puerta de acceso: paleta oscura fija, legible en cualquier modo */
+.gate{color:#f6efe6}
+.gate .gbtn{background:linear-gradient(135deg,#f0b46a,#e2896a);color:#1d1008}
+.gate .gmb,.gate .glk{color:#f6efe6;background:transparent;box-shadow:none}
+.gate .glk{color:#f0b46a}
+.gate .gin{color:#f6efe6;background:#241a13}
+/* Perfil público y Explorar: cristal sólido, luz dentro, sin escape */
+.exhero,.publh,.pubsc,button.exk{overflow:hidden;isolation:isolate;background:linear-gradient(160deg,color-mix(in srgb,#fff 10%,var(--pls)),var(--pls) 55%,color-mix(in srgb,#000 10%,var(--pls)));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px var(--line),0 18px 34px -24px rgba(0,0,0,.7)}
+:root[data-theme="light"] .exhero,:root[data-theme="light"] .publh,:root[data-theme="light"] .pubsc,:root[data-theme="light"] button.exk{background:linear-gradient(160deg,#ffffff,#fff6ea 55%,#f3e6d3);color:#241610}
