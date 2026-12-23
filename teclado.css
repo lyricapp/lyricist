@@ -490,3 +490,25 @@ button.pcres,button.pcmain{box-shadow:none}
 .pctracksec{margin-top:12px;min-width:0;max-width:100%}
 .pctrack{max-width:100%;white-space:normal}
 button[disabled].pill{opacity:.45}
+
+/* Reproductor de pista privada: controles básicos, glass tintado */
+.pcplayer{flex:1 1 100%;box-sizing:border-box;max-width:100%;min-width:0;margin-top:10px;padding:14px;border-radius:20px;border:1px solid var(--gedge,var(--line));background:linear-gradient(155deg,color-mix(in srgb,#fff 9%,var(--gtint,transparent)),var(--gtint2,transparent));box-shadow:inset 0 18px 24px -22px var(--ghi,transparent),0 14px 28px -24px rgba(0,0,0,.55);overflow:hidden;color:var(--fg)}
+.pcplayer.on{box-shadow:inset 0 18px 24px -22px var(--ghi,transparent),0 0 0 1px color-mix(in srgb,var(--ac) 35%,transparent),0 16px 32px -24px rgba(0,0,0,.6)}
+.pcp-top{display:flex;align-items:center;gap:10px;min-width:0}
+.pcp-top>.i{flex:none;color:var(--ac)}
+.pcp-top .sm1{min-width:0;overflow:hidden}
+.pcp-top .sm1 b,.pcp-top .sm1 .mut{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcp-bar{-webkit-appearance:none;appearance:none;display:block;width:100%;height:10px;margin:14px 0 6px;border-radius:999px;border:1px solid var(--gedge,var(--line));background:linear-gradient(90deg,var(--ac) var(--pcp,0%),color-mix(in srgb,var(--fg) 14%,transparent) var(--pcp,0%));overflow:hidden;cursor:pointer}
+.pcp-bar::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;background:var(--fg);border:2px solid var(--ac);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.pcp-bar::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--fg);border:2px solid var(--ac)}
+.pcp-bar[disabled]{opacity:.45}
+.pcp-time{display:flex;justify-content:space-between;font-size:.78rem;color:var(--mut);font-variant-numeric:tabular-nums}
+.pcp-ctl{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px}
+.pcp-ctl .ib{position:relative;border-radius:999px}
+.pcp-ctl .ib.big{width:56px;height:56px;color:var(--onac,#1a1208);background:linear-gradient(155deg,color-mix(in srgb,#fff 22%,var(--ac)),var(--ac));box-shadow:0 10px 22px -12px var(--ac),inset 0 1px 0 rgba(255,255,255,.45)}
+.pcp-ctl .skn{position:absolute;inset:0;display:grid;place-items:center;font-size:.58rem;font-weight:800;pointer-events:none}
+.pcp-ctl button[disabled]{opacity:.45}
+.pcacts .pcplayer{margin-top:6px}
+.pl #mkb,.pl #mk{display:none!important}
+.pl #bstop{position:relative}
+@media (max-width:360px){.pcp-ctl{gap:6px}.pcp-ctl .ib.big{width:52px;height:52px}}
