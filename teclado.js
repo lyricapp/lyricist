@@ -410,7 +410,13 @@ function showLoupe(b){
   clearTimeout(loupeHideT);loupeGen++;
   if(!kbSet.lupa||!b||!dock){hideLoupe();return}
   var label=b.dataset.k==="space"?"␣":b.dataset.k==="del"?"⌫":b.dataset.k==="may"?(mayLock?"⇪":"⇧"):
-    b.dataset.k==="ch"?(may||mayLock?b.dataset.v.toUpperCase():b.dataset.v):(b.textContent||"").trim();
+    b.dataset.k==="ch"?(may||mayLock?b.dataset.v.toUpperCase():b.dataset.v):
+    b.dataset.k==="note"?b.dataset.v+alt+oct:
+    b.dataset.k==="dur"?b.dataset.v:
+    b.dataset.k==="alt"?b.dataset.v:
+    b.dataset.k==="oct"?(b.dataset.v==="-1"?"−":"+"):
+    b.dataset.k==="octshow"?String(oct):
+    b.dataset.k==="bar"?"|":(b.textContent||"").trim();
   if(!label)return;
   if(!loupeEl){loupeEl=document.createElement("div");loupeEl.className="kbloupe";
     loupeEl.setAttribute("aria-hidden","true")}
@@ -472,7 +478,7 @@ function keysHtml(){
            '<div class="krow solrow"><button data-k="alt" data-v="♯" class="'+(alt==="♯"?"on":"")+'">♯</button>'+
            '<button data-k="alt" data-v="♭" class="'+(alt==="♭"?"on":"")+'">♭</button>'+
            '<button data-k="alt" data-v="♮" class="'+(alt==="♮"?"on":"")+'">♮</button>'+
-           '<button data-k="oct" data-v="-1" aria-label="Octava menos">−</button><button class="on" aria-label="Octava">'+oct+'</button><button data-k="oct" data-v="1" aria-label="Octava más">+</button>'+
+           '<button data-k="oct" data-v="-1" aria-label="Octava menos">−</button><button data-k="octshow" class="on" aria-label="Octava">'+oct+'</button><button data-k="oct" data-v="1" aria-label="Octava más">+</button>'+
            '<button data-k="bar" class="bar">compás</button><button data-k="del" aria-label="Borrar">⌫</button><button data-k="verso" class="verso">verso</button></div>';
   }
   var rows=mode==="letras"?LAYOUTS[lang].concat([["123","☺","ESPACIO",".","verso"]]):mode==="emoji"?[EMOJI.slice(0,8),EMOJI.slice(8,16),EMOJI.slice(16,24),EMOJI.slice(24,32).concat(["⌫"]),["ABC",",","ESPACIO",".","verso"]]:ROWS[mode];
@@ -558,6 +564,15 @@ function paintKeys(){
     if(mb){mb.textContent=mayLock?"⇪":"⇧";mb.classList.toggle("on",may||mayLock)}
     if(done)return;
   }
+  if(mode==="solfeo"&&dock.querySelector('.keys [data-k="note"]')){
+    /* Solfeo sin repintar: solo luces y octava en su sitio.
+       Repintar las teclas en cada toque desprendía la tecla bajo
+       el dedo y el siguiente toque se perdía o caía en otra fila. */
+    dock.querySelectorAll('.keys [data-k="dur"]').forEach(function(b){b.classList.toggle("on",dur===b.dataset.v)});
+    dock.querySelectorAll('.keys [data-k="alt"]').forEach(function(b){b.classList.toggle("on",alt===b.dataset.v)});
+    var ob=dock.querySelector('.keys [data-k="octshow"]');if(ob)ob.textContent=oct;
+    return;
+  }
   var box=dock.querySelector(".keys");if(box)box.innerHTML=keysHtml();
   var tools=dock.querySelector(".tools");
   if(tools)tools.outerHTML=toolsHtml();
@@ -576,6 +591,16 @@ function showDock(v){
   else document.documentElement.style.removeProperty("--lkbh");
 }
 var pressT=0,repT=0,longFired=false,resolvedBtn=null,resolvedAt=0,downDone=false,downChar="";
+function pressSolfeo(k,v){
+  if(k==="dur"){dur=dur===v?"":v;paintKeys();return true}
+  if(k==="alt"){alt=alt===v?"":v;paintKeys();return true}
+  if(k==="oct"){oct=Math.max(1,Math.min(7,oct+(+v)));paintKeys();return true}
+  if(k==="note"){var pre=beforeCursor(target||ta());
+    insert((pre&&!/\s$/.test(pre)?" ":"")+v+alt+oct+(dur?" "+dur:"")+" ");
+    alt="";paintKeys();return true}
+  if(k==="bar"){insert("| ");return true}
+  return k==="octshow";
+}
 function clearPress(){clearTimeout(pressT);clearInterval(repT)}
 function build(){
   if(dock)return;
@@ -600,6 +625,7 @@ function build(){
     else if(dk==="verso"){insert("\n");downDone=true}
     else if(dk==="del"){del();downDone=true}
     else if(dk==="may"&&!e.repeat){if(mayLock){mayLock=false;may=false}else may=!may;paintKeys();downDone=true}
+    else if(mode==="solfeo"&&pressSolfeo(dk,dv))downDone=true;
     if(b.dataset.k==="del"){
       pressT=setTimeout(function(){longFired=true;repT=setInterval(del,60)},420);
     }else if(b.dataset.k==="ch"&&ACC[b.dataset.v]){
@@ -623,7 +649,8 @@ function build(){
      no inserta nada: la letra sigue entrando una sola vez. */
   dock.addEventListener("touchstart",function(e){
     var b=e.target.closest&&e.target.closest("[data-k]");
-    if(b&&b.closest(".keys"))showLoupe(resolvedBtn&&Date.now()-resolvedAt<900?resolvedBtn:b);
+    if(b&&b.closest(".keys"))showLoupe(resolvedBtn&&Date.now()-resolvedAt<900&&
+      resolvedBtn.closest(".krow")===b.closest(".krow")?resolvedBtn:b);
   },{passive:true});
   ["touchend","touchcancel"].forEach(function(ev){
     dock.addEventListener(ev,function(){hideLoupe()},{passive:true});
@@ -634,10 +661,12 @@ function build(){
     hideAcc();
     if(longFired){longFired=false;return}
     var b=e.target.closest("[data-k]");if(!b)return;
-    if(resolvedBtn&&Date.now()-resolvedAt<900&&b.closest(".keys"))b=resolvedBtn;
+    if(resolvedBtn&&Date.now()-resolvedAt<900&&b.closest(".keys")&&
+       resolvedBtn.closest(".krow")===b.closest(".krow"))b=resolvedBtn;
     resolvedBtn=null;
     var k=b.dataset.k,v=b.dataset.v||"";
-    if(downDone&&(k==="ch"||k==="space"||k==="verso"||k==="del"||k==="may")){downDone=false;return}
+    if(downDone&&(k==="ch"||k==="space"||k==="verso"||k==="del"||k==="may"||
+       k==="dur"||k==="alt"||k==="oct"||k==="octshow"||k==="note"||k==="bar")){downDone=false;return}
     if(k==="ch"){var ch=may||mayLock?v.toUpperCase():v;insert(ch)}
     else if(k==="sug"){var pre2=beforeCursor(target||ta());insert((pre2&&!/\s$/.test(pre2)?" ":"")+v+" ")}
     else if(k==="space")insert(" ");
@@ -666,11 +695,7 @@ function build(){
     }
     else if(k==="kbclose"){kbSet.open=false;paint()}
     else if(k==="kblang"&&v){lang=v;if(mode==="solfeo")mode="letras";probCache={};paint()}
-    else if(k==="dur"){dur=dur===v?"":v;paintKeys()}
-    else if(k==="alt"){alt=alt===v?"":v;paintKeys()}
-    else if(k==="oct"){oct=Math.max(1,Math.min(7,oct+(+v)));paintKeys()}
-    else if(k==="note"){var pre=beforeCursor(target||ta());insert((pre&&!/\s$/.test(pre)?" ":"")+v+alt+oct+(dur?" "+dur:"")+" ");alt="";paintKeys()}
-    else if(k==="bar")insert("| ");
+    else if(k==="dur"||k==="alt"||k==="oct"||k==="octshow"||k==="note"||k==="bar")pressSolfeo(k,v);
     else if(k==="tool"){
       if(v==="hide"){showDock(false);if(document.activeElement)document.activeElement.blur()}
       else if(v==="solfeo"){mode=mode==="solfeo"?"letras":"solfeo";paint()}
