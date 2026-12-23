@@ -373,19 +373,24 @@ function resolveKey(e,b){
   var el=target||ta();
   if(!el||noCaps(el)||numericField(el))return b;
   var r=b.getBoundingClientRect();
-  var dx=Math.abs(e.clientX-(r.left+r.width/2)),dy=Math.abs(e.clientY-(r.top+r.height/2));
-  if(dx<r.width*.3&&dy<r.height*.34)return b; /* centro: sin corrección */
+  /* La fila tocada manda siempre: el campo invisible solo desplaza
+     la frontera lateral entre vecinas de la misma fila, nunca salta
+     a la fila de arriba ni a la de abajo. Y solo cerca del borde
+     izquierdo o derecho; en el resto de la tecla, el dedo manda.
+     Sin posiciones guardadas: se miden en el momento, porque el
+     dock se mueve al abrir rimas o ajustes y una foto vieja de las
+     teclas elegía la fila equivocada. */
+  var dx=e.clientX-(r.left+r.width/2);
+  if(Math.abs(dx)<r.width*.32)return b;
+  var row=b.closest(".krow");if(!row)return b;
   var probs=nextProbs();if(!probs)return b;
   var p0=probs[normW(b.dataset.v)]||0,best=b,bestScore=1e9;
-  if(!resolveKey._c||Date.now()-resolveKey._t>1500){
-    resolveKey._c=[].map.call(dock.querySelectorAll('.keys [data-k="ch"]'),function(k){return[k,k.getBoundingClientRect()]});
-    resolveKey._t=Date.now();
-  }
-  resolveKey._c.forEach(function(pair){
-    var k=pair[0],kr=pair[1];
-    var cx=kr.left+kr.width/2,cy=kr.top+kr.height/2;
-    var dist=Math.hypot(e.clientX-cx,(e.clientY-cy)*1.35);
-    if(dist>kr.width*1.7)return;
+  [].forEach.call(row.querySelectorAll('[data-k="ch"]'),function(k){
+    var kr=k.getBoundingClientRect();
+    if(Math.abs(kr.top-r.top)>2)return; /* misma fila, sin excepción */
+    var cx=kr.left+kr.width/2;
+    var dist=Math.abs(e.clientX-cx);
+    if(dist>kr.width*1.15)return;
     var p=probs[normW(k.dataset.v)]||0;
     var odds=Math.max(-2.2,Math.min(2.2,Math.log((p+.004)/(p0+.004))));
     var score=dist-kr.width*.17*odds;
@@ -393,23 +398,47 @@ function resolveKey(e,b){
   });
   return best;
 }
-/* Lupa elegante sobre la tecla pulsada: flota, no desplaza nada. */
-var loupeEl=null;
+/* Lupa elegante sobre la tecla pulsada: flota, no desplaza nada.
+   Vive fuera del dock, fija en pantalla: dentro, cualquier
+   repintado del teclado (paint al recuperar el foco al insertar,
+   abrir ajustes, cambiar de capa) la desprendía en ese mismo
+   toque y la lupa no se veía; al siguiente toque volvía. De ahí
+   el «cada dos toques». Fuera del dock ningún repintado la toca,
+   y tampoco la recorta el desplazamiento interno del teclado. */
+var loupeEl=null,loupeAt=0,loupeHideT=0,loupeGen=0;
 function showLoupe(b){
+  clearTimeout(loupeHideT);loupeGen++;
   if(!kbSet.lupa||!b||!dock){hideLoupe();return}
   var label=b.dataset.k==="space"?"␣":b.dataset.k==="del"?"⌫":b.dataset.k==="may"?(mayLock?"⇪":"⇧"):
     b.dataset.k==="ch"?(may||mayLock?b.dataset.v.toUpperCase():b.dataset.v):(b.textContent||"").trim();
   if(!label)return;
   if(!loupeEl){loupeEl=document.createElement("div");loupeEl.className="kbloupe";
-    loupeEl.setAttribute("aria-hidden","true");dock.appendChild(loupeEl)}
-  loupeEl.classList.remove("on");loupeEl.textContent=label;
-  var dr=dock.getBoundingClientRect(),br=b.getBoundingClientRect();
-  var w=loupeEl.offsetWidth;
-  loupeEl.style.left=Math.max(6,Math.min(br.left-dr.left+br.width/2-w/2,dr.width-w-6))+"px";
-  loupeEl.style.bottom=(dr.bottom-br.top+8)+"px";
-  requestAnimationFrame(function(){if(loupeEl)loupeEl.classList.add("on")});
+    loupeEl.setAttribute("aria-hidden","true")}
+  if(loupeEl.parentNode!==document.body)document.body.appendChild(loupeEl);
+  loupeEl.textContent=label;
+  /* Sobre la tecla tocada, medido en el momento en coordenadas de
+     pantalla: ni una fila más arriba, sin contar desplazamientos. */
+  var br=b.getBoundingClientRect();
+  var w=loupeEl.offsetWidth,h=loupeEl.offsetHeight;
+  loupeEl.style.left=Math.max(6,Math.min(br.left+br.width/2-w/2,window.innerWidth-w-6))+"px";
+  loupeEl.style.top=Math.max(6,br.top-h-8)+"px";
+  /* Visible al instante, sin fundido de entrada: la clase .on no
+     transiciona la opacidad, así un toque rápido la ve entera. */
+  loupeEl.classList.add("on");loupeAt=Date.now();
 }
-function hideLoupe(){if(loupeEl)loupeEl.classList.remove("on")}
+function hideLoupe(){
+  if(!loupeEl)return;
+  /* Cada toque se ve: si el dedo soltó enseguida, la lupa aguanta
+     un mínimo antes de irse. El temporizador lleva la generación
+     de su toque: uno viejo nunca apaga la lupa de un toque nuevo. */
+  var gen=loupeGen,left=260-(Date.now()-loupeAt);
+  clearTimeout(loupeHideT);
+  if(left>0&&loupeEl.classList.contains("on")){
+    loupeHideT=setTimeout(function(){
+      if(loupeEl&&gen===loupeGen)loupeEl.classList.remove("on");
+    },left);
+  }else loupeEl.classList.remove("on");
+}
 
 /* ---------- capas del teclado ---------- */
 var LAYOUTS={
@@ -579,9 +608,25 @@ function build(){
       pressT=setTimeout(function(){longFired=true;mayLock=true;may=false;paintKeys()},420);
     }
   });
-  ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
+  ["pointerup","pointercancel"].forEach(function(ev){
     dock.addEventListener(ev,function(){clearPress();hideLoupe();
       dock.querySelectorAll(".hitpress").forEach(function(x){x.classList.remove("hitpress")})});
+  });
+  /* Salir del dock con el dedo puesto no apaga la lupa: en el
+     iPhone ese aviso llega también al repintarse lo que hay bajo
+     el dedo, y apagaba la lupa a mitad de toque. Solo cancela la
+     pulsación larga; la lupa se va al soltar. */
+  dock.addEventListener("pointerleave",function(){clearPress()});
+  /* Respaldo táctil para Safari iOS: si un aviso de puntero se
+     pierde, el toque real enciende la lupa igual, en cada toque.
+     Es idempotente con pointerdown (misma tecla, mismo sitio) y
+     no inserta nada: la letra sigue entrando una sola vez. */
+  dock.addEventListener("touchstart",function(e){
+    var b=e.target.closest&&e.target.closest("[data-k]");
+    if(b&&b.closest(".keys"))showLoupe(resolvedBtn&&Date.now()-resolvedAt<900?resolvedBtn:b);
+  },{passive:true});
+  ["touchend","touchcancel"].forEach(function(ev){
+    dock.addEventListener(ev,function(){hideLoupe()},{passive:true});
   });
   dock.addEventListener("click",function(e){
     var pop=e.target.closest(".accpop button");
@@ -647,8 +692,9 @@ function showAcc(b){
   }).join("");
   dock.appendChild(pop);
   var dr=dock.getBoundingClientRect(),br=b.getBoundingClientRect();
-  pop.style.left=Math.max(6,Math.min(br.left-dr.left-10,dr.width-pop.offsetWidth-6))+"px";
-  pop.style.bottom=(dr.bottom-br.top+6)+"px";
+  pop.style.left=Math.max(6,Math.min(br.left-dr.left+dock.scrollLeft-10,dr.width-pop.offsetWidth-6))+"px";
+  pop.style.top=(br.top-dr.top+dock.scrollTop-pop.offsetHeight-6)+"px";
+  pop.style.bottom="auto";
 }
 function hideAcc(){var p=dock&&dock.querySelector(".accpop");if(p)p.remove()}
 
