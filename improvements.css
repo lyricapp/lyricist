@@ -1850,3 +1850,26 @@ body[data-view="covers"] .pill{
   0 2px 0 color-mix(in srgb,var(--texframe) 42%,rgba(0,0,0,.45))!important}
 @media (max-width:380px){.texrow{grid-template-columns:repeat(2,minmax(0,1fr))}
  .ptrg .ptro,.pvit .ptro{max-width:44%}}
+
+/* Grabado monárquico en el cojín de trofeos: la palabra Lyricist
+   (no el logo), grabada en la cenefa inferior de cada bandeja,
+   en su franja propia para que se vea sin pisar tarjetas ni
+   textos y sin llamar demasiado la atención. Mismo grabado en
+   Mis trofeos, Estadísticas y el perfil público (vitrina y
+   acordeón), con el tono de cada modo: oro pálido sobre el
+   carmesí oscuro, bronce sobre el marfil claro y plata y oro
+   viejo sobre el grafito gris. */
+:root{--texeng:#f3d29a;--texengtop:rgba(20,0,4,.85);--texengbot:rgba(255,235,200,.3)}
+:root[data-theme="light"]{--texeng:#8a5a1e;--texengtop:rgba(90,50,10,.35);--texengbot:rgba(255,255,255,.8)}
+:root[data-theme="gray"]{--texeng:#e6d7b8;--texengtop:rgba(0,0,0,.85);--texengbot:rgba(255,246,224,.28)}
+.trg,.ptrg,.pvit{position:relative;padding-bottom:46px!important}
+.trg::after,.ptrg::after,.pvit::after{
+ content:"Lyricist";position:absolute;left:50%;bottom:14px;
+ transform:translateX(-50%);pointer-events:none;white-space:nowrap;
+ padding:0 42px;text-indent:.32em;text-align:center;
+ font:600 .82rem/1.2 'L Playfair Display',Georgia,'Times New Roman',serif;
+ letter-spacing:.32em;color:var(--texeng);opacity:.94;
+ text-shadow:0 -1px 1px var(--texengtop),0 1px 0 var(--texengbot);
+ background:
+  linear-gradient(90deg,transparent,var(--texframe2)) left center/30px 1px no-repeat,
+  linear-gradient(90deg,var(--texframe2),transparent) right center/30px 1px no-repeat}
