@@ -12,16 +12,48 @@ var mode="letras",lang="es",may=false,mayLock=false,oct=4,dur="",alt="",target=n
 var showRimas=true,showFmt=false;try{showRimas=localStorage.getItem(LSR)!=="0"}catch(e){}
 function ta(){return document.getElementById("ta")}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+/* Todos los campos donde se escribe en Lyricist usan este teclado:
+   editor, título, buscadores (Explorar, invitar a colaborar, etc.),
+   perfil, notas, comentarios, correo y código. Solo quedan fuera los
+   controles que no son de texto (archivo, color, rango, fecha, hora,
+   casilla) y los selectores, que abren su lista propia. */
+var TEXT_TYPES={"":1,text:1,search:1,url:1,tel:1,email:1,password:1,number:1};
 function isField(el){
-  if(!el||!el.matches)return false;
-  if(el.id==="ta"||el.classList.contains("ti"))return true;
-  if(el.matches('input[type="search"],input:not([type]),input.q,[data-i="search"]')){
-    var ph=(el.getAttribute("placeholder")||"").toLowerCase();
-    return /busc|search/.test(ph)||el.type==="search"||el.classList.contains("q")||el.dataset.i==="search";
-  }
+  if(!el||!el.matches||el.disabled||el.readOnly)return false;
+  if(el.id==="ta"||el.isContentEditable)return true;
+  if(el.tagName==="TEXTAREA")return true;
+  if(el.tagName==="INPUT")return !!TEXT_TYPES[(el.getAttribute("type")||"").toLowerCase()];
   return false;
 }
+function isEditor(el){return !!el&&el.id==="ta"}
+function isMulti(el){return !!el&&(el.id==="ta"||el.tagName==="TEXTAREA"||el.isContentEditable)}
+/* Sin mayúsculas automáticas donde estorban: correo, enlaces,
+   usuario, código y buscadores con autocapitalize=none. */
+function noCaps(el){
+  if(!el)return false;
+  if(el._lkbNoCaps!==undefined)return el._lkbNoCaps;
+  var ac=(el.getAttribute("autocapitalize")||"").toLowerCase();
+  var t=(el.getAttribute("type")||"").toLowerCase();
+  return ac==="none"||ac==="off"||t==="email"||t==="url"||t==="password"||
+    /username|email|one-time-code/.test(el.getAttribute("autocomplete")||"");
+}
+function numericField(el){
+  if(!el)return false;
+  if(el._lkbNum!==undefined)return el._lkbNum;
+  var t=(el.getAttribute("type")||"").toLowerCase();
+  var im=(el.getAttribute("inputmode")||"").toLowerCase();
+  return t==="number"||im==="numeric"||im==="decimal";
+}
 function fieldText(el){return el.id==="ta"||el.isContentEditable?el.textContent:(el.value||"")}
+/* Correo y número no soportan selección en el navegador: ahí se
+   escribe al final y se borra el último, sin errores. */
+function selRange(el){
+  try{
+    if(typeof el.selectionStart==="number")return[el.selectionStart,el.selectionEnd||el.selectionStart];
+  }catch(e){}
+  var n=(el.value||"").length;return[n,n];
+}
+function setSel(el,pos){try{el.selectionStart=el.selectionEnd=pos}catch(e){}}
 function beforeCursor(el){
   if(el.id==="ta"||el.isContentEditable){
     var s=getSelection();
@@ -32,10 +64,17 @@ function beforeCursor(el){
     }
     return el.textContent;
   }
-  return (el.value||"").slice(0,el.selectionStart||0);
+  return (el.value||"").slice(0,selRange(el)[0]);
 }
 function insert(txt){
   var el=target||ta();if(!el)return;
+  if(numericField(el)&&el.id!=="ta")txt=txt.replace(/[^0-9.,-]/g,"");
+  if(!txt)return;
+  if(el.maxLength&&el.maxLength>0&&el.tagName!=="DIV"){
+    var sr=selRange(el);var room=el.maxLength-((el.value||"").length-(sr[1]-sr[0]));
+    if(room<=0)return;
+    txt=txt.slice(0,room);
+  }
   var st0=el.id==="ta"?el.scrollTop:null;
   if(el.id==="ta"||el.isContentEditable){
     if(document.activeElement!==el)el.focus({preventScroll:true});
@@ -44,9 +83,9 @@ function insert(txt){
     if(!ok&&el.setRangeText){var a=el.selectionStart||0;el.setRangeText(txt,a,el.selectionEnd||a,"end");
       try{el.dispatchEvent(new InputEvent("input",{bubbles:true,inputType:"insertText",data:txt}))}catch(e2){}}
   }else{
-    var a2=el.selectionStart||0,b2=el.selectionEnd||a2;
+    var sr2=selRange(el),a2=sr2[0],b2=sr2[1];
     el.value=(el.value||"").slice(0,a2)+txt+(el.value||"").slice(b2);
-    el.selectionStart=el.selectionEnd=a2+txt.length;
+    setSel(el,a2+txt.length);
     try{el.dispatchEvent(new InputEvent("input",{bubbles:true,inputType:"insertText",data:txt}))}catch(e3){}
   }
   if(st0!==null&&txt==="\n")el.scrollTop=st0;
@@ -62,10 +101,10 @@ function del(){
       if(a===b&&a>0)a--;el.setRangeText("",a,b,"end");
       try{el.dispatchEvent(new InputEvent("input",{bubbles:true,inputType:"deleteContentBackward"}))}catch(e2){}}
   }else{
-    var a2=el.selectionStart||0,b2=el.selectionEnd||a2;
+    var sr3=selRange(el),a2=sr3[0],b2=sr3[1];
     if(a2===b2&&a2>0)a2--;
     el.value=(el.value||"").slice(0,a2)+(el.value||"").slice(b2);
-    el.selectionStart=el.selectionEnd=a2;
+    setSel(el,a2);
     try{el.dispatchEvent(new InputEvent("input",{bubbles:true,inputType:"deleteContentBackward"}))}catch(e3){}
   }
   queueSug();queueLights();
@@ -74,12 +113,13 @@ function del(){
 var lastSpace=0;
 function smartCaps(){
   var el=target||ta();if(!el||mode!=="letras")return;
+  if(noCaps(el)){if(may&&!mayLock){may=false;paintKeys()}return}
   var pre=beforeCursor(el);
   var want=pre===""||/[.!?…]\s$/.test(pre)||/\n\s*$/.test(pre);
   if(want!==may&&!mayLock){may=want;paintKeys()}
 }
 function afterType(txt){
-  if(txt===" "){
+  if(txt===" "&&isMulti(target||ta())&&!noCaps(target||ta())){
     var now=Date.now(),el=target||ta();
     if(now-lastSpace<450&&el&&/\S $/.test(beforeCursor(el))){
       del();del();insert(". ");lastSpace=0;return;
@@ -223,6 +263,7 @@ function paintSug(){
   var sn=snapText();
   var box=dock.querySelector(".sugwrap");if(!box)return;
   var inEditor=target&&target.id==="ta";
+  box.style.display=inEditor?"":"none";
   if(mode!=="letras"||!inEditor){box.innerHTML="";fitDock();restoreText(sn,false);return}
   if(!showRimas){box.innerHTML='<button class="asa" data-k="showrimas">rimas</button>';fitDock();restoreText(sn,false);return}
   var s=rhymeSugs();
@@ -290,14 +331,20 @@ function keysHtml(){
       if(k==="☺")return '<button data-k="layer" data-v="emoji" class="wide" aria-label="Emoji">☺</button>';
       if(k==="123"||k==="ABC"||k==="#+=")return '<button data-k="layer" data-v="'+k+'" class="wide">'+k+'</button>';
       if(k==="ESPACIO")return '<button data-k="space" class="space"><span class="wm2">Lyricist</span></button>';
-      if(k==="verso")return '<button data-k="verso" class="verso">verso</button>';
+      if(k==="verso")return isMulti(target)?'<button data-k="verso" class="verso">verso</button>'
+                                            :'<button data-k="enter" class="verso" aria-label="Intro">↵</button>';
+      if(k==="."&&target&&/^(email|url)$/.test((target.getAttribute("type")||"").toLowerCase()))
+        return '<button data-k="ch" data-v="@" class="acc">@</button>';
       var ch=may||mayLock?k.toUpperCase():k;
       return '<button data-k="ch" data-v="'+esc(k)+'"'+(k==="ñ"?' class="acc"':"")+'>'+esc(ch)+'</button>';
     }).join("")+'</div>';
   }).join("");
 }
 function toolsHtml(){
-  var t=[["tags","Estructura"],["voz","Voz"],["solfeo","Solfeo"],["lang",lang.toUpperCase()],["hide","⌄ ocultar"]];
+  /* En el editor, sus herramientas. En cualquier otro campo, solo
+     idioma y ocultar: nada que apunte a paneles que no están. */
+  var t=isEditor(target)?[["tags","Estructura"],["voz","Voz"],["solfeo","Solfeo"],["lang",lang.toUpperCase()],["hide","⌄ ocultar"]]
+                        :[["lang",lang.toUpperCase()],["hide","⌄ ocultar"]];
   return '<div class="tools">'+t.map(function(x){
     var hot=(x[0]==="solfeo"&&mode==="solfeo")||(x[0]==="texto"&&showFmt);
     return '<button data-k="tool" data-v="'+x[0]+'" class="'+(hot?"on":"")+(x[0]==="hide"?" hidekb":"")+'"'+(x[0]==="hide"?' aria-label="Ocultar teclado"':"")+(x[0]==="texto"?' aria-pressed="'+showFmt+'"':"")+'>'+x[1]+'</button>';
@@ -329,7 +376,8 @@ function paint(){
 function showDock(v){
   if(!dock)build();
   dock.hidden=!v;
-  document.body.classList.toggle("lkb-on",v&&!!ta());
+  document.body.classList.toggle("lkb-on",v&&isEditor(target));
+  document.body.classList.toggle("lkb-field",v&&!isEditor(target));
   if(v){paint();requestAnimationFrame(fitDock)}
   else document.documentElement.style.removeProperty("--lkbh");
 }
@@ -368,6 +416,12 @@ function build(){
     else if(k==="sug"){var pre2=beforeCursor(target||ta());insert((pre2&&!/\s$/.test(pre2)?" ":"")+v+" ")}
     else if(k==="space")insert(" ");
     else if(k==="verso")insert("\n");
+    else if(k==="enter"){
+      var fe=target;
+      if(fe){["keydown","keyup"].forEach(function(ev){
+        try{fe.dispatchEvent(new KeyboardEvent(ev,{key:"Enter",code:"Enter",bubbles:true,cancelable:true}))}catch(e2){}
+      })}
+    }
     else if(k==="del")del();
     else if(k==="may"){if(mayLock){mayLock=false;may=false}else may=!may;paintKeys()}
     else if(k==="layer"){mode=v==="123"?"nums":v==="#+="?"syms":v==="emoji"?"emoji":"letras";paint()}
@@ -460,10 +514,30 @@ function dressPanels(){
 function arm(el){
   if(!el||el._lkb)return;
   el._lkb=1;
+  /* La naturaleza del campo se lee ANTES de poner inputmode=none,
+     que es lo que impide que el teclado del iPhone aparezca. */
+  el._lkbNoCaps=noCaps(el);
+  el._lkbNum=numericField(el);
   el.setAttribute("inputmode","none");
-  el.setAttribute("autocomplete","off");
-  el.addEventListener("focus",function(){target=el;showDock(true);smartCaps();queueSug()});
+  if(!/one-time-code|email|username/.test(el.getAttribute("autocomplete")||""))
+    el.setAttribute("autocomplete","off");
+  el.addEventListener("focus",function(){focusField(el)});
   el.addEventListener("input",function(){queueSug();queueLights()});
+}
+function focusField(el){
+  arm(el);target=el;
+  /* Cada campo abre en su capa: código en números, resto en letras;
+     solfeo solo vive en el editor. */
+  if(numericField(el))mode="nums";
+  else if(mode==="solfeo"&&!isEditor(el))mode="letras";
+  else if(mode==="nums"&&!numericField(el))mode="letras";
+  if(noCaps(el)){may=false;mayLock=false}
+  showDock(true);smartCaps();queueSug();
+}
+function armAll(root){
+  (root||document).querySelectorAll("input,textarea,[contenteditable]").forEach(function(el){
+    if(isField(el))arm(el);
+  });
 }
 function hook(){
   var x=ta();
@@ -478,9 +552,9 @@ function hook(){
   }
   var accs=document.querySelectorAll("details.acc[open]");
   if(accs.length>1&&!document.body._accTidy){document.body._accTidy=1;accs.forEach(function(d,i){if(i>0)d.removeAttribute("open")})}
-  document.querySelectorAll('input[type="search"],input:not([type])').forEach(function(el){
-    if(isField(el))arm(el);
-  });
+  armAll(document);
+  /* Si el campo se fue (capa cerrada), el teclado se retira con él. */
+  if(dock&&!dock.hidden&&target&&!document.contains(target))showDock(false);
 }
 /* Armar ANTES del foco: si inputmode llega en focusin, iOS ya decidió
    abrir su teclado y coexisten. En pointerdown aún no hay foco. */
@@ -488,7 +562,7 @@ document.addEventListener("pointerdown",function(e){
   if(isField(e.target))arm(e.target);
 },true);
 document.addEventListener("focusin",function(e){
-  if(isField(e.target)){arm(e.target);target=e.target;showDock(true);smartCaps();queueSug()}
+  if(isField(e.target))focusField(e.target);
   else if(e.target.closest&&e.target.closest("#lkb .fmtwrap")){/* fuente/color de Texto: el teclado se queda */}
   else if(e.target.matches&&e.target.matches("input,textarea,select,[contenteditable]")){
     /* Campo ajeno (cuenta, etc.): el nuestro se retira, nunca juntos */
@@ -498,6 +572,24 @@ document.addEventListener("focusin",function(e){
 document.addEventListener("selectionchange",function(){
   if(target&&target.id==="ta"){queueSug();queueLights()}
 });
+/* Campos que nacen en capas (invitar a colaborar enfoca a los
+   340 ms): se arman al aparecer, antes de ese foco, para que el
+   teclado del iPhone ni asome. Solo mira nodos nuevos con campos. */
+try{
+  var moT=0;
+  new MutationObserver(function(muts){
+    var hit=false;
+    for(var i=0;i<muts.length&&!hit;i++){
+      var added=muts[i].addedNodes;
+      for(var j=0;j<added.length;j++){
+        var n=added[j];
+        if(n.nodeType!==1)continue;
+        if(isField(n)||(n.querySelector&&n.querySelector("input,textarea,[contenteditable]"))){hit=true;break}
+      }
+    }
+    if(hit){clearTimeout(moT);moT=setTimeout(function(){armAll(document)},0)}
+  }).observe(document.body,{childList:true,subtree:true});
+}catch(e){}
 setInterval(hook,1400);
 hook();
 })();

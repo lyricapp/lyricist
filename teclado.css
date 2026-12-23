@@ -434,3 +434,18 @@ button.on .i,.pill.on .i{color:var(--ac);filter:drop-shadow(0 0 5px color-mix(in
 [data-a="pn"][data-v="style"]{display:inline-flex!important}
 .stk #p-style:not([hidden]){display:block!important}
 #lkb .fmtwrap{display:none!important}
+
+/* Teclado en todos los campos: por encima de cualquier capa de la
+   app (invitar a colaborar vive en z 10003 y la puerta en 9999);
+   antes nacía tapado y parecía que no existía. */
+#lkb{z-index:10020}
+body.lkb-field #toast{z-index:10030;bottom:calc(var(--lkbh,300px) + 12px)}
+/* Aire bajo las capas para que nada quede tapado por el teclado */
+body.lkb-field .xovb{padding-bottom:calc(var(--lkbh,300px) + 28px)}
+body.lkb-field .sheet{padding-bottom:calc(var(--lkbh,300px) + 16px)}
+body.lkb-field .ovc{bottom:calc(var(--lkbh,300px) + 12px);max-height:calc(100dvh - var(--lkbh,300px) - 40px)}
+body.lkb-field #pubv,body.lkb-field #publ,body.lkb-field #cxed,body.lkb-field #rted{
+  padding-bottom:calc(var(--lkbh,300px) + 32px)}
+/* Fuera del editor la fila de herramientas respira: idioma y ocultar */
+#lkb .tools button.hidekb{flex:1.4 1 0}
+#lkb .tools button{text-align:center}
