@@ -4,7 +4,10 @@
    abierta) o no está. Todo redondeado y dentro de su tarjeta. */
 (function(){
 "use strict";
-var LS="lyricist-teclado",LSR="lyricist-teclado-rimas";
+var LS="lyricist-teclado",LSR="lyricist-teclado-rimas",LSV="lyricist-teclado-vibra",LSL="lyricist-teclado-idioma";
+var vib="media";try{vib=localStorage.getItem(LSV)||"media"}catch(e){}
+var lang="es";try{lang=localStorage.getItem(LSL)||"es"}catch(e){}
+function buzz(){try{if(vib!=="no"&&navigator.vibrate)navigator.vibrate(vib==="suave"?6:vib==="fuerte"?22:12)}catch(e){}}
 var on=false,mode="letras",may=false,acc=false,oct=4,dur="",alt="";
 try{on=localStorage.getItem(LS)==="1"}catch(e){}
 var showRimas=true;try{showRimas=localStorage.getItem(LSR)!=="0"}catch(e){}
@@ -19,8 +22,9 @@ function insert(txt){
   try{ok=txt==="\n"?document.execCommand("insertLineBreak"):document.execCommand("insertText",false,txt)}catch(e){}
   if(!ok&&x.setRangeText){var a=x.selectionStart||0,b=x.selectionEnd||a;x.setRangeText(txt,a,b,"end");
     try{x.dispatchEvent(new InputEvent("input",{bubbles:true,inputType:"insertText",data:txt}))}catch(e2){}}
-  queueSug();queueLights();
+  queueSug();queueLights();keepCaret();
 }
+function keepCaret(){try{var s=getSelection();if(s&&s.rangeCount){var r=s.getRangeAt(0).cloneRange();r.collapse(true);var rc=r.getBoundingClientRect(),x=ta();if(x&&rc.height>=0){var xr=x.getBoundingClientRect();if(rc.bottom>xr.bottom-8)x.scrollTop+=rc.bottom-(xr.bottom-24);else if(rc.top<xr.top+8)x.scrollTop-=xr.top+24-rc.top}}}catch(e){}}
 function del(){var x=ta();if(!x)return;focusTa();var ok=false;
   try{ok=document.execCommand("delete")}catch(e){}
   if(!ok&&x.setRangeText){var a=x.selectionStart||0,b=x.selectionEnd||a;
@@ -70,7 +74,7 @@ var FANG=["ámbolan","ya","mene","mvuá","mene mvuá"];
 function keysHtml(){
   if(mode==="fang")
     return '<div class="krow">'+FANG.map(function(w){return '<button data-k="word" data-v="'+esc(w)+'" style="font-size:.98rem">'+esc(w)+'</button>'}).join("")+'</div>'+
-           '<div class="krow"><button data-k="back" class="wide">letras</button><button data-k="space" class="space">LYRICIST</button><button data-k="verso" class="verso">verso</button></div>';
+           '<div class="krow"><button data-k="back" class="wide">letras</button><button data-k="space" class="space"><span class="wm2">Lyricist</span></button><button data-k="verso" class="verso">verso</button></div>';
   if(mode==="solfeo")
     return '<div class="krow">'+["𝅝 redonda","𝅗𝅥 blanca","𝅘𝅥 negra","𝅘𝅥𝅮 corchea","𝄽 silencio"].map(function(d){
              var v=d.split(" ")[1];return '<button data-k="dur" data-v="'+v+'" class="'+(dur===v?"on":"")+'" style="font-size:.86rem">'+d+'</button>'}).join("")+'</div>'+
@@ -85,7 +89,7 @@ function keysHtml(){
       if(k==="MAY")return '<button data-k="may" class="wide'+(may?" on":"")+'">MAY</button>';
       if(k==="⌫")return '<button data-k="del" class="wide" aria-label="Borrar">⌫</button>';
       if(k==="áéí")return '<button data-k="acc" class="acc'+(acc?" on":"")+'">á é í</button>';
-      if(k==="ESPACIO")return '<button data-k="space" class="space">LYRICIST</button>';
+      if(k==="ESPACIO")return '<button data-k="space" class="space"><span class="wm2">Lyricist</span></button>';
       if(k==="verso")return '<button data-k="verso" class="verso">verso</button>';
       var ch=acc&&"aeiou".indexOf(k)>-1?"áéíóú"["aeiou".indexOf(k)]:k;
       if(may)ch=ch.toUpperCase();
@@ -94,16 +98,17 @@ function keysHtml(){
   }).join("");
 }
 function toolsHtml(){
-  var t=[["tags","Estructura"],["rhyme","Rimas"],["fang","Fang"],["voz","Voz"],["solfeo","Solfeo"],["iphone","iPhone"]];
+  var t=[["tags","Estructura"],["rhyme","Rimas"],["lang",lang==="fang"?"Fang":"ES"],["voz","Voz"],["solfeo","Solfeo"],["iphone","iPhone"]];
   return '<div class="tools">'+t.map(function(x){
-    var hot=(x[0]==="fang"&&mode==="fang")||(x[0]==="solfeo"&&mode==="solfeo");
+    var hot=(x[0]==="lang"&&mode==="fang")||(x[0]==="solfeo"&&mode==="solfeo");
     return '<button data-k="tool" data-v="'+x[0]+'" class="'+(hot?"on":"")+'">'+x[1]+'</button>';
   }).join("")+'</div>';
 }
+function fitDock(){if(dock&&!dock.hidden)document.documentElement.style.setProperty("--lkbh",dock.offsetHeight+"px")}
 function paint(){
   if(!dock)return;
   dock.innerHTML='<div class="sugwrap"></div>'+toolsHtml()+'<div class="keys">'+keysHtml()+'</div>';
-  paintSug();
+  paintSug();fitDock();
 }
 function setOn(v){
   on=v;saveOn();
@@ -116,7 +121,7 @@ function setOn(v){
   }
   var b=document.getElementById("lkb-toggle");
   if(b){b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false")}
-  if(on)paint();
+  if(on){paint();requestAnimationFrame(fitDock)}else document.documentElement.style.removeProperty("--lkbh");
 }
 function build(){
   if(dock)return;
@@ -126,7 +131,7 @@ function build(){
   dock.addEventListener("pointerdown",function(e){e.preventDefault()});
   dock.addEventListener("click",function(e){
     var b=e.target.closest("[data-k]");if(!b)return;
-    var k=b.dataset.k,v=b.dataset.v||"";
+    var k=b.dataset.k,v=b.dataset.v||"";buzz();
     if(k==="ch"){insert(v);if(acc){acc=false;paint()}if(may){may=false;paint()}}
     else if(k==="word"||k==="sug"){insert(v+" ")}
     else if(k==="space")insert(" ");
@@ -144,7 +149,7 @@ function build(){
     else if(k==="bar")insert("| ");
     else if(k==="tool"){
       if(v==="iphone"){setOn(false);var x=ta();if(x)x.focus()}
-      else if(v==="fang"){mode=mode==="fang"?"letras":"fang";paint()}
+      else if(v==="lang"){lang=lang==="fang"?"es":"fang";try{localStorage.setItem(LSL,lang)}catch(e2){}mode=lang==="fang"?"fang":"letras";paint()}
       else if(v==="solfeo"){mode=mode==="solfeo"?"letras":"solfeo";paint()}
       else if(v==="voz"){var tb=document.querySelector('[data-a="takes"]');if(tb)tb.click()}
       else{var pb=document.querySelector('[data-a="pn"][data-v="'+v+'"]');if(pb)pb.click();queueLights()}
@@ -206,6 +211,25 @@ function dressPanels(){
   lights();
 }
 
+
+/* Ajustes del teclado: vibración e idioma, persistentes */
+function dressSettings(){
+  var sel=document.querySelector('select[data-c="lang"]');
+  if(!sel||document.getElementById("lkb-set"))return;
+  var card=sel.closest(".card")||sel.parentElement;
+  var d=document.createElement("div");d.className="card lkb-set";d.id="lkb-set";
+  function seg(name,opts,cur){return '<div class="row" role="group" aria-label="'+name+'">'+opts.map(function(o){return '<button class="pill'+(cur===o[0]?" on":"")+'" data-lkbset="'+name+'" data-v="'+o[0]+'">'+o[1]+'</button>'}).join("")+'</div>'}
+  d.innerHTML="<h3>Teclado de Lyricist</h3>"+
+    '<p class="mut">Vibración al teclear</p>'+seg("vib",[["no","No"],["suave","Suave"],["media","Media"],["fuerte","Fuerte"]],vib)+
+    '<p class="mut">Idioma del teclado</p>'+seg("lang",[["es","Español"],["fang","Fang"]],lang);
+  card.parentElement.insertBefore(d,card.nextSibling);
+  d.addEventListener("click",function(e){
+    var b=e.target.closest("[data-lkbset]");if(!b)return;
+    if(b.dataset.lkbset==="vib"){vib=b.dataset.v;try{localStorage.setItem(LSV,vib)}catch(e2){}buzz()}
+    else{lang=b.dataset.v;try{localStorage.setItem(LSL,lang)}catch(e2){}if(on){mode=lang==="fang"?"fang":"letras";paint()}}
+    d.remove();dressSettings();
+  });
+}
 /* ---------- enganche con el editor ---------- */
 function hook(){
   var x=ta();
@@ -227,6 +251,7 @@ function hook(){
   else{document.body.classList.remove("lkb-on");if(dock)dock.hidden=true}
 }
 var mo=new MutationObserver(function(){if(ta()&&(!document.getElementById("lkb-toggle")||document.querySelector("#p-rhyme .rc:not(:has(.led2))")||document.querySelector("#p-style .fbar:not(:has(.grp))")))hook();else queueLights()});
+setInterval(dressSettings,1200);dressSettings();
 mo.observe(document.getElementById("app")||document.body,{childList:true,subtree:true});
 document.addEventListener("selectionchange",function(){if(on)queueSug();queueLights()});
 hook();

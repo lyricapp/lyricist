@@ -1,69 +1,120 @@
 /* Teclado propio y paneles-dispositivo del editor.
    Norma de la casa: fuera líneas rectas, todo redondeado, nada se sale
-   de su tarjeta y cada luz significa un estado real o no está. */
+   de su tarjeta y cada luz significa un estado real o no está.
+   Compacto respetando distancias: arriba no se come el texto. */
 
 /* Degradado encima del título: oscuro y corto en todos los temas,
    relieve de superficie curva sin esquinas y sin línea. */
-.stk{overflow:visible}
-.stk::before{content:"";position:absolute;left:-16px;right:-16px;top:calc(-1 * env(safe-area-inset-top,0px) - 8px);height:64px;pointer-events:none;border-radius:0 0 50% 50%/0 0 100% 100%;
+.stk{overflow:visible;padding:4px 16px 2px}
+.stk::before{content:"";position:absolute;left:-16px;right:-16px;top:calc(-1 * env(safe-area-inset-top,0px) - 8px);height:56px;pointer-events:none;border-radius:0 0 50% 50%/0 0 100% 100%;
   background:radial-gradient(120% 130% at 50% -38%,rgba(0,0,0,.62),rgba(0,0,0,.34) 46%,rgba(0,0,0,0) 74%)}
 :root[data-theme="light"] .stk::before{background:radial-gradient(120% 130% at 50% -38%,rgba(74,44,18,.34),rgba(74,44,18,.16) 46%,rgba(74,44,18,0) 74%)}
 
-/* Paneles-dispositivo: compactos, sin hueco, dentro de su tarjeta */
-.pnl{border-radius:26px;padding:10px;overflow-x:hidden;overflow-y:auto;max-height:min(56dvh,480px);
+/* Barra superior compacta: iconos pequeños, pegados, sin aire de más */
+.stk .eh{grid-template-columns:34px 1fr auto;gap:6px}
+.stk .eh .ib{width:34px;height:34px}
+.stk .ti{font-size:1rem;padding:2px}
+.stk>.pr{gap:6px;margin:-4px -16px -2px;padding:6px 16px 8px}
+.stk .pill.lb{min-width:46px;padding:5px 7px 4px;border-radius:14px;gap:2px}
+.stk .pill.lb .i{width:1.05rem;height:1.05rem}
+.stk .pill.lb .aa{font-size:.95rem;line-height:1.05rem}
+.stk .pill.lb small.t{font-size:.58rem}
+.stk .sep{height:20px}
+/* Tomas de voz y beat: icono pequeño, fila baja */
+.bt{gap:6px;margin:6px 0}
+.bt .bb{padding:6px 9px;border-radius:14px}
+.bt .bb .i{width:18px;height:18px}
+.bt .bb b{font-size:.8rem}.bt .bb small{font-size:.64rem}
+
+/* Paneles-dispositivo: compactos, pegados a la barra, dentro de su tarjeta */
+.pnl{border-radius:24px;padding:8px;margin-top:2px;overflow-x:hidden;overflow-y:auto;max-height:min(48dvh,420px);
   background:linear-gradient(180deg,color-mix(in srgb,var(--g1) 34%,var(--g2)),var(--g2));
   box-shadow:0 22px 44px -22px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.08),inset 0 -14px 26px -18px rgba(0,0,0,.55)}
-.pnl .pr{flex-wrap:wrap;gap:8px}
-.pnl button{border-radius:18px;max-width:100%}
-/* luz con sentido: punto con resplandor, encajado en el centro de su botón */
-.pnl .led2{display:block;width:34%;height:5px;margin:5px auto 0;border-radius:99px;background:rgba(160,130,100,.22)}
-.pnl .on .led2,.pnl .lit .led2{background:radial-gradient(closest-side,#ffe9c4,var(--ac) 62%,transparent);box-shadow:0 0 10px 2px color-mix(in srgb,var(--ac) 72%,transparent)}
-#p-tags .tgb{flex:1 1 0;min-width:0;padding:10px 2px 8px;border-radius:20px}
-#p-tags .tgb small.t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.pnl .pr{flex-wrap:wrap;gap:6px}
+.pnl button{border-radius:16px;max-width:100%}
+/* LED de mando: redondo, todos midiendo lo mismo, bien iluminado.
+   Apagado es cristal oscuro; encendido, luz cálida con su brillo. */
+.pnl .led2{display:block;width:7px;height:7px;margin:4px auto 0;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.28),rgba(0,0,0,.55) 72%);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.75),inset 0 -1px 1px rgba(255,255,255,.14),0 1px 0 rgba(255,255,255,.05)}
+.pnl .on .led2,.pnl .lit .led2{
+  background:radial-gradient(circle at 38% 32%,#fffbe9 0,#ffe3a1 34%,var(--ac) 72%,color-mix(in srgb,var(--ac) 55%,#7a3c00));
+  box-shadow:0 0 7px 2px color-mix(in srgb,var(--ac) 65%,transparent),0 0 2px 0 #ffe9c4,inset 0 -1px 2px rgba(122,60,0,.55)}
+#p-tags .tgb{flex:1 1 0;min-width:0;width:auto;height:auto;padding:7px 2px 6px;border-radius:17px}
+#p-tags .tgb .i{width:1.15rem;height:1.15rem}
+#p-tags .tgb small.t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;font-size:.6rem}
 #p-tags .tgb.on{outline:1.5px solid var(--ac);outline-offset:-1.5px}
-/* Rimas como sampler: pads compactos, luz solo en las ya usadas */
-#p-rhyme .rch2{display:flex;flex-wrap:wrap;gap:8px}
-#p-rhyme .rc{flex:1 1 21%;min-width:0;padding:9px 4px 7px;border-radius:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Rimas como sampler compacto: luz solo en las ya usadas */
+#p-rhyme .rtop{gap:6px}
+#p-rhyme .rch2{display:flex;flex-wrap:wrap;gap:6px;max-height:30dvh}
+#p-rhyme .rc{flex:1 1 21%;min-width:0;padding:7px 4px 6px;border-radius:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.92rem}
 #p-rhyme .rc.lit{outline:1.5px solid var(--ac);outline-offset:-1.5px}
-/* Hojas como cuaderno */
-#p-sheets .shg{display:flex;flex-wrap:wrap;gap:8px}
-#p-sheets .sht{position:relative;flex:1 1 27%;min-width:0;border-radius:20px;padding:12px 6px 9px;text-align:center;
-  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.14));box-shadow:inset 9px 0 0 -6px color-mix(in srgb,var(--ac) 46%,transparent)}
+/* Hojas como cuaderno: papel rayado suave, anilla, primera línea */
+#p-sheets .shg{display:flex;flex-wrap:wrap;gap:6px}
+#p-sheets .sht{position:relative;flex:1 1 27%;min-width:0;height:auto;min-height:54px;border-radius:17px;padding:8px 6px 7px;text-align:center;font-size:1rem;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.045) 0,rgba(255,255,255,.045) 1px,transparent 1px,transparent 17px),linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.14));
+  box-shadow:inset 10px 0 0 -7px color-mix(in srgb,var(--ac) 52%,transparent)}
+:root[data-theme="light"] #p-sheets .sht{background:repeating-linear-gradient(180deg,rgba(90,55,20,.09) 0,rgba(90,55,20,.09) 1px,transparent 1px,transparent 17px),linear-gradient(180deg,#fff,rgba(255,255,255,.6))}
 #p-sheets .sht.on{outline:1.5px solid var(--ac);outline-offset:-1.5px}
-#p-sheets .sht .first{display:block;font-size:.72rem;opacity:.72;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
-/* Texto como cinta de Word: grupos pegados arriba, aire abajo en la hoja */
-#p-style .fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
-#p-style .grp{flex:1 1 auto;min-width:0;border-radius:20px;padding:8px;background:rgba(0,0,0,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+#p-sheets .sht .first{display:block;font-size:.7rem;opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px;font-style:italic}
+#p-sheets .sht.add{border-style:dashed;opacity:.85}
+/* Texto como cinta de Word compacta: grupos pegados, sin espacios muertos */
+#p-style .fbar{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+#p-style .fbar>.pr{flex:1 1 100%;gap:6px}
+#p-style .grp{flex:1 1 auto;min-width:0;border-radius:17px;padding:6px;background:rgba(0,0,0,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
 :root[data-theme="light"] #p-style .grp{background:rgba(90,55,20,.07)}
-#p-style .grp .pr{flex-wrap:wrap}
-#p-style .grp .glab{display:block;text-align:center;font-size:.72rem;opacity:.7;margin-top:6px}
-#p-style .grp select{max-width:118px}
+#p-style .grp .pr{flex-wrap:wrap;gap:5px}
+#p-style .grp .glab{display:block;text-align:center;font-size:.66rem;opacity:.7;margin-top:4px;letter-spacing:.06em;text-transform:uppercase}
+#p-style .fbar .pill{padding:5px 10px;font-size:.85rem}
+#p-style .grp select{max-width:104px}
+#p-style .seg2 button{padding:5px 10px;font-size:.82rem}
 
-/* Teclado propio */
-#lkb{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px));
-  border-radius:30px 30px 0 0;background:linear-gradient(180deg,color-mix(in srgb,var(--g1) 42%,var(--g2)),var(--g2) 30%);
+/* Con nuestro teclado abierto el texto manda: misma página por capas
+   que con el teclado del sistema, pero la altura descuenta nuestro
+   teclado. El editor hace scroll y el cursor queda visible. */
+body.lkb-on{position:fixed;inset:0;width:100%;overflow:hidden}
+body.lkb-on #app{position:fixed;left:0;right:0;top:0;height:calc(100dvh - var(--lkbh,300px));max-width:640px;margin:auto;
+  padding:calc(env(safe-area-inset-top,0px) + 2px) 16px 0;display:flex;flex-direction:column;overflow:clip;box-sizing:border-box}
+body.lkb-on .stk{position:relative;top:auto;flex:none}
+body.lkb-on .hl{flex:none}
+body.lkb-on .bt{flex:none;margin:4px 0}
+body.lkb-on .tkb{display:flex;grid-column:auto}
+body.lkb-on .paper{flex:1 1 0;min-height:0;display:flex;flex-direction:column;margin:4px 0 6px}
+body.lkb-on .paper .phd{flex:none;padding-top:7px}
+body.lkb-on .tw{flex:1 1 0;min-height:0;position:relative;overflow:clip}
+body.lkb-on .tw #ta{position:absolute;inset:0;height:auto!important;min-height:0;overflow-y:auto;
+  padding-block:8px 56px;scroll-padding-block:10px 64px;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+
+/* Teclado propio: sencillo, intuitivo y elegante */
+#lkb{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:5px 7px calc(6px + env(safe-area-inset-bottom,0px));
+  border-radius:28px 28px 0 0;background:linear-gradient(180deg,color-mix(in srgb,var(--g1) 42%,var(--g2)),var(--g2) 30%);
   box-shadow:0 -20px 44px -22px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.09);
   touch-action:manipulation;-webkit-user-select:none;user-select:none}
 #lkb[hidden]{display:none}
-#lkb .sug{display:flex;gap:8px;margin-bottom:8px}
-#lkb .sug button{flex:1 1 0;min-width:0;border:0;border-radius:18px;padding:9px 4px 7px;background:rgba(255,255,255,.06);color:var(--fg);font:inherit;overflow:hidden}
-#lkb .sug button b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
-#lkb .sug button small{display:block;font-size:.62rem;letter-spacing:.08em;opacity:.65;text-transform:uppercase}
+#lkb .sug{display:flex;gap:6px;margin-bottom:6px}
+#lkb .sug button{flex:1 1 0;min-width:0;border:0;border-radius:16px;padding:7px 4px 5px;background:rgba(255,255,255,.06);color:var(--fg);font:inherit;overflow:hidden}
+#lkb .sug button b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:.95rem}
+#lkb .sug button small{display:block;font-size:.58rem;letter-spacing:.08em;opacity:.65;text-transform:uppercase}
 #lkb .sug button.hot{outline:1.5px solid var(--ac);outline-offset:-1.5px}
-#lkb .asa{display:block;margin:0 auto 6px;border:0;border-radius:99px;padding:4px 22px;background:rgba(255,255,255,.07);color:var(--ac);font:inherit;font-size:.78rem;font-weight:700}
-#lkb .tools{display:flex;gap:8px;margin-bottom:8px}
-#lkb .tools button{flex:1 1 0;min-width:0;border:0;border-radius:17px;padding:11px 2px;background:#33254f;color:#efe9ff;font:inherit;font-weight:700;font-size:.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lkb .asa{display:block;margin:0 auto 5px;border:0;border-radius:99px;padding:3px 20px;background:rgba(255,255,255,.07);color:var(--ac);font:inherit;font-size:.74rem;font-weight:700}
+#lkb .tools{display:flex;gap:6px;margin-bottom:6px}
+#lkb .tools button{flex:1 1 0;min-width:0;border:0;border-radius:15px;padding:8px 1px;background:#33254f;color:#efe9ff;font:inherit;font-weight:700;font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #lkb .tools button.on{background:linear-gradient(180deg,#ffa25e,#f47f3e);color:#2a1608}
-#lkb .krow{display:flex;gap:6px;margin-bottom:6px}
-#lkb .krow button{flex:1 1 0;min-width:0;height:52px;border:0;border-radius:15px;background:rgba(255,255,255,.07);color:var(--fg);font:inherit;font-size:1.12rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+#lkb .krow{display:flex;gap:5px;margin-bottom:5px}
+#lkb .krow:last-child{margin-bottom:0}
+#lkb .krow button{flex:1 1 0;min-width:0;height:46px;border:0;border-radius:14px;background:rgba(255,255,255,.07);color:var(--fg);font:inherit;font-size:1.08rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
 #lkb .krow button:active{background:color-mix(in srgb,var(--ac) 34%,transparent)}
-#lkb .krow button.wide{flex:1.55 1 0;font-size:.86rem;font-weight:700}
-#lkb .krow button.space{flex:3.4 1 0;font-size:.8rem;letter-spacing:.22em;opacity:.95}
-#lkb .krow button.verso{flex:1.7 1 0;background:linear-gradient(180deg,#f2788f,#e75477);color:#fff;font-weight:800;font-size:1rem}
+#lkb .krow button.wide{flex:1.4 1 0;font-size:.92rem;font-weight:700}
+#lkb .krow button.may{flex:1.15 1 0;font-size:1rem}
+#lkb .krow button.space{flex:3.6 1 0}
+#lkb .space .wm2{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:600;font-size:1.02rem;letter-spacing:.14em;
+  background:linear-gradient(100deg,#f6c177,#f47f3e 45%,#e75477);-webkit-background-clip:text;background-clip:text;color:transparent}
+#lkb .krow button.verso{flex:1.6 1 0;background:linear-gradient(180deg,#f2788f,#e75477);color:#fff;font-weight:800;font-size:.98rem}
 #lkb .krow button.acc{color:var(--ac);font-weight:700}
 #lkb .krow button.on{outline:1.5px solid var(--ac);outline-offset:-1.5px}
-#lkb .note b{display:block;font-size:1.02rem}
-#lkb .note small{display:block;font-size:.66rem;opacity:.62}
-body.lkb-on #app{padding-bottom:340px}
-body.lkb-on.lkb-norimas #app{padding-bottom:272px}
-@media (max-height:640px){#lkb .krow button{height:46px}}
+#lkb .note b{display:block;font-size:1rem}
+#lkb .note small{display:block;font-size:.62rem;opacity:.62}
+/* Ajustes del teclado */
+.lkb-set .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.lkb-set .pill.on{outline:1.5px solid var(--ac);outline-offset:-1.5px;font-weight:700}
+@media (max-height:640px){#lkb .krow button{height:42px}}
