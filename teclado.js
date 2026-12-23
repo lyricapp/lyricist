@@ -4,9 +4,8 @@
    abierta) o no está. Todo redondeado y dentro de su tarjeta. */
 (function(){
 "use strict";
-var LS="lyricist-teclado",LSR="lyricist-teclado-rimas",LSV="lyricist-teclado-vibra",LSL="lyricist-teclado-idioma";
+var LS="lyricist-teclado",LSR="lyricist-teclado-rimas",LSV="lyricist-teclado-vibra";
 var vib="media";try{vib=localStorage.getItem(LSV)||"media"}catch(e){}
-var lang="es";try{lang=localStorage.getItem(LSL)||"es"}catch(e){}
 function buzz(){try{if(vib!=="no"&&navigator.vibrate)navigator.vibrate(vib==="suave"?6:vib==="fuerte"?22:12)}catch(e){}}
 var on=false,mode="letras",may=false,acc=false,oct=4,dur="",alt="";
 try{on=localStorage.getItem(LS)==="1"}catch(e){}
@@ -70,20 +69,23 @@ var ROWS=[["q","w","e","r","t","y","u","i","o","p"],
           ["MAY","z","x","c","v","b","n","m","⌫"],
           ["áéí",",","ESPACIO",".","verso"]];
 var NOTES=[["Do","C"],["Re","D"],["Mi","E"],["Fa","F"],["Sol","G"],["La","A"],["Si","B"]];
-var FANG=["ámbolan","ya","mene","mvuá","mene mvuá"];
 function keysHtml(){
-  if(mode==="fang")
-    return '<div class="krow">'+FANG.map(function(w){return '<button data-k="word" data-v="'+esc(w)+'" style="font-size:.98rem">'+esc(w)+'</button>'}).join("")+'</div>'+
-           '<div class="krow"><button data-k="back" class="wide">letras</button><button data-k="space" class="space"><span class="wm2">Lyricist</span></button><button data-k="verso" class="verso">verso</button></div>';
-  if(mode==="solfeo")
-    return '<div class="krow">'+["𝅝 redonda","𝅗𝅥 blanca","𝅘𝅥 negra","𝅘𝅥𝅮 corchea","𝄽 silencio"].map(function(d){
-             var v=d.split(" ")[1];return '<button data-k="dur" data-v="'+v+'" class="'+(dur===v?"on":"")+'" style="font-size:.86rem">'+d+'</button>'}).join("")+'</div>'+
+  if(mode==="solfeo"){
+    var durIco={
+      redonda:'<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="14" rx="7" ry="4.6" transform="rotate(-18 12 14)" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>',
+      blanca:'<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="9" cy="17" rx="6" ry="4" transform="rotate(-18 9 17)" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M14.6 15.4V4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+      negra:'<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="9" cy="17" rx="6" ry="4" transform="rotate(-18 9 17)" fill="currentColor"/><path d="M14.6 15.4V4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+      corchea:'<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="8" cy="17" rx="6" ry="4" transform="rotate(-18 8 17)" fill="currentColor"/><path d="M13.6 15.4V4c3.4.6 5.4 2.4 5.6 5.6-1.6-1.8-3.4-2.7-5.6-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      silencio:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4c-4 2.6-6.4 5.4-6.4 8.2 0 2 1.5 3.2 3.4 3.2 2.4 0 4-1.8 4-4 0-1.6-.9-2.8-2.2-3.4L17 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
+    return '<div class="krow">'+["redonda","blanca","negra","corchea","silencio"].map(function(v){
+             return '<button data-k="dur" data-v="'+v+'" class="dur'+(dur===v?" on":"")+'">'+durIco[v]+'<small>'+v+'</small></button>'}).join("")+'</div>'+
            '<div class="krow">'+NOTES.map(function(n){return '<button data-k="note" data-v="'+n[0]+'" class="note"><b>'+n[0]+'</b><small>'+n[1]+'</small></button>'}).join("")+'</div>'+
-           '<div class="krow"><button data-k="alt" data-v="♯" class="'+(alt==="♯"?"on":"")+'">♯</button>'+
+           '<div class="krow solrow"><button data-k="alt" data-v="♯" class="'+(alt==="♯"?"on":"")+'">♯</button>'+
            '<button data-k="alt" data-v="♭" class="'+(alt==="♭"?"on":"")+'">♭</button>'+
            '<button data-k="alt" data-v="♮" class="'+(alt==="♮"?"on":"")+'">♮</button>'+
-           '<button data-k="oct" data-v="-1">oct −</button><button data-k="octv" class="on">'+oct+'</button><button data-k="oct" data-v="1">oct +</button>'+
-           '<button data-k="bar">| compás</button><button data-k="del">⌫</button><button data-k="verso" class="verso">verso</button></div>';
+           '<button data-k="oct" data-v="-1" aria-label="Octava menos">−</button><button data-k="octv" class="on" aria-label="Octava">'+oct+'</button><button data-k="oct" data-v="1" aria-label="Octava más">+</button>'+
+           '<button data-k="bar" class="bar">compás</button><button data-k="del" aria-label="Borrar">⌫</button><button data-k="verso" class="verso">verso</button></div>';
+  }
   return ROWS.map(function(row){
     return '<div class="krow">'+row.map(function(k){
       if(k==="MAY")return '<button data-k="may" class="wide'+(may?" on":"")+'">MAY</button>';
@@ -98,9 +100,9 @@ function keysHtml(){
   }).join("");
 }
 function toolsHtml(){
-  var t=[["tags","Estructura"],["rhyme","Rimas"],["lang",lang==="fang"?"Fang":"ES"],["voz","Voz"],["solfeo","Solfeo"],["iphone","iPhone"]];
+  var t=[["tags","Estructura"],["rhyme","Rimas"],["voz","Voz"],["solfeo","Solfeo"],["iphone","iPhone"]];
   return '<div class="tools">'+t.map(function(x){
-    var hot=(x[0]==="lang"&&mode==="fang")||(x[0]==="solfeo"&&mode==="solfeo");
+    var hot=(x[0]==="solfeo"&&mode==="solfeo");
     return '<button data-k="tool" data-v="'+x[0]+'" class="'+(hot?"on":"")+'">'+x[1]+'</button>';
   }).join("")+'</div>';
 }
@@ -133,7 +135,7 @@ function build(){
     var b=e.target.closest("[data-k]");if(!b)return;
     var k=b.dataset.k,v=b.dataset.v||"";buzz();
     if(k==="ch"){insert(v);if(acc){acc=false;paint()}if(may){may=false;paint()}}
-    else if(k==="word"||k==="sug"){insert(v+" ")}
+    else if(k==="sug"){insert(v+" ")}
     else if(k==="space")insert(" ");
     else if(k==="verso")insert("\n");
     else if(k==="del")del();
@@ -149,7 +151,6 @@ function build(){
     else if(k==="bar")insert("| ");
     else if(k==="tool"){
       if(v==="iphone"){setOn(false);var x=ta();if(x)x.focus()}
-      else if(v==="lang"){lang=lang==="fang"?"es":"fang";try{localStorage.setItem(LSL,lang)}catch(e2){}mode=lang==="fang"?"fang":"letras";paint()}
       else if(v==="solfeo"){mode=mode==="solfeo"?"letras":"solfeo";paint()}
       else if(v==="voz"){var tb=document.querySelector('[data-a="takes"]');if(tb)tb.click()}
       else{var pb=document.querySelector('[data-a="pn"][data-v="'+v+'"]');if(pb)pb.click();queueLights()}
@@ -212,7 +213,7 @@ function dressPanels(){
 }
 
 
-/* Ajustes del teclado: vibración e idioma, persistentes */
+/* Ajustes del teclado: vibración, persistente */
 function dressSettings(){
   var sel=document.querySelector('select[data-c="lang"]');
   if(!sel||document.getElementById("lkb-set"))return;
@@ -220,13 +221,11 @@ function dressSettings(){
   var d=document.createElement("div");d.className="card lkb-set";d.id="lkb-set";
   function seg(name,opts,cur){return '<div class="row" role="group" aria-label="'+name+'">'+opts.map(function(o){return '<button class="pill'+(cur===o[0]?" on":"")+'" data-lkbset="'+name+'" data-v="'+o[0]+'">'+o[1]+'</button>'}).join("")+'</div>'}
   d.innerHTML="<h3>Teclado de Lyricist</h3>"+
-    '<p class="mut">Vibración al teclear</p>'+seg("vib",[["no","No"],["suave","Suave"],["media","Media"],["fuerte","Fuerte"]],vib)+
-    '<p class="mut">Idioma del teclado</p>'+seg("lang",[["es","Español"],["fang","Fang"]],lang);
+    '<p class="mut">Vibración al teclear</p>'+seg("vib",[["no","No"],["suave","Suave"],["media","Media"],["fuerte","Fuerte"]],vib);
   card.parentElement.insertBefore(d,card.nextSibling);
   d.addEventListener("click",function(e){
     var b=e.target.closest("[data-lkbset]");if(!b)return;
     if(b.dataset.lkbset==="vib"){vib=b.dataset.v;try{localStorage.setItem(LSV,vib)}catch(e2){}buzz()}
-    else{lang=b.dataset.v;try{localStorage.setItem(LSL,lang)}catch(e2){}if(on){mode=lang==="fang"?"fang":"letras";paint()}}
     d.remove();dressSettings();
   });
 }
