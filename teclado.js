@@ -297,7 +297,7 @@ function keysHtml(){
   }).join("");
 }
 function toolsHtml(){
-  var t=[["tags","Estructura"],["voz","Voz"],["texto","Texto"],["solfeo","Solfeo"],["lang",lang.toUpperCase()],["hide","⌄ ocultar"]];
+  var t=[["tags","Estructura"],["voz","Voz"],["solfeo","Solfeo"],["lang",lang.toUpperCase()],["hide","⌄ ocultar"]];
   return '<div class="tools">'+t.map(function(x){
     var hot=(x[0]==="solfeo"&&mode==="solfeo")||(x[0]==="texto"&&showFmt);
     return '<button data-k="tool" data-v="'+x[0]+'" class="'+(hot?"on":"")+(x[0]==="hide"?" hidekb":"")+'"'+(x[0]==="hide"?' aria-label="Ocultar teclado"':"")+(x[0]==="texto"?' aria-pressed="'+showFmt+'"':"")+'>'+x[1]+'</button>';
@@ -308,15 +308,10 @@ function toolsHtml(){
    así fuente, tamaño, negrita, color y resaltado siguen siendo los
    de la app, sin perder ninguna función ni desplazar el texto. */
 function paintFmt(){
-  if(!dock)return;
-  var wrap=dock.querySelector(".fmtwrap");if(!wrap)return;
-  wrap.hidden=!showFmt;
-  if(showFmt){
-    var p=document.getElementById("p-style");
-    if(p){p.hidden=false;if(p.parentElement!==wrap)wrap.appendChild(p)}
-    else if(typeof fmtBar==="function")wrap.innerHTML='<div class="pnl" id="p-style">'+fmtBar()+'</div>';
-    dressPanels();
-  }
+  /* Texto vuelve arriba, donde estaba: su botón y su panel viven en
+     la barra superior del editor, no en el teclado. */
+  showFmt=false;
+  if(dock){var wrap=dock.querySelector(".fmtwrap");if(wrap)wrap.hidden=true}
   fitDock();
 }
 function fitDock(){if(dock&&!dock.hidden)document.documentElement.style.setProperty("--lkbh",dock.offsetHeight+"px")}
@@ -478,9 +473,6 @@ function hook(){
     if(!target)target=x;
     if(dock&&dock.hidden&&document.activeElement===x)showDock(true);
     dressPanels();
-    /* Si el editor se repintó, Texto vuelve a la tira del teclado. */
-    if(showFmt&&dock&&!dock.hidden){var fp=document.getElementById("p-style"),fw=dock.querySelector(".fmtwrap");
-      if(fp&&fw&&fp.parentElement!==fw)paintFmt()}
   }else if(dock&&!dock.hidden&&!(target&&document.contains(target)&&isField(target))){
     showDock(false);
   }

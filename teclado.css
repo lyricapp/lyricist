@@ -384,3 +384,53 @@ button.pri2:not(.nb1),.pill.pri2:not(.nb1){background:var(--ac);color:var(--acf)
 .gate button.gguest:not(.nb1){background:#2b1f18;color:#f6efe6;border:1px solid rgba(255,240,220,.35)}
 .gate button.gmb:not(.nb1),.gate button.glk:not(.nb1){background:#241a13;color:#f6efe6}
 .gate button.glk:not(.nb1){color:#f0b46a}
+
+/* Glass tintado de la casa: transparente con tinte cálido, sin Liquid
+   Glass y sin trazos duros. El borde casi desaparece; la forma la da
+   la luz difusa interior y la sombra suave, contenida en cada pieza. */
+:root{--gtint:rgba(64,42,26,.74);--gtint2:rgba(34,23,16,.86);--gedge:rgba(255,235,210,.09);--ghi:rgba(255,244,226,.13);--line:rgba(255,240,220,.08)}
+:root[data-theme="gray"]{--gtint:rgba(96,85,74,.74);--gtint2:rgba(58,50,43,.88);--gedge:rgba(255,245,230,.11);--ghi:rgba(255,248,238,.14);--line:rgba(255,245,230,.1)}
+:root[data-theme="light"]{--gtint:rgba(255,252,246,.8);--gtint2:rgba(252,241,226,.9);--gedge:rgba(122,82,42,.1);--ghi:rgba(255,255,255,.65);--line:rgba(74,44,18,.1)}
+.card,.sgrp,details.acc,.stt,.tro,.extl,.exg,.exstart,.nt,.qftab{
+  background:linear-gradient(155deg,color-mix(in srgb,#fff 9%,var(--gtint)),var(--gtint) 46%,var(--gtint2));
+  border:1px solid var(--gedge);
+  box-shadow:inset 0 22px 30px -24px var(--ghi),inset 0 -18px 26px -22px rgba(0,0,0,.35),0 18px 34px -24px rgba(0,0,0,.62);
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-theme="light"] .card,:root[data-theme="light"] .sgrp,:root[data-theme="light"] details.acc,:root[data-theme="light"] .qftab{
+  background:linear-gradient(155deg,rgba(255,255,255,.92),var(--gtint) 48%,var(--gtint2));
+  box-shadow:inset 0 22px 30px -24px #fff,inset 0 -18px 26px -24px rgba(122,82,42,.28),0 18px 32px -24px rgba(74,44,18,.42)}
+button:not(.nb1):not(.plus):not(.lk):not(.pri):not(.pri2):not(.gbtn):not(.gmb):not(.glk),.pill:not(.pri):not(.pri2){
+  background:linear-gradient(155deg,color-mix(in srgb,#fff 10%,var(--gtint)),var(--gtint2));
+  border:1px solid var(--gedge);
+  box-shadow:inset 0 16px 22px -18px var(--ghi),inset 0 -12px 18px -16px rgba(0,0,0,.32),0 8px 18px -12px rgba(0,0,0,.55)}
+button:not(.nb1):not(.plus):not(.lk):not(.pri):not(.pri2):not(.gbtn):not(.gmb):not(.glk):active,.pill:not(.pri):not(.pri2):active{
+  box-shadow:inset 0 0 24px -8px rgba(0,0,0,.45),inset 0 14px 20px -18px var(--ghi)}
+/* Activo encendido: icono propio con luz y resplandor contenido */
+button.on:not(.nb1):not(.plus):not(.lk):not(.sw):not(.recb):not(.dot),.pill.on:not(.sw){
+  background:radial-gradient(120% 150% at 50% -25%,color-mix(in srgb,var(--ac) 42%,transparent),transparent 68%),linear-gradient(155deg,color-mix(in srgb,var(--ac) 24%,var(--gtint)),color-mix(in srgb,var(--ac) 12%,var(--gtint2)));
+  border-color:color-mix(in srgb,var(--ac) 42%,transparent);
+  box-shadow:inset 0 18px 24px -18px color-mix(in srgb,var(--ac) 55%,transparent),inset 0 0 22px -10px var(--ac),0 10px 22px -14px var(--ac)}
+button.on .i,.pill.on .i{color:var(--ac);filter:drop-shadow(0 0 5px color-mix(in srgb,var(--ac) 85%,transparent)) drop-shadow(0 0 12px color-mix(in srgb,var(--ac) 45%,transparent));stroke-width:2.3}
+.qftab .pill{border-radius:14px;gap:5px}
+.qftab .pill .i{width:.98rem;height:.98rem;opacity:.72}
+.qftab .pill.on .i{opacity:1}
+.qftab .pill.on .qlb{font-weight:750}
+/* Beats: forma anterior, tarjeta redondeada no ovalada, diseño actual */
+.bt .bb,button.bb{border-radius:16px;overflow:hidden}
+.bt .bb .lcd{border-radius:10px}
+/* Perfil/Explorar en el mismo glass tintado, luz dentro sin trazo */
+.exhero,.publh,.pubsc,button.exk{
+  background:linear-gradient(155deg,color-mix(in srgb,#fff 11%,var(--gtint)),var(--gtint) 50%,var(--gtint2));
+  border:1px solid var(--gedge);
+  box-shadow:inset 0 26px 34px -26px var(--ghi),inset 0 -20px 28px -24px rgba(0,0,0,.35),0 18px 34px -24px rgba(0,0,0,.62)}
+:root[data-theme="light"] .exhero,:root[data-theme="light"] .publh,:root[data-theme="light"] .pubsc,:root[data-theme="light"] button.exk{
+  background:linear-gradient(155deg,rgba(255,255,255,.94),var(--gtint) 52%,var(--gtint2));color:#241610}
+.nav,#bar{background:linear-gradient(180deg,var(--gtint),var(--gtint2));border-top:1px solid var(--gedge)}
+.qftab button.pill:not(.pri),.bt button.bb:not(.pri){border-radius:14px}
+.bt button.bb:not(.pri){border-radius:16px}
+.qftab button.pill{border-radius:14px!important}
+.bt button.bb{border-radius:16px!important}
+/* Texto arriba otra vez: botón visible en su hueco y panel que abre */
+[data-a="pn"][data-v="style"]{display:inline-flex!important}
+.stk #p-style:not([hidden]){display:block!important}
+#lkb .fmtwrap{display:none!important}
