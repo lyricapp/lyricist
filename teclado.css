@@ -1,0 +1,69 @@
+/* Teclado propio y paneles-dispositivo del editor.
+   Norma de la casa: fuera líneas rectas, todo redondeado, nada se sale
+   de su tarjeta y cada luz significa un estado real o no está. */
+
+/* Degradado encima del título: oscuro y corto en todos los temas,
+   relieve de superficie curva sin esquinas y sin línea. */
+.stk{overflow:visible}
+.stk::before{content:"";position:absolute;left:-16px;right:-16px;top:calc(-1 * env(safe-area-inset-top,0px) - 8px);height:64px;pointer-events:none;border-radius:0 0 50% 50%/0 0 100% 100%;
+  background:radial-gradient(120% 130% at 50% -38%,rgba(0,0,0,.62),rgba(0,0,0,.34) 46%,rgba(0,0,0,0) 74%)}
+:root[data-theme="light"] .stk::before{background:radial-gradient(120% 130% at 50% -38%,rgba(74,44,18,.34),rgba(74,44,18,.16) 46%,rgba(74,44,18,0) 74%)}
+
+/* Paneles-dispositivo: compactos, sin hueco, dentro de su tarjeta */
+.pnl{border-radius:26px;padding:10px;overflow-x:hidden;overflow-y:auto;max-height:min(56dvh,480px);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--g1) 34%,var(--g2)),var(--g2));
+  box-shadow:0 22px 44px -22px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.08),inset 0 -14px 26px -18px rgba(0,0,0,.55)}
+.pnl .pr{flex-wrap:wrap;gap:8px}
+.pnl button{border-radius:18px;max-width:100%}
+/* luz con sentido: punto con resplandor, encajado en el centro de su botón */
+.pnl .led2{display:block;width:34%;height:5px;margin:5px auto 0;border-radius:99px;background:rgba(160,130,100,.22)}
+.pnl .on .led2,.pnl .lit .led2{background:radial-gradient(closest-side,#ffe9c4,var(--ac) 62%,transparent);box-shadow:0 0 10px 2px color-mix(in srgb,var(--ac) 72%,transparent)}
+#p-tags .tgb{flex:1 1 0;min-width:0;padding:10px 2px 8px;border-radius:20px}
+#p-tags .tgb small.t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+#p-tags .tgb.on{outline:1.5px solid var(--ac);outline-offset:-1.5px}
+/* Rimas como sampler: pads compactos, luz solo en las ya usadas */
+#p-rhyme .rch2{display:flex;flex-wrap:wrap;gap:8px}
+#p-rhyme .rc{flex:1 1 21%;min-width:0;padding:9px 4px 7px;border-radius:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#p-rhyme .rc.lit{outline:1.5px solid var(--ac);outline-offset:-1.5px}
+/* Hojas como cuaderno */
+#p-sheets .shg{display:flex;flex-wrap:wrap;gap:8px}
+#p-sheets .sht{position:relative;flex:1 1 27%;min-width:0;border-radius:20px;padding:12px 6px 9px;text-align:center;
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.14));box-shadow:inset 9px 0 0 -6px color-mix(in srgb,var(--ac) 46%,transparent)}
+#p-sheets .sht.on{outline:1.5px solid var(--ac);outline-offset:-1.5px}
+#p-sheets .sht .first{display:block;font-size:.72rem;opacity:.72;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+/* Texto como cinta de Word: grupos pegados arriba, aire abajo en la hoja */
+#p-style .fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+#p-style .grp{flex:1 1 auto;min-width:0;border-radius:20px;padding:8px;background:rgba(0,0,0,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+:root[data-theme="light"] #p-style .grp{background:rgba(90,55,20,.07)}
+#p-style .grp .pr{flex-wrap:wrap}
+#p-style .grp .glab{display:block;text-align:center;font-size:.72rem;opacity:.7;margin-top:6px}
+#p-style .grp select{max-width:118px}
+
+/* Teclado propio */
+#lkb{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px));
+  border-radius:30px 30px 0 0;background:linear-gradient(180deg,color-mix(in srgb,var(--g1) 42%,var(--g2)),var(--g2) 30%);
+  box-shadow:0 -20px 44px -22px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.09);
+  touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#lkb[hidden]{display:none}
+#lkb .sug{display:flex;gap:8px;margin-bottom:8px}
+#lkb .sug button{flex:1 1 0;min-width:0;border:0;border-radius:18px;padding:9px 4px 7px;background:rgba(255,255,255,.06);color:var(--fg);font:inherit;overflow:hidden}
+#lkb .sug button b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+#lkb .sug button small{display:block;font-size:.62rem;letter-spacing:.08em;opacity:.65;text-transform:uppercase}
+#lkb .sug button.hot{outline:1.5px solid var(--ac);outline-offset:-1.5px}
+#lkb .asa{display:block;margin:0 auto 6px;border:0;border-radius:99px;padding:4px 22px;background:rgba(255,255,255,.07);color:var(--ac);font:inherit;font-size:.78rem;font-weight:700}
+#lkb .tools{display:flex;gap:8px;margin-bottom:8px}
+#lkb .tools button{flex:1 1 0;min-width:0;border:0;border-radius:17px;padding:11px 2px;background:#33254f;color:#efe9ff;font:inherit;font-weight:700;font-size:.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lkb .tools button.on{background:linear-gradient(180deg,#ffa25e,#f47f3e);color:#2a1608}
+#lkb .krow{display:flex;gap:6px;margin-bottom:6px}
+#lkb .krow button{flex:1 1 0;min-width:0;height:52px;border:0;border-radius:15px;background:rgba(255,255,255,.07);color:var(--fg);font:inherit;font-size:1.12rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+#lkb .krow button:active{background:color-mix(in srgb,var(--ac) 34%,transparent)}
+#lkb .krow button.wide{flex:1.55 1 0;font-size:.86rem;font-weight:700}
+#lkb .krow button.space{flex:3.4 1 0;font-size:.8rem;letter-spacing:.22em;opacity:.95}
+#lkb .krow button.verso{flex:1.7 1 0;background:linear-gradient(180deg,#f2788f,#e75477);color:#fff;font-weight:800;font-size:1rem}
+#lkb .krow button.acc{color:var(--ac);font-weight:700}
+#lkb .krow button.on{outline:1.5px solid var(--ac);outline-offset:-1.5px}
+#lkb .note b{display:block;font-size:1.02rem}
+#lkb .note small{display:block;font-size:.66rem;opacity:.62}
+body.lkb-on #app{padding-bottom:340px}
+body.lkb-on.lkb-norimas #app{padding-bottom:272px}
+@media (max-height:640px){#lkb .krow button{height:46px}}
