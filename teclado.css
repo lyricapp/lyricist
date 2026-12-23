@@ -254,3 +254,100 @@ details.acc .accic{width:32px;height:32px;border-radius:11px}
 #lkb #p-style select.pill{max-width:124px}
 #lkb #p-style .seg2{margin:0;flex:none}
 #lkb #p-style .seg2 button{padding:6px 10px;font-size:.8rem;white-space:nowrap}
+
+/* Contención total, luz natural, franjas, muelle, píldoras y claro legible.
+   Norma: nada se escapa de su píldora o tarjeta; ninguna luz termina en
+   línea recta; elegancia de la casa, sin copiar a otro sistema. */
+
+/* Gráficos: relleno siempre dentro de su píldora, redondo también lleno */
+.stbarx,.cxbar,.atprog,.fld .fprog{overflow:hidden;border-radius:999px;isolation:isolate;contain:paint}
+.stbarx i,.cxbar i,.atprog i,.fld .fprog i{border-radius:999px;box-shadow:none;max-width:100%}
+.cxbar{height:5px}
+button.stb{background:none;border:0;box-shadow:none;border-radius:14px;overflow:hidden}
+button.stb:active{transform:none;box-shadow:none}
+.stb i{border-radius:999px;max-height:100%}
+.stb.on i{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 70%,transparent)}
+.stc{overflow:hidden;border-radius:18px}
+
+/* Componentes con forma propia: la familia de botones no los deforma */
+button.srow,button.exk,button.extr,button.thc,button.sh,button.rs{box-shadow:none}
+button.srow{background:transparent;border:0;border-radius:0}
+button.srow:active{transform:none;background:radial-gradient(90% 160% at 50% 50%,rgba(0,0,0,.16),transparent 75%)}
+button.exk{border-radius:22px}
+button.extr{background:transparent;border:0;border-radius:0}
+.seg2 button,.stseg button{box-shadow:none}
+button.thc{background:none;border:0;border-radius:18px}
+button.thc:active{transform:none;box-shadow:none}
+.exsw,.socsw{box-shadow:inset 0 1px 3px rgba(0,0,0,.3)}
+
+/* Explorar: luz que nace y se apaga como luz real, sin corte al final */
+button.exk{background:radial-gradient(115% 72% at 50% -6%,color-mix(in srgb,var(--rc,var(--ac)) 34%,transparent),transparent 74%),linear-gradient(180deg,var(--pls),color-mix(in srgb,var(--rc,var(--ac)) 9%,var(--pls)))}
+.exhero{background:radial-gradient(115% 95% at 50% -12%,color-mix(in srgb,var(--ac) 30%,transparent),transparent 76%),var(--pls)}
+.exk:active,.extr:active,.exf button:active,#expv .pill:active{transform:none;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 45%,transparent),inset 0 0 34px -6px rgba(0,0,0,.5)}
+.exf button{border-radius:999px;overflow:hidden}
+.exf button.on{background:radial-gradient(120% 160% at 50% -30%,color-mix(in srgb,#fff 34%,transparent),transparent 62%),linear-gradient(135deg,var(--ac),var(--ac2))}
+
+/* Fondo y franjas: el degradado sobra por arriba y por abajo, nunca se
+   ve su límite al scrollear ni al rebotar; cabeceras con el mismo fondo */
+:root{--bgtop:
+  radial-gradient(58% 30% at 22% 4%,var(--dp-lit),transparent 74%) 0 0/100vw calc(var(--fullh,100vh)*1.4) no-repeat,
+  radial-gradient(34% 20% at 88% 20%,var(--dp-rim),transparent 72%) 0 0/100vw calc(var(--fullh,100vh)*1.4) no-repeat,
+  radial-gradient(70% 24% at 30% 42%,var(--dp-sh2),transparent 74%) 0 0/100vw calc(var(--fullh,100vh)*1.4) no-repeat,
+  radial-gradient(80% 28% at 76% 68%,var(--dp-sh),transparent 72%) 0 0/100vw calc(var(--fullh,100vh)*1.4) no-repeat,
+  radial-gradient(75% 42% at 92% 96%,var(--glow2,transparent),transparent 74%) 0 0/100vw calc(var(--fullh,100vh)*1.4) no-repeat,
+  radial-gradient(150% 105% at 50% 34%,transparent 52%,var(--dp-vig) 100%) 0 0/100vw calc(var(--fullh,100vh)*1.4) no-repeat,
+  linear-gradient(180deg,transparent 52%,var(--dp-floor) 92%) 0 0/100vw calc(var(--fullh,100vh)*1.4) no-repeat,
+  radial-gradient(120% 58% at 46% 30%,var(--dp-wash),transparent 80%) 0 0/100vw calc(var(--fullh,100vh)*1.4) no-repeat,
+  radial-gradient(120% 66% at 50% -8%,var(--g1) 0%,var(--g2) 42%,var(--g3) 92%) 0 0/100vw calc(var(--fullh,100vh)*1.4) no-repeat,
+  linear-gradient(var(--g3),var(--g3))}
+html{background-color:var(--g3)}
+body::before{inset:-14% 0!important}
+html::after{inset:-14% 0}
+.hd,#expv .exhd{background:var(--bgtop)!important}
+#expv{background:var(--bgtop)}
+.hd::after,#expv .exhd::after{display:none}
+#app::after{display:none}
+
+/* Muelle reducido a la mitad, sin esconder la última tarjeta */
+#app{padding-bottom:60px}
+body[data-view="song"] #app{padding-bottom:calc(var(--nv,84px) + 120px)}
+body.exon #expv{padding-bottom:calc(var(--nv,84px) + 20px + var(--sbot))}
+#bar::before{height:calc(var(--nv) + 32px)!important}
+
+/* Píldoras perfectas: brillo curvo dentro, sin trazo que se escape */
+.pill{overflow:hidden;background-clip:padding-box}
+button:not(.nb1):not(.plus):not(.lk),.pill{
+  background:radial-gradient(125% 95% at 50% -28%,var(--btntop),transparent 62%),linear-gradient(180deg,color-mix(in srgb,#fff 6%,var(--pls)),var(--pls) 58%,color-mix(in srgb,#000 6%,var(--pls)));
+  box-shadow:inset 0 0 0 1px var(--line),0 3px 8px -4px var(--btnsh)}
+button:not(.nb1):not(.plus):not(.lk):active,.pill:active{
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 45%,transparent),inset 0 0 22px -6px var(--btnsh)}
+button.on:not(.nb1):not(.plus):not(.lk):not(.sw):not(.recb):not(.dot),.pill.on:not(.sw){
+  background:radial-gradient(125% 95% at 50% -28%,color-mix(in srgb,#fff 30%,transparent),transparent 62%),linear-gradient(180deg,color-mix(in srgb,var(--ac) 36%,var(--pls)),color-mix(in srgb,var(--ac) 18%,var(--pls)));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 72%,transparent),inset 0 0 18px -8px var(--ac)}
+button.srow,button.exk,button.extr,button.thc,button.stb,.seg2 button,.stseg button{box-shadow:none}
+button.exk{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rc,var(--ac)) 30%,var(--line)),0 14px 28px -18px rgba(0,0,0,.75)}
+button.exk:active{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 55%,transparent),inset 0 0 38px -8px rgba(0,0,0,.55)}
+.seg2 button.on{box-shadow:inset 0 0 0 1px var(--ac)}
+.stseg button.on{background:radial-gradient(120% 160% at 50% -30%,color-mix(in srgb,#fff 32%,transparent),transparent 62%),linear-gradient(135deg,var(--ac),var(--ac2))}
+
+/* Modo claro legible, también en Ajustes */
+:root[data-theme="light"]{--fg:#241610;--mut:#5c4a38;--line:rgba(74,44,18,.2);--surf:rgba(255,253,249,.88);--surf2:#fffdf9}
+:root[data-theme="light"] .mut{color:var(--mut)}
+:root[data-theme="light"] .card,:root[data-theme="light"] .sgrp{background:rgba(255,253,249,.92)}
+:root[data-theme="light"] .srow{color:var(--fg)}
+:root[data-theme="light"] .srow .sval,:root[data-theme="light"] .scap{color:var(--mut)}
+:root[data-theme="light"] .exk small,:root[data-theme="light"] .exf button span{color:var(--mut)}
+:root[data-theme="light"] .exkt{background:rgba(74,44,18,.08);color:var(--fg)}
+:root[data-theme="light"] .extl,:root[data-theme="light"] .exg,:root[data-theme="light"] .exstart{background:rgba(255,253,249,.85)}
+:root[data-theme="light"] .q,:root[data-theme="light"] .fl input,:root[data-theme="light"] .fl select{color:var(--fg);background:rgba(255,253,249,.95)}
+:root[data-theme="light"] .seg2 button{color:var(--mut)}
+:root[data-theme="light"] .seg2 button.on{color:var(--fg);background:#fff}
+:root[data-theme="light"] #lkb{background:linear-gradient(180deg,#fdf3e4,#f7ead6)}
+:root[data-theme="light"] #lkb .krow button,:root[data-theme="light"] #lkb .tools button,:root[data-theme="light"] #lkb .sug button{background:rgba(255,253,249,.95);color:var(--fg)}
+:root[data-theme="light"] #lkb .sug .rguide{background:rgba(255,253,249,.7)}
+:root[data-theme="light"] #lkb .sug button.rmodekb{background:rgba(74,44,18,.12)}
+:root[data-theme="light"] #lkb .sug button.rmodekb .rseg span.on{background:#fffdf9}
+/* Botón recoger/desplegar: misma forma siempre, solo cambia de sitio */
+#pm{width:40px;height:40px;flex:none;border-radius:50%}
+.pl.mini #pm,.pl:not(.mini) #pm{width:40px;height:40px}

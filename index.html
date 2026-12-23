@@ -2491,7 +2491,8 @@ function plFlip(fn){
   if(bAnim||pl.hidden||S.bub||RMQ.matches){fn();return}
   const a=pl.getBoundingClientRect();fn();if(pl.hidden||S.bub)return;const b=pl.getBoundingClientRect();if(!b.width||!b.height)return;
   pl.getAnimations().forEach(x=>x.cancel());pl.style.transformOrigin="0 0";
-  const an=pl.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width},${a.height/b.height})`},{transform:"none"}],{duration:MO.s,easing:MO.sp});
+  const dx=a.left-b.left,dy=a.top-b.top,ix=Math.max(0,b.width-a.width),iy=Math.max(0,b.height-a.height);
+  const an=pl.animate([{transform:`translate(${dx}px,${dy}px)`,clipPath:`inset(0 ${ix}px ${iy}px 0 round 26px)`},{transform:"none",clipPath:"inset(0 0 0 0 round 26px)"}],{duration:MO.s,easing:MO.sp});
   plFade();
   an.onfinish=an.oncancel=()=>{pl.style.transformOrigin=""};
 }
@@ -2521,7 +2522,7 @@ function fit(){
   const rt=document.documentElement.style,nv=$("#bar").offsetHeight,dock=!pl.hidden&&S.dock&&!S.bub,ph=dock?pl.offsetHeight:0;
   if(!fit._ro&&window.ResizeObserver){fit._ro=1;let lph=-1;try{new ResizeObserver(()=>{const h=(!pl.hidden&&S.dock&&!S.bub)?pl.offsetHeight:0;if(Math.abs(h-lph)>1){lph=h;fit()}}).observe(pl)}catch(e){}}
   rt.setProperty("--nv",$("#bar").getBoundingClientRect().height+"px");rt.setProperty("--pd",ph+"px");
-  $("#app").style.paddingBottom=(nv+ph+28)+"px";try{grpFit()}catch(e){}try{const dv=document.querySelector(".dispv");if(dv){const top=dv.getBoundingClientRect().top+scrollY;const mh=Math.max(0,Math.round((window.__fullH?__fullH():innerHeight)-top-nv-ph-28));if(Math.abs((parseFloat(dv.style.minHeight)||0)-mh)>1)dv.style.minHeight=mh+"px"}}catch(e){}
+  $("#app").style.paddingBottom=(nv+ph+14)+"px";try{grpFit()}catch(e){}try{const dv=document.querySelector(".dispv");if(dv){const top=dv.getBoundingClientRect().top+scrollY;const mh=Math.max(0,Math.round((window.__fullH?__fullH():innerHeight)-top-nv-ph-14));if(Math.abs((parseFloat(dv.style.minHeight)||0)-mh)>1)dv.style.minHeight=mh+"px"}}catch(e){}
   if(!pl.hidden&&!S.bub&&!S.dock&&pl.style.left)clamp();
   if(!pl.hidden&&S.bub)bubPlace(false);
 }
@@ -3090,7 +3091,7 @@ function setV(){
   C2.disp=()=>{const SMP=["Escribe aquí la primera línea de tu próximo tema.","Write the first line of your next track here.","在这里写下你下一首歌的第一句。","اكتب هنا أول سطر في أغنيتك القادمة.","Tulis baris pertama lagu berikutmu di sini.","Écris ici la première ligne de ton prochain morceau."][L]||"";
     return `<div class="dispv">`+row("theme","theme",`<div class="thm">${THEMES.map(k=>`<button class="thc${k===TH?" on":""}" data-a="settheme" data-v="${k}" data-th="${k}" aria-pressed="${k===TH}"><span class="thp"><i class="thg"></i><i class="thh"></i><i class="thl"></i><i class="thl s"></i><i class="thn"></i></span><b>${t(k)}</b></button>`).join("")}</div>`)
     +row("text","textsize",`<div class="fsr">${[0,1,2,3].map(i=>`<button class="fsb${i===S.fs?" on":""}" data-a="fs" data-v="${i}" aria-pressed="${i===S.fs}"><span style="font-size:${[.8,.95,1.1,1.25][i]}rem">Aa</span></button>`).join("")}</div><p class="fsp">${esc(SMP)}</p>`)+`</div>`};
-  C2.play=()=>row("player","playermode",seg("dockset",[[2,t("bubble")],[3,t("miniP")],[0,t("float")],[1,t("fix")]],S.bub?2:S.mini?3:(S.dock?1:0)));
+  C2.play=()=>row("player","playermode",seg("pstate",[[1,window.nx?nx("folded"):t("miniP")],[0,window.nx?nx("open"):t("expandP")]],S.mini?1:0));
   C2.tips=()=>{const T=TIP();return row("tips","tipOn",seg("tipon",[[1,t("abOn")],[0,t("abOff")]],T.on?1:0))+(T.on?row("tiphow","tipHow",seg("tiphow",[["card",t("tipCard")],["notif",t("tipNotif")]],T.how))+row("tiph","tipHour",`<label class="fl"><input type="time" data-c="tiph" value="${esc(T.h)}"></label><p class="mut">${t("tipNote")}</p>`)+row("tipsz","tipSize",seg("tipsz",[["s",t("tipS")],["l",t("tipL")]],T.sz)):"")+`<div class="card">${tipCard(true)}</div>`};
   C2.acct=()=>{const kp=window.lyricKeep?window.lyricKeep():false;
     if(GUEST)return `<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#d98a3d">${ic("user")}</span><b>${t("sAcct")}</b></div><p>${t("gstOn")}</p><p class="mut bkl">${t("gstProfD")}</p><div class="bkb"><button class="pri" data-a="gstgo">${ic("user")}${t("gstGo")}</button><button class="pill" data-a="gstexit">${t("gstExit")}</button></div></div>`+(window.pushCard?pushCard():"");
@@ -3106,7 +3107,7 @@ function setV(){
   row("lang","language",`<label class="fl"><select data-c="lang">${LANGS.map((n,i)=>`<option value="${i}"${i===L?" selected":""}>${n}</option>`).join("")}</select></label>`)+
   row("theme","theme",seg("settheme",THEMES.map(k=>[k,t(k)]),TH))+
   row("text","textsize",`<div class="row">${[0,1,2,3].map(i=>`<button class="pill${i===S.fs?" on":""}" data-a="fs" data-v="${i}" style="font-size:${[.8,.95,1.1,1.25][i]}rem">A</button>`).join("")}</div>`)+
-  row("player","playermode",seg("dockset",[[2,t("bubble")],[3,t("miniP")],[0,t("float")],[1,t("fix")]],S.bub?2:S.mini?3:(S.dock?1:0)))+row("wlang","wlang",`<label class="fl"><select data-c="wl"><option value=""${S.wl?"":" selected"}>${t("auto")}</option><option value="es"${S.wl==="es"?" selected":""}>Español</option><option value="en"${S.wl==="en"?" selected":""}>English</option></select></label>`)+row("backup","backup",`<p class="mut">${t("backupNote")}</p><div class="row"><button class="pill" data-a="bk">${ic("down")}${t("backupAll")}</button><label class="pill">${ic("plus")}${t("restore")}<input type="file" accept=".zip,application/zip" data-c="restore" hidden></label></div>${abUI()}`)+`<div class="card"><div class="row"><button class="pill" data-a="tab" data-v="artist">${ic("user")}${t("artist")}</button><button class="pill" data-a="trash">${ic("trash")}${t("trash")}${S.trash.length?` <i class="bd" style="position:static;margin-inline-start:4px">${S.trash.length}</i>`:""}</button></div></div>`+legal();
+  row("player","playermode",seg("pstate",[[1,window.nx?nx("folded"):t("miniP")],[0,window.nx?nx("open"):t("expandP")]],S.mini?1:0))+row("wlang","wlang",`<label class="fl"><select data-c="wl"><option value=""${S.wl?"":" selected"}>${t("auto")}</option><option value="es"${S.wl==="es"?" selected":""}>Español</option><option value="en"${S.wl==="en"?" selected":""}>English</option></select></label>`)+row("backup","backup",`<p class="mut">${t("backupNote")}</p><div class="row"><button class="pill" data-a="bk">${ic("down")}${t("backupAll")}</button><label class="pill">${ic("plus")}${t("restore")}<input type="file" accept=".zip,application/zip" data-c="restore" hidden></label></div>${abUI()}`)+`<div class="card"><div class="row"><button class="pill" data-a="tab" data-v="artist">${ic("user")}${t("artist")}</button><button class="pill" data-a="trash">${ic("trash")}${t("trash")}${S.trash.length?` <i class="bd" style="position:static;margin-inline-start:4px">${S.trash.length}</i>`:""}</button></div></div>`+legal();
   V.flash=null;
 }
 function tags(){const out=[];let off=0;sheet().text.split("\n").forEach((ln,i)=>{const m=ln.match(/^\[(.+?)(?:\s+(\d+):(\d\d))?\]\s*$/);if(m)out.push({name:m[1],t:m[2]!=null?+m[2]*60+ +m[3]:null,off,line:i});off+=ln.length+1});return out}
@@ -6199,6 +6200,7 @@ async function expRender(box){
   }catch(e){if(!hasCache)box.innerHTML=`<p class="mut pubmsg">${px("fail")}</p>`}
 }
 function expBuild(box,all,colIds,rtIds){
+  const _sl={};box.querySelectorAll(".exs").forEach(sc=>{const r=sc.querySelector(".exr");if(r&&sc.dataset.k)_sl[sc.dataset.k]=r.scrollLeft});
   const A0=S.artist||{};
   const collab=all.filter(x=>x.open_collab||colIds.has(x.user_id));
   const reto=rtIds?all.filter(x=>rtIds.has(x.user_id)):null;
@@ -6232,8 +6234,12 @@ function expBuild(box,all,colIds,rtIds){
       box.querySelectorAll(".exs").forEach(sc=>sc.classList.toggle("exhide",f!=="all"&&sc.dataset.k!==f));box.querySelector(".exhero")&&box.querySelector(".exhero").classList.toggle("exhide",f!=="all");
       const sc=box.querySelector(`.exs[data-k="${f}"]`)||box;const v=document.getElementById("expv");if(v)v.scrollTo({top:0,behavior:"smooth"})});
   }
-  box.querySelectorAll(".exk").forEach(b=>b.onclick=()=>openPub(b.dataset.h,false));
-  box.querySelectorAll(".exch").forEach(b=>b.onclick=()=>openPub(b.dataset.h,false));
+  box.querySelectorAll(".exs").forEach(sc=>{const r=sc.querySelector(".exr");if(r&&_sl[sc.dataset.k])r.scrollLeft=_sl[sc.dataset.k]});
+  box.querySelectorAll(".exk,.exch").forEach(b=>{
+    b.addEventListener("pointerdown",e=>{const r=b.closest(".exr");b._pd={x:e.clientX,y:e.clientY,sl:r?r.scrollLeft:0}},{passive:true});
+    b.onclick=e=>{const d=b._pd,r=b.closest(".exr");b._pd=null;
+      if(d&&(Math.hypot(e.clientX-d.x,e.clientY-d.y)>12||(r&&Math.abs(r.scrollLeft-d.sl)>8)))return;
+      openPub(b.dataset.h,false)}});
 }
 function openExplore(){
   const parked=document.getElementById("expv");
@@ -8528,7 +8534,9 @@ Object.assign(A,{
 /* ---- 4. Reproductor: una sola pieza abajo, en toda la app; recogido es una línea, tocar despliega ---- */
 S.bub=false;S.dock=true;if(S.mini==null)S.mini=true;
 S.hints=S.hints||{};S.hints.bub=1;S.hints.pinch=1;
-{const p0=pUI;pUI=function(){S.bub=false;S.dock=true;const r=p0.apply(this,arguments);pl.classList.toggle("fold",!!S.mini);return r}}
+{const p0=pUI;pUI=function(){S.bub=false;S.dock=true;const r=p0.apply(this,arguments);pl.classList.toggle("fold",!!S.mini);
+  document.querySelectorAll('[data-a="pstate"]').forEach(b=>{const on=(b.dataset.v==="1")===!!S.mini;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false")});
+  return r}}
 A.pbub=()=>{};A.dock=()=>{};
 A.dockset=(id,v)=>{A.pstate(id,v==="3"?"1":"0")};
 let pTap=null;
