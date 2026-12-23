@@ -1,37 +1,99 @@
-/* Teclado propio de Lyricist y paneles-dispositivo del editor.
-   Opción activable: con la tecla iPhone se vuelve al teclado del sistema.
-   Cada luz marca un estado real (sección activa, rima ya usada, hoja
-   abierta) o no está. Todo redondeado y dentro de su tarjeta. */
+/* Teclado fijo de Lyricist y paneles-dispositivo del editor.
+   Dentro de Lyricist manda este teclado: el del móvil no aparece
+   (inputmode=none en editor y buscadores) y nunca coexisten.
+   Ligero: se pinta una vez, sin observadores pesados; solo se
+   actualizan sugerencias y luces con pausa. Cada luz marca un
+   estado real o no está. Todo redondeado, nada se desborda. */
 (function(){
 "use strict";
-var LS="lyricist-teclado",LSR="lyricist-teclado-rimas",LSV="lyricist-teclado-vibra";
-var vib="media";try{vib=localStorage.getItem(LSV)||"media"}catch(e){}
-function buzz(){try{if(vib!=="no"&&navigator.vibrate)navigator.vibrate(vib==="suave"?6:vib==="fuerte"?22:12)}catch(e){}}
-var on=false,mode="letras",may=false,acc=false,oct=4,dur="",alt="";
-try{on=localStorage.getItem(LS)==="1"}catch(e){}
+var LSR="lyricist-teclado-rimas";
+var mode="letras",lang="es",may=false,mayLock=false,oct=4,dur="",alt="",target=null,dock=null;
 var showRimas=true;try{showRimas=localStorage.getItem(LSR)!=="0"}catch(e){}
-var dock=null,sugT=0;
 function ta(){return document.getElementById("ta")}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function saveOn(){try{localStorage.setItem(LS,on?"1":"0")}catch(e){}}
-function focusTa(){var x=ta();if(x&&document.activeElement!==x)x.focus({preventScroll:true})}
-function insert(txt){
-  var x=ta();if(!x)return;focusTa();
-  var ok=false;
-  try{ok=txt==="\n"?document.execCommand("insertLineBreak"):document.execCommand("insertText",false,txt)}catch(e){}
-  if(!ok&&x.setRangeText){var a=x.selectionStart||0,b=x.selectionEnd||a;x.setRangeText(txt,a,b,"end");
-    try{x.dispatchEvent(new InputEvent("input",{bubbles:true,inputType:"insertText",data:txt}))}catch(e2){}}
-  queueSug();queueLights();keepCaret();
+function isField(el){
+  if(!el||!el.matches)return false;
+  if(el.id==="ta"||el.classList.contains("ti"))return true;
+  if(el.matches('input[type="search"],input:not([type])')){
+    var ph=(el.getAttribute("placeholder")||"").toLowerCase();
+    return /busc|search/.test(ph)||el.type==="search";
+  }
+  return false;
 }
-function keepCaret(){try{var s=getSelection();if(s&&s.rangeCount){var r=s.getRangeAt(0).cloneRange();r.collapse(true);var rc=r.getBoundingClientRect(),x=ta();if(x&&rc.height>=0){var xr=x.getBoundingClientRect();if(rc.bottom>xr.bottom-8)x.scrollTop+=rc.bottom-(xr.bottom-24);else if(rc.top<xr.top+8)x.scrollTop-=xr.top+24-rc.top}}}catch(e){}}
-function del(){var x=ta();if(!x)return;focusTa();var ok=false;
-  try{ok=document.execCommand("delete")}catch(e){}
-  if(!ok&&x.setRangeText){var a=x.selectionStart||0,b=x.selectionEnd||a;
-    if(a===b&&a>0)a--;x.setRangeText("",a,b,"end");
-    try{x.dispatchEvent(new InputEvent("input",{bubbles:true,inputType:"deleteContentBackward"}))}catch(e2){}}
-  queueSug();queueLights()}
+function fieldText(el){return el.id==="ta"||el.isContentEditable?el.textContent:(el.value||"")}
+function beforeCursor(el){
+  if(el.id==="ta"||el.isContentEditable){
+    var s=getSelection();
+    if(s&&s.rangeCount&&el.contains(s.getRangeAt(0).startContainer)){
+      var r=document.createRange();r.selectNodeContents(el);
+      r.setEnd(s.getRangeAt(0).startContainer,s.getRangeAt(0).startOffset);
+      return r.toString();
+    }
+    return el.textContent;
+  }
+  return (el.value||"").slice(0,el.selectionStart||0);
+}
+function insert(txt){
+  var el=target||ta();if(!el)return;
+  if(el.id==="ta"||el.isContentEditable){
+    if(document.activeElement!==el)el.focus({preventScroll:true});
+    var ok=false;
+    try{ok=txt==="\n"?document.execCommand("insertLineBreak"):document.execCommand("insertText",false,txt)}catch(e){}
+    if(!ok&&el.setRangeText){var a=el.selectionStart||0;el.setRangeText(txt,a,el.selectionEnd||a,"end");
+      try{el.dispatchEvent(new InputEvent("input",{bubbles:true,inputType:"insertText",data:txt}))}catch(e2){}}
+  }else{
+    var a2=el.selectionStart||0,b2=el.selectionEnd||a2;
+    el.value=(el.value||"").slice(0,a2)+txt+(el.value||"").slice(b2);
+    el.selectionStart=el.selectionEnd=a2+txt.length;
+    try{el.dispatchEvent(new InputEvent("input",{bubbles:true,inputType:"insertText",data:txt}))}catch(e3){}
+  }
+  afterType(txt);
+}
+function del(){
+  var el=target||ta();if(!el)return;
+  if(el.id==="ta"||el.isContentEditable){
+    if(document.activeElement!==el)el.focus({preventScroll:true});
+    var ok=false;try{ok=document.execCommand("delete")}catch(e){}
+    if(!ok&&el.setRangeText){var a=el.selectionStart||0,b=el.selectionEnd||a;
+      if(a===b&&a>0)a--;el.setRangeText("",a,b,"end");
+      try{el.dispatchEvent(new InputEvent("input",{bubbles:true,inputType:"deleteContentBackward"}))}catch(e2){}}
+  }else{
+    var a2=el.selectionStart||0,b2=el.selectionEnd||a2;
+    if(a2===b2&&a2>0)a2--;
+    el.value=(el.value||"").slice(0,a2)+(el.value||"").slice(b2);
+    el.selectionStart=el.selectionEnd=a2;
+    try{el.dispatchEvent(new InputEvent("input",{bubbles:true,inputType:"deleteContentBackward"}))}catch(e3){}
+  }
+  queueSug();queueLights();
+}
+/* Mayúsculas inteligentes y doble espacio = punto, como el de iPhone */
+var lastSpace=0;
+function smartCaps(){
+  var el=target||ta();if(!el||mode!=="letras")return;
+  var pre=beforeCursor(el);
+  var want=pre===""||/[.!?…]\s$/.test(pre)||/\n\s*$/.test(pre);
+  if(want!==may&&!mayLock){may=want;paintKeys()}
+}
+function afterType(txt){
+  if(txt===" "){
+    var now=Date.now(),el=target||ta();
+    if(now-lastSpace<450&&el&&/\S $/.test(beforeCursor(el))){
+      del();del();insert(". ");lastSpace=0;return;
+    }
+    lastSpace=now;
+  }
+  if(may&&!mayLock&&/[a-záéíóúñü]/i.test(txt)){may=false;paintKeys()}
+  smartCaps();queueSug();queueLights();keepCaret();
+}
+function keepCaret(){
+  try{var s=getSelection();if(s&&s.rangeCount){var r=s.getRangeAt(0).cloneRange();r.collapse(true);
+    var rc=r.getBoundingClientRect(),x=ta();
+    if(x&&rc.height>=0){var xr=x.getBoundingClientRect();
+      if(rc.bottom>xr.bottom-8)x.scrollTop+=rc.bottom-(xr.bottom-24);
+      else if(rc.top<xr.top+8)x.scrollTop-=xr.top+24-rc.top}}}catch(e){}
+}
 
-/* ---------- sugerencias de rima (autocorrector de compositor) ---------- */
+/* ---------- sugerencias de rima, quitables ---------- */
 function rhymeSugs(){
   try{
     if(typeof rsrc!=="function"||typeof rhFind!=="function")return[];
@@ -48,11 +110,11 @@ function rhymeSugs(){
   }catch(e){return[]}
 }
 function paintSug(){
-  if(!dock)return;
+  if(!dock||dock.hidden)return;
   var box=dock.querySelector(".sugwrap");if(!box)return;
-  document.body.classList.toggle("lkb-norimas",!showRimas||mode!=="letras");
-  if(mode!=="letras"){box.innerHTML="";return}
-  if(!showRimas){box.innerHTML='<button class="asa" data-k="showrimas">rimas</button>';return}
+  var inEditor=target&&target.id==="ta";
+  if(mode!=="letras"||!inEditor){box.innerHTML="";fitDock();return}
+  if(!showRimas){box.innerHTML='<button class="asa" data-k="showrimas">rimas</button>';fitDock();return}
   var s=rhymeSugs();
   var cells=s.map(function(o,i){
     var syl="";try{if(typeof sylLine==="function")syl=sylLine(o.w,"es")+" síl."}catch(e){}
@@ -60,109 +122,158 @@ function paintSug(){
   }).join("");
   box.innerHTML='<div class="sug">'+(cells||'<button data-k="hidrimas"><b>—</b><small>sin rima aún</small></button>')+
     '<button data-k="hidrimas" style="flex:0 0 44px" aria-label="Quitar sugerencias"><b>⌄</b><small>quitar</small></button></div>';
+  fitDock();
 }
-function queueSug(){clearTimeout(sugT);sugT=setTimeout(paintSug,140)}
+var sugT=0;
+function queueSug(){clearTimeout(sugT);sugT=setTimeout(paintSug,200)}
 
-/* ---------- construcción del teclado ---------- */
-var ROWS=[["q","w","e","r","t","y","u","i","o","p"],
-          ["a","s","d","f","g","h","j","k","l","ñ"],
-          ["MAY","z","x","c","v","b","n","m","⌫"],
-          ["áéí",",","ESPACIO",".","verso"]];
+/* ---------- capas del teclado ---------- */
+var LAYOUTS={
+ es:[["q","w","e","r","t","y","u","i","o","p"],["a","s","d","f","g","h","j","k","l","ñ"],["MAY","z","x","c","v","b","n","m","⌫"]],
+ en:[["q","w","e","r","t","y","u","i","o","p"],["a","s","d","f","g","h","j","k","l","'"],["MAY","z","x","c","v","b","n","m","⌫"]],
+ fr:[["a","z","e","r","t","y","u","i","o","p"],["q","s","d","f","g","h","j","k","l","m"],["MAY","w","x","c","v","b","n","'","⌫"]]};
+var EMOJI=["😀","😂","🥰","😍","😎","🤔","😢","😭","😡","🥳","❤️","🔥","✨","⭐","🎵","🎶","🎤","🎸","🎹","🥁","👍","👏","🙏","💪","👀","💯","🌙","☀️","🌊","🦁","👑","💎"];
+var ROWS={
+ letras:null,
+ nums:[["1","2","3","4","5","6","7","8","9","0"],
+       ["-","/",":",";","(",")","€","&","@","\""],
+       ["#+=",".",",","?","!","'","⌫"],
+       ["ABC",",","ESPACIO",".","verso"]],
+ syms:[["[","]","{","}","#","%","^","*","+","="],
+       ["_","\\","|","~","<",">","$","£","¥","•"],
+       ["123",".",",","?","!","'","⌫"],
+       ["ABC",",","ESPACIO",".","verso"]]};
+var ACC={a:"áàäâ",e:"éèëê",i:"íìïî",o:"óòöô",u:"úùüû",n:"ñ",c:"ç",s:"ß","?":"¿","!":"¡"};
 var NOTES=[["Do","C"],["Re","D"],["Mi","E"],["Fa","F"],["Sol","G"],["La","A"],["Si","B"]];
+var DUR_ICO={
+  redonda:'<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="14" rx="7" ry="4.6" transform="rotate(-18 12 14)" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>',
+  blanca:'<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="9" cy="17" rx="6" ry="4" transform="rotate(-18 9 17)" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M14.6 15.4V4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  negra:'<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="9" cy="17" rx="6" ry="4" transform="rotate(-18 9 17)" fill="currentColor"/><path d="M14.6 15.4V4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  corchea:'<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="8" cy="17" rx="6" ry="4" transform="rotate(-18 8 17)" fill="currentColor"/><path d="M13.6 15.4V4c3.4.6 5.4 2.4 5.6 5.6-1.6-1.8-3.4-2.7-5.6-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  silencio:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4c-4 2.6-6.4 5.4-6.4 8.2 0 2 1.5 3.2 3.4 3.2 2.4 0 4-1.8 4-4 0-1.6-.9-2.8-2.2-3.4L17 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
 function keysHtml(){
   if(mode==="solfeo"){
-    var durIco={
-      redonda:'<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="14" rx="7" ry="4.6" transform="rotate(-18 12 14)" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>',
-      blanca:'<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="9" cy="17" rx="6" ry="4" transform="rotate(-18 9 17)" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M14.6 15.4V4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
-      negra:'<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="9" cy="17" rx="6" ry="4" transform="rotate(-18 9 17)" fill="currentColor"/><path d="M14.6 15.4V4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
-      corchea:'<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="8" cy="17" rx="6" ry="4" transform="rotate(-18 8 17)" fill="currentColor"/><path d="M13.6 15.4V4c3.4.6 5.4 2.4 5.6 5.6-1.6-1.8-3.4-2.7-5.6-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-      silencio:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4c-4 2.6-6.4 5.4-6.4 8.2 0 2 1.5 3.2 3.4 3.2 2.4 0 4-1.8 4-4 0-1.6-.9-2.8-2.2-3.4L17 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
     return '<div class="krow">'+["redonda","blanca","negra","corchea","silencio"].map(function(v){
-             return '<button data-k="dur" data-v="'+v+'" class="dur'+(dur===v?" on":"")+'">'+durIco[v]+'<small>'+v+'</small></button>'}).join("")+'</div>'+
+             return '<button data-k="dur" data-v="'+v+'" class="dur'+(dur===v?" on":"")+'">'+DUR_ICO[v]+'<small>'+v+'</small></button>'}).join("")+'</div>'+
            '<div class="krow">'+NOTES.map(function(n){return '<button data-k="note" data-v="'+n[0]+'" class="note"><b>'+n[0]+'</b><small>'+n[1]+'</small></button>'}).join("")+'</div>'+
            '<div class="krow solrow"><button data-k="alt" data-v="♯" class="'+(alt==="♯"?"on":"")+'">♯</button>'+
            '<button data-k="alt" data-v="♭" class="'+(alt==="♭"?"on":"")+'">♭</button>'+
            '<button data-k="alt" data-v="♮" class="'+(alt==="♮"?"on":"")+'">♮</button>'+
-           '<button data-k="oct" data-v="-1" aria-label="Octava menos">−</button><button data-k="octv" class="on" aria-label="Octava">'+oct+'</button><button data-k="oct" data-v="1" aria-label="Octava más">+</button>'+
+           '<button data-k="oct" data-v="-1" aria-label="Octava menos">−</button><button class="on" aria-label="Octava">'+oct+'</button><button data-k="oct" data-v="1" aria-label="Octava más">+</button>'+
            '<button data-k="bar" class="bar">compás</button><button data-k="del" aria-label="Borrar">⌫</button><button data-k="verso" class="verso">verso</button></div>';
   }
-  return ROWS.map(function(row){
+  var rows=mode==="letras"?LAYOUTS[lang].concat([["123","☺","ESPACIO",".","verso"]]):mode==="emoji"?[EMOJI.slice(0,8),EMOJI.slice(8,16),EMOJI.slice(16,24),EMOJI.slice(24,32).concat(["⌫"]),["ABC",",","ESPACIO",".","verso"]]:ROWS[mode];
+  return rows.map(function(row){
     return '<div class="krow">'+row.map(function(k){
-      if(k==="MAY")return '<button data-k="may" class="wide'+(may?" on":"")+'">MAY</button>';
+      if(k==="MAY")return '<button data-k="may" class="wide'+(may||mayLock?" on":"")+'" aria-label="Mayúsculas">'+(mayLock?"⇪":"⇧")+'</button>';
       if(k==="⌫")return '<button data-k="del" class="wide" aria-label="Borrar">⌫</button>';
-      if(k==="áéí")return '<button data-k="acc" class="acc'+(acc?" on":"")+'">á é í</button>';
+      if(k==="☺")return '<button data-k="layer" data-v="emoji" class="wide" aria-label="Emoji">☺</button>';
+      if(k==="123"||k==="ABC"||k==="#+=")return '<button data-k="layer" data-v="'+k+'" class="wide">'+k+'</button>';
       if(k==="ESPACIO")return '<button data-k="space" class="space"><span class="wm2">Lyricist</span></button>';
       if(k==="verso")return '<button data-k="verso" class="verso">verso</button>';
-      var ch=acc&&"aeiou".indexOf(k)>-1?"áéíóú"["aeiou".indexOf(k)]:k;
-      if(may)ch=ch.toUpperCase();
-      return '<button data-k="ch" data-v="'+esc(ch)+'"'+(k==="ñ"?' class="acc"':"")+'>'+esc(ch)+'</button>';
+      var ch=may||mayLock?k.toUpperCase():k;
+      return '<button data-k="ch" data-v="'+esc(k)+'"'+(k==="ñ"?' class="acc"':"")+'>'+esc(ch)+'</button>';
     }).join("")+'</div>';
   }).join("");
 }
 function toolsHtml(){
-  var t=[["tags","Estructura"],["rhyme","Rimas"],["voz","Voz"],["solfeo","Solfeo"],["iphone","iPhone"]];
+  var t=[["tags","Estructura"],["rhyme","Rimas"],["voz","Voz"],["solfeo","Solfeo"],["lang",lang.toUpperCase()],["hide","⌄"]];
   return '<div class="tools">'+t.map(function(x){
     var hot=(x[0]==="solfeo"&&mode==="solfeo");
-    return '<button data-k="tool" data-v="'+x[0]+'" class="'+(hot?"on":"")+'">'+x[1]+'</button>';
+    return '<button data-k="tool" data-v="'+x[0]+'" class="'+(hot?"on":"")+'"'+(x[0]==="hide"?' aria-label="Ocultar teclado" style="flex:.55 1 0"':"")+'>'+x[1]+'</button>';
   }).join("")+'</div>';
 }
 function fitDock(){if(dock&&!dock.hidden)document.documentElement.style.setProperty("--lkbh",dock.offsetHeight+"px")}
+function paintKeys(){
+  if(!dock)return;
+  var box=dock.querySelector(".keys");if(box)box.innerHTML=keysHtml();
+  var tools=dock.querySelector(".tools");
+  if(tools)tools.outerHTML=toolsHtml();
+}
 function paint(){
   if(!dock)return;
   dock.innerHTML='<div class="sugwrap"></div>'+toolsHtml()+'<div class="keys">'+keysHtml()+'</div>';
   paintSug();fitDock();
 }
-function setOn(v){
-  on=v;saveOn();
-  var x=ta();
-  document.body.classList.toggle("lkb-on",on&&!!x);
-  if(dock)dock.hidden=!(on&&x);
-  if(x){
-    if(on){x.setAttribute("inputmode","none");x.setAttribute("autocomplete","off")}
-    else x.removeAttribute("inputmode");
-  }
-  var b=document.getElementById("lkb-toggle");
-  if(b){b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false")}
-  if(on){paint();requestAnimationFrame(fitDock)}else document.documentElement.style.removeProperty("--lkbh");
+function showDock(v){
+  if(!dock)build();
+  dock.hidden=!v;
+  document.body.classList.toggle("lkb-on",v&&!!ta());
+  if(v){paint();requestAnimationFrame(fitDock)}
+  else document.documentElement.style.removeProperty("--lkbh");
 }
+var pressT=0,repT=0,longFired=false;
+function clearPress(){clearTimeout(pressT);clearInterval(repT)}
 function build(){
   if(dock)return;
   dock=document.createElement("div");dock.id="lkb";dock.hidden=true;
   dock.setAttribute("role","group");dock.setAttribute("aria-label","Teclado de Lyricist");
   document.body.appendChild(dock);
-  dock.addEventListener("pointerdown",function(e){e.preventDefault()});
-  dock.addEventListener("click",function(e){
+  dock.addEventListener("pointerdown",function(e){
+    e.preventDefault();
     var b=e.target.closest("[data-k]");if(!b)return;
-    var k=b.dataset.k,v=b.dataset.v||"";buzz();
-    if(k==="ch"){insert(v);if(acc){acc=false;paint()}if(may){may=false;paint()}}
-    else if(k==="sug"){insert(v+" ")}
+    longFired=false;clearPress();
+    if(b.dataset.k==="del"){
+      pressT=setTimeout(function(){longFired=true;repT=setInterval(del,60)},420);
+    }else if(b.dataset.k==="ch"&&ACC[b.dataset.v]){
+      pressT=setTimeout(function(){longFired=true;showAcc(b)},380);
+    }else if(b.dataset.k==="may"){
+      pressT=setTimeout(function(){longFired=true;mayLock=true;may=false;paintKeys()},420);
+    }
+  });
+  ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
+    dock.addEventListener(ev,clearPress);
+  });
+  dock.addEventListener("click",function(e){
+    var pop=e.target.closest(".accpop button");
+    if(pop){insert(pop.dataset.v);hideAcc();return}
+    hideAcc();
+    if(longFired){longFired=false;return}
+    var b=e.target.closest("[data-k]");if(!b)return;
+    var k=b.dataset.k,v=b.dataset.v||"";
+    if(k==="ch"){var ch=may||mayLock?v.toUpperCase():v;insert(ch)}
+    else if(k==="sug")insert(v+" ");
     else if(k==="space")insert(" ");
     else if(k==="verso")insert("\n");
     else if(k==="del")del();
-    else if(k==="may"){may=!may;paint()}
-    else if(k==="acc"){acc=!acc;paint()}
+    else if(k==="may"){if(mayLock){mayLock=false;may=false}else may=!may;paintKeys()}
+    else if(k==="layer"){mode=v==="123"?"nums":v==="#+="?"syms":v==="emoji"?"emoji":"letras";paint()}
     else if(k==="hidrimas"){showRimas=false;try{localStorage.setItem(LSR,"0")}catch(e2){}paintSug()}
     else if(k==="showrimas"){showRimas=true;try{localStorage.setItem(LSR,"1")}catch(e2){}paintSug()}
-    else if(k==="back"){mode="letras";paint()}
-    else if(k==="dur"){dur=dur===v?"":v;paint()}
-    else if(k==="alt"){alt=alt===v?"":v;paint()}
-    else if(k==="oct"){oct=Math.max(1,Math.min(7,oct+(+v)));paint()}
-    else if(k==="note"){var x2=ta(),pre=x2?x2.textContent.slice(0,x2.selectionStart||0):"";insert((pre&&!/\s$/.test(pre)?" ":"")+v+alt+oct+(dur?" "+dur:"")+" ");alt="";paint()}
+    else if(k==="dur"){dur=dur===v?"":v;paintKeys()}
+    else if(k==="alt"){alt=alt===v?"":v;paintKeys()}
+    else if(k==="oct"){oct=Math.max(1,Math.min(7,oct+(+v)));paintKeys()}
+    else if(k==="note"){var pre=beforeCursor(target||ta());insert((pre&&!/\s$/.test(pre)?" ":"")+v+alt+oct+(dur?" "+dur:"")+" ");alt="";paintKeys()}
     else if(k==="bar")insert("| ");
     else if(k==="tool"){
-      if(v==="iphone"){setOn(false);var x=ta();if(x)x.focus()}
+      if(v==="hide"){showDock(false);if(document.activeElement)document.activeElement.blur()}
       else if(v==="solfeo"){mode=mode==="solfeo"?"letras":"solfeo";paint()}
+      else if(v==="lang"){lang=lang==="es"?"en":lang==="en"?"fr":"es";if(mode==="solfeo")mode="letras";paint()}
       else if(v==="voz"){var tb=document.querySelector('[data-a="takes"]');if(tb)tb.click()}
       else{var pb=document.querySelector('[data-a="pn"][data-v="'+v+'"]');if(pb)pb.click();queueLights()}
     }
   });
 }
+function showAcc(b){
+  hideAcc();
+  var opts=ACC[b.dataset.v];if(!opts)return;
+  var pop=document.createElement("div");pop.className="accpop";
+  pop.innerHTML=opts.split("").map(function(c){
+    var ch=may||mayLock?c.toUpperCase():c;
+    return '<button data-v="'+esc(ch)+'">'+esc(ch)+'</button>';
+  }).join("");
+  dock.appendChild(pop);
+  var dr=dock.getBoundingClientRect(),br=b.getBoundingClientRect();
+  pop.style.left=Math.max(6,Math.min(br.left-dr.left-10,dr.width-pop.offsetWidth-6))+"px";
+  pop.style.bottom=(dr.bottom-br.top+6)+"px";
+}
+function hideAcc(){var p=dock&&dock.querySelector(".accpop");if(p)p.remove()}
 
 /* ---------- paneles-dispositivo: luces con sentido ---------- */
 function addLed(el){if(el&&!el.querySelector(".led2")){var i=document.createElement("i");i.className="led2";el.appendChild(i)}}
 function activeSection(){
   var x=ta();if(!x)return"";
-  var upTo=x.textContent.slice(0,x.selectionStart||0).split("\n"),cur="";
+  var upTo=beforeCursor(x).split("\n"),cur="";
   upTo.forEach(function(ln){var m=ln.match(/^\[(.+?)(?:\s+\d+:\d\d)?\]\s*$/);if(m)cur=m[1].trim().toLowerCase()});
   return cur;
 }
@@ -182,9 +293,8 @@ function lights(){
   document.querySelectorAll("#p-sheets .sht").forEach(function(b){addLed(b)});
 }
 var lightT=0;
-function queueLights(){clearTimeout(lightT);lightT=setTimeout(lights,120)}
+function queueLights(){clearTimeout(lightT);lightT=setTimeout(lights,160)}
 function dressPanels(){
-  /* Hojas: primera línea de cada hoja, como un cuaderno */
   try{
     if(typeof song==="function"){
       var s=song();
@@ -196,7 +306,6 @@ function dressPanels(){
       });
     }
   }catch(e){}
-  /* Texto: cinta de Word, grupos Fuente y Párrafo dentro de su tarjeta */
   var fb=document.querySelector("#p-style .fbar");
   if(fb&&!fb.querySelector(".grp")){
     var rows=[].slice.call(fb.querySelectorAll(":scope > .pr"));
@@ -212,46 +321,40 @@ function dressPanels(){
   lights();
 }
 
-
-/* Ajustes del teclado: vibración, persistente */
-function dressSettings(){
-  var sel=document.querySelector('select[data-c="lang"]');
-  if(!sel||document.getElementById("lkb-set"))return;
-  var card=sel.closest(".card")||sel.parentElement;
-  var d=document.createElement("div");d.className="card lkb-set";d.id="lkb-set";
-  function seg(name,opts,cur){return '<div class="row" role="group" aria-label="'+name+'">'+opts.map(function(o){return '<button class="pill'+(cur===o[0]?" on":"")+'" data-lkbset="'+name+'" data-v="'+o[0]+'">'+o[1]+'</button>'}).join("")+'</div>'}
-  d.innerHTML="<h3>Teclado de Lyricist</h3>"+
-    '<p class="mut">Vibración al teclear</p>'+seg("vib",[["no","No"],["suave","Suave"],["media","Media"],["fuerte","Fuerte"]],vib);
-  card.parentElement.insertBefore(d,card.nextSibling);
-  d.addEventListener("click",function(e){
-    var b=e.target.closest("[data-lkbset]");if(!b)return;
-    if(b.dataset.lkbset==="vib"){vib=b.dataset.v;try{localStorage.setItem(LSV,vib)}catch(e2){}buzz()}
-    d.remove();dressSettings();
-  });
+/* ---------- enganche ligero, sin observadores pesados ---------- */
+function arm(el){
+  if(!el||el._lkb)return;
+  el._lkb=1;
+  el.setAttribute("inputmode","none");
+  el.setAttribute("autocomplete","off");
+  el.addEventListener("focus",function(){target=el;showDock(true);smartCaps();queueSug()});
+  el.addEventListener("input",function(){queueSug();queueLights()});
 }
-/* ---------- enganche con el editor ---------- */
 function hook(){
   var x=ta();
-  var bar=document.querySelector(".stk .pr");
-  if(x&&bar&&!document.getElementById("lkb-toggle")){
-    var b=document.createElement("button");
-    b.id="lkb-toggle";b.className="pill lb";b.type="button";
-    b.setAttribute("aria-label","Teclado de Lyricist");
-    b.innerHTML='<span aria-hidden="true" style="font-size:1.05rem;line-height:1">⌨</span><small class="t">Teclado</small>';
-    b.addEventListener("click",function(){setOn(!on);if(on)focusTa()});
-    bar.appendChild(b);
+  if(x){
+    arm(x);
+    document.querySelectorAll(".stk .ti").forEach(arm);
+    if(!target)target=x;
+    if(dock&&dock.hidden&&document.activeElement===x)showDock(true);
+    dressPanels();
+  }else if(dock&&!dock.hidden&&!(target&&document.contains(target)&&isField(target))){
+    showDock(false);
   }
-  if(x&&!x._lkb){
-    x._lkb=1;
-    x.addEventListener("focus",function(){if(on){build();setOn(true);queueSug()}});
-    x.addEventListener("input",function(){queueSug();queueLights()});
-  }
-  if(x){build();setOn(on);dressPanels()}
-  else{document.body.classList.remove("lkb-on");if(dock)dock.hidden=true}
+  document.querySelectorAll('input[type="search"],input:not([type])').forEach(function(el){
+    if(isField(el))arm(el);
+  });
 }
-var mo=new MutationObserver(function(){if(ta()&&(!document.getElementById("lkb-toggle")||document.querySelector("#p-rhyme .rc:not(:has(.led2))")||document.querySelector("#p-style .fbar:not(:has(.grp))")))hook();else queueLights()});
-setInterval(dressSettings,1200);dressSettings();
-mo.observe(document.getElementById("app")||document.body,{childList:true,subtree:true});
-document.addEventListener("selectionchange",function(){if(on)queueSug();queueLights()});
+document.addEventListener("focusin",function(e){
+  if(isField(e.target)){arm(e.target);target=e.target;showDock(true);smartCaps();queueSug()}
+  else if(e.target.matches&&e.target.matches("input,textarea,select,[contenteditable]")){
+    /* Campo ajeno (cuenta, etc.): el nuestro se retira, nunca juntos */
+    if(dock&&!dock.hidden)showDock(false);
+  }
+});
+document.addEventListener("selectionchange",function(){
+  if(target&&target.id==="ta"){queueSug();queueLights()}
+});
+setInterval(hook,900);
 hook();
 })();
