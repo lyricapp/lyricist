@@ -3169,15 +3169,18 @@ function webV(){
 const TR_P=[{n:"Racha de escritura",d:"14 días seguidos",ic:"note"},{n:"Primera canción",d:"Terminada",ic:"star"},{n:"Colaborador",d:"5 beats compartidos",ic:"wave"}];
 const TR_D=[{n:"Racha de escritura",h:"@lunarbeat",p:62,days:9,ic:"note"},{n:"Canción más escuchada",h:"@mariposa.ro",p:40,days:9,ic:"wave"},{n:"Más reaccionado",h:"@tu_perfil",p:78,days:9,ic:"star"}];
 const TR_H=[{n:"Canción más escuchada",d:"Semana 49 · te la quitó @lunarbeat",ic:"wave"},{n:"Racha de escritura",d:"Noviembre · te la quitó @mariposa.ro",ic:"note"}];
-/* Texturas de la vitrina: terciopelo de ceremonia para todos y
-   variantes Pro preparadas (aún no activadas ni cobradas: se pueden
-   mirar, no se guardan hasta que Pro exista). */
+/* Texturas de la vitrina: cojín real de terciopelo rojo para
+   todos y colores Pro preparados sobre la misma foto real. Por
+   ahora solo la cuenta fundadora puede activar los colores Pro;
+   las demás cuentas pueden mirarlos, pero no se guardan ni se
+   publican en su perfil. */
 const TEXV=[["terciopelo",0,["Terciopelo","Velvet","天鹅绒","مخمل","Beludru","Velours"]],["medianoche",1,["Medianoche","Midnight","午夜蓝","منتصف الليل","Tengah malam","Minuit"]],["esmeralda",1,["Esmeralda","Emerald","祖母绿","زمردي","Zamrud","Émeraude"]],["onix",1,["Ónix","Onyx","玛瑙","عقيق","Oniks","Onyx"]]];
-const texSaved=()=>{try{const v=localStorage.getItem("lyricist-tex-trofeos");return TEXV.some(x=>x[0]===v)?v:"terciopelo"}catch(e){return "terciopelo"}};
+const texFounder=()=>{try{return !!(window.lgFounder&&lgFounder())}catch(e){return false}};
+const texSaved=()=>{try{const v=localStorage.getItem("lyricist-tex-trofeos");const x=TEXV.find(y=>y[0]===v);if(!x)return "terciopelo";return (x[1]&&!texFounder())?"terciopelo":v}catch(e){return "terciopelo"}};
 function trophiesV(){
-  const L6=S.lang|0,tx=texSaved(),pro=(S.plan||{}).tier==="pro";
+  const L6=S.lang|0,tx=texSaved(),pro=texFounder();
   const tT=["Textura de la vitrina","Showcase texture","展柜纹理","قوام الواجهة","Tekstur etalase","Texture de la vitrine"][L6]||"Textura de la vitrina";
-  const tN=["Las texturas Pro llegan pronto: tócalas para verlas sobre tus trofeos.","Pro textures are coming soon: tap to see them under your trophies.","Pro 纹理即将推出:点按即可在奖杯下预览。","قوام Pro قادم قريبًا: المس لرؤيته تحت جوائزك.","Tekstur Pro segera hadir: ketuk untuk melihatnya di bawah trofimu.","Les textures Pro arrivent bientôt : touche pour les voir sous tes trophées."][L6]||"";
+  const tN=["Los colores Pro llegan pronto: tócalos para verlos sobre tus trofeos. Por ahora solo la cuenta fundadora puede activarlos.","Pro colours are coming soon: tap to see them under your trophies. For now only the founder account can activate them.","Pro 纹理即将推出:点按即可在奖杯下预览。","قوام Pro قادم قريبًا: المس لرؤيته تحت جوائزك.","Tekstur Pro segera hadir: ketuk untuk melihatnya di bawah trofimu.","Les textures Pro arrivent bientôt : touche pour les voir sous tes trophées."][L6]||"";
   $("#app").innerHTML=`<div class="eh"><button class="ib" data-a="tab" data-v="artist" aria-label="Perfil">${ic("back","flip")}</button><div class="et"><h2>Trofeos</h2></div><span style="width:40px"></span></div>
   <h3 class="trh">${tT}</h3>
   <div class="texrow">${TEXV.map(x=>`<button class="texb" data-tex="${x[0]}" aria-pressed="${x[0]===tx}"><i></i><span>${x[2][L6]||x[2][0]}${x[1]?`<em>PRO</em>`:""}</span></button>`).join("")}</div>
@@ -4012,7 +4015,7 @@ function statsV(){
   <div class="card"><div class="sth"><h3>${t("stTop")}</h3></div>${top.length?top.map(([s,ms])=>songRow(s,fdur(ms),Math.max(6,ms/tmx*100))).join(""):`<p class="mut">${t("stNone")}</p>`}</div>
   <div class="card"><div class="sth"><h3>${t("stState")}</h3></div><div class="stch">${[0,1,2,3].map(i=>`<span>${t("st"+i)}<b>${R.st[i]||0}</b></span>`).join("")}</div>
   ${Object.keys(R.lang).length?`<div class="sth" style="margin-top:14px"><h3>${t("stLang")}</h3></div><div class="stch">${Object.entries(R.lang).map(([k,v])=>`<span>${t(LN[k]||"stOther")}<b>${v}</b></span>`).join("")}</div>`:""}</div>
-  <div class="card"><div class="sth"><h3>${t("trophies")}</h3><span class="mut">${nOk}/${TROS.length} ${t("stUnl")}</span></div><div class="trg">${TROS.map(([id,icn,g,f])=>{const ok=!!S.st.tr[id],v=Math.min(g,f(R));return `<div class="tro${ok?" ok":""}" title="${esc(t("trd_"+id))}"><span class="tic">${ic(icn)}</span><b>${t("tr_"+id)}</b><small>${t("trd_"+id)}</small>${ok?"":`<span class="stbarx"><i style="transform:scaleX(${(v/g).toFixed(3)})"></i></span><small>${fnum(v)}/${fnum(g)}</small>`}</div>`}).join("")}</div></div>`;
+  <div class="card"><div class="sth"><h3>${t("trophies")}</h3><span class="mut">${nOk}/${TROS.length} ${t("stUnl")}</span></div><div class="trg" data-tex="${texSaved()}">${TROS.map(([id,icn,g,f])=>{const ok=!!S.st.tr[id],v=Math.min(g,f(R));return `<div class="tro${ok?" ok":""}" title="${esc(t("trd_"+id))}"><span class="tic">${ic(icn)}</span><b>${t("tr_"+id)}</b><small>${t("trd_"+id)}</small>${ok?"":`<span class="stbarx"><i style="transform:scaleX(${(v/g).toFixed(3)})"></i></span><small>${fnum(v)}/${fnum(g)}</small>`}</div>`}).join("")}</div></div>`;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=$("#stlvb");if(b)b.style.transform="scaleX("+(+b.dataset.w/100)+")";document.querySelectorAll(".stc .stb i").forEach(el=>{el.style.height=(+el.dataset.hpx||3)+"px"});
     const e=$("#stxp");if(!e)return;const to=+e.dataset.to,fr=S.st.xs!=null&&S.st.xs<=to?S.st.xs:to;S.st.xs=to;if(fr===to)return;const t0=performance.now();
     const f=ts=>{const p=Math.min(1,(ts-t0)/900),v=Math.round(fr+(to-fr)*(1-Math.pow(1-p,3)));if(!document.body.contains(e))return;e.textContent=fnum(v)+" XP";if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}));
@@ -6581,7 +6584,7 @@ function pubExtraHTML(p,ents,ctr,col){
   const pTro=id=>`<div class="ptro"><span class="trsi" style="--rc:${col}">${trIco(id)}</span><small>${E(t("tr_"+id))}</small></div>`;
   const cTro=x=>`<div class="ptro pch"><span class="trsi" style="--rc:${col}">${icn("trophy")}</span><small>${(()=>{const tt=String(x.title||""),pre=px2("rtTro");return E(tt.toLowerCase().startsWith(pre.toLowerCase())?tt:pre+": "+tt)})()}</small></div>`;
   const nT=shown.length+ctr.length;
-  const tex=TEXV.some(x=>x[0]===T.tex)?T.tex:"terciopelo";
+  const tex0=TEXV.find(x=>x[0]===T.tex);const tex=(tex0&&(!tex0[1]||(typeof LGXF!=="undefined"&&p.user_id===LGXF)))?T.tex:"terciopelo";
   const vit=feat.length?`<div class="card pvit" data-tex="${tex}" style="--rc:${col}"><b>${px2("vit")}</b><div class="pvr">${feat.map(pTro).join("")}</div></div>`:"";
   const tro=`<details class="card acc pdet"><summary>${icn("trophy")}<span class="sm1"><b>${px2("trPub")}</b></span><span class="pcnt">${nT}</span>${icn("next","acv")}</summary><div class="accb">${nT?`<div class="ptrg" data-tex="${tex}">${ctr.map(cTro).join("")}${shown.map(pTro).join("")}</div>`:`<p class="mut pubmsg">${px2("trEmpty")}</p>`}</div></details>`;
   const rts=`<details class="card acc pdet"><summary>${icn("flame")}<span class="sm1"><b>${px2("rtPub")}</b></span><span class="pcnt">${ents.length}</span>${icn("next","acv")}</summary><div class="accb">${ents.length?ents.map((e,i)=>{const prev=String(e.lyrics||"").split("\n").map(z=>z.trim()).filter(z=>z&&!/^\[.*\]$/.test(z)).slice(0,2);
