@@ -3169,15 +3169,33 @@ function webV(){
 const TR_P=[{n:"Racha de escritura",d:"14 días seguidos",ic:"note"},{n:"Primera canción",d:"Terminada",ic:"star"},{n:"Colaborador",d:"5 beats compartidos",ic:"wave"}];
 const TR_D=[{n:"Racha de escritura",h:"@lunarbeat",p:62,days:9,ic:"note"},{n:"Canción más escuchada",h:"@mariposa.ro",p:40,days:9,ic:"wave"},{n:"Más reaccionado",h:"@tu_perfil",p:78,days:9,ic:"star"}];
 const TR_H=[{n:"Canción más escuchada",d:"Semana 49 · te la quitó @lunarbeat",ic:"wave"},{n:"Racha de escritura",d:"Noviembre · te la quitó @mariposa.ro",ic:"note"}];
+/* Texturas de la vitrina: terciopelo de ceremonia para todos y
+   variantes Pro preparadas (aún no activadas ni cobradas: se pueden
+   mirar, no se guardan hasta que Pro exista). */
+const TEXV=[["terciopelo",0,["Terciopelo","Velvet","天鹅绒","مخمل","Beludru","Velours"]],["medianoche",1,["Medianoche","Midnight","午夜蓝","منتصف الليل","Tengah malam","Minuit"]],["esmeralda",1,["Esmeralda","Emerald","祖母绿","زمردي","Zamrud","Émeraude"]],["onix",1,["Ónix","Onyx","玛瑙","عقيق","Oniks","Onyx"]]];
+const texSaved=()=>{try{const v=localStorage.getItem("lyricist-tex-trofeos");return TEXV.some(x=>x[0]===v)?v:"terciopelo"}catch(e){return "terciopelo"}};
 function trophiesV(){
+  const L6=S.lang|0,tx=texSaved(),pro=(S.plan||{}).tier==="pro";
+  const tT=["Textura de la vitrina","Showcase texture","展柜纹理","قوام الواجهة","Tekstur etalase","Texture de la vitrine"][L6]||"Textura de la vitrina";
+  const tN=["Las texturas Pro llegan pronto: tócalas para verlas sobre tus trofeos.","Pro textures are coming soon: tap to see them under your trophies.","Pro 纹理即将推出:点按即可在奖杯下预览。","قوام Pro قادم قريبًا: المس لرؤيته تحت جوائزك.","Tekstur Pro segera hadir: ketuk untuk melihatnya di bawah trofimu.","Les textures Pro arrivent bientôt : touche pour les voir sous tes trophées."][L6]||"";
   $("#app").innerHTML=`<div class="eh"><button class="ib" data-a="tab" data-v="artist" aria-label="Perfil">${ic("back","flip")}</button><div class="et"><h2>Trofeos</h2></div><span style="width:40px"></span></div>
+  <h3 class="trh">${tT}</h3>
+  <div class="texrow">${TEXV.map(x=>`<button class="texb" data-tex="${x[0]}" aria-pressed="${x[0]===tx}"><i></i><span>${x[2][L6]||x[2][0]}${x[1]?`<em>PRO</em>`:""}</span></button>`).join("")}</div>
+  <p class="mut trsub">${tN}</p>
   <h3 class="trh">Permanentes</h3>
-  <div class="trg">${TR_P.map(x=>`<div class="trc"><span class="trico">${ic(x.ic)}</span><b>${esc(x.n)}</b><span class="mut">${esc(x.d)}</span></div>`).join("")}</div>
+  <div class="trg" data-tex="${tx}">${TR_P.map(x=>`<div class="trc"><span class="trico">${ic(x.ic)}</span><b>${esc(x.n)}</b><span class="mut">${esc(x.d)}</span></div>`).join("")}</div>
   <h3 class="trh">En disputa</h3>
   <p class="mut trsub">Se reinician cada mes. Quien lo supere se lo lleva.</p>
-  <div class="trg">${TR_D.map(x=>`<div class="trc trd"><span class="trico">${ic(x.ic)}</span><b>${esc(x.n)}</b><span class="mut">Lo tiene ${esc(x.h)}</span><div class="trp"><i style="width:${x.p}%"></i></div><span class="mut">Tú ${x.p}% · reinicio en ${x.days} días</span></div>`).join("")}</div>
+  <div class="trg" data-tex="${tx}">${TR_D.map(x=>`<div class="trc trd"><span class="trico">${ic(x.ic)}</span><b>${esc(x.n)}</b><span class="mut">Lo tiene ${esc(x.h)}</span><div class="trp"><i style="width:${x.p}%"></i></div><span class="mut">Tú ${x.p}% · reinicio en ${x.days} días</span></div>`).join("")}</div>
   <h3 class="trh">Historial</h3>
-  <div class="trg">${TR_H.map(x=>`<div class="trc"><span class="trico">${ic(x.ic)}</span><b>${esc(x.n)}</b><span class="mut">${esc(x.d)}</span></div>`).join("")}</div>`;
+  <div class="trg" data-tex="${tx}">${TR_H.map(x=>`<div class="trc"><span class="trico">${ic(x.ic)}</span><b>${esc(x.n)}</b><span class="mut">${esc(x.d)}</span></div>`).join("")}</div>`;
+  document.querySelectorAll(".texb").forEach(b=>b.addEventListener("click",()=>{
+    const v=b.dataset.tex,isPro=(TEXV.find(x=>x[0]===v)||[])[1];
+    document.querySelectorAll(".trg").forEach(g=>g.dataset.tex=v);
+    document.querySelectorAll(".texb").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+    if(!isPro||pro){try{localStorage.setItem("lyricist-tex-trofeos",v)}catch(e){}}
+    else msg(tN);
+  }));
 }
 function artistV(){
   const a=S.artist,f=(k,l,ty,ac)=>`<label class="fl">${t(l)}<input data-i="art:${k}" type="${ty||"text"}"${ac?` autocomplete="${ac}"`:""} value="${esc(a[k]||"")}"></label>`;
@@ -6556,15 +6574,16 @@ function pubTrEditor(){
     return `<div class="trsr${ft?" ft":""}"><span class="trsi">${trIco(id)}</span><span class="sm1"><b>${E(t("tr_"+id))}</b></span><button class="pill xs${sh?" on":""}" data-a="trshow" data-v="${E(id)}" aria-pressed="${sh}">${sh?icn("check"):""}${px2("show")}</button><button class="ib sm trst${ft?" on":""}" data-a="trfeat" data-v="${E(id)}" aria-pressed="${ft}" aria-label="${E(px2("feat"))}">${ic("star")}</button></div>`}).join("")}</div></div>`;
 }
 function pubTrPayload(){const ok=new Set(trList().map(x=>x[0])),T=trSel();const feat=T.feat.filter(x=>ok.has(x)).slice(0,5);const shown=[...new Set(T.shown.filter(x=>ok.has(x)).concat(feat))].slice(0,40);
-  const at={};shown.forEach(id=>{at[id]=S.st.tr[id]||0});return {shown,feat,at}}
+  const at={};shown.forEach(id=>{at[id]=S.st.tr[id]||0});return {shown,feat,at,tex:texSaved()}}
 function pubExtraHTML(p,ents,ctr,col){
   const T=(p.trophies&&typeof p.trophies==="object")?p.trophies:{},known=id=>!!trMeta(id);
   const shown=(Array.isArray(T.shown)?T.shown:[]).filter(known),feat=(Array.isArray(T.feat)?T.feat:[]).filter(known).slice(0,5);
   const pTro=id=>`<div class="ptro"><span class="trsi" style="--rc:${col}">${trIco(id)}</span><small>${E(t("tr_"+id))}</small></div>`;
   const cTro=x=>`<div class="ptro pch"><span class="trsi" style="--rc:${col}">${icn("trophy")}</span><small>${(()=>{const tt=String(x.title||""),pre=px2("rtTro");return E(tt.toLowerCase().startsWith(pre.toLowerCase())?tt:pre+": "+tt)})()}</small></div>`;
   const nT=shown.length+ctr.length;
-  const vit=feat.length?`<div class="card pvit" style="--rc:${col}"><b>${px2("vit")}</b><div class="pvr">${feat.map(pTro).join("")}</div></div>`:"";
-  const tro=`<details class="card acc pdet"><summary>${icn("trophy")}<span class="sm1"><b>${px2("trPub")}</b></span><span class="pcnt">${nT}</span>${icn("next","acv")}</summary><div class="accb">${nT?`<div class="ptrg">${ctr.map(cTro).join("")}${shown.map(pTro).join("")}</div>`:`<p class="mut pubmsg">${px2("trEmpty")}</p>`}</div></details>`;
+  const tex=TEXV.some(x=>x[0]===T.tex)?T.tex:"terciopelo";
+  const vit=feat.length?`<div class="card pvit" data-tex="${tex}" style="--rc:${col}"><b>${px2("vit")}</b><div class="pvr">${feat.map(pTro).join("")}</div></div>`:"";
+  const tro=`<details class="card acc pdet"><summary>${icn("trophy")}<span class="sm1"><b>${px2("trPub")}</b></span><span class="pcnt">${nT}</span>${icn("next","acv")}</summary><div class="accb">${nT?`<div class="ptrg" data-tex="${tex}">${ctr.map(cTro).join("")}${shown.map(pTro).join("")}</div>`:`<p class="mut pubmsg">${px2("trEmpty")}</p>`}</div></details>`;
   const rts=`<details class="card acc pdet"><summary>${icn("flame")}<span class="sm1"><b>${px2("rtPub")}</b></span><span class="pcnt">${ents.length}</span>${icn("next","acv")}</summary><div class="accb">${ents.length?ents.map((e,i)=>{const prev=String(e.lyrics||"").split("\n").map(z=>z.trim()).filter(z=>z&&!/^\[.*\]$/.test(z)).slice(0,2);
     return `<button class="card glass pubsc prt" data-ri="${i}"><span class="sh"><span class="tile" style="background:${col}2e;color:${col}">${icn("flame")}</span><span class="sm1"><span class="sttl">${E(e.title||(e.challenges&&e.challenges.title)||"")}</span><span class="mut">${E(px2("rtTro"))} · ${E((e.challenges&&e.challenges.title)||"")}</span></span></span>${prev.length?`<span class="pubprev">${prev.map(E).join("<br>")}</span>`:""}</button>`}).join(""):`<p class="mut pubmsg">${px2("rtEmpty")}</p>`}</div></details>`;
   return vit+tro+rts;
