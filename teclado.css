@@ -179,3 +179,18 @@ details.acc .accic{width:32px;height:32px;border-radius:11px}
 #lkb .sugwrap{min-height:47px;display:flex;flex-direction:column;justify-content:center}
 #lkb .sugwrap .sug{margin-bottom:0}
 #lkb .sugwrap .asa{margin-bottom:0}
+
+/* Cierre Rimas en el teclado: sin botón Rimas arriba, sugerencias
+   vivas en tira superior deslizable y pulsable, quitables. */
+[data-a="pn"][data-v="rhyme"]{display:none!important}
+#lkb .sug{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+#lkb .sug::-webkit-scrollbar{display:none}
+#lkb .sug button{flex:0 0 auto;min-width:76px;max-width:132px}
+#lkb .sug button:last-child{min-width:52px}
+/* Fila de herramientas de la misma casa: mismo material que las
+   teclas, nada prestado de otro sistema; ocultar se aprecia. */
+#lkb .tools button{background:rgba(255,255,255,.07);color:var(--fg);border-radius:14px;padding:9px 2px;font-size:.8rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+#lkb .tools button.on{background:rgba(255,255,255,.07);color:var(--ac);outline:1.5px solid var(--ac);outline-offset:-1.5px}
+#lkb .tools button.hidekb{flex:1.15 1 0;color:var(--ac);font-weight:800}
+/* Verso elegante, sin rosa: superficie oscura de la casa y acento. */
+#lkb .krow button.verso{background:linear-gradient(180deg,color-mix(in srgb,var(--g1) 55%,#000),var(--g2));color:var(--ac);outline:1.5px solid color-mix(in srgb,var(--ac) 65%,transparent);outline-offset:-1.5px;font-family:Georgia,"Times New Roman",serif;font-style:italic;letter-spacing:.06em}

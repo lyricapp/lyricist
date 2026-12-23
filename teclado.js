@@ -166,9 +166,11 @@ function rhymeSugs(){
     var f=rhFind(r.sel,lang);if(!f)return[];
     var used={};(ta()?ta().textContent:"").toLowerCase().split(/[^\p{L}]+/u).forEach(function(w){used[w]=1});
     var out=[];
-    (f.own||[]).concat(f.c||[],f.a||[]).forEach(function(w){
-      if(out.length<4&&w.toLowerCase()!==r.sel.toLowerCase()&&!out.some(function(o){return o.w===w}))
-        out.push({w:w,used:!!used[w.toLowerCase()]});
+    [["propia",f.own||[]],["consonante",f.c||[]],["sonante",f.a||[]]].forEach(function(g){
+      g[1].forEach(function(w){
+        if(out.length<14&&w.toLowerCase()!==r.sel.toLowerCase()&&!out.some(function(o){return o.w===w}))
+          out.push({w:w,used:!!used[w.toLowerCase()],kind:g[0]});
+      });
     });
     return out;
   }catch(e){return[]}
@@ -183,14 +185,14 @@ function paintSug(){
   var s=rhymeSugs();
   var cells=s.map(function(o,i){
     var syl="";try{if(typeof sylLine==="function")syl=sylLine(o.w,"es")+" síl."}catch(e){}
-    return '<button data-k="sug" data-v="'+esc(o.w)+'" class="'+(i===0?"hot":"")+'"><b>'+esc(o.w)+'</b><small>'+(o.used?"ya usada":esc(syl||"rima"))+'</small></button>';
+    return '<button data-k="sug" data-v="'+esc(o.w)+'" class="'+(i===0?"hot":"")+'"><b>'+esc(o.w)+'</b><small>'+(o.used?"ya usada":esc((o.kind?o.kind+" · ":"")+(syl||"rima")))+'</small></button>';
   }).join("");
   box.innerHTML='<div class="sug">'+(cells||'<button data-k="hidrimas"><b>—</b><small>sin rima aún</small></button>')+
     '<button data-k="hidrimas" style="flex:0 0 44px" aria-label="Quitar sugerencias"><b>⌄</b><small>quitar</small></button></div>';
   fitDock();restoreText(sn,false);
 }
 var sugT=0;
-function queueSug(){clearTimeout(sugT);sugT=setTimeout(paintSug,260)}
+function queueSug(){clearTimeout(sugT);sugT=setTimeout(paintSug,120)}
 
 /* ---------- capas del teclado ---------- */
 var LAYOUTS={
@@ -242,10 +244,10 @@ function keysHtml(){
   }).join("");
 }
 function toolsHtml(){
-  var t=[["tags","Estructura"],["rhyme","Rimas"],["voz","Voz"],["solfeo","Solfeo"],["lang",lang.toUpperCase()],["hide","⌄"]];
+  var t=[["tags","Estructura"],["voz","Voz"],["solfeo","Solfeo"],["lang",lang.toUpperCase()],["hide","⌄ ocultar"]];
   return '<div class="tools">'+t.map(function(x){
     var hot=(x[0]==="solfeo"&&mode==="solfeo");
-    return '<button data-k="tool" data-v="'+x[0]+'" class="'+(hot?"on":"")+'"'+(x[0]==="hide"?' aria-label="Ocultar teclado" style="flex:.55 1 0"':"")+'>'+x[1]+'</button>';
+    return '<button data-k="tool" data-v="'+x[0]+'" class="'+(hot?"on":"")+(x[0]==="hide"?" hidekb":"")+'"'+(x[0]==="hide"?' aria-label="Ocultar teclado"':"")+'>'+x[1]+'</button>';
   }).join("")+'</div>';
 }
 function fitDock(){if(dock&&!dock.hidden)document.documentElement.style.setProperty("--lkbh",dock.offsetHeight+"px")}
@@ -297,7 +299,7 @@ function build(){
     var b=e.target.closest("[data-k]");if(!b)return;
     var k=b.dataset.k,v=b.dataset.v||"";
     if(k==="ch"){var ch=may||mayLock?v.toUpperCase():v;insert(ch)}
-    else if(k==="sug")insert(v+" ");
+    else if(k==="sug"){var pre2=beforeCursor(target||ta());insert((pre2&&!/\s$/.test(pre2)?" ":"")+v+" ")}
     else if(k==="space")insert(" ");
     else if(k==="verso")insert("\n");
     else if(k==="del")del();
