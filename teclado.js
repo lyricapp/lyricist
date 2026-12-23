@@ -463,7 +463,7 @@ function keysHtml(){
     }).join("")+'</div>';
   }).join("");
 }
-var KBICO='<svg class="kbico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7.5h9M17.5 7.5H20M4 16.5h3.5M12 16.5h8"/><circle cx="15.2" cy="7.5" r="2.3"/><circle cx="9.7" cy="16.5" r="2.3"/></svg>';
+var KBICO='<svg class="i kbico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>';
 function toolsHtml(){
   /* En el editor, sus herramientas. En cualquier otro campo, solo
      idioma y ocultar: nada que apunte a paneles que no están. */
@@ -488,10 +488,10 @@ function paintFmt(){
 function kbSetHtml(){
   if(!kbSet.open)return '<div class="kbset" hidden></div>';
   var ico={
-    lupa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="5.2" y="3.4" width="13.6" height="13.6" rx="4.6"/><path d="M9.4 20.2h5.2M12 17v3.2"/></svg>',
-    smart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4.5 15.5c3.2-6.8 12.8-6.8 15 0"/><circle cx="12" cy="16.8" r="1.7"/><path d="M12 5.2v2.1M5.8 8l1.5 1.5M18.2 8l-1.5 1.5"/></svg>',
-    rimas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 6.2c2.3-1.3 4.7-1.3 7 .4 2.3-1.7 4.7-1.7 7-.4v11.6c-2.3-1.3-4.7-1.3-7 .4-2.3-1.7-4.7-1.7-7-.4z"/><path d="M12 6.6v11.6"/></svg>',
-    lang:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c2.4 2.3 3.6 5 3.6 8.2s-1.2 5.9-3.6 8.2c-2.4-2.3-3.6-5-3.6-8.2s1.2-5.9 3.6-8.2z"/></svg>'};
+    lupa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5.2" y="3.4" width="13.6" height="13.6" rx="4.6"/><path d="M9.4 20.2h5.2M12 17v3.2"/></svg>',
+    smart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4.5 15.5c3.2-6.8 12.8-6.8 15 0"/><circle cx="12" cy="16.8" r="1.7"/><path d="M12 5.2v2.1M5.8 8l1.5 1.5M18.2 8l-1.5 1.5"/></svg>',
+    rimas:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="4.5"/><circle cx="16" cy="12" r="4.5"/></svg>',
+    lang:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c2.4 2.3 3.6 5 3.6 8.2s-1.2 5.9-3.6 8.2c-2.4-2.3-3.6-5-3.6-8.2s1.2-5.9 3.6-8.2z"/></svg>'};
   function sw(k,label,desc,on){
     return '<button class="kbrow'+(on?" on":"")+'" data-k="kbsw" data-v="'+k+'" role="switch" aria-checked="'+on+'" aria-label="'+label+'">'+
       '<span class="kbtile" aria-hidden="true">'+ico[k]+'<i class="kbled"></i></span>'+
@@ -504,7 +504,7 @@ function kbSetHtml(){
   return '<section class="kbset" role="group" aria-label="Ajustes del teclado">'+
     '<header class="kbhead"><span class="kbtile main" aria-hidden="true">'+KBICO+'</span>'+
     '<span class="kbtx"><b>Teclado</b><small>A tu manera, sin salir del verso</small></span>'+
-    '<button class="kbclose" data-k="kbclose" aria-label="Cerrar ajustes del teclado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m7 7 10 10M17 7 7 17"/></svg></button></header>'+
+    '<button class="kbclose" data-k="kbclose" aria-label="Cerrar ajustes del teclado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>'+
     '<div class="kbgroup"><span class="kblab">Escritura</span>'+
     sw("lupa","Lupa","La tecla crece sobre tu dedo al pulsar",kbSet.lupa)+
     sw("smart","Pulsación inteligente","El campo invisible se adapta a la letra probable",kbSet.smart)+'</div>'+
