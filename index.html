@@ -3102,7 +3102,7 @@ function res(){
      agrupado y el botón parecía no hacer nada tras reordenar arrastrando) */
   const grouped=V.grp&&!q&&!fAny()&&Ls.length;
   if(grouped){[1,0,2,3].forEach(st=>{const G=Ls.filter(s=>(+((s.info||{}).status)||0)===st);if(!G.length)return;const w=G.reduce((n,s)=>n+sWords(s),0),off=!!(V.shelfOff&&V.shelfOff[st]);
-    h+=`<section class="shsec${off?" off":""}" data-st="${st}"><button class="shelf" data-a="shelf" data-v="${st}" aria-expanded="${!off}" aria-label="${t("st"+st)}"><span class="badge" style="color:${STC[st]};background:${STC[st]}24">${t("st"+st)}</span><b>${G.length} ${G.length===1?t("oneSong"):t("songs")}</b><span class="mut">${w} ${t("words")}</span><span class="chv${off?"":" on"}">${ic("next")}</span></button><div class="shbody"><div class="shbin">${listWrap(G)}</div></div></section>`});const nb=nbCard();if(nb)h+=`<div class="grpfill">${nb}</div>`}
+    h+=`<section class="shsec${off?" off":""}" data-st="${st}"><button class="shelf" data-a="shelf" data-v="${st}" aria-expanded="${!off}" aria-label="${t("st"+st)}"><span class="badge" style="color:${STC[st]};background:${STC[st]}24">${t("st"+st)}</span><b>${G.length} ${G.length===1?t("oneSong"):t("songs")}</b><span class="mut">${w} ${t("words")}</span><span class="chv${off?"":" on"}">${ic("next")}</span></button><div class="shbody"><div class="shbin">${listWrap(G)}</div></div></section>`})}
   else h+=listWrap(Ls);
   if(!Ls.length&&!extra)h+=((q||fAny())?`<div class="card emptyres">${ic("search")}<p class="mut">${t("nomatch")}</p>${fAny()?`<button class="pill" data-a="fclear">${t("clearF")}</button>`:""}</div>`:emptyCard(t("empty"),true));
   const el=$("#res");el.classList.toggle("grp",!!grouped);
