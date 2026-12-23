@@ -3262,10 +3262,14 @@ function trophiesV(){
   const L6=S.lang|0,tx=texSaved(),pro=texCan();
   const tT=["Textura de la vitrina","Showcase texture","展柜纹理","قوام الواجهة","Tekstur etalase","Texture de la vitrine"][L6]||"Textura de la vitrina";
   const tN=["Los cinco cojines se quedan igual en claro, oscuro y gris. El que elijas se actualiza al instante en tu perfil público.","The five cushions stay the same in light, dark and grey. Your choice updates instantly on your public profile.","五个坐垫在浅色、深色和灰色下保持不变。你的选择会即时更新到公开主页。","تبقى الوسائد الخمس كما هي في الفاتح والداكن والرمادي. يُحدَّث اختيارك فورًا في ملفك العام.","Kelima bantal tetap sama di terang, gelap, dan abu-abu. Pilihanmu langsung diperbarui di profil publik.","Les cinq coussins restent identiques en clair, sombre et gris. Ton choix se met à jour instantanément sur ton profil public."][L6]||"";
+  /* El selector de cojines solo existe para la cuenta fundadora con el
+     perfil público abierto: a ningún otro perfil se le anuncia ni le
+     aparece opción alguna (ni con blur). Los demás ven su gris y ya. */
+  const texSec=pro?`<section class="texsec"><h3 class="trh">${tT}</h3>
+  <div class="texrow">${TEXV.map(x=>`<button class="texb" data-tex="${x[0]}" aria-pressed="${x[0]===tx}"><i></i><span>${x[2][L6]||x[2][0]}</span></button>`).join("")}</div>
+  <p class="mut trsub">${tN}</p></section>`:"";
   $("#app").innerHTML=`<div class="eh"><button class="ib" data-a="tab" data-v="artist" aria-label="Perfil">${ic("back","flip")}</button><div class="et"><h2>Trofeos</h2></div><span style="width:40px"></span></div>
-  <section class="texsec"><h3 class="trh">${tT}</h3>
-  <div class="texrow">${TEXV.map(x=>`<button class="texb${!pro&&x[1]?" texlock":""}" data-tex="${x[0]}" aria-pressed="${x[0]===tx}"><i></i><span>${x[2][L6]||x[2][0]}</span></button>`).join("")}</div>
-  <p class="mut trsub">${tN}</p></section>
+  ${texSec}
   <h3 class="trh">Permanentes</h3>
   <div class="trg" data-tex="${tx}">${TR_P.map(x=>`<div class="trc"><span class="trico">${ic(x.ic)}</span><b>${esc(x.n)}</b><span class="mut">${esc(x.d)}</span></div>`).join("")}</div>
   <h3 class="trh">En disputa</h3>
@@ -3275,7 +3279,7 @@ function trophiesV(){
   <div class="trg" data-tex="${tx}">${TR_H.map(x=>`<div class="trc"><span class="trico">${ic(x.ic)}</span><b>${esc(x.n)}</b><span class="mut">${esc(x.d)}</span></div>`).join("")}</div>`;
   document.querySelectorAll(".texb").forEach(b=>b.addEventListener("click",()=>{
     const v=b.dataset.tex;
-    if(!pro){msg(["Este cojín aún no está disponible.","This cushion is not available yet.","这个坐垫尚未开放。","هذه الوسادة غير متاحة بعد.","Bantal ini belum tersedia.","Ce coussin n’est pas encore disponible."][L6]||"Este cojín aún no está disponible.");return}
+    if(!pro)return;
     texSet(v);
     try{const cc=PUBC.get(slug(S.artist.handle));if(cc&&cc.p){cc.p.trophies=Object.assign({},cc.p.trophies,{tex:v});cc.t=Date.now()}}catch(e){}
     if(typeof publish==="function")publish(true);
