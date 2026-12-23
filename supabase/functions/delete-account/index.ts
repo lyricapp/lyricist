@@ -52,6 +52,75 @@ async function delBucket(bucket: string, uid: string, fails: string[]): Promise<
   }
 }
 
+// Borrado en R2: los beats del usuario viven en library/, published/ y
+// collab/ bajo su carpeta. Se listan y borran todos sus objetos,
+// incluida la copia de reproducción de cada beat.
+const R2_BUCKET = Deno.env.get("R2_BUCKET") ?? "";
+const R2_ENDPOINT = (Deno.env.get("R2_ENDPOINT") ?? "").replace(/\/$/, "");
+const R2_KEY = Deno.env.get("R2_ACCESS_KEY_ID") ?? "";
+const R2_SECRET = Deno.env.get("R2_SECRET_ACCESS_KEY") ?? "";
+const enc = new TextEncoder();
+async function sha256Hex(data: string): Promise<string> {
+  const h = await crypto.subtle.digest("SHA-256", enc.encode(data));
+  return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+async function hmac(key: ArrayBuffer | Uint8Array, data: string): Promise<ArrayBuffer> {
+  const k = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return crypto.subtle.sign("HMAC", k, enc.encode(data));
+}
+const uriEncode = (s: string) =>
+  encodeURIComponent(s).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+async function r2Fetch(method: string, key: string, query = ""): Promise<Response> {
+  const host = new URL(R2_ENDPOINT).host;
+  const amzDate = new Date().toISOString().replace(/[:-]|\.\d{3}/g, "");
+  const date = amzDate.slice(0, 8);
+  const scope = `${date}/auto/s3/aws4_request`;
+  const payloadHash = await sha256Hex("");
+  const headers: Record<string, string> = { host, "x-amz-content-sha256": payloadHash, "x-amz-date": amzDate };
+  const signedHeaders = Object.keys(headers).sort().join(";");
+  const canonicalHeaders = Object.keys(headers).sort().map((h) => `${h}:${headers[h]}\n`).join("");
+  const canonicalUri = "/" + R2_BUCKET + (key ? "/" + key.split("/").map(uriEncode).join("/") : "");
+  const canonical = [method, canonicalUri, query, canonicalHeaders, signedHeaders, payloadHash].join("\n");
+  const toSign = ["AWS4-HMAC-SHA256", amzDate, scope, await sha256Hex(canonical)].join("\n");
+  let k = await hmac(enc.encode("AWS4" + R2_SECRET), date);
+  k = await hmac(k, "auto"); k = await hmac(k, "s3"); k = await hmac(k, "aws4_request");
+  const sig = [...new Uint8Array(await hmac(k, toSign))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return fetch(`${R2_ENDPOINT}${canonicalUri}${query ? "?" + query : ""}`, {
+    method,
+    headers: { ...headers, Authorization: `AWS4-HMAC-SHA256 Credential=${R2_KEY}/${scope}, SignedHeaders=${signedHeaders}, Signature=${sig}` },
+  });
+}
+async function delR2(uid: string, fails: string[]): Promise<void> {
+  if (!R2_BUCKET || !R2_ENDPOINT || !R2_KEY || !R2_SECRET) return;
+  for (const area of ["library", "published", "collab"]) {
+    const prefix = `${area}/${uid}/`;
+    let token = "";
+    for (let page = 0; page < 20; page++) {
+      const q = new URLSearchParams({ "list-type": "2", prefix, "max-keys": "1000" });
+      if (token) q.set("continuation-token", token);
+      const query = [...q.entries()].sort().map(([a, b]) => `${uriEncode(a)}=${uriEncode(b)}`).join("&");
+      let text = "";
+      try {
+        const r = await r2Fetch("GET", "", query);
+        if (!r.ok) { fails.push(`r2.${area}.list`); break; }
+        text = await r.text();
+      } catch { fails.push(`r2.${area}.list`); break; }
+      const keys = [...text.matchAll(/<Key>([^<]+)<\/Key>/g)]
+        .map((m) => m[1].replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">"))
+        .filter((k) => k.startsWith(prefix));
+      for (const key of keys) {
+        try {
+          const r = await r2Fetch("DELETE", key);
+          if (!r.ok && r.status !== 404) fails.push(`r2.${area}`);
+        } catch { fails.push(`r2.${area}`); }
+      }
+      const next = text.match(/<NextContinuationToken>([^<]+)<\/NextContinuationToken>/);
+      if (!next) break;
+      token = next[1];
+    }
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "method" }, 405);
@@ -72,6 +141,7 @@ Deno.serve(async (req) => {
   for (const bucket of ["collab", "beats", "audios"]) {
     await delBucket(bucket, uid, fails);
   }
+  await delR2(uid, fails);
 
   // Opiniones que otras personas dejaron en peticiones del usuario:
   // se borran antes que las peticiones para no dejarlas huérfanas.

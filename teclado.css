@@ -1,0 +1,514 @@
+/* Paneles-dispositivo del editor.
+   Norma de la casa: fuera líneas rectas, todo redondeado, nada se sale
+   de su tarjeta y cada luz significa un estado real o no está.
+   Compacto respetando distancias: arriba no se come el texto. */
+
+/* Degradado encima del título: oscuro y corto en todos los temas,
+   relieve de superficie curva sin esquinas y sin línea. */
+.stk{overflow:visible;padding:4px 16px 2px}
+.stk::before{content:"";position:absolute;left:-16px;right:-16px;top:calc(-1 * env(safe-area-inset-top,0px) - 8px);height:56px;pointer-events:none;border-radius:0 0 50% 50%/0 0 100% 100%;
+  background:radial-gradient(120% 130% at 50% -38%,rgba(0,0,0,.62),rgba(0,0,0,.34) 46%,rgba(0,0,0,0) 74%)}
+:root[data-theme="light"] .stk::before{background:radial-gradient(120% 130% at 50% -38%,rgba(74,44,18,.34),rgba(74,44,18,.16) 46%,rgba(74,44,18,0) 74%)}
+
+/* Barra superior compacta: iconos pequeños, pegados, sin aire de más */
+.stk .eh{grid-template-columns:34px 1fr auto;gap:6px}
+.stk .eh .ib{width:34px;height:34px}
+.stk .ti{font-size:1rem;padding:2px}
+.stk>.pr{gap:6px;margin:-4px -16px -2px;padding:6px 16px 8px}
+.stk .pill.lb{min-width:46px;padding:5px 7px 4px;border-radius:14px;gap:2px}
+.stk .pill.lb .i{width:1.05rem;height:1.05rem}
+.stk .pill.lb .aa{font-size:.95rem;line-height:1.05rem}
+.stk .pill.lb small.t{font-size:.58rem}
+.stk .sep{height:20px}
+/* Tomas de voz y beat: icono pequeño, fila baja */
+.bt{gap:6px;margin:6px 0}
+.bt .bb{padding:6px 9px;border-radius:14px}
+.bt .bb .i{width:18px;height:18px}
+.bt .bb b{font-size:.8rem}.bt .bb small{font-size:.64rem}
+
+/* Paneles-dispositivo: compactos, pegados a la barra, dentro de su tarjeta */
+.pnl{border-radius:24px;padding:8px;margin-top:2px;overflow-x:hidden;overflow-y:auto;max-height:min(48dvh,420px);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--g1) 34%,var(--g2)),var(--g2));
+  box-shadow:0 22px 44px -22px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.08),inset 0 -14px 26px -18px rgba(0,0,0,.55)}
+.pnl .pr{flex-wrap:wrap;gap:6px}
+.pnl button{border-radius:16px;max-width:100%}
+/* LED de mando: redondo, todos midiendo lo mismo, bien iluminado.
+   Apagado es cristal oscuro; encendido, luz cálida con su brillo. */
+.pnl .led2{display:block;width:7px;height:7px;margin:4px auto 0;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.28),rgba(0,0,0,.55) 72%);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.75),inset 0 -1px 1px rgba(255,255,255,.14),0 1px 0 rgba(255,255,255,.05)}
+.pnl .on .led2,.pnl .lit .led2{
+  background:radial-gradient(circle at 38% 32%,#fffbe9 0,#ffe3a1 34%,var(--ac) 72%,color-mix(in srgb,var(--ac) 55%,#7a3c00));
+  box-shadow:0 0 7px 2px color-mix(in srgb,var(--ac) 65%,transparent),0 0 2px 0 #ffe9c4,inset 0 -1px 2px rgba(122,60,0,.55)}
+#p-tags .tgb{flex:1 1 0;min-width:0;width:auto;height:auto;padding:7px 2px 6px;border-radius:17px}
+#p-tags .tgb .i{width:1.15rem;height:1.15rem}
+#p-tags .tgb small.t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;font-size:.6rem}
+#p-tags .tgb.on{outline:1.5px solid var(--ac);outline-offset:-1.5px}
+/* Rimas como sampler compacto: luz solo en las ya usadas */
+#p-rhyme .rtop{gap:6px}
+#p-rhyme .rch2{display:flex;flex-wrap:wrap;gap:6px;max-height:30dvh}
+#p-rhyme .rc{flex:1 1 21%;min-width:0;padding:7px 4px 6px;border-radius:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.92rem}
+#p-rhyme .rc.lit{outline:1.5px solid var(--ac);outline-offset:-1.5px}
+/* Hojas como cuaderno: papel rayado suave, anilla, primera línea */
+#p-sheets .shg{display:flex;flex-wrap:wrap;gap:6px}
+#p-sheets .sht{position:relative;flex:1 1 27%;min-width:0;height:auto;min-height:54px;border-radius:17px;padding:8px 6px 7px;text-align:center;font-size:1rem;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.045) 0,rgba(255,255,255,.045) 1px,transparent 1px,transparent 17px),linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.14));
+  box-shadow:inset 10px 0 0 -7px color-mix(in srgb,var(--ac) 52%,transparent)}
+:root[data-theme="light"] #p-sheets .sht{background:repeating-linear-gradient(180deg,rgba(90,55,20,.09) 0,rgba(90,55,20,.09) 1px,transparent 1px,transparent 17px),linear-gradient(180deg,#fff,rgba(255,255,255,.6))}
+#p-sheets .sht.on{outline:1.5px solid var(--ac);outline-offset:-1.5px}
+#p-sheets .sht .first{display:block;font-size:.7rem;opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px;font-style:italic}
+#p-sheets .sht.add{border-style:dashed;opacity:.85}
+/* Texto como cinta de Word compacta: grupos pegados, sin espacios muertos */
+#p-style .fbar{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+#p-style .fbar>.pr{flex:1 1 100%;gap:6px}
+#p-style .grp{flex:1 1 auto;min-width:0;border-radius:17px;padding:6px;background:rgba(0,0,0,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+:root[data-theme="light"] #p-style .grp{background:rgba(90,55,20,.07)}
+#p-style .grp .pr{flex-wrap:wrap;gap:5px}
+#p-style .grp .glab{display:block;text-align:center;font-size:.66rem;opacity:.7;margin-top:4px;letter-spacing:.06em;text-transform:uppercase}
+#p-style .fbar .pill{padding:5px 10px;font-size:.85rem}
+#p-style .grp select{max-width:104px}
+#p-style .seg2 button{padding:5px 10px;font-size:.82rem}
+
+
+/* Teclado fijo de Lyricist: el único dentro de la app, ligero.
+   La página por capas descuenta su altura; el texto hace scroll. */
+body.lkb-on{position:fixed;inset:0;width:100%;overflow:hidden}
+body.lkb-on #app{position:fixed;left:0;right:0;top:0;height:calc(100dvh - var(--lkbh,300px));max-width:640px;margin:auto;
+  padding:calc(env(safe-area-inset-top,0px) + 2px) 16px 0;display:flex;flex-direction:column;overflow:clip;box-sizing:border-box}
+body.lkb-on .stk{position:relative;top:auto;flex:none}
+body.lkb-on .hl{flex:none}
+body.lkb-on .bt{flex:none;margin:4px 0}
+body.lkb-on .paper{flex:1 1 0;min-height:0;display:flex;flex-direction:column;margin:4px 0 6px}
+body.lkb-on .paper .phd{flex:none;padding-top:7px}
+body.lkb-on .tw{flex:1 1 0;min-height:0;position:relative;overflow:clip}
+body.lkb-on .tw #ta{position:absolute;inset:0;height:auto!important;min-height:0;overflow-y:auto;
+  padding-block:8px 56px;scroll-padding-block:10px 76px;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+/* Recorrido amplio: gran espacio libre tras el último verso para subir
+   el texto hasta arriba y scrollear sin tope cercano, con y sin teclado.
+   El espejo de líneas lleva el mismo aire para no desalinearse. */
+/* Especificidad mayor que body.edlock (72px) y body.kbo.edlock (168px):
+   aquellas ganaban y el recorrido seguía corto en el iPhone. */
+body.edlock .paper .tw #ta::after,body.edlock .paper .tw .mir::after,
+body.lkb-on .paper .tw #ta::after,body.lkb-on .paper .tw .mir::after,
+.paper #ta::after,.paper .mir::after{content:"";display:block;height:68dvh}
+body.edlock .paper .tw #ta,body.lkb-on .paper .tw #ta{padding-bottom:56px}
+#lkb{max-height:42dvh;overflow-y:auto;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:5px 7px calc(6px + env(safe-area-inset-bottom,0px));
+  border-radius:28px 28px 0 0;background:linear-gradient(180deg,color-mix(in srgb,var(--g1) 42%,var(--g2)),var(--g2) 30%);
+  box-shadow:0 -20px 44px -22px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.09);
+  touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#lkb[hidden]{display:none}
+#lkb .sug{display:flex;gap:6px;margin-bottom:6px}
+#lkb .sug button{flex:1 1 0;min-width:0;border:0;border-radius:16px;padding:7px 4px 5px;background:rgba(255,255,255,.06);color:var(--fg);font:inherit;overflow:hidden}
+#lkb .sug button b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:.95rem}
+#lkb .sug button small{display:block;font-size:.58rem;letter-spacing:.08em;opacity:.65;text-transform:uppercase}
+#lkb .sug button.hot{outline:1.5px solid var(--ac);outline-offset:-1.5px}
+#lkb .asa{display:block;margin:0 auto 5px;border:0;border-radius:99px;padding:3px 20px;background:rgba(255,255,255,.07);color:var(--ac);font:inherit;font-size:.74rem;font-weight:700}
+#lkb .tools{display:flex;gap:6px;margin-bottom:6px}
+#lkb .tools button{flex:1 1 0;min-width:0;border:0;border-radius:15px;padding:8px 2px;background:#33254f;color:#efe9ff;font:inherit;font-weight:700;font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lkb .tools button:first-child{flex:1.6 1 0}
+#lkb .tools button.on{background:linear-gradient(180deg,#ffa25e,#f47f3e);color:#2a1608}
+#lkb .krow{display:flex;gap:5px;margin-bottom:5px}
+#lkb .krow:last-child{margin-bottom:0}
+#lkb .krow button{flex:1 1 0;min-width:0;height:clamp(40px,5.6dvh,50px);border:0;border-radius:14px;background:rgba(255,255,255,.07);color:var(--fg);font:inherit;font-size:1.08rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+#lkb .krow button:active{background:color-mix(in srgb,var(--ac) 34%,transparent)}
+#lkb .krow button.wide{flex:1.4 1 0;font-size:.92rem;font-weight:700}
+#lkb .krow button.space{flex:3.6 1 0;display:flex;align-items:center;justify-content:center;padding:0}
+#lkb .space .wm2{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:600;font-size:1.02rem;letter-spacing:.14em;text-indent:.14em;
+  background:linear-gradient(100deg,#f6c177,#f47f3e 45%,#e75477);-webkit-background-clip:text;background-clip:text;color:transparent}
+#lkb .krow button.verso{flex:1.6 1 0;background:linear-gradient(180deg,#f2788f,#e75477);color:#fff;font-weight:800;font-size:.98rem}
+#lkb .krow button.acc{color:var(--ac);font-weight:700}
+#lkb .krow button.on{outline:1.5px solid var(--ac);outline-offset:-1.5px}
+#lkb .note b{display:block;font-size:1rem;line-height:1.1}
+#lkb .note small{display:block;font-size:.62rem;opacity:.62}
+#lkb .krow button.dur{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:3px 1px}
+#lkb .krow button.dur svg{width:20px;height:20px;flex:none}
+#lkb .krow button.dur small{font-size:.64rem;line-height:1;opacity:.78}
+#lkb .krow.solrow{gap:4px}
+#lkb .krow.solrow button{font-size:.95rem;padding:0 1px;overflow:hidden;white-space:nowrap}
+#lkb .krow.solrow button.bar{flex:1.5 1 0;font-size:.82rem;font-weight:700}
+#lkb .accpop{position:absolute;display:flex;gap:5px;padding:6px;border-radius:18px;background:var(--g2);box-shadow:0 14px 34px -12px rgba(0,0,0,.8);z-index:2}
+#lkb .accpop button{width:44px;height:46px;border:0;border-radius:13px;background:rgba(255,255,255,.09);color:var(--fg);font:inherit;font-size:1.1rem}
+@media (max-height:640px){#lkb .krow button{height:42px}}
+
+/* Notas 2026-12-23: tarjetas desplegadas de tamaño normal.
+   Botones principales intactos; lo desplegado, mucho más pequeño,
+   con margen para escribir y mirar rimas con el teclado abierto. */
+.pnl{padding:6px;border-radius:20px;max-height:min(30dvh,260px)}
+.pnl .pr{gap:4px}
+.pnl .led2{width:6px;height:6px;margin-top:3px}
+#p-tags .tgb{padding:5px 2px 4px;border-radius:14px}
+#p-tags .tgb .i{width:.95rem;height:.95rem}
+#p-tags .tgb small.t{font-size:.55rem}
+#p-rhyme .rch2{gap:4px;max-height:20dvh;overflow-y:auto}
+#p-rhyme .rc{flex:1 1 17%;padding:5px 3px 4px;border-radius:13px;font-size:.82rem}
+#p-rhyme .rtop{font-size:.82rem}
+#p-sheets .shg{gap:4px}
+#p-sheets .sht{flex:1 1 18%;min-height:34px;padding:5px 4px 4px;border-radius:14px;font-size:.88rem}
+#p-sheets .sht .first{display:none}
+#p-sheets .sht::before{content:"";display:block;width:18px;height:3px;margin:3px auto 0;border-radius:99px;background:color-mix(in srgb,var(--ac) 55%,transparent)}
+#p-style .fbar{gap:4px}
+#p-style .grp{padding:4px;border-radius:14px}
+#p-style .grp .glab{font-size:.58rem;margin-top:2px}
+#p-style .fbar .pill{padding:3px 8px;font-size:.78rem}
+#p-style .seg2 button{padding:3px 8px;font-size:.76rem}
+#p-info .card{padding:8px;font-size:.85rem}
+/* Tomas de voz: tarjeta pequeña a un lado, no hoja inmensa abajo */
+#modal:has(.rmode){align-items:center;justify-content:flex-end;padding:12px}
+#modal:has(.rmode) .sheet{width:min(320px,86vw);max-height:72dvh;border-radius:24px;padding:12px;font-size:.88rem}
+#modal:has(.rmode) .recb{transform:scale(.82)}
+/* Sesión: nada de la cuenta al descubierto bajo la hoja */
+#modal{background:linear-gradient(180deg,rgba(10,6,4,.72),rgba(10,6,4,.94))}
+#modal .sheet{box-shadow:0 -30px 60px rgba(0,0,0,.6)}
+body.mlock #app{visibility:hidden}
+/* Perfil elegante y ordenado, sin pesar: acordeones cerrados,
+   tarjetas con relieve suave y distancias normales */
+details.acc{border-radius:20px;margin-bottom:8px}
+details.acc>summary{padding:11px 14px;gap:10px}
+details.acc .accic{width:32px;height:32px;border-radius:11px}
+.pfh{border-radius:24px}
+.card{border-radius:20px}
+/* Fluidez: menos trabajo por tecla, sin tocar el scroll */
+.pnl,#lkb{contain:layout style}
+#lkb .krow button{transition:none}
+
+/* Rimas sin desplazar el texto: desplegable superpuesto bajo la barra,
+   el papel no cambia de sitio al abrir, cerrar ni tocar botones. */
+.stk{position:relative}
+#p-rhyme{position:absolute;left:16px;right:16px;top:calc(100% + 2px);z-index:35;margin-top:0}
+#p-rhyme .rc{min-height:40px;box-sizing:border-box}
+#lkb .sugwrap{min-height:47px;display:flex;flex-direction:column;justify-content:center}
+#lkb .sugwrap .sug{margin-bottom:0}
+#lkb .sugwrap .asa{margin-bottom:0}
+
+/* Cierre Rimas en el teclado: sin botón Rimas arriba, sugerencias
+   vivas en tira superior deslizable y pulsable, quitables. */
+[data-a="pn"][data-v="rhyme"]{display:none!important}
+#lkb .sug{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+#lkb .sug::-webkit-scrollbar{display:none}
+#lkb .sug button{flex:0 0 auto;min-width:76px;max-width:132px}
+#lkb .sug button:last-child{min-width:52px}
+/* Fila de herramientas de la misma casa: mismo material que las
+   teclas, nada prestado de otro sistema; ocultar se aprecia. */
+#lkb .tools button{background:rgba(255,255,255,.07);color:var(--fg);border-radius:14px;padding:9px 2px;font-size:.8rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+#lkb .tools button.on{background:rgba(255,255,255,.07);color:var(--ac);outline:1.5px solid var(--ac);outline-offset:-1.5px}
+#lkb .tools button.hidekb{flex:1.15 1 0;color:var(--ac);font-weight:800}
+/* Verso elegante, sin rosa: superficie oscura de la casa y acento. */
+#lkb .krow button.verso{background:linear-gradient(180deg,color-mix(in srgb,var(--g1) 55%,#000),var(--g2));color:var(--ac);outline:1.5px solid color-mix(in srgb,var(--ac) 65%,transparent);outline-offset:-1.5px;font-family:Georgia,"Times New Roman",serif;font-style:italic;letter-spacing:.06em}
+
+/* Guía de rimas repetidas e interruptor consonantes/asonantes:
+   red flag roja si la última rima ya se repitió, green flag verde si es nueva. Sin desplazar. */
+#lkb .sug .rguide{position:relative;flex:0 0 auto;min-width:58px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;border-radius:16px;padding:5px 12px 5px 10px;background:rgba(255,255,255,.04)}
+#lkb .sug .rguide .rword{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;line-height:1.1}
+#lkb .sug .rguide .rword b{font-size:.95rem;font-weight:700;white-space:nowrap}
+#lkb .sug .rguide i{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 -2px 3px rgba(0,0,0,.35)}
+#lkb .sug .rguide.red i{background:#ff3b30;box-shadow:0 0 10px 2px rgba(255,59,48,.8),inset 0 -2px 3px rgba(0,0,0,.35)}
+#lkb .sug .rguide.green i{background:#2ee66b;box-shadow:0 0 10px 2px rgba(46,230,107,.75),inset 0 -2px 3px rgba(0,0,0,.35)}
+#lkb .sug .rguide small{font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;opacity:.65}
+#lkb .sug .rguide.red small{color:#ff6b63;opacity:1;font-weight:800}
+#lkb .sug .rguide.green small{color:#2ee66b;opacity:1;font-weight:800}
+#lkb .sug button.rmodekb{flex:0 0 auto;min-width:96px;outline:1.5px solid color-mix(in srgb,var(--ac) 55%,transparent);outline-offset:-1.5px}
+#lkb .sug button.rmodekb b{font-size:.82rem;color:var(--ac)}
+
+/* Píldoras de rima limpias: la palabra entera, sin tres puntos y sin
+   repetir la información del interruptor; sílabas en superíndice. */
+#lkb .sug button.rpill{min-width:0;max-width:none;padding:10px 14px;border-radius:999px;display:flex;align-items:center}
+#lkb .sug button.rpill b{display:inline;overflow:visible;text-overflow:clip;white-space:nowrap;font-size:1rem}
+#lkb .sug button.rpill sup{font-size:.52rem;font-weight:700;opacity:.55;margin-left:2px;vertical-align:super;line-height:0}
+#lkb .sug button.rhide{flex:0 0 40px;min-width:40px;padding:10px 0;border-radius:999px}
+#lkb .sug button.rhide b{display:inline;font-size:1rem}
+/* Interruptor conso/aso de verdad, moderno y pequeño: icono arriba,
+   lado presionado hundido y encendido, sin la palabra alternar. */
+#lkb .sug button.rmodekb{min-width:0;padding:4px 5px 5px;border-radius:999px;outline:none;background:rgba(0,0,0,.28);box-shadow:inset 0 2px 5px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,255,255,.06);display:flex;flex-direction:column;align-items:center;gap:2px}
+#lkb .sug button.rmodekb .rico{font-size:.6rem;line-height:1;color:var(--ac);opacity:.9}
+#lkb .sug button.rmodekb .rseg{display:flex;gap:2px}
+#lkb .sug button.rmodekb .rseg span{padding:4px 9px;border-radius:999px;font-size:.72rem;font-weight:700;letter-spacing:.02em;opacity:.5;transition:opacity .15s}
+#lkb .sug button.rmodekb .rseg span.on{opacity:1;color:var(--ac);background:rgba(255,255,255,.1);box-shadow:inset 0 2px 4px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.08)}
+
+#lkb .sug .rguide sup{position:absolute;top:1px;right:5px;font-size:.58rem;font-weight:800;color:#ff6b63;line-height:1}
+
+/* Un solo cierre de rimas: ⌄ fijo fuera del desplazamiento de la tira,
+   misma familia redondeada; el guión de vacío no es botón. */
+#lkb .sugrow{display:flex;gap:6px;align-items:stretch}
+#lkb .sugrow .sug{flex:1 1 auto;min-width:0;margin-bottom:0}
+#lkb .sugrow button.rhide{flex:0 0 40px;min-width:40px;padding:10px 0;border-radius:999px;color:var(--fg);font:inherit;display:flex;align-items:center;justify-content:center}
+#lkb .sugrow button.rhide b{display:inline;font-size:1rem;line-height:1}
+#lkb .sug .rempty{flex:0 0 auto;display:flex;align-items:center;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.04);opacity:.45;font-weight:600}
+
+/* Texto en el teclado: fuera de la barra superior, tira deslizable
+   dentro del dock al pulsar Texto. Menos información, todo redondeado,
+   mismas funciones; el texto no se desplaza al abrirla ni usarla. */
+.stk #p-style,[data-a="pn"][data-v="style"]{display:none!important}
+#lkb .tools button{font-size:.74rem}
+#lkb .fmtwrap{margin-bottom:6px}
+#lkb .fmtwrap[hidden]{display:none}
+#lkb #p-style{padding:5px;border-radius:18px;max-height:none;overflow:visible;margin-top:0}
+#lkb #p-style .fbar{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:6px;
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+#lkb #p-style .fbar::-webkit-scrollbar{display:none}
+#lkb #p-style .fbar>.pr,#lkb #p-style .grp{flex:0 0 auto}
+#lkb #p-style .grp{padding:3px;border-radius:15px}
+#lkb #p-style .grp .glab{display:none}
+#lkb #p-style .pr{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;margin:0;padding:0;
+  overflow:visible;-webkit-mask-image:none;mask-image:none}
+#lkb #p-style .pill{min-height:36px;padding:6px 11px;font-size:.85rem;white-space:nowrap;flex:none}
+#lkb #p-style select.pill{max-width:124px}
+#lkb #p-style .seg2{margin:0;flex:none}
+#lkb #p-style .seg2 button{padding:6px 10px;font-size:.8rem;white-space:nowrap}
+
+/* Contención total, luz natural, franjas, muelle, píldoras y claro legible.
+   Norma: nada se escapa de su píldora o tarjeta; ninguna luz termina en
+   línea recta; elegancia de la casa, sin copiar a otro sistema. */
+
+/* Gráficos: relleno siempre dentro de su píldora, redondo también lleno */
+.stbarx,.cxbar,.atprog,.fld .fprog{overflow:hidden;border-radius:999px;isolation:isolate;contain:paint}
+.stbarx i,.cxbar i,.atprog i,.fld .fprog i{border-radius:999px;box-shadow:none;max-width:100%}
+.cxbar{height:5px}
+button.stb{background:none;border:0;box-shadow:none;border-radius:14px;overflow:hidden}
+button.stb:active{transform:none;box-shadow:none}
+.stb i{border-radius:999px;max-height:100%}
+.stb.on i{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 70%,transparent)}
+.stc{overflow:hidden;border-radius:18px}
+
+/* Componentes con forma propia: la familia de botones no los deforma */
+button.srow,button.exk,button.extr,button.thc,button.sh,button.rs{box-shadow:none}
+button.srow{background:transparent;border:0;border-radius:0}
+button.srow:active{transform:none;background:radial-gradient(90% 160% at 50% 50%,rgba(0,0,0,.16),transparent 75%)}
+button.exk{border-radius:22px}
+button.extr{background:transparent;border:0;border-radius:0}
+.seg2 button,.stseg button{box-shadow:none}
+button.thc{background:none;border:0;border-radius:18px}
+button.thc:active{transform:none;box-shadow:none}
+.exsw,.socsw{box-shadow:inset 0 1px 3px rgba(0,0,0,.3)}
+
+/* Explorar: luz que nace y se apaga como luz real, sin corte al final */
+button.exk{background:radial-gradient(115% 72% at 50% -6%,color-mix(in srgb,var(--rc,var(--ac)) 34%,transparent),transparent 74%),linear-gradient(180deg,var(--pls),color-mix(in srgb,var(--rc,var(--ac)) 9%,var(--pls)))}
+.exhero{background:radial-gradient(115% 95% at 50% -12%,color-mix(in srgb,var(--ac) 30%,transparent),transparent 76%),var(--pls)}
+.exk:active,.extr:active,.exf button:active,#expv .pill:active{transform:none;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 45%,transparent),inset 0 0 34px -6px rgba(0,0,0,.5)}
+.exf button{border-radius:999px;overflow:hidden}
+.exf button.on{background:radial-gradient(120% 160% at 50% -30%,color-mix(in srgb,#fff 34%,transparent),transparent 62%),linear-gradient(135deg,var(--ac),var(--ac2))}
+
+/* Fondo y franjas: el degradado sobra por arriba y por abajo, nunca se
+   ve su límite al scrollear ni al rebotar; cabeceras con el mismo fondo */
+:root{--bgtop:
+  radial-gradient(58% 30% at 22% 4%,var(--dp-lit),transparent 74%) 0 0/100vw calc(var(--fullh,100vh)*1.4) no-repeat,
+  radial-gradient(34% 20% at 88% 20%,var(--dp-rim),transparent 72%) 0 0/100vw calc(var(--fullh,100vh)*1.4) no-repeat,
+  radial-gradient(70% 24% at 30% 42%,var(--dp-sh2),transparent 74%) 0 0/100vw calc(var(--fullh,100vh)*1.4) no-repeat,
+  radial-gradient(80% 28% at 76% 68%,var(--dp-sh),transparent 72%) 0 0/100vw calc(var(--fullh,100vh)*1.4) no-repeat,
+  radial-gradient(75% 42% at 92% 96%,var(--glow2,transparent),transparent 74%) 0 0/100vw calc(var(--fullh,100vh)*1.4) no-repeat,
+  radial-gradient(150% 105% at 50% 34%,transparent 52%,var(--dp-vig) 100%) 0 0/100vw calc(var(--fullh,100vh)*1.4) no-repeat,
+  linear-gradient(180deg,transparent 52%,var(--dp-floor) 92%) 0 0/100vw calc(var(--fullh,100vh)*1.4) no-repeat,
+  radial-gradient(120% 58% at 46% 30%,var(--dp-wash),transparent 80%) 0 0/100vw calc(var(--fullh,100vh)*1.4) no-repeat,
+  radial-gradient(120% 66% at 50% -8%,var(--g1) 0%,var(--g2) 42%,var(--g3) 92%) 0 0/100vw calc(var(--fullh,100vh)*1.4) no-repeat,
+  linear-gradient(var(--g3),var(--g3))}
+html{background-color:var(--g3)}
+body::before{inset:-14% 0!important}
+html::after{inset:-14% 0}
+.hd,#expv .exhd{background:var(--bgtop)!important}
+#expv{background:var(--bgtop)}
+.hd::after,#expv .exhd::after{display:none}
+#app::after{display:none}
+
+/* Muelle reducido a la mitad, sin esconder la última tarjeta */
+#app{padding-bottom:60px}
+body[data-view="song"] #app{padding-bottom:calc(var(--nv,84px) + 120px)}
+body.exon #expv{padding-bottom:calc(var(--nv,84px) + 20px + var(--sbot))}
+#bar::before{height:calc(var(--nv) + 32px)!important}
+
+/* Píldoras perfectas: brillo curvo dentro, sin trazo que se escape */
+.pill{overflow:hidden;background-clip:padding-box}
+button:not(.nb1):not(.plus):not(.lk):not(.pri):not(.pri2):not(.gbtn):not(.gmb):not(.glk),.pill:not(.pri):not(.pri2){
+  background:radial-gradient(125% 95% at 50% -28%,var(--btntop),transparent 62%),linear-gradient(180deg,color-mix(in srgb,#fff 6%,var(--pls)),var(--pls) 58%,color-mix(in srgb,#000 6%,var(--pls)));
+  box-shadow:inset 0 0 0 1px var(--line),0 3px 8px -4px var(--btnsh)}
+button:not(.nb1):not(.plus):not(.lk):not(.pri):not(.pri2):not(.gbtn):not(.gmb):not(.glk):active,.pill:not(.pri):not(.pri2):active{
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 45%,transparent),inset 0 0 22px -6px var(--btnsh)}
+button.on:not(.nb1):not(.plus):not(.lk):not(.sw):not(.recb):not(.dot),.pill.on:not(.sw){
+  background:radial-gradient(125% 95% at 50% -28%,color-mix(in srgb,#fff 30%,transparent),transparent 62%),linear-gradient(180deg,color-mix(in srgb,var(--ac) 36%,var(--pls)),color-mix(in srgb,var(--ac) 18%,var(--pls)));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 72%,transparent),inset 0 0 18px -8px var(--ac)}
+button.srow,button.exk,button.extr,button.thc,button.stb,.seg2 button,.stseg button{box-shadow:none}
+button.exk{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rc,var(--ac)) 30%,var(--line)),0 14px 28px -18px rgba(0,0,0,.75)}
+button.exk:active{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 55%,transparent),inset 0 0 38px -8px rgba(0,0,0,.55)}
+.seg2 button.on{box-shadow:inset 0 0 0 1px var(--ac)}
+.stseg button.on{background:radial-gradient(120% 160% at 50% -30%,color-mix(in srgb,#fff 32%,transparent),transparent 62%),linear-gradient(135deg,var(--ac),var(--ac2))}
+
+/* Modo claro legible, también en Ajustes */
+:root[data-theme="light"]{--fg:#241610;--mut:#5c4a38;--line:rgba(74,44,18,.2);--surf:rgba(255,253,249,.88);--surf2:#fffdf9}
+:root[data-theme="light"] .mut{color:var(--mut)}
+:root[data-theme="light"] .card,:root[data-theme="light"] .sgrp{background:rgba(255,253,249,.92)}
+:root[data-theme="light"] .srow{color:var(--fg)}
+:root[data-theme="light"] .srow .sval,:root[data-theme="light"] .scap{color:var(--mut)}
+:root[data-theme="light"] .exk small,:root[data-theme="light"] .exf button span{color:var(--mut)}
+:root[data-theme="light"] .exkt{background:rgba(74,44,18,.08);color:var(--fg)}
+:root[data-theme="light"] .extl,:root[data-theme="light"] .exg,:root[data-theme="light"] .exstart{background:rgba(255,253,249,.85)}
+:root[data-theme="light"] .q,:root[data-theme="light"] .fl input,:root[data-theme="light"] .fl select{color:var(--fg);background:rgba(255,253,249,.95)}
+:root[data-theme="light"] .seg2 button{color:var(--mut)}
+:root[data-theme="light"] .seg2 button.on{color:var(--fg);background:#fff}
+:root[data-theme="light"] #lkb{background:linear-gradient(180deg,#fdf3e4,#f7ead6)}
+:root[data-theme="light"] #lkb .krow button,:root[data-theme="light"] #lkb .tools button,:root[data-theme="light"] #lkb .sug button{background:rgba(255,253,249,.95);color:var(--fg)}
+:root[data-theme="light"] #lkb .sug .rguide{background:rgba(255,253,249,.7)}
+:root[data-theme="light"] #lkb .sug button.rmodekb{background:rgba(74,44,18,.12)}
+:root[data-theme="light"] #lkb .sug button.rmodekb .rseg span.on{background:#fffdf9}
+/* Botón recoger/desplegar: misma forma siempre, solo cambia de sitio */
+#pm{width:40px;height:40px;flex:none;border-radius:50%}
+.pl.mini #pm,.pl:not(.mini) #pm{width:40px;height:40px}
+
+/* Legibilidad por modo: cada modo con sus colores, superficies sólidas,
+   primario protegido y cristal contenido. Nada translúcido al scroll. */
+:root{--fg:#f6efe6;--mut:#c9bcb0;--pls:#211712;--surf:#211712;--surf2:#2b1f18;--line:rgba(255,240,220,.16)}
+:root[data-theme="gray"]{--fg:#f6f1ea;--mut:#d8cec2;--pls:#3a332d;--surf:#3a332d;--surf2:#463d35;--line:rgba(255,245,230,.2)}
+:root[data-theme="light"]{--fg:#241610;--mut:#5c4a38;--pls:#fffaf2;--surf:#fffaf2;--surf2:#ffffff;--line:rgba(74,44,18,.22)}
+body{color:var(--fg)}
+.mut,.scap,.srow .sval{color:var(--mut)}
+button:not(.nb1):not(.plus):not(.lk):not(.pri):not(.gbtn):not(.gmb):not(.glk),.pill:not(.pri){color:var(--fg)}
+button.pri,.pill.pri,.menu .pri{background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--acf);border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 16px -8px var(--ac)}
+button.on:not(.pri),.pill.on:not(.pri){color:var(--fg)}
+.card,.sgrp,details.acc,.stt,.tro,.exb,.extl,.exg,.exstart,.q,.fl input,.fl select,.nt{background:var(--surf);color:var(--fg);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 16px 32px -22px rgba(0,0,0,.65)}
+:root[data-theme="light"] .card,:root[data-theme="light"] .sgrp,:root[data-theme="light"] details.acc{background:#fffaf2;box-shadow:inset 0 1px 0 #fff,0 16px 30px -22px rgba(74,44,18,.45)}
+.hd,#expv .exhd,#expv{background-color:var(--g3)}
+.nav,#bar{background:var(--pls);color:var(--fg)}
+/* Puerta de acceso: paleta oscura fija, legible en cualquier modo */
+.gate{color:#f6efe6}
+.gate .gbtn{background:linear-gradient(135deg,#f0b46a,#e2896a);color:#1d1008}
+.gate .gmb,.gate .glk{color:#f6efe6;background:transparent;box-shadow:none}
+.gate .glk{color:#f0b46a}
+.gate .gin{color:#f6efe6;background:#241a13}
+/* Perfil público y Explorar: cristal sólido, luz dentro, sin escape */
+.exhero,.publh,.pubsc,button.exk{overflow:hidden;isolation:isolate;background:linear-gradient(160deg,color-mix(in srgb,#fff 10%,var(--pls)),var(--pls) 55%,color-mix(in srgb,#000 10%,var(--pls)));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px var(--line),0 18px 34px -24px rgba(0,0,0,.7)}
+:root[data-theme="light"] .exhero,:root[data-theme="light"] .publh,:root[data-theme="light"] .pubsc,:root[data-theme="light"] button.exk{background:linear-gradient(160deg,#ffffff,#fff6ea 55%,#f3e6d3);color:#241610}
+
+/* Primario y puerta con especificidad ganadora: nunca texto oscuro
+   sobre fondo oscuro ni claro sobre claro, en ningún modo. */
+button.pri:not(.nb1),.pill.pri:not(.nb1),.menu button.pri{background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--acf)}
+button.pri2:not(.nb1),.pill.pri2:not(.nb1){background:var(--ac);color:var(--acf)}
+.gate button.gbtn:not(.nb1){background:linear-gradient(135deg,#f0b46a,#e2896a);color:#1d1008}
+.gate button.gguest:not(.nb1){background:#2b1f18;color:#f6efe6;border:1px solid rgba(255,240,220,.35)}
+.gate button.gmb:not(.nb1),.gate button.glk:not(.nb1){background:#241a13;color:#f6efe6}
+.gate button.glk:not(.nb1){color:#f0b46a}
+
+/* Glass tintado de la casa: transparente con tinte cálido, sin Liquid
+   Glass y sin trazos duros. El borde casi desaparece; la forma la da
+   la luz difusa interior y la sombra suave, contenida en cada pieza. */
+:root{--gtint:rgba(64,42,26,.74);--gtint2:rgba(34,23,16,.86);--gedge:rgba(255,235,210,.09);--ghi:rgba(255,244,226,.13);--line:rgba(255,240,220,.08)}
+:root[data-theme="gray"]{--gtint:rgba(96,85,74,.74);--gtint2:rgba(58,50,43,.88);--gedge:rgba(255,245,230,.11);--ghi:rgba(255,248,238,.14);--line:rgba(255,245,230,.1)}
+:root[data-theme="light"]{--gtint:rgba(255,252,246,.8);--gtint2:rgba(252,241,226,.9);--gedge:rgba(122,82,42,.1);--ghi:rgba(255,255,255,.65);--line:rgba(74,44,18,.1)}
+.card,.sgrp,details.acc,.stt,.tro,.extl,.exg,.exstart,.nt,.qftab{
+  background:linear-gradient(155deg,color-mix(in srgb,#fff 9%,var(--gtint)),var(--gtint) 46%,var(--gtint2));
+  border:1px solid var(--gedge);
+  box-shadow:inset 0 22px 30px -24px var(--ghi),inset 0 -18px 26px -22px rgba(0,0,0,.35),0 18px 34px -24px rgba(0,0,0,.62);
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-theme="light"] .card,:root[data-theme="light"] .sgrp,:root[data-theme="light"] details.acc,:root[data-theme="light"] .qftab{
+  background:linear-gradient(155deg,rgba(255,255,255,.92),var(--gtint) 48%,var(--gtint2));
+  box-shadow:inset 0 22px 30px -24px #fff,inset 0 -18px 26px -24px rgba(122,82,42,.28),0 18px 32px -24px rgba(74,44,18,.42)}
+button:not(.nb1):not(.plus):not(.lk):not(.pri):not(.pri2):not(.gbtn):not(.gmb):not(.glk),.pill:not(.pri):not(.pri2){
+  background:linear-gradient(155deg,color-mix(in srgb,#fff 10%,var(--gtint)),var(--gtint2));
+  border:1px solid var(--gedge);
+  box-shadow:inset 0 16px 22px -18px var(--ghi),inset 0 -12px 18px -16px rgba(0,0,0,.32),0 8px 18px -12px rgba(0,0,0,.55)}
+button:not(.nb1):not(.plus):not(.lk):not(.pri):not(.pri2):not(.gbtn):not(.gmb):not(.glk):active,.pill:not(.pri):not(.pri2):active{
+  box-shadow:inset 0 0 24px -8px rgba(0,0,0,.45),inset 0 14px 20px -18px var(--ghi)}
+/* Activo encendido: icono propio con luz y resplandor contenido */
+button.on:not(.nb1):not(.plus):not(.lk):not(.sw):not(.recb):not(.dot),.pill.on:not(.sw){
+  background:radial-gradient(120% 150% at 50% -25%,color-mix(in srgb,var(--ac) 42%,transparent),transparent 68%),linear-gradient(155deg,color-mix(in srgb,var(--ac) 24%,var(--gtint)),color-mix(in srgb,var(--ac) 12%,var(--gtint2)));
+  border-color:color-mix(in srgb,var(--ac) 42%,transparent);
+  box-shadow:inset 0 18px 24px -18px color-mix(in srgb,var(--ac) 55%,transparent),inset 0 0 22px -10px var(--ac),0 10px 22px -14px var(--ac)}
+button.on .i,.pill.on .i{color:var(--ac);filter:drop-shadow(0 0 5px color-mix(in srgb,var(--ac) 85%,transparent)) drop-shadow(0 0 12px color-mix(in srgb,var(--ac) 45%,transparent));stroke-width:2.3}
+.qftab .pill{border-radius:14px;gap:5px}
+.qftab .pill .i{width:.98rem;height:.98rem;opacity:.72}
+.qftab .pill.on .i{opacity:1}
+.qftab .pill.on .qlb{font-weight:750}
+/* Beats: forma anterior, tarjeta redondeada no ovalada, diseño actual */
+.bt .bb,button.bb{border-radius:16px;overflow:hidden}
+.bt .bb .lcd{border-radius:10px}
+/* Perfil/Explorar en el mismo glass tintado, luz dentro sin trazo */
+.exhero,.publh,.pubsc,button.exk{
+  background:linear-gradient(155deg,color-mix(in srgb,#fff 11%,var(--gtint)),var(--gtint) 50%,var(--gtint2));
+  border:1px solid var(--gedge);
+  box-shadow:inset 0 26px 34px -26px var(--ghi),inset 0 -20px 28px -24px rgba(0,0,0,.35),0 18px 34px -24px rgba(0,0,0,.62)}
+:root[data-theme="light"] .exhero,:root[data-theme="light"] .publh,:root[data-theme="light"] .pubsc,:root[data-theme="light"] button.exk{
+  background:linear-gradient(155deg,rgba(255,255,255,.94),var(--gtint) 52%,var(--gtint2));color:#241610}
+.nav,#bar{background:linear-gradient(180deg,var(--gtint),var(--gtint2));border-top:1px solid var(--gedge)}
+.qftab button.pill:not(.pri),.bt button.bb:not(.pri){border-radius:14px}
+.bt button.bb:not(.pri){border-radius:16px}
+.qftab button.pill{border-radius:14px!important}
+.bt button.bb{border-radius:16px!important}
+/* Texto arriba otra vez: botón visible en su hueco y panel que abre */
+[data-a="pn"][data-v="style"]{display:inline-flex!important}
+.stk #p-style:not([hidden]){display:block!important}
+#lkb .fmtwrap{display:none!important}
+
+/* Teclado en todos los campos: por encima de cualquier capa de la
+   app (invitar a colaborar vive en z 10003 y la puerta en 9999);
+   antes nacía tapado y parecía que no existía. */
+#lkb{z-index:10020}
+body.lkb-field #toast{z-index:10030;bottom:calc(var(--lkbh,300px) + 12px)}
+/* Aire bajo las capas para que nada quede tapado por el teclado */
+body.lkb-field .xovb{padding-bottom:calc(var(--lkbh,300px) + 28px)}
+body.lkb-field .sheet{padding-bottom:calc(var(--lkbh,300px) + 16px)}
+body.lkb-field .ovc{bottom:calc(var(--lkbh,300px) + 12px);max-height:calc(100dvh - var(--lkbh,300px) - 40px)}
+body.lkb-field #pubv,body.lkb-field #publ,body.lkb-field #cxed,body.lkb-field #rted{
+  padding-bottom:calc(var(--lkbh,300px) + 32px)}
+/* Fuera del editor la fila de herramientas respira: idioma y ocultar */
+#lkb .tools button.hidekb{flex:1.4 1 0}
+#lkb .tools button{text-align:center}
+
+/* Colaboraciones privadas: la fila nunca estrangula el título.
+   Antes chip + Cancelar dejaban el texto en una columna letra a letra
+   que escapaba de la tarjeta. Ahora título horizontal a todo el ancho
+   y píldoras en su propia fila, contenidas y alineadas. */
+.pcrow{flex-wrap:wrap;row-gap:8px;column-gap:10px;padding:12px;border:1px solid var(--gedge,var(--line));border-radius:18px;margin-top:10px;background:linear-gradient(155deg,color-mix(in srgb,#fff 8%,var(--gtint,transparent)),var(--gtint2,transparent));overflow:hidden;box-sizing:border-box;max-width:100%}
+.pcrow:first-of-type{border-top:1px solid var(--gedge,var(--line))}
+.pcrow>.pcmain{flex:1 1 100%;min-width:0;max-width:100%;background:none;border:0;border-radius:14px;box-shadow:none;padding:2px}
+.pcrow>.sm1{flex:1 1 calc(100% - 52px);min-width:0}
+.pcrow .sm1{min-width:0;overflow:hidden}
+.pcrow .sm1 b,.pcrow .sm1 .mut{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:normal;max-width:100%}
+.pcrow>.pcchip{flex:0 1 auto;max-width:100%;margin-inline-start:50px;overflow:hidden;text-overflow:ellipsis}
+.pcrow>.pill{flex:0 1 auto;max-width:100%;margin-inline-start:auto;white-space:nowrap}
+.pcrow>.pcacts{flex:1 1 100%;justify-content:flex-end;flex-wrap:wrap}
+.pcres .sm1,.pcbar .sm1{min-width:0;overflow:hidden}
+.pcres .sm1 b,.pcres .sm1 .mut{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+button.pcres,button.pcmain{box-shadow:none}
+/* Colaboraciones: una sola sección con estadísticas */
+.colsec{margin-top:18px;min-width:0;max-width:100%}
+.colsec:first-child{margin-top:2px}
+.colsec>h4{margin:0 0 8px;font-size:.92rem;font-weight:750;color:var(--fg)}
+.colstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.colstat{display:flex;flex-direction:column;gap:2px;align-items:center;text-align:center;padding:10px 4px;border-radius:16px;border:1px solid var(--gedge,var(--line));background:linear-gradient(155deg,color-mix(in srgb,#fff 8%,var(--gtint,transparent)),var(--gtint2,transparent));overflow:hidden;min-width:0}
+.colstat b{font-size:1.15rem;line-height:1.1;color:var(--fg)}
+.colstat span{font-size:.66rem;line-height:1.25;color:var(--mut);overflow-wrap:anywhere}
+.colabbtn{width:100%;box-sizing:border-box;max-width:100%;overflow:hidden;text-align:start}
+.colabbtn .sm1{min-width:0;overflow:hidden}
+.colabbtn .sm1 b,.colabbtn .sm1 .mut{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:360px){.colstats{grid-template-columns:repeat(2,minmax(0,1fr))}.pcrow>.pcchip{margin-inline-start:0}}
+/* Acuerdo de colaboración privada: documento breve, elegante y corporativo */
+.pcagree{flex:1 1 100%;box-sizing:border-box;max-width:100%;margin-top:6px;padding:16px 16px 14px;border-radius:18px;border:1px solid var(--gedge,var(--line));background:linear-gradient(160deg,color-mix(in srgb,#fff 10%,var(--gtint,transparent)),var(--gtint2,transparent));box-shadow:inset 0 20px 26px -22px var(--ghi,transparent),0 14px 28px -22px rgba(0,0,0,.55);overflow:hidden}
+.pcagree-t{display:block;font-size:1rem;font-weight:800;letter-spacing:.01em;color:var(--fg);margin-bottom:6px}
+.pcagree-l{margin:8px 0 12px;padding-inline-start:22px;color:var(--fg);font-size:.88rem;line-height:1.55}
+.pcagree-l li{margin:5px 0;padding-inline-start:2px}
+.pcagree-l li::marker{color:var(--ac);font-weight:800}
+.pcagree-c{display:flex;align-items:flex-start;gap:10px;padding:12px;border-radius:14px;border:1px solid var(--gedge,var(--line));background:color-mix(in srgb,var(--ac) 8%,transparent);color:var(--fg);font-weight:700;font-size:.9rem;line-height:1.4;cursor:pointer}
+.pcagree-c input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--ac)}
+.pcagree-done{color:var(--ac);font-weight:700}
+.pctracksec{margin-top:12px;min-width:0;max-width:100%}
+.pctrack{max-width:100%;white-space:normal}
+button[disabled].pill{opacity:.45}
+
+/* Reproductor de pista privada: controles básicos, glass tintado */
+.pcplayer{flex:1 1 100%;box-sizing:border-box;max-width:100%;min-width:0;margin-top:10px;padding:14px;border-radius:20px;border:1px solid var(--gedge,var(--line));background:linear-gradient(155deg,color-mix(in srgb,#fff 9%,var(--gtint,transparent)),var(--gtint2,transparent));box-shadow:inset 0 18px 24px -22px var(--ghi,transparent),0 14px 28px -24px rgba(0,0,0,.55);overflow:hidden;color:var(--fg)}
+.pcplayer.on{box-shadow:inset 0 18px 24px -22px var(--ghi,transparent),0 0 0 1px color-mix(in srgb,var(--ac) 35%,transparent),0 16px 32px -24px rgba(0,0,0,.6)}
+.pcp-top{display:flex;align-items:center;gap:10px;min-width:0}
+.pcp-top>.i{flex:none;color:var(--ac)}
+.pcp-top .sm1{min-width:0;overflow:hidden}
+.pcp-top .sm1 b,.pcp-top .sm1 .mut{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcp-bar{-webkit-appearance:none;appearance:none;display:block;width:100%;height:10px;margin:14px 0 6px;border-radius:999px;border:1px solid var(--gedge,var(--line));background:linear-gradient(90deg,var(--ac) var(--pcp,0%),color-mix(in srgb,var(--fg) 14%,transparent) var(--pcp,0%));overflow:hidden;cursor:pointer}
+.pcp-bar::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;background:var(--fg);border:2px solid var(--ac);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.pcp-bar::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--fg);border:2px solid var(--ac)}
+.pcp-bar[disabled]{opacity:.45}
+.pcp-time{display:flex;justify-content:space-between;font-size:.78rem;color:var(--mut);font-variant-numeric:tabular-nums}
+.pcp-ctl{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px}
+.pcp-ctl .ib{position:relative;border-radius:999px}
+.pcp-ctl .ib.big{width:56px;height:56px;color:var(--onac,#1a1208);background:linear-gradient(155deg,color-mix(in srgb,#fff 22%,var(--ac)),var(--ac));box-shadow:0 10px 22px -12px var(--ac),inset 0 1px 0 rgba(255,255,255,.45)}
+.pcp-ctl .skn{position:absolute;inset:0;display:grid;place-items:center;font-size:.58rem;font-weight:800;pointer-events:none}
+.pcp-ctl button[disabled]{opacity:.45}
+.pcacts .pcplayer{margin-top:6px}
+.pl #mkb,.pl #mk{display:none!important}
+.pl #bstop{position:relative}
+@media (max-width:360px){.pcp-ctl{gap:6px}.pcp-ctl .ib.big{width:52px;height:52px}}
