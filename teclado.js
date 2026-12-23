@@ -161,8 +161,17 @@ document.addEventListener("click",function(e){
 /* ---------- sugerencias de rima, quitables ---------- */
 function rhymeSugs(){
   try{
-    if(typeof rsrc!=="function"||typeof rhFind!=="function")return[];
-    var r=rsrc();if(!r.sel)return[];
+    if(typeof rhFind!=="function")return[];
+    /* La rima sugerida viene de la última palabra escrita del
+       documento, no de la selección ni de la línea del cursor. */
+    var lines=(ta()?ta().textContent:"").split("\n"),sel="";
+    for(var li=lines.length-1;li>=0&&!sel;li--){
+      if(typeof isTag==="function"&&isTag(lines[li]))continue;
+      sel=(typeof lastW==="function")?lastW(lines[li]):"";
+      if(sel.length<2)sel="";
+    }
+    if(!sel)return[];
+    var r={sel:sel};
     var lang=(typeof wlang==="function")?wlang():"es";
     /* Asonantes siempre disponibles para el interruptor, sin tocar el ajuste de la app. */
     var prevMode;try{prevMode=S.rmode;S.rmode="a"}catch(e2){}
