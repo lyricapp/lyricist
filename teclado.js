@@ -399,8 +399,9 @@ function resolveKey(e,b){
   return best;
 }
 /* Lupa elegante sobre la tecla pulsada: flota, no desplaza nada. */
-var loupeEl=null;
+var loupeEl=null,loupeAt=0,loupeHideT=0;
 function showLoupe(b){
+  clearTimeout(loupeHideT);
   if(!kbSet.lupa||!b||!dock){hideLoupe();return}
   var label=b.dataset.k==="space"?"␣":b.dataset.k==="del"?"⌫":b.dataset.k==="may"?(mayLock?"⇪":"⇧"):
     b.dataset.k==="ch"?(may||mayLock?b.dataset.v.toUpperCase():b.dataset.v):(b.textContent||"").trim();
@@ -408,7 +409,11 @@ function showLoupe(b){
   if(!loupeEl){loupeEl=document.createElement("div");loupeEl.className="kbloupe";
     loupeEl.setAttribute("aria-hidden","true")}
   if(loupeEl.parentNode!==dock)dock.appendChild(loupeEl);
-  loupeEl.classList.remove("on");loupeEl.textContent=label;
+  /* Si ya estaba visible (toques seguidos), no se apaga para
+     volver a encenderse: se mueve a la tecla nueva sin parpadeo. */
+  var wasOn=loupeEl.classList.contains("on");
+  if(!wasOn)loupeEl.classList.remove("on");
+  loupeEl.textContent=label;
   /* Sobre la tecla tocada, medido en el momento y contando el
      desplazamiento interno del dock: ni una fila más arriba. */
   var dr=dock.getBoundingClientRect(),br=b.getBoundingClientRect();
@@ -416,9 +421,23 @@ function showLoupe(b){
   loupeEl.style.left=Math.max(6,Math.min(br.left-dr.left+dock.scrollLeft+br.width/2-w/2,dr.width-w-6))+"px";
   loupeEl.style.top=(br.top-dr.top+dock.scrollTop-h-8)+"px";
   loupeEl.style.bottom="auto";
-  requestAnimationFrame(function(){if(loupeEl)loupeEl.classList.add("on")});
+  /* Al instante, sin esperar al siguiente fotograma: con la espera
+     y un fundido lento, un toque rápido soltaba antes de que la
+     lupa llegara a verse y solo se notaba cada dos toques. */
+  void loupeEl.offsetWidth;
+  loupeEl.classList.add("on");loupeAt=Date.now();
 }
-function hideLoupe(){if(loupeEl)loupeEl.classList.remove("on")}
+function hideLoupe(){
+  if(!loupeEl)return;
+  /* Cada toque se ve: si el dedo soltó enseguida, la lupa aguanta
+     un instante mínimo antes de irse. El siguiente toque cancela
+     esta salida y la reengancha sobre su tecla. */
+  var left=120-(Date.now()-loupeAt);
+  clearTimeout(loupeHideT);
+  if(left>0&&loupeEl.classList.contains("on")){
+    loupeHideT=setTimeout(function(){if(loupeEl)loupeEl.classList.remove("on")},left);
+  }else loupeEl.classList.remove("on");
+}
 
 /* ---------- capas del teclado ---------- */
 var LAYOUTS={
