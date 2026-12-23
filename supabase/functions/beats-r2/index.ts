@@ -83,7 +83,7 @@ async function presign(method: string, key: string, expires: number, contentType
 
 // Petición firmada por cabecera, solo para uso interno de la función
 // (comprobar existencia, listar la carpeta propia y fijar CORS).
-async function r2Fetch(method: string, key: string, query = "", body?: string, contentType?: string): Promise<Response> {
+async function r2Fetch(method: string, key: string, query = "", body?: string, contentType?: string, extra?: Record<string, string>): Promise<Response> {
   const host = new URL(R2_ENDPOINT).host;
   const now = new Date();
   const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, "");
@@ -96,6 +96,7 @@ async function r2Fetch(method: string, key: string, query = "", body?: string, c
     "x-amz-date": amzDate,
   };
   if (contentType) headers["content-type"] = contentType;
+  if (extra) Object.assign(headers, extra);
   const signedHeaders = Object.keys(headers).sort().join(";");
   const canonicalHeaders = Object.keys(headers).sort().map((h) => `${h}:${headers[h]}\n`).join("");
   const canonicalUri = "/" + R2_BUCKET + (key ? "/" + key.split("/").map(uriEncode).join("/") : "");
@@ -135,12 +136,14 @@ async function canRead(uid: string, area: string, path: string): Promise<boolean
   if (area === "library") {
     const { data } = await admin.from("private_collabs")
       .select("owner_id,guest_id,status,agreement_at")
-      .eq("track_path", base).eq("guest_id", uid)
+      .eq("track_path", base)
       .in("status", ["pending", "active"])
-      .not("agreement_at", "is", null)
       .limit(1);
     if (!data || !data.length) return false;
-    return !(await blocked(data[0].owner_id, uid));
+    const c = data[0];
+    if (uid === c.owner_id) return !(await blocked(c.owner_id, c.guest_id));
+    if (uid !== c.guest_id || !c.agreement_at) return false;
+    return !(await blocked(c.owner_id, uid));
   }
   if (area === "published") {
     const { data } = await admin.from("beats").select("id").eq("path", base).limit(1);
@@ -208,6 +211,74 @@ Deno.serve(async (req) => {
       token = next[1];
     }
     return json({ ok: true, names });
+  }
+
+  // Confirma el audio nuevo de una colaboración: lo copia al mismo
+  // puesto/ruta del anterior solo tras la subida correcta del temporal,
+  // actualiza la fila y elimina el temporal. El anterior queda intacto
+  // si algo falla antes de la copia.
+  if (action === "pc-commit-track") {
+    const collabId = String(body.collabId ?? "");
+    const temp = String(body.tempPath ?? "");
+    const name = String(body.name ?? "").slice(0, 160);
+    const mime = String(body.mime ?? "").slice(0, 80);
+    const size = Number(body.size ?? 0);
+    if (!/^[0-9a-f-]{36}$/.test(collabId) || !temp.startsWith(uid + "/pc-tmp-") || !PATH_RE.test(temp)) {
+      return json({ error: "bad_path" }, 400);
+    }
+    if (!Number.isFinite(size) || size <= 0 || size > MAX_BYTES) return json({ error: "too_big" }, 413);
+    const { data: c } = await admin.from("private_collabs")
+      .select("owner_id,guest_id,status,track_path,agreement_at").eq("id", collabId).maybeSingle();
+    if (!c || (uid !== c.owner_id && uid !== c.guest_id)) return json({ error: "forbidden" }, 403);
+    if (c.status !== "pending" && c.status !== "active") return json({ error: "not_active" }, 409);
+    if (uid === c.guest_id && c.status !== "active") return json({ error: "not_active" }, 409);
+    if (await blocked(c.owner_id, c.guest_id)) return json({ error: "blocked" }, 403);
+    if (!(await exists(`library/${temp}`))) return json({ error: "not_found" }, 404);
+    const slot = c.track_path && c.track_path.includes("/pc-")
+      ? c.track_path : `${c.owner_id}/pc-${collabId}`;
+    const copy = async (from: string, to: string) => {
+      const r = await r2Fetch("PUT", to, "", undefined, undefined,
+        { "x-amz-copy-source": `/${R2_BUCKET}/${from}` });
+      return r.ok;
+    };
+    if (!(await copy(`library/${temp}`, `library/${slot}`))) {
+      return json({ error: "storage" }, 502);
+    }
+    const hasPlay = await exists(`library/${temp}.play.mp3`);
+    if (hasPlay) await copy(`library/${temp}.play.mp3`, `library/${slot}.play.mp3`);
+    else await r2Fetch("DELETE", `library/${slot}.play.mp3`);
+    const upd: Record<string, unknown> = {
+      track_path: slot, track_name: name, track_mime: mime,
+      track_size: size, track_by: uid,
+    };
+    if (uid === c.owner_id && c.track_path !== slot) {
+      upd.agreement_at = null; upd.agreement_version = null;
+    }
+    const { error } = await admin.from("private_collabs").update(upd).eq("id", collabId);
+    if (error) return json({ error: "db" }, 502);
+    await r2Fetch("DELETE", `library/${temp}`);
+    await r2Fetch("DELETE", `library/${temp}.play.mp3`);
+    return json({ ok: true, path: slot });
+  }
+
+  // Borra el audio anterior de una colaboración solo cuando ya no es el
+  // vigente y es una copia propia de la colaboración (pc-), nunca un
+  // beat de la biblioteca de un artista.
+  if (action === "pc-delete-prev") {
+    const collabId = String(body.collabId ?? "");
+    const prev = String(body.path ?? "");
+    if (!/^[0-9a-f-]{36}$/.test(collabId) || !PATH_RE.test(prev) || !prev.includes("/pc-")) {
+      return json({ error: "bad_path" }, 400);
+    }
+    const { data } = await admin.from("private_collabs")
+      .select("owner_id,guest_id,track_path").eq("id", collabId).maybeSingle();
+    if (!data || (uid !== data.owner_id && uid !== data.guest_id)) {
+      return json({ error: "forbidden" }, 403);
+    }
+    if (data.track_path === prev) return json({ error: "still_current" }, 409);
+    const r1 = await r2Fetch("DELETE", `library/${prev}`);
+    const r2 = await r2Fetch("DELETE", `library/${prev}.play.mp3`);
+    return json({ ok: r1.ok || r1.status === 404, playOk: r2.ok || r2.status === 404 });
   }
 
   const area = String(body.area ?? "");

@@ -9775,7 +9775,6 @@ errArtist:["Esa persona no es un artista público","That person isn't a public a
 errMany:["Tienes demasiadas invitaciones pendientes","Too many pending invitations","待处理邀请过多","لديك دعوات معلّقة كثيرة","Terlalu banyak undangan tertunda","Trop d'invitations en attente"],
 errBig:["La canción es demasiado grande para compartirla","The song is too large to share","歌曲太大，无法分享","الأغنية كبيرة جدًا للمشاركة","Lagu terlalu besar untuk dibagikan","La chanson est trop grande pour être partagée"],
 errDup:["Ya tienes una colaboración en curso con esa persona","You already have a collaboration going with that person","你已经与该用户有正在进行的合作","لديك تعاون جارٍ مع هذا الشخص","Kamu sudah punya kolaborasi berjalan dengan orang itu","Tu as déjà une collaboration en cours avec cette personne"],
-errDup:["Ya hay una colaboración abierta con esa persona en esta canción","There's already an open collaboration with them on this song","已与该人有进行中的合作","يوجد تعاون مفتوح معه في هذه الأغنية","Sudah ada kolaborasi terbuka dengannya di lagu ini","Une collaboration est déjà ouverte avec cette personne"],
 errEmpty:["Escribe algo en la canción antes de publicarla","Write something in the song before publishing","发布前先写点内容","اكتب شيئًا في الأغنية قبل نشرها","Tulis sesuatu dulu sebelum menerbitkan","Écris quelque chose avant de publier"],
 errGen:["No se pudo completar. Inténtalo otra vez.","Couldn't complete that. Try again.","未能完成。请重试。","تعذّر الإتمام. حاول مجددًا.","Tidak berhasil. Coba lagi.","Impossible de terminer. Réessaie."],
 k_invite:["te invita a colaborar en privado","invites you to a private collaboration","邀请你私密合作","يدعوك لتعاون خاص","mengundangmu kolaborasi pribadi","t'invite à une collaboration privée"],
@@ -9803,6 +9802,11 @@ trackRemove:["Retirar pista","Remove track","移除音轨","إزالة المق�
 trackNone:["Aún no hay pista asociada. Compártela para que pueda escucharla aquí, solo dentro de esta colaboración.","No associated track yet. Share it so they can listen here, only within this collaboration.","尚无关联音轨。分享后对方可在此聆听，仅限本合作。","لا يوجد مقطع مرتبط بعد. شاركه ليستمع إليه هنا، داخل هذا التعاون فقط.","Belum ada trek terkait. Bagikan agar ia bisa mendengarkannya di sini, hanya dalam kolaborasi ini.","Aucune piste associée pour l'instant. Partage-la pour qu'il puisse l'écouter ici, uniquement dans cette collaboration."],
 trackPick:["Elige la pista de tu biblioteca","Choose the track from your library","从你的资料库选择音轨","اختر المقطع من مكتبتك","Pilih trek dari perpustakaanmu","Choisis la piste dans ta bibliothèque"],
 trackShared:["Pista compartida. Solo podrá escucharla dentro de esta colaboración.","Track shared. They can only listen to it within this collaboration.","音轨已分享。对方只能在本合作内聆听。","تمت مشاركة المقطع. لن يستمع إليه إلا داخل هذا التعاون.","Trek dibagikan. Ia hanya bisa mendengarkannya dalam kolaborasi ini.","Piste partagée. Il ne pourra l'écouter que dans cette collaboration."],
+trackDownload:["Descargar audio","Download audio","下载音频","تنزيل الصوت","Unduh audio","Télécharger l'audio"],
+trackReplaceT:["Sustituir el audio","Replace the audio","替换音频","استبدال الصوت","Ganti audio","Remplacer l'audio"],
+trackReplaceQ:["¿Quieres sustituir «{a}» por «{b}»? El nuevo ocupará el mismo puesto y «{a}» se eliminará para no tenerlo almacenado.","Replace “{a}” with “{b}”? The new one takes the same slot and “{a}” will be deleted so it is not kept stored.","用「{b}」替换「{a}」？新音频占用同一位置，「{a}」将被删除，不再存储。","استبدال «{a}» بـ«{b}»؟ سيأخذ الجديد المكان نفسه وسيُحذف «{a}» حتى لا يبقى مخزنًا.","Ganti “{a}” dengan “{b}”? Yang baru menempati tempat yang sama dan “{a}” akan dihapus agar tidak tersimpan.","Remplacer « {a} » par « {b} » ? Le nouveau prend la même place et « {a} » sera supprimé pour ne pas le garder stocké."],
+trackReplaceYes:["Sí, sustituir y eliminar el anterior","Yes, replace and delete the previous one","是，替换并删除旧音频","نعم، استبدل واحذف السابق","Ya, ganti dan hapus yang lama","Oui, remplacer et supprimer l'ancien"],
+trackReplaced:["Audio sustituido. El anterior se eliminó.","Audio replaced. The previous one was deleted.","音频已替换，旧音频已删除。","تم استبدال الصوت وحذف السابق.","Audio diganti. Yang lama dihapus.","Audio remplacé. L'ancien a été supprimé."],
 trackFail:["No se pudo cargar la pista. Inténtalo otra vez.","The track could not be loaded. Try again.","无法加载音轨。请重试。","تعذّر تحميل المقطع. حاول مجددًا.","Trek tidak dapat dimuat. Coba lagi.","La piste n'a pas pu se charger. Réessaie."],
 k_ended:["terminó la colaboración","ended the collaboration","结束了合作","أنهى التعاون","mengakhiri kolaborasi","a terminé la collaboration"]
 };
@@ -9857,9 +9861,11 @@ async function pcShareTrack(collabId,libId){
   const ab=await aget(libId);if(!ab)throw new Error("pc_bad_track");
   const blob=ab instanceof Blob?ab:new Blob([ab],{type:l.mime||"audio/mpeg"});
   if(blob.size>52428800)throw new Error("pc_too_big");
-  const path=UID+"/"+libId;
-  await window.r2Beat.upload("library",path,blob);
-  await pcRpc("pc_set_track",{p_id:collabId,p_path:path,p_name:String(l.name||"").slice(0,160),p_mime:String(blob.type||l.mime||"").slice(0,80),p_size:blob.size});
+  const temp=UID+"/pc-tmp-"+collabId+"-"+Date.now();
+  await window.r2Beat.upload("library",temp,blob);
+  try{
+    await window.r2Beat.call({action:"pc-commit-track",collabId,tempPath:temp,name:String(l.name||"").slice(0,160),mime:String(blob.type||l.mime||"").slice(0,80),size:blob.size});
+  }catch(e){try{await window.r2Beat.remove("library",temp)}catch(x){}throw e}
 }
 function pcSv(cid,txt){const e=document.querySelector('[data-pcsv="'+cid+'"]');if(e)e.textContent=txt}
 const PC={rows:[],inv:[],loaded:false,_p:null,_tm:{},_uid:null,_st:null,
@@ -9942,20 +9948,21 @@ window.pcInfoSec=s=>{
 function pcTrackSec(s){
   const own=pcIsOwner(s),st=s._pc.status;
   if(st==="ended"||st==="declined")return "";
-  if(own){
-    const lib=(S.lib||[]).filter(l=>l&&l.id&&!l.video);
-    const opts=lib.map(l=>`<option value="${esc(l.id)}">${esc(l.name||"Beat")}</option>`).join("");
-    return `<div class="pctracksec"><div class="cap">${ic("wave")}${pct("trackT")}</div>${s._pc.track_path?`<div class="row pcrow2">${pcTrackBtn(s.id,s._pc.track_path,s._pc.track_name,true)}<button class="pill sm" data-a="pcxtrackrm" data-id="${s.id}">${pct("trackRemove")}</button></div>`:`<p class="mut pcnote">${pct("trackNone")}</p>`}${lib.length?`<label class="fl">${pct("trackPick")}<select id="pctracksel-${s.id}">${opts}</select></label><div class="row pcrow2"><button class="pill" data-a="pcxtrackshare" data-id="${s.id}">${ic("send")}${s._pc.track_path?pct("trackChange"):pct("trackShare")}</button></div>`:""}</div>`;
-  }
-  if(!s._pc.track_path)return "";
-  const agreed=!!s._pc.agreement_at;
-  return `<div class="pctracksec"><div class="cap">${ic("wave")}${pct("trackT")}</div>${agreed?"":pcAgreeHTML(s.id,null)}<div class="row pcrow2">${pcTrackBtn(s.id,s._pc.track_path,s._pc.track_name,agreed)}</div>${agreed?`<p class="mut pcnote pcagree-done">${pct("agreeDone")} · ${esc(new Date(s._pc.agreement_at).toLocaleDateString())}</p>`:""}</div>`;
+  const agreed=own||!!s._pc.agreement_at;
+  const canUp=own||st==="active";
+  const lib=(S.lib||[]).filter(l=>l&&l.id&&!l.video);
+  const opts=lib.map(l=>`<option value="${esc(l.id)}">${esc(l.name||"Beat")}</option>`).join("");
+  const cur=s._pc.track_path?`<div class="row pcrow2">${pcTrackBtn(s.id,s._pc.track_path,s._pc.track_name,agreed)}<button class="pill sm" data-a="pcxtrackdl" data-id="${s.id}" data-path="${esc(s._pc.track_path)}" data-name="${esc(s._pc.track_name||"audio")}"${agreed?"":" disabled"}>${ic("down")}${pct("trackDownload")}</button>${canUp?`<button class="pill sm" data-a="pcxtrackrm" data-id="${s.id}">${pct("trackRemove")}</button>`:""}</div>`:`<p class="mut pcnote">${pct("trackNone")}</p>`;
+  const up=canUp&&lib.length?`<label class="fl">${pct("trackPick")}<select id="pctracksel-${s.id}">${opts}</select></label><div class="row pcrow2"><button class="pill" data-a="pcxtrackshare" data-id="${s.id}">${ic("send")}${s._pc.track_path?pct("trackChange"):pct("trackShare")}</button></div>`:"";
+  const agree=(!own&&s._pc.track_path&&!s._pc.agreement_at)?pcAgreeHTML(s.id,null):((!own&&s._pc.agreement_at)?`<p class="mut pcnote pcagree-done">${pct("agreeDone")} · ${esc(new Date(s._pc.agreement_at).toLocaleDateString())}</p>`:"");
+  if(!s._pc.track_path&&!canUp)return "";
+  return `<div class="pctracksec"><div class="cap">${ic("wave")}${pct("trackT")}</div>${agree}${cur}${up}</div>`;
 }
 window.pcInviteBtn=s=>(pcSigned()&&!GUEST&&!LST())?`<button class="pill" data-a="pcxinv" data-id="${s.id}">${ic("send")}${pct("invite")}</button>`:"";
 window.pcCard=()=>{
   if(!pcSigned()||GUEST||LST())return"";
   if(!PC.loaded&&!PC._p)PC.load().then(()=>{if((V.name==="web"||V.name==="artist")&&!V.modal)render()});
-  const inv=PC.inv||[],rows=PC.rows||[];
+  const inv=PC.inv||[],rows=(PC.rows||[]).filter(x=>x._pc.status==="pending"||x._pc.status==="active");
   const invH=inv.map(i=>`<div class="pcrow"><span class="pcav">${avIn(pcOkPh(i.owner_photo)?i.owner_photo:"",i.owner_name||i.owner_handle,ic("user"))}</span><span class="sm1"><b>${esc(i.title||t("untitled"))}</b><span class="mut">@${esc(i.owner_handle)} ${pct("invFrom")}</span></span><span class="pcacts">${pcTrackBtn(i.id,i.track_path,i.track_name,!!i.agreement_at)}<button class="pill sm pri2" data-a="pcxacc" data-id="${i.id}"${i.agreement_at?"":" disabled"}>${pct("accept")}</button><button class="pill sm" data-a="pcxdec" data-id="${i.id}">${pct("decline")}</button></span>${pcAgreeHTML(i.id,i.agreement_at)}</div>`).join("");
   const rowH=rows.map(s=>{
     const o=pcOther(s),own=pcIsOwner(s),st=s._pc.status;
@@ -10013,6 +10020,11 @@ window.pcxModal=m=>{
     m.innerHTML=`<div class="sheet">${head(pend?pct("cancelInv"):pct("end"))}<p class="mut pcnote"><b>${esc(s.title||t("untitled"))}</b> — ${pend?pct("cancelQ"):(own?pct("endOwner"):pct("endGuest"))}</p><div class="row pcrow2"><button class="pill pri2" data-a="pcxend2" data-id="${s.id}" data-v="copy">${ic("copy")}${pct("endCopy")}</button><button class="pill" data-a="pcxend2" data-id="${s.id}" data-v="nocopy">${pct("endNoCopy")}</button></div></div>`;
     return;
   }
+  if(X.mode==="trackwarn"){
+    const q=pct("trackReplaceQ").replaceAll("{a}",esc(X.oldName||"audio")).replaceAll("{b}",esc(X.newName||"audio"));
+    m.innerHTML=`<div class="sheet">${head(pct("trackReplaceT"))}<p class="mut pcnote">${q}</p><div class="row pcrow2"><button class="pill pri2" data-a="pcxtrackgo" data-id="${X.cid}">${pct("trackReplaceYes")}</button><button class="pill" data-a="mclose">${pct("cancel")}</button></div></div>`;
+    return;
+  }
   if(X.mode==="unpub"){
     const s=PC.get(X.cid);
     m.innerHTML=`<div class="sheet">${head(pct("unpub"))}<p class="mut pcnote">${pct("unpubQ")}</p><div class="row pcrow2"><button class="pill pri2" data-a="pcxunpub2" data-id="${X.cid}">${pct("unpub")}</button><button class="pill" data-a="mclose">${pct("cancel")}</button></div></div>`;
@@ -10057,10 +10069,30 @@ Object.assign(A,{
   pcxtrack:(id,v,el)=>{const b=el||document.querySelector(`[data-a="pcxtrack"][data-id="${id}"]`);if(b&&!b.disabled)pcPlayTrack(b,id,b.dataset.path)},
   pcxtrackshare:async id=>{
     const sel=document.getElementById("pctracksel-"+id);if(!sel||!sel.value)return;
+    const row=PC.get(id),lib=(S.lib||[]).find(l=>l.id===sel.value);
+    if(row&&row._pc.track_path){
+      V.pcx={mode:"trackwarn",cid:id,libId:sel.value,oldName:row._pc.track_name||"audio",newName:(lib&&lib.name)||"audio"};
+      V.modal="pcx";modal();return;
+    }
     try{await pcShareTrack(id,sel.value);msgOk(pct("trackShared"));await PC.load(true);render()}catch(e){msgErr(pcErr(e))}
   },
+  pcxtrackgo:async id=>{
+    const X=V.pcx;if(!X||!X.libId)return;
+    try{await pcShareTrack(id,X.libId);V.modal=null;modal();msgOk(pct("trackReplaced"));await PC.load(true);render()}catch(e){msgErr(pcErr(e))}
+  },
+  pcxtrackdl:async(id,v,el)=>{
+    try{
+      const r=await window.r2Beat.download("library",el.dataset.path,false);
+      const blob=await r.blob();const url=URL.createObjectURL(blob);
+      const a=document.createElement("a");a.href=url;a.download=el.dataset.name||"audio";
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),4000);
+    }catch(e){msgErr(pct("trackFail"))}
+  },
   pcxtrackrm:async id=>{
-    try{await pcRpc("pc_clear_track",{p_id:id});await PC.load(true);render()}catch(e){msgErr(pcErr(e))}
+    try{const old=await pcRpc("pc_clear_track",{p_id:id});
+      if(old&&old.includes("/pc-")){try{await window.r2Beat.call({action:"pc-delete-prev",collabId:id,path:old})}catch(e){}}
+      await PC.load(true);render()}catch(e){msgErr(pcErr(e))}
   },
   pcxopen:async id=>{await PC.load(true);if(!PC.get(id)){msgErr(pct("gone"));if(V.name==="web")render();return}openSong(id)},
   pcxprop:async id=>{try{await pcRpc("pc_propose_publish",{p_id:id});await pcAfter(id)}catch(e){msgErr(pcErr(e))}},
@@ -10075,6 +10107,7 @@ Object.assign(A,{
     try{
       if(v==="copy"&&s)pcSaveCopy(s);
       await pcRpc("pc_end",{p_id:id});
+      PC.rows=(PC.rows||[]).filter(x=>x.id!==id);PC.inv=(PC.inv||[]).filter(x=>x.id!==id);
       pcDropLocal(id);
       V.modal=null;modal();msgOk(v==="copy"?pct("copied"):pct("ended"));
       await PC.load(true);V.name="web";V.menu=false;render();scrollTo(0,0);
