@@ -184,8 +184,8 @@ function rhymeSugs(){
     var repeated=(counts[sel]||0)>1||(f.own||[]).concat(f.c||[],f.a||[]).some(function(w){return w.toLowerCase()!==sel&&counts[w.toLowerCase()]});
     var out=[],kind=rimaMode==="c"?"consonante":"asonante";
     (rimaMode==="c"?(f.c||[]):(f.a||[])).forEach(function(w){
-      /* Solo rimas no usadas aún en esta hoja. */
-      if(out.length<14&&w.toLowerCase()!==sel&&!counts[w.toLowerCase()]&&!out.some(function(o){return o.w===w}))
+      /* Solo rimas no usadas aún en esta hoja; mínimo 30 cuando haya. */
+      if(out.length<40&&w.toLowerCase()!==sel&&!counts[w.toLowerCase()]&&!out.some(function(o){return o.w===w}))
         out.push({w:w,kind:kind});
     });
     out.repeated=repeated;
