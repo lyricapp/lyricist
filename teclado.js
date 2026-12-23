@@ -181,14 +181,16 @@ function rhymeSugs(){
     var counts={};(ta()?ta().textContent:"").toLowerCase().split(/[^\p{L}]+/u).forEach(function(w){if(w)counts[w]=(counts[w]||0)+1});
     var sel=r.sel.toLowerCase();
     /* Repetida: la palabra ya salió o una rima suya ya está en la hoja. */
-    var repeated=(counts[sel]||0)>1||(f.own||[]).concat(f.c||[],f.a||[]).some(function(w){return w.toLowerCase()!==sel&&counts[w.toLowerCase()]});
+    var fam={};fam[sel]=1;(f.own||[]).concat(f.c||[],f.a||[]).forEach(function(w){fam[w.toLowerCase()]=1});
+    var repCount=Object.keys(fam).reduce(function(n,w){return n+(counts[w]||0)},0);
+    var repeated=repCount>1;
     var out=[],kind=rimaMode==="c"?"consonante":"asonante";
     (rimaMode==="c"?(f.c||[]):(f.a||[])).forEach(function(w){
       /* Solo rimas no usadas aún en esta hoja; mínimo 30 cuando haya. */
       if(out.length<40&&w.toLowerCase()!==sel&&!counts[w.toLowerCase()]&&!out.some(function(o){return o.w===w}))
         out.push({w:w,kind:kind});
     });
-    out.repeated=repeated;
+    out.repeated=repeated;out.repCount=repCount;
     return out;
   }catch(e){return[]}
 }
@@ -207,7 +209,7 @@ function paintSug(){
     var syl="";try{if(typeof sylLine==="function")syl=sylLine(o.w,"es")}catch(e){}
     return '<button data-k="sug" data-v="'+esc(o.w)+'" class="rpill'+(i===0?" hot":"")+'" aria-label="'+esc(o.w)+(syl?", "+syl+" sílabas":"")+'"><b>'+esc(o.w)+(syl?'<sup>'+esc(syl)+'</sup>':"")+'</b></button>';
   }).join("");
-  var guide='<span class="rguide'+(s.repeated?" lit":"")+'" title="Luz encendida: esta rima ya se repitió en la hoja"><i></i><small>'+(s.repeated?"repetida":"nueva")+'</small></span>'+
+  var guide='<span class="rguide '+(s.repeated?"red":"green")+'" title="'+(s.repeated?"Red flag: la última rima ya se repitió en la hoja":"Green flag: la última rima es nueva en la hoja")+'" aria-label="'+(s.repeated?"Última rima repetida":"Última rima nueva")+'"><i></i>'+(s.repeated&&s.repCount>1?'<sup aria-label="aparece '+s.repCount+' veces">×'+s.repCount+'</sup>':"")+'<small>'+(s.repeated?"repetida":"nueva")+'</small></span>'+
     '<button data-k="rimamode" class="rmodekb" role="switch" aria-checked="'+(rimaMode==="a")+'" aria-label="Rimas consonantes o asonantes"><span class="rico" aria-hidden="true">⇄</span><span class="rseg"><span class="'+(rimaMode==="c"?"on":"")+'">conso</span><span class="'+(rimaMode==="a"?"on":"")+'">aso</span></span></button>';
   box.innerHTML='<div class="sug">'+guide+(cells||'<button data-k="hidrimas" class="rpill"><b>—</b></button>')+
     '<button data-k="hidrimas" class="rhide" aria-label="Quitar sugerencias"><b>⌄</b></button></div>';
