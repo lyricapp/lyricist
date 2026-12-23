@@ -159,16 +159,17 @@ document.addEventListener("click",function(e){
 },true);
 
 /* ---------- sugerencias de rima, quitables ---------- */
+var rhymeKeyCache={};
 function rhymeSugs(){
   try{
     if(typeof rhFind!=="function")return[];
     /* La rima sugerida viene de la última palabra escrita del
        documento, no de la selección ni de la línea del cursor. */
-    var lines=(ta()?ta().textContent:"").split("\n"),sel="";
+    var lines=(ta()?ta().textContent:"").split("\n"),sel="",selLine=-1;
     for(var li=lines.length-1;li>=0&&!sel;li--){
       if(typeof isTag==="function"&&isTag(lines[li]))continue;
       sel=(typeof lastW==="function")?lastW(lines[li]):"";
-      if(sel.length<2)sel="";
+      if(sel.length<2)sel="";else selLine=li;
     }
     if(!sel)return[];
     var r={sel:sel};
@@ -177,20 +178,43 @@ function rhymeSugs(){
     var prevMode;try{prevMode=S.rmode;S.rmode="a"}catch(e2){}
     var f=rhFind(r.sel,lang);
     try{if(prevMode!==undefined)S.rmode=prevMode}catch(e2){}
-    if(!f)return[];
-    var counts={};(ta()?ta().textContent:"").toLowerCase().split(/[^\p{L}]+/u).forEach(function(w){if(w)counts[w]=(counts[w]||0)+1});
     var sel=r.sel.toLowerCase();
-    /* Repetida: la palabra ya salió o una rima suya ya está en la hoja. */
-    var fam={};fam[sel]=1;(f.own||[]).concat(f.c||[],f.a||[]).forEach(function(w){fam[w.toLowerCase()]=1});
-    var repCount=Object.keys(fam).reduce(function(n,w){return n+(counts[w]||0)},0);
-    var repeated=repCount>1;
+    /* La última palabra se compara solo con las últimas palabras de
+       los versos anteriores ya escritos, nunca con las rimas
+       sugeridas ni con palabras sueltas de mitad de verso. Repetida
+       si ella misma o una rima suya ya cerró un verso anterior. */
+    var written=[];
+    lines.forEach(function(ln){
+      if(typeof isTag==="function"&&isTag(ln))return;
+      ln.toLowerCase().split(/[^\p{L}]+/u).forEach(function(w){if(w)written.push(w)});
+    });
+    var counts={};written.forEach(function(w){counts[w]=(counts[w]||0)+1});
+    var prior=[];
+    for(var pi=0;pi<selLine;pi++){
+      if(typeof isTag==="function"&&isTag(lines[pi]))continue;
+      var pw=(typeof lastW==="function")?lastW(lines[pi]):"";
+      if(pw.length>=2)prior.push(pw.toLowerCase());
+    }
+    var sk=null;
+    try{if(typeof rkey==="function")sk=rkey(sel,lang)}catch(e3){}
+    var priorMatches=0,repWord="";
+    prior.forEach(function(w){
+      var hit=w===sel;
+      if(!hit&&sk&&typeof rkey==="function"){
+        var k=rhymeKeyCache[w];
+        if(k===undefined){try{k=rkey(w,lang)}catch(e4){k=null}rhymeKeyCache[w]=k}
+        hit=!!k&&((sk.c&&k.c===sk.c)||(sk.a&&k.a===sk.a));
+      }
+      if(hit){priorMatches++;if(w===sel||repWord!==sel)repWord=w}
+    });
+    var repeated=priorMatches>0,repCount=priorMatches+1;
     var out=[],kind=rimaMode==="c"?"consonante":"asonante";
-    (rimaMode==="c"?(f.c||[]):(f.a||[])).forEach(function(w){
+    if(f)(rimaMode==="c"?(f.c||[]):(f.a||[])).forEach(function(w){
       /* Solo rimas no usadas aún en esta hoja; mínimo 30 cuando haya. */
       if(out.length<40&&w.toLowerCase()!==sel&&!counts[w.toLowerCase()]&&!out.some(function(o){return o.w===w}))
         out.push({w:w,kind:kind});
     });
-    out.repeated=repeated;out.repCount=repCount;
+    out.word=r.sel;out.repeated=repeated;out.repCount=repCount;out.repWord=repWord;
     return out;
   }catch(e){return[]}
 }
@@ -209,7 +233,10 @@ function paintSug(){
     var syl="";try{if(typeof sylLine==="function")syl=sylLine(o.w,"es")}catch(e){}
     return '<button data-k="sug" data-v="'+esc(o.w)+'" class="rpill'+(i===0?" hot":"")+'" aria-label="'+esc(o.w)+(syl?", "+syl+" sílabas":"")+'"><b>'+esc(o.w)+(syl?'<sup>'+esc(syl)+'</sup>':"")+'</b></button>';
   }).join("");
-  var guide='<span class="rguide '+(s.repeated?"red":"green")+'" title="'+(s.repeated?"Red flag: la última rima ya se repitió en la hoja":"Green flag: la última rima es nueva en la hoja")+'" aria-label="'+(s.repeated?"Última rima repetida":"Última rima nueva")+'"><i></i>'+(s.repeated&&s.repCount>1?'<sup aria-label="aparece '+s.repCount+' veces">×'+s.repCount+'</sup>':"")+'<small>'+(s.repeated?"repetida":"nueva")+'</small></span>'+
+  var gw=s.word||"",gr=(s.repeated&&s.repWord&&s.repWord!==gw.toLowerCase())?s.repWord:"";
+  var gstate=s.repeated?(gr?"repite "+gr:"repetida"):"nueva";
+  var gtitle=gw?(s.repeated?"Red flag: «"+gw+"» ya se repitió en la hoja"+(gr?", rima con «"+gr+"» ya escrita":"")+" (×"+s.repCount+")":"Green flag: «"+gw+"» es nueva en la hoja"):"";
+  var guide='<span class="rguide '+(s.repeated?"red":"green")+'" title="'+esc(gtitle)+'" aria-label="'+esc(gtitle)+'"><i></i><span class="rword"><b>'+esc(gw)+'</b><small>'+esc(gstate)+'</small></span>'+(s.repeated&&s.repCount>1?'<sup aria-label="aparece '+s.repCount+' veces">×'+s.repCount+'</sup>':"")+'</span>'+
     '<button data-k="rimamode" class="rmodekb" role="switch" aria-checked="'+(rimaMode==="a")+'" aria-label="Rimas consonantes o asonantes"><span class="rico" aria-hidden="true">⇄</span><span class="rseg"><span class="'+(rimaMode==="c"?"on":"")+'">conso</span><span class="'+(rimaMode==="a"?"on":"")+'">aso</span></span></button>';
   box.innerHTML='<div class="sug">'+guide+(cells||'<button data-k="hidrimas" class="rpill"><b>—</b></button>')+
     '<button data-k="hidrimas" class="rhide" aria-label="Quitar sugerencias"><b>⌄</b></button></div>';
