@@ -191,14 +191,17 @@ function paintSug(){
   if(mode!=="letras"||!inEditor){box.innerHTML="";fitDock();restoreText(sn,false);return}
   if(!showRimas){box.innerHTML='<button class="asa" data-k="showrimas">rimas</button>';fitDock();restoreText(sn,false);return}
   var s=rhymeSugs();
+  /* La rima, protagonista y entera: sin repetir consonante/asonante
+     en cada píldora (eso ya lo dice el interruptor); las sílabas, si
+     caben, solo como superíndice diminuto. */
   var cells=s.map(function(o,i){
-    var syl="";try{if(typeof sylLine==="function")syl=sylLine(o.w,"es")+" síl."}catch(e){}
-    return '<button data-k="sug" data-v="'+esc(o.w)+'" class="'+(i===0?"hot":"")+'"><b>'+esc(o.w)+'</b><small>'+esc(o.kind+" · "+(syl||"rima"))+'</small></button>';
+    var syl="";try{if(typeof sylLine==="function")syl=sylLine(o.w,"es")}catch(e){}
+    return '<button data-k="sug" data-v="'+esc(o.w)+'" class="rpill'+(i===0?" hot":"")+'" aria-label="'+esc(o.w)+(syl?", "+syl+" sílabas":"")+'"><b>'+esc(o.w)+(syl?'<sup>'+esc(syl)+'</sup>':"")+'</b></button>';
   }).join("");
   var guide='<span class="rguide'+(s.repeated?" lit":"")+'" title="Luz encendida: esta rima ya se repitió en la hoja"><i></i><small>'+(s.repeated?"repetida":"nueva")+'</small></span>'+
-    '<button data-k="rimamode" class="rmodekb" aria-label="Alternar consonantes y asonantes"><b>'+(rimaMode==="c"?"consonantes":"asonantes")+'</b><small>⇄ alternar</small></button>';
-  box.innerHTML='<div class="sug">'+guide+(cells||'<button data-k="hidrimas"><b>—</b><small>sin rima nueva</small></button>')+
-    '<button data-k="hidrimas" style="flex:0 0 44px" aria-label="Quitar sugerencias"><b>⌄</b><small>quitar</small></button></div>';
+    '<button data-k="rimamode" class="rmodekb" role="switch" aria-checked="'+(rimaMode==="a")+'" aria-label="Rimas consonantes o asonantes"><span class="rico" aria-hidden="true">⇄</span><span class="rseg"><span class="'+(rimaMode==="c"?"on":"")+'">conso</span><span class="'+(rimaMode==="a"?"on":"")+'">aso</span></span></button>';
+  box.innerHTML='<div class="sug">'+guide+(cells||'<button data-k="hidrimas" class="rpill"><b>—</b></button>')+
+    '<button data-k="hidrimas" class="rhide" aria-label="Quitar sugerencias"><b>⌄</b></button></div>';
   fitDock();restoreText(sn,false);
 }
 var sugT=0;
