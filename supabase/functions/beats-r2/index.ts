@@ -1,15 +1,29 @@
 // Lyricist · Edge Function beats-r2
 // Firma subidas y lecturas de beats en el contenedor privado de R2 sin
-// exponer las claves. Solo actúa para la sesión recibida y comprueba en
-// servidor a quién pertenece cada objeto:
+// exponer las claves. Comprueba en servidor a quién pertenece cada objeto:
 // - library: carpeta propia; el invitado de una colaboración privada solo
 //   lee la pista asociada si aceptó el acuerdo y no hay bloqueo.
 // - published: carpeta propia para escribir; lectura si el beat consta
-//   publicado en la tabla beats.
+//   publicado, el perfil de su dueño es público y no hay bloqueo con
+//   quien pide. El dueño siempre puede leer lo suyo.
 // - collab: carpeta propia para escribir; lectura si el fragmento consta
-//   en una petición de colaboración o un reto vigente.
+//   en una petición de colaboración vigente con perfil público y sin
+//   bloqueo, si quien pide se unió a esa petición, o si es el beat de un
+//   reto vigente.
 // La copia de reproducción viaja junto al original con sufijo .play.mp3
 // y hereda exactamente los mismos permisos.
+//
+// Cuota: antes de firmar una subida se reserva su tamaño en r2_uploads
+// (reservar_subida, 500 MB por usuario gratuito sumando R2 y Supabase).
+// Sin reserva no hay firma. El borrado lo hace esta función (acción
+// "delete"), no una URL firmada, para liberar la cuota solo cuando R2
+// confirma que el objeto ya no está.
+//
+// Visitantes sin sesión: solo pueden pedir "sign-get" de published y
+// collab, con las mismas comprobaciones de perfil público. Todo lo demás
+// exige sesión válida comprobada aquí con auth.getUser(), porque la
+// función se despliega con verify_jwt=false (la clave publicable que
+// envía el visitante no es un JWT). Ver supabase/config.toml.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -24,6 +38,9 @@ const R2_SECRET = Deno.env.get("R2_SECRET_ACCESS_KEY") ?? "";
 const MAX_BYTES = 52428800;
 const AREAS = new Set(["library", "published", "collab"]);
 const PATH_RE = /^[0-9a-f-]{36}\/[A-Za-z0-9][A-Za-z0-9._-]{0,180}$/;
+const UUID_RE = /^[0-9a-f-]{36}$/;
+// Cuenta fundadora, por id de usuario: el handle puede cambiar de manos.
+const FOUNDER_ID = "3bc4c63b-08a4-4867-b89d-1e4f5282556e";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -82,7 +99,7 @@ async function presign(method: string, key: string, expires: number, contentType
 }
 
 // Petición firmada por cabecera, solo para uso interno de la función
-// (comprobar existencia, listar la carpeta propia y fijar CORS).
+// (comprobar existencia, copiar, borrar, listar y fijar CORS).
 async function r2Fetch(method: string, key: string, query = "", body?: string, contentType?: string, extra?: Record<string, string>): Promise<Response> {
   const host = new URL(R2_ENDPOINT).host;
   const now = new Date();
@@ -114,26 +131,192 @@ async function r2Fetch(method: string, key: string, query = "", body?: string, c
   });
 }
 
-async function exists(key: string): Promise<boolean> {
+// Estado y tamaño de un objeto. status 0 = no se pudo comprobar; quien
+// vaya a sobrescribir o borrar debe distinguirlo de un 404.
+async function head(key: string): Promise<{ status: number; size: number }> {
   try {
     const r = await r2Fetch("HEAD", key);
-    return r.ok;
+    const size = Number(r.headers.get("content-length") ?? 0);
+    return { status: r.status, size: Number.isFinite(size) ? size : 0 };
+  } catch {
+    return { status: 0, size: 0 };
+  }
+}
+
+async function exists(key: string): Promise<boolean> {
+  return (await head(key)).status === 200;
+}
+
+// Borra un objeto; 404 cuenta como borrado. false = sigue ahí o no consta.
+async function r2Delete(key: string): Promise<boolean> {
+  try {
+    const r = await r2Fetch("DELETE", key);
+    return r.ok || r.status === 404;
   } catch {
     return false;
   }
 }
 
+// Copia un objeto dentro del contenedor. La copia S3 puede responder 200
+// con un error dentro del cuerpo: se comprueba también el cuerpo.
+async function r2Copy(from: string, to: string): Promise<boolean> {
+  try {
+    const r = await r2Fetch("PUT", to, "", undefined, undefined,
+      { "x-amz-copy-source": `/${R2_BUCKET}/${from}` });
+    if (!r.ok) return false;
+    const text = await r.text();
+    return !text.includes("<Error>");
+  } catch {
+    return false;
+  }
+}
+
+const xmlDecode = (s: string) =>
+  s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'").replace(/&amp;/g, "&");
+
+// Lista completa de un prefijo con tamaños. null si alguna página falla:
+// con un listado parcial no se debe reconciliar la cuota.
+async function listR2(prefix: string): Promise<Map<string, number> | null> {
+  const out = new Map<string, number>();
+  let token = "";
+  for (let page = 0; page < 50; page++) {
+    const q = new URLSearchParams({ "list-type": "2", prefix, "max-keys": "1000" });
+    if (token) q.set("continuation-token", token);
+    const query = [...q.entries()].sort().map(([k, v]) => `${uriEncode(k)}=${uriEncode(v)}`).join("&");
+    let text: string;
+    try {
+      const r = await r2Fetch("GET", "", query);
+      if (!r.ok) return null;
+      text = await r.text();
+    } catch {
+      return null;
+    }
+    for (const block of text.matchAll(/<Contents>([\s\S]*?)<\/Contents>/g)) {
+      const k = block[1].match(/<Key>([^<]+)<\/Key>/);
+      const s = block[1].match(/<Size>(\d+)<\/Size>/);
+      if (!k) continue;
+      const key = xmlDecode(k[1]);
+      if (key.startsWith(prefix)) out.set(key, s ? Number(s[1]) : 0);
+    }
+    const next = text.match(/<NextContinuationToken>([^<]+)<\/NextContinuationToken>/);
+    if (!next) return out;
+    token = xmlDecode(next[1]);
+  }
+  return null;
+}
+
+// ---- Cuota (r2_uploads) ----
+
+type UploadRow = { key: string; user_id: string; bytes: number };
+
+async function fetchUploadRows(keys: string[]): Promise<Map<string, UploadRow> | null> {
+  if (!keys.length) return new Map();
+  const { data, error } = await admin.from("r2_uploads")
+    .select("key,user_id,bytes").in("key", keys);
+  if (error) return null;
+  return new Map((data ?? []).map((r) => [r.key, r as UploadRow]));
+}
+
+async function deleteUploadRows(keys: string[]): Promise<boolean> {
+  if (!keys.length) return true;
+  const { error } = await admin.from("r2_uploads").delete().in("key", keys);
+  return !error;
+}
+
+async function upsertUploadRows(rows: UploadRow[]): Promise<boolean> {
+  const clean = rows.filter((r) => r.bytes > 0);
+  if (!clean.length) return true;
+  const { error } = await admin.from("r2_uploads").upsert(clean, { onConflict: "key" });
+  return !error;
+}
+
+// Reserva cuota antes de firmar o copiar. "quota" = no cabe; "error" =
+// no se pudo comprobar (p. ej. la migración aún no está aplicada) y no
+// se debe seguir adelante como si cupiera.
+async function reserve(uid: string, key: string, bytes: number): Promise<"ok" | "quota" | "error"> {
+  const { data, error } = await admin.rpc("reservar_subida", {
+    p_uid: uid, p_key: key, p_bytes: bytes,
+  });
+  if (error) return "error";
+  return data === true ? "ok" : "quota";
+}
+
+// Reconcilia las filas de cuota de un usuario contra el listado real de
+// R2: quita reservas de hace más de 20 minutos cuyo objeto no existe
+// (subida que nunca llegó; la URL firmada caduca a los 15), corrige
+// tamaños y registra objetos que aún no tenían fila. Solo toca claves
+// de las carpetas del propio usuario. false si el listado no es completo.
+async function reconcile(uid: string): Promise<boolean> {
+  const prefixes = ["library", "published", "collab"].map((a) => `${a}/${uid}/`);
+  const listing = new Map<string, number>();
+  for (const prefix of prefixes) {
+    const part = await listR2(prefix);
+    if (!part) return false;
+    for (const [k, v] of part) listing.set(k, v);
+  }
+  const rows: (UploadRow & { created_at: string })[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await admin.from("r2_uploads")
+      .select("key,user_id,bytes,created_at").eq("user_id", uid)
+      .range(from, from + 999);
+    if (error) return false;
+    rows.push(...((data ?? []) as (UploadRow & { created_at: string })[]));
+    if (!data || data.length < 1000) break;
+  }
+  const cutoff = Date.now() - 20 * 60 * 1000;
+  const drop: string[] = [];
+  const fix: UploadRow[] = [];
+  const known = new Set<string>();
+  for (const row of rows) {
+    known.add(row.key);
+    if (!prefixes.some((p) => row.key.startsWith(p))) continue;
+    const size = listing.get(row.key);
+    if (size === undefined) {
+      if (Date.parse(row.created_at) < cutoff) drop.push(row.key);
+    } else if (size <= 0) {
+      drop.push(row.key);
+    } else if (size !== Number(row.bytes)) {
+      fix.push({ key: row.key, user_id: uid, bytes: size });
+    }
+  }
+  for (const [key, size] of listing) {
+    if (!known.has(key) && size > 0) fix.push({ key, user_id: uid, bytes: size });
+  }
+  let ok = true;
+  for (let i = 0; i < drop.length; i += 500) {
+    ok = (await deleteUploadRows(drop.slice(i, i + 500))) && ok;
+  }
+  for (let i = 0; i < fix.length; i += 500) {
+    ok = (await upsertUploadRows(fix.slice(i, i + 500))) && ok;
+  }
+  return ok;
+}
+
+// ---- Permisos de lectura ----
+
 async function blocked(a: string, b: string): Promise<boolean> {
-  const { data } = await admin.from("user_blocks").select("blocker")
+  if (!a || !b || a === b) return false;
+  const { data, error } = await admin.from("user_blocks").select("blocker")
     .or(`and(blocker.eq.${a},blocked.eq.${b}),and(blocker.eq.${b},blocked.eq.${a})`)
     .limit(1);
+  // Ante un error no se abre la puerta: se trata como bloqueo.
+  if (error) return true;
   return !!(data && data.length);
 }
 
-async function canRead(uid: string, area: string, path: string): Promise<boolean> {
+async function isPublicProfile(uid: string): Promise<boolean> {
+  const { data, error } = await admin.from("profiles").select("is_public")
+    .eq("user_id", uid).maybeSingle();
+  return !error && !!data && data.is_public === true;
+}
+
+// uid null = visitante sin sesión (solo llega aquí para published/collab).
+async function canRead(uid: string | null, area: string, path: string): Promise<boolean> {
   const base = path.endsWith(".play.mp3") ? path.slice(0, -9) : path;
-  if (base.startsWith(uid + "/")) return true;
+  if (uid && base.startsWith(uid + "/")) return true;
   if (area === "library") {
+    if (!uid) return false;
     const { data } = await admin.from("private_collabs")
       .select("owner_id,guest_id,status,agreement_at")
       .eq("track_path", base)
@@ -146,32 +329,72 @@ async function canRead(uid: string, area: string, path: string): Promise<boolean
     return !(await blocked(c.owner_id, uid));
   }
   if (area === "published") {
-    const { data } = await admin.from("beats").select("id").eq("path", base).limit(1);
-    return !!(data && data.length);
+    const { data } = await admin.from("beats").select("user_id").eq("path", base).limit(5);
+    if (!data || !data.length) return false;
+    for (const beat of data) {
+      const owner = beat.user_id;
+      if (uid && uid === owner) return true;
+      if (!(await isPublicProfile(owner))) continue;
+      if (uid && (await blocked(owner, uid))) continue;
+      return true;
+    }
+    return false;
   }
-  const [c1, c2] = await Promise.all([
-    admin.from("collabs").select("id").eq("audio_path", base)
-      .gt("expires_at", new Date().toISOString()).limit(1),
-    admin.from("challenges").select("id").eq("beat_path", base)
-      .gt("ends_at", new Date().toISOString()).limit(1),
+  // collab: petición vigente (audio o voz) o beat de un reto vigente.
+  const nowIso = new Date().toISOString();
+  const [byAudio, byVoice, challenge] = await Promise.all([
+    admin.from("collabs").select("id,user_id,expires_at").eq("audio_path", base).limit(5),
+    admin.from("collabs").select("id,user_id,expires_at").eq("voice_path", base).limit(5),
+    admin.from("challenges").select("id,created_by").eq("beat_path", base)
+      .gt("ends_at", nowIso).limit(1),
   ]);
-  return !!((c1.data && c1.data.length) || (c2.data && c2.data.length));
+  const seen = new Set<string>();
+  for (const c of [...(byAudio.data ?? []), ...(byVoice.data ?? [])]) {
+    if (seen.has(c.id)) continue;
+    seen.add(c.id);
+    if (!c.expires_at || Date.parse(c.expires_at) <= Date.now()) continue;
+    if (uid && uid === c.user_id) return true;
+    if (uid && (await blocked(c.user_id, uid))) continue;
+    if (await isPublicProfile(c.user_id)) return true;
+    if (uid) {
+      const { data: join } = await admin.from("collab_joins").select("collab_id")
+        .eq("collab_id", c.id).eq("user_id", uid).limit(1);
+      if (join && join.length) return true;
+    }
+  }
+  if (challenge.data && challenge.data.length) {
+    const creator = challenge.data[0].created_by;
+    if (uid && creator && uid !== creator && (await blocked(creator, uid))) return false;
+    return true;
+  }
+  return false;
+}
+
+// ¿Puede borrarse esta ruta como audio anterior de esta colaboración?
+// Solo si es una copia pc- de esta colaboración en la carpeta del dueño
+// o del invitado, o un archivo pc- de la carpeta de quien pide. Nunca un
+// beat de biblioteca (sin pc-) ni la pista de otra colaboración ajena.
+function pcPathAllowed(
+  prev: string,
+  collabId: string,
+  ownerId: string,
+  guestId: string | null,
+  uid: string,
+): boolean {
+  const slash = prev.indexOf("/");
+  if (slash < 0) return false;
+  const folder = prev.slice(0, slash);
+  const file = prev.slice(slash + 1);
+  if (!file.startsWith("pc-")) return false;
+  if (folder === uid) return true;
+  if (folder !== ownerId && folder !== guestId) return false;
+  return file === `pc-${collabId}` || file.startsWith(`pc-${collabId}-`);
 }
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "method" }, 405);
   if (!R2_BUCKET || !R2_ENDPOINT || !R2_KEY || !R2_SECRET) return json({ error: "not_configured" }, 503);
-
-  const authHeader = req.headers.get("Authorization") ?? "";
-  const userClient = createClient(
-    Deno.env.get("SUPABASE_URL")!,
-    Deno.env.get("SUPABASE_ANON_KEY")!,
-    { global: { headers: { Authorization: authHeader } } },
-  );
-  const { data: { user } } = await userClient.auth.getUser();
-  if (!user) return json({ error: "unauthorized" }, 401);
-  const uid = user.id;
 
   let body: Record<string, unknown>;
   try {
@@ -180,50 +403,54 @@ Deno.serve(async (req) => {
     return json({ error: "bad_request" }, 400);
   }
   const action = String(body.action ?? "");
+  const area = String(body.area ?? "");
 
-  // CORS del contenedor: solo orígenes de Lyricist y su preview. Lo fija
-  // la cuenta fundadora una vez; el resto de acciones no lo necesitan.
+  // La sesión se comprueba aquí siempre: con verify_jwt=false la pasarela
+  // deja pasar también la clave publicable del visitante sin sesión.
+  const authHeader = req.headers.get("Authorization") ?? "";
+  const userClient = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_ANON_KEY")!,
+    { global: { headers: { Authorization: authHeader } } },
+  );
+  const { data: { user } } = await userClient.auth.getUser();
+  const uid = user?.id ?? "";
+  const anonRead = action === "sign-get" && (area === "published" || area === "collab");
+  if (!uid && !anonRead) return json({ error: "unauthorized" }, 401);
+
+  // CORS del contenedor: solo orígenes de Lyricist. Lo fija la cuenta
+  // fundadora una vez; el resto de acciones no lo necesitan. Cambiar
+  // esta lista no actualiza el contenedor hasta que la fundadora vuelva
+  // a llamar a esta acción.
   if (action === "cors") {
-    const { data: prof } = await admin.from("profiles").select("handle").eq("user_id", uid).maybeSingle();
-    if (!prof || prof.handle !== "blacklyonreal") return json({ error: "forbidden" }, 403);
-    const xml = `<?xml version="1.0" encoding="UTF-8"?><CORSConfiguration xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><CORSRule><AllowedOrigin>https://lyricist.es</AllowedOrigin><AllowedOrigin>https://www.lyricist.es</AllowedOrigin><AllowedOrigin>https://lyricist-go74.vercel.app</AllowedOrigin><AllowedOrigin>https://lyricist-go74-git-teclado-lyricist-paneles-lyricist1.vercel.app</AllowedOrigin><AllowedMethod>GET</AllowedMethod><AllowedMethod>PUT</AllowedMethod><AllowedMethod>DELETE</AllowedMethod><AllowedMethod>HEAD</AllowedMethod><AllowedHeader>content-type</AllowedHeader><ExposeHeader>content-length</ExposeHeader><ExposeHeader>content-type</ExposeHeader><MaxAgeSeconds>3600</MaxAgeSeconds></CORSRule></CORSConfiguration>`;
+    if (uid !== FOUNDER_ID) return json({ error: "forbidden" }, 403);
+    const xml = `<?xml version="1.0" encoding="UTF-8"?><CORSConfiguration xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><CORSRule><AllowedOrigin>https://lyricist.es</AllowedOrigin><AllowedOrigin>https://www.lyricist.es</AllowedOrigin><AllowedOrigin>https://lyricist-go74.vercel.app</AllowedOrigin><AllowedMethod>GET</AllowedMethod><AllowedMethod>PUT</AllowedMethod><AllowedMethod>DELETE</AllowedMethod><AllowedMethod>HEAD</AllowedMethod><AllowedHeader>content-type</AllowedHeader><ExposeHeader>content-length</ExposeHeader><ExposeHeader>content-type</ExposeHeader><MaxAgeSeconds>3600</MaxAgeSeconds></CORSRule></CORSConfiguration>`;
     const r = await r2Fetch("PUT", "", "cors=", xml, "application/xml");
     return json({ ok: r.ok, status: r.status }, r.ok ? 200 : 502);
   }
 
   if (action === "list") {
     const prefix = `library/${uid}/`;
-    const names: string[] = [];
-    let token = "";
-    for (let page = 0; page < 10; page++) {
-      const q = new URLSearchParams({ "list-type": "2", prefix, "max-keys": "1000" });
-      if (token) q.set("continuation-token", token);
-      const query = [...q.entries()].sort().map(([k, v]) => `${uriEncode(k)}=${uriEncode(v)}`).join("&");
-      const r = await r2Fetch("GET", "", query);
-      if (!r.ok) return json({ error: "storage", status: r.status }, 502);
-      const text = await r.text();
-      for (const m of text.matchAll(/<Key>([^<]+)<\/Key>/g)) {
-        const k = m[1].replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
-        if (k.startsWith(prefix)) names.push(k.slice(prefix.length));
-      }
-      const next = text.match(/<NextContinuationToken>([^<]+)<\/NextContinuationToken>/);
-      if (!next) break;
-      token = next[1];
-    }
+    const listing = await listR2(prefix);
+    if (!listing) return json({ error: "storage" }, 502);
+    const names = [...listing.keys()].map((k) => k.slice(prefix.length));
     return json({ ok: true, names });
   }
 
-  // Confirma el audio nuevo de una colaboración: lo copia al mismo
-  // puesto/ruta del anterior solo tras la subida correcta del temporal,
-  // actualiza la fila y elimina el temporal. El anterior queda intacto
-  // si algo falla antes de la copia.
+  // Confirma el audio nuevo de una colaboración. El temporal se copia a
+  // una ruta nueva, nunca encima del anterior: si algo falla, el audio
+  // anterior sigue intacto y vigente. Solo tras actualizar la fila se
+  // borran el temporal y el anterior. Si lo sustituye el dueño, el
+  // acuerdo queda anulado y el invitado debe aceptar de nuevo; si lo
+  // sustituye el invitado, el acuerdo se conserva. La cuota de la copia
+  // nueva se carga a la carpeta donde vive: la del dueño.
   if (action === "pc-commit-track") {
     const collabId = String(body.collabId ?? "");
     const temp = String(body.tempPath ?? "");
     const name = String(body.name ?? "").slice(0, 160);
     const mime = String(body.mime ?? "").slice(0, 80);
     const size = Number(body.size ?? 0);
-    if (!/^[0-9a-f-]{36}$/.test(collabId) || !temp.startsWith(uid + "/pc-tmp-") || !PATH_RE.test(temp)) {
+    if (!UUID_RE.test(collabId) || !temp.startsWith(uid + "/pc-tmp-") || !PATH_RE.test(temp)) {
       return json({ error: "bad_path" }, 400);
     }
     if (!Number.isFinite(size) || size <= 0 || size > MAX_BYTES) return json({ error: "too_big" }, 413);
@@ -233,41 +460,140 @@ Deno.serve(async (req) => {
     if (c.status !== "pending" && c.status !== "active") return json({ error: "not_active" }, 409);
     if (uid === c.guest_id && c.status !== "active") return json({ error: "not_active" }, 409);
     if (await blocked(c.owner_id, c.guest_id)) return json({ error: "blocked" }, 403);
-    if (!(await exists(`library/${temp}`))) return json({ error: "not_found" }, 404);
-    const slot = c.track_path && c.track_path.includes("/pc-")
-      ? c.track_path : `${c.owner_id}/pc-${collabId}`;
-    const copy = async (from: string, to: string) => {
-      const r = await r2Fetch("PUT", to, "", undefined, undefined,
-        { "x-amz-copy-source": `/${R2_BUCKET}/${from}` });
-      return r.ok;
+
+    const tempHead = await head(`library/${temp}`);
+    if (tempHead.status === 404) return json({ error: "not_found" }, 404);
+    if (tempHead.status !== 200) return json({ error: "storage" }, 502);
+    const tempSize = tempHead.size > 0 ? tempHead.size : size;
+    if (tempSize > MAX_BYTES) return json({ error: "too_big" }, 413);
+    const tempPlayHead = await head(`library/${temp}.play.mp3`);
+    const tempPlaySize = tempPlayHead.status === 200 ? tempPlayHead.size : 0;
+
+    const prev: string | null = c.track_path ?? null;
+    let prevDeletable = !!prev && prev !== temp &&
+      pcPathAllowed(prev, collabId, c.owner_id, c.guest_id, uid);
+    if (prevDeletable && prev) {
+      // Si otra colaboración sigue usando esa ruta, no se toca.
+      const { data: other } = await admin.from("private_collabs").select("id")
+        .eq("track_path", prev).neq("id", collabId).limit(1);
+      if (other && other.length) prevDeletable = false;
+    }
+    const tempKeys = [`library/${temp}`, `library/${temp}.play.mp3`];
+    const prevKeys = prevDeletable && prev
+      ? [`library/${prev}`, `library/${prev}.play.mp3`]
+      : [];
+    const savedRows = await fetchUploadRows([...tempKeys, ...prevKeys]);
+    if (!savedRows) return json({ error: "quota_check" }, 502);
+    const restoreSaved = async () => {
+      await upsertUploadRows([...savedRows.values()]);
     };
-    if (!(await copy(`library/${temp}`, `library/${slot}`))) {
+
+    // Ruta nueva única para esta versión del audio.
+    let stamp = Date.now();
+    let slot = `${c.owner_id}/pc-${collabId}-${stamp}`;
+    for (;;) {
+      const h = await head(`library/${slot}`);
+      if (h.status === 404) break;
+      if (h.status !== 200) return json({ error: "storage" }, 502);
+      slot = `${c.owner_id}/pc-${collabId}-${++stamp}`;
+    }
+
+    if (!(await r2Copy(`library/${temp}`, `library/${slot}`))) {
+      await r2Delete(`library/${slot}`);
       return json({ error: "storage" }, 502);
     }
-    const hasPlay = await exists(`library/${temp}.play.mp3`);
-    if (hasPlay) await copy(`library/${temp}.play.mp3`, `library/${slot}.play.mp3`);
-    else await r2Fetch("DELETE", `library/${slot}.play.mp3`);
+    const slotHead = await head(`library/${slot}`);
+    if (slotHead.status !== 200 || (slotHead.size > 0 && slotHead.size !== tempSize)) {
+      await r2Delete(`library/${slot}`);
+      return json({ error: "storage" }, 502);
+    }
+    let playCopied = false;
+    if (tempPlaySize > 0 && (await r2Copy(`library/${temp}.play.mp3`, `library/${slot}.play.mp3`))) {
+      playCopied = true;
+    } else if (tempPlaySize > 0) {
+      await r2Delete(`library/${slot}.play.mp3`);
+    }
+
+    // Cuota: se liberan primero las filas del temporal y del anterior
+    // (sus objetos se borran al final) para no contar dos veces la misma
+    // sustitución. Si la reserva no cabe o no se puede comprobar, se
+    // deshace la copia y se restauran las filas: el anterior queda como
+    // estaba.
+    const rowsFreed = await deleteUploadRows([...tempKeys, ...prevKeys]);
+    const undoCopy = async () => {
+      await r2Delete(`library/${slot}`);
+      await r2Delete(`library/${slot}.play.mp3`);
+      await deleteUploadRows([`library/${slot}`, `library/${slot}.play.mp3`]);
+      await restoreSaved();
+    };
+    if (!rowsFreed) {
+      await undoCopy();
+      return json({ error: "quota_check" }, 502);
+    }
+    const reserved = await reserve(c.owner_id, `library/${slot}`, tempSize);
+    if (reserved !== "ok") {
+      await undoCopy();
+      return reserved === "quota"
+        ? json({ error: "quota" }, 413)
+        : json({ error: "quota_check" }, 502);
+    }
+    if (playCopied) {
+      const playReserved = await reserve(c.owner_id, `library/${slot}.play.mp3`, tempPlaySize);
+      if (playReserved !== "ok") {
+        // Sin sitio para la copia ligera se conserva el original sin ella.
+        await r2Delete(`library/${slot}.play.mp3`);
+        await deleteUploadRows([`library/${slot}.play.mp3`]);
+        playCopied = false;
+      }
+    }
+
     const upd: Record<string, unknown> = {
       track_path: slot, track_name: name, track_mime: mime,
-      track_size: size, track_by: uid,
+      track_size: tempSize, track_by: uid,
     };
-    if (uid === c.owner_id && c.track_path !== slot) {
-      upd.agreement_at = null; upd.agreement_version = null;
+    if (uid === c.owner_id) {
+      upd.agreement_at = null;
+      upd.agreement_version = null;
     }
     const { error } = await admin.from("private_collabs").update(upd).eq("id", collabId);
-    if (error) return json({ error: "db" }, 502);
-    await r2Fetch("DELETE", `library/${temp}`);
-    await r2Fetch("DELETE", `library/${temp}.play.mp3`);
-    return json({ ok: true, path: slot });
+    if (error) {
+      await undoCopy();
+      return json({ error: "db" }, 502);
+    }
+
+    // La fila ya apunta a la copia nueva: ahora sí se borran el temporal
+    // y el anterior. Si un borrado falla, su fila de cuota se restaura
+    // para que el objeto huérfano siga contando hasta limpiarlo.
+    const cleanup = async (key: string) => {
+      if (await r2Delete(key)) return;
+      const saved = savedRows.get(key);
+      if (saved) {
+        await upsertUploadRows([saved]);
+        return;
+      }
+      const h = await head(key);
+      const folder = key.split("/")[1] ?? "";
+      if (h.status === 200 && h.size > 0 && UUID_RE.test(folder)) {
+        await upsertUploadRows([{ key, user_id: folder, bytes: h.size }]);
+      }
+    };
+    await cleanup(`library/${temp}`);
+    await cleanup(`library/${temp}.play.mp3`);
+    if (prevDeletable && prev) {
+      await cleanup(`library/${prev}`);
+      await cleanup(`library/${prev}.play.mp3`);
+    }
+    return json({ ok: true, path: slot, prev: prevDeletable ? prev : null, play: playCopied });
   }
 
   // Borra el audio anterior de una colaboración solo cuando ya no es el
-  // vigente y es una copia propia de la colaboración (pc-), nunca un
-  // beat de la biblioteca de un artista.
+  // vigente en ninguna colaboración y es una copia pc- de esta
+  // colaboración (o de la carpeta de quien pide), nunca un beat de la
+  // biblioteca de un artista ni la pista de otra colaboración.
   if (action === "pc-delete-prev") {
     const collabId = String(body.collabId ?? "");
     const prev = String(body.path ?? "");
-    if (!/^[0-9a-f-]{36}$/.test(collabId) || !PATH_RE.test(prev) || !prev.includes("/pc-")) {
+    if (!UUID_RE.test(collabId) || !PATH_RE.test(prev)) {
       return json({ error: "bad_path" }, 400);
     }
     const { data } = await admin.from("private_collabs")
@@ -275,13 +601,26 @@ Deno.serve(async (req) => {
     if (!data || (uid !== data.owner_id && uid !== data.guest_id)) {
       return json({ error: "forbidden" }, 403);
     }
-    if (data.track_path === prev) return json({ error: "still_current" }, 409);
-    const r1 = await r2Fetch("DELETE", `library/${prev}`);
-    const r2 = await r2Fetch("DELETE", `library/${prev}.play.mp3`);
-    return json({ ok: r1.ok || r1.status === 404, playOk: r2.ok || r2.status === 404 });
+    if (!pcPathAllowed(prev, collabId, data.owner_id, data.guest_id, uid)) {
+      return json({ error: "forbidden" }, 403);
+    }
+    const { data: inUse } = await admin.from("private_collabs").select("id")
+      .eq("track_path", prev).limit(1);
+    if (inUse && inUse.length) {
+      return json(
+        { error: inUse[0].id === collabId ? "still_current" : "in_use" },
+        409,
+      );
+    }
+    const mainOk = await r2Delete(`library/${prev}`);
+    const playOk = await r2Delete(`library/${prev}.play.mp3`);
+    const confirmed: string[] = [];
+    if (mainOk) confirmed.push(`library/${prev}`);
+    if (playOk) confirmed.push(`library/${prev}.play.mp3`);
+    const rowsOk = await deleteUploadRows(confirmed);
+    return json({ ok: mainOk && rowsOk, playOk, rowsOk });
   }
 
-  const area = String(body.area ?? "");
   const path = String(body.path ?? "");
   if (!AREAS.has(area) || !PATH_RE.test(path) || path.includes("..")) {
     return json({ error: "bad_path" }, 400);
@@ -294,16 +633,40 @@ Deno.serve(async (req) => {
     const contentType = String(body.contentType ?? "application/octet-stream").slice(0, 80);
     if (!Number.isFinite(size) || size <= 0 || size > MAX_BYTES) return json({ error: "too_big" }, 413);
     if (!/^(audio|video)\//.test(contentType)) return json({ error: "bad_type" }, 400);
+    let reserved = await reserve(uid, key, size);
+    if (reserved === "quota") {
+      // Puede haber reservas de subidas que nunca llegaron: se reconcilia
+      // contra R2 una vez y se reintenta una vez.
+      await reconcile(uid);
+      reserved = await reserve(uid, key, size);
+    }
+    if (reserved === "quota") return json({ error: "quota" }, 413);
+    if (reserved !== "ok") return json({ error: "quota_check" }, 502);
     return json({ ok: true, url: await presign("PUT", key, 900, contentType, size) });
   }
 
-  if (action === "sign-delete") {
+  // Borrado en servidor: objeto y su copia de reproducción, liberando la
+  // cuota de cada uno solo cuando R2 confirma su borrado (404 cuenta).
+  if (action === "delete") {
     if (!path.startsWith(uid + "/")) return json({ error: "forbidden" }, 403);
-    return json({ ok: true, url: await presign("DELETE", key, 300) });
+    const base = path.endsWith(".play.mp3") ? path.slice(0, -9) : path;
+    if (area === "library" && base.split("/")[1]?.startsWith("pc-")) {
+      const { data: inUse } = await admin.from("private_collabs").select("id")
+        .eq("track_path", base).limit(1);
+      if (inUse && inUse.length) return json({ error: "in_use" }, 409);
+    }
+    const mainOk = await r2Delete(`${area}/${base}`);
+    const playOk = await r2Delete(`${area}/${base}.play.mp3`);
+    const confirmed: string[] = [];
+    if (mainOk) confirmed.push(`${area}/${base}`);
+    if (playOk) confirmed.push(`${area}/${base}.play.mp3`);
+    const rowsOk = await deleteUploadRows(confirmed);
+    const ok = mainOk && playOk && rowsOk;
+    return json({ ok, mainOk, playOk, rowsOk }, ok ? 200 : 502);
   }
 
   if (action === "sign-get") {
-    if (!(await canRead(uid, area, path))) return json({ error: "forbidden" }, 403);
+    if (!(await canRead(uid || null, area, path))) return json({ error: "forbidden" }, 403);
     // Con preferencia de reproducción se sirve la copia ligera si existe;
     // si no, el original. Sin objeto en R2 se responde 404 y el cliente
     // cae al almacenamiento anterior para los beats antiguos.

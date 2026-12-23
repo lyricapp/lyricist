@@ -1,3 +1,4 @@
+-- SOLO PRUEBAS. No ejecutar en producción.
 -- Prueba de la migración privacidad_bloqueos_is_blocked_pair (2026-12-20)
 -- Se ejecuta entera dentro de BEGIN…ROLLBACK: no deja la migración aplicada
 -- ni cuentas de prueba. Cuentas desechables e111/e222/e333 (nunca Ricardo).

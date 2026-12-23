@@ -1,3 +1,4 @@
+-- SOLO PRUEBAS. No ejecutar en producción.
 -- Prueba de la migración de colaboración privada (2026-12-21)
 -- Se ejecuta entera dentro de BEGIN…ROLLBACK: aplica la migración, prueba
 -- con cuentas desechables y no deja rastro. Nunca usa la cuenta de Ricardo.
