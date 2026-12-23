@@ -9806,6 +9806,7 @@ trackDownload:["Descargar audio","Download audio","下载音频","تنزيل ا�
 trackReplaceT:["Sustituir el audio","Replace the audio","替换音频","استبدال الصوت","Ganti audio","Remplacer l'audio"],
 trackReplaceQ:["¿Quieres sustituir «{a}» por «{b}»? El nuevo ocupará el mismo puesto y «{a}» se eliminará para no tenerlo almacenado.","Replace “{a}” with “{b}”? The new one takes the same slot and “{a}” will be deleted so it is not kept stored.","用「{b}」替换「{a}」？新音频占用同一位置，「{a}」将被删除，不再存储。","استبدال «{a}» بـ«{b}»؟ سيأخذ الجديد المكان نفسه وسيُحذف «{a}» حتى لا يبقى مخزنًا.","Ganti “{a}” dengan “{b}”? Yang baru menempati tempat yang sama dan “{a}” akan dihapus agar tidak tersimpan.","Remplacer « {a} » par « {b} » ? Le nouveau prend la même place et « {a} » sera supprimé pour ne pas le garder stocké."],
 trackReplaceYes:["Sí, sustituir y eliminar el anterior","Yes, replace and delete the previous one","是，替换并删除旧音频","نعم، استبدل واحذف السابق","Ya, ganti dan hapus yang lama","Oui, remplacer et supprimer l'ancien"],
+trackReplaceLocal:["El archivo anterior de tu biblioteca pasará a tu papelera.","The previous file in your library will move to your trash.","你资料库中的旧文件将移入回收站。","سينتقل الملف السابق من مكتبتك إلى سلة المهملات.","File lama di perpustakaanmu akan pindah ke sampah.","L'ancien fichier de ta bibliothèque ira dans ta corbeille."],
 trackReplaced:["Audio sustituido. El anterior se eliminó.","Audio replaced. The previous one was deleted.","音频已替换，旧音频已删除。","تم استبدال الصوت وحذف السابق.","Audio diganti. Yang lama dihapus.","Audio remplacé. L'ancien a été supprimé."],
 trackFail:["No se pudo cargar la pista. Inténtalo otra vez.","The track could not be loaded. Try again.","无法加载音轨。请重试。","تعذّر تحميل المقطع. حاول مجددًا.","Trek tidak dapat dimuat. Coba lagi.","La piste n'a pas pu se charger. Réessaie."],
 k_ended:["terminó la colaboración","ended the collaboration","结束了合作","أنهى التعاون","mengakhiri kolaborasi","a terminé la collaboration"]
@@ -9825,7 +9826,7 @@ function pcMap(r,p){
   const other=p||{handle:"",name:"",photo:""};
   const lyr=(Array.isArray(r.lyrics)&&r.lyrics.length?r.lyrics:[{id:"s1",type:"lyric",text:"",style:{font:"Sans",size:20}}]);
   const loc=pcLocal(r.id);
-  return {id:r.id,_pc:{owner_id:r.owner_id,guest_id:r.guest_id,status:r.status,publish_requested_by:r.publish_requested_by||null,published_song_id:r.published_song_id||null,last_editor:r.last_editor||null,track_path:r.track_path||null,track_name:r.track_name||null,track_mime:r.track_mime||null,agreement_at:r.agreement_at||null,other},
+  return {id:r.id,_pc:{owner_id:r.owner_id,guest_id:r.guest_id,status:r.status,publish_requested_by:r.publish_requested_by||null,published_song_id:r.published_song_id||null,last_editor:r.last_editor||null,track_path:r.track_path||null,track_name:r.track_name||null,track_mime:r.track_mime||null,track_by:r.track_by||null,agreement_at:r.agreement_at||null,other},
     title:r.title||"",color:r.color||"",folder:"",beats:Array.isArray(loc.beats)?loc.beats:[null,null,null],takes:Array.isArray(loc.takes)?loc.takes:[],
     sheets:lyr.map(sh=>({id:sh.id||uid(),type:sh.type||"lyric",text:sh.text||"",style:sh.style||{font:"Sans",size:20},fmt:sh.fmt||null,ver:[]})),
     info:Object.assign({status:1},r.info||{}),updated:Date.parse(r.updated_at)||Date.now()};
@@ -9877,7 +9878,7 @@ const PC={rows:[],inv:[],loaded:false,_p:null,_tm:{},_uid:null,_st:null,
       try{
         const c=pcCli();
         const [r1,r2]=await Promise.all([
-          c.from("private_collabs").select("id,owner_id,guest_id,title,lyrics,info,color,status,publish_requested_by,published_song_id,last_editor,track_path,track_name,track_mime,agreement_at,updated_at").order("updated_at",{ascending:false}),
+          c.from("private_collabs").select("id,owner_id,guest_id,title,lyrics,info,color,status,publish_requested_by,published_song_id,last_editor,track_path,track_name,track_mime,track_by,agreement_at,updated_at").order("updated_at",{ascending:false}),
           c.rpc("pc_my_invites")
         ]);
         if(r1.error)throw r1.error;
@@ -10022,7 +10023,7 @@ window.pcxModal=m=>{
   }
   if(X.mode==="trackwarn"){
     const q=pct("trackReplaceQ").replaceAll("{a}",esc(X.oldName||"audio")).replaceAll("{b}",esc(X.newName||"audio"));
-    m.innerHTML=`<div class="sheet">${head(pct("trackReplaceT"))}<p class="mut pcnote">${q}</p><div class="row pcrow2"><button class="pill pri2" data-a="pcxtrackgo" data-id="${X.cid}">${pct("trackReplaceYes")}</button><button class="pill" data-a="mclose">${pct("cancel")}</button></div></div>`;
+    m.innerHTML=`<div class="sheet">${head(pct("trackReplaceT"))}<p class="mut pcnote">${q}${X.oldLibId?" "+pct("trackReplaceLocal"):""}</p><div class="row pcrow2"><button class="pill pri2" data-a="pcxtrackgo" data-id="${X.cid}">${pct("trackReplaceYes")}</button><button class="pill" data-a="mclose">${pct("cancel")}</button></div></div>`;
     return;
   }
   if(X.mode==="unpub"){
@@ -10071,14 +10072,20 @@ Object.assign(A,{
     const sel=document.getElementById("pctracksel-"+id);if(!sel||!sel.value)return;
     const row=PC.get(id),lib=(S.lib||[]).find(l=>l.id===sel.value);
     if(row&&row._pc.track_path){
-      V.pcx={mode:"trackwarn",cid:id,libId:sel.value,oldName:row._pc.track_name||"audio",newName:(lib&&lib.name)||"audio"};
+      const oldLib=(row._pc.track_by===UID)?(S.lib||[]).find(l=>l.id!==sel.value&&l.name===row._pc.track_name):null;
+      V.pcx={mode:"trackwarn",cid:id,libId:sel.value,oldName:row._pc.track_name||"audio",newName:(lib&&lib.name)||"audio",oldLibId:oldLib?oldLib.id:null};
       V.modal="pcx";modal();return;
     }
     try{await pcShareTrack(id,sel.value);msgOk(pct("trackShared"));await PC.load(true);render()}catch(e){msgErr(pcErr(e))}
   },
   pcxtrackgo:async id=>{
     const X=V.pcx;if(!X||!X.libId)return;
-    try{await pcShareTrack(id,X.libId);V.modal=null;modal();msgOk(pct("trackReplaced"));await PC.load(true);render()}catch(e){msgErr(pcErr(e))}
+    try{await pcShareTrack(id,X.libId);
+      if(X.oldLibId){const li=(S.lib||[]).findIndex(l=>l.id===X.oldLibId);
+        if(li>=0){const item=S.lib.splice(li,1)[0];const links=[];
+          (S.songs||[]).forEach(sg=>{(sg.beats||[]).forEach((b,sl)=>{if(b===item.id){links.push([sg.id,sl]);sg.beats[sl]=null}})});
+          toTrash("audio",item,{links});save();}}
+      V.modal=null;modal();msgOk(pct("trackReplaced"));await PC.load(true);render()}catch(e){msgErr(pcErr(e))}
   },
   pcxtrackdl:async(id,v,el)=>{
     try{
