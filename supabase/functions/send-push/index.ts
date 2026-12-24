@@ -48,6 +48,7 @@ const TXT: Record<string, string[]> = {
   follow: ["{n} empezó a seguirte", "{n} started following you", "{n} 开始关注你了", "{n} بدأ بمتابعتك", "{n} mulai mengikutimu", "{n} a commencé à te suivre"],
   song: ["{n} publicó «{r}»", "{n} published “{r}”", "{n} 发布了「{r}」", "{n} نشر «{r}»", "{n} menerbitkan “{r}”", "{n} a publié « {r} »"],
   ev_invite: ["Lyricist: {n} te invita, en nombre de Lyricist, a organizar un evento. Toca el aviso para abrir tu panel de edición en Ajustes.", "Lyricist: {n} invites you, on behalf of Lyricist, to organise an event. Tap the notice to open your editing panel in Settings.", "Lyricist：{n} 代表 Lyricist 邀请你主办一个活动。点按通知即可在设置中打开你的编辑面板。", "Lyricist: {n} يدعوك، باسم Lyricist، لتنظيم فعالية. اضغط على الإشعار لفتح لوحة التحرير في الإعدادات.", "Lyricist: {n} mengundangmu, atas nama Lyricist, menyelenggarakan acara. Ketuk pemberitahuan untuk membuka panel editmu di Pengaturan.", "Lyricist : {n} t’invite, au nom de Lyricist, à organiser un événement. Touche l’avis pour ouvrir ton panneau d’édition dans Réglages."],
+  ev_invite_cancel: ["Lyricist: la invitación a organizar un evento ha sido cancelada.", "Lyricist: the invitation to organise an event has been cancelled.", "Lyricist：主办活动的邀请已被取消。", "Lyricist: تم إلغاء دعوة تنظيم فعالية.", "Lyricist: undangan menyelenggarakan acara telah dibatalkan.", "Lyricist : l’invitation à organiser un événement a été annulée."],
   ev_stats: ["{n} te ha dado acceso a las estadísticas de un evento: «{r}»", "{n} gave you access to an event’s statistics: “{r}”", "{n} 已让你查看一个活动的统计:「{r}」", "{n} منحك الوصول إلى إحصائيات فعالية: «{r}»", "{n} memberimu akses ke statistik acara: “{r}”", "{n} t’a donné accès aux statistiques d’un événement : « {r} »"],
   challenge: ["{n} lanzó un reto: «{r}»", "{n} launched a challenge: “{r}”", "{n} 发起了挑战:「{r}」", "{n} أطلق تحديًا: «{r}»", "{n} meluncurkan tantangan: “{r}”", "{n} a lancé un défi : « {r} »"],
 };
@@ -68,6 +69,7 @@ function linkFor(kind: string, refId: string | null, handle: string | null): str
     case "like": case "follow": case "saved": case "song": case "dedic":
       return handle ? "./#n=prof:" + encodeURIComponent(handle) : "./";
     case "ev_invite": case "ev_stats": return "./#n=evmine:" + refId;
+    case "ev_invite_cancel": return "./";
     case "challenge": return "./#n=challenge";
     case "chain": return "./#n=chain:" + refId;
     case "opin": case "mentor": return "./#n=opin:" + refId;
@@ -167,13 +169,22 @@ async function verify(kind: string, sender: string, to: string | null, refId: st
     case "ev_invite": {
       if (!to || !refId) return null;
       const ok = await exists("evento_gestores", { evento_id: refId, user_id: to }) &&
-        await exists("app_admins", { user_id: sender });
+        sender === "3bc4c63b-08a4-4867-b89d-1e4f5282556e";
       return ok ? "" : null;
+    }
+    case "ev_invite_cancel": {
+      // Solo Ricardo, tras retirar al invitado: reemplaza el push de
+      // invitación (misma etiqueta) aunque no lo haya visto.
+      if (!to || !refId) return null;
+      if (sender !== "3bc4c63b-08a4-4867-b89d-1e4f5282556e") return null;
+      if (await exists("evento_gestores", { evento_id: refId, user_id: to })) return null;
+      const e = await row("eventos", "titulo", { id: refId });
+      return e ? "" : null;
     }
     case "ev_stats": {
       if (!to || !refId) return null;
       const ok = await exists("evento_stats_acceso", { evento_id: refId, user_id: to }) &&
-        await exists("app_admins", { user_id: sender });
+        sender === "3bc4c63b-08a4-4867-b89d-1e4f5282556e";
       if (!ok) return null;
       const e = await row("eventos", "titulo", { id: refId });
       return e ? clean(e.titulo, 80) : "";
@@ -275,7 +286,8 @@ Deno.serve(async (req) => {
     const shownTitle = title || NO_TITLE[lang];
     const text = TXT[kind][lang].replace("{n}", () => who).replace("{r}", () => shownTitle);
     const url = linkFor(kind, refId, sp?.handle ?? null);
-    const payload = JSON.stringify({ title: "Lyricist", body: text, url, tag: kind + ":" + (refId ?? "") });
+    const tag = (kind === "ev_invite_cancel" ? "ev_invite" : kind) + ":" + (refId ?? "");
+    const payload = JSON.stringify({ title: "Lyricist", body: text, url, tag });
     reached++;
     for (const s of subs) {
       if (!PUSH_ENDPOINT.test(s.endpoint)) continue;
@@ -283,7 +295,7 @@ Deno.serve(async (req) => {
         await webpush.sendNotification(
           { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
           payload,
-          { TTL: 86400 },
+          { TTL: 86400, topic: tag.replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 32) },
         );
         sent++;
       } catch (e) {

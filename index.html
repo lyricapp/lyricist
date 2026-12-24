@@ -3329,7 +3329,7 @@ function setV(){
     const sub={tips:TIP().on?t("abOn"):t("abOff"),help:"",gen:LANGS[L],disp:t(TH),play:t(S.bub?"bubble":S.mini?"miniP":S.dock?"fix":"float"),data:AB().on?t("abOn"):t("abOff"),acct:ACCT.email||"",ads:"",legal:"",eventos:(window.evReviewBadge?window.evReviewBadge():"")};
     if(window.AD&&window.AD.admin===null&&typeof UID!=="undefined"&&UID&&typeof NSX!=="undefined"&&NSX!==":guest")window.adCheck();
     const li=(act,v,icn,c,lbl,val)=>`<button class="srow" data-a="${act}" data-v="${v}"><span class="sic" style="--c:${c}">${ic(icn)}</span><span class="sm1"><b>${t(lbl)}</b></span>${val?`<span class="mut sval">${esc(val)}</span>`:""}${ic("next","flip")}</button>`;
-    $("#app").innerHTML=head("settings")+`<div class="sgl${dir==="back"?" sback":""}"><div class="sgrp">${SCAT.filter(([k])=>(k!=="ads"||(window.AD&&window.AD.admin===true))&&(k!=="eventos"||(window.AD&&window.AD.admin===true))&&(k!=="miseventos"||(window.evIsManager&&window.evIsManager()))&&(k!=="legal"||(window.lgFounder&&window.lgFounder()))).map(([k,i,c,l])=>li("scat",k,i,c,l,sub[k])).join("")}</div>
+    $("#app").innerHTML=head("settings")+`<div class="sgl${dir==="back"?" sback":""}"><div class="sgrp">${SCAT.filter(([k])=>(k!=="ads"||(window.AD&&window.AD.admin===true))&&(k!=="eventos"||(window.lgFounder&&window.lgFounder()))&&(k!=="miseventos"||(window.evIsManager&&window.evIsManager()))&&(k!=="legal"||(window.lgFounder&&window.lgFounder()))).map(([k,i,c,l])=>li("scat",k,i,c,l,sub[k])).join("")}</div>
     <div class="sgrp">${li("tab","artist","user","#e8667d","artist",S.artist.name||"")}${li("trash","","trash","#8a8078","trash",S.trash.length?String(S.trash.length):"")}</div></div>`+legal();
     V.flash=null;return;
   }
@@ -8893,7 +8893,7 @@ const FSN=["S","M","L","XL"];
   ${grp(nx("cApp"),row("scat","disp","screen","#4fa3c4",t("sDisp"),t(TH)+" · "+FSN[S.fs|0])+row("scat","play","play","#e8873c",t("sPlay"),nx(S.mini?"folded":"open"))+row("scat","gen","globe","#7d8a99",nx("lang"),LANGS[S.lang|0])+row("scat","tips","bulb","#e0a040",t("sTips"),TIP().on?t("abOn"):t("abOff")))}
   ${grp(nx("cData"),row("scat","data","disk","#c99a3e",t("bkT"),AB().on?t("abOn"):t("abOff"))+row("tab","artist","user","#e8667d",nx("artistP"),a.name||"")+row("trash","","trash","#8a8078",t("trash"),S.trash.length?String(S.trash.length):""))}
   ${grp(nx("cHelp"),row("scat","help","help","#5aa0c8",t("sHelp"),"")+row("fb","","pencil","#e0a040",t("fbT"),"")+row("tourgo","","star","#e8873c",dxl("tour"),""))}
-  ${window.AD&&window.AD.admin===true?grp(t("evT"),row("scat","eventos","compass","#f0b46a",t("evT"),window.evReviewBadge?window.evReviewBadge():"")):""}
+  ${window.lgFounder&&window.lgFounder()?grp(t("evT"),row("scat","eventos","compass","#f0b46a",t("evT"),window.evReviewBadge?window.evReviewBadge():"")):""}
   ${window.evIsManager&&window.evIsManager()?grp(t("evMineT"),row("scat","miseventos","compass","#f0b46a",t("evMineT"),"")):""}
   ${window.AD&&window.AD.admin===true?grp(t("adsT"),row("scat","ads","spark","#f0b46a",t("adsT"),"")):""}
   ${window.lgFounder&&window.lgFounder()?grp(t("lgT"),row("scat","legal","file","#f0b46a",t("lgT"),"")):""}
@@ -11489,10 +11489,14 @@ async function evOpenEvent(idOrRow){
   }).catch(()=>{});
 }
 window.evOpenEvent=evOpenEvent;
+/* Solo Ricardo invita: el gestor invitado no ve buscadores de
+   organizador, gestores ni estadísticas, ni puede invitar a nadie.
+   El servidor lo impone igualmente (migración solo-fundador). */
+const evIsRicardo=()=>!!(window.lgFounder&&lgFounder());
 /* Estadísticas del evento: solo el fundador y las cuentas que él
    autorice (o quien gestiona el evento). Desplegable con gráfica de
    tráfico, país o accesos/entradas y consejos para el siguiente. */
-function evStatsHTML(ev,founder,open){
+function evStatsHTML(ev,founder,open){founder=!!founder&&evIsRicardo();
   return `<details class="evstats" data-evstats="${E(ev.id)}"${open?" open":""}>
     <summary>${icn("chart")||icn("compass")}<b>${E(evx("statsT"))}</b>${icn("next","flip evstatarrow")}</summary>
     <div class="evstatsbody">
@@ -11572,7 +11576,7 @@ async function evStatsLoad(det){
   const sel=det.querySelector(".evstatkind");
   evStatsPaint(box,det._rows,sel?sel.value:"trafico");
 }
-function evBindStats(root,founder){
+function evBindStats(root,founder){founder=!!founder&&evIsRicardo();
   root.querySelectorAll("[data-evstats]").forEach(det=>{
     if(det.dataset.bound)return;det.dataset.bound="1";
     const id=det.dataset.evstats;
@@ -11658,7 +11662,7 @@ function evStatus(ev){
     ev.estado==="revision"?"rev":""];
 }
 function evReviewBadge(){
-  if(!(window.AD&&AD.admin===true))return "";
+  if(!evIsRicardo())return "";
   if(cli()&&navigator.onLine&&Date.now()-(EV.revT||0)>60000){
     EV.revT=Date.now();
     cli().from("eventos").select("id").eq("estado","revision").limit(100)
@@ -11701,7 +11705,7 @@ function evBindAdminList(box){
   });
 }
 window.evAdminPanel=()=>{
-  if(!(window.AD&&AD.admin===true))return `<div class="card"><p class="mut">${E(evx("eNoPerm"))}</p></div>`;
+  if(!evIsRicardo())return `<div class="card"><p class="mut">${E(evx("eNoPerm"))}</p></div>`;
   setTimeout(()=>{evAdminLoad()},0);
   return `<div class="card evpanel"><b>${E(evx("listT"))}</b>
     <div id="evadminlist"><p class="mut">…</p></div>
@@ -11710,7 +11714,7 @@ window.evAdminPanel=()=>{
 };
 document.addEventListener("click",e=>{
   const b=e.target.closest&&e.target.closest("#evnew");
-  if(b)evOpenForm(null,"founder");
+  if(b&&evIsRicardo())evOpenForm(null,"founder");
 });
 /* ---------- formulario compartido fundador/gestor ---------- */
 function evBlank(){
@@ -11777,8 +11781,8 @@ function evOrgSync(){
   evOrgSelPaint();
 }
 function evOrgFieldHTML(row,mode,dis){
-  if(mode!=="founder")
-    return `<label class="fl">${E(evx("fOrg"))}<input id="evf-organizador" type="text" value="${E(row.organizador||"")}" maxlength="80" dir="auto"${dis("organizador")}></label>`;
+  if(mode!=="founder"||!evIsRicardo())
+    return `<label class="fl">${E(evx("fOrg"))}<input id="evf-organizador" type="text" value="${E(row.organizador||"")}" maxlength="80" dir="auto" disabled></label>`;
   const user=EV.orgMode==="user";
   return `<div class="fl evorgf"><span id="evorglbl">${E(evx("fOrg"))}</span>
     <div class="stseg evorgseg" role="group" aria-labelledby="evorglbl">
@@ -11839,14 +11843,14 @@ function evFormHTML(row,mode){
     </div>${lockedNote}
     <div id="evformmsg" aria-live="polite"></div>
     <div class="evacts2" id="evformacts"></div>
-    ${mode==="founder"&&row.id?`<div class="evmgr"><b>${E(evx("mgrT"))}</b>
+    ${mode==="founder"&&evIsRicardo()&&row.id?`<div class="evmgr"><b>${E(evx("mgrT"))}</b>
       <div id="evmgrlist"><p class="mut">…</p></div>
       <div class="sbx exq evmgrsearch">${icn("search")}<input id="evmgrhandle" type="search" placeholder="${E(evx("mgrSearchPh"))}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="${E(evx("mgrSearchPh"))}"></div>
       <div id="evmgrres" class="evmgrres"></div>
       <div id="evmgrsel" class="evorgsel"></div>
       <div class="row evmgrrow"><button type="button" class="pri" id="evmgrassign" disabled>${icn("check")}${E(evx("assign"))}</button></div>
       <p class="mut evhint">${E(evx("mgrHint"))} ${E(evx("mgrMax"))}</p></div>`:""}
-    ${mode==="founder"&&row.id?evStatsHTML(row,true,false):""}
+    ${mode==="founder"&&evIsRicardo()&&row.id?evStatsHTML(row,true,false):""}
   </div>`;
 }
 function evFormActions(row,mode){
@@ -11870,7 +11874,7 @@ function evCloseForm(){
   if(eh)eh.scrollIntoView({block:"start"});
   scrollTo(0,0);
 }
-function evOpenForm(row,mode){
+function evOpenForm(row,mode){if(mode==="founder"&&!evIsRicardo())mode="manager";
   EV.editRow=row?Object.assign({},row):evBlank();
   EV.editMode=mode;
   const orgParsed=mode==="founder"?evOrgParse(EV.editRow.organizador):null;
@@ -11885,7 +11889,7 @@ function evOpenForm(row,mode){
   evBindForm(mode);
   evBindStats(wrap,mode==="founder");
   wrap.scrollIntoView({block:"start",behavior:"smooth"});
-  if(mode==="founder"&&EV.editRow.id)evMgrLoad(EV.editRow.id);
+  if(mode==="founder"&&evIsRicardo()&&EV.editRow.id)evMgrLoad(EV.editRow.id);
   const arts=EV.editRow.artistas||[];
   const ids=arts.map(a=>a.u).filter(Boolean);
   if(ids.length&&cli()){
@@ -11909,9 +11913,10 @@ function evCollect(){
   const row=Object.assign({},EV.editRow);
   row.titulo=g("evf-titulo").slice(0,80)||null;
   row.descripcion=g("evf-descripcion").slice(0,800)||null;
-  row.organizador=(EV.editMode==="founder"&&EV.orgMode==="user")
-    ?(EV.orgSel?evOrgDisplay(EV.orgSel):null)
-    :(g("evf-organizador").slice(0,80)||null);
+  row.organizador=EV.editMode!=="founder"||!evIsRicardo()
+    ?(EV.editRow.organizador||null)
+    :(EV.orgMode==="user"?(EV.orgSel?evOrgDisplay(EV.orgSel):null)
+    :(g("evf-organizador").slice(0,80)||null));
   row.pais=g("evf-pais")||null;
   row.ciudad=g("evf-ciudad").slice(0,60)||null;
   row.sala=g("evf-sala").slice(0,80)||null;
@@ -12030,15 +12035,16 @@ async function evSaveFlow(target,mode){
     if(r.error)throw r.error;
     EV.editRow=Object.assign({},r.data);
   }
-  if(mode==="founder"&&EV.orgPrevHandle&&
+  if(mode==="founder"&&evIsRicardo()&&EV.orgPrevHandle&&
      !(EV.orgMode==="user"&&EV.orgSel&&EV.orgSel.handle===EV.orgPrevHandle)){
     const g=await cli().rpc("gestores_evento",{p_evento:id});
     const prev=!g.error&&(g.data||[]).find(x=>String(x.handle||"").toLowerCase()===EV.orgPrevHandle);
     if(prev){const q=await cli().rpc("quitar_gestor_evento",{p_evento:id,p_user:prev.user_id});
-      if(q.error)throw q.error}
+      if(q.error)throw q.error;
+      try{window.pushPing&&pushPing(prev.user_id,"ev_invite_cancel",row.titulo||"",id,"./")}catch(e){}}
     EV.orgPrevHandle=null;
   }
-  if(mode==="founder"&&EV.orgMode==="user"&&EV.orgSel&&EV.orgDirty){
+  if(mode==="founder"&&evIsRicardo()&&EV.orgMode==="user"&&EV.orgSel&&EV.orgDirty){
     const r=await cli().rpc("asignar_gestor_evento",{p_evento:id,p_handle:EV.orgSel.handle});
     if(r.error)throw r.error;
     EV.orgDirty=false;EV.orgPrevHandle=EV.orgSel.handle;
@@ -12270,6 +12276,7 @@ async function evMgrLoad(id){
     try{
       const r=await cli().rpc("quitar_gestor_evento",{p_evento:id,p_user:b.dataset.evmgrdel});
       if(r.error)throw r.error;
+      try{window.pushPing&&pushPing(b.dataset.evmgrdel,"ev_invite_cancel",(EV.editRow&&EV.editRow.titulo)||"",id,"./")}catch(e){}
       msgOk(evx("removedOk"));evMgrLoad(id);
     }catch(e){msgErr(evErr(e));b.disabled=false}
   });
