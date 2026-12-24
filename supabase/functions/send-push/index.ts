@@ -207,12 +207,18 @@ Deno.serve(async (req) => {
   if (!recipients.length) return json({ sent: 0, recipients: 0 });
 
   // Bloqueo en cualquier dirección: no se envía, tampoco en difusión.
-  // Si la consulta falla, no se envía (puerta cerrada).
-  const { data: blocks, error: blockErr } = await admin.from("user_blocks")
-    .select("blocker,blocked")
-    .or(`and(blocker.eq.${sender},blocked.in.(${recipients.join(",")})),and(blocked.eq.${sender},blocker.in.(${recipients.join(",")}))`);
-  if (blockErr) return json({ sent: 0, recipients: 0 });
-  const blockedIds = new Set((blocks ?? []).map((b) => b.blocker === sender ? b.blocked : b.blocker));
+  // Se consulta en grupos de 100 destinatarios: con 500, las dos listas
+  // in.(...) harían una dirección de unos 37 KB que puede ser rechazada.
+  // Si cualquier grupo falla, no se envía nada (puerta cerrada).
+  const blockedIds = new Set<string>();
+  for (let i = 0; i < recipients.length; i += 100) {
+    const group = recipients.slice(i, i + 100);
+    const { data: blocks, error: blockErr } = await admin.from("user_blocks")
+      .select("blocker,blocked")
+      .or(`and(blocker.eq.${sender},blocked.in.(${group.join(",")})),and(blocked.eq.${sender},blocker.in.(${group.join(",")}))`);
+    if (blockErr) return json({ sent: 0, recipients: 0 });
+    for (const b of blocks ?? []) blockedIds.add(b.blocker === sender ? b.blocked : b.blocker);
+  }
   recipients = recipients.filter((id) => !blockedIds.has(id));
   if (!recipients.length) return json({ sent: 0, recipients: 0 });
 
