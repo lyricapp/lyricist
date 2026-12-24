@@ -10867,7 +10867,15 @@ cardT:["Elige tu país para ver eventos cerca de ti","Choose your country to see
 cardD:["Es opcional y lo cambias cuando quieras.","It is optional and you can change it whenever you like.","这是可选的，随时可以更改。","هذا اختياري ويمكنك تغييره متى شئت.","Ini opsional dan bisa kamu ubah kapan saja.","C’est facultatif et tu peux le changer quand tu veux."],
 cardB:["Elegir país","Choose country","选择国家","اختر البلد","Pilih negara","Choisir un pays"],
 cancelled:["Cancelado","Cancelled","已取消","أُلغي","Dibatalkan","Annulé"],
-free:["Gratis","Free","免费","مجاني","Gratis","Gratuit"]};
+free:["Gratis","Free","免费","مجاني","Gratis","Gratuit"],
+placeNear:["{c} y cerca","{c} and nearby","{c}及附近","{c} وما حولها","{c} dan sekitarnya","{c} et alentours"],
+allCountry:["Todo el país","Whole country","全国","البلد كله","Seluruh negara","Tout le pays"],
+whenNext:["Próximos","Upcoming","即将举行","القادمة","Mendatang","À venir"],
+whenWeek:["Esta semana","This week","本周","هذا الأسبوع","Minggu ini","Cette semaine"],
+whenMonth:["Este mes","This month","本月","هذا الشهر","Bulan ini","Ce mois-ci"],
+placeLbl:["Lugar","Place","地点","المكان","Tempat","Lieu"],
+dateLbl:["Fecha","Date","日期","التاريخ","Tanggal","Date"],
+noEvFilter:["No hay eventos con ese filtro.","No events match that filter.","没有符合该筛选的活动。","لا فعاليات تطابق هذا التصفية.","Tidak ada acara dengan filter itu.","Aucun événement avec ce filtre."]};
 const evLng=()=>{const i=(typeof S!=="undefined"&&S&&S.lang)|0;return i>=0&&i<6?i:0};
 const evx=(k,p)=>{const a=EVX[k];let s=a?(a[evLng()]||a[0]):k;if(p)for(const n in p)s=s.split("{"+n+"}").join(p[n]);return s};
 const E=esc,icn=(n,c)=>{try{return ic(n,c)}catch(e){return ""}},cli=()=>window.lyricSB||null;
@@ -11078,6 +11086,66 @@ window.evChipTap=(f,box,b)=>{
   }else EV.filter=f;
   return false;
 };
+/* Agenda: lista vertical con lugar y fecha. El día y la hora son
+   siempre los guardados, la hora local de la sala: nunca se pasan
+   a la zona horaria del móvil. */
+function evAgendaList(){
+  let list=(EV.list||[]).slice();
+  const myCity=String((S.artist||{}).city||"").trim();
+  const place=EV.place==="near"&&!myCity?"all":EV.place;
+  if(place!=="near"&&place!=="all")list=list.filter(x=>evNrm(x.ciudad)===evNrm(place));
+  const now=new Date(),today=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+  if(EV.when==="week"){
+    const end=new Date(now.getFullYear(),now.getMonth(),now.getDate()+6);
+    const endS=end.getFullYear()+"-"+String(end.getMonth()+1).padStart(2,"0")+"-"+String(end.getDate()).padStart(2,"0");
+    list=list.filter(x=>String(x.dia)<=endS);
+  }else if(EV.when==="month"){
+    list=list.filter(x=>String(x.dia).slice(0,7)===today.slice(0,7));
+  }
+  if(place==="near")return evSort(list);
+  return list.sort((a,b)=>String(a.empieza_at||a.dia).localeCompare(String(b.empieza_at||b.dia)));
+}
+function evRow(ev){
+  const d=evDay(ev),img=evImgUrl(ev.cartel_path),price=evPrice(ev);
+  const place=[ev.sala,ev.ciudad].filter(Boolean).join(" · ");
+  return `<button type="button" class="evrow" data-ev="${E(ev.id)}">
+    <span class="evrp">${img?`<img src="${E(img)}" alt="${E(ev.titulo)}" width="78" height="98" loading="lazy">`:`<span class="evkph">${icn("compass")}</span>`}</span>
+    <span class="evrb"><span class="evrdate">${E(d.full)} · ${E(evTime(ev))}</span>
+    <b dir="auto">${E(ev.titulo)}</b>
+    <span class="evrm" dir="auto">${E(place)}${ev.estado==="cancelado"?" · "+E(evx("cancelled")):price?" · "+E(price):""}</span></span>
+    ${icn("next","flip evrarrow")}</button>`;
+}
+window.evAgendaHTML=()=>{
+  const list=EV.list||[],myCity=String((S.artist||{}).city||"").trim();
+  const cities=[...new Map(list.map(x=>[evNrm(x.ciudad),x.ciudad])).values()].filter(Boolean);
+  const place=EV.place==="near"&&!myCity?"all":EV.place;
+  const placeOpts=(myCity?`<option value="near"${place==="near"?" selected":""}>${E(evx("placeNear",{c:myCity}))}</option>`:"")
+    +`<option value="all"${place==="all"?" selected":""}>${E(evx("allCountry"))}</option>`
+    +cities.map(c=>`<option value="${E(c)}"${place===c?" selected":""}>${E(c)}</option>`).join("");
+  const rows=evAgendaList();
+  return `<section class="exs evsec" data-k="ev"><div class="exh"><h3>${E(evx("nearT"))}</h3><span class="pcnt">${list.length}</span></div>
+  <div class="evsels">
+    <select class="evsel" id="evplace" aria-label="${E(evx("placeLbl"))}">${placeOpts}</select>
+    <select class="evsel" id="evwhen" aria-label="${E(evx("dateLbl"))}">
+      <option value="next"${EV.when==="next"?" selected":""}>${E(evx("whenNext"))}</option>
+      <option value="week"${EV.when==="week"?" selected":""}>${E(evx("whenWeek"))}</option>
+      <option value="month"${EV.when==="month"?" selected":""}>${E(evx("whenMonth"))}</option>
+    </select></div>
+  <div class="evrows">${rows.length?rows.map(evRow).join(""):`<p class="mut evnone">${E(evx("noEvFilter"))}</p>`}</div></section>`;
+};
+window.evBindAgenda=box=>{
+  const redraw=()=>{
+    const sec=box.querySelector('.exs[data-k="ev"]');if(!sec)return;
+    sec.outerHTML=window.evAgendaHTML();evBindCards(box);window.evBindAgenda(box);
+  };
+  const p=box.querySelector("#evplace"),w=box.querySelector("#evwhen");
+  if(p)p.onchange=()=>{EV.place=p.value;redraw()};
+  if(w)w.onchange=()=>{EV.when=w.value;redraw()};
+};
+/* Al repintar Explorar con la agenda abierta, los selectores y las
+   filas vuelven a enlazarse. */
+const evBind0=window.evBind;
+window.evBind=box=>{evBind0(box);if(EV.filter==="ev")window.evBindAgenda(box)};
 window.__ev={EVX,evx,evLng,E,icn,cli,EV,EV_COLS,evPais,evCountryName,evCountryOptions,evHasEvents,evGoExplore};
 })();
 </script>
