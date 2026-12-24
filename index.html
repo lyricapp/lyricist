@@ -11028,7 +11028,7 @@ function evOpenCountry(){
   el.id="evctry";el.className="xov evov";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");
   if(evLng()===3)el.dir="rtl";
   el.innerHTML=`<div class="pvin">
-    <div class="pubtop"><button class="ib" id="evcx" aria-label="${E(evx("back"))}">${icn("back","flip")}</button><b class="ext">${E(evx("ctryT"))}</b><span style="width:40px"></span></div>
+    <div class="pubtop"><button class="ib" id="evcx" aria-label="${E(evx("back"))}">${icn("back","flip")}</button><b class="ext">${E(evx("ctryT"))}</b><span class="evtopsp" aria-hidden="true"></span></div>
     <div class="card evform">
       <label class="fl">${E(t("country"))}<select id="evcpais">${evCountryOptions(sel)}</select></label>
       <label class="fl">${E(evx("cityOpt"))}<input id="evcciudad" maxlength="60" autocomplete="address-level2" value="${E(a.city||"")}"></label>
@@ -11373,7 +11373,7 @@ async function evOpenEvent(idOrRow){
     }
   }
   if(!ev){
-    const el=evOverlay("evpage",`<div class="pubtop"><button class="ib" id="evback" aria-label="${E(evx("back"))}">${icn("back","flip")}</button><span style="width:40px"></span></div>
+    const el=evOverlay("evpage",`<div class="pubtop"><button class="ib" id="evback" aria-label="${E(evx("back"))}">${icn("back","flip")}</button><span class="evtopsp" aria-hidden="true"></span></div>
       <div class="card evgone"><p>${E(evx("gone"))}</p></div>`);
     el.querySelector("#evback").onclick=()=>evCloseOverlay(el);
     return;
@@ -11405,7 +11405,7 @@ async function evOpenEvent(idOrRow){
   };
   const poster=el.querySelector("#evposter");
   if(poster)poster.onclick=()=>{
-    const full=evOverlay("evfull",`<div class="pubtop"><button class="ib" id="evfullx" aria-label="${E(evx("close"))}">${icn("x")}</button><span style="width:40px"></span></div>
+    const full=evOverlay("evfull",`<div class="pubtop"><button class="ib" id="evfullx" aria-label="${E(evx("close"))}">${icn("x")}</button><span class="evtopsp" aria-hidden="true"></span></div>
       <img class="evfullimg" src="${E(img)}" alt="${E(ev.titulo)}">`);
     full.querySelector("#evfullx").onclick=()=>evCloseOverlay(full);
   };

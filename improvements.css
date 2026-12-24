@@ -2311,3 +2311,371 @@ body[data-view="settings"] .evpanel,body[data-view="settings"] .evform{padding:1
 .evorgsel:empty{display:none}
 .evorgsel .evmgrresrow{cursor:default}
 @media (prefers-reduced-motion:reduce){.evorgseg button:active{transform:none}}
+
+/* Eventos, cuadre de raíz (2026-12-24): una sola escala para toda
+   la subpágina — 4/8/12/16, control 52, píldora 44, radio 24/20/18 —
+   y la arquitectura de Perfil en versión básica: borde de cristal
+   de 1px, luz superior suave, canto inferior de 1px y caída corta,
+   sin los cantos gruesos de Perfil/Ajustes (que Ajustes y el
+   segmentado imponían también aquí con !important: de ahí parte
+   del desmarque). El resto venía de distancias heredadas que se
+   sumaban (margen de cabecera + gap de la página, .row con su
+   margen, huecos vacíos que dejaban gap), de un buscador sin la
+   clase de la casa (texto bajo la lupa en organizador y campo
+   nativo desnudo en gestor), de espaciadores de 40px frente a
+   botones de 44 y de controles nativos con su propio encaje.
+   Fondo conceptual discreto, solo con gradientes de la casa:
+   foco ámbar en una esquina, arcos de sala concéntricos y una
+   constelación tenue; sin recursos, sin blur y sin tocar el
+   scroll. Texto al inicio (start); centrado solo lo que debe:
+   insignias, botones, precios, iconos y contadores. Números
+   tabulares para que fecha, hora y precio no bailen. */
+:root{--ev-gap:12px;--ev-pad:16px;--ev-r:24px;--ev-r2:20px;--ev-r3:18px;
+ --ev-ctl:52px;--ev-pill:44px;
+ --ev-frame:1px solid color-mix(in srgb,#fff 12%,var(--line));
+ --ev-sh:inset 0 1px 0 color-mix(in srgb,#fff 24%,transparent),
+  inset 1px 0 0 color-mix(in srgb,#fff 8%,transparent),
+  inset -1px 0 0 rgba(0,0,0,.16),inset 0 -8px 14px -12px rgba(0,0,0,.4),
+  0 1px 0 color-mix(in srgb,var(--ac) 16%,rgba(0,0,0,.35)),
+  0 14px 26px -20px rgba(0,0,0,.62);
+ --ev-bg:
+  radial-gradient(circle at 112% -18%,transparent 0 52px,color-mix(in srgb,var(--ac) 9%,transparent) 53px 54px,transparent 55px 84px,color-mix(in srgb,var(--ac) 7%,transparent) 85px 86px,transparent 87px 118px,color-mix(in srgb,var(--ac2) 6%,transparent) 119px 120px,transparent 121px),
+  radial-gradient(90% 70% at 100% 0%,color-mix(in srgb,var(--ac) 8%,transparent),transparent 58%),
+  radial-gradient(80% 65% at 0% 108%,color-mix(in srgb,var(--ac2) 8%,transparent),transparent 60%),
+  radial-gradient(circle,color-mix(in srgb,var(--ac) 20%,transparent) 0 1px,transparent 1.6px) 18px 22px/92px 76px repeat,
+  radial-gradient(circle,color-mix(in srgb,#fff 14%,transparent) 0 .8px,transparent 1.4px) 54px 48px/124px 98px repeat,
+  linear-gradient(180deg,color-mix(in srgb,#fff 5%,transparent),transparent 42%),
+  var(--surf)}
+:root[data-theme="light"]{--ev-frame:1px solid color-mix(in srgb,#fff 55%,var(--line));
+ --ev-sh:inset 0 1px 0 #fff,inset 1px 0 0 rgba(255,255,255,.7),
+  inset -1px 0 0 rgba(122,82,42,.12),inset 0 -8px 14px -12px rgba(122,82,42,.3),
+  0 1px 0 color-mix(in srgb,var(--ac) 22%,rgba(122,82,42,.25)),
+  0 14px 24px -20px rgba(74,44,18,.45);
+ --ev-bg:
+  radial-gradient(circle at 112% -18%,transparent 0 52px,color-mix(in srgb,var(--ac) 10%,transparent) 53px 54px,transparent 55px 84px,color-mix(in srgb,var(--ac) 8%,transparent) 85px 86px,transparent 87px 118px,color-mix(in srgb,var(--ac2) 7%,transparent) 119px 120px,transparent 121px),
+  radial-gradient(90% 70% at 100% 0%,color-mix(in srgb,var(--ac) 6%,transparent),transparent 58%),
+  radial-gradient(80% 65% at 0% 108%,color-mix(in srgb,var(--ac2) 7%,transparent),transparent 60%),
+  radial-gradient(circle,color-mix(in srgb,var(--ac) 16%,transparent) 0 1px,transparent 1.6px) 18px 22px/92px 76px repeat,
+  radial-gradient(circle,rgba(122,82,42,.12) 0 .8px,transparent 1.4px) 54px 48px/124px 98px repeat,
+  linear-gradient(180deg,rgba(255,255,255,.55),transparent 42%),
+  var(--surf)}
+/* En árabe el foco y los arcos nacen de la esquina inicial. */
+[dir="rtl"]{--ev-bg:
+  radial-gradient(circle at -12% -18%,transparent 0 52px,color-mix(in srgb,var(--ac) 9%,transparent) 53px 54px,transparent 55px 84px,color-mix(in srgb,var(--ac) 7%,transparent) 85px 86px,transparent 87px 118px,color-mix(in srgb,var(--ac2) 6%,transparent) 119px 120px,transparent 121px),
+  radial-gradient(90% 70% at 0% 0%,color-mix(in srgb,var(--ac) 8%,transparent),transparent 58%),
+  radial-gradient(80% 65% at 100% 108%,color-mix(in srgb,var(--ac2) 8%,transparent),transparent 60%),
+  radial-gradient(circle,color-mix(in srgb,var(--ac) 20%,transparent) 0 1px,transparent 1.6px) 18px 22px/92px 76px repeat,
+  radial-gradient(circle,color-mix(in srgb,#fff 14%,transparent) 0 .8px,transparent 1.4px) 54px 48px/124px 98px repeat,
+  linear-gradient(180deg,color-mix(in srgb,#fff 5%,transparent),transparent 42%),
+  var(--surf)}
+/* Marco único y ligero en todas las tarjetas de Eventos, también
+   donde Ajustes imponía el grueso. Sin trazos dobles: el fondo
+   conceptual va en el mismo fondo, no en capas encima. */
+#expv .evk,#expv .evrow,#expv .evccard,.evov .card,.evart,.evmgrresrow,
+.evctryrow,#evprem,.evsheet{
+ border:var(--ev-frame)!important;border-radius:var(--ev-r)!important;
+ background:var(--ev-bg)!important;box-shadow:var(--ev-sh)!important}
+.evart,.evmgrresrow,.evctryrow{border-radius:var(--ev-r2)!important}
+.evwhy,.evconfirm{border:var(--ev-frame);border-radius:var(--ev-r2);
+ background:var(--ev-bg);box-shadow:var(--ev-sh)}
+.evposter,.evkp,.evrp,.evthumb{border:0;box-shadow:none}
+.evposter{border-radius:var(--ev-r)}
+.evfullimg{border-radius:var(--ev-r)}
+.evqrbox{border:0;box-shadow:none;border-radius:var(--ev-r2)}
+/* Píldoras y segmentado sin el canto grueso de Ajustes/Estudio. */
+.evpanel .pill,.evform .pill,.evov .pill,.evartbtn{
+ border:var(--ev-frame)!important;border-radius:999px!important;
+ box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 20%,transparent),
+  0 1px 0 color-mix(in srgb,var(--ac) 14%,rgba(0,0,0,.3)),
+  0 8px 16px -14px rgba(0,0,0,.55)!important}
+.evorgseg{border:var(--ev-frame)!important;border-radius:999px!important;
+ box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 18%,transparent),
+  0 1px 0 color-mix(in srgb,var(--ac) 12%,rgba(0,0,0,.3))!important;
+ background:color-mix(in srgb,var(--surf) 82%,transparent)!important;
+ padding:4px;gap:4px;margin:0}
+.evorgseg button{min-height:var(--ev-pill);height:auto;padding:8px 12px;
+ border-radius:999px;text-align:center;line-height:1.25;min-width:0;
+ overflow-wrap:anywhere;justify-content:center}
+/* Al pulsar: se hunde la luz, nada se mueve ni rebota. */
+.evk:active,.evrow:active,.evctryrow:active,.evmgrresrow:active,
+.evposter:active,.evorgseg button:active,.evpanel .pill:active,
+.evform .pill:active,.evform .pri:active,.evov .pill:active,
+.evov .pri:active,.evsheet .pri:active,.evticket:active{
+ transform:none!important;
+ box-shadow:inset 0 3px 12px rgba(0,0,0,.38),
+  inset 0 1px 0 color-mix(in srgb,#fff 14%,transparent)!important}
+.evk,.evrow,.evctryrow,.evmgrresrow,.evposter{transition:box-shadow .18s var(--ease,ease)}
+/* Foco visible solo al navegar con teclado, sin trazo en reposo. */
+.evform input:focus-visible,.evform select:focus-visible,
+.evform textarea:focus-visible,.evsel:focus-visible,
+.evmgrsearch input:focus-visible,.evk:focus-visible,
+.evrow:focus-visible,.evctryrow:focus-visible,.evmgrresrow:focus-visible{
+ outline:none;border-color:color-mix(in srgb,var(--ac) 65%,var(--line));
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 22%,transparent)}
+/* Números tabulares y texto al inicio en todo Eventos. */
+.evsec,.evov,.evpanel,.evform,.evsheet,.evctryrow{text-align:start}
+.evbadge,.evkprice,.evrdate,.evticket b,.pcnt,.exf button[data-f="ev"] span,
+.evwhen span,.evdoors,.evform input[type="date"],.evform input[type="time"],
+.evform input[type="number"]{font-variant-numeric:tabular-nums}
+.evsec .exh{display:flex;align-items:center;gap:8px;margin:0 0 var(--ev-gap)}
+.evsec .exh h3{margin:0;line-height:1.3}
+.evsec .pcnt{min-width:24px;height:24px;padding-inline:8px;border-radius:999px;
+ display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.exf button[data-f="ev"] span{line-height:1}
+/* Explorar: tarjeta de país, carrusel y agenda en la misma escala. */
+.evccard{display:flex;gap:var(--ev-gap);align-items:center;
+ padding:var(--ev-pad);margin:0}
+.evcicon{width:52px;height:52px;border-radius:var(--ev-r3)}
+.evccard .sm1{gap:4px}
+.evccard .sm1 b{line-height:1.3}
+.evccard .sm1 .mut{line-height:1.45}
+.evcbtn{height:var(--ev-ctl);min-height:var(--ev-ctl);margin-top:8px;
+ padding-inline:20px;justify-content:center;align-items:center}
+.evr{gap:var(--ev-gap);padding:4px 16px 12px}
+.evk{width:212px;border-radius:var(--ev-r)}
+.evkp{height:168px;background:var(--ev-bg)}
+.evkph{display:grid;place-items:center;height:100%}
+.evbadge{top:12px;inset-inline-start:12px;min-width:52px;min-height:52px;
+ padding:8px;border-radius:16px;justify-content:center;align-items:center;
+ border:var(--ev-frame);box-shadow:var(--ev-sh);line-height:1.15}
+.evbadge b{font-size:1.15rem;line-height:1.1}
+.evbadge small{letter-spacing:.04em;text-indent:.04em;line-height:1.2}
+.evcanc{top:12px;inset-inline-end:12px;min-height:32px;padding:6px 12px;
+ display:inline-flex;align-items:center;justify-content:center;
+ border:var(--ev-frame);box-shadow:var(--ev-sh);line-height:1.2}
+.evkb{flex:1;gap:4px;padding:12px var(--ev-pad) var(--ev-pad);min-height:148px}
+.evkb b{line-height:1.3}
+.evkm{line-height:1.4;display:-webkit-box;-webkit-line-clamp:1;
+ -webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.evkprice{margin-top:auto;padding-top:8px;line-height:1.3}
+.evsels{gap:var(--ev-gap);margin:0 0 var(--ev-gap)}
+.evrows{gap:var(--ev-gap)}
+.evrow{gap:var(--ev-gap);padding:var(--ev-gap);border-radius:var(--ev-r);
+ align-items:center}
+.evrp{width:76px;height:95px;border-radius:12px;background:var(--ev-bg)}
+.evrb{gap:4px}
+.evrdate{line-height:1.35}
+.evrb b{line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;
+ -webkit-box-orient:vertical;overflow:hidden}
+.evrm{line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;
+ -webkit-box-orient:vertical;overflow:hidden}
+.evrarrow{width:20px;height:20px;align-self:center}
+.evnone{margin:0;padding-inline:4px;line-height:1.5}
+/* Selectores: mismo control que los campos, chevron propio de la
+   casa (dos trazos redondeados en el color tenue) en el extremo
+   final; en RTL se espeja. Nada de flecha nativa descuadrada. */
+.evsel,.evform .fl select{-webkit-appearance:none;appearance:none;
+ height:var(--ev-ctl);min-height:var(--ev-ctl);border-radius:var(--ev-r3);
+ padding-inline:16px 40px;font-size:16px;line-height:1.3;text-align:start;
+ background-color:var(--surf);border:var(--ev-frame);color:var(--fg);
+ background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),
+  linear-gradient(135deg,var(--mut) 50%,transparent 50%);
+ background-position:calc(100% - 22px) 50%,calc(100% - 16px) 50%;
+ background-size:6px 6px;background-repeat:no-repeat}
+[dir="rtl"] .evsel,[dir="rtl"] .evform .fl select{
+ background-position:16px 50%,22px 50%}
+.evsel{flex:1;min-width:0}
+/* Cabeceras: rejilla 44/1fr/44, título centrado de verdad y sin
+   sumar margen de cabecera al gap de la página. */
+.evov .pvin{display:grid;gap:var(--ev-gap);max-width:560px;margin:0 auto}
+.evov .pubtop{display:grid;grid-template-columns:44px 1fr 44px;
+ align-items:center;gap:8px;min-height:52px;margin:0;padding:4px;
+ border-radius:999px;background:var(--bgtop);position:sticky;
+ top:calc(env(safe-area-inset-top,0px) + 2px);z-index:6}
+.evov .pubtop .ib,.evformtop .ib{width:44px;height:44px;padding:0;
+ display:grid;place-items:center;border:var(--ev-frame);
+ background:var(--g2);color:var(--fg);flex:none}
+.evov .pubtop .ib .i,.evformtop .ib .i{width:20px;height:20px;margin:0}
+.evov .pubtop .ext,.evov .pubtop>b{text-align:center;min-width:0;
+ overflow-wrap:anywhere;line-height:1.3}
+.evtopsp,.evformsp{width:44px;height:44px}
+.evformtop{display:grid;grid-template-columns:44px 1fr 44px;
+ align-items:center;gap:8px;margin:0}
+.evformtop b{text-align:center;line-height:1.3;min-width:0;
+ overflow-wrap:anywhere}
+/* País y ciudad, y su fila en Perfil. */
+.evform,.evpanel{display:grid;gap:var(--ev-gap);padding:var(--ev-pad);
+ margin-bottom:var(--ev-gap)}
+body[data-view="settings"] .evpanel,body[data-view="settings"] .evform{
+ padding:var(--ev-pad);margin-bottom:var(--ev-gap)}
+.evwhy{padding:var(--ev-pad);gap:8px}
+.evwhy b{line-height:1.35}
+.evwhy p{margin:0;line-height:1.5}
+.evsave,.evdel{height:var(--ev-ctl);min-height:var(--ev-ctl);margin:0;
+ justify-content:center;align-items:center;gap:8px}
+.evctryrow{gap:var(--ev-gap);min-height:60px;padding:12px var(--ev-pad);
+ align-items:center}
+.evctryrow>.i{width:20px;height:20px}
+.evctryrow .sm1{gap:2px}
+.evctryrow .sm1 b,.evctryrow .sm1 .mut{line-height:1.35}
+/* Página del evento: el gap de la página manda; sin márgenes que
+   se sumen. Dirección, puertas y organizador alineados con el
+   texto de la sala (icono 20 + 8), no con el icono. */
+.evposter{display:block;width:100%;height:232px;padding:0;overflow:hidden;
+ background:var(--ev-bg);cursor:pointer}
+.evtitle{margin:0;line-height:1.2;text-align:start}
+.evwhen,.evwhere{gap:8px;margin:0;line-height:1.45;align-items:center}
+.evwhen .i,.evwhere .i{width:20px;height:20px}
+.evaddr,.evdoors,.evorg{margin:0;padding-inline-start:28px;line-height:1.45}
+.evdesc{margin:0;line-height:1.6;text-align:start}
+#evarts:empty,#evformmsg:empty{display:none}
+.evacts h3{margin:0 0 var(--ev-gap);line-height:1.3}
+.evartlist{gap:var(--ev-gap)}
+.evart{gap:var(--ev-gap);padding:var(--ev-gap);min-height:68px;align-items:center}
+.evartav{width:44px;height:44px}
+.evart .sm1{gap:2px}
+.evart .sm1 b,.evart .sm1 .mut{line-height:1.35}
+.evartbtn{min-height:var(--ev-pill);padding-inline:16px;
+ justify-content:center;align-items:center}
+.evticketwrap{gap:8px;margin:0}
+.evticket{display:grid;grid-template-columns:1fr auto;align-items:center;
+ gap:var(--ev-gap);height:56px;min-height:56px;padding-inline:20px;
+ border-radius:999px;text-decoration:none;box-sizing:border-box}
+.evticket>span{justify-self:center;text-align:center;line-height:1.25}
+.evticket>span:only-child{grid-column:1/-1}
+.evticket b{justify-self:end;text-align:center;line-height:1.25}
+.evdom{margin:0;text-align:center;line-height:1.4}
+.evfreelbl{min-height:56px;margin:0;padding-inline:20px;gap:8px;
+ justify-content:center;align-items:center;text-align:center;
+ border:var(--ev-frame);background:var(--ev-bg);box-shadow:var(--ev-sh);
+ line-height:1.35}
+.evnotice{margin:0;text-align:center;line-height:1.5}
+.evgone{padding:20px var(--ev-pad);text-align:center}
+.evgone p{margin:0;line-height:1.5}
+/* Hoja de pago: cabecera sin márgenes negativos, QR centrado y
+   texto de pago en su marco único, alineado al inicio. */
+.evsheet{padding:var(--ev-pad);gap:var(--ev-gap)}
+.evsheet .ovh{display:grid;grid-template-columns:1fr 44px;gap:8px;
+ align-items:center;margin:0}
+.evsheet .ovh b{line-height:1.3;text-align:start}
+.evsheet .ovh .ib{width:44px;height:44px;margin:0;padding:0;
+ display:grid;place-items:center;border:var(--ev-frame);
+ background:var(--g2);color:var(--fg)}
+.evsheet .ovh .ib .i{width:20px;height:20px;margin:0}
+.evqrbox{padding:var(--ev-gap);display:grid;place-items:center}
+.evqrbox img{width:min(100%,320px);min-width:0;margin-inline:auto}
+.evpaytxt{margin:0;padding:12px var(--ev-pad);border:var(--ev-frame);
+ border-radius:var(--ev-r3);background:var(--surf);line-height:1.55;
+ text-align:start}
+.evsheet>p{margin:0;text-align:center;line-height:1.5}
+.evsheetbtn{height:var(--ev-ctl);min-height:var(--ev-ctl);margin:0;
+ justify-content:center;align-items:center;gap:8px}
+/* Paneles fundador y gestor: lista, estados y acciones. */
+.evpanel>b{line-height:1.35;margin:0}
+#evadminlist,#evminelist,#evmgrlist{display:grid;gap:0}
+#evadminlist>p,#evminelist>p,#evmgrlist>p{margin:0;padding-block:4px;
+ line-height:1.5}
+.evprow{gap:var(--ev-gap);padding:var(--ev-gap) 0;align-items:center;
+ border-top:0;position:relative}
+.evprow+.evprow::before{content:"";position:absolute;top:0;
+ inset-inline:0;height:1px;background:var(--line);border-radius:999px}
+.evprow .sm1{gap:4px}
+.evprow .sm1 b,.evprow .sm1 .mut{line-height:1.4}
+.evst{display:inline-flex;align-items:center;justify-content:center;
+ align-self:flex-start;min-height:24px;padding:4px 10px;
+ border-radius:999px;background:var(--surf2);line-height:1.2;
+ letter-spacing:.04em;text-indent:.04em;text-align:center}
+.evst.rev{background:color-mix(in srgb,var(--ac) 22%,transparent)}
+.evprow .pill{min-height:var(--ev-pill);padding-inline:16px;flex:none;
+ justify-content:center;align-items:center}
+.evpanel .row{margin:0;gap:var(--ev-gap)}
+.evpanel .row .pri{flex:1;min-height:var(--ev-ctl);margin:0;
+ justify-content:center;align-items:center;gap:8px}
+#evprem{padding:var(--ev-pad);margin-bottom:var(--ev-gap)}
+#evprem .row{margin:0;gap:var(--ev-gap);align-items:center}
+#evprem .bkl{margin:8px 0 0;line-height:1.5}
+/* Formulario: campos de una altura, etiquetas a la misma distancia
+   y controles nativos domados (fecha, hora, número, archivo). */
+.evform .fl{display:flex;flex-direction:column;gap:8px;margin:0;
+ text-align:start;min-width:0;line-height:1.35}
+.evform .fl input,.evform .nt{margin:0;width:100%;min-width:0;
+ box-sizing:border-box;background:var(--surf);border:var(--ev-frame);
+ color:var(--fg);border-radius:var(--ev-r3);font-size:16px;
+ padding-inline:16px;text-align:start}
+.evform .fl input{height:var(--ev-ctl);min-height:var(--ev-ctl);
+ line-height:1.3}
+.evform .nt{padding-block:12px;line-height:1.55;resize:vertical}
+.evform input[type="date"],.evform input[type="time"]{
+ -webkit-appearance:none;appearance:none;text-align:start}
+.evform input::-webkit-date-and-time-value{text-align:start;margin:0}
+.evform input::-webkit-calendar-picker-indicator{opacity:.65;
+ margin-inline-start:8px;padding:4px}
+.evform input[type="number"]{-moz-appearance:textfield;appearance:textfield}
+.evform input[type="number"]::-webkit-outer-spin-button,
+.evform input[type="number"]::-webkit-inner-spin-button{
+ -webkit-appearance:none;appearance:none;margin:0}
+.evform input[type="file"]{height:auto;min-height:var(--ev-ctl);
+ padding:8px 12px;font-size:.92rem;line-height:1.4}
+.evform input[type="file"]::file-selector-button{min-height:36px;
+ margin-inline-end:12px;padding-inline:16px;border:0;border-radius:999px;
+ background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--fg);
+ font:inherit;font-weight:600;cursor:pointer}
+.ev2col,.evimgrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:var(--ev-gap)}
+.evimgrow .fl{gap:8px}
+.evthumb{width:76px;height:95px;border-radius:12px;object-fit:cover}
+.evthumb.qr{width:95px;height:95px;padding:8px;box-sizing:border-box;
+ background:#fff}
+.evhint{margin:0;line-height:1.45}
+.evlock,.evformerr{margin:0;line-height:1.5}
+.evacts2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:var(--ev-gap)}
+.evacts2 .pill,.evacts2 .pri{width:100%;min-width:0;
+ min-height:var(--ev-ctl);margin:0;padding-inline:12px;
+ justify-content:center;align-items:center;text-align:center;
+ line-height:1.25;white-space:normal}
+.evacts2>:last-child:nth-child(odd){grid-column:1/-1}
+.evconfirm{padding:var(--ev-pad);gap:8px}
+.evconfirm b{line-height:1.35}
+.evconfirm p{margin:0;line-height:1.5}
+.evconfirm .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:var(--ev-gap);margin:4px 0 0}
+.evconfirm .pri,.evconfirm .pill{width:100%;min-width:0;
+ min-height:var(--ev-ctl);margin:0;padding-inline:12px;
+ justify-content:center;align-items:center;text-align:center;line-height:1.25}
+/* Buscadores de organizador y gestor: la lupa dentro de su píldora
+   y el texto a 44px, nunca bajo el icono; resultados en la escala. */
+.evmgr{border-top:0;position:relative;padding-top:var(--ev-gap);
+ display:grid;gap:var(--ev-gap)}
+.evmgr::before{content:"";position:absolute;top:0;inset-inline:0;
+ height:1px;background:var(--line);border-radius:999px}
+.evmgr>b{line-height:1.35;margin:0}
+.evorgpane{display:grid;gap:8px;min-width:0}
+.evmgrsearch{position:relative;width:100%;min-width:0;margin:0}
+.evmgrsearch>.i{position:absolute;inset-inline-start:16px;top:50%;
+ transform:translateY(-50%);width:20px;height:20px;color:var(--mut);
+ pointer-events:none}
+.evform .evmgrsearch input,.evmgrsearch input{width:100%;min-width:0;
+ height:var(--ev-ctl);min-height:var(--ev-ctl);margin:0;
+ box-sizing:border-box;border:var(--ev-frame);border-radius:999px;
+ background:var(--surf);color:var(--fg);font-size:16px;line-height:1.3;
+ padding-inline:44px 16px;text-align:start}
+.evmgrsearch input::-webkit-search-cancel-button{-webkit-appearance:none;
+ appearance:none;width:20px;height:20px;border-radius:50%;
+ background:color-mix(in srgb,var(--mut) 35%,transparent)}
+.evmgrres{display:grid;gap:8px}
+.evmgrres:empty,.evorgsel:empty{display:none}
+.evmgrres .evhint{padding-inline:4px}
+.evmgrresrow{gap:var(--ev-gap);min-height:68px;padding:var(--ev-gap);
+ align-items:center;text-align:start}
+.evmgrresrow .sm1{gap:2px}
+.evmgrresrow .sm1 b,.evmgrresrow .sm1 .mut{line-height:1.35}
+.evmgrresrow>.i{width:20px;height:20px;flex:none}
+.evmgrresrow.on{border-color:color-mix(in srgb,var(--ac) 65%,var(--line))!important}
+.evmgrrow{margin:0}
+.evmgrrow .pri{width:100%;min-height:var(--ev-ctl);margin:0;
+ justify-content:center;align-items:center;gap:8px}
+.evmgrrow .pri:disabled{opacity:.45}
+/* Anchos estrechos: las parejas se apilan antes de encajarse;
+   ninguna distancia cambia, solo el número de columnas. */
+@media (max-width:430px){.evimgrow{grid-template-columns:1fr}}
+@media (max-width:360px){
+ .ev2col,.evacts2,.evconfirm .row{grid-template-columns:1fr}
+ .evacts2>:last-child:nth-child(odd){grid-column:auto}
+ .evsels{flex-direction:column}
+ .evsel{width:100%}
+ .evkb{min-height:140px}
+ .evtitle{font-size:1.45rem}}
+@media (prefers-reduced-motion:reduce){
+ .evk,.evrow,.evctryrow,.evmgrresrow,.evposter{transition:none}}
+.evsheet{background-color:var(--g2)!important}
