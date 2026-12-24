@@ -1976,7 +1976,7 @@ const BANKS={
   sfx:[["Mixkit","https://mixkit.co/free-sound-effects/"],["Pixabay SFX","https://pixabay.com/sound-effects/"],["SoundBible","https://soundbible.com/"]],
   loop:[["Looperman","https://www.looperman.com/"],["Splice (gratis)","https://splice.com/sounds/free-samples"]]
 };
-const SCAT=[["acct","user","#d98a3d","sAcct"],["data","disk","#c99a3e","bkT"],["gen","globe","#7d8a99","sGen"],["disp","screen","#4fa3c4","sDisp"],["play","play","#e8873c","sPlay"],["tips","bulb","#e0a040","sTips"],["help","help","#5aa0c8","sHelp"],["eventos","compass","#f0b46a","evT"],["miseventos","compass","#f0b46a","evMineT"],["ads","spark","#f0b46a","adsT"],["legal","file","#f0b46a","lgT"]];
+const SCAT=[["acct","user","#d98a3d","sAcct"],["data","disk","#c99a3e","bkT"],["gen","globe","#7d8a99","sGen"],["disp","screen","#4fa3c4","sDisp"],["play","play","#e8873c","sPlay"],["tips","bulb","#e0a040","sTips"],["help","help","#5aa0c8","sHelp"],["eventos","compass","#f0b46a","evT"],["miseventos","compass","#f0b46a","evMineT"],["ads","spark","#f0b46a","adsT"],["trofeos","trophy","#f0b46a","trophies"],["legal","file","#f0b46a","lgT"]];
 const SMAP={acct:"acct",push:"acct",lang:"gen",wlang:"gen",theme:"disp",text:"disp",player:"play",backup:"data",tips:"tips",help:"help"};
 const SETK=[["acct","sAcct"],["tips","sTips"],["help","sHelp"],["lang","language"],["theme","theme"],["text","textsize"],["player","playermode"],["wlang","wlang"],["backup","backup"],["push","pushT"]];
 const ACCEPT="audio/*,video/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.mp4,.mov,.webm,.mkv";
@@ -3219,9 +3219,6 @@ function webV(){
   $("#app").innerHTML=head("library")+nbCard()+(window.mkCard?mkCard():"")+(window.colabBtn?colabBtn():(window.pcCard?pcCard():""))+stCard()+learnCard()+foldersCard()+audioFoldersCard()+ungroupedCard()+`<button class="card stcard" data-a="trash"><span class="sti">${ic("trash")}</span><span class="sm1"><b>${t("trash")}</b><span class="mut">${S.trash.length}</span></span>${ic("next","flip")}</button>`;
   $("#file2").onchange=upload;
 }
-const TR_P=[{n:"Racha de escritura",d:"14 días seguidos",ic:"note"},{n:"Primera canción",d:"Terminada",ic:"star"},{n:"Colaborador",d:"5 beats compartidos",ic:"wave"}];
-const TR_D=[{n:"Racha de escritura",h:"@lunarbeat",p:62,days:9,ic:"note"},{n:"Canción más escuchada",h:"@mariposa.ro",p:40,days:9,ic:"wave"},{n:"Más reaccionado",h:"@tu_perfil",p:78,days:9,ic:"star"}];
-const TR_H=[{n:"Canción más escuchada",d:"Semana 49 · te la quitó @lunarbeat",ic:"wave"},{n:"Racha de escritura",d:"Noviembre · te la quitó @mariposa.ro",ic:"note"}];
 /* Texturas de la vitrina: cinco cojines épicos. La elección se
    publica al instante en el perfil público; quien no puede
    alternar se queda siempre con el gris (grafito). */
@@ -3321,15 +3318,10 @@ function trophiesV(){
   const texSec=pro?`<section class="texsec"><h3 class="trh">${tT}</h3>
   <div class="texrow">${TEXV.map(x=>`<button class="texb" data-tex="${x[0]}" aria-pressed="${x[0]===tx}"><i></i><span>${x[2][L6]||x[2][0]}</span></button>`).join("")}</div>
   <p class="mut trsub">${tN}</p></section>`:"";
-  $("#app").innerHTML=`<div class="eh"><button class="ib" data-a="tab" data-v="artist" aria-label="Perfil">${ic("back","flip")}</button><div class="et"><h2>Trofeos</h2></div><span style="width:40px"></span></div>
+  const lzT=window.lzx?lzx("myT"):"Mis trofeos";
+  $("#app").innerHTML=`<div class="eh"><button class="ib" data-a="tab" data-v="artist" aria-label="${esc(t("profile"))}">${ic("back","flip")}</button><div class="et"><h2>${esc(lzT)}</h2></div><span style="width:40px"></span></div>
   ${texSec}
-  <h3 class="trh">Permanentes</h3>
-  <div class="trg" data-tex="${tx}">${TR_P.map(x=>`<div class="trc"><span class="trico">${ic(x.ic)}</span><b>${esc(x.n)}</b><span class="mut">${esc(x.d)}</span></div>`).join("")}</div>
-  <h3 class="trh">En disputa</h3>
-  <p class="mut trsub">Se reinician cada mes. Quien lo supere se lo lleva.</p>
-  <div class="trg" data-tex="${tx}">${TR_D.map(x=>`<div class="trc trd"><span class="trico">${ic(x.ic)}</span><b>${esc(x.n)}</b><span class="mut">Lo tiene ${esc(x.h)}</span><div class="trp"><i style="width:${x.p}%"></i></div><span class="mut">Tú ${x.p}% · reinicio en ${x.days} días</span></div>`).join("")}</div>
-  <h3 class="trh">Historial</h3>
-  <div class="trg" data-tex="${tx}">${TR_H.map(x=>`<div class="trc"><span class="trico">${ic(x.ic)}</span><b>${esc(x.n)}</b><span class="mut">${esc(x.d)}</span></div>`).join("")}</div>`;
+  ${window.lzTrophiesHTML?window.lzTrophiesHTML(tx):""}`;
   document.querySelectorAll(".texb").forEach(b=>b.addEventListener("click",()=>{
     const v=b.dataset.tex;
     if(!pro)return;
@@ -3352,7 +3344,7 @@ function artistV(){
   <div class="row pfp"><label class="pill">${ic("camera")}${t(a.photo?"photoChange":"photoAdd")}<input type="file" accept="image/*" data-c="photo" hidden></label>${a.photo?`<button class="ib sm" data-a="photodel" aria-label="${t("photoDel")}">${ic("trash")}</button>`:""}</div></div>
   ${GUEST?"":(window.colabAcc?colabAcc():((window.collabAcc?window.collabAcc():"")+(window.ixAcc?window.ixAcc():"")))}
   ${GUEST?`<div class="card gstcard"><b>${t("gstOn")}</b><p class="mut">${t("gstProfD")}</p><div class="row"><button class="pri" data-a="gstgo">${ic("user")}${t("gstGo")}</button><button class="pill" data-a="gstexit">${t("gstExit")}</button></div></div>`:`<button class="pubhero" data-a="pubview">${ic("globe")}<span>Ver mi perfil público</span></button>`}
-  <button class="trhero" data-tex="${texSaved()}" data-a="tab" data-v="trophies">${ic("star")}<span>Mis trofeos</span>${ic("next","flip")}</button>
+  <button class="trhero" data-tex="${texSaved()}" data-a="tab" data-v="trophies">${ic("star")}<span>${esc(window.lzx?lzx("myT"):"Mis trofeos")}</span>${ic("next","flip")}</button>
   ${window.pubAcc?window.pubAcc():""}
   ${GUEST?"":(window.socialAcc?window.socialAcc():"")}
   ${window.favAcc?window.favAcc():""}
@@ -3378,10 +3370,10 @@ function setV(){
   const row=(k,l,b)=>`<div class="card${V.flash===k?" on":""}"><b>${t(l)}</b>${b}</div>`;
   const dir=V.sdir;V.sdir=null;
   if(!V.sset){
-    const sub={tips:TIP().on?t("abOn"):t("abOff"),help:"",gen:LANGS[L],disp:t(TH),play:t(S.bub?"bubble":S.mini?"miniP":S.dock?"fix":"float"),data:AB().on?t("abOn"):t("abOff"),acct:ACCT.email||"",ads:"",legal:"",eventos:(window.evReviewBadge?window.evReviewBadge():"")};
+    const sub={tips:TIP().on?t("abOn"):t("abOff"),help:"",gen:LANGS[L],disp:t(TH),play:t(S.bub?"bubble":S.mini?"miniP":S.dock?"fix":"float"),data:AB().on?t("abOn"):t("abOff"),acct:ACCT.email||"",ads:"",legal:"",eventos:(window.evReviewBadge?window.evReviewBadge():""),trofeos:(window.lzRevBadge?window.lzRevBadge():"")};
     if(window.AD&&window.AD.admin===null&&typeof UID!=="undefined"&&UID&&typeof NSX!=="undefined"&&NSX!==":guest")window.adCheck();
     const li=(act,v,icn,c,lbl,val)=>`<button class="srow" data-a="${act}" data-v="${v}"><span class="sic" style="--c:${c}">${ic(icn)}</span><span class="sm1"><b>${t(lbl)}</b></span>${val?`<span class="mut sval">${esc(val)}</span>`:""}${ic("next","flip")}</button>`;
-    $("#app").innerHTML=head("settings")+`<div class="sgl${dir==="back"?" sback":""}"><div class="sgrp">${SCAT.filter(([k])=>(k!=="ads"||(window.AD&&window.AD.admin===true))&&(k!=="eventos"||(window.lgFounder&&window.lgFounder()))&&(k!=="miseventos"||(window.evIsManager&&window.evIsManager()))&&(k!=="legal"||(window.lgFounder&&window.lgFounder()))).map(([k,i,c,l])=>li("scat",k,i,c,l,sub[k])).join("")}</div>
+    $("#app").innerHTML=head("settings")+`<div class="sgl${dir==="back"?" sback":""}"><div class="sgrp">${SCAT.filter(([k])=>(k!=="ads"||(window.AD&&window.AD.admin===true))&&(k!=="eventos"||(window.lgFounder&&window.lgFounder()))&&(k!=="miseventos"||(window.evIsManager&&window.evIsManager()))&&(k!=="legal"||(window.lgFounder&&window.lgFounder()))&&(k!=="trofeos"||(window.AD&&window.AD.admin===true))).map(([k,i,c,l])=>li("scat",k,i,c,l,sub[k])).join("")}</div>
     <div class="sgrp">${li("tab","artist","user","#e8667d","artist",S.artist.name||"")}${li("trash","","trash","#8a8078","trash",S.trash.length?String(S.trash.length):"")}</div></div>`+legal();
     V.flash=null;return;
   }
@@ -3400,6 +3392,7 @@ function setV(){
   C2.data=()=>`<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#c99a3e">${ic("disk")}</span><b>${t("bkT")}</b></div><p>${t("bkWhat")}</p><p class="mut">${t("bkIncl")}</p>${iosSafariTab()?`<p class="bkw">${t("bkIOS")}</p>`:""}<p class="mut bkl" id="stq"></p><div class="bkb"><button class="pri" data-a="bk">${ic("down")}${t("bkExport")}</button><label class="pill">${ic("plus")}${t("bkImport")}<input type="file" accept=".zip,application/zip" data-c="restore" hidden></label></div><p class="mut bkl">${t("bkLast")}: ${abFmt(ABM.file)}</p></div>${abUI()}`;
   C2.ads=()=>{if(!window.AD||window.AD.admin!==true)return `<div class="card"><p class="mut">${window.adx?window.adx("none"):""}</p></div>`;setTimeout(()=>{try{window.adAdminLoad()}catch(e){}},0);return window.adPanel()};
   C2.legal=()=>window.lgPanel?window.lgPanel():`<div class="card"><p class="mut">${t("lgT")}</p></div>`;
+  C2.trofeos=()=>{if(!window.AD||window.AD.admin!==true)return `<div class="card"><p class="mut">${window.lzx?lzx("eNoPermitido"):""}</p></div>`;return window.lzFounderPanel?window.lzFounderPanel():`<div class="card"><p class="mut">${t("trophies")}</p></div>`};
   C2.eventos=()=>window.evAdminPanel?window.evAdminPanel():`<div class="card"><p class="mut">${t("evT")}</p></div>`;
   C2.miseventos=()=>window.evMinePanel?window.evMinePanel():`<div class="card"><p class="mut">${t("evMineT")}</p></div>`;
   $("#app").innerHTML=`<div class="eh"><button class="ib" data-a="sback" aria-label="${t("back")}">${ic("back","flip")}</button><div class="et"><h2>${t(cat[3])}</h2></div><span style="width:40px"></span></div><div class="${dir==="in"?"spush":""}">${C2[cat[0]]()}</div>`;
@@ -4119,19 +4112,41 @@ const TROS=[["first","note",1,R=>R.songs],["w1k","pencil",1000,R=>R.words],["w10
   ["done1","star",1,R=>R.done],["done10","star",10,R=>R.done],["str3","flame",3,R=>R.streak],["str7","flame",7,R=>R.streak],["beat5","wave",5,R=>R.beats],
   ["arch","structure",5,R=>R.tags],["poly","globe",2,R=>Object.keys(R.lang).length],["cover","image",1,R=>R.cov],["night","moon",1,()=>S.st.nt?1:0],["lvl5","trophy",5,R=>R.lvl]];
 const TXP=10;
+/* Trofeos de escritura (los 15 de TROS): se cierran para siempre, sin
+   quitar nada de lo ganado. Antes de cerrar se hace una última
+   comprobación con los datos ya sincronizados, para que quien ya
+   cumplía una condición reciba su trofeo. El cierre se guarda en
+   S.st.trEnd, que viaja con la sincronización de la cuenta. Niveles,
+   XP, rimas, racha y estadísticas no cambian: miden escritura. */
+const TR1={primera:["Primera etapa","First chapter","第一阶段","المرحلة الأولى","Tahap pertama","Première étape"],
+  primeraSub:["Los ganaste escribiendo. Son tuyos para siempre.","You earned them by writing. They are yours forever.","你靠写作赢得了它们。它们永远属于你。","كسبتها بالكتابة. هي لك إلى الأبد.","Kamu mendapatkannya dengan menulis. Itu milikmu selamanya.","Tu les as gagnés en écrivant. Ils sont à toi pour toujours."]};
+const tr1x=k=>{const a=TR1[k],i=(typeof S!=="undefined"&&S&&S.lang)|0;return a[i>=0&&i<6?i:0]||a[0]};
 function trChk(){
-  stInit();const silent=!!S.st.init,R=stCalc(),nw=[];
+  stInit();const R=stCalc();
+  if(S.st.trEnd)return R;
+  const silent=!!S.st.init,nw=[];
   for(let k=0;k<3;k++){let any=false;TROS.forEach(([id,,g,f])=>{if(!S.st.tr[id]&&f(R)>=g){S.st.tr[id]=Date.now();nw.push(id);any=true;S.xp=(S.xp||0)+TXP;R.lvl=rxLvl(S.xp)}});if(!any)break}
   if(silent)S.st.init=0;
-  if(nw.length||silent){S._mt=Date.now();if(!GUEST){try{localStorage.setItem(K2,JSON.stringify(S))}catch(e){}abDirty=true;try{window.lyricPush&&window.lyricPush()}catch(e){}}}
+  /* Cerrar solo cuando la primera sincronización de la sesión ya
+     terminó (invitado: no hay sincronización). Hasta entonces se
+     sigue concediendo como antes, nunca se quita nada. */
+  const close=GUEST||(window.__syncReady&&window.__syncReady());
+  if(close)S.st.trEnd=1;
+  if(nw.length||silent||close){S._mt=Date.now();if(!GUEST){try{localStorage.setItem(K2,JSON.stringify(S))}catch(e){}abDirty=true;try{window.lyricPush&&window.lyricPush()}catch(e){}}}
   if(nw.length&&!silent){rxPop(TXP*nw.length,false);setTimeout(()=>msg(t("trNew")+" · "+nw.map(x=>t("tr_"+x)).join(", ")),450)}
   return R;
 }
 function trQ(){clearTimeout(window._trT);window._trT=setTimeout(()=>{try{trChk()}catch(e){}},2200)}
+/* Si la sincronización termina sin que nadie escriba, cerrar igual:
+   se espera a que esté lista y se hace la última comprobación. */
+(()=>{let n=0;const iv=setInterval(()=>{n++;try{stInit();
+  if(S.st.trEnd||n>300){clearInterval(iv);return}
+  if(GUEST||(window.__syncReady&&window.__syncReady())){trChk();if(S.st.trEnd)clearInterval(iv)}
+}catch(e){}},2000)})();
 const fnum=n=>{try{return Number(n).toLocaleString(LC[L])}catch(e){return String(n)}};
 const fdur=ms=>{const m=Math.round(ms/60000);return m<60?Math.max(1,m)+" "+t("stMin"):Math.floor(m/60)+" "+t("stH")+(m%60?" "+(m%60)+" "+t("stMin"):"")};
-function stCard(){stInit();const xp=S.xp||0,l=rxLvl(xp),n=Object.keys(S.st.tr).length;
-  return `<button class="card stcard" data-a="stats"><span class="sti">${ic("trophy")}</span><span class="sm1"><b>${t("stats")}</b><span class="mut">${t("rxLvl")} ${l} · ${fnum(xp)} XP · ${n}/${TROS.length} ${t("trophies").toLowerCase()}</span></span>${ic("next","flip")}</button>`}
+function stCard(){stInit();const xp=S.xp||0,l=rxLvl(xp);
+  return `<button class="card stcard" data-a="stats"><span class="sti">${ic("trophy")}</span><span class="sm1"><b>${t("stats")}</b><span class="mut">${t("rxLvl")} ${l} · ${fnum(xp)} XP</span></span>${ic("next","flip")}</button>`}
 function stSelTxt(k){const v=(S.st.d[k]||0);let d;try{const [y,m,dd]=k.split("-").map(Number);d=new Date(y,m-1,dd).toLocaleDateString(LC[L],{weekday:"short",day:"numeric",month:"short"})}catch(e){d=k}return `<b>${esc(d)}</b> · ${fnum(v)} ${t("words")}`}
 function statsV(){
   const R=trChk(),xp=S.xp||0,l=rxLvl(xp),lo=5*(l-1)*(l-1),hi=5*l*l,pc=Math.max(0,Math.min(100,(xp-lo)/(hi-lo)*100)),rng=V.str||14;
@@ -4142,7 +4157,7 @@ function statsV(){
   const LN={es:"lgEs",en:"lgEn",zh:"lgZh",ar:"lgAr"};
   const tile=(v,k)=>`<div class="stt"><b>${fnum(v)}</b><small>${t(k)}</small></div>`;
   const songRow=(s,right,bar)=>`<div class="str" data-a="open" data-id="${s.id}" role="button"><span class="tile" style="background:center/cover url(${cov(s)})"></span><span class="sm1"><b>${esc(s.title||t("untitled"))}</b>${bar!=null?`<span class="stbarx"><i style="transform:scaleX(${(bar/100).toFixed(3)})"></i></span>`:""}</span><span class="mut">${right}</span></div>`;
-  const nOk=Object.keys(S.st.tr).length;
+  const oldWon=TROS.filter(([id])=>S.st.tr[id]);
   $("#app").innerHTML=`<div class="eh"><button class="ib" data-a="stback" aria-label="${t("library")}">${ic("back","flip")}</button><div class="et"><h2>${t("stats")}</h2></div><span style="width:40px"></span></div>
   <div class="card sthd"><div class="row"><span class="stlv">${t("rxLvl")} ${l}</span><span class="stxp" id="stxp" data-to="${xp}">${fnum(S.st.xs!=null&&S.st.xs<=xp?S.st.xs:xp)} XP</span></div>
   <div class="stbarx"><i id="stlvb" data-w="${pc.toFixed(1)}"></i></div><span class="mut">${t("rk"+rxRank(l))} · ${fnum(Math.max(0,hi-xp))} XP ${t("stNext")} ${l+1}</span></div>
@@ -4155,7 +4170,7 @@ function statsV(){
   <div class="card"><div class="sth"><h3>${t("stTop")}</h3></div>${top.length?top.map(([s,ms])=>songRow(s,fdur(ms),Math.max(6,ms/tmx*100))).join(""):`<p class="mut">${t("stNone")}</p>`}</div>
   <div class="card"><div class="sth"><h3>${t("stState")}</h3></div><div class="stch">${[0,1,2,3].map(i=>`<span>${t("st"+i)}<b>${R.st[i]||0}</b></span>`).join("")}</div>
   ${Object.keys(R.lang).length?`<div class="sth" style="margin-top:14px"><h3>${t("stLang")}</h3></div><div class="stch">${Object.entries(R.lang).map(([k,v])=>`<span>${t(LN[k]||"stOther")}<b>${v}</b></span>`).join("")}</div>`:""}</div>
-  <div class="card"><div class="sth"><h3>${t("trophies")}</h3><span class="mut">${nOk}/${TROS.length} ${t("stUnl")}</span></div><div class="trg" data-tex="${texSaved()}">${TROS.map(([id,icn,g,f])=>{const ok=!!S.st.tr[id],v=Math.min(g,f(R));return `<div class="tro${ok?" ok":""}" title="${esc(t("trd_"+id))}"><span class="tic">${ic(icn)}</span><b>${t("tr_"+id)}</b><small>${t("trd_"+id)}</small>${ok?"":`<span class="stbarx"><i style="transform:scaleX(${(v/g).toFixed(3)})"></i></span><small>${fnum(v)}/${fnum(g)}</small>`}</div>`}).join("")}</div></div>`;
+  ${oldWon.length?`<div class="card"><div class="sth"><h3>${tr1x("primera")}</h3></div><p class="mut" style="margin:0 0 10px">${tr1x("primeraSub")}</p><div class="trg" data-tex="${texSaved()}">${oldWon.map(([id,icn])=>`<div class="tro ok" title="${esc(t("trd_"+id))}"><span class="tic">${ic(icn)}</span><b>${t("tr_"+id)}</b><small>${t("trd_"+id)}</small></div>`).join("")}</div></div>`:""}`;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=$("#stlvb");if(b)b.style.transform="scaleX("+(+b.dataset.w/100)+")";document.querySelectorAll(".stc .stb i").forEach(el=>{el.style.height=(+el.dataset.hpx||3)+"px"});
     const e=$("#stxp");if(!e)return;const to=+e.dataset.to,fr=S.st.xs!=null&&S.st.xs<=to?S.st.xs:to;S.st.xs=to;if(fr===to)return;const t0=performance.now();
     const f=ts=>{const p=Math.min(1,(ts-t0)/900),v=Math.round(fr+(to-fr)*(1-Math.pow(1-p,3)));if(!document.body.contains(e))return;e.textContent=fnum(v)+" XP";if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}));
@@ -4411,7 +4426,7 @@ async function lyImg(){
 const awave=l=>{const pk=l.pk&&l.pk.length>3?l.pk:null,sd=(l.id||"a").split("").reduce((a,x)=>a+x.charCodeAt(0),0);let h="";for(let i=0;i<24;i++){const v=pk?Math.min(1,Math.abs(+pk[Math.floor(i/24*pk.length)]||0)*1.1+.14):.28+.55*Math.abs(Math.sin(i*1.7+sd));h+=`<rect x="${(i*2.6+.6).toFixed(1)}" y="${(12-v*11).toFixed(1)}" width="1.6" height="${(v*22).toFixed(1)}" rx=".8"/>`}return`<svg viewBox="0 0 63 24" preserveAspectRatio="none" aria-hidden="true">${h}</svg>`};
 
 const OWNER="Ricardo Jesús Ngundia Mitogo",VER="0.3.9 beta",DATA_V=2;
-const LEGAL_TXT=[["Aviso legal",`Lyricist es una aplicación de composición musical en fase beta, desarrollada por ${OWNER}. La aplicación, su código, su diseño y su nombre pertenecen a su autor. Las letras, los audios y demás contenidos que publica cada usuario siguen siendo de su autor, que al publicarlos concede a Lyricist permiso para mostrarlos dentro de la app. El uso de Lyricist implica aceptar estos textos. La versión beta se ofrece tal cual, sin garantías, y puede cambiar o interrumpirse.`],["Privacidad",`Última actualización: 24 de diciembre de 2026.<br><br>Quién trata tus datos: ${OWNER}, autor de Lyricist. Contacto: applyricist@gmail.com.<br><br><b>Tu cuenta.</b> Puedes entrar con Google o con tu correo electrónico. Con Google recibimos tu nombre, tu correo y un identificador de Google para reconocerte (y tu foto de Google, si tu cuenta la tiene). Con tu correo, solo usamos esa dirección: te enviamos un código de un solo uso para entrar. Lyricist no guarda contraseñas. Al crear la cuenta eliges si eres oyente o artista, y lo puedes cambiar en Ajustes. La primera elección no activa ninguna espera. Después, entre un cambio de tipo de cuenta y el siguiente deben pasar 30 días. Si pasas de artista a oyente, tus canciones publicadas se ocultan, no se borran: dejan de mostrarse a las demás personas, salvo las que tengan coautor, que siguen visibles porque también son de la otra persona. Si vuelves a artista, tus canciones ocultas vuelven a mostrarse sin tener que publicarlas otra vez.<br><br><b>Modo invitado.</b> Si entras como invitado, no se guarda nada tuyo: ni canciones, ni audios, ni ajustes. Al cerrar la app, todo desaparece. La única excepción es el informe técnico anónimo si la app falla.<br><br><b>Tus canciones.</b> Se guardan en tu dispositivo y, si tienes sesión iniciada, se sincronizan con tu cuenta para que las tengas en todos tus dispositivos. Con tus audios pasa lo mismo, como se explica en el apartado «Audios».<br><br><b>Tu perfil público.</b> Solo existe si lo activas, y muestra lo que tú escribes: nombre artístico, @usuario, foto, estilo, enlaces y demás campos del perfil. La ciudad la escribes tú a mano; la app no usa tu ubicación GPS. La ciudad solo se comparte para la función «cerca» si la activas, y puedes cambiarla o borrarla cuando quieras.<br><br><b>Eventos cerca de ti.</b> Para ver eventos eliges tu país y, si quieres, tu ciudad. Es opcional, y puedes cambiarlo o borrarlo cuando quieras. La app no usa tu ubicación GPS. El país se guarda con tus ajustes privados, no aparece en tu perfil público y no lo ven otras personas. Los datos de cada evento los facilita su organizador. Las entradas se compran fuera de Lyricist, con el método de pago del organizador y según sus propias condiciones: Lyricist no cobra ni gestiona entradas. Contamos de forma anónima y agregada cuántas veces se abre cada evento y cuántas veces se toca su botón de entradas, agrupado por día y por el país elegido para ver eventos, sin saber quién lo abre ni quién lo toca, sin tu cuenta, sin tu dirección IP y sin GPS. Si administras un evento, guardamos qué cuenta lo administra y quién hizo el último cambio.<br><br><b>Lo que publicas.</b> Las letras publicadas, las colecciones públicas, los beats, los versos en cadenas y duelos, las participaciones en retos, las opiniones, las reacciones, los seguidores y los avisos se guardan asociados a tu cuenta. Si pones tu perfil en privado, tu contenido público deja de mostrarse.<br><br><b>Colaboraciones privadas.</b> Si invitas a otro artista a trabajar en una canción, la copia compartida solo es visible para vosotros dos. No aparece en Explorar, duelos ni perfiles. La otra persona no ve la letra hasta que acepta la invitación. La pista asociada a la colaboración tampoco puede escucharla hasta que acepta el acuerdo de la colaboración; si quien invita sustituye esa pista, el artista invitado tendrá que aceptar el acuerdo otra vez antes de poder escucharla. Publicarla requiere que ambos estéis de acuerdo, y la canción pública muestra el crédito de los dos. Si la colaboración termina, cada uno conserva lo suyo: el dueño conserva su canción y el invitado deja de ver la copia compartida.<br><br><b>Audios.</b> Tus audios se guardan en tu dispositivo. Con la sesión iniciada, los beats de tu biblioteca se copian automáticamente a un almacenamiento privado de Cloudflare R2 en Europa occidental, para que no se pierdan si cambias de móvil o si el navegador borra su almacenamiento, y para que puedas escucharlos en tus otros dispositivos. Los beats que publicas y los fragmentos de colaboraciones también se guardan en ese almacenamiento privado de Cloudflare R2 en Europa occidental. Tus tomas de voz se copian automáticamente a un almacenamiento privado de Supabase en la Unión Europea (Irlanda), y la imagen de portada que prepares en el diseñador de portadas también se guarda en Supabase. Cada cuenta gratuita tiene 500 MB en total en la nube, sumando Cloudflare R2 y Supabase; al llegar a ese límite no se suben audios nuevos a la nube. La copia incluye también los audios que ya tuvieras guardados antes de esta actualización: la primera vez que abras la app con tu sesión iniciada, se copiarán a la nube. El almacenamiento es privado: a tus audios de biblioteca solo se puede acceder con tu cuenta y no se muestran a nadie más. Los audios que publicas se reproducen con enlaces temporales. En una colaboración privada, la pista asociada solo puede escucharla el artista invitado después de aceptar el acuerdo. Los archivos muy grandes (más de 50 MB) se quedan solo en tu dispositivo. Si borras un audio definitivamente (al vaciar la papelera, o cuando lleva 30 días en ella), se elimina de tu dispositivo y de la nube; si borras un audio publicado o de una colaboración, su archivo también se elimina de la nube. Nunca grabamos audio sin que tú lo grabes o lo subas. En modo invitado no se sube nada a la nube: los audios de invitado solo viven mientras la app está abierta y desaparecen al cerrarla.<br><br><b>Notificaciones push.</b> Solo si las activas, guardamos la dirección de entrega de tu navegador y sus claves, asociadas a tu cuenta, para enviarte avisos. Los entrega el servicio de notificaciones de tu navegador o dispositivo (Apple, Google o Mozilla). Puedes desactivarlas en Ajustes, y al desactivarlas se borra esa suscripción.<br><br><b>Registro de errores.</b> Cuando la app falla, se envía un informe técnico anónimo (el mensaje y la traza del error, la página donde ocurrió, la versión de la app y el tipo de navegador) para poder arreglarlo. Está diseñado para no incluir tu identificador, tu correo ni lo que escribes. Cuando el micrófono no se puede usar (por ejemplo, si el permiso está denegado o el micrófono está ocupado), se envía un aviso técnico parecido con el nombre técnico del fallo, la página, la versión y el tipo de navegador, para poder corregir los problemas de grabación en cada modelo de móvil. Nunca incluye el audio ni nada de lo que grabes.<br><br><b>Comentarios y denuncias.</b> Si nos envías un comentario, guardamos tu mensaje junto con tu correo de cuenta, la versión de la app, el idioma y datos técnicos del dispositivo, para responderte. Si denuncias un perfil, guardamos tu denuncia y tu cuenta, para poder moderar. Si bloqueas a una persona, guardamos ese bloqueo para que dejéis de veros e interactuar; puedes deshacerlo cuando quieras.<br><br><b>Almacenamiento en tu dispositivo.</b> No usamos cookies de seguimiento. Solo usamos el almacenamiento local necesario para tu sesión, tus ajustes, tus canciones y recordar qué anuncios has descartado. El botón del canal de WhatsApp abre un servicio externo (WhatsApp, de Meta); si lo tocas, se aplican sus propias políticas.<br><br><b>Medición de visitas.</b> Para saber cuántas personas visitan Lyricist y qué páginas se leen, usamos Umami, una herramienta de medición que no usa cookies ni identifica a las personas. Recoge solo datos agregados y anónimos: páginas visitadas, país aproximado, tipo de dispositivo y navegador, y la página desde la que llegaste. No guarda tu dirección IP ni permite seguirte entre sitios web, y respeta la señal «No rastrear» de tu navegador. Las estadísticas son privadas, solo las ve el responsable de Lyricist, y se conservan seis meses. Puedes bloquear esta medición con cualquier bloqueador de contenido sin que Lyricist deje de funcionar.<br><br><b>Proveedores.</b> Google, si entras con Google. Supabase, para el inicio de sesión, la base de datos, tus tomas de voz, la imagen de portada y las notificaciones (datos alojados en la Unión Europea, Irlanda). Cloudflare, que guarda los beats y otros audios que se suben a la nube en Cloudflare R2, en Europa occidental. Resend, que envía los códigos de acceso por correo desde acceso@lyricist.es y para ello trata tu dirección de correo y el código que te envía. Vercel, que aloja la web y puede registrar datos técnicos de conexión, como la dirección IP, por seguridad. Apple, Google o Mozilla, solo si activas las notificaciones push. Y si abres un perfil con música enlazada, los reproductores de Spotify, YouTube (en su modo sin cookies), Apple Music o SoundCloud pueden cargarse y tratar datos según sus propias políticas. No vendemos ni cedemos tus datos a nadie más; algunos proveedores pueden tratar datos fuera de la Unión Europea con las garantías que exige la ley europea.<br><br><b>Por qué podemos usarlos.</b> Porque son necesarios para que la app funcione (tu cuenta, tus canciones y lo que publicas); porque tú lo autorizas al activarlo (tu perfil público, la función «cerca», el país que eliges para ver eventos y las notificaciones push); y por interés legítimo en que la app sea segura y funcione bien (informes de error, moderación y registros técnicos).<br><br><b>Cuánto tiempo.</b> Mientras mantengas tu cuenta o tu contenido publicado. La copia en la nube de tus audios se conserva mientras mantengas tu cuenta y el audio en tu biblioteca: al borrar el audio definitivamente, o al borrar tu cuenta, esa copia se elimina. Guardamos copias de seguridad periódicas de los datos de las tablas (cuentas, canciones y publicaciones; no incluyen los archivos de audio), que se conservan un máximo de 4 semanas; los datos borrados desaparecen de ellas al renovarse.<br><br><b>Borrar tu cuenta.</b> En Ajustes, en «Privacidad y datos», toca «Eliminar mi cuenta y todos mis datos» y vuelve a tocar para confirmar. Se borran tu cuenta y tu registro de acceso, tu perfil, tus canciones sincronizadas, lo que hayas publicado, tus audios (incluida su copia en la nube), tus avisos y tus datos del dispositivo. No se puede deshacer: exporta antes una copia de seguridad. Sin la app, escribe a applyricist@gmail.com desde el correo de tu cuenta con el asunto «Borrar mi cuenta»; lo haremos en un máximo de 30 días. Quedan solo excepciones mínimas: las copias de seguridad (máximo 4 semanas), las denuncias sobre tu cuenta y registros mínimos de actividad compartida (como el resultado de un duelo, ya sin tus letras ni tus audios), por seguridad y moderación.<br><br><b>Tus derechos.</b> Puedes pedir el acceso, la rectificación, la supresión, la portabilidad o la limitación de tus datos, u oponerte a su uso, desde la propia app o escribiendo al correo de contacto. Si crees que no hemos atendido bien tu petición, puedes reclamar ante la Agencia Española de Protección de Datos.<br><br><b>Menores.</b> Si tienes menos de 14 años, usa Lyricist con permiso de tus padres o tutores.<br><br><b>Cambios.</b> Esta política puede actualizarse. La versión vigente es la publicada en <a href="./privacidad.html" target="_blank" rel="noopener">lyricist.es/privacidad.html</a>, y este texto recoge lo mismo dentro de la app.`],["Condiciones de uso","Eres responsable del contenido que publiques: debe ser tuyo o contar con permiso de su autor. Queda prohibido publicar contenido ilegal, que vulnere derechos de terceros o que acose o dañe a otras personas. Ante una denuncia, podemos retirar el contenido y, en casos graves, limitar la cuenta. Eres responsable de la actividad realizada con tu cuenta. La versión beta se ofrece sin garantías y puede cambiar o interrumpirse."]];
+const LEGAL_TXT=[["Aviso legal",`Lyricist es una aplicación de composición musical en fase beta, desarrollada por ${OWNER}. La aplicación, su código, su diseño y su nombre pertenecen a su autor. Las letras, los audios y demás contenidos que publica cada usuario siguen siendo de su autor, que al publicarlos concede a Lyricist permiso para mostrarlos dentro de la app. El uso de Lyricist implica aceptar estos textos. La versión beta se ofrece tal cual, sin garantías, y puede cambiar o interrumpirse.`],["Privacidad",`Última actualización: 24 de diciembre de 2026.<br><br>Quién trata tus datos: ${OWNER}, autor de Lyricist. Contacto: applyricist@gmail.com.<br><br><b>Tu cuenta.</b> Puedes entrar con Google o con tu correo electrónico. Con Google recibimos tu nombre, tu correo y un identificador de Google para reconocerte (y tu foto de Google, si tu cuenta la tiene). Con tu correo, solo usamos esa dirección: te enviamos un código de un solo uso para entrar. Lyricist no guarda contraseñas. Al crear la cuenta eliges si eres oyente o artista, y lo puedes cambiar en Ajustes. La primera elección no activa ninguna espera. Después, entre un cambio de tipo de cuenta y el siguiente deben pasar 30 días. Si pasas de artista a oyente, tus canciones publicadas se ocultan, no se borran: dejan de mostrarse a las demás personas, salvo las que tengan coautor, que siguen visibles porque también son de la otra persona. Si vuelves a artista, tus canciones ocultas vuelven a mostrarse sin tener que publicarlas otra vez.<br><br><b>Modo invitado.</b> Si entras como invitado, no se guarda nada tuyo: ni canciones, ni audios, ni ajustes. Al cerrar la app, todo desaparece. La única excepción es el informe técnico anónimo si la app falla.<br><br><b>Tus canciones.</b> Se guardan en tu dispositivo y, si tienes sesión iniciada, se sincronizan con tu cuenta para que las tengas en todos tus dispositivos. Con tus audios pasa lo mismo, como se explica en el apartado «Audios».<br><br><b>Tu perfil público.</b> Solo existe si lo activas, y muestra lo que tú escribes: nombre artístico, @usuario, foto, estilo, enlaces y demás campos del perfil. La ciudad la escribes tú a mano; la app no usa tu ubicación GPS. La ciudad solo se comparte para la función «cerca» si la activas, y puedes cambiarla o borrarla cuando quieras.<br><br><b>Eventos cerca de ti.</b> Para ver eventos eliges tu país y, si quieres, tu ciudad. Es opcional, y puedes cambiarlo o borrarlo cuando quieras. La app no usa tu ubicación GPS. El país se guarda con tus ajustes privados, no aparece en tu perfil público y no lo ven otras personas. Los datos de cada evento los facilita su organizador. Las entradas se compran fuera de Lyricist, con el método de pago del organizador y según sus propias condiciones: Lyricist no cobra ni gestiona entradas. Contamos de forma anónima y agregada cuántas veces se abre cada evento y cuántas veces se toca su botón de entradas, agrupado por día y por el país elegido para ver eventos, sin saber quién lo abre ni quién lo toca, sin tu cuenta, sin tu dirección IP y sin GPS. Si administras un evento, guardamos qué cuenta lo administra y quién hizo el último cambio.<br><br><b>Lo que publicas.</b> Las letras publicadas, las colecciones públicas, los beats, los versos en cadenas y duelos, las participaciones en retos, las opiniones, las reacciones, los seguidores y los avisos se guardan asociados a tu cuenta. Si pones tu perfil en privado, tu contenido público deja de mostrarse.<br><br><b>Trofeos por canciones publicadas fuera.</b> Si quieres ganar estos trofeos, guardamos los enlaces públicos de tus canciones que tú añades, un código personal, el resultado de la comprobación y lo que nos cuentes al pedir una revisión. Para comprobar que la canción es tuya, consultamos su descripción pública en YouTube o SoundCloud y buscamos ese código. No guardamos la descripción. En las demás plataformas lo revisa a mano el responsable de Lyricist. En tu perfil público solo se ven los trofeos ganados. Puedes quitar tus enlaces cuando quieras, y se borran con tu cuenta. Para YouTube usamos los servicios de la API de YouTube, sujetos a las <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">condiciones de YouTube</a> y a la <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">política de privacidad de Google</a>.<br><br><b>Colaboraciones privadas.</b> Si invitas a otro artista a trabajar en una canción, la copia compartida solo es visible para vosotros dos. No aparece en Explorar, duelos ni perfiles. La otra persona no ve la letra hasta que acepta la invitación. La pista asociada a la colaboración tampoco puede escucharla hasta que acepta el acuerdo de la colaboración; si quien invita sustituye esa pista, el artista invitado tendrá que aceptar el acuerdo otra vez antes de poder escucharla. Publicarla requiere que ambos estéis de acuerdo, y la canción pública muestra el crédito de los dos. Si la colaboración termina, cada uno conserva lo suyo: el dueño conserva su canción y el invitado deja de ver la copia compartida.<br><br><b>Audios.</b> Tus audios se guardan en tu dispositivo. Con la sesión iniciada, los beats de tu biblioteca se copian automáticamente a un almacenamiento privado de Cloudflare R2 en Europa occidental, para que no se pierdan si cambias de móvil o si el navegador borra su almacenamiento, y para que puedas escucharlos en tus otros dispositivos. Los beats que publicas y los fragmentos de colaboraciones también se guardan en ese almacenamiento privado de Cloudflare R2 en Europa occidental. Tus tomas de voz se copian automáticamente a un almacenamiento privado de Supabase en la Unión Europea (Irlanda), y la imagen de portada que prepares en el diseñador de portadas también se guarda en Supabase. Cada cuenta gratuita tiene 500 MB en total en la nube, sumando Cloudflare R2 y Supabase; al llegar a ese límite no se suben audios nuevos a la nube. La copia incluye también los audios que ya tuvieras guardados antes de esta actualización: la primera vez que abras la app con tu sesión iniciada, se copiarán a la nube. El almacenamiento es privado: a tus audios de biblioteca solo se puede acceder con tu cuenta y no se muestran a nadie más. Los audios que publicas se reproducen con enlaces temporales. En una colaboración privada, la pista asociada solo puede escucharla el artista invitado después de aceptar el acuerdo. Los archivos muy grandes (más de 50 MB) se quedan solo en tu dispositivo. Si borras un audio definitivamente (al vaciar la papelera, o cuando lleva 30 días en ella), se elimina de tu dispositivo y de la nube; si borras un audio publicado o de una colaboración, su archivo también se elimina de la nube. Nunca grabamos audio sin que tú lo grabes o lo subas. En modo invitado no se sube nada a la nube: los audios de invitado solo viven mientras la app está abierta y desaparecen al cerrarla.<br><br><b>Notificaciones push.</b> Solo si las activas, guardamos la dirección de entrega de tu navegador y sus claves, asociadas a tu cuenta, para enviarte avisos. Los entrega el servicio de notificaciones de tu navegador o dispositivo (Apple, Google o Mozilla). Puedes desactivarlas en Ajustes, y al desactivarlas se borra esa suscripción.<br><br><b>Registro de errores.</b> Cuando la app falla, se envía un informe técnico anónimo (el mensaje y la traza del error, la página donde ocurrió, la versión de la app y el tipo de navegador) para poder arreglarlo. Está diseñado para no incluir tu identificador, tu correo ni lo que escribes. Cuando el micrófono no se puede usar (por ejemplo, si el permiso está denegado o el micrófono está ocupado), se envía un aviso técnico parecido con el nombre técnico del fallo, la página, la versión y el tipo de navegador, para poder corregir los problemas de grabación en cada modelo de móvil. Nunca incluye el audio ni nada de lo que grabes.<br><br><b>Comentarios y denuncias.</b> Si nos envías un comentario, guardamos tu mensaje junto con tu correo de cuenta, la versión de la app, el idioma y datos técnicos del dispositivo, para responderte. Si denuncias un perfil, guardamos tu denuncia y tu cuenta, para poder moderar. Si bloqueas a una persona, guardamos ese bloqueo para que dejéis de veros e interactuar; puedes deshacerlo cuando quieras.<br><br><b>Almacenamiento en tu dispositivo.</b> No usamos cookies de seguimiento. Solo usamos el almacenamiento local necesario para tu sesión, tus ajustes, tus canciones y recordar qué anuncios has descartado. El botón del canal de WhatsApp abre un servicio externo (WhatsApp, de Meta); si lo tocas, se aplican sus propias políticas.<br><br><b>Medición de visitas.</b> Para saber cuántas personas visitan Lyricist y qué páginas se leen, usamos Umami, una herramienta de medición que no usa cookies ni identifica a las personas. Recoge solo datos agregados y anónimos: páginas visitadas, país aproximado, tipo de dispositivo y navegador, y la página desde la que llegaste. No guarda tu dirección IP ni permite seguirte entre sitios web, y respeta la señal «No rastrear» de tu navegador. Las estadísticas son privadas, solo las ve el responsable de Lyricist, y se conservan seis meses. Puedes bloquear esta medición con cualquier bloqueador de contenido sin que Lyricist deje de funcionar.<br><br><b>Proveedores.</b> Google, si entras con Google. Supabase, para el inicio de sesión, la base de datos, tus tomas de voz, la imagen de portada y las notificaciones (datos alojados en la Unión Europea, Irlanda). Cloudflare, que guarda los beats y otros audios que se suben a la nube en Cloudflare R2, en Europa occidental. Resend, que envía los códigos de acceso por correo desde acceso@lyricist.es y para ello trata tu dirección de correo y el código que te envía. Vercel, que aloja la web y puede registrar datos técnicos de conexión, como la dirección IP, por seguridad. Apple, Google o Mozilla, solo si activas las notificaciones push. Y si abres un perfil con música enlazada, los reproductores de Spotify, YouTube (en su modo sin cookies), Apple Music o SoundCloud pueden cargarse y tratar datos según sus propias políticas. No vendemos ni cedemos tus datos a nadie más; algunos proveedores pueden tratar datos fuera de la Unión Europea con las garantías que exige la ley europea.<br><br><b>Por qué podemos usarlos.</b> Porque son necesarios para que la app funcione (tu cuenta, tus canciones y lo que publicas); porque tú lo autorizas al activarlo (tu perfil público, la función «cerca», el país que eliges para ver eventos y las notificaciones push); y por interés legítimo en que la app sea segura y funcione bien (informes de error, moderación y registros técnicos).<br><br><b>Cuánto tiempo.</b> Mientras mantengas tu cuenta o tu contenido publicado. La copia en la nube de tus audios se conserva mientras mantengas tu cuenta y el audio en tu biblioteca: al borrar el audio definitivamente, o al borrar tu cuenta, esa copia se elimina. Guardamos copias de seguridad periódicas de los datos de las tablas (cuentas, canciones y publicaciones; no incluyen los archivos de audio), que se conservan un máximo de 4 semanas; los datos borrados desaparecen de ellas al renovarse.<br><br><b>Borrar tu cuenta.</b> En Ajustes, en «Privacidad y datos», toca «Eliminar mi cuenta y todos mis datos» y vuelve a tocar para confirmar. Se borran tu cuenta y tu registro de acceso, tu perfil, tus canciones sincronizadas, lo que hayas publicado, tus audios (incluida su copia en la nube), tus avisos y tus datos del dispositivo. No se puede deshacer: exporta antes una copia de seguridad. Sin la app, escribe a applyricist@gmail.com desde el correo de tu cuenta con el asunto «Borrar mi cuenta»; lo haremos en un máximo de 30 días. Quedan solo excepciones mínimas: las copias de seguridad (máximo 4 semanas), las denuncias sobre tu cuenta y registros mínimos de actividad compartida (como el resultado de un duelo, ya sin tus letras ni tus audios), por seguridad y moderación.<br><br><b>Tus derechos.</b> Puedes pedir el acceso, la rectificación, la supresión, la portabilidad o la limitación de tus datos, u oponerte a su uso, desde la propia app o escribiendo al correo de contacto. Si crees que no hemos atendido bien tu petición, puedes reclamar ante la Agencia Española de Protección de Datos.<br><br><b>Menores.</b> Si tienes menos de 14 años, usa Lyricist con permiso de tus padres o tutores.<br><br><b>Cambios.</b> Esta política puede actualizarse. La versión vigente es la publicada en <a href="./privacidad.html" target="_blank" rel="noopener">lyricist.es/privacidad.html</a>, y este texto recoge lo mismo dentro de la app.`],["Condiciones de uso","Eres responsable del contenido que publiques: debe ser tuyo o contar con permiso de su autor. Queda prohibido publicar contenido ilegal, que vulnere derechos de terceros o que acose o dañe a otras personas. Ante una denuncia, podemos retirar el contenido y, en casos graves, limitar la cuenta. Eres responsable de la actividad realizada con tu cuenta. La versión beta se ofrece sin garantías y puede cambiar o interrumpirse. Si usas la comprobación de canciones de YouTube, aceptas también las condiciones del servicio de YouTube."]];
 const legal=()=>{const items=window.lgItems?window.lgItems():LEGAL_TXT;const upd=window.lgUpdated?window.lgUpdated():"Actualizado: 24 de diciembre de 2026";const body=b=>window.lgBodyHTML?window.lgBodyHTML(b):`<p>${b}</p>`;return `<div class="legal"><b>Lyricist</b><span>${t("version")} ${VER}</span><span>© 2026 ${OWNER}</span><span>${t("rights")}</span><div class="lgd">${items.map(([h,b])=>`<details><summary>${h}</summary><div class="lgb">${body(b)}</div></details>`).join("")}</div><span class="lgn">${upd}</span></div>`};
 let lastAct={k:"",t:0};const FASTA=new Set(["ksp","fatog","labpick","rstep","rins","fx","fz","fclr","fal","fscope","skb","skf","pcxback","pcxfwd","pcxtrack","pcxstop","pstop","fsw","fcp","stbar"]);
 Object.assign(D,{
@@ -6227,6 +6242,11 @@ function merge(R,L){const o=Object.assign({},R);
   o.songs=byId(R.songs,L.songs,(r,l)=>((l.updated||0)>(r.updated||0)?l:r));
   ["folders","lib","libFolders","trash","favs"].forEach(k=>o[k]=byId(R[k],L[k]));
   o.xp=Math.max(R.xp||0,L.xp||0);
+  try{const rs=R.st||{},ls=L.st||{};
+    o.st=Object.assign({},rs,{d:Object.assign({},ls.d,rs.d),ms:Object.assign({},ls.ms,rs.ms),
+      tr:Object.assign({},ls.tr,rs.tr)});
+    if(rs.trEnd&&ls.trEnd)o.st.trEnd=1;else delete o.st.trEnd;
+  }catch(e){}
   try{const ra=(R.artist||{}),la=(L.artist||{});
     if(la.tex&&(+la.texAt||0)>=(+ra.texAt||0))o.artist=Object.assign({},ra,{tex:la.tex,texAt:la.texAt});
     else if(ra.tex)o.artist=Object.assign({},ra);
@@ -6850,7 +6870,7 @@ city:["Ciudad o zona (opcional)","City or area (optional)","城市或地区(可�
 wlang:["Idioma en que escribes (opcional)","Language you write in (optional)","你的创作语言(可选)","اللغة التي تكتب بها (اختياري)","Bahasa yang kamu tulis (opsional)","Langue d’écriture (facultatif)"],
 trT:["Trofeos en tu perfil","Trophies on your profile","主页上的奖杯","الجوائز في ملفك","Trofi di profilmu","Trophées sur ton profil"],
 trNote:["Elige cuáles enseñar y destaca hasta 5 en tu vitrina. Los trofeos de retos públicos se muestran siempre.","Choose which to show and feature up to 5 in your showcase. Public challenge trophies are always shown.","选择要展示的奖杯,并在展柜中精选最多 5 个。公开挑战的奖杯始终显示。","اختر ما تعرضه وميّز حتى 5 في واجهتك. جوائز التحديات العامة تظهر دائمًا.","Pilih yang ditampilkan dan sorot hingga 5 di etalase. Trofi tantangan publik selalu tampil.","Choisis lesquels montrer et mets-en jusqu’à 5 en vitrine. Les trophées des défis publics sont toujours visibles."],
-trNone:["Aún no tienes trofeos. Escribe, rima y termina canciones para ganarlos.","No trophies yet. Write, rhyme and finish songs to earn them.","还没有奖杯。写词、押韵、完成歌曲即可获得。","لا جوائز بعد. اكتب وقافِ وأنهِ أغانيك لتكسبها.","Belum ada trofi. Menulis, berima, dan selesaikan lagu untuk mendapatkannya.","Pas encore de trophées. Écris, rime et termine des chansons pour en gagner."],
+trNone:["Aún no tienes trofeos. Publica una canción fuera y añade su enlace en Mis trofeos.","No trophies yet. Release a song out there and add its link in My trophies.","还没有奖杯。在外面发行一首歌，并在我的奖杯中添加链接。","لا جوائز بعد. انشر أغنية في الخارج وأضف رابطها في جوائزي.","Belum ada trofi. Terbitkan lagu di luar dan tambahkan tautannya di Trofiku.","Pas encore de trophées. Sors une chanson ailleurs et ajoute son lien dans Mes trophées."],
 show:["Mostrar","Show","展示","عرض","Tampilkan","Montrer"],
 feat:["Destacar","Feature","精选","تمييز","Sorot","Mettre en vitrine"],
 featMax:["Máximo 5 destacados","5 featured at most","最多精选 5 个","5 مميزة كحد أقصى","Maksimal 5 sorotan","5 en vitrine au maximum"],
@@ -6869,23 +6889,43 @@ const trMeta=id=>(typeof TROS!=="undefined"?TROS:[]).find(x=>x[0]===id);
 const trIco=id=>{const m=trMeta(id);return m?(typeof P!=="undefined"&&P[m[1]]?ic(m[1]):icn("trophy")):icn("trophy")};
 function pubTrEditor(){
   const L0=trList(),T=trSel();
-  if(!L0.length)return `<div id="pbtr"><b>${px2("trT")}</b><p class="mut" style="margin:2px 0 0">${px2("trNone")}</p></div>`;
-  return `<div id="pbtr"><b>${px2("trT")}</b><p class="mut" style="margin:2px 0 6px">${px2("trNote")}</p><div class="trsel">${L0.map(([id])=>{const sh=T.shown.includes(id),ft=T.feat.includes(id);
+  /* Nuevos: solo los ganados que confirma el servidor (tabla propia);
+     se muestran siempre en el perfil y pueden destacarse en la
+     vitrina, compartiendo el máximo de 5 con los de Primera etapa. */
+  const relWon=((window.LZST&&LZST.tro)||[]).filter(x=>x.estado==="ganado"&&(window.LZREL||[]).some(r=>r[0]===x.trofeo));
+  if(window.lzLoad&&!relWon.length)lzLoad(false);
+  if(!L0.length&&!relWon.length)return `<div id="pbtr"><b>${px2("trT")}</b><p class="mut" style="margin:2px 0 0">${px2("trNone")}</p></div>`;
+  const relRows=relWon.map(x=>{const id=x.trofeo,ft=T.feat.includes(id),meta=(window.LZREL||[]).find(r=>r[0]===id);
+    return `<div class="trsr${ft?" ft":""}"><span class="trsi">${icn(meta?meta[1]:"trophy")}</span><span class="sm1"><b>${E(window.lzx?lzx(id):id)}</b><span class="mut">${E(window.lzx?lzx("rel"):"Lanzamientos")}</span></span><button class="ib sm trst${ft?" on":""}" data-a="lzfeat" data-v="${E(id)}" aria-pressed="${ft}" aria-label="${E(px2("feat"))}">${ic("star")}</button></div>`}).join("");
+  return `<div id="pbtr"><b>${px2("trT")}</b><p class="mut" style="margin:2px 0 6px">${px2("trNote")}</p><div class="trsel">${relRows}${L0.map(([id])=>{const sh=T.shown.includes(id),ft=T.feat.includes(id);
     return `<div class="trsr${ft?" ft":""}"><span class="trsi">${trIco(id)}</span><span class="sm1"><b>${E(t("tr_"+id))}</b></span><button class="pill xs${sh?" on":""}" data-a="trshow" data-v="${E(id)}" aria-pressed="${sh}">${sh?icn("check"):""}${px2("show")}</button><button class="ib sm trst${ft?" on":""}" data-a="trfeat" data-v="${E(id)}" aria-pressed="${ft}" aria-label="${E(px2("feat"))}">${ic("star")}</button></div>`}).join("")}</div></div>`;
 }
-function pubTrPayload(){const ok=new Set(trList().map(x=>x[0])),T=trSel();const feat=T.feat.filter(x=>ok.has(x)).slice(0,5);const shown=[...new Set(T.shown.filter(x=>ok.has(x)).concat(feat))].slice(0,40);
+function pubTrPayload(){const ok=new Set(trList().map(x=>x[0])),T=trSel();
+  /* Los trofeos de lanzamientos se conservan en la elección guardada
+     aunque lzLoad aún no haya traído los ganados (o falle): si se
+     filtraran aquí, guardar el perfil antes de cargar Mis trofeos
+     borraría la vitrina en el servidor. Conservar el id no lo muestra:
+     en el perfil público manda trofeos_de() y solo pinta los ganados. */
+  const relKnown=new Set((window.LZREL||[]).map(r=>r[0]));
+  const feat=[...new Set(T.feat.filter(x=>ok.has(x)||relKnown.has(x)))].slice(0,5);
+  const shown=[...new Set(T.shown.filter(x=>ok.has(x)).concat(feat.filter(x=>ok.has(x))))].slice(0,40);
   const at={};shown.forEach(id=>{at[id]=S.st.tr[id]||0});return {shown,feat,at,tex:texPayload()}}
-function pubExtraHTML(p,ents,ctr,col){
+function pubExtraHTML(p,ents,ctr,col,relt){
   const T=(p.trophies&&typeof p.trophies==="object")?p.trophies:{},known=id=>!!trMeta(id);
-  const shown=(Array.isArray(T.shown)?T.shown:[]).filter(known),feat=(Array.isArray(T.feat)?T.feat:[]).filter(known).slice(0,5);
-  const pTro=id=>`<div class="ptro"><span class="trsi" style="--rc:${col}">${trIco(id)}</span><small>${E(t("tr_"+id))}</small></div>`;
+  const shown=(Array.isArray(T.shown)?T.shown:[]).filter(known);
+  const relMeta=id=>(window.LZREL||[]).find(r=>r[0]===id);
+  const relWon=(Array.isArray(relt)?relt:[]).map(x=>x&&x.trofeo).filter(id=>!!relMeta(id));
+  const feat=(Array.isArray(T.feat)?T.feat:[]).filter(id=>known(id)||relWon.includes(id)).slice(0,5);
+  const pTro=id=>relMeta(id)
+    ?`<div class="ptro"><span class="trsi" style="--rc:${col}">${icn(relMeta(id)[1])}</span><small>${E(window.lzx?lzx(id):id)}</small></div>`
+    :`<div class="ptro"><span class="trsi" style="--rc:${col}">${trIco(id)}</span><small>${E(t("tr_"+id))}</small></div>`;
   const cTro=x=>`<div class="ptro pch"><span class="trsi" style="--rc:${col}">${icn("trophy")}</span><small>${(()=>{const tt=String(x.title||""),pre=px2("rtTro");return E(tt.toLowerCase().startsWith(pre.toLowerCase())?tt:pre+": "+tt)})()}</small></div>`;
-  const nT=shown.length+ctr.length;
+  const nT=relWon.length+shown.length+ctr.length;
   const tex0=TEXV.find(x=>x[0]===T.tex);const ownTex=(typeof UID!=="undefined"&&UID&&p.user_id===UID&&typeof texFounder==="function"&&texFounder());
   const tex=ownTex?texSaved():((tex0&&p.is_public&&typeof LGXF!=="undefined"&&p.user_id===LGXF)?T.tex:"grafito");
   const ownA=ownTex?' data-texown="1"':"";
   const vit=feat.length?`<div class="card pvit" data-tex="${tex}"${ownA} style="--rc:${col}"><b>${px2("vit")}</b><div class="pvr">${feat.map(pTro).join("")}</div></div>`:"";
-  const tro=`<details class="card acc pdet"><summary>${icn("trophy")}<span class="sm1"><b>${px2("trPub")}</b></span><span class="pcnt">${nT}</span>${icn("next","acv")}</summary><div class="accb">${nT?`<div class="ptrg" data-tex="${tex}"${ownA}>${ctr.map(cTro).join("")}${shown.map(pTro).join("")}</div>`:`<p class="mut pubmsg">${px2("trEmpty")}</p>`}</div></details>`;
+  const tro=`<details class="card acc pdet"><summary>${icn("trophy")}<span class="sm1"><b>${px2("trPub")}</b></span><span class="pcnt">${nT}</span>${icn("next","acv")}</summary><div class="accb">${nT?`${relWon.length?`<div class="ptrg" data-tex="${tex}"${ownA}>${relWon.map(pTro).join("")}</div>`:""}${(ctr.length||shown.length)?`${shown.length&&relWon.length?`<p class="mut" style="margin:4px 0 0;text-align:start">${E(window.lzx?lzx("primera"):"Primera etapa")}</p>`:""}<div class="ptrg" data-tex="${tex}"${ownA}>${ctr.map(cTro).join("")}${shown.map(pTro).join("")}</div>`:""}`:`<p class="mut pubmsg">${px2("trEmpty")}</p>`}</div></details>`;
   const rts=`<details class="card acc pdet"><summary>${icn("flame")}<span class="sm1"><b>${px2("rtPub")}</b></span><span class="pcnt">${ents.length}</span>${icn("next","acv")}</summary><div class="accb">${ents.length?ents.map((e,i)=>{const prev=String(e.lyrics||"").split("\n").map(z=>z.trim()).filter(z=>z&&!/^\[.*\]$/.test(z)).slice(0,2);
     return `<button class="card glass pubsc prt" data-ri="${i}"><span class="sh"><span class="tile" style="background:${col}2e;color:${col}">${icn("flame")}</span><span class="sm1"><span class="sttl">${E(e.title||(e.challenges&&e.challenges.title)||"")}</span><span class="mut">${E(px2("rtTro"))} · ${E((e.challenges&&e.challenges.title)||"")}</span></span></span>${prev.length?`<span class="pubprev">${prev.map(E).join("<br>")}</span>`:""}</button>`}).join(""):`<p class="mut pubmsg">${px2("rtEmpty")}</p>`}</div></details>`;
   return vit+tro+rts;
@@ -6910,8 +6950,8 @@ async function openPub(h,linkMode){
   const go=el.querySelector("#pubgo");if(go)go.onclick=()=>{try{history.replaceState(null,"",BASE)}catch(e){}close()};
   const body=el.querySelector("#pubbody"),nf=()=>{if(el.isConnected)body.innerHTML=`<p class="mut pubmsg">${px("notFound")}</p>`};
   if(!okH(h)||!cli()){nf();return}
-  const c=cli();let p,songs,ENTS,CTR,CO,painted=false,sig="";
-  const sigOf=()=>{try{return [p&&p.updated_at,p&&p.trophies&&p.trophies.tex,(songs||[]).length,(songs||[]).map(z=>z.song_id+":"+(z.updated_at||"")).join(","),(ENTS||[]).length,(CTR||[]).length,CO?CO.n:0].join("|")}catch(e){return ""}};
+  const c=cli();let p,songs,ENTS,CTR,CO,RELT=[],painted=false,sig="";
+  const sigOf=()=>{try{return [p&&p.updated_at,p&&p.trophies&&p.trophies.tex,(songs||[]).length,(songs||[]).map(z=>z.song_id+":"+(z.updated_at||"")).join(","),(ENTS||[]).length,(CTR||[]).length,CO?CO.n:0,(RELT||[]).map(z=>z.trofeo).join(",")].join("|")}catch(e){return ""}};
   const paint=()=>{
     if(!el.isConnected||!p)return;
 const mo=(typeof MOODS!=="undefined"&&p.mood)?MOODS.find(m=>m[0]===p.mood):null,col=mo?mo[1]:HEX;
@@ -6936,7 +6976,7 @@ const cards=songs.length?songs.map((s,i)=>{const meta=[s.coauthor_handle&&window
 const mus=music.length?music.map(playerHTML).join(""):`<p class="mut pubmsg">${px("noMusic")}</p>`;
 const own=typeof UID!=="undefined"&&UID===p.user_id;
 const isLst=p.account_type==="listener";
-body.innerHTML=head+(isLst?`<div class="card lstpub"><b>${t("lstBadge")}</b><p class="mut">${t("lstPubD")}</p></div>`:pubExtraHTML(p,ENTS,CTR,col))+`<div id="pix"></div><div id="pix2"></div>`+(isLst?`<div class="pubtabs" hidden></div><div class="pubpanes"></div>`:`<div class="pubtabs" role="tablist"><button class="pill on" role="tab" aria-selected="true" data-t="l">${icn("note")}${px("tabL")}</button><button class="pill" role="tab" aria-selected="false" data-t="m">${icn("disc")}${px("tabM")}</button>${CO?`<button class="pill" role="tab" aria-selected="false" data-t="c">${icn("wave")}${E(CO.label)}</button>`:""}</div>
+body.innerHTML=head+(isLst?`<div class="card lstpub"><b>${t("lstBadge")}</b><p class="mut">${t("lstPubD")}</p></div>`:pubExtraHTML(p,ENTS,CTR,col,RELT))+`<div id="pix"></div><div id="pix2"></div>`+(isLst?`<div class="pubtabs" hidden></div><div class="pubpanes"></div>`:`<div class="pubtabs" role="tablist"><button class="pill on" role="tab" aria-selected="true" data-t="l">${icn("note")}${px("tabL")}</button><button class="pill" role="tab" aria-selected="false" data-t="m">${icn("disc")}${px("tabM")}</button>${CO?`<button class="pill" role="tab" aria-selected="false" data-t="c">${icn("wave")}${E(CO.label)}</button>`:""}</div>
 <div class="pubpanes"><div class="pubpane act" role="tabpanel" data-t="l">${cards}</div><div class="pubpane" role="tabpanel" data-t="m">${mus}</div>${CO?`<div class="pubpane" role="tabpanel" data-t="c">${CO.html}</div>`:""}</div>`)+`<div id="psim"></div>${own?"":`<div class="pubrp"><button class="lk" id="pubblkb">${icn("ban")}${px("blk")}</button><button class="lk" id="pubrpb">${icn("flag")}${px("report")}</button><div id="pubrpf" hidden><textarea id="pubrpt" maxlength="1000" placeholder="${E(px("reportPh"))}"></textarea><div class="row"><button class="pri" id="pubrps">${px("reportSend")}</button></div></div><p class="mut" id="pubrpm" aria-live="polite"></p></div>`}`;
 body.querySelectorAll(".pubtabs [data-t]").forEach(b=>b.onclick=()=>{const k=b.dataset.t;body.querySelectorAll(".pubtabs [data-t]").forEach(o=>{const on=o===b;o.classList.toggle("on",on);o.setAttribute("aria-selected",on?"true":"false")});body.querySelectorAll(".pubpane").forEach(pn=>pn.classList.toggle("act",pn.dataset.t===k))});
 {const bb=body.querySelector("#pubblkb");if(bb){let armed=false,armT=null;const disarm=()=>{armed=false;clearTimeout(armT);if(bb.isConnected)bb.innerHTML=icn("ban")+px("blk")};bb.onclick=async()=>{const m=body.querySelector("#pubrpm");if(!armed){const me=await blkSession();if(!me){if(m)m.textContent=px("blkLogin");toast(px("blkLogin"));return}armed=true;bb.innerHTML=icn("ban")+px("blkSure");clearTimeout(armT);armT=setTimeout(disarm,8000);return}clearTimeout(armT);armed=false;bb.disabled=true;await blkEnsure();const r=await blkDo(p.user_id,p.name,p.handle);if(r===true){body.innerHTML=`<p class="mut pubmsg">${px("notFound")}</p>`}else{bb.disabled=false;bb.innerHTML=icn("ban")+px("blk");if(r==="nosession"&&m)m.textContent=px("blkLogin")}}}} fillSimilar(p,body.querySelector("#psim"));
@@ -6972,25 +7012,26 @@ if(rbn){const f=body.querySelector("#pubrpf"),m=body.querySelector("#pubrpm");
     if(r.error)throw r.error;const np=r.data;if(!np||(!np.is_public&&np.user_id!==UID))return null;
     const mo0=(typeof MOODS!=="undefined"&&np.mood)?MOODS.find(m=>m[0]===np.mood):null;
     /* Todo lo que depende solo del perfil viaja en paralelo. */
-    const [blkR,cityR,songR,entR,ctrR,coR]=await Promise.all([
+    const [blkR,cityR,songR,entR,ctrR,coR,relR]=await Promise.all([
       blkEnsure().catch(()=>null),
       c.rpc("profile_city",{p_user:np.user_id}).then(v=>(v&&v.data)||null).catch(()=>null),
       c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,link,updated_at,dedicated_to,coauthor_handle,coauthor_name").eq("user_id",np.user_id).order("updated_at",{ascending:false})
         .then(async v=>v.error?c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,link,updated_at,dedicated_to").eq("user_id",np.user_id).order("updated_at",{ascending:false}):v).catch(()=>({data:[]})),
       c.from("challenge_entries").select("id,title,lyrics,created_at,challenges(title)").eq("user_id",np.user_id).order("created_at",{ascending:false}).limit(60).then(v=>v).catch(()=>({data:[]})),
       c.from("challenge_trophies").select("challenge_id,title,earned_at").eq("user_id",np.user_id).order("earned_at",{ascending:false}).then(v=>v).catch(()=>({data:[]})),
-      window.collabPublic?window.collabPublic(np,mo0?mo0[1]:HEX).catch(()=>null):Promise.resolve(null)
+      window.collabPublic?window.collabPublic(np,mo0?mo0[1]:HEX).catch(()=>null):Promise.resolve(null),
+      c.rpc("trofeos_de",{p_user:np.user_id}).then(v=>(v&&!v.error&&v.data)||[]).catch(()=>[])
     ]);
     if(BLK.has(np.user_id))return null;
     np.city=cityR;
     p=np;songs=((songR&&songR.data)||[]).filter(z=>(z.lyrics||"").trim()||(z.title||"").trim());
-    ENTS=((entR&&entR.data)||[]).filter(z=>(z.lyrics||"").trim());CTR=(ctrR&&ctrR.data)||[];CO=coR||null;
-    PUBC.set(h,{p,songs,ENTS,CTR,CO,t:Date.now()});
+    ENTS=((entR&&entR.data)||[]).filter(z=>(z.lyrics||"").trim());CTR=(ctrR&&ctrR.data)||[];CO=coR||null;RELT=relR||[];
+    PUBC.set(h,{p,songs,ENTS,CTR,CO,RELT,t:Date.now()});
     return true;
   };
   try{
     if(cc){
-      ({p,songs,ENTS,CTR,CO}=cc);
+      ({p,songs,ENTS,CTR,CO}=cc);RELT=cc.RELT||[];
       if(BLK.has(p.user_id)){nf();return}
       paint();
       if(hasCC)return;
@@ -7007,7 +7048,7 @@ if(rbn){const f=body.querySelector("#pubrpf"),m=body.querySelector("#pubrpm");
       const a=S.artist;
       p={user_id:UID,handle:h,name:a.name||"",tagline:a.tagline||"",genre:a.genre||"",photo:a.photo||"",links:linksOf(a),music:musicOf(a),mood:a.mood||null,is_public:true,trophies:pubTrPayload(),open_collab:!!a.opencol,writing:a.writing||null,influences:String(a.infl||"").split(",").map(z=>z.trim()).filter(Boolean).slice(0,4),city:a.city||null,wlang:a.wlang||null,mentor_ok:!!a.mentor,mentor_note:a.mnote||null,account_type:S.acctType||null};
       songs=(typeof LST==="function"&&LST())?[]:S.songs.filter(z=>z.pub&&isRel(z)).map(z=>({song_id:String(z.id),title:z.title||"",lyrics:lyrText(z),genre:(z.info||{}).genre||"",cover:z.cover||"",bpm:null,music_key:null,link:safeUrl(a["pl_"+z.id])||null,dedicated_to:slug(a["dd_"+z.id]||"")||null}));
-      ENTS=[];CTR=[];CO=null;
+      ENTS=[];CTR=[];CO=null;RELT=((window.LZST&&LZST.tro)||[]).filter(x=>x.estado==="ganado");if(window.lzLoad)lzLoad(false);
       paint();
       const y0=el.scrollTop;
       if(await fetchAll()&&sigOf()!==sig){paint();el.scrollTop=y0}
@@ -9072,6 +9113,7 @@ const FSN=["S","M","L","XL"];
   ${window.lgFounder&&window.lgFounder()?grp(t("evT"),row("scat","eventos","compass","#f0b46a",t("evT"),window.evReviewBadge?window.evReviewBadge():"")):""}
   ${window.evIsManager&&window.evIsManager()?grp(t("evMineT"),row("scat","miseventos","compass","#f0b46a",t("evMineT"),"")):""}
   ${window.AD&&window.AD.admin===true?grp(t("adsT"),row("scat","ads","spark","#f0b46a",t("adsT"),"")):""}
+  ${window.AD&&window.AD.admin===true?grp(t("trophies"),row("scat","trofeos","trophy","#f0b46a",window.lzx?lzx("revT"):t("trophies"),window.lzRevBadge?window.lzRevBadge():"")):""}
   ${window.lgFounder&&window.lgFounder()?grp(t("lgT"),row("scat","legal","file","#f0b46a",t("lgT"),"")):""}
   </div>`+legal();
   V.flash=null;
@@ -12600,6 +12642,498 @@ window.evPremiumCard=()=>{
 window.__ev={EVX,evx,evLng,E,icn,cli,EV,EV_COLS,evPais,evCountryName,evCountryOptions,evHasEvents,evGoExplore,evOrgDisplay,evOrgParse,evFormHTML,evCollect,evValidate,evSaveFlow};
 })();
 </script>
+<!--LZ--><style>
+/* Trofeos por lanzamientos: tarjetas, enlaces, código y revisión.
+   Propiedades lógicas para que el árabe se refleje solo; texto al
+   inicio, nunca justificado; sin desenfoque ni rebote al tocar. */
+.lztr{min-width:0}
+.lztr b,.lztr .mut{overflow-wrap:anywhere}
+.lzlock .trico{color:var(--mut)}
+.lzwon{border-color:color-mix(in srgb,var(--ac) 45%,transparent)}
+.lzst{display:inline-flex;align-items:center;gap:4px}
+.lzst svg{width:.9rem;height:.9rem;flex:none}
+.lzok{color:var(--ac)}
+.lzsong{display:grid;gap:8px;margin:0 0 10px;text-align:start}
+.lzsong>b{overflow-wrap:anywhere}
+.lzlink{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:14px;background:var(--surf);border:1px solid var(--line);min-width:0}
+.lzlink .sm1{display:grid;gap:2px;min-width:0;flex:1 1 120px;text-align:start}
+.lzlink .sm1 b,.lzlink .sm1 span{overflow-wrap:anywhere}
+.lzacts{display:inline-flex;gap:6px;flex-wrap:wrap}
+.lzlink a.pill,.lzrev a.pill{display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}
+.lzadd{width:100%;margin:4px 0 6px;box-sizing:border-box}
+.lzform{display:grid;gap:10px;margin:0 0 12px;text-align:start}
+.lzform p{margin:0;text-align:start}
+.lzcode{font-size:clamp(1.3rem,7vw,1.9rem);font-weight:700;letter-spacing:.08em;text-align:center;padding:14px 8px;border-radius:16px;background:var(--surf);border:1px solid color-mix(in srgb,var(--ac) 45%,transparent);color:var(--ac);overflow-wrap:anywhere;direction:ltr}
+.lzrow{display:flex;gap:8px;flex-wrap:wrap}
+.lzrow .pri,.lzrow .pill{flex:1 1 130px;box-sizing:border-box}
+.lzwarn{border-color:color-mix(in srgb,var(--ac) 45%,transparent)}
+.lzrev{display:grid;gap:8px;margin:0 0 10px;text-align:start}
+.lzrev p{margin:0;text-align:start;overflow-wrap:anywhere}
+.lzrev .lzacts .pri,.lzrev .lzacts .pill{flex:1 1 110px;box-sizing:border-box}
+@media (prefers-reduced-motion:reduce){.lztr,.lzlink{transition:none}}
+</style>
+<script>
+/* Trofeos por canciones publicadas fuera (lanzamientos).
+   Los trofeos nuevos solo los concede el servidor: aquí solo se leen
+   lanzamientos, enlaces y trofeos propios, y se piden las acciones
+   por las funciones de la base de datos. Nunca se confía en ids de
+   trofeo que vengan de profiles.trophies (esa columna la escribe el
+   cliente): lo ganado lo confirma trofeos_de() o la tabla propia. */
+(function(){
+const LZ={
+myT:["Mis trofeos","My trophies","我的奖杯","جوائزي","Trofiku","Mes trophées"],
+rel:["Lanzamientos","Releases","发行","الإصدارات","Rilisan","Sorties"],
+relSub:["Se ganan con canciones tuyas ya publicadas en plataformas públicas, verificadas.","Earned with your own songs already released on public platforms, verified.","用你已在公开平台发行并验证的歌曲获得。","تُكسب بأغانيك المنشورة أصلًا على منصات عامة والموثّقة.","Didapat dengan lagumu yang sudah terbit di platform publik dan terverifikasi.","Ils se gagnent avec tes chansons déjà sorties sur des plateformes publiques, vérifiées."],
+rel1:["Primer lanzamiento","First release","首次发行","أول إصدار","Rilisan pertama","Première sortie"],
+rel1d:["1 canción publicada fuera, verificada","1 released song, verified","1 首已发行并验证的歌曲","أغنية واحدة منشورة وموثّقة","1 lagu terbit, terverifikasi","1 chanson sortie, vérifiée"],
+plat2:["En todas partes","Everywhere","无处不在","في كل مكان","Di mana-mana","Partout"],
+plat2d:["La misma canción verificada en 2 plataformas","The same song verified on 2 platforms","同一首歌在 2 个平台验证","الأغنية نفسها موثّقة على منصتين","Lagu yang sama terverifikasi di 2 platform","La même chanson vérifiée sur 2 plateformes"],
+rel3:["Con ritmo","In rhythm","有节奏","على الإيقاع","Berirama","En rythme"],
+rel3d:["3 canciones publicadas fuera, verificadas","3 released songs, verified","3 首已发行并验证的歌曲","3 أغانٍ منشورة وموثّقة","3 lagu terbit, terverifikasi","3 chansons sorties, vérifiées"],
+rel5:["EP","EP","EP","EP","EP","EP"],
+rel5d:["5 canciones publicadas fuera, verificadas","5 released songs, verified","5 首已发行并验证的歌曲","5 أغانٍ منشورة وموثّقة","5 lagu terbit, terverifikasi","5 chansons sorties, vérifiées"],
+rel10:["Disco completo","Full album","完整专辑","ألبوم كامل","Album penuh","Album complet"],
+rel10d:["10 canciones publicadas fuera, verificadas","10 released songs, verified","10 首已发行并验证的歌曲","10 أغانٍ منشورة وموثّقة","10 lagu terbit, terverifikasi","10 chansons sorties, vérifiées"],
+rel25:["Catálogo","Catalogue","作品目录","الكتالوج","Katalog","Catalogue"],
+rel25d:["25 canciones publicadas fuera, verificadas","25 released songs, verified","25 首已发行并验证的歌曲","25 أغنية منشورة وموثّقة","25 lagu terbit, terverifikasi","25 chansons sorties, vérifiées"],
+progSongs:["{n} de {g} canciones","{n} of {g} songs","{n} / {g} 首歌曲","{n} من {g} أغنية","{n} dari {g} lagu","{n} chansons sur {g}"],
+progSong1:["{n} de 1 canción","{n} of 1 song","{n} / 1 首歌曲","{n} من أغنية واحدة","{n} dari 1 lagu","{n} chanson sur 1"],
+progPlat:["{n} de 2 plataformas","{n} of 2 platforms","{n} / 2 个平台","{n} من منصتين","{n} dari 2 platform","{n} plateformes sur 2"],
+won:["Ganado","Earned","已获得","تم كسبها","Didapat","Gagné"],
+inRev:["En revisión","In review","审核中","قيد المراجعة","Ditinjau","En révision"],
+yourSongs:["Tus canciones publicadas fuera","Your songs released out there","你在外面发行的歌曲","أغانيك المنشورة في الخارج","Lagumu yang terbit di luar","Tes chansons sorties ailleurs"],
+addSong:["Añadir canción publicada","Add a released song","添加已发行的歌曲","أضف أغنية منشورة","Tambah lagu terbit","Ajouter une chanson sortie"],
+noneYet:["Todavía no has añadido ninguna. Añade el enlace de una canción tuya que ya esté en una plataforma.","You have not added any yet. Add the link to one of your songs that is already on a platform.","你还没有添加。添加一首你已在平台上的歌曲链接。","لم تضف أي أغنية بعد. أضف رابط أغنية لك موجودة أصلًا على منصة.","Kamu belum menambahkan apa pun. Tambahkan tautan lagumu yang sudah ada di platform.","Tu n’en as encore ajouté aucune. Ajoute le lien d’une de tes chansons déjà sur une plateforme."],
+guestNote:["Crea tu cuenta de artista para ganar estos trofeos con tus canciones publicadas fuera.","Create your artist account to earn these trophies with your songs released out there.","创建你的艺人账户，用你在外面发行的歌曲获得这些奖杯。","أنشئ حساب الفنان الخاص بك لكسب هذه الجوائز بأغانيك المنشورة في الخارج.","Buat akun artismu untuk mendapatkan trofi ini dengan lagumu yang terbit di luar.","Crée ton compte d’artiste pour gagner ces trophées avec tes chansons sorties ailleurs."],
+listenerNote:["Estos trofeos son para cuentas de artista. Puedes cambiar tu tipo de cuenta en Ajustes.","These trophies are for artist accounts. You can change your account type in Settings.","这些奖杯适用于艺人账户。你可以在设置中更改账户类型。","هذه الجوائز لحسابات الفنانين. يمكنك تغيير نوع حسابك في الإعدادات.","Trofi ini untuk akun artis. Kamu bisa mengubah jenis akunmu di Pengaturan.","Ces trophées sont pour les comptes d’artiste. Tu peux changer ton type de compte dans les Réglages."],
+loading:["Un momento…","One moment…","稍等…","لحظة…","Sebentar…","Un moment…"],
+loadErr:["No se pudo cargar. Revisa tu conexión y vuelve a intentarlo.","It could not load. Check your connection and try again.","无法加载。检查你的连接后重试。","تعذّر التحميل. تحقق من اتصالك وحاول مجددًا.","Tidak bisa dimuat. Periksa koneksimu dan coba lagi.","Impossible de charger. Vérifie ta connexion et réessaie."],
+retry:["Reintentar","Try again","重试","حاول مجددًا","Coba lagi","Réessayer"],
+stPendiente:["Pendiente","Pending","待处理","قيد الانتظار","Menunggu","En attente"],
+stRevision:["En revisión","In review","审核中","قيد المراجعة","Ditinjau","En révision"],
+stVerificado:["Verificado","Verified","已验证","تم التحقق","Terverifikasi","Vérifié"],
+stRechazado:["Rechazado","Rejected","已拒绝","مرفوض","Ditolak","Refusé"],
+reason:["Motivo: {m}","Reason: {m}","原因:{m}","السبب: {m}","Alasan: {m}","Raison : {m}"],
+openLink:["Abrir enlace","Open link","打开链接","افتح الرابط","Buka tautan","Ouvrir le lien"],
+primera:["Primera etapa","First chapter","第一阶段","المرحلة الأولى","Tahap pertama","Première étape"],
+primeraSub:["Los ganaste escribiendo. Son tuyos para siempre.","You earned them by writing. They are yours forever.","你靠写作赢得了它们。它们永远属于你。","كسبتها بالكتابة. هي لك إلى الأبد.","Kamu mendapatkannya dengan menulis. Itu milikmu selamanya.","Tu les as gagnés en écrivant. Ils sont à toi pour toujours."],
+challenges:["Retos públicos","Public challenges","公开挑战","التحديات العامة","Tantangan publik","Défis publics"],
+challengeOne:["Reto","Challenge","挑战","تحدٍّ","Tantangan","Défi"],
+remove:["Quitar","Remove","移除","إزالة","Hapus","Retirer"],
+cancel:["Cancelar","Cancel","取消","إلغاء","Batal","Annuler"],
+removeWarn:["Si quitas esta canción puedes perder trofeos.","If you remove this song you may lose trophies.","如果你移除这首歌，可能会失去奖杯。","إذا أزلت هذه الأغنية فقد تخسر جوائز.","Jika kamu menghapus lagu ini, kamu bisa kehilangan trofi.","Si tu retires cette chanson, tu peux perdre des trophées."],
+chooseSong:["Elige una de tus canciones","Choose one of your songs","选择你的一首歌","اختر إحدى أغانيك","Pilih salah satu lagumu","Choisis une de tes chansons"],
+pasteLink:["Pega el enlace público de la canción","Paste the song’s public link","粘贴歌曲的公开链接","الصق الرابط العام للأغنية","Tempel tautan publik lagu","Colle le lien public de la chanson"],
+platformsNote:["Vale YouTube, SoundCloud, Spotify, Apple Music, Amazon Music, Deezer, Tidal, Audiomack, Boomplay, Bandcamp, TikTok e Instagram. Si tu enlace es corto (on.soundcloud.com, spotify.link, vm.tiktok.com), pega el enlace completo.","YouTube, SoundCloud, Spotify, Apple Music, Amazon Music, Deezer, Tidal, Audiomack, Boomplay, Bandcamp, TikTok and Instagram all work. If your link is short (on.soundcloud.com, spotify.link, vm.tiktok.com), paste the full link.","YouTube、SoundCloud、Spotify、Apple Music、Amazon Music、Deezer、Tidal、Audiomack、Boomplay、Bandcamp、TikTok 和 Instagram 都可以。如果链接是短链接(on.soundcloud.com、spotify.link、vm.tiktok.com)，请粘贴完整链接。","تصلح YouTube وSoundCloud وSpotify وApple Music وAmazon Music وDeezer وTidal وAudiomack وBoomplay وBandcamp وTikTok وInstagram. إذا كان رابطك قصيرًا (on.soundcloud.com أو spotify.link أو vm.tiktok.com)، الصق الرابط الكامل.","YouTube, SoundCloud, Spotify, Apple Music, Amazon Music, Deezer, Tidal, Audiomack, Boomplay, Bandcamp, TikTok, dan Instagram bisa. Jika tautanmu pendek (on.soundcloud.com, spotify.link, vm.tiktok.com), tempel tautan lengkapnya.","YouTube, SoundCloud, Spotify, Apple Music, Amazon Music, Deezer, Tidal, Audiomack, Boomplay, Bandcamp, TikTok et Instagram conviennent. Si ton lien est court (on.soundcloud.com, spotify.link, vm.tiktok.com), colle le lien complet."],
+addLink:["Añadir enlace","Add link","添加链接","أضف الرابط","Tambah tautan","Ajouter le lien"],
+noSongs:["Primero crea una canción en Lyricist.","First create a song in Lyricist.","先在 Lyricist 中创建一首歌。","أنشئ أولًا أغنية في Lyricist.","Buat dulu lagu di Lyricist.","Crée d’abord une chanson dans Lyricist."],
+yourCode:["Tu código personal","Your personal code","你的个人代码","رمزك الشخصي","Kode pribadimu","Ton code personnel"],
+copy:["Copiar","Copy","复制","نسخ","Salin","Copier"],
+copied:["Código copiado","Code copied","代码已复制","تم نسخ الرمز","Kode tersalin","Code copié"],
+pasteCode:["Pega este código en la descripción de tu canción, guarda los cambios y vuelve aquí.","Paste this code into your song’s description, save the changes and come back here.","把这个代码粘贴到歌曲描述中，保存更改后回到这里。","الصق هذا الرمز في وصف أغنيتك، احفظ التغييرات وعد إلى هنا.","Tempel kode ini di deskripsi lagumu, simpan perubahan, lalu kembali ke sini.","Colle ce code dans la description de ta chanson, enregistre, puis reviens ici."],
+check:["Comprobar","Check","检查","تحقق","Periksa","Vérifier"],
+verifiedOk:["Listo. Ya puedes quitar el código de la descripción.","Done. You can now remove the code from the description.","好了。你现在可以从描述中删除代码了。","تم. يمكنك الآن إزالة الرمز من الوصف.","Selesai. Kamu sekarang bisa menghapus kode dari deskripsi.","C’est fait. Tu peux retirer le code de la description."],
+manualNote:["En esta plataforma no podemos leer el código. Ponlo en tu biografía o en una red tuya, dinos dónde y Lyricist lo revisa a mano.","On this platform we cannot read the code. Put it in your bio or on one of your profiles, tell us where, and Lyricist will check it by hand.","在这个平台上我们无法读取代码。把它放在你的简介或你的某个主页上，告诉我们在哪里，Lyricist 会手动检查。","في هذه المنصة لا يمكننا قراءة الرمز. ضعه في سيرتك أو في إحدى صفحاتك، أخبرنا أين، وسيتحقق Lyricist يدويًا.","Di platform ini kami tidak bisa membaca kode. Taruh di bio atau salah satu profilmu, beri tahu kami di mana, dan Lyricist akan memeriksanya secara manual.","Sur cette plateforme, nous ne pouvons pas lire le code. Mets-le dans ta bio ou sur un de tes profils, dis-nous où, et Lyricist vérifiera à la main."],
+whereCode:["¿Dónde has puesto tu código?","Where did you put your code?","你把代码放在哪里了?","أين وضعت رمزك؟","Di mana kamu menaruh kodemu?","Où as-tu mis ton code ?"],
+sendReview:["Enviar a revisión","Send for review","提交审核","أرسل للمراجعة","Kirim untuk ditinjau","Envoyer en révision"],
+preferManual:["Prefiero que lo reviséis a mano","I’d rather you check it by hand","我希望你们手动检查","أفضّل أن تتحققوا يدويًا","Saya lebih suka diperiksa manual","Je préfère une vérification à la main"],
+sentReview:["Enviado a revisión. Verás el estado aquí.","Sent for review. You will see the status here.","已提交审核。你会在这里看到状态。","أُرسل للمراجعة. سترى الحالة هنا.","Terkirim untuk ditinjau. Kamu akan melihat statusnya di sini.","Envoyé en révision. Tu verras l’état ici."],
+rSinCodigo:["Aún no vemos el código. A veces tarda unos minutos.","We cannot see the code yet. Sometimes it takes a few minutes.","我们还看不到代码。有时需要几分钟。","لا نرى الرمز بعد. أحيانًا يستغرق بضع دقائق.","Kami belum melihat kodenya. Kadang butuh beberapa menit.","Nous ne voyons pas encore le code. Parfois, cela prend quelques minutes."],
+rNoPublica:["Esa canción no se ve pública. Hazla pública y vuelve a comprobar.","That song does not look public. Make it public and check again.","那首歌似乎不是公开的。把它设为公开后再检查。","لا تبدو تلك الأغنية عامة. اجعلها عامة وتحقق مجددًا.","Lagu itu tampaknya tidak publik. Jadikan publik lalu periksa lagi.","Cette chanson ne semble pas publique. Rends-la publique et vérifie à nouveau."],
+rSoloManual:["Aquí no podemos leer el código. Envíalo a revisión a mano.","We cannot read the code here. Send it for a hand check.","在这里我们无法读取代码。提交手动检查。","لا يمكننا قراءة الرمز هنا. أرسله للتحقق اليدوي.","Kami tidak bisa membaca kode di sini. Kirim untuk pemeriksaan manual.","Nous ne pouvons pas lire le code ici. Envoie-le en vérification à la main."],
+rServicio:["El servicio no responde ahora. Prueba en unos minutos o envíalo a revisión.","The service is not answering right now. Try in a few minutes or send it for review.","服务现在没有响应。几分钟后再试，或提交审核。","الخدمة لا تستجيب الآن. حاول بعد بضع دقائق أو أرسله للمراجعة.","Layanan tidak merespons saat ini. Coba beberapa menit lagi atau kirim untuk ditinjau.","Le service ne répond pas pour l’instant. Réessaie dans quelques minutes ou envoie-le en révision."],
+rIntentos:["Demasiados intentos. Espera una hora y vuelve a probar.","Too many tries. Wait an hour and try again.","尝试次数太多。等一小时后再试。","محاولات كثيرة جدًا. انتظر ساعة وحاول مجددًا.","Terlalu banyak percobaan. Tunggu satu jam lalu coba lagi.","Trop d’essais. Attends une heure et réessaie."],
+eNoSesion:["Inicia sesión para continuar.","Sign in to continue.","登录后继续。","سجّل الدخول للمتابعة.","Masuk untuk melanjutkan.","Connecte-toi pour continuer."],
+eSoloArtistas:["Estos trofeos son para cuentas de artista.","These trophies are for artist accounts.","这些奖杯适用于艺人账户。","هذه الجوائز لحسابات الفنانين.","Trofi ini untuk akun artis.","Ces trophées sont pour les comptes d’artiste."],
+eNoAdmitido:["Ese enlace no es de una plataforma admitida. Pega el enlace completo de la canción.","That link is not from a supported platform. Paste the song’s full link.","该链接不来自支持的平台。请粘贴歌曲的完整链接。","ذلك الرابط ليس من منصة مدعومة. الصق الرابط الكامل للأغنية.","Tautan itu bukan dari platform yang didukung. Tempel tautan lengkap lagu.","Ce lien ne vient pas d’une plateforme acceptée. Colle le lien complet de la chanson."],
+eRepetido:["Ese enlace ya lo has añadido.","You have already added that link.","你已经添加过该链接。","لقد أضفت ذلك الرابط أصلًا.","Kamu sudah menambahkan tautan itu.","Tu as déjà ajouté ce lien."],
+eYaVerificado:["Ese enlace ya está verificado en otra cuenta.","That link is already verified on another account.","该链接已在另一个账户验证。","ذلك الرابط موثّق أصلًا في حساب آخر.","Tautan itu sudah terverifikasi di akun lain.","Ce lien est déjà vérifié sur un autre compte."],
+eDemasiados:["Has llegado al límite de enlaces.","You have reached the link limit.","你已达到链接上限。","وصلت إلى حد الروابط.","Kamu sudah mencapai batas tautan.","Tu as atteint la limite de liens."],
+eDemasiadasRev:["Tienes demasiadas revisiones en espera.","You have too many reviews waiting.","你有太多待审核项。","لديك مراجعات معلّقة كثيرة جدًا.","Terlalu banyak peninjauan yang menunggu.","Tu as trop de révisions en attente."],
+eNoPermitido:["Eso no se puede hacer con tu cuenta.","That cannot be done with your account.","你的账户无法执行此操作。","لا يمكن فعل ذلك بحسابك.","Itu tidak bisa dilakukan dengan akunmu.","Ce n’est pas possible avec ton compte."],
+eNoExiste:["Eso ya no existe. Actualiza la pantalla.","That no longer exists. Refresh the screen.","那已不存在。刷新屏幕。","ذلك لم يعد موجودًا. حدّث الشاشة.","Itu sudah tidak ada. Muat ulang layar.","Cela n’existe plus. Actualise l’écran."],
+eReintenta:["Prueba otra vez en un momento.","Try again in a moment.","稍后再试。","حاول مجددًا بعد لحظة.","Coba lagi sebentar lagi.","Réessaie dans un instant."],
+eGenerico:["No se pudo. Prueba otra vez.","It could not be done. Try again.","未能完成。再试一次。","تعذّر ذلك. حاول مجددًا.","Tidak bisa. Coba lagi.","Impossible. Réessaie."],
+revT:["Revisión de trofeos","Trophy review","奖杯审核","مراجعة الجوائز","Peninjauan trofi","Révision des trophées"],
+revReminder:["Comprueba que el nombre del artista coincide y que el código está donde dice.","Check that the artist name matches and that the code is where they say it is.","检查艺人名称是否一致，以及代码是否在他们所说的位置。","تحقق من تطابق اسم الفنان ومن أن الرمز موجود حيث يقول.","Periksa nama artisnya cocok dan kodenya ada di tempat yang ia sebutkan.","Vérifie que le nom de l’artiste correspond et que le code est là où il le dit."],
+revNone:["Sin revisiones pendientes.","No pending reviews.","没有待审核项。","لا مراجعات معلّقة.","Tidak ada peninjauan tertunda.","Aucune révision en attente."],
+approve:["Aprobar","Approve","通过","موافقة","Setujui","Approuver"],
+reject:["Rechazar","Reject","拒绝","رفض","Tolak","Refuser"],
+rejectReason:["Motivo del rechazo (opcional)","Reason for rejecting (optional)","拒绝原因(可选)","سبب الرفض (اختياري)","Alasan penolakan (opsional)","Motif du refus (facultatif)"],
+codeIs:["Código: {c}","Code: {c}","代码:{c}","الرمز: {c}","Kode: {c}","Code : {c}"],
+saysAt:["Dice que está en: {m}","They say it is at: {m}","他们说在:{m}","يقول إنه في: {m}","Katanya ada di: {m}","Il dit qu’il est ici : {m}"],
+bigTrophy:["Trofeo grande","Big trophy","大奖杯","جائزة كبيرة","Trofi besar","Grand trophée"],
+verifiedSongs:["Canciones verificadas de esta cuenta","Verified songs from this account","此账户已验证的歌曲","الأغاني الموثّقة لهذا الحساب","Lagu terverifikasi dari akun ini","Chansons vérifiées de ce compte"],
+withdraw:["Retirar","Withdraw","撤回","سحب","Tarik","Retirer"],
+done:["Hecho.","Done.","完成。","تم.","Selesai.","Fait."],
+featMax:["Máximo 5 destacados","5 featured at most","最多精选 5 个","5 مميزة كحد أقصى","Maksimal 5 sorotan","5 en vitrine au maximum"],
+pendingN:["{n} en espera","{n} waiting","{n} 个待处理","{n} قيد الانتظار","{n} menunggu","{n} en attente"]
+};
+const lzx=(k,v)=>{const a=LZ[k];if(!a)return k;const i=(typeof S!=="undefined"&&S&&S.lang)|0;
+  let s=a[i>=0&&i<6?i:0]||a[0];if(v)for(const x in v)s=s.split("{"+x+"}").join(String(v[x]));return s};
+window.lzx=lzx;
+const REL=[["rel1","send",1],["plat2","globe",2],["rel3","wave",3],["rel5","disc",5],["rel10","trophy",10],["rel25","layers",25]];
+window.LZREL=REL;
+const PLAT={youtube:"YouTube",soundcloud:"SoundCloud",spotify:"Spotify",apple:"Apple Music",amazon:"Amazon Music",deezer:"Deezer",tidal:"Tidal",audiomack:"Audiomack",boomplay:"Boomplay",bandcamp:"Bandcamp",tiktok:"TikTok",instagram:"Instagram"};
+const ST={loaded:false,loading:false,err:false,lanz:[],enl:[],tro:[],ctr:[],code:null,form:null,confirm:null,
+  rev:null,revErr:false,revCount:null,revBusy:false,linksOf:{}};
+window.LZST=ST;
+const cli2=()=>window.lyricSB||null;
+const signed=()=>typeof UID!=="undefined"&&!!UID&&typeof NSX!=="undefined"&&NSX!==":guest";
+const isGuest=()=>typeof GUEST!=="undefined"&&!!GUEST;
+const isListener=()=>typeof LST==="function"&&LST();
+const E2=x=>esc(x==null?"":String(x));
+function errTxt(e){const m=String((e&&e.message)||e||"");
+  const map={no_sesion:"eNoSesion",solo_artistas:"eSoloArtistas",enlace_no_admitido:"eNoAdmitido",
+    enlace_repetido:"eRepetido",enlace_ya_verificado:"eYaVerificado",demasiados_intentos:"rIntentos",
+    demasiadas_revisiones:"eDemasiadasRev",demasiados:"eDemasiados",no_permitido:"eNoPermitido",
+    no_existe:"eNoExiste",reintenta:"eReintenta"};
+  for(const k in map)if(m.includes(k))return lzx(map[k]);
+  return lzx("eGenerico")}
+window.lzErrTxt=errTxt;
+async function lzLoad(force){
+  if(ST.loading)return;if(ST.loaded&&!force)return;
+  if(isGuest()||isListener()||!signed()||!cli2()){ST.loaded=true;ST.err=false;return}
+  ST.loading=true;
+  try{
+    const c=cli2();
+    const [a,b,d,f]=await Promise.all([
+      c.from("lanzamientos").select("id,song_id,titulo,created_at").order("created_at",{ascending:true}),
+      c.from("lanzamiento_enlaces").select("id,lanzamiento_id,plataforma,url,estado,motivo,metodo,created_at").order("created_at",{ascending:true}),
+      c.from("trofeos_lanzamiento").select("trofeo,estado,at"),
+      c.from("challenge_trophies").select("challenge_id,title,earned_at").eq("user_id",UID).order("earned_at",{ascending:false})
+    ]);
+    if(a.error||b.error||d.error)throw (a.error||b.error||d.error);
+    ST.lanz=a.data||[];ST.enl=b.data||[];ST.tro=d.data||[];ST.ctr=(f&&!f.error&&f.data)||[];
+    ST.loaded=true;ST.err=false;
+  }catch(e){ST.loaded=true;ST.err=true}
+  ST.loading=false;
+  if(typeof V!=="undefined"&&V.name==="trophies"&&typeof render==="function")render();
+}
+window.lzLoad=lzLoad;
+function lzProgress(){
+  const by={};
+  ST.enl.filter(e=>e.estado==="verificado").forEach(e=>{
+    by[e.lanzamiento_id]=by[e.lanzamiento_id]||new Set();by[e.lanzamiento_id].add(e.plataforma)});
+  const ks=Object.keys(by);
+  return {n:ks.length,plat:ks.reduce((m,k)=>Math.max(m,by[k].size),0)};
+}
+window.lzProgress=lzProgress;
+const troRow=id=>ST.tro.find(x=>x.trofeo===id)||null;
+function relGrid(tx){
+  const p=lzProgress();
+  return `<div class="trg" data-tex="${E2(tx)}">${REL.map(([id,icn,g])=>{
+    const r=troRow(id),won=r&&r.estado==="ganado",rev=r&&r.estado==="revision",rej=r&&r.estado==="rechazado";
+    const cur=id==="plat2"?p.plat:p.n,pc=Math.max(0,Math.min(100,g?cur/g*100:0));
+    const st=won?lzx("won"):rev?lzx("inRev"):rej?lzx("stRechazado"):(id==="plat2"?lzx("progPlat",{n:Math.min(cur,g)}):(g===1?lzx("progSong1",{n:Math.min(cur,g)}):lzx("progSongs",{n:Math.min(cur,g),g})));
+    return `<div class="trc lztr${won?" lzwon":" lzlock"}"><span class="trico">${ic(icn)}</span><b>${E2(lzx(id))}</b><span class="mut">${E2(lzx(id+"d"))}</span>${won?"":`<div class="trp" aria-hidden="true"><i style="width:${pc}%"></i></div>`}<span class="mut lzst${won?" lzok":""}">${won?ic("check"):""}${E2(st)}</span></div>`;
+  }).join("")}</div>`;
+}
+function linkRow(e){
+  const stK={pendiente:"stPendiente",revision:"stRevision",verificado:"stVerificado",rechazado:"stRechazado"}[e.estado]||"stPendiente";
+  const url=/^https:\/\//.test(String(e.url||""))?e.url:"";
+  return `<div class="lzlink"><span class="sm1"><b>${E2(PLAT[e.plataforma]||e.plataforma)}</b>
+    <span class="mut lzst${e.estado==="verificado"?" lzok":""}">${e.estado==="verificado"?ic("check"):""}${E2(lzx(stK))}</span>
+    ${e.estado==="rechazado"&&e.motivo?`<span class="mut">${E2(lzx("reason",{m:e.motivo}))}</span>`:""}</span>
+    ${url?`<a class="pill xs" href="${E2(url)}" target="_blank" rel="noopener noreferrer">${E2(lzx("openLink"))}</a>`:""}
+    ${ST.confirm===e.id?`<span class="lzacts"><span class="mut">${E2(lzx("removeWarn"))}</span><button class="pill xs" data-a="lzremove2" data-v="${E2(e.id)}">${E2(lzx("remove"))}</button><button class="pill xs" data-a="lzremovecancel">${E2(lzx("cancel"))}</button></span>`
+      :`<span class="lzacts">${(e.estado==="pendiente"||e.estado==="rechazado")?`<button class="pill xs" data-a="lzopenlink" data-v="${E2(e.id)}">${E2(lzx((e.plataforma==="youtube"||e.plataforma==="soundcloud")?"check":"sendReview"))}</button>`:""}<button class="pill xs" data-a="lzremove" data-v="${E2(e.id)}">${E2(lzx("remove"))}</button></span>`}
+    </div>`;
+}
+function releasesHTML(){
+  if(isGuest())return `<div class="card"><p class="mut" style="margin:0">${E2(lzx("guestNote"))}</p></div>`;
+  if(isListener())return `<div class="card"><p class="mut" style="margin:0">${E2(lzx("listenerNote"))}</p></div>`;
+  if(!ST.loaded)return `<div class="card"><p class="mut" style="margin:0">${E2(lzx("loading"))}</p></div>`;
+  let h="";
+  if(ST.err)h+=`<div class="card"><p class="mut" style="margin:0 0 10px">${E2(lzx("loadErr"))}</p><button class="pill" data-a="lzretry">${E2(lzx("retry"))}</button></div>`;
+  else if(!ST.lanz.length)h+=`<div class="card"><p class="mut" style="margin:0">${E2(lzx("noneYet"))}</p></div>`;
+  else h+=ST.lanz.map(l=>{
+    const links=ST.enl.filter(e=>e.lanzamiento_id===l.id);
+    return `<div class="card lzsong"><b>${E2(l.titulo)}</b>${links.map(linkRow).join("")}</div>`;
+  }).join("");
+  h+=`<div id="lzform"></div><button class="pri lzadd" data-a="lzadd">${ic("plus")}${E2(lzx("addSong"))}</button>`;
+  return h;
+}
+function primeraHTML(tx){
+  let old=[];try{stInit();old=(typeof TROS!=="undefined"?TROS:[]).filter(([id])=>S.st.tr[id])}catch(e){}
+  if(!old.length)return "";
+  return `<h3 class="trh">${E2(lzx("primera"))}</h3><p class="mut trsub">${E2(lzx("primeraSub"))}</p>
+  <div class="trg" data-tex="${E2(tx)}">${old.map(([id,icn])=>`<div class="trc lztr lzwon"><span class="trico">${ic(icn)}</span><b>${E2(t("tr_"+id))}</b><span class="mut">${E2(t("trd_"+id))}</span></div>`).join("")}</div>`;
+}
+function challengesHTML(tx){
+  if(!ST.ctr.length)return "";
+  return `<h3 class="trh">${E2(lzx("challenges"))}</h3>
+  <div class="trg" data-tex="${E2(tx)}">${ST.ctr.map(x=>{
+    const tt=String(x.title||""),pre=lzx("challengeOne");
+    const name=tt.toLowerCase().startsWith(pre.toLowerCase())?tt:(tt?pre+": "+tt:pre);
+    return `<div class="trc lztr lzwon"><span class="trico">${ic("flame")}</span><b>${E2(name)}</b></div>`;
+  }).join("")}</div>`;
+}
+window.lzTrophiesHTML=function(tx){
+  lzLoad(false);
+  return `<h3 class="trh">${E2(lzx("rel"))}</h3><p class="mut trsub">${E2(lzx("relSub"))}</p>${relGrid(tx)}
+  <h3 class="trh">${E2(lzx("yourSongs"))}</h3>${releasesHTML()}
+  ${primeraHTML(tx)}${challengesHTML(tx)}`;
+};
+Object.assign(A,{
+  lzretry:()=>{ST.loaded=false;ST.err=false;lzLoad(true);render()}
+});
+/* ---------- Flujo «Añadir canción publicada» ---------- */
+async function lzCode(){
+  if(ST.code)return ST.code;
+  const r=await cli2().rpc("mi_codigo_verificacion");
+  if(r.error)throw r.error;
+  ST.code=typeof r.data==="string"?r.data:"";
+  return ST.code;
+}
+function formHTML(){
+  const f=ST.form;if(!f)return "";
+  const songs=(typeof S!=="undefined"&&S.songs)||[];
+  let h=`<div class="card lzform">`;
+  if(f.step==="pick"){
+    if(!songs.length)h+=`<p class="mut">${E2(lzx("noSongs"))}</p>`;
+    else h+=`<label class="fl">${E2(lzx("chooseSong"))}<select data-lz="song">${songs.map(x=>`<option value="${E2(x.id)}"${String(x.id)===String(f.songId)?" selected":""}>${E2(x.title||t("untitled"))}</option>`).join("")}</select></label>
+    <label class="fl">${E2(lzx("pasteLink"))}<input data-lz="url" inputmode="url" autocomplete="off" placeholder="https://…" value="${E2(f.url||"")}"></label>
+    <p class="mut">${E2(lzx("platformsNote"))}</p>
+    <div class="lzrow"><button class="pri" data-a="lzsubmit"${f.busy?" disabled":""}>${E2(lzx("addLink"))}</button><button class="pill" data-a="lzcancelform">${E2(lzx("cancel"))}</button></div>`;
+  }else if(f.step==="code"||f.step==="manual"||f.step==="done"){
+    if(f.msg)h+=`<p class="${f.step==="done"?"lzok":"mut"}">${E2(f.msg)}</p>`;
+    if(f.step!=="done"){
+      h+=`<span class="mut">${E2(lzx("yourCode"))}</span><div class="lzcode">${E2(ST.code||"····")}</div>
+      <div class="lzrow"><button class="pill" data-a="lzcopy">${ic("copy")}${E2(lzx("copy"))}</button></div>`;
+      if(f.step==="code")h+=`<p>${E2(lzx("pasteCode"))}</p>
+        <div class="lzrow"><button class="pri" data-a="lzcheck"${f.busy?" disabled":""}>${E2(lzx("check"))}</button>
+        <button class="pill" data-a="lzmanual">${E2(lzx("preferManual"))}</button></div>`;
+      else h+=`<p>${E2(lzx("manualNote"))}</p>
+        <label class="fl">${E2(lzx("whereCode"))}<input data-lz="where" maxlength="300" value="${E2(f.where||"")}"></label>
+        <div class="lzrow"><button class="pri" data-a="lzsendrev"${f.busy?" disabled":""}>${E2(lzx("sendReview"))}</button></div>`;
+    }
+    h+=`<div class="lzrow"><button class="pill" data-a="lzcancelform">${E2(lzx(f.step==="done"?"done":"cancel"))}</button></div>`;
+  }
+  return h+"</div>";
+}
+/* El formulario vive dentro de la lista de canciones publicadas. */
+const _relHTML=releasesHTML;
+releasesHTML=function(){
+  let h=_relHTML();
+  if(ST.form)h=h.replace('<div id="lzform"></div>',formHTML());
+  return h;
+};
+document.addEventListener("input",e=>{
+  const x=e.target;if(!x.dataset||!x.dataset.lz||!ST.form)return;
+  ST.form[x.dataset.lz]=x.value;
+});
+document.addEventListener("change",e=>{
+  const x=e.target;if(!x.dataset||x.dataset.lz!=="song"||!ST.form)return;
+  ST.form.songId=x.value;
+});
+async function lzOpenStep(enlId){
+  const e=ST.enl.find(x=>x.id===enlId);
+  ST.form={step:(e&&(e.plataforma==="youtube"||e.plataforma==="soundcloud"))?"code":"manual",
+    enlId,plat:e?e.plataforma:"",where:"",msg:"",busy:false};
+  render();
+  try{await lzCode()}catch(err){ST.form.msg=errTxt(err)}
+  if(ST.form&&ST.form.enlId===enlId)render();
+}
+Object.assign(A,{
+  lzadd:()=>{
+    if(isGuest()||isListener())return;
+    const songs=(typeof S!=="undefined"&&S.songs)||[];
+    ST.form={step:"pick",songId:songs.length?songs[0].id:"",url:"",where:"",msg:"",busy:false};
+    render();
+  },
+  lzcancelform:()=>{ST.form=null;render()},
+  lzsubmit:async()=>{
+    const f=ST.form;if(!f||f.busy)return;
+    const song=((typeof S!=="undefined"&&S.songs)||[]).find(x=>String(x.id)===String(f.songId));
+    const url=String(f.url||"").trim();
+    if(!song){msgErr(lzx("noSongs"));return}
+    if(!url){msgErr(lzx("pasteLink"));return}
+    f.busy=true;render();
+    try{
+      const r=await cli2().rpc("anadir_enlace_lanzamiento",
+        {p_song:String(song.id),p_titulo:String(song.title||t("untitled")),p_url:url});
+      if(r.error)throw r.error;
+      const enlId=r.data;
+      await lzLoad(true);
+      await lzOpenStep(enlId);
+    }catch(e){f.busy=false;msgErr(errTxt(e));render()}
+  },
+  lzopenlink:(id,v)=>{lzOpenStep(v)},
+  lzcopy:async()=>{
+    try{await navigator.clipboard.writeText(ST.code||"");msgOk(lzx("copied"))}
+    catch(e){msg(ST.code||"")}
+  },
+  lzmanual:()=>{if(ST.form){ST.form.step="manual";ST.form.msg="";render()}},
+  lzcheck:async()=>{
+    const f=ST.form;if(!f||f.busy||!f.enlId)return;
+    f.busy=true;f.msg="";render();
+    let res="";
+    try{
+      const r=await cli2().functions.invoke("verify-release",{body:{enlace_id:f.enlId}});
+      if(r.data&&r.data.resultado)res=r.data.resultado;
+      else if(r.error){
+        try{const j=await r.error.context.json();res=(j&&j.resultado)||""}catch(e){}
+        if(!res)res="servicio_no_disponible";
+      }
+    }catch(e){res="servicio_no_disponible"}
+    f.busy=false;
+    if(res==="ok"){await lzLoad(true);ST.form={step:"done",msg:lzx("verifiedOk")};render();return}
+    if(res==="solo_manual"){f.step="manual";f.msg=lzx("rSoloManual");render();return}
+    f.msg=lzx({sin_codigo:"rSinCodigo",no_publica:"rNoPublica",servicio_no_disponible:"rServicio",
+      demasiados_intentos:"rIntentos",enlace_ya_verificado:"eYaVerificado"}[res]||"rServicio");
+    render();
+  },
+  lzsendrev:async()=>{
+    const f=ST.form;if(!f||f.busy||!f.enlId)return;
+    const where=String(f.where||"").trim();
+    if(!where){msgErr(lzx("whereCode"));return}
+    f.busy=true;render();
+    try{
+      const r=await cli2().rpc("pedir_revision_enlace",{p_enlace:f.enlId,p_prueba:where.slice(0,300)});
+      if(r.error)throw r.error;
+      ST.form=null;await lzLoad(true);msgOk(lzx("sentReview"));render();
+    }catch(e){f.busy=false;msgErr(errTxt(e));render()}
+  },
+  lzremove:(id,v)=>{ST.confirm=v;render()},
+  lzremovecancel:()=>{ST.confirm=null;render()},
+  lzremove2:async(id,v,el)=>{
+    if(el)el.disabled=true;
+    try{
+      const r=await cli2().rpc("quitar_enlace_lanzamiento",{p_enlace:v});
+      if(r.error)throw r.error;
+      ST.confirm=null;await lzLoad(true);msgOk(lzx("done"));render();
+    }catch(e){if(el)el.disabled=false;msgErr(errTxt(e))}
+  }
+});
+/* Destacar un trofeo de lanzamiento en la vitrina: solo se guarda la
+   elección; al mostrarla manda trofeos_de(). Máximo 5 en total. */
+Object.assign(A,{
+  lzfeat:(id,v)=>{
+    const a=S.artist=S.artist||{};
+    if(!a.trf||typeof a.trf!=="object")a.trf={shown:[],feat:[]};
+    a.trf.shown=a.trf.shown||[];a.trf.feat=a.trf.feat||[];
+    if(a.trf.feat.includes(v))a.trf.feat=a.trf.feat.filter(x=>x!==v);
+    else{
+      if(a.trf.feat.length>=5){try{msg(lzx("featMax"))}catch(e){}return}
+      a.trf.feat.push(v);
+    }
+    save();render();
+  }
+});
+/* ---------- Panel del fundador: revisión de enlaces y trofeos grandes.
+   Solo existe si AD.admin===true; el servidor además exige
+   es_fundador() en cada función. ---------- */
+const isAdmin=()=>!!(window.AD&&window.AD.admin===true);
+async function lzRevLoad(force){
+  if(!isAdmin()||!cli2()||ST.revBusy)return;
+  if(ST.rev&&!force)return;
+  ST.revBusy=true;
+  try{
+    const r=await cli2().rpc("revisiones_pendientes");
+    if(r.error)throw r.error;
+    ST.rev=r.data||[];ST.revErr=false;ST.revCount=ST.rev.length;
+  }catch(e){ST.rev=ST.rev||[];ST.revErr=true}
+  ST.revBusy=false;
+  if(typeof V!=="undefined"&&V.name==="settings"&&typeof render==="function")render();
+}
+window.lzRevLoad=lzRevLoad;
+window.lzRevBadge=function(){
+  if(!isAdmin())return "";
+  lzRevLoad(false);
+  return ST.revCount?lzx("pendingN",{n:ST.revCount}):"";
+};
+async function lzLinksOf(userId){
+  if(ST.linksOf[userId]!==undefined)return;
+  ST.linksOf[userId]=null;
+  try{
+    const r=await cli2().rpc("enlaces_de_cuenta",{p_user:userId});
+    ST.linksOf[userId]=(r&&!r.error&&r.data)||[];
+  }catch(e){ST.linksOf[userId]=[]}
+  if(typeof V!=="undefined"&&V.name==="settings"&&V.sset==="trofeos"&&typeof render==="function")render();
+}
+function revWho(r){
+  const name=r.name||r.handle||"",handle=r.handle?"@"+r.handle:"";
+  return `<b>${E2(name)}</b>${handle?` <span class="mut">${E2(handle)}</span>`:""}`;
+}
+window.lzFounderPanel=function(){
+  if(!isAdmin())return "";
+  lzRevLoad(false);
+  let h=`<div class="card lzwarn"><p class="mut" style="margin:0;text-align:start">${E2(lzx("revReminder"))}</p></div>`;
+  if(ST.rev===null)return h+`<div class="card"><p class="mut" style="margin:0">${E2(lzx("loading"))}</p></div>`;
+  if(ST.revErr)h+=`<div class="card"><p class="mut" style="margin:0 0 10px">${E2(lzx("loadErr"))}</p><button class="pill" data-a="lzrevretry">${E2(lzx("retry"))}</button></div>`;
+  if(!ST.rev.length)return h+`<div class="card"><p class="mut" style="margin:0">${E2(lzx("revNone"))}</p></div>`;
+  h+=ST.rev.map(r=>{
+    if(r.tipo==="enlace"){
+      const url=/^https:\/\//.test(String(r.url||""))?r.url:"";
+      return `<div class="card lzrev">${revWho(r)}
+      <p>${E2(r.titulo||"")} · ${E2(PLAT[r.plataforma]||r.plataforma||"")}</p>
+      ${r.codigo?`<p class="mut">${E2(lzx("codeIs",{c:r.codigo}))}</p>`:""}
+      ${r.prueba?`<p class="mut">${E2(lzx("saysAt",{m:r.prueba}))}</p>`:""}
+      <label class="fl">${E2(lzx("rejectReason"))}<input data-lzreason="${E2(r.id)}" maxlength="200"></label>
+      <span class="lzacts">${url?`<a class="pill" href="${E2(url)}" target="_blank" rel="noopener noreferrer">${E2(lzx("openLink"))}</a>`:""}
+      <button class="pri" data-a="lzrevok" data-v="${E2(r.id)}">${E2(lzx("approve"))}</button>
+      <button class="pill" data-a="lzrevno" data-v="${E2(r.id)}">${E2(lzx("reject"))}</button></span></div>`;
+    }
+    const links=ST.linksOf[r.user_id];
+    if(links===undefined)lzLinksOf(r.user_id);
+    const linksHTML=links==null?`<p class="mut">${E2(lzx("loading"))}</p>`
+      :`<p class="mut"><b>${E2(lzx("verifiedSongs"))}</b></p>`+(links.length?links.map(e=>{
+          const url=/^https:\/\//.test(String(e.url||""))?e.url:"";
+          return `<div class="lzlink"><span class="sm1"><b>${E2(e.titulo||"")}</b><span class="mut">${E2(PLAT[e.plataforma]||e.plataforma||"")}</span></span>
+          ${url?`<a class="pill xs" href="${E2(url)}" target="_blank" rel="noopener noreferrer">${E2(lzx("openLink"))}</a>`:""}
+          <button class="pill xs" data-a="lzwithdraw" data-v="${E2(e.id)}" data-id="${E2(r.user_id)}">${E2(lzx("withdraw"))}</button></div>`;
+        }).join(""):`<p class="mut">${E2(lzx("noneYet"))}</p>`);
+    return `<div class="card lzrev">${revWho(r)}
+    <p>${E2(lzx("bigTrophy"))}: <b>${E2(lzx(r.trofeo))}</b></p>
+    ${linksHTML}
+    <span class="lzacts"><button class="pri" data-a="lztrook" data-v="${E2(r.trofeo)}" data-id="${E2(r.user_id)}">${E2(lzx("approve"))}</button>
+    <button class="pill" data-a="lztrono" data-v="${E2(r.trofeo)}" data-id="${E2(r.user_id)}">${E2(lzx("reject"))}</button></span></div>`;
+  }).join("");
+  return h;
+};
+async function lzRevDone(userId){
+  ST.rev=null;if(userId)delete ST.linksOf[userId];
+  await lzRevLoad(true);msgOk(lzx("done"));render();
+}
+Object.assign(A,{
+  lzrevretry:()=>{ST.rev=null;ST.revErr=false;lzRevLoad(true);render()},
+  lzrevok:async(id,v,el)=>{
+    if(el)el.disabled=true;
+    try{const r=await cli2().rpc("resolver_enlace",{p_enlace:v,p_ok:true,p_motivo:null});
+      if(r.error)throw r.error;await lzRevDone(null);
+    }catch(e){if(el)el.disabled=false;msgErr(errTxt(e))}
+  },
+  lzrevno:async(id,v,el)=>{
+    const inp=document.querySelector(`[data-lzreason="${CSS.escape(v)}"]`);
+    const motivo=inp?inp.value.trim().slice(0,200):"";
+    if(el)el.disabled=true;
+    try{const r=await cli2().rpc("resolver_enlace",{p_enlace:v,p_ok:false,p_motivo:motivo||null});
+      if(r.error)throw r.error;await lzRevDone(null);
+    }catch(e){if(el)el.disabled=false;msgErr(errTxt(e))}
+  },
+  lztrook:async(id,v,el)=>{
+    if(el)el.disabled=true;
+    try{const r=await cli2().rpc("resolver_trofeo",{p_user:id,p_trofeo:v,p_ok:true});
+      if(r.error)throw r.error;await lzRevDone(id);
+    }catch(e){if(el)el.disabled=false;msgErr(errTxt(e))}
+  },
+  lztrono:async(id,v,el)=>{
+    if(el)el.disabled=true;
+    try{const r=await cli2().rpc("resolver_trofeo",{p_user:id,p_trofeo:v,p_ok:false});
+      if(r.error)throw r.error;await lzRevDone(id);
+    }catch(e){if(el)el.disabled=false;msgErr(errTxt(e))}
+  },
+  lzwithdraw:async(id,v,el)=>{
+    if(el)el.disabled=true;
+    try{const r=await cli2().rpc("resolver_enlace",{p_enlace:v,p_ok:false,p_motivo:null});
+      if(r.error)throw r.error;await lzRevDone(id);
+    }catch(e){if(el)el.disabled=false;msgErr(errTxt(e))}
+  }
+});
+
+})();
+</script><!--/LZ-->
 <script defer src="./teclado.js"></script>
 <script defer src="./umami-loader.js"></script>
 </body>
