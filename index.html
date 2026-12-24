@@ -11178,6 +11178,15 @@ window.evChipHTML=()=>{
   return `<button data-f="ev"${EV.filter==="ev"?' class="on"':""}>${E(evx("events"))}<span>${EV.list.length}</span></button>`;
 };
 function evBindCards(root){
+  /* Nada se ejecuta si no está en pantalla: el blur de fondo y la
+     imagen adoptada solo se pintan con la tarjeta visible. */
+  if(EV.io)EV.io.disconnect();
+  EV.io=("IntersectionObserver" in window)?new IntersectionObserver(es=>{
+    es.forEach(e=>e.target.classList.toggle("evon",e.isIntersecting));
+  },{rootMargin:"80px"}):null;
+  root.querySelectorAll(".evk,.evrow").forEach(b=>{
+    if(EV.io)EV.io.observe(b);else b.classList.add("evon");
+  });
   root.querySelectorAll("[data-ev]").forEach(b=>{
     b.addEventListener("pointerdown",e=>{const r=b.closest(".exr");b._pd={x:e.clientX,y:e.clientY,sl:r?r.scrollLeft:0}},{passive:true});
     b.onclick=e=>{
