@@ -12660,7 +12660,9 @@ function linkRow(e){
     <span class="mut lzst${e.estado==="verificado"?" lzok":""}">${e.estado==="verificado"?ic("check"):""}${E2(lzx(stK))}</span>
     ${e.estado==="rechazado"&&e.motivo?`<span class="mut">${E2(lzx("reason",{m:e.motivo}))}</span>`:""}</span>
     ${url?`<a class="pill xs" href="${E2(url)}" target="_blank" rel="noopener noreferrer">${E2(lzx("openLink"))}</a>`:""}
-    <span class="lzacts" data-lzacts="${E2(e.id)}"></span></div>`;
+    ${ST.confirm===e.id?`<span class="lzacts"><span class="mut">${E2(lzx("removeWarn"))}</span><button class="pill xs" data-a="lzremove2" data-v="${E2(e.id)}">${E2(lzx("remove"))}</button><button class="pill xs" data-a="lzremovecancel">${E2(lzx("cancel"))}</button></span>`
+      :`<span class="lzacts">${(e.estado==="pendiente"||e.estado==="rechazado")?`<button class="pill xs" data-a="lzopenlink" data-v="${E2(e.id)}">${E2(lzx((e.plataforma==="youtube"||e.plataforma==="soundcloud")?"check":"sendReview"))}</button>`:""}<button class="pill xs" data-a="lzremove" data-v="${E2(e.id)}">${E2(lzx("remove"))}</button></span>`}
+    </div>`;
 }
 function releasesHTML(){
   if(isGuest())return `<div class="card"><p class="mut" style="margin:0">${E2(lzx("guestNote"))}</p></div>`;
@@ -12699,6 +12701,134 @@ window.lzTrophiesHTML=function(tx){
 };
 Object.assign(A,{
   lzretry:()=>{ST.loaded=false;ST.err=false;lzLoad(true);render()}
+});
+/* ---------- Flujo «Añadir canción publicada» ---------- */
+async function lzCode(){
+  if(ST.code)return ST.code;
+  const r=await cli2().rpc("mi_codigo_verificacion");
+  if(r.error)throw r.error;
+  ST.code=typeof r.data==="string"?r.data:"";
+  return ST.code;
+}
+function formHTML(){
+  const f=ST.form;if(!f)return "";
+  const songs=(typeof S!=="undefined"&&S.songs)||[];
+  let h=`<div class="card lzform">`;
+  if(f.step==="pick"){
+    if(!songs.length)h+=`<p class="mut">${E2(lzx("noSongs"))}</p>`;
+    else h+=`<label class="fl">${E2(lzx("chooseSong"))}<select data-lz="song">${songs.map(x=>`<option value="${E2(x.id)}"${String(x.id)===String(f.songId)?" selected":""}>${E2(x.title||t("untitled"))}</option>`).join("")}</select></label>
+    <label class="fl">${E2(lzx("pasteLink"))}<input data-lz="url" inputmode="url" autocomplete="off" placeholder="https://…" value="${E2(f.url||"")}"></label>
+    <p class="mut">${E2(lzx("platformsNote"))}</p>
+    <div class="lzrow"><button class="pri" data-a="lzsubmit"${f.busy?" disabled":""}>${E2(lzx("addLink"))}</button><button class="pill" data-a="lzcancelform">${E2(lzx("cancel"))}</button></div>`;
+  }else if(f.step==="code"||f.step==="manual"||f.step==="done"){
+    if(f.msg)h+=`<p class="${f.step==="done"?"lzok":"mut"}">${E2(f.msg)}</p>`;
+    if(f.step!=="done"){
+      h+=`<span class="mut">${E2(lzx("yourCode"))}</span><div class="lzcode">${E2(ST.code||"····")}</div>
+      <div class="lzrow"><button class="pill" data-a="lzcopy">${ic("copy")}${E2(lzx("copy"))}</button></div>`;
+      if(f.step==="code")h+=`<p>${E2(lzx("pasteCode"))}</p>
+        <div class="lzrow"><button class="pri" data-a="lzcheck"${f.busy?" disabled":""}>${E2(lzx("check"))}</button>
+        <button class="pill" data-a="lzmanual">${E2(lzx("preferManual"))}</button></div>`;
+      else h+=`<p>${E2(lzx("manualNote"))}</p>
+        <label class="fl">${E2(lzx("whereCode"))}<input data-lz="where" maxlength="300" value="${E2(f.where||"")}"></label>
+        <div class="lzrow"><button class="pri" data-a="lzsendrev"${f.busy?" disabled":""}>${E2(lzx("sendReview"))}</button></div>`;
+    }
+    h+=`<div class="lzrow"><button class="pill" data-a="lzcancelform">${E2(lzx(f.step==="done"?"done":"cancel"))}</button></div>`;
+  }
+  return h+"</div>";
+}
+/* El formulario vive dentro de la lista de canciones publicadas. */
+const _relHTML=releasesHTML;
+releasesHTML=function(){
+  let h=_relHTML();
+  if(ST.form)h=h.replace('<div id="lzform"></div>',formHTML());
+  return h;
+};
+document.addEventListener("input",e=>{
+  const x=e.target;if(!x.dataset||!x.dataset.lz||!ST.form)return;
+  ST.form[x.dataset.lz]=x.value;
+});
+document.addEventListener("change",e=>{
+  const x=e.target;if(!x.dataset||x.dataset.lz!=="song"||!ST.form)return;
+  ST.form.songId=x.value;
+});
+async function lzOpenStep(enlId){
+  const e=ST.enl.find(x=>x.id===enlId);
+  ST.form={step:(e&&(e.plataforma==="youtube"||e.plataforma==="soundcloud"))?"code":"manual",
+    enlId,plat:e?e.plataforma:"",where:"",msg:"",busy:false};
+  render();
+  try{await lzCode()}catch(err){ST.form.msg=errTxt(err)}
+  if(ST.form&&ST.form.enlId===enlId)render();
+}
+Object.assign(A,{
+  lzadd:()=>{
+    if(isGuest()||isListener())return;
+    const songs=(typeof S!=="undefined"&&S.songs)||[];
+    ST.form={step:"pick",songId:songs.length?songs[0].id:"",url:"",where:"",msg:"",busy:false};
+    render();
+  },
+  lzcancelform:()=>{ST.form=null;render()},
+  lzsubmit:async()=>{
+    const f=ST.form;if(!f||f.busy)return;
+    const song=((typeof S!=="undefined"&&S.songs)||[]).find(x=>String(x.id)===String(f.songId));
+    const url=String(f.url||"").trim();
+    if(!song){msgErr(lzx("noSongs"));return}
+    if(!url){msgErr(lzx("pasteLink"));return}
+    f.busy=true;render();
+    try{
+      const r=await cli2().rpc("anadir_enlace_lanzamiento",
+        {p_song:String(song.id),p_titulo:String(song.title||t("untitled")),p_url:url});
+      if(r.error)throw r.error;
+      const enlId=r.data;
+      await lzLoad(true);
+      await lzOpenStep(enlId);
+    }catch(e){f.busy=false;msgErr(errTxt(e));render()}
+  },
+  lzopenlink:(id,v)=>{lzOpenStep(v)},
+  lzcopy:async()=>{
+    try{await navigator.clipboard.writeText(ST.code||"");msgOk(lzx("copied"))}
+    catch(e){msg(ST.code||"")}
+  },
+  lzmanual:()=>{if(ST.form){ST.form.step="manual";ST.form.msg="";render()}},
+  lzcheck:async()=>{
+    const f=ST.form;if(!f||f.busy||!f.enlId)return;
+    f.busy=true;f.msg="";render();
+    let res="";
+    try{
+      const r=await cli2().functions.invoke("verify-release",{body:{enlace_id:f.enlId}});
+      if(r.data&&r.data.resultado)res=r.data.resultado;
+      else if(r.error){
+        try{const j=await r.error.context.json();res=(j&&j.resultado)||""}catch(e){}
+        if(!res)res="servicio_no_disponible";
+      }
+    }catch(e){res="servicio_no_disponible"}
+    f.busy=false;
+    if(res==="ok"){await lzLoad(true);ST.form={step:"done",msg:lzx("verifiedOk")};render();return}
+    if(res==="solo_manual"){f.step="manual";f.msg=lzx("rSoloManual");render();return}
+    f.msg=lzx({sin_codigo:"rSinCodigo",no_publica:"rNoPublica",servicio_no_disponible:"rServicio",
+      demasiados_intentos:"rIntentos",enlace_ya_verificado:"eYaVerificado"}[res]||"rServicio");
+    render();
+  },
+  lzsendrev:async()=>{
+    const f=ST.form;if(!f||f.busy||!f.enlId)return;
+    const where=String(f.where||"").trim();
+    if(!where){msgErr(lzx("whereCode"));return}
+    f.busy=true;render();
+    try{
+      const r=await cli2().rpc("pedir_revision_enlace",{p_enlace:f.enlId,p_prueba:where.slice(0,300)});
+      if(r.error)throw r.error;
+      ST.form=null;await lzLoad(true);msgOk(lzx("sentReview"));render();
+    }catch(e){f.busy=false;msgErr(errTxt(e));render()}
+  },
+  lzremove:(id,v)=>{ST.confirm=v;render()},
+  lzremovecancel:()=>{ST.confirm=null;render()},
+  lzremove2:async(id,v,el)=>{
+    if(el)el.disabled=true;
+    try{
+      const r=await cli2().rpc("quitar_enlace_lanzamiento",{p_enlace:v});
+      if(r.error)throw r.error;
+      ST.confirm=null;await lzLoad(true);msgOk(lzx("done"));render();
+    }catch(e){if(el)el.disabled=false;msgErr(errTxt(e))}
+  }
 });
 /*LZ-MORE*/
 })();
