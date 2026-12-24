@@ -50,6 +50,7 @@ const TXT: Record<string, string[]> = {
   challenge: ["{n} lanzó un reto: «{r}»", "{n} launched a challenge: “{r}”", "{n} 发起了挑战:「{r}」", "{n} أطلق تحديًا: «{r}»", "{n} meluncurkan tantangan: “{r}”", "{n} a lancé un défi : « {r} »"],
 };
 const BROADCAST = new Set(["song", "challenge"]);
+const PUSH_ENDPOINT = /^https:\/\/(fcm\.googleapis\.com|android\.googleapis\.com|updates\.push\.services\.mozilla\.com|([a-z0-9-]+\.)+push\.apple\.com|([a-z0-9-]+\.)+notify\.windows\.com)(:443)?\/[!-~]+$/;
 const NO_TITLE = ["Sin título", "Untitled", "无标题", "بدون عنوان", "Tanpa judul", "Sans titre"];
 
 // Texto seguro para una notificación: sin controles ni marcas que inviertan
@@ -254,6 +255,7 @@ Deno.serve(async (req) => {
     const payload = JSON.stringify({ title: "Lyricist", body: text, url, tag: kind + ":" + (refId ?? "") });
     reached++;
     for (const s of subs) {
+      if (!PUSH_ENDPOINT.test(s.endpoint)) continue;
       try {
         await webpush.sendNotification(
           { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },

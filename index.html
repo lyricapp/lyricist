@@ -9963,10 +9963,12 @@ async function pushState(){
   try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();return sub?"on":"off"}catch(e){return "off"}
 }
 async function pushRefresh(){const s=await pushState();if(s!==PST){PST=s;try{if(typeof V!=="undefined"&&V.name==="settings")render()}catch(e){}}return PST}
+let pBadEndpoint=null;
 async function pushSave(sub){
   const j=sub.toJSON(),c=pCli();if(!c)throw 0;
+  if(j.endpoint&&j.endpoint===pBadEndpoint)throw new Error("bad_subscription");
   const r=await c.rpc("push_subscribe",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});
-  if(r.error)throw r.error;
+  if(r.error){if(String(r.error.message||r.error).indexOf("bad_subscription")>=0)pBadEndpoint=j.endpoint;throw r.error}
 }
 async function pushEnable(){
   const perm=await Notification.requestPermission();
