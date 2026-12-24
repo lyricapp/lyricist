@@ -3344,7 +3344,7 @@ function setV(){
     if(GUEST)return `<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#d98a3d">${ic("user")}</span><b>${t("sAcct")}</b></div><p>${t("gstOn")}</p><p class="mut bkl">${t("gstProfD")}</p><div class="bkb"><button class="pri" data-a="gstgo">${ic("user")}${t("gstGo")}</button><button class="pill" data-a="gstexit">${t("gstExit")}</button></div></div>`+(window.pushCard?pushCard():"");
     const ty=LST()?"listener":"artist";
     const typeCard=`<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#4fa3c4">${ic(ty==="listener"?"compass":"note")}</span><b>${t("typeT")}</b></div><p>${t("typeCur")}: <b>${t(ty==="listener"?"typeLis":"typeArt")}</b></p><p class="mut bkl">${t(ty==="listener"?"typeLisD":"typeArtD")}</p>${ty==="listener"?`<div class="bkb"><button class="pri" data-a="accttype" data-v="artist">${ic("note")}${t("typeToArt")}</button></div>`:(V.cf==="accttype"?`<p class="mut bkl">${t("typeHideWarn")}</p><div class="bkb"><button class="pill on" data-a="accttype" data-v="listener">${ic("compass")}${t("typeToLis")}</button></div>`:`<div class="bkb"><button class="pill" data-a="accttype" data-v="listener">${ic("compass")}${t("typeToLis")}</button></div>`)}</div>`;
-    return `<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#d98a3d">${ic("user")}</span><b>${t("sAcct")}</b></div><p>${ACCT.email?t("acIn")+" <b>"+esc(ACCT.email)+"</b>":t("acNone")}</p><p class="mut bkl">${t("acSep")}</p><div class="bkb"><button class="pill${kp?" on":""}" data-a="keept">${t("acKeep")}: ${kp?t("abOn"):t("abOff")}</button></div>${V.cf==="lgo"?`<p>${t("lgoWarn")}</p><div class="bkb"><button class="pill" data-a="bk">${ic("down")}${t("bkExport")}</button><button class="pri" data-a="lgoGo">${ic("out")}${t("lgo")}</button></div>`:`<div class="bkb"><button class="pill" data-a="lgo">${ic("out")}${t("lgo")}</button></div>`}</div>`+typeCard+(window.pushCard?pushCard():"");};  C2.help=()=>`<div class="card"><b>${t("helpGest")}</b><div class="hlp">${HINTS.map(([k,l,icn])=>`<div class="hli">${ic(icn)}<span>${t(l)}</span></div>`).join("")}</div><div class="row"><button class="pill" data-a="hintsreset">${ic("bulb")}${t("hintsReset")}</button></div></div><button class="card stcard" data-a="fb">${ic("pencil")}<span class="sm1"><b>${t("fbT")}</b><span class="mut">${t("fbSub")}</span></span>${ic("next","flip")}</button><button class="card stcard lrn" data-a="scat" data-v="data"><span class="sti">${ic("disk")}</span><span class="sm1"><b>${t("bkT")}</b><span class="mut">${t("bkHelp")}</span></span>${ic("next","flip")}</button><button class="card stcard" data-a="learnopen">${ic("book")}<span class="sm1"><b>${t("learn")}</b><span class="mut">${t("learnSub")}</span></span>${ic("next","flip")}</button>`;
+    return `<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#d98a3d">${ic("user")}</span><b>${t("sAcct")}</b></div><p>${ACCT.email?t("acIn")+" <b>"+esc(ACCT.email)+"</b>":t("acNone")}</p><p class="mut bkl">${t("acSep")}</p><div class="bkb"><button class="pill${kp?" on":""}" data-a="keept">${t("acKeep")}: ${kp?t("abOn"):t("abOff")}</button></div>${V.cf==="lgo"?`<p>${t("lgoWarn")}</p><div class="bkb"><button class="pill" data-a="bk">${ic("down")}${t("bkExport")}</button><button class="pri" data-a="lgoGo">${ic("out")}${t("lgo")}</button></div>`:`<div class="bkb"><button class="pill" data-a="lgo">${ic("out")}${t("lgo")}</button></div>`}</div>`+typeCard+(window.evPremiumCard?window.evPremiumCard():"")+(window.pushCard?pushCard():"");};  C2.help=()=>`<div class="card"><b>${t("helpGest")}</b><div class="hlp">${HINTS.map(([k,l,icn])=>`<div class="hli">${ic(icn)}<span>${t(l)}</span></div>`).join("")}</div><div class="row"><button class="pill" data-a="hintsreset">${ic("bulb")}${t("hintsReset")}</button></div></div><button class="card stcard" data-a="fb">${ic("pencil")}<span class="sm1"><b>${t("fbT")}</b><span class="mut">${t("fbSub")}</span></span>${ic("next","flip")}</button><button class="card stcard lrn" data-a="scat" data-v="data"><span class="sti">${ic("disk")}</span><span class="sm1"><b>${t("bkT")}</b><span class="mut">${t("bkHelp")}</span></span>${ic("next","flip")}</button><button class="card stcard" data-a="learnopen">${ic("book")}<span class="sm1"><b>${t("learn")}</b><span class="mut">${t("learnSub")}</span></span>${ic("next","flip")}</button>`;
   C2.data=()=>`<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#c99a3e">${ic("disk")}</span><b>${t("bkT")}</b></div><p>${t("bkWhat")}</p><p class="mut">${t("bkIncl")}</p>${iosSafariTab()?`<p class="bkw">${t("bkIOS")}</p>`:""}<p class="mut bkl" id="stq"></p><div class="bkb"><button class="pri" data-a="bk">${ic("down")}${t("bkExport")}</button><label class="pill">${ic("plus")}${t("bkImport")}<input type="file" accept=".zip,application/zip" data-c="restore" hidden></label></div><p class="mut bkl">${t("bkLast")}: ${abFmt(ABM.file)}</p></div>${abUI()}`;
   C2.ads=()=>{if(!window.AD||window.AD.admin!==true)return `<div class="card"><p class="mut">${window.adx?window.adx("none"):""}</p></div>`;setTimeout(()=>{try{window.adAdminLoad()}catch(e){}},0);return window.adPanel()};
   C2.legal=()=>window.lgPanel?window.lgPanel():`<div class="card"><p class="mut">${t("lgT")}</p></div>`;
@@ -10974,7 +10974,12 @@ backDraft:["Volver a borrador","Back to draft","返回草稿","العودة إل
 sendReview:["Enviar a revisión","Send for review","送交审核","إرسال للمراجعة","Kirim untuk ditinjau","Envoyer en révision"],
 draftOk:["Vuelto a borrador","Back to draft","已返回草稿","عاد إلى المسودة","Kembali ke draf","Revenu au brouillon"],
 sentOk:["Enviado a revisión","Sent for review","已送交审核","أُرسل للمراجعة","Terkirim untuk ditinjau","Envoyé en révision"],
-noMine:["Aún no administras ningún evento.","You do not manage any event yet.","你还没有管理任何活动。","لا تدير أي فعالية بعد.","Kamu belum mengelola acara apa pun.","Tu n’administres encore aucun événement."]};
+noMine:["Aún no administras ningún evento.","You do not manage any event yet.","你还没有管理任何活动。","لا تدير أي فعالية بعد.","Kamu belum mengelola acara apa pun.","Tu n’administres encore aucun événement."],
+premT:["Probar Premium","Try Premium","试用 Premium","تجربة Premium","Coba Premium","Essayer Premium"],
+premNote:["Solo para tu cuenta. No cobra nada.","Only for your account. It charges nothing.","仅限你的账户。不收费。","لحسابك فقط. لا يخصم شيئًا.","Hanya untuk akunmu. Tidak memungut bayaran.","Pour ton compte seulement. Aucun frais."],
+premPlan:["Plan actual: {p}","Current plan: {p}","当前方案：{p}","الخطة الحالية: {p}","Paket saat ini: {p}","Formule actuelle : {p}"],
+premFail:["No se pudo cambiar el plan de prueba.","The trial plan could not be changed.","无法更改试用方案。","تعذّر تغيير خطة التجربة.","Paket uji tidak bisa diubah.","La formule d’essai n’a pas pu changer."],
+ePlanReal:["Tienes un plan real; no se toca.","You have a real plan; it will not be touched.","你有真实方案；不会更改。","لديك خطة حقيقية؛ لن تُمس.","Kamu punya paket asli; tidak akan diubah.","Tu as une vraie formule ; on n’y touche pas."]};
 const evLng=()=>{const i=(typeof S!=="undefined"&&S&&S.lang)|0;return i>=0&&i<6?i:0};
 const evx=(k,p)=>{const a=EVX[k];let s=a?(a[evLng()]||a[0]):k;if(p)for(const n in p)s=s.split("{"+n+"}").join(p[n]);return s};
 const E=esc,icn=(n,c)=>{try{return ic(n,c)}catch(e){return ""}},cli=()=>window.lyricSB||null;
@@ -11894,6 +11899,45 @@ window.evMinePanel=()=>{
   return `<div class="card evpanel"><b>${E(evx("myEvents"))}</b>
     <div id="evminelist"><p class="mut">…</p></div></div>
     <div id="evformwrap"></div>`;
+};
+/* Probar Premium: interruptor solo para la cuenta fundadora, en
+   Ajustes > Cuenta. Hoy Premium solo quita el límite de 500 MB. */
+function evPremPaint(){
+  const box=document.getElementById("evprem");
+  if(!box||!box.isConnected)return;
+  const on=EV.prem==="premium";
+  box.innerHTML=`<div class="row"><button type="button" class="exsw${on?" on":""}" id="evpremtog" role="switch" aria-checked="${on?"true":"false"}" aria-label="${E(evx("premT"))}"><i></i></button>
+    <span class="sm1"><b>${E(evx("premT"))}</b></span></div>
+    <p class="mut bkl">${E(evx("premNote"))}</p>
+    ${EV.prem?`<p class="mut bkl">${E(evx("premPlan",{p:EV.prem}))}</p>`:""}`;
+  const tog=document.getElementById("evpremtog");
+  if(tog)tog.onclick=async()=>{
+    tog.disabled=true;
+    try{
+      const r=await cli().rpc("probar_premium",{p_on:!on});
+      if(r.error)throw r.error;
+      EV.prem=typeof r.data==="string"?r.data:(on?"free":"premium");
+      evPremPaint();
+    }catch(e){
+      const m=String((e&&e.message)||e||"");
+      msgErr(m.includes("plan_real")?evx("ePlanReal"):m.includes("no_permitido")?evx("eNoPerm"):evx("premFail"));
+      tog.disabled=false;
+    }
+  };
+}
+window.evPremiumCard=()=>{
+  if(!(window.lgFounder&&lgFounder()))return "";
+  setTimeout(async()=>{
+    if(EV.prem===null&&cli()){
+      try{
+        const r=await cli().rpc("my_plan");
+        if(!r.error&&typeof r.data==="string")EV.prem=r.data;
+      }catch(e){}
+    }
+    evPremPaint();
+  },0);
+  return `<div class="card bkc" id="evprem"><div class="bkh"><span class="sic" style="--c:#f0b46a">${icn("star")}</span><b>${E(evx("premT"))}</b></div>
+    <p class="mut bkl">${E(evx("premNote"))}</p></div>`;
 };
 window.__ev={EVX,evx,evLng,E,icn,cli,EV,EV_COLS,evPais,evCountryName,evCountryOptions,evHasEvents,evGoExplore};
 })();
