@@ -10033,7 +10033,7 @@ window.pushPing=(to,kind,ref,refId,url)=>{try{
   if(!PUSH_READY)return;
   const c=pCli();if(!c||!pSigned())return;
   if(to&&to===UID)return;
-  const p=c.functions.invoke("send-push",{body:{to_user_id:to||null,kind:kind,ref:ref?String(ref).slice(0,120):null,ref_id:refId?String(refId):null,url:url||"./"}});
+  const p=c.functions.invoke("send-push",{body:{to_user_id:to||null,kind:kind,ref_id:refId?String(refId):null}});
   if(p&&p.catch)p.catch(()=>{});
 }catch(e){}};
 

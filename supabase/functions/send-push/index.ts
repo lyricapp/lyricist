@@ -1,5 +1,6 @@
 // Lyricist · Edge Function send-push
-// Recibe { to_user_id, kind, ref, ref_id, url } de un usuario autenticado.
+// Recibe { to_user_id, kind, ref_id } de un usuario autenticado. Los campos
+// antiguos ref y url se ignoran: título y enlace se construyen en el servidor.
 // Verifica el evento contra la base de datos (nadie puede inventarse un aviso),
 // construye el texto en el servidor en el idioma del destinatario y envía el
 // push a sus suscripciones. to_user_id = null difunde a los seguidores del
@@ -49,6 +50,28 @@ const TXT: Record<string, string[]> = {
   challenge: ["{n} lanzó un reto: «{r}»", "{n} launched a challenge: “{r}”", "{n} 发起了挑战:「{r}」", "{n} أطلق تحديًا: «{r}»", "{n} meluncurkan tantangan: “{r}”", "{n} a lancé un défi : « {r} »"],
 };
 const BROADCAST = new Set(["song", "challenge"]);
+const NO_TITLE = ["Sin título", "Untitled", "无标题", "بدون عنوان", "Tanpa judul", "Sans titre"];
+
+// Texto seguro para una notificación: sin controles ni marcas que inviertan
+// la dirección de lectura, espacios colapsados y longitud acotada.
+function clean(value: unknown, max: number): string {
+  return String(value ?? "")
+    .replace(/[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, " ")
+    .replace(/\s+/g, " ").trim().slice(0, max).trim();
+}
+
+function linkFor(kind: string, refId: string | null, handle: string | null): string {
+  switch (kind) {
+    case "like": case "follow": case "saved": case "song": case "dedic":
+      return handle ? "./#n=prof:" + encodeURIComponent(handle) : "./";
+    case "challenge": return "./#n=challenge";
+    case "chain": return "./#n=chain:" + refId;
+    case "opin": case "mentor": return "./#n=opin:" + refId;
+    case "beat": return "./#n=beat";
+    case "duel": case "duelacc": case "duelbars": return "./#n=duel:" + refId;
+    default: return "./";
+  }
+}
 
 async function exists(table: string, filters: Record<string, string>): Promise<boolean> {
   let q = admin.from(table).select("*", { count: "exact", head: true });
@@ -57,48 +80,93 @@ async function exists(table: string, filters: Record<string, string>): Promise<b
   return !error && (count ?? 0) > 0;
 }
 
+async function row(table: string, cols: string, filters: Record<string, string>) {
+  let q = admin.from(table).select(cols);
+  for (const [k, v] of Object.entries(filters)) q = q.eq(k, v);
+  const { data, error } = await q.maybeSingle();
+  return error ? null : data;
+}
+
 // El evento tiene que existir de verdad y el emisor tiene que ser su autor.
-async function verify(kind: string, sender: string, to: string | null, refId: string | null): Promise<boolean> {
+// Devuelve el título leído de la base de datos ("" si el evento no lleva
+// título) o null si no se verifica. Nunca se usa texto que mande el cliente.
+async function verify(kind: string, sender: string, to: string | null, refId: string | null): Promise<string | null> {
   switch (kind) {
-    case "duel":
-      return !!to && !!refId && await exists("duels", { id: refId, challenger: sender, opponent: to });
-    case "duelacc":
-      return !!to && !!refId && await exists("duels", { id: refId, opponent: sender, challenger: to, status: "active" });
+    case "duel": {
+      if (!to || !refId) return null;
+      const d = await row("duels", "title", { id: refId, challenger: sender, opponent: to });
+      return d ? clean(d.title, 80) : null;
+    }
+    case "duelacc": {
+      if (!to || !refId) return null;
+      const d = await row("duels", "title", { id: refId, opponent: sender, challenger: to, status: "active" });
+      return d ? clean(d.title, 80) : null;
+    }
     case "duelbars": {
-      if (!to || !refId) return false;
-      const pair = (await exists("duels", { id: refId, challenger: sender, opponent: to })) ||
-        (await exists("duels", { id: refId, opponent: sender, challenger: to }));
-      return pair && await exists("duel_bars", { duel_id: refId, user_id: sender });
+      if (!to || !refId) return null;
+      const d = await row("duels", "title,challenger,opponent", { id: refId });
+      if (!d || !((d.challenger === sender && d.opponent === to) || (d.challenger === to && d.opponent === sender))) return null;
+      return await exists("duel_bars", { duel_id: refId, user_id: sender }) ? clean(d.title, 80) : null;
     }
-    case "chain":
-      return !!to && !!refId && await exists("chains", { id: refId, user_id: to }) &&
-        await exists("chain_verses", { chain_id: refId, user_id: sender });
-    case "opin":
-      return !!to && !!refId && await exists("opinion_requests", { id: refId, user_id: to }) &&
-        await exists("opinion_notes", { request_id: refId, user_id: sender });
-    case "mentor":
-      return !!to && !!refId && await exists("opinion_requests", { id: refId, mentor_id: to, user_id: sender });
-    case "beat":
-      return !!to && !!refId && await exists("beats", { id: refId, user_id: to }) &&
-        await exists("beat_uses", { beat_id: refId, user_id: sender });
-    case "saved":
-      return !!to && !!refId && await exists("collection_items", { song_user: to, song_id: refId, coll_owner: sender });
+    case "chain": {
+      if (!to || !refId) return null;
+      const c = await row("chains", "title", { id: refId, user_id: to });
+      if (!c) return null;
+      return await exists("chain_verses", { chain_id: refId, user_id: sender }) ? clean(c.title, 80) : null;
+    }
+    case "opin": {
+      if (!to || !refId) return null;
+      const r = await row("opinion_requests", "section,song_title", { id: refId, user_id: to });
+      if (!r) return null;
+      return await exists("opinion_notes", { request_id: refId, user_id: sender })
+        ? clean(r.section || r.song_title, 80) : null;
+    }
+    case "mentor": {
+      if (!to || !refId) return null;
+      const r = await row("opinion_requests", "section,song_title", { id: refId, mentor_id: to, user_id: sender });
+      // En la petición a mentor, song_title guarda el texto entero y section
+      // el mismo recortado a 40: se lee song_title para no acortar el aviso.
+      return r ? clean(r.song_title || r.section, 80) : null;
+    }
+    case "beat": {
+      if (!to || !refId) return null;
+      const b = await row("beats", "title", { id: refId, user_id: to });
+      if (!b) return null;
+      return await exists("beat_uses", { beat_id: refId, user_id: sender }) ? clean(b.title, 80) : null;
+    }
+    case "saved": {
+      if (!to || !refId) return null;
+      if (!await exists("collection_items", { song_user: to, song_id: refId, coll_owner: sender })) return null;
+      const s = await row("public_songs", "title", { user_id: to, song_id: refId });
+      return s ? clean(s.title, 80) : null;
+    }
     case "dedic": {
-      if (!to || !refId) return false;
+      if (!to || !refId) return null;
       const { data: prof } = await admin.from("profiles").select("handle").eq("user_id", to).maybeSingle();
-      if (!prof?.handle) return false;
-      return await exists("public_songs", { user_id: sender, song_id: refId, dedicated_to: prof.handle });
+      if (!prof?.handle) return null;
+      const s = await row("public_songs", "title", { user_id: sender, song_id: refId, dedicated_to: prof.handle });
+      return s ? clean(s.title, 80) : null;
     }
-    case "like":
-      return !!to && !!refId && await exists("reactions", { user_id: sender, target_user: to, song_id: refId });
+    case "like": {
+      if (!to || !refId) return null;
+      if (!await exists("reactions", { user_id: sender, target_user: to, song_id: refId })) return null;
+      const s = await row("public_songs", "title", { user_id: to, song_id: refId });
+      return s ? clean(s.title, 80) : null;
+    }
     case "follow":
-      return !!to && await exists("follows", { follower: sender, followee: to });
-    case "song":
-      return !!refId && await exists("public_songs", { user_id: sender, song_id: refId });
-    case "challenge":
-      return !!refId && await exists("challenges", { id: refId, created_by: sender });
+      return !!to && await exists("follows", { follower: sender, followee: to }) ? "" : null;
+    case "song": {
+      if (!refId) return null;
+      const s = await row("public_songs", "title", { user_id: sender, song_id: refId });
+      return s ? clean(s.title, 80) : null;
+    }
+    case "challenge": {
+      if (!refId) return null;
+      const c = await row("challenges", "title", { id: refId, created_by: sender });
+      return c ? clean(c.title, 80) : null;
+    }
     default:
-      return false;
+      return null;
   }
 }
 
@@ -118,15 +186,15 @@ Deno.serve(async (req) => {
 
   const body = await req.json().catch(() => ({}));
   const kind = String(body.kind ?? "");
-  const ref = body.ref ? String(body.ref).slice(0, 120) : "";
+  // body.ref y body.url de clientes antiguos se ignoran sin dar error.
   const refId = body.ref_id ? String(body.ref_id).slice(0, 120) : null;
   const to = body.to_user_id ? String(body.to_user_id) : null;
-  const url = typeof body.url === "string" && /^\.\/#n=[a-z]+(:[A-Za-z0-9._%-]+){0,2}$/.test(body.url) ? body.url : "./";
   if (!TXT[kind]) return json({ error: "bad kind" }, 400);
   if (BROADCAST.has(kind) !== (to === null)) return json({ error: "bad target" }, 400);
   if (to && to === sender) return json({ error: "self" }, 400);
 
-  if (!(await verify(kind, sender, to, refId))) return json({ error: "unverified" }, 403);
+  const title = await verify(kind, sender, to, refId);
+  if (title === null) return json({ error: "unverified" }, 403);
 
   // Destinatarios
   let recipients: string[] = [];
@@ -135,6 +203,16 @@ Deno.serve(async (req) => {
     const { data: fol } = await admin.from("follows").select("follower").eq("followee", sender).limit(500);
     recipients = (fol ?? []).map((f) => f.follower).filter((id) => id !== sender);
   }
+  if (!recipients.length) return json({ sent: 0, recipients: 0 });
+
+  // Bloqueo en cualquier dirección: no se envía, tampoco en difusión.
+  // Si la consulta falla, no se envía (puerta cerrada).
+  const { data: blocks, error: blockErr } = await admin.from("user_blocks")
+    .select("blocker,blocked")
+    .or(`and(blocker.eq.${sender},blocked.in.(${recipients.join(",")})),and(blocked.eq.${sender},blocker.in.(${recipients.join(",")}))`);
+  if (blockErr) return json({ sent: 0, recipients: 0 });
+  const blockedIds = new Set((blocks ?? []).map((b) => b.blocker === sender ? b.blocked : b.blocker));
+  recipients = recipients.filter((id) => !blockedIds.has(id));
   if (!recipients.length) return json({ sent: 0, recipients: 0 });
 
   // Ritmo: máximo 60 destinatarios por hora y emisor
@@ -169,8 +247,10 @@ Deno.serve(async (req) => {
     await admin.from("push_sends").insert({ sender, recipient: rcpt, kind, ref_id: refId });
 
     const lang = langOf.get(rcpt) ?? 0;
-    const who = sp?.name?.trim() || (sp?.handle ? "@" + sp.handle : SOMEONE[lang]);
-    const text = TXT[kind][lang].replace("{n}", who).replace("{r}", ref);
+    const who = clean(sp?.name, 60) || (sp?.handle ? "@" + clean(sp.handle, 59) : SOMEONE[lang]);
+    const shownTitle = title || NO_TITLE[lang];
+    const text = TXT[kind][lang].replace("{n}", () => who).replace("{r}", () => shownTitle);
+    const url = linkFor(kind, refId, sp?.handle ?? null);
     const payload = JSON.stringify({ title: "Lyricist", body: text, url, tag: kind + ":" + (refId ?? "") });
     reached++;
     for (const s of subs) {
