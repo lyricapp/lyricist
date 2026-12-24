@@ -10939,6 +10939,10 @@ mgrT:["Quién administra este evento","Who manages this event","谁管理这个�
 assign:["Asignar","Assign","指派","تعيين","Tetapkan","Assigner"],
 remove:["Quitar","Remove","移除","إزالة","Hapus","Retirer"],
 mgrMax:["Hasta 5 personas por evento.","Up to 5 people per event.","每个活动最多 5 人。","حتى 5 أشخاص لكل فعالية.","Hingga 5 orang per acara.","Jusqu’à 5 personnes par événement."],
+mgrSearchPh:["Busca por nombre o @usuario","Search by name or @username","按姓名或 @用户名搜索","ابحث بالاسم أو @المستخدم","Cari nama atau @pengguna","Cherche un nom ou un @pseudo"],
+mgrSearching:["Buscando…","Searching…","搜索中…","جارٍ البحث…","Mencari…","Recherche…"],
+mgrNoRes:["Nadie con ese nombre. Prueba con su @usuario exacto.","Nobody with that name. Try their exact @username.","没有这个名字的人。试试准确的 @用户名。","لا أحد بهذا الاسم. جرّب @المستخدم الدقيق.","Tidak ada nama itu. Coba @pengguna yang tepat.","Personne avec ce nom. Essaie son @pseudo exact."],
+mgrHint:["Toca una persona para elegirla y luego Asignar.","Tap a person to choose them, then Assign.","点按一个人选中，再点指派。","المس شخصًا لاختياره ثم تعيين.","Ketuk seseorang untuk memilih, lalu Tetapkan.","Touche une personne pour la choisir, puis Assigner."],
 mgrNone:["Todavía nadie.","Nobody yet.","还没有人。","لا أحد بعد.","Belum ada.","Personne pour l’instant."],
 publishQ:["¿Has comprobado que este pago es del organizador?","Have you checked that this payment belongs to the organiser?","你确认这个付款方式属于主办方吗？","هل تحققت من أن هذا الدفع يخص المنظّم؟","Sudahkah kamu memeriksa bahwa pembayaran ini milik penyelenggara?","As-tu vérifié que ce paiement est bien celui de l’organisateur ?"],
 payDest:["Destino del pago","Payment destination","付款去向","وجهة الدفع","Tujuan pembayaran","Destination du paiement"],
@@ -11514,7 +11518,7 @@ function evFormHTML(row,mode){
   const lockedNote=mode==="manager"&&row.estado==="publicado"?`<p class="mut evlock">${E(evx("lockedNote"))}</p>`:"";
   const reviewNote=mode==="manager"&&row.estado==="revision"?`<p class="mut evlock">${E(evx("reviewLock"))}</p>`:"";
   return `<div class="card evform evpanel" id="evform">
-    <b>${E(evx(row.id?"editEvent":"newEvent"))}</b>${reviewNote}
+    <div class="evformtop"><button type="button" class="ib" id="evformback" aria-label="${E(evx("back"))}">${icn("back","flip")}</button><b>${E(evx(row.id?"editEvent":"newEvent"))}</b><span class="evformsp"></span></div>${reviewNote}
     ${f("titulo",evx("fTitle"),inp("titulo","text",' maxlength="80" dir="auto"'))}
     ${f("descripcion",evx("fDesc"),`<textarea id="evf-descripcion" class="nt" rows="4" maxlength="800" dir="auto"${dis("descripcion")}>${E(row.descripcion||"")}</textarea>`)}
     ${f("organizador",evx("fOrg"),inp("organizador","text",' maxlength="80" dir="auto"'))}
@@ -11544,9 +11548,10 @@ function evFormHTML(row,mode){
     <div class="evacts2" id="evformacts"></div>
     ${mode==="founder"&&row.id?`<div class="evmgr"><b>${E(evx("mgrT"))}</b>
       <div id="evmgrlist"><p class="mut">…</p></div>
-      <div class="evmgradd"><input id="evmgrhandle" placeholder="@usuario" autocapitalize="none" autocorrect="off" spellcheck="false">
-      <button type="button" class="pill" id="evmgrassign">${E(evx("assign"))}</button></div>
-      <p class="mut evhint">${E(evx("mgrMax"))}</p></div>`:""}
+      <div class="sbx exq evmgrsearch">${icn("search")}<input id="evmgrhandle" type="search" placeholder="${E(evx("mgrSearchPh"))}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="${E(evx("mgrSearchPh"))}"></div>
+      <div id="evmgrres" class="evmgrres"></div>
+      <div class="row evmgrrow"><button type="button" class="pri" id="evmgrassign" disabled>${icn("check")}${E(evx("assign"))}</button></div>
+      <p class="mut evhint">${E(evx("mgrHint"))} ${E(evx("mgrMax"))}</p></div>`:""}
   </div>`;
 }
 function evFormActions(row,mode){
@@ -11561,6 +11566,14 @@ function evFormActions(row,mode){
     return B("evact-save",evx("save"),"pri")+B("evact-preview",evx("preview"))+B("evact-cancel",evx("cancelEvent"),"pill dgr")+B("evact-del",evx("del"),"pill dgr");
   return B("evact-draft",evx("saveDraft"))+B("evact-preview",evx("preview"))+B("evact-publish",evx("publish"),"pri")
     +(row.id?B("evact-cancel",evx("cancelEvent"),"pill dgr")+B("evact-del",evx("del"),"pill dgr"):"");
+}
+function evCloseForm(){
+  const wrap=document.getElementById("evformwrap");
+  if(wrap)wrap.innerHTML="";
+  EV.editRow=null;EV.mgrSel=null;
+  const eh=document.querySelector("#app>.eh");
+  if(eh)eh.scrollIntoView({block:"start"});
+  scrollTo(0,0);
 }
 function evOpenForm(row,mode){
   EV.editRow=row?Object.assign({},row):evBlank();
@@ -11803,17 +11816,62 @@ function evBindForm(mode){
       msgOk(evx("deletedOk"));evAdminLoad();
     }catch(e){msgErr(evErr(e))}
   });
+  const backB=document.getElementById("evformback");
+  if(backB)backB.onclick=()=>evCloseForm();
   const assign=document.getElementById("evmgrassign");
+  const mgrIn=document.getElementById("evmgrhandle"),mgrRes=document.getElementById("evmgrres");
+  EV.mgrSel=null;
+  const mgrSync=()=>{
+    if(!assign)return;
+    const v=(mgrIn?mgrIn.value:"").trim();
+    assign.disabled=!(EV.mgrSel||/^@?[A-Za-z0-9_.-]{2,}$/.test(v));
+  };
+  if(mgrIn&&mgrRes){
+    let tm=0,seq=0;
+    mgrIn.addEventListener("input",()=>{
+      EV.mgrSel=null;mgrSync();
+      clearTimeout(tm);
+      const my=++seq;
+      tm=setTimeout(async()=>{
+        const v=mgrIn.value.normalize("NFC").replace(/^@/,"").replace(/[^\p{L}\p{N} ._-]/gu,"").trim().slice(0,40);
+        if(v.length<2){mgrRes.innerHTML="";return}
+        if(!cli()||!navigator.onLine){mgrRes.innerHTML=`<p class="mut evhint">${E(evx("mgrNoRes"))}</p>`;return}
+        mgrRes.innerHTML=`<p class="mut evhint">${E(evx("mgrSearching"))}</p>`;
+        try{
+          const r=await cli().from("profiles").select("user_id,handle,name,genre,photo")
+            .eq("is_public",true).or(`name.ilike.*${v}*,handle.ilike.*${v}*`).order("name").limit(12);
+          if(r.error)throw r.error;
+          if(my!==seq||!mgrRes.isConnected)return;
+          const taken=new Set((EV.mgrs||[]).map(m=>m.user_id));
+          const list=(r.data||[]).filter(p=>p.handle&&p.user_id!==UID&&!taken.has(p.user_id));
+          mgrRes.innerHTML=list.length?list.map(p=>{
+            const ph=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.photo||"")?p.photo:"";
+            return `<button type="button" class="evmgrresrow" data-evmgrpick="${E(p.handle)}"><span class="evartav">${avIn(ph,p.name||p.handle,icn("user"))}</span><span class="sm1"><b dir="auto">${E(p.name||p.handle)}</b><span class="mut">@${E(p.handle)}${p.genre?" · "+E(p.genre):""}</span></span>${icn("next","flip")}</button>`;
+          }).join(""):`<p class="mut evhint">${E(evx("mgrNoRes"))}</p>`;
+          mgrRes.querySelectorAll("[data-evmgrpick]").forEach(b=>b.onclick=()=>{
+            EV.mgrSel=b.dataset.evmgrpick;
+            mgrIn.value="@"+EV.mgrSel;
+            mgrRes.querySelectorAll("[data-evmgrpick]").forEach(o=>o.classList.toggle("on",o===b));
+            mgrSync();
+          });
+        }catch(e){if(my===seq&&mgrRes.isConnected)mgrRes.innerHTML=`<p class="mut evhint">${E(evx("mgrNoRes"))}</p>`}
+      },280);
+    });
+  }
   if(assign)assign.onclick=async()=>{
-    const h=(document.getElementById("evmgrhandle")||{}).value||"";
-    if(!h.trim())return;
+    const h=EV.mgrSel||((document.getElementById("evmgrhandle")||{}).value||"").trim().replace(/^@/,"");
+    if(!h)return;
     assign.disabled=true;
     try{
-      const r=await cli().rpc("asignar_gestor_evento",{p_evento:EV.editRow.id,p_handle:h.trim()});
+      const r=await cli().rpc("asignar_gestor_evento",{p_evento:EV.editRow.id,p_handle:h});
       if(r.error)throw r.error;
-      msgOk(evx("assignedOk"));evMgrLoad(EV.editRow.id);
+      msgOk(evx("assignedOk"));
+      if(mgrIn)mgrIn.value="";
+      if(mgrRes)mgrRes.innerHTML="";
+      EV.mgrSel=null;
+      evMgrLoad(EV.editRow.id);
     }catch(e){msgErr(evErr(e))}
-    assign.disabled=false;
+    mgrSync();
   };
 }
 async function evMgrLoad(id){

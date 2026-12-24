@@ -2247,3 +2247,56 @@ html{scrollbar-width:thin;scrollbar-color:var(--sbar) transparent}
 .evmgradd .pill{min-height:48px}
 .evlock{line-height:1.5}
 @media (max-width:380px){.ev2col,.evimgrow{grid-template-columns:1fr}}
+
+/* Eventos calibrado con los demás paneles: misma arquitectura de
+   tarjetas de cristal, cabeceras con volver siempre visible y
+   campos alineados como en Anuncios/Ajustes. Nada se escapa de su
+   tarjeta ni de su píldora, en claro, oscuro y gris. */
+body.dfrom .evov .pubtop>button:first-child{visibility:visible!important}
+.evov .pubtop{position:sticky;top:calc(env(safe-area-inset-top,0px) + 2px);z-index:6;margin:0 -4px 12px;padding:6px 4px;border-radius:999px;background:var(--bgtop)}
+.evov .pubtop .ib{background:var(--g2);border:1px solid var(--line);color:var(--fg);flex:none}
+.evov .pubtop .ext{flex:1;text-align:center;min-width:0;overflow-wrap:anywhere}
+.evformtop{display:grid;grid-template-columns:42px 1fr 42px;align-items:center;gap:8px}
+.evformtop b{font-size:1.08rem;text-align:center;min-width:0;overflow-wrap:anywhere}
+.evformtop .ib{width:42px;height:42px;background:var(--g2);border:1px solid var(--line);color:var(--fg)}
+.evformsp{width:42px}
+body[data-view="settings"] .evpanel,body[data-view="settings"] .evform{padding:16px}
+.evpanel>b,.evformtop{margin:0}
+.evform .fl{display:flex;flex-direction:column;gap:6px;margin:0;text-align:start;min-width:0}
+.evform .fl input,.evform .fl select,.evform .nt{margin:0;width:100%;min-width:0;box-sizing:border-box;background:var(--surf);border:1px solid var(--line);color:var(--fg)}
+.evform .fl input,.evform .fl select{height:54px;border-radius:18px;font-size:16px;padding-inline:14px}
+.evform input[type="date"],.evform input[type="time"]{text-align:start;-webkit-appearance:none;appearance:none}
+.evform input[type="file"]{height:auto;min-height:54px;padding:12px 14px;font-size:.92rem;border-radius:18px}
+.evform input:disabled,.evform select:disabled,.evform textarea:disabled{opacity:.55}
+.ev2col,.evimgrow{grid-template-columns:repeat(2,minmax(0,1fr))}
+.evacts2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.evacts2 .pill,.evacts2 .pri{width:100%;min-width:0;min-height:50px;margin:0;padding-inline:10px;justify-content:center;text-align:center;white-space:normal;line-height:1.2}
+.evconfirm .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.evconfirm .pri,.evconfirm .pill{width:100%;min-width:0;margin:0}
+.evprow{padding:12px 2px;border-top:0;position:relative}
+.evprow+.evprow::before{content:"";position:absolute;top:0;inset-inline:2px;height:1px;background:var(--line);border-radius:999px}
+.evprow .pill{flex:none;min-height:44px}
+.evmgr{border-top:0;position:relative;padding-top:14px}
+.evmgr::before{content:"";position:absolute;top:0;inset-inline:2px;height:1px;background:var(--line);border-radius:999px}
+.evmgrsearch{width:100%;box-sizing:border-box}
+.evmgrres{display:grid;gap:8px}
+.evmgrres:empty{display:none}
+.evmgrresrow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 12px;border-radius:20px;background:var(--surf);border:1px solid var(--line);color:var(--fg);font:inherit;text-align:start;cursor:pointer;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.evmgrresrow .sm1{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.evmgrresrow .sm1 .mut{font-size:.85rem;overflow-wrap:anywhere}
+.evmgrresrow.on{border-color:color-mix(in srgb,var(--ac) 70%,var(--line));background:color-mix(in srgb,var(--ac) 12%,var(--surf))}
+.evmgrresrow:active{transform:translateY(1px)}
+.evmgrrow{margin:0}
+.evmgrrow .pri{width:100%;min-height:52px;justify-content:center;margin:0}
+.evmgrrow .pri:disabled{opacity:.45}
+#expv .evk,#expv .evrow,#expv .evccard,.evov .card,.evart,.evmgrresrow{
+  border:1px solid color-mix(in srgb,#fff 18%,var(--gedge,var(--line)));
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 34%,transparent),inset 0 20px 28px -24px var(--ghi,rgba(255,244,226,.13)),inset 0 -14px 22px -18px rgba(0,0,0,.42),inset 2px 0 3px -2px color-mix(in srgb,#fff 26%,transparent),inset -2px 0 3px -2px rgba(0,0,0,.3),0 3px 0 color-mix(in srgb,var(--ac) 26%,rgba(0,0,0,.42)),0 7px 0 -3px rgba(0,0,0,.28),0 22px 36px -24px rgba(0,0,0,.68)}
+:root[data-theme="light"] #expv .evk,:root[data-theme="light"] #expv .evrow,:root[data-theme="light"] #expv .evccard,:root[data-theme="light"] .evov .card,:root[data-theme="light"] .evart,:root[data-theme="light"] .evmgrresrow{
+  box-shadow:inset 0 1px 0 #fff,inset 0 20px 28px -24px #fff,inset 0 -14px 22px -18px rgba(122,82,42,.34),inset 2px 0 3px -2px rgba(255,255,255,.9),inset -2px 0 3px -2px rgba(122,82,42,.28),0 3px 0 color-mix(in srgb,var(--ac) 34%,rgba(122,82,42,.3)),0 7px 0 -3px rgba(122,82,42,.24),0 22px 34px -24px rgba(74,44,18,.46)}
+#expv .evk{border-radius:24px}
+#expv .evrow,#expv .evccard{border-radius:24px}
+.evov .card{border-radius:24px}
+@media (max-width:430px){.ev2col{grid-template-columns:repeat(2,minmax(0,1fr))}.evimgrow{grid-template-columns:1fr}}
+@media (max-width:340px){.ev2col,.evacts2,.evconfirm .row{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.evmgrresrow:active{transform:none}}
