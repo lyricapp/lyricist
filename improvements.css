@@ -2679,3 +2679,24 @@ body[data-view="settings"] .evpanel,body[data-view="settings"] .evform{
 @media (prefers-reduced-motion:reduce){
  .evk,.evrow,.evctryrow,.evmgrresrow,.evposter{transition:none}}
 .evsheet{background-color:var(--g2)!important}
+
+/* Cartel manda: sustituye el fondo conceptual en su zona y la
+   sección entera hereda la imagen en blur con velo legible. */
+.evsec.evhasimg{position:relative;isolation:isolate;overflow:hidden;
+ border-radius:var(--ev-r);padding:var(--ev-pad) 0 var(--ev-pad);
+ margin-inline:0}
+.evsec.evhasimg .exh{padding-inline:16px;position:relative;z-index:1}
+.evsec.evhasimg .evsels,.evsec.evhasimg .evrows{padding-inline:16px;position:relative;z-index:1}
+.evsec.evhasimg .exr{position:relative;z-index:1}
+.evsec.evhasimg::before,.evov.evhasimg::before{content:"";position:absolute;
+ top:-48px;right:-48px;bottom:-48px;left:-48px;z-index:0;pointer-events:none;
+ background-image:var(--evblur);background-size:cover;background-position:center;
+ filter:blur(34px) saturate(1.25);opacity:.5;transform:scale(1.08)}
+.evsec.evhasimg::after,.evov.evhasimg::after{content:"";position:absolute;
+ top:0;right:0;bottom:0;left:0;z-index:0;pointer-events:none;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--g2) 52%,transparent),
+ color-mix(in srgb,var(--g2) 82%,transparent))}
+:root[data-theme="light"] .evsec.evhasimg::before,
+:root[data-theme="light"] .evov.evhasimg::before{opacity:.34}
+.evov.evhasimg{position:fixed;isolation:isolate}
+.evov.evhasimg .pvin{position:relative;z-index:1}
