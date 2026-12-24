@@ -6719,7 +6719,7 @@ city:["Ciudad o zona (opcional)","City or area (optional)","城市或地区(可�
 wlang:["Idioma en que escribes (opcional)","Language you write in (optional)","你的创作语言(可选)","اللغة التي تكتب بها (اختياري)","Bahasa yang kamu tulis (opsional)","Langue d’écriture (facultatif)"],
 trT:["Trofeos en tu perfil","Trophies on your profile","主页上的奖杯","الجوائز في ملفك","Trofi di profilmu","Trophées sur ton profil"],
 trNote:["Elige cuáles enseñar y destaca hasta 5 en tu vitrina. Los trofeos de retos públicos se muestran siempre.","Choose which to show and feature up to 5 in your showcase. Public challenge trophies are always shown.","选择要展示的奖杯,并在展柜中精选最多 5 个。公开挑战的奖杯始终显示。","اختر ما تعرضه وميّز حتى 5 في واجهتك. جوائز التحديات العامة تظهر دائمًا.","Pilih yang ditampilkan dan sorot hingga 5 di etalase. Trofi tantangan publik selalu tampil.","Choisis lesquels montrer et mets-en jusqu’à 5 en vitrine. Les trophées des défis publics sont toujours visibles."],
-trNone:["Aún no tienes trofeos. Escribe, rima y termina canciones para ganarlos.","No trophies yet. Write, rhyme and finish songs to earn them.","还没有奖杯。写词、押韵、完成歌曲即可获得。","لا جوائز بعد. اكتب وقافِ وأنهِ أغانيك لتكسبها.","Belum ada trofi. Menulis, berima, dan selesaikan lagu untuk mendapatkannya.","Pas encore de trophées. Écris, rime et termine des chansons pour en gagner."],
+trNone:["Aún no tienes trofeos. Publica una canción fuera y añade su enlace en Mis trofeos.","No trophies yet. Release a song out there and add its link in My trophies.","还没有奖杯。在外面发行一首歌，并在我的奖杯中添加链接。","لا جوائز بعد. انشر أغنية في الخارج وأضف رابطها في جوائزي.","Belum ada trofi. Terbitkan lagu di luar dan tambahkan tautannya di Trofiku.","Pas encore de trophées. Sors une chanson ailleurs et ajoute son lien dans Mes trophées."],
 show:["Mostrar","Show","展示","عرض","Tampilkan","Montrer"],
 feat:["Destacar","Feature","精选","تمييز","Sorot","Mettre en vitrine"],
 featMax:["Máximo 5 destacados","5 featured at most","最多精选 5 个","5 مميزة كحد أقصى","Maksimal 5 sorotan","5 en vitrine au maximum"],
@@ -6738,23 +6738,38 @@ const trMeta=id=>(typeof TROS!=="undefined"?TROS:[]).find(x=>x[0]===id);
 const trIco=id=>{const m=trMeta(id);return m?(typeof P!=="undefined"&&P[m[1]]?ic(m[1]):icn("trophy")):icn("trophy")};
 function pubTrEditor(){
   const L0=trList(),T=trSel();
-  if(!L0.length)return `<div id="pbtr"><b>${px2("trT")}</b><p class="mut" style="margin:2px 0 0">${px2("trNone")}</p></div>`;
-  return `<div id="pbtr"><b>${px2("trT")}</b><p class="mut" style="margin:2px 0 6px">${px2("trNote")}</p><div class="trsel">${L0.map(([id])=>{const sh=T.shown.includes(id),ft=T.feat.includes(id);
+  /* Nuevos: solo los ganados que confirma el servidor (tabla propia);
+     se muestran siempre en el perfil y pueden destacarse en la
+     vitrina, compartiendo el máximo de 5 con los de Primera etapa. */
+  const relWon=((window.LZST&&LZST.tro)||[]).filter(x=>x.estado==="ganado"&&(window.LZREL||[]).some(r=>r[0]===x.trofeo));
+  if(window.lzLoad&&!relWon.length)lzLoad(false);
+  if(!L0.length&&!relWon.length)return `<div id="pbtr"><b>${px2("trT")}</b><p class="mut" style="margin:2px 0 0">${px2("trNone")}</p></div>`;
+  const relRows=relWon.map(x=>{const id=x.trofeo,ft=T.feat.includes(id),meta=(window.LZREL||[]).find(r=>r[0]===id);
+    return `<div class="trsr${ft?" ft":""}"><span class="trsi">${icn(meta?meta[1]:"trophy")}</span><span class="sm1"><b>${E(window.lzx?lzx(id):id)}</b><span class="mut">${E(window.lzx?lzx("rel"):"Lanzamientos")}</span></span><button class="ib sm trst${ft?" on":""}" data-a="lzfeat" data-v="${E(id)}" aria-pressed="${ft}" aria-label="${E(px2("feat"))}">${ic("star")}</button></div>`}).join("");
+  return `<div id="pbtr"><b>${px2("trT")}</b><p class="mut" style="margin:2px 0 6px">${px2("trNote")}</p><div class="trsel">${relRows}${L0.map(([id])=>{const sh=T.shown.includes(id),ft=T.feat.includes(id);
     return `<div class="trsr${ft?" ft":""}"><span class="trsi">${trIco(id)}</span><span class="sm1"><b>${E(t("tr_"+id))}</b></span><button class="pill xs${sh?" on":""}" data-a="trshow" data-v="${E(id)}" aria-pressed="${sh}">${sh?icn("check"):""}${px2("show")}</button><button class="ib sm trst${ft?" on":""}" data-a="trfeat" data-v="${E(id)}" aria-pressed="${ft}" aria-label="${E(px2("feat"))}">${ic("star")}</button></div>`}).join("")}</div></div>`;
 }
-function pubTrPayload(){const ok=new Set(trList().map(x=>x[0])),T=trSel();const feat=T.feat.filter(x=>ok.has(x)).slice(0,5);const shown=[...new Set(T.shown.filter(x=>ok.has(x)).concat(feat))].slice(0,40);
+function pubTrPayload(){const ok=new Set(trList().map(x=>x[0])),T=trSel();
+  const relOk=new Set(((window.LZST&&LZST.tro)||[]).filter(x=>x.estado==="ganado").map(x=>x.trofeo));
+  const feat=T.feat.filter(x=>ok.has(x)||relOk.has(x)).slice(0,5);
+  const shown=[...new Set(T.shown.filter(x=>ok.has(x)).concat(feat.filter(x=>ok.has(x))))].slice(0,40);
   const at={};shown.forEach(id=>{at[id]=S.st.tr[id]||0});return {shown,feat,at,tex:texPayload()}}
-function pubExtraHTML(p,ents,ctr,col){
+function pubExtraHTML(p,ents,ctr,col,relt){
   const T=(p.trophies&&typeof p.trophies==="object")?p.trophies:{},known=id=>!!trMeta(id);
-  const shown=(Array.isArray(T.shown)?T.shown:[]).filter(known),feat=(Array.isArray(T.feat)?T.feat:[]).filter(known).slice(0,5);
-  const pTro=id=>`<div class="ptro"><span class="trsi" style="--rc:${col}">${trIco(id)}</span><small>${E(t("tr_"+id))}</small></div>`;
+  const shown=(Array.isArray(T.shown)?T.shown:[]).filter(known);
+  const relMeta=id=>(window.LZREL||[]).find(r=>r[0]===id);
+  const relWon=(Array.isArray(relt)?relt:[]).map(x=>x&&x.trofeo).filter(id=>!!relMeta(id));
+  const feat=(Array.isArray(T.feat)?T.feat:[]).filter(id=>known(id)||relWon.includes(id)).slice(0,5);
+  const pTro=id=>relMeta(id)
+    ?`<div class="ptro"><span class="trsi" style="--rc:${col}">${icn(relMeta(id)[1])}</span><small>${E(window.lzx?lzx(id):id)}</small></div>`
+    :`<div class="ptro"><span class="trsi" style="--rc:${col}">${trIco(id)}</span><small>${E(t("tr_"+id))}</small></div>`;
   const cTro=x=>`<div class="ptro pch"><span class="trsi" style="--rc:${col}">${icn("trophy")}</span><small>${(()=>{const tt=String(x.title||""),pre=px2("rtTro");return E(tt.toLowerCase().startsWith(pre.toLowerCase())?tt:pre+": "+tt)})()}</small></div>`;
-  const nT=shown.length+ctr.length;
+  const nT=relWon.length+shown.length+ctr.length;
   const tex0=TEXV.find(x=>x[0]===T.tex);const ownTex=(typeof UID!=="undefined"&&UID&&p.user_id===UID&&typeof texFounder==="function"&&texFounder());
   const tex=ownTex?texSaved():((tex0&&p.is_public&&typeof LGXF!=="undefined"&&p.user_id===LGXF)?T.tex:"grafito");
   const ownA=ownTex?' data-texown="1"':"";
   const vit=feat.length?`<div class="card pvit" data-tex="${tex}"${ownA} style="--rc:${col}"><b>${px2("vit")}</b><div class="pvr">${feat.map(pTro).join("")}</div></div>`:"";
-  const tro=`<details class="card acc pdet"><summary>${icn("trophy")}<span class="sm1"><b>${px2("trPub")}</b></span><span class="pcnt">${nT}</span>${icn("next","acv")}</summary><div class="accb">${nT?`<div class="ptrg" data-tex="${tex}"${ownA}>${ctr.map(cTro).join("")}${shown.map(pTro).join("")}</div>`:`<p class="mut pubmsg">${px2("trEmpty")}</p>`}</div></details>`;
+  const tro=`<details class="card acc pdet"><summary>${icn("trophy")}<span class="sm1"><b>${px2("trPub")}</b></span><span class="pcnt">${nT}</span>${icn("next","acv")}</summary><div class="accb">${nT?`${relWon.length?`<div class="ptrg" data-tex="${tex}"${ownA}>${relWon.map(pTro).join("")}</div>`:""}${(ctr.length||shown.length)?`${shown.length&&relWon.length?`<p class="mut" style="margin:4px 0 0;text-align:start">${E(window.lzx?lzx("primera"):"Primera etapa")}</p>`:""}<div class="ptrg" data-tex="${tex}"${ownA}>${ctr.map(cTro).join("")}${shown.map(pTro).join("")}</div>`:""}`:`<p class="mut pubmsg">${px2("trEmpty")}</p>`}</div></details>`;
   const rts=`<details class="card acc pdet"><summary>${icn("flame")}<span class="sm1"><b>${px2("rtPub")}</b></span><span class="pcnt">${ents.length}</span>${icn("next","acv")}</summary><div class="accb">${ents.length?ents.map((e,i)=>{const prev=String(e.lyrics||"").split("\n").map(z=>z.trim()).filter(z=>z&&!/^\[.*\]$/.test(z)).slice(0,2);
     return `<button class="card glass pubsc prt" data-ri="${i}"><span class="sh"><span class="tile" style="background:${col}2e;color:${col}">${icn("flame")}</span><span class="sm1"><span class="sttl">${E(e.title||(e.challenges&&e.challenges.title)||"")}</span><span class="mut">${E(px2("rtTro"))} · ${E((e.challenges&&e.challenges.title)||"")}</span></span></span>${prev.length?`<span class="pubprev">${prev.map(E).join("<br>")}</span>`:""}</button>`}).join(""):`<p class="mut pubmsg">${px2("rtEmpty")}</p>`}</div></details>`;
   return vit+tro+rts;
@@ -6779,8 +6794,8 @@ async function openPub(h,linkMode){
   const go=el.querySelector("#pubgo");if(go)go.onclick=()=>{try{history.replaceState(null,"",BASE)}catch(e){}close()};
   const body=el.querySelector("#pubbody"),nf=()=>{if(el.isConnected)body.innerHTML=`<p class="mut pubmsg">${px("notFound")}</p>`};
   if(!okH(h)||!cli()){nf();return}
-  const c=cli();let p,songs,ENTS,CTR,CO,painted=false,sig="";
-  const sigOf=()=>{try{return [p&&p.updated_at,p&&p.trophies&&p.trophies.tex,(songs||[]).length,(songs||[]).map(z=>z.song_id+":"+(z.updated_at||"")).join(","),(ENTS||[]).length,(CTR||[]).length,CO?CO.n:0].join("|")}catch(e){return ""}};
+  const c=cli();let p,songs,ENTS,CTR,CO,RELT=[],painted=false,sig="";
+  const sigOf=()=>{try{return [p&&p.updated_at,p&&p.trophies&&p.trophies.tex,(songs||[]).length,(songs||[]).map(z=>z.song_id+":"+(z.updated_at||"")).join(","),(ENTS||[]).length,(CTR||[]).length,CO?CO.n:0,(RELT||[]).map(z=>z.trofeo).join(",")].join("|")}catch(e){return ""}};
   const paint=()=>{
     if(!el.isConnected||!p)return;
 const mo=(typeof MOODS!=="undefined"&&p.mood)?MOODS.find(m=>m[0]===p.mood):null,col=mo?mo[1]:HEX;
@@ -6805,7 +6820,7 @@ const cards=songs.length?songs.map((s,i)=>{const meta=[s.coauthor_handle&&window
 const mus=music.length?music.map(playerHTML).join(""):`<p class="mut pubmsg">${px("noMusic")}</p>`;
 const own=typeof UID!=="undefined"&&UID===p.user_id;
 const isLst=p.account_type==="listener";
-body.innerHTML=head+(isLst?`<div class="card lstpub"><b>${t("lstBadge")}</b><p class="mut">${t("lstPubD")}</p></div>`:pubExtraHTML(p,ENTS,CTR,col))+`<div id="pix"></div><div id="pix2"></div>`+(isLst?`<div class="pubtabs" hidden></div><div class="pubpanes"></div>`:`<div class="pubtabs" role="tablist"><button class="pill on" role="tab" aria-selected="true" data-t="l">${icn("note")}${px("tabL")}</button><button class="pill" role="tab" aria-selected="false" data-t="m">${icn("disc")}${px("tabM")}</button>${CO?`<button class="pill" role="tab" aria-selected="false" data-t="c">${icn("wave")}${E(CO.label)}</button>`:""}</div>
+body.innerHTML=head+(isLst?`<div class="card lstpub"><b>${t("lstBadge")}</b><p class="mut">${t("lstPubD")}</p></div>`:pubExtraHTML(p,ENTS,CTR,col,RELT))+`<div id="pix"></div><div id="pix2"></div>`+(isLst?`<div class="pubtabs" hidden></div><div class="pubpanes"></div>`:`<div class="pubtabs" role="tablist"><button class="pill on" role="tab" aria-selected="true" data-t="l">${icn("note")}${px("tabL")}</button><button class="pill" role="tab" aria-selected="false" data-t="m">${icn("disc")}${px("tabM")}</button>${CO?`<button class="pill" role="tab" aria-selected="false" data-t="c">${icn("wave")}${E(CO.label)}</button>`:""}</div>
 <div class="pubpanes"><div class="pubpane act" role="tabpanel" data-t="l">${cards}</div><div class="pubpane" role="tabpanel" data-t="m">${mus}</div>${CO?`<div class="pubpane" role="tabpanel" data-t="c">${CO.html}</div>`:""}</div>`)+`<div id="psim"></div>${own?"":`<div class="pubrp"><button class="lk" id="pubblkb">${icn("ban")}${px("blk")}</button><button class="lk" id="pubrpb">${icn("flag")}${px("report")}</button><div id="pubrpf" hidden><textarea id="pubrpt" maxlength="1000" placeholder="${E(px("reportPh"))}"></textarea><div class="row"><button class="pri" id="pubrps">${px("reportSend")}</button></div></div><p class="mut" id="pubrpm" aria-live="polite"></p></div>`}`;
 body.querySelectorAll(".pubtabs [data-t]").forEach(b=>b.onclick=()=>{const k=b.dataset.t;body.querySelectorAll(".pubtabs [data-t]").forEach(o=>{const on=o===b;o.classList.toggle("on",on);o.setAttribute("aria-selected",on?"true":"false")});body.querySelectorAll(".pubpane").forEach(pn=>pn.classList.toggle("act",pn.dataset.t===k))});
 {const bb=body.querySelector("#pubblkb");if(bb){let armed=false,armT=null;const disarm=()=>{armed=false;clearTimeout(armT);if(bb.isConnected)bb.innerHTML=icn("ban")+px("blk")};bb.onclick=async()=>{const m=body.querySelector("#pubrpm");if(!armed){const me=await blkSession();if(!me){if(m)m.textContent=px("blkLogin");toast(px("blkLogin"));return}armed=true;bb.innerHTML=icn("ban")+px("blkSure");clearTimeout(armT);armT=setTimeout(disarm,8000);return}clearTimeout(armT);armed=false;bb.disabled=true;await blkEnsure();const r=await blkDo(p.user_id,p.name,p.handle);if(r===true){body.innerHTML=`<p class="mut pubmsg">${px("notFound")}</p>`}else{bb.disabled=false;bb.innerHTML=icn("ban")+px("blk");if(r==="nosession"&&m)m.textContent=px("blkLogin")}}}} fillSimilar(p,body.querySelector("#psim"));
@@ -6841,25 +6856,26 @@ if(rbn){const f=body.querySelector("#pubrpf"),m=body.querySelector("#pubrpm");
     if(r.error)throw r.error;const np=r.data;if(!np||(!np.is_public&&np.user_id!==UID))return null;
     const mo0=(typeof MOODS!=="undefined"&&np.mood)?MOODS.find(m=>m[0]===np.mood):null;
     /* Todo lo que depende solo del perfil viaja en paralelo. */
-    const [blkR,cityR,songR,entR,ctrR,coR]=await Promise.all([
+    const [blkR,cityR,songR,entR,ctrR,coR,relR]=await Promise.all([
       blkEnsure().catch(()=>null),
       c.rpc("profile_city",{p_user:np.user_id}).then(v=>(v&&v.data)||null).catch(()=>null),
       c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,link,updated_at,dedicated_to,coauthor_handle,coauthor_name").eq("user_id",np.user_id).order("updated_at",{ascending:false})
         .then(async v=>v.error?c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,link,updated_at,dedicated_to").eq("user_id",np.user_id).order("updated_at",{ascending:false}):v).catch(()=>({data:[]})),
       c.from("challenge_entries").select("id,title,lyrics,created_at,challenges(title)").eq("user_id",np.user_id).order("created_at",{ascending:false}).limit(60).then(v=>v).catch(()=>({data:[]})),
       c.from("challenge_trophies").select("challenge_id,title,earned_at").eq("user_id",np.user_id).order("earned_at",{ascending:false}).then(v=>v).catch(()=>({data:[]})),
-      window.collabPublic?window.collabPublic(np,mo0?mo0[1]:HEX).catch(()=>null):Promise.resolve(null)
+      window.collabPublic?window.collabPublic(np,mo0?mo0[1]:HEX).catch(()=>null):Promise.resolve(null),
+      c.rpc("trofeos_de",{p_user:np.user_id}).then(v=>(v&&!v.error&&v.data)||[]).catch(()=>[])
     ]);
     if(BLK.has(np.user_id))return null;
     np.city=cityR;
     p=np;songs=((songR&&songR.data)||[]).filter(z=>(z.lyrics||"").trim()||(z.title||"").trim());
-    ENTS=((entR&&entR.data)||[]).filter(z=>(z.lyrics||"").trim());CTR=(ctrR&&ctrR.data)||[];CO=coR||null;
-    PUBC.set(h,{p,songs,ENTS,CTR,CO,t:Date.now()});
+    ENTS=((entR&&entR.data)||[]).filter(z=>(z.lyrics||"").trim());CTR=(ctrR&&ctrR.data)||[];CO=coR||null;RELT=relR||[];
+    PUBC.set(h,{p,songs,ENTS,CTR,CO,RELT,t:Date.now()});
     return true;
   };
   try{
     if(cc){
-      ({p,songs,ENTS,CTR,CO}=cc);
+      ({p,songs,ENTS,CTR,CO}=cc);RELT=cc.RELT||[];
       if(BLK.has(p.user_id)){nf();return}
       paint();
       if(hasCC)return;
@@ -6876,7 +6892,7 @@ if(rbn){const f=body.querySelector("#pubrpf"),m=body.querySelector("#pubrpm");
       const a=S.artist;
       p={user_id:UID,handle:h,name:a.name||"",tagline:a.tagline||"",genre:a.genre||"",photo:a.photo||"",links:linksOf(a),music:musicOf(a),mood:a.mood||null,is_public:true,trophies:pubTrPayload(),open_collab:!!a.opencol,writing:a.writing||null,influences:String(a.infl||"").split(",").map(z=>z.trim()).filter(Boolean).slice(0,4),city:a.city||null,wlang:a.wlang||null,mentor_ok:!!a.mentor,mentor_note:a.mnote||null,account_type:S.acctType||null};
       songs=(typeof LST==="function"&&LST())?[]:S.songs.filter(z=>z.pub&&isRel(z)).map(z=>({song_id:String(z.id),title:z.title||"",lyrics:lyrText(z),genre:(z.info||{}).genre||"",cover:z.cover||"",bpm:null,music_key:null,link:safeUrl(a["pl_"+z.id])||null,dedicated_to:slug(a["dd_"+z.id]||"")||null}));
-      ENTS=[];CTR=[];CO=null;
+      ENTS=[];CTR=[];CO=null;RELT=((window.LZST&&LZST.tro)||[]).filter(x=>x.estado==="ganado");if(window.lzLoad)lzLoad(false);
       paint();
       const y0=el.scrollTop;
       if(await fetchAll()&&sigOf()!==sig){paint();el.scrollTop=y0}
@@ -12591,6 +12607,7 @@ bigTrophy:["Trofeo grande","Big trophy","大奖杯","جائزة كبيرة","Tro
 verifiedSongs:["Canciones verificadas de esta cuenta","Verified songs from this account","此账户已验证的歌曲","الأغاني الموثّقة لهذا الحساب","Lagu terverifikasi dari akun ini","Chansons vérifiées de ce compte"],
 withdraw:["Retirar","Withdraw","撤回","سحب","Tarik","Retirer"],
 done:["Hecho.","Done.","完成。","تم.","Selesai.","Fait."],
+featMax:["Máximo 5 destacados","5 featured at most","最多精选 5 个","5 مميزة كحد أقصى","Maksimal 5 sorotan","5 en vitrine au maximum"],
 pendingN:["{n} en espera","{n} waiting","{n} 个待处理","{n} قيد الانتظار","{n} menunggu","{n} en attente"]
 };
 const lzx=(k,v)=>{const a=LZ[k];if(!a)return k;const i=(typeof S!=="undefined"&&S&&S.lang)|0;
@@ -12828,6 +12845,21 @@ Object.assign(A,{
       if(r.error)throw r.error;
       ST.confirm=null;await lzLoad(true);msgOk(lzx("done"));render();
     }catch(e){if(el)el.disabled=false;msgErr(errTxt(e))}
+  }
+});
+/* Destacar un trofeo de lanzamiento en la vitrina: solo se guarda la
+   elección; al mostrarla manda trofeos_de(). Máximo 5 en total. */
+Object.assign(A,{
+  lzfeat:(id,v)=>{
+    const a=S.artist=S.artist||{};
+    if(!a.trf||typeof a.trf!=="object")a.trf={shown:[],feat:[]};
+    a.trf.shown=a.trf.shown||[];a.trf.feat=a.trf.feat||[];
+    if(a.trf.feat.includes(v))a.trf.feat=a.trf.feat.filter(x=>x!==v);
+    else{
+      if(a.trf.feat.length>=5){try{msg(lzx("featMax"))}catch(e){}return}
+      a.trf.feat.push(v);
+    }
+    save();render();
   }
 });
 /*LZ-MORE*/
