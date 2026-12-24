@@ -2881,3 +2881,12 @@ body.lqrest:not(.nonav) #player.lqd .lqp #lqup{display:grid}
 body.exon #player.lqd:not(.bub){z-index:10003!important}
 body.exon #expv{padding-bottom:calc(var(--nv,84px) + var(--pd,0px) + 40px + var(--sbot))!important}
 #bar .nav .nbav .avin{color:currentColor!important}
+
+/* Sin franja detrás y sin contenido visible tras la mitad inferior:
+   un velo opaco nace justo en el centro de la pieza, con fundido corto,
+   y queda detrás del cristal (no tapa controles ni la barra). */
+#bar::before{display:none!important;height:0!important;background:none!important;box-shadow:none!important}
+#player.lqd:not(.bub){box-shadow:none!important}
+#player.lqd:not(.bub)::before{content:"";position:absolute;z-index:-1;left:1px;right:1px;top:50%;height:calc(50% - 1px);
+ border-radius:0 0 25px 25px;pointer-events:none;
+ background:linear-gradient(180deg,transparent 0,var(--q4) 18px,var(--q5) 100%)}
