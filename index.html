@@ -10934,7 +10934,7 @@ statsTipCountry:["Para el siguiente: concentra la promoción en {c}, de donde vi
 statsTipDay:["Para el siguiente: anuncia con la misma antelación que el {d}, tu mejor día.","For the next one: announce with the same lead time as {d}, your best day.","下一次：按{d}的提前量宣传，那是你最好的一天。","للتالية: أعلن بنفس مهلة {d}، أفضل أيامك.","Untuk berikutnya: umumkan dengan jeda yang sama seperti {d}, hari terbaikmu.","Pour le prochain : annonce avec le même délai que le {d}, ton meilleur jour."],
 noCountry:["Sin país elegido","No country chosen","未选国家","بلا بلد مختار","Tanpa negara","Sans pays choisi"],
 selTapOff:["Seleccionado. Tócalo para quitarlo y buscar de nuevo.","Selected. Tap to remove and search again.","已选中。点按可取消并重新搜索。","محدَّد. المسه لإزالته والبحث من جديد.","Terpilih. Ketuk untuk menghapus dan mencari lagi.","Sélectionné. Touche pour retirer et chercher à nouveau."],
-inviteKind:["te invita a organizar un evento","invited you to organise an event","邀请你主办一个活动","يدعوك لتنظيم فعالية","mengundangmu menyelenggarakan acara","t’invite à organiser un événement"],
+inviteKind:["te invita, en nombre de Lyricist, a organizar un evento. Toca el aviso para abrir tu panel de edición en Ajustes.","invites you, on behalf of Lyricist, to organise an event. Tap the notice to open your editing panel in Settings.","代表 Lyricist 邀请你主办一个活动。点按通知，在设置中打开你的编辑面板。","يدعوك، باسم Lyricist، لتنظيم فعالية. المس الإشعار لفتح لوحة التحرير في الإعدادات.","mengundangmu, atas nama Lyricist, untuk menyelenggarakan acara. Ketuk pemberitahuan untuk membuka panel editmu di Pengaturan.","t’invite, au nom de Lyricist, à organiser un événement. Touche l’avis pour ouvrir ton panneau d’édition dans les réglages."],
 inviteOk:["Invitación enviada: lo verá en su campana y tendrá el panel de Eventos en Ajustes.","Invitation sent: they will see it in their bell and get the Events panel in Settings.","邀请已发送：对方会在铃铛里看到，并在设置中获得活动面板。","أُرسلت الدعوة: سيراها في الجرس وسيظهر له لوحة الفعاليات في الإعدادات.","Undangan terkirim: ia akan melihatnya di lonceng dan mendapat panel Acara di Pengaturan.","Invitation envoyée : elle la verra dans sa cloche et aura le panneau Événements dans les réglages."],
 untitledEv:["Evento sin título","Untitled event","无标题活动","فعالية بلا عنوان","Acara tanpa judul","Événement sans titre"],
 noDateEv:["Sin fecha todavía","No date yet","尚无日期","لا تاريخ بعد","Belum ada tanggal","Pas encore de date"],
@@ -11000,6 +11000,7 @@ eNoUser:["No encontramos ese usuario.","We could not find that user.","找不到
 eNoEvent:["Ese evento ya no existe.","That event no longer exists.","该活动已不存在。","لم تعد تلك الفعالية موجودة.","Acara itu sudah tidak ada.","Cet événement n’existe plus."],
 eMany:["Ya hay 5 personas administrando este evento.","There are already 5 people managing this event.","已有 5 人在管理这个活动。","يوجد بالفعل 5 أشخاص يديرون هذه الفعالية.","Sudah ada 5 orang yang mengelola acara ini.","Il y a déjà 5 personnes qui administrent cet événement."],
 eReady:["Falta algo antes de enviarlo a revisión o publicarlo: cartel, sala y método de pago.","Something is missing before review or publishing: poster, venue and payment method.","送审或发布前还缺：海报、场地和付款方式。","ينقص شيء قبل المراجعة أو النشر: الملصق والقاعة وطريقة الدفع.","Ada yang kurang sebelum ditinjau atau diterbitkan: poster, tempat, dan cara pembayaran.","Il manque quelque chose avant révision ou publication : affiche, salle et moyen de paiement."],
+eNotReady:["Eventos aún no está activado en el servidor: se activará al publicar esta rama. Tu borrador no se ha perdido de esta pantalla.","Events is not active on the server yet: it will switch on when this branch is published. Your draft is still on this screen.","活动尚未在服务器启用：发布此分支时将启用。你的草稿仍在此屏幕上。","الفعاليات غير مفعّلة على الخادم بعد: ستُفعّل عند نشر هذا الفرع. مسودتك ما تزال على هذه الشاشة.","Acara belum aktif di server: akan aktif saat cabang ini diterbitkan. Drafmu masih di layar ini.","Les événements ne sont pas encore actifs sur le serveur : ils le seront à la publication de cette branche. Ton brouillon reste sur cet écran."],
 eGeneric:["No se pudo guardar. Inténtalo otra vez.","It could not be saved. Try again.","无法保存。请重试。","تعذّر الحفظ. حاول مرة أخرى.","Tidak bisa disimpan. Coba lagi.","Enregistrement impossible. Réessaie."],
 edit:["Editar","Edit","编辑","تحرير","Edit","Modifier"],
 listT:["Tus eventos creados","Events you created","你创建的活动","الفعاليات التي أنشأتها","Acara yang kamu buat","Événements que tu as créés"],
@@ -11644,6 +11645,7 @@ function evErr(e){
     no_permitido:"eNoPerm",usuario_no_existe:"eNoUser",evento_no_existe:"eNoEvent",
     demasiados_gestores:"eMany",eventos_listo:"eReady"};
   for(const k in map)if(m.includes(k))return evx(map[k]);
+  if(/eventos|evento_gestores|asignar_gestor_evento/.test(m)&&/does not exist|schema cache|Could not find|relation/i.test(m))return evx("eNotReady");
   if(window.lyricQuota&&lyricQuota.isStorage(e))return t("quotaFull");
   return evx("eGeneric");
 }
@@ -11689,15 +11691,16 @@ function evAdminListHTML(){
   }).join("");
 }
 function evBindAdminList(box){
-  box.querySelectorAll("[data-evedit]").forEach(b=>b.onclick=()=>{
-    const row=(EV.rows||[]).find(x=>x.id===b.dataset.evedit);
+  box.querySelectorAll("[data-evedit]").forEach(b=>b.onclick=async()=>{
+    let row=(EV.rows||[]).find(x=>x.id===b.dataset.evedit);
+    try{const r=await cli().from("eventos").select(EV_COLS).eq("id",b.dataset.evedit).single();
+      if(!r.error&&r.data)row=r.data}catch(e){}
     if(row)evOpenForm(row,"founder");
   });
 }
 window.evAdminPanel=()=>{
   if(!(window.AD&&AD.admin===true))return `<div class="card"><p class="mut">${E(evx("eNoPerm"))}</p></div>`;
-  setTimeout(()=>{if(Date.now()-(EV.rowsT||0)>30000||!EV.rows)evAdminLoad();
-    else{const b=document.getElementById("evadminlist");if(b){b.innerHTML=evAdminListHTML();evBindAdminList(b)}}},0);
+  setTimeout(()=>{evAdminLoad()},0);
   return `<div class="card evpanel"><b>${E(evx("listT"))}</b>
     <div id="evadminlist"><p class="mut">…</p></div>
     <div class="row"><button type="button" class="pri" id="evnew">${icn("plus")}${E(evx("newEvent"))}</button></div></div>
