@@ -11131,7 +11131,7 @@ window.evSigPart=()=>{
 function evCard(ev){
   const d=evDay(ev),img=evImgUrl(ev.cartel_path),price=evPrice(ev);
   const place=[ev.sala,ev.ciudad].filter(Boolean).join(" · ");
-  return `<button type="button" class="evk" data-ev="${E(ev.id)}">
+  return `<button type="button" class="evk${evBlurAttr(img)}" data-ev="${E(ev.id)}">
     <span class="evkp">${img?`<img src="${E(img)}" alt="${E(ev.titulo)}" width="210" height="168" loading="lazy">`:`<span class="evkph">${icn("compass")}</span>`}
     <span class="evbadge"><b>${E(d.day)}</b><small>${E(d.mon)}</small></span>
     ${ev.estado==="cancelado"?`<span class="evcanc">${E(evx("cancelled"))}</span>`:""}</span>
@@ -11140,15 +11140,15 @@ function evCard(ev){
     <span class="evkm">${E(d.full)} · ${E(evTime(ev))}</span>
     ${price?`<span class="evkprice">${E(price)}</span>`:""}</span></button>`;
 }
-/* Con cartel, la sección entera hereda esa imagen en blur; sin
-   cartel queda el fondo conceptual de escenario. */
-function evBlurAttr(list){
-  const ev=(list||[]).find(x=>evImgUrl(x.cartel_path));
-  return ev?` class="exs evsec evhasimg" style="--evblur:url('${evImgUrl(ev.cartel_path)}')"`:' class="exs evsec"';
+/* Solo las tarjetas: con cartel, cada tarjeta hereda su propia
+   imagen en blur; la sección y la página no. Sin cartel queda el
+   fondo conceptual de escenario. */
+function evBlurAttr(img){
+  return img&&/^https:\/\//.test(img)?` evhasimg" style="--evblur:url('${img.replace(/'/g,"%27")}')`:"";
 }
 function evCarouselHTML(){
   const list=EV.list||[];
-  return `<section${evBlurAttr(list)} data-k="ev"><div class="exh"><h3>${E(evx("nearT"))}</h3><span class="pcnt">${list.length}</span></div>
+  return `<section class="exs evsec" data-k="ev"><div class="exh"><h3>${E(evx("nearT"))}</h3><span class="pcnt">${list.length}</span></div>
   <div class="exr evr">${list.slice(0,8).map(evCard).join("")}</div></section>`;
 }
 function evBlockHTML(){
@@ -11227,7 +11227,7 @@ function evAgendaList(){
 function evRow(ev){
   const d=evDay(ev),img=evImgUrl(ev.cartel_path),price=evPrice(ev);
   const place=[ev.sala,ev.ciudad].filter(Boolean).join(" · ");
-  return `<button type="button" class="evrow" data-ev="${E(ev.id)}">
+  return `<button type="button" class="evrow${evBlurAttr(img)}" data-ev="${E(ev.id)}">
     <span class="evrp">${img?`<img src="${E(img)}" alt="${E(ev.titulo)}" width="78" height="98" loading="lazy">`:`<span class="evkph">${icn("compass")}</span>`}</span>
     <span class="evrb"><span class="evrdate">${E(d.full)} · ${E(evTime(ev))}</span>
     <b dir="auto">${E(ev.titulo)}</b>
@@ -11242,7 +11242,7 @@ window.evAgendaHTML=()=>{
     +`<option value="all"${place==="all"?" selected":""}>${E(evx("allCountry"))}</option>`
     +cities.map(c=>`<option value="${E(c)}"${place===c?" selected":""}>${E(c)}</option>`).join("");
   const rows=evAgendaList();
-  return `<section${evBlurAttr(rows.length?rows:list)} data-k="ev"><div class="exh"><h3>${E(evx("nearT"))}</h3><span class="pcnt">${list.length}</span></div>
+  return `<section class="exs evsec" data-k="ev"><div class="exh"><h3>${E(evx("nearT"))}</h3><span class="pcnt">${list.length}</span></div>
   <div class="evsels">
     <select class="evsel" id="evplace" aria-label="${E(evx("placeLbl"))}">${placeOpts}</select>
     <select class="evsel" id="evwhen" aria-label="${E(evx("dateLbl"))}">
@@ -11403,7 +11403,6 @@ async function evOpenEvent(idOrRow){
     ${ev.descripcion?`<p class="evdesc" dir="auto">${E(ev.descripcion)}</p>`:""}
     <div id="evarts"></div>
     <div class="evticketwrap">${evTicketHTML(ev)}<p class="evnotice">${E(notice)}</p></div>`);
-  if(img&&/^https:\/\//.test(img)){el.classList.add("evhasimg");el.style.setProperty("--evblur",`url('${img.replace(/'/g,"%27")}')`)}
   el.querySelector("#evback").onclick=()=>evCloseOverlay(el);
   el.querySelector("#evshare").onclick=async()=>{
     const url="https://lyricist.es/#n=ev:"+ev.id;
