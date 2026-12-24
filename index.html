@@ -10908,6 +10908,11 @@ stPast:["Pasado","Past","已结束","انتهى","Lewat","Passé"],
 fTitle:["Título","Title","标题","العنوان","Judul","Titre"],
 fDesc:["Descripción","Description","描述","الوصف","Deskripsi","Description"],
 fOrg:["Organizador","Organiser","主办方","المنظّم","Penyelenggara","Organisateur"],
+orgFree:["Nombre libre","Free name","自由填写名称","اسم حر","Nama bebas","Nom libre"],
+orgUser:["Usuario Lyricist","Lyricist user","Lyricist 用户","مستخدم Lyricist","Pengguna Lyricist","Utilisateur Lyricist"],
+orgFreeHint:["Escribe el nombre que se verá, por ejemplo Lyricist. No se asigna a nadie.","Type the name people will see, for example Lyricist. Nobody is assigned.","写下大家会看到的名称，例如 Lyricist。不会指派给任何人。","اكتب الاسم الذي سيظهر، مثل Lyricist. لن يُعيَّن لأحد.","Tulis nama yang akan terlihat, misalnya Lyricist. Tidak ditetapkan ke siapa pun.","Écris le nom qui s’affichera, par exemple Lyricist. Personne n’est assigné."],
+orgUserHint:["Al guardar, esta persona podrá editar solo este evento; no podrá publicarlo.","When you save, this person will be able to edit only this event; they will not be able to publish it.","保存后，此人只能编辑这个活动，不能发布。","عند الحفظ، سيتمكن هذا الشخص من تحرير هذه الفعالية فقط؛ ولن يتمكن من نشرها.","Saat disimpan, orang ini hanya bisa mengedit acara ini; ia tidak bisa menerbitkannya.","À l’enregistrement, cette personne pourra modifier uniquement cet événement ; elle ne pourra pas le publier."],
+orgNeedPick:["Elige una persona de la lista o vuelve a nombre libre.","Choose a person from the list or go back to a free name.","从列表中选择一个人，或改回自由填写名称。","اختر شخصًا من القائمة أو عد إلى الاسم الحر.","Pilih seseorang dari daftar atau kembali ke nama bebas.","Choisis une personne dans la liste ou reviens au nom libre."],
 fVenue:["Sala","Venue","场地","القاعة","Tempat acara","Salle"],
 fAddr:["Dirección","Address","地址","العنوان","Alamat","Adresse"],
 fDay:["Día","Day","日期","اليوم","Hari","Jour"],
@@ -10987,7 +10992,7 @@ ePlanReal:["Tienes un plan real; no se toca.","You have a real plan; it will not
 const evLng=()=>{const i=(typeof S!=="undefined"&&S&&S.lang)|0;return i>=0&&i<6?i:0};
 const evx=(k,p)=>{const a=EVX[k];let s=a?(a[evLng()]||a[0]):k;if(p)for(const n in p)s=s.split("{"+n+"}").join(p[n]);return s};
 const E=esc,icn=(n,c)=>{try{return ic(n,c)}catch(e){return ""}},cli=()=>window.lyricSB||null;
-const EV={list:null,t:0,any:null,anyT:0,filter:"all",place:"near",when:"next",cur:null,rows:null,rowsT:0,mine:null,edit:null,editRow:null,mgrs:null,prem:null};
+const EV={list:null,t:0,any:null,anyT:0,filter:"all",place:"near",when:"next",cur:null,rows:null,rowsT:0,mine:null,edit:null,editRow:null,mgrs:null,prem:null,orgMode:"free",orgSel:null,orgDirty:false,orgFree:""};
 const EV_COLS="id,estado,titulo,descripcion,organizador,cartel_path,pais,ciudad,sala,direccion,dia,hora,apertura,duracion_h,tz,empieza_at,termina_at,precio,moneda,pago_tipo,pago_url,pago_qr_path,pago_texto,artistas,updated_at";
 const evPais=()=>{const p=String((S.artist||{}).evpais||"");return /^[A-Z]{2}$/.test(p)?p:""};
 const EV_CODES="AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(" ");
@@ -11506,6 +11511,71 @@ function evFieldDis(mode,row,k){
     return !["descripcion","direccion","sala","dia","hora","apertura","duracion_h"].includes(k);
   return false;
 }
+/* Organizador, dos opciones solo en el panel del fundador (es el
+   único que el servidor deja asignar gestores): nombre libre, que
+   no asigna a nadie, o un usuario Lyricist, que al guardar queda
+   como gestor de SOLO este evento (asignar_gestor_evento) y se
+   muestra como «Nombre (@usuario)». El gestor edita su evento y
+   lo envía a revisión; publicar sigue siendo solo del fundador,
+   impuesto por migracion-eventos.sql. */
+function evOrgDisplay(sel){
+  if(!sel)return "";
+  const h="@"+sel.handle;let n=String(sel.name||"").trim();
+  if(!n||n===sel.handle)return h;
+  const suf=" ("+h+")";
+  if(n.length+suf.length>80)n=n.slice(0,80-suf.length).trim();
+  return n?n+suf:h;
+}
+function evOrgParse(v){
+  const s=String(v||"").trim();
+  let m=s.match(/^(.*?)\s*\(@([A-Za-z0-9_.-]{2,})\)$/);
+  if(m)return{handle:m[2].toLowerCase(),name:m[1].trim()};
+  m=s.match(/^@([A-Za-z0-9_.-]{2,})$/);
+  if(m)return{handle:m[1].toLowerCase(),name:""};
+  return null;
+}
+function evOrgSelHTML(){
+  const sel=EV.orgSel;if(!sel)return "";
+  const ph=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(sel.photo||"")?sel.photo:"";
+  return `<div class="evmgrresrow on"><span class="evartav">${avIn(ph,sel.name||sel.handle,icn("user"))}</span><span class="sm1"><b dir="auto">${E(sel.name||sel.handle)}</b><span class="mut">@${E(sel.handle)}${sel.genre?" · "+E(sel.genre):""}</span></span>${icn("check")}</div>`;
+}
+function evOrgSelPaint(){
+  const box=document.getElementById("evorgsel");
+  if(box)box.innerHTML=evOrgSelHTML();
+}
+function evOrgSync(){
+  const user=EV.orgMode==="user";
+  const fb=document.getElementById("evorgfree"),ub=document.getElementById("evorguser");
+  const fp=document.getElementById("evorgfreepane"),up=document.getElementById("evorguserpane");
+  if(fb){fb.classList.toggle("on",!user);fb.setAttribute("aria-pressed",user?"false":"true")}
+  if(ub){ub.classList.toggle("on",user);ub.setAttribute("aria-pressed",user?"true":"false")}
+  if(fp)fp.hidden=user;
+  if(up)up.hidden=!user;
+  if(!user){const inp=document.getElementById("evf-organizador");if(inp)inp.value=EV.orgFree||""}
+  else{const inp=document.getElementById("evorgsearch");
+    if(inp&&document.activeElement!==inp)inp.value=EV.orgSel?"@"+EV.orgSel.handle:""}
+  evOrgSelPaint();
+}
+function evOrgFieldHTML(row,mode,dis){
+  if(mode!=="founder")
+    return `<label class="fl">${E(evx("fOrg"))}<input id="evf-organizador" type="text" value="${E(row.organizador||"")}" maxlength="80" dir="auto"${dis("organizador")}></label>`;
+  const user=EV.orgMode==="user";
+  return `<div class="fl evorgf"><span id="evorglbl">${E(evx("fOrg"))}</span>
+    <div class="stseg evorgseg" role="group" aria-labelledby="evorglbl">
+      <button type="button" id="evorgfree" class="${user?"":"on"}" aria-pressed="${user?"false":"true"}">${E(evx("orgFree"))}</button>
+      <button type="button" id="evorguser" class="${user?"on":""}" aria-pressed="${user?"true":"false"}">${E(evx("orgUser"))}</button>
+    </div>
+    <div class="evorgpane" id="evorgfreepane"${user?" hidden":""}>
+      <input id="evf-organizador" type="text" value="${E(user?(EV.orgFree||""):(row.organizador||""))}" maxlength="80" dir="auto" placeholder="Lyricist">
+      <span class="mut evhint">${E(evx("orgFreeHint"))}</span>
+    </div>
+    <div class="evorgpane" id="evorguserpane"${user?"":" hidden"}>
+      <div class="sbx exq evmgrsearch">${icn("search")}<input id="evorgsearch" type="search" value="${E(EV.orgSel?"@"+EV.orgSel.handle:"")}" placeholder="${E(evx("mgrSearchPh"))}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="${E(evx("mgrSearchPh"))}"></div>
+      <div id="evorgres" class="evmgrres"></div>
+      <div id="evorgsel" class="evorgsel">${evOrgSelHTML()}</div>
+      <span class="mut evhint">${E(evx("orgUserHint"))}</span>
+    </div></div>`;
+}
 function evFormHTML(row,mode){
   const dis=k=>evFieldDis(mode,row,k)?" disabled":"";
   const f=(k,label,inner)=>`<label class="fl">${E(label)}${inner}</label>`;
@@ -11521,7 +11591,7 @@ function evFormHTML(row,mode){
     <div class="evformtop"><button type="button" class="ib" id="evformback" aria-label="${E(evx("back"))}">${icn("back","flip")}</button><b>${E(evx(row.id?"editEvent":"newEvent"))}</b><span class="evformsp"></span></div>${reviewNote}
     ${f("titulo",evx("fTitle"),inp("titulo","text",' maxlength="80" dir="auto"'))}
     ${f("descripcion",evx("fDesc"),`<textarea id="evf-descripcion" class="nt" rows="4" maxlength="800" dir="auto"${dis("descripcion")}>${E(row.descripcion||"")}</textarea>`)}
-    ${f("organizador",evx("fOrg"),inp("organizador","text",' maxlength="80" dir="auto"'))}
+    ${evOrgFieldHTML(row,mode,dis)}
     ${f("pais",t("country"),`<select id="evf-pais"${dis("pais")}>${evCountryOptions(row.pais)}</select>`)}
     ${f("ciudad",evx("cityOpt").replace(/ \(.*\)$/,""),inp("ciudad","text",' maxlength="60" dir="auto"'))}
     ${f("sala",evx("fVenue"),inp("sala","text",' maxlength="80" dir="auto"'))}
@@ -11570,7 +11640,7 @@ function evFormActions(row,mode){
 function evCloseForm(){
   const wrap=document.getElementById("evformwrap");
   if(wrap)wrap.innerHTML="";
-  EV.editRow=null;EV.mgrSel=null;
+  EV.editRow=null;EV.mgrSel=null;EV.orgMode="free";EV.orgSel=null;EV.orgDirty=false;EV.orgFree="";
   const eh=document.querySelector("#app>.eh");
   if(eh)eh.scrollIntoView({block:"start"});
   scrollTo(0,0);
@@ -11578,6 +11648,9 @@ function evCloseForm(){
 function evOpenForm(row,mode){
   EV.editRow=row?Object.assign({},row):evBlank();
   EV.editMode=mode;
+  const orgParsed=mode==="founder"?evOrgParse(EV.editRow.organizador):null;
+  EV.orgMode=orgParsed?"user":"free";EV.orgSel=orgParsed;EV.orgDirty=false;
+  EV.orgFree=EV.editRow.organizador||"";
   const wrap=document.getElementById("evformwrap");
   if(!wrap)return;
   wrap.innerHTML=evFormHTML(EV.editRow,mode);
@@ -11609,7 +11682,9 @@ function evCollect(){
   const row=Object.assign({},EV.editRow);
   row.titulo=g("evf-titulo").slice(0,80);
   row.descripcion=g("evf-descripcion").slice(0,800)||null;
-  row.organizador=g("evf-organizador").slice(0,80)||null;
+  row.organizador=(EV.editMode==="founder"&&EV.orgMode==="user")
+    ?(EV.orgSel?evOrgDisplay(EV.orgSel):null)
+    :(g("evf-organizador").slice(0,80)||null);
   row.pais=g("evf-pais");
   row.ciudad=g("evf-ciudad").slice(0,60);
   row.sala=g("evf-sala").slice(0,80)||null;
@@ -11629,6 +11704,7 @@ function evCollect(){
   return row;
 }
 function evValidate(row){
+  if(EV.editMode==="founder"&&EV.orgMode==="user"&&!EV.orgSel)return evx("orgNeedPick");
   if(!row.titulo||!/^[A-Z]{2}$/.test(row.pais)||!row.ciudad||!/^\d{4}-\d{2}-\d{2}$/.test(row.dia)
      ||!/^\d{2}:\d{2}/.test(row.hora)||!row.tz)return evx("needFields");
   try{new Intl.DateTimeFormat("en",{timeZone:row.tz})}catch(e){return evx("needFields")}
@@ -11719,6 +11795,11 @@ async function evSaveFlow(target,mode){
     if(r.error)throw r.error;
     EV.editRow=Object.assign({},r.data);
   }
+  if(mode==="founder"&&EV.orgMode==="user"&&EV.orgSel&&EV.orgDirty){
+    const r=await cli().rpc("asignar_gestor_evento",{p_evento:id,p_handle:EV.orgSel.handle});
+    if(r.error)throw r.error;
+    EV.orgDirty=false;
+  }
   const posterFile=(document.getElementById("evf-cartel")||{}).files?.[0];
   const qrFile=(document.getElementById("evf-qr")||{}).files?.[0];
   let newPoster=null,newQr=null;
@@ -11742,6 +11823,41 @@ function evAfterSave(okMsg,mode){
   msgOk(okMsg);
   if(mode==="founder")evAdminLoad();else if(window.evMineLoad)window.evMineLoad();
   evOpenForm(EV.editRow,mode);
+}
+/* Buscador de usuario compartido: asignar gestor y organizador
+   usuario buscan igual (perfiles públicos, sin uno mismo). */
+function evUserSearch(inp,res,opts){
+  if(!inp||!res)return;
+  let tm=0,seq=0;
+  inp.addEventListener("input",()=>{
+    if(opts.onType)opts.onType();
+    clearTimeout(tm);
+    const my=++seq;
+    tm=setTimeout(async()=>{
+      const v=inp.value.normalize("NFC").replace(/^@/,"").replace(/[^\p{L}\p{N} ._-]/gu,"").trim().slice(0,40);
+      if(v.length<2){res.innerHTML="";return}
+      if(!cli()||!navigator.onLine){res.innerHTML=`<p class="mut evhint">${E(evx("mgrNoRes"))}</p>`;return}
+      res.innerHTML=`<p class="mut evhint">${E(evx("mgrSearching"))}</p>`;
+      try{
+        const r=await cli().from("profiles").select("user_id,handle,name,genre,photo")
+          .eq("is_public",true).or(`name.ilike.*${v}*,handle.ilike.*${v}*`).order("name").limit(12);
+        if(r.error)throw r.error;
+        if(my!==seq||!res.isConnected)return;
+        const taken=opts.excludeTaken?new Set((EV.mgrs||[]).map(m=>m.user_id)):new Set();
+        const list=(r.data||[]).filter(p=>p.handle&&p.user_id!==UID&&!taken.has(p.user_id));
+        res.innerHTML=list.length?list.map(p=>{
+          const ph=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.photo||"")?p.photo:"";
+          return `<button type="button" class="evmgrresrow" data-evuserpick="${E(p.handle)}"><span class="evartav">${avIn(ph,p.name||p.handle,icn("user"))}</span><span class="sm1"><b dir="auto">${E(p.name||p.handle)}</b><span class="mut">@${E(p.handle)}${p.genre?" · "+E(p.genre):""}</span></span>${icn("next","flip")}</button>`;
+        }).join(""):`<p class="mut evhint">${E(evx("mgrNoRes"))}</p>`;
+        res.querySelectorAll("[data-evuserpick]").forEach(b=>b.onclick=()=>{
+          const p=list.find(x=>x.handle===b.dataset.evuserpick);
+          if(!p)return;
+          res.querySelectorAll("[data-evuserpick]").forEach(o=>o.classList.toggle("on",o===b));
+          opts.onPick(p);
+        });
+      }catch(e){if(my===seq&&res.isConnected)res.innerHTML=`<p class="mut evhint">${E(evx("mgrNoRes"))}</p>`}
+    },280);
+  });
 }
 function evBindForm(mode){
   const tipo=document.getElementById("evf-pago_tipo");
@@ -11826,38 +11942,29 @@ function evBindForm(mode){
     const v=(mgrIn?mgrIn.value:"").trim();
     assign.disabled=!(EV.mgrSel||/^@?[A-Za-z0-9_.-]{2,}$/.test(v));
   };
-  if(mgrIn&&mgrRes){
-    let tm=0,seq=0;
-    mgrIn.addEventListener("input",()=>{
-      EV.mgrSel=null;mgrSync();
-      clearTimeout(tm);
-      const my=++seq;
-      tm=setTimeout(async()=>{
-        const v=mgrIn.value.normalize("NFC").replace(/^@/,"").replace(/[^\p{L}\p{N} ._-]/gu,"").trim().slice(0,40);
-        if(v.length<2){mgrRes.innerHTML="";return}
-        if(!cli()||!navigator.onLine){mgrRes.innerHTML=`<p class="mut evhint">${E(evx("mgrNoRes"))}</p>`;return}
-        mgrRes.innerHTML=`<p class="mut evhint">${E(evx("mgrSearching"))}</p>`;
-        try{
-          const r=await cli().from("profiles").select("user_id,handle,name,genre,photo")
-            .eq("is_public",true).or(`name.ilike.*${v}*,handle.ilike.*${v}*`).order("name").limit(12);
-          if(r.error)throw r.error;
-          if(my!==seq||!mgrRes.isConnected)return;
-          const taken=new Set((EV.mgrs||[]).map(m=>m.user_id));
-          const list=(r.data||[]).filter(p=>p.handle&&p.user_id!==UID&&!taken.has(p.user_id));
-          mgrRes.innerHTML=list.length?list.map(p=>{
-            const ph=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.photo||"")?p.photo:"";
-            return `<button type="button" class="evmgrresrow" data-evmgrpick="${E(p.handle)}"><span class="evartav">${avIn(ph,p.name||p.handle,icn("user"))}</span><span class="sm1"><b dir="auto">${E(p.name||p.handle)}</b><span class="mut">@${E(p.handle)}${p.genre?" · "+E(p.genre):""}</span></span>${icn("next","flip")}</button>`;
-          }).join(""):`<p class="mut evhint">${E(evx("mgrNoRes"))}</p>`;
-          mgrRes.querySelectorAll("[data-evmgrpick]").forEach(b=>b.onclick=()=>{
-            EV.mgrSel=b.dataset.evmgrpick;
-            mgrIn.value="@"+EV.mgrSel;
-            mgrRes.querySelectorAll("[data-evmgrpick]").forEach(o=>o.classList.toggle("on",o===b));
-            mgrSync();
-          });
-        }catch(e){if(my===seq&&mgrRes.isConnected)mgrRes.innerHTML=`<p class="mut evhint">${E(evx("mgrNoRes"))}</p>`}
-      },280);
-    });
-  }
+  evUserSearch(mgrIn,mgrRes,{excludeTaken:true,
+    onType:()=>{EV.mgrSel=null;mgrSync()},
+    onPick:p=>{EV.mgrSel=p.handle;mgrIn.value="@"+p.handle;mgrSync()}});
+  const orgFreeB=document.getElementById("evorgfree"),orgUserB=document.getElementById("evorguser");
+  const orgIn=document.getElementById("evorgsearch"),orgRes=document.getElementById("evorgres");
+  if(orgFreeB)orgFreeB.onclick=()=>{
+    if(EV.orgMode==="free")return;
+    EV.orgMode="free";EV.orgSel=null;EV.orgDirty=false;
+    if(orgRes)orgRes.innerHTML="";
+    evOrgSync();
+  };
+  if(orgUserB)orgUserB.onclick=()=>{
+    if(EV.orgMode==="user")return;
+    const inp=document.getElementById("evf-organizador");
+    if(inp)EV.orgFree=inp.value.trim().slice(0,80);
+    EV.orgMode="user";evOrgSync();
+  };
+  evUserSearch(orgIn,orgRes,{excludeTaken:false,
+    onType:()=>{EV.orgSel=null;EV.orgDirty=false;evOrgSelPaint()},
+    onPick:p=>{
+      EV.orgSel={handle:p.handle,name:p.name||"",photo:p.photo||"",genre:p.genre||""};
+      EV.orgDirty=true;orgIn.value="@"+p.handle;evOrgSelPaint();
+    }});
   if(assign)assign.onclick=async()=>{
     const h=EV.mgrSel||((document.getElementById("evmgrhandle")||{}).value||"").trim().replace(/^@/,"");
     if(!h)return;
@@ -11881,6 +11988,11 @@ async function evMgrLoad(id){
     if(r.error)throw r.error;
     EV.mgrs=r.data||[];
   }catch(e){EV.mgrs=[]}
+  if(EV.orgMode==="user"&&EV.orgSel&&!EV.orgDirty){
+    const m=EV.mgrs.find(x=>String(x.handle||"").toLowerCase()===EV.orgSel.handle);
+    if(m){EV.orgSel={handle:m.handle,name:m.name||EV.orgSel.name};evOrgSync()}
+    else{EV.orgMode="free";EV.orgSel=null;evOrgSync()}
+  }
   if(!box.isConnected)return;
   box.innerHTML=EV.mgrs.length?EV.mgrs.map(m=>`<div class="evprow"><span class="sm1">
     <b dir="auto">${E(m.name||m.handle||"")}</b>${m.handle?`<span class="mut">@${E(m.handle)}</span>`:""}</span>
@@ -11997,7 +12109,7 @@ window.evPremiumCard=()=>{
   return `<div class="card bkc" id="evprem"><div class="bkh"><span class="sic" style="--c:#f0b46a">${icn("star")}</span><b>${E(evx("premT"))}</b></div>
     <p class="mut bkl">${E(evx("premNote"))}</p></div>`;
 };
-window.__ev={EVX,evx,evLng,E,icn,cli,EV,EV_COLS,evPais,evCountryName,evCountryOptions,evHasEvents,evGoExplore};
+window.__ev={EVX,evx,evLng,E,icn,cli,EV,EV_COLS,evPais,evCountryName,evCountryOptions,evHasEvents,evGoExplore,evOrgDisplay,evOrgParse,evFormHTML,evCollect,evValidate,evSaveFlow};
 })();
 </script>
 <script defer src="./teclado.js"></script>
