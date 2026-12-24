@@ -6751,8 +6751,13 @@ function pubTrEditor(){
     return `<div class="trsr${ft?" ft":""}"><span class="trsi">${trIco(id)}</span><span class="sm1"><b>${E(t("tr_"+id))}</b></span><button class="pill xs${sh?" on":""}" data-a="trshow" data-v="${E(id)}" aria-pressed="${sh}">${sh?icn("check"):""}${px2("show")}</button><button class="ib sm trst${ft?" on":""}" data-a="trfeat" data-v="${E(id)}" aria-pressed="${ft}" aria-label="${E(px2("feat"))}">${ic("star")}</button></div>`}).join("")}</div></div>`;
 }
 function pubTrPayload(){const ok=new Set(trList().map(x=>x[0])),T=trSel();
-  const relOk=new Set(((window.LZST&&LZST.tro)||[]).filter(x=>x.estado==="ganado").map(x=>x.trofeo));
-  const feat=T.feat.filter(x=>ok.has(x)||relOk.has(x)).slice(0,5);
+  /* Los trofeos de lanzamientos se conservan en la elección guardada
+     aunque lzLoad aún no haya traído los ganados (o falle): si se
+     filtraran aquí, guardar el perfil antes de cargar Mis trofeos
+     borraría la vitrina en el servidor. Conservar el id no lo muestra:
+     en el perfil público manda trofeos_de() y solo pinta los ganados. */
+  const relKnown=new Set((window.LZREL||[]).map(r=>r[0]));
+  const feat=[...new Set(T.feat.filter(x=>ok.has(x)||relKnown.has(x)))].slice(0,5);
   const shown=[...new Set(T.shown.filter(x=>ok.has(x)).concat(feat.filter(x=>ok.has(x))))].slice(0,40);
   const at={};shown.forEach(id=>{at[id]=S.st.tr[id]||0});return {shown,feat,at,tex:texPayload()}}
 function pubExtraHTML(p,ents,ctr,col,relt){
@@ -12504,6 +12509,7 @@ window.__ev={EVX,evx,evLng,E,icn,cli,EV,EV_COLS,evPais,evCountryName,evCountryOp
 .lzlink .sm1{display:grid;gap:2px;min-width:0;flex:1 1 120px;text-align:start}
 .lzlink .sm1 b,.lzlink .sm1 span{overflow-wrap:anywhere}
 .lzacts{display:inline-flex;gap:6px;flex-wrap:wrap}
+.lzlink a.pill,.lzrev a.pill{display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}
 .lzadd{width:100%;margin:4px 0 6px;box-sizing:border-box}
 .lzform{display:grid;gap:10px;margin:0 0 12px;text-align:start}
 .lzform p{margin:0;text-align:start}
@@ -12541,6 +12547,7 @@ rel10d:["10 canciones publicadas fuera, verificadas","10 released songs, verifie
 rel25:["Catálogo","Catalogue","作品目录","الكتالوج","Katalog","Catalogue"],
 rel25d:["25 canciones publicadas fuera, verificadas","25 released songs, verified","25 首已发行并验证的歌曲","25 أغنية منشورة وموثّقة","25 lagu terbit, terverifikasi","25 chansons sorties, vérifiées"],
 progSongs:["{n} de {g} canciones","{n} of {g} songs","{n} / {g} 首歌曲","{n} من {g} أغنية","{n} dari {g} lagu","{n} chansons sur {g}"],
+progSong1:["{n} de 1 canción","{n} of 1 song","{n} / 1 首歌曲","{n} من أغنية واحدة","{n} dari 1 lagu","{n} chanson sur 1"],
 progPlat:["{n} de 2 plataformas","{n} of 2 platforms","{n} / 2 个平台","{n} من منصتين","{n} dari 2 platform","{n} plateformes sur 2"],
 won:["Ganado","Earned","已获得","تم كسبها","Didapat","Gagné"],
 inRev:["En revisión","In review","审核中","قيد المراجعة","Ditinjau","En révision"],
@@ -12668,7 +12675,7 @@ function relGrid(tx){
   return `<div class="trg" data-tex="${E2(tx)}">${REL.map(([id,icn,g])=>{
     const r=troRow(id),won=r&&r.estado==="ganado",rev=r&&r.estado==="revision",rej=r&&r.estado==="rechazado";
     const cur=id==="plat2"?p.plat:p.n,pc=Math.max(0,Math.min(100,g?cur/g*100:0));
-    const st=won?lzx("won"):rev?lzx("inRev"):rej?lzx("stRechazado"):(id==="plat2"?lzx("progPlat",{n:Math.min(cur,g)}):lzx("progSongs",{n:Math.min(cur,g),g}));
+    const st=won?lzx("won"):rev?lzx("inRev"):rej?lzx("stRechazado"):(id==="plat2"?lzx("progPlat",{n:Math.min(cur,g)}):(g===1?lzx("progSong1",{n:Math.min(cur,g)}):lzx("progSongs",{n:Math.min(cur,g),g})));
     return `<div class="trc lztr${won?" lzwon":" lzlock"}"><span class="trico">${ic(icn)}</span><b>${E2(lzx(id))}</b><span class="mut">${E2(lzx(id+"d"))}</span>${won?"":`<div class="trp" aria-hidden="true"><i style="width:${pc}%"></i></div>`}<span class="mut lzst${won?" lzok":""}">${won?ic("check"):""}${E2(st)}</span></div>`;
   }).join("")}</div>`;
 }
