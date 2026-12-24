@@ -147,7 +147,7 @@ document.querySelector('meta[name="theme-color"]').setAttribute("content",c);}ca
 <title>Lyricist — Escribe letras, graba tu voz y comparte tu música</title>
 <meta name="description" content="Escribe letras con rimas y estructura, graba tu voz sobre tus beats y comparte tu música con otros artistas. Tu cuaderno para componer, gratis y sin anuncios.">
 <link rel="canonical" href="https://lyricist.es/">
-<meta name="robots" content="index,follow">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Lyricist">
 <meta property="og:title" content="Lyricist — Escribe letras, graba tu voz y comparte tu música">
@@ -168,22 +168,48 @@ document.querySelector('meta[name="theme-color"]').setAttribute("content",c);}ca
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "Lyricist",
-  "url": "https://lyricist.es/",
-  "applicationCategory": "MultimediaApplication",
-  "operatingSystem": "Web",
-  "inLanguage": "es",
-  "description": "Escribe letras con rimas y estructura, graba tu voz sobre tus beats y comparte tu música con otros artistas. Tu cuaderno para componer, gratis y sin anuncios.",
-  "offers": {
-    "@type": "Offer",
-    "price": 0,
-    "priceCurrency": "EUR"
-  },
-  "author": {
-    "@type": "Person",
-    "name": "Ricardo Jesús Ngundia Mitogo"
-  }
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://lyricist.es/#website",
+      "url": "https://lyricist.es/",
+      "name": "Lyricist",
+      "inLanguage": "es",
+      "publisher": { "@id": "https://lyricist.es/#autor" }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://lyricist.es/#autor",
+      "name": "Ricardo Jesús Ngundia Mitogo"
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://lyricist.es/#app",
+      "name": "Lyricist",
+      "url": "https://lyricist.es/",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Web",
+      "browserRequirements": "Requires JavaScript",
+      "inLanguage": "es",
+      "isAccessibleForFree": true,
+      "description": "Aplicación web gratuita y sin anuncios para escribir letras con rimas y estructura, guardar notas de audio e ideas junto a cada letra, trabajar con beats, colaborar con otros artistas y descubrir eventos.",
+      "image": "https://lyricist.es/og-lyricist.png",
+      "author": { "@id": "https://lyricist.es/#autor" },
+      "offers": { "@type": "Offer", "price": 0, "priceCurrency": "EUR" },
+      "featureList": [
+        "Editor de letras con rimas consonantes y asonantes",
+        "Estructura de canción por secciones",
+        "Notas de audio e ideas junto a cada letra",
+        "Beats y reproductor integrado",
+        "Colaboraciones privadas entre artistas",
+        "Explorar artistas y eventos por país",
+        "Perfil público opcional, cerrado por defecto"
+      ],
+      "sameAs": [
+        "https://whatsapp.com/channel/0029Vb9S7jz4Y9lktAskFi2Y"
+      ]
+    }
+  ]
 }
 </script>
 <link rel="stylesheet" href="./fonts-v1.css">
@@ -1680,7 +1706,7 @@ details.acc[open] .acv{transform:rotate(90deg)}
 
 <link rel="stylesheet" href="./improvements.css"><link rel="stylesheet" href="./teclado.css"></head>
 <body>
-<noscript><main style="max-width:640px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;color:#f5efe6;background:#14100c"><h1>Lyricist — tu cuaderno para componer</h1><p>Escribe tus letras con rimas y estructura, graba tomas de voz sobre tus beats, guarda tus canciones y compártelas con otros artistas. Entra con Google o con un código enviado a tu correo, o explora como invitado.</p><p>Lyricist necesita JavaScript para funcionar: actívalo en tu navegador para componer.</p></main></noscript>
+<noscript><main style="max-width:640px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;color:#f5efe6;background:#14100c"><h1>Lyricist — tu cuaderno para componer</h1><p>Lyricist es una aplicación web gratuita y sin anuncios para escribir canciones: escribe tus letras con rimas y estructura, guarda tus notas de audio e ideas junto a cada letra para que no se pierdan entre notas genéricas del móvil, trabaja con beats y colabora con otros artistas. También puedes publicar una canción ya terminada con calidad junto a su letra.</p><p>Entra con Google o con un código enviado a tu correo, o explora como invitado. <a href="./que-es-lyricist.html" style="color:#f0b46a">Qué es Lyricist</a> · <a href="./privacidad.html" style="color:#f0b46a">Política de privacidad</a></p><p>Lyricist necesita JavaScript para funcionar: actívalo en tu navegador para componer.</p></main></noscript>
 <div id="app"></div>
 <div id="bar"></div>
 <div id="player" class="pl" hidden><i class="pbg"><i></i></i>
