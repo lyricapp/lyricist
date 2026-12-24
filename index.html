@@ -1950,7 +1950,7 @@ const BANKS={
   sfx:[["Mixkit","https://mixkit.co/free-sound-effects/"],["Pixabay SFX","https://pixabay.com/sound-effects/"],["SoundBible","https://soundbible.com/"]],
   loop:[["Looperman","https://www.looperman.com/"],["Splice (gratis)","https://splice.com/sounds/free-samples"]]
 };
-const SCAT=[["acct","user","#d98a3d","sAcct"],["data","disk","#c99a3e","bkT"],["gen","globe","#7d8a99","sGen"],["disp","screen","#4fa3c4","sDisp"],["play","play","#e8873c","sPlay"],["tips","bulb","#e0a040","sTips"],["help","help","#5aa0c8","sHelp"],["eventos","compass","#f0b46a","evT"],["miseventos","compass","#f0b46a","evMineT"],["ads","spark","#f0b46a","adsT"],["legal","file","#f0b46a","lgT"]];
+const SCAT=[["acct","user","#d98a3d","sAcct"],["data","disk","#c99a3e","bkT"],["gen","globe","#7d8a99","sGen"],["disp","screen","#4fa3c4","sDisp"],["play","play","#e8873c","sPlay"],["tips","bulb","#e0a040","sTips"],["help","help","#5aa0c8","sHelp"],["eventos","compass","#f0b46a","evT"],["miseventos","compass","#f0b46a","evMineT"],["ads","spark","#f0b46a","adsT"],["trofeos","trophy","#f0b46a","trophies"],["legal","file","#f0b46a","lgT"]];
 const SMAP={acct:"acct",push:"acct",lang:"gen",wlang:"gen",theme:"disp",text:"disp",player:"play",backup:"data",tips:"tips",help:"help"};
 const SETK=[["acct","sAcct"],["tips","sTips"],["help","sHelp"],["lang","language"],["theme","theme"],["text","textsize"],["player","playermode"],["wlang","wlang"],["backup","backup"],["push","pushT"]];
 const ACCEPT="audio/*,video/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.mp4,.mov,.webm,.mkv";
@@ -3344,10 +3344,10 @@ function setV(){
   const row=(k,l,b)=>`<div class="card${V.flash===k?" on":""}"><b>${t(l)}</b>${b}</div>`;
   const dir=V.sdir;V.sdir=null;
   if(!V.sset){
-    const sub={tips:TIP().on?t("abOn"):t("abOff"),help:"",gen:LANGS[L],disp:t(TH),play:t(S.bub?"bubble":S.mini?"miniP":S.dock?"fix":"float"),data:AB().on?t("abOn"):t("abOff"),acct:ACCT.email||"",ads:"",legal:"",eventos:(window.evReviewBadge?window.evReviewBadge():"")};
+    const sub={tips:TIP().on?t("abOn"):t("abOff"),help:"",gen:LANGS[L],disp:t(TH),play:t(S.bub?"bubble":S.mini?"miniP":S.dock?"fix":"float"),data:AB().on?t("abOn"):t("abOff"),acct:ACCT.email||"",ads:"",legal:"",eventos:(window.evReviewBadge?window.evReviewBadge():""),trofeos:(window.lzRevBadge?window.lzRevBadge():"")};
     if(window.AD&&window.AD.admin===null&&typeof UID!=="undefined"&&UID&&typeof NSX!=="undefined"&&NSX!==":guest")window.adCheck();
     const li=(act,v,icn,c,lbl,val)=>`<button class="srow" data-a="${act}" data-v="${v}"><span class="sic" style="--c:${c}">${ic(icn)}</span><span class="sm1"><b>${t(lbl)}</b></span>${val?`<span class="mut sval">${esc(val)}</span>`:""}${ic("next","flip")}</button>`;
-    $("#app").innerHTML=head("settings")+`<div class="sgl${dir==="back"?" sback":""}"><div class="sgrp">${SCAT.filter(([k])=>(k!=="ads"||(window.AD&&window.AD.admin===true))&&(k!=="eventos"||(window.lgFounder&&window.lgFounder()))&&(k!=="miseventos"||(window.evIsManager&&window.evIsManager()))&&(k!=="legal"||(window.lgFounder&&window.lgFounder()))).map(([k,i,c,l])=>li("scat",k,i,c,l,sub[k])).join("")}</div>
+    $("#app").innerHTML=head("settings")+`<div class="sgl${dir==="back"?" sback":""}"><div class="sgrp">${SCAT.filter(([k])=>(k!=="ads"||(window.AD&&window.AD.admin===true))&&(k!=="eventos"||(window.lgFounder&&window.lgFounder()))&&(k!=="miseventos"||(window.evIsManager&&window.evIsManager()))&&(k!=="legal"||(window.lgFounder&&window.lgFounder()))&&(k!=="trofeos"||(window.AD&&window.AD.admin===true))).map(([k,i,c,l])=>li("scat",k,i,c,l,sub[k])).join("")}</div>
     <div class="sgrp">${li("tab","artist","user","#e8667d","artist",S.artist.name||"")}${li("trash","","trash","#8a8078","trash",S.trash.length?String(S.trash.length):"")}</div></div>`+legal();
     V.flash=null;return;
   }
@@ -3366,6 +3366,7 @@ function setV(){
   C2.data=()=>`<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#c99a3e">${ic("disk")}</span><b>${t("bkT")}</b></div><p>${t("bkWhat")}</p><p class="mut">${t("bkIncl")}</p>${iosSafariTab()?`<p class="bkw">${t("bkIOS")}</p>`:""}<p class="mut bkl" id="stq"></p><div class="bkb"><button class="pri" data-a="bk">${ic("down")}${t("bkExport")}</button><label class="pill">${ic("plus")}${t("bkImport")}<input type="file" accept=".zip,application/zip" data-c="restore" hidden></label></div><p class="mut bkl">${t("bkLast")}: ${abFmt(ABM.file)}</p></div>${abUI()}`;
   C2.ads=()=>{if(!window.AD||window.AD.admin!==true)return `<div class="card"><p class="mut">${window.adx?window.adx("none"):""}</p></div>`;setTimeout(()=>{try{window.adAdminLoad()}catch(e){}},0);return window.adPanel()};
   C2.legal=()=>window.lgPanel?window.lgPanel():`<div class="card"><p class="mut">${t("lgT")}</p></div>`;
+  C2.trofeos=()=>{if(!window.AD||window.AD.admin!==true)return `<div class="card"><p class="mut">${window.lzx?lzx("eNoPermitido"):""}</p></div>`;return window.lzFounderPanel?window.lzFounderPanel():`<div class="card"><p class="mut">${t("trophies")}</p></div>`};
   C2.eventos=()=>window.evAdminPanel?window.evAdminPanel():`<div class="card"><p class="mut">${t("evT")}</p></div>`;
   C2.miseventos=()=>window.evMinePanel?window.evMinePanel():`<div class="card"><p class="mut">${t("evMineT")}</p></div>`;
   $("#app").innerHTML=`<div class="eh"><button class="ib" data-a="sback" aria-label="${t("back")}">${ic("back","flip")}</button><div class="et"><h2>${t(cat[3])}</h2></div><span style="width:40px"></span></div><div class="${dir==="in"?"spush":""}">${C2[cat[0]]()}</div>`;
@@ -8957,6 +8958,7 @@ const FSN=["S","M","L","XL"];
   ${window.lgFounder&&window.lgFounder()?grp(t("evT"),row("scat","eventos","compass","#f0b46a",t("evT"),window.evReviewBadge?window.evReviewBadge():"")):""}
   ${window.evIsManager&&window.evIsManager()?grp(t("evMineT"),row("scat","miseventos","compass","#f0b46a",t("evMineT"),"")):""}
   ${window.AD&&window.AD.admin===true?grp(t("adsT"),row("scat","ads","spark","#f0b46a",t("adsT"),"")):""}
+  ${window.AD&&window.AD.admin===true?grp(t("trophies"),row("scat","trofeos","trophy","#f0b46a",window.lzx?lzx("revT"):t("trophies"),window.lzRevBadge?window.lzRevBadge():"")):""}
   ${window.lgFounder&&window.lgFounder()?grp(t("lgT"),row("scat","legal","file","#f0b46a",t("lgT"),"")):""}
   </div>`+legal();
   V.flash=null;
@@ -12862,7 +12864,117 @@ Object.assign(A,{
     save();render();
   }
 });
-/*LZ-MORE*/
+/* ---------- Panel del fundador: revisión de enlaces y trofeos grandes.
+   Solo existe si AD.admin===true; el servidor además exige
+   es_fundador() en cada función. ---------- */
+const isAdmin=()=>!!(window.AD&&window.AD.admin===true);
+async function lzRevLoad(force){
+  if(!isAdmin()||!cli2()||ST.revBusy)return;
+  if(ST.rev&&!force)return;
+  ST.revBusy=true;
+  try{
+    const r=await cli2().rpc("revisiones_pendientes");
+    if(r.error)throw r.error;
+    ST.rev=r.data||[];ST.revErr=false;ST.revCount=ST.rev.length;
+  }catch(e){ST.rev=ST.rev||[];ST.revErr=true}
+  ST.revBusy=false;
+  if(typeof V!=="undefined"&&V.name==="settings"&&typeof render==="function")render();
+}
+window.lzRevLoad=lzRevLoad;
+window.lzRevBadge=function(){
+  if(!isAdmin())return "";
+  lzRevLoad(false);
+  return ST.revCount?lzx("pendingN",{n:ST.revCount}):"";
+};
+async function lzLinksOf(userId){
+  if(ST.linksOf[userId]!==undefined)return;
+  ST.linksOf[userId]=null;
+  try{
+    const r=await cli2().rpc("enlaces_de_cuenta",{p_user:userId});
+    ST.linksOf[userId]=(r&&!r.error&&r.data)||[];
+  }catch(e){ST.linksOf[userId]=[]}
+  if(typeof V!=="undefined"&&V.name==="settings"&&V.sset==="trofeos"&&typeof render==="function")render();
+}
+function revWho(r){
+  const name=r.name||r.handle||"",handle=r.handle?"@"+r.handle:"";
+  return `<b>${E2(name)}</b>${handle?` <span class="mut">${E2(handle)}</span>`:""}`;
+}
+window.lzFounderPanel=function(){
+  if(!isAdmin())return "";
+  lzRevLoad(false);
+  let h=`<div class="card lzwarn"><p class="mut" style="margin:0;text-align:start">${E2(lzx("revReminder"))}</p></div>`;
+  if(ST.rev===null)return h+`<div class="card"><p class="mut" style="margin:0">${E2(lzx("loading"))}</p></div>`;
+  if(ST.revErr)h+=`<div class="card"><p class="mut" style="margin:0 0 10px">${E2(lzx("loadErr"))}</p><button class="pill" data-a="lzrevretry">${E2(lzx("retry"))}</button></div>`;
+  if(!ST.rev.length)return h+`<div class="card"><p class="mut" style="margin:0">${E2(lzx("revNone"))}</p></div>`;
+  h+=ST.rev.map(r=>{
+    if(r.tipo==="enlace"){
+      const url=/^https:\/\//.test(String(r.url||""))?r.url:"";
+      return `<div class="card lzrev">${revWho(r)}
+      <p>${E2(r.titulo||"")} · ${E2(PLAT[r.plataforma]||r.plataforma||"")}</p>
+      ${r.codigo?`<p class="mut">${E2(lzx("codeIs",{c:r.codigo}))}</p>`:""}
+      ${r.prueba?`<p class="mut">${E2(lzx("saysAt",{m:r.prueba}))}</p>`:""}
+      <label class="fl">${E2(lzx("rejectReason"))}<input data-lzreason="${E2(r.id)}" maxlength="200"></label>
+      <span class="lzacts">${url?`<a class="pill" href="${E2(url)}" target="_blank" rel="noopener noreferrer">${E2(lzx("openLink"))}</a>`:""}
+      <button class="pri" data-a="lzrevok" data-v="${E2(r.id)}">${E2(lzx("approve"))}</button>
+      <button class="pill" data-a="lzrevno" data-v="${E2(r.id)}">${E2(lzx("reject"))}</button></span></div>`;
+    }
+    const links=ST.linksOf[r.user_id];
+    if(links===undefined)lzLinksOf(r.user_id);
+    const linksHTML=links==null?`<p class="mut">${E2(lzx("loading"))}</p>`
+      :`<p class="mut"><b>${E2(lzx("verifiedSongs"))}</b></p>`+(links.length?links.map(e=>{
+          const url=/^https:\/\//.test(String(e.url||""))?e.url:"";
+          return `<div class="lzlink"><span class="sm1"><b>${E2(e.titulo||"")}</b><span class="mut">${E2(PLAT[e.plataforma]||e.plataforma||"")}</span></span>
+          ${url?`<a class="pill xs" href="${E2(url)}" target="_blank" rel="noopener noreferrer">${E2(lzx("openLink"))}</a>`:""}
+          <button class="pill xs" data-a="lzwithdraw" data-v="${E2(e.id)}" data-id="${E2(r.user_id)}">${E2(lzx("withdraw"))}</button></div>`;
+        }).join(""):`<p class="mut">${E2(lzx("noneYet"))}</p>`);
+    return `<div class="card lzrev">${revWho(r)}
+    <p>${E2(lzx("bigTrophy"))}: <b>${E2(lzx(r.trofeo))}</b></p>
+    ${linksHTML}
+    <span class="lzacts"><button class="pri" data-a="lztrook" data-v="${E2(r.trofeo)}" data-id="${E2(r.user_id)}">${E2(lzx("approve"))}</button>
+    <button class="pill" data-a="lztrono" data-v="${E2(r.trofeo)}" data-id="${E2(r.user_id)}">${E2(lzx("reject"))}</button></span></div>`;
+  }).join("");
+  return h;
+};
+async function lzRevDone(userId){
+  ST.rev=null;if(userId)delete ST.linksOf[userId];
+  await lzRevLoad(true);msgOk(lzx("done"));render();
+}
+Object.assign(A,{
+  lzrevretry:()=>{ST.rev=null;ST.revErr=false;lzRevLoad(true);render()},
+  lzrevok:async(id,v,el)=>{
+    if(el)el.disabled=true;
+    try{const r=await cli2().rpc("resolver_enlace",{p_enlace:v,p_ok:true,p_motivo:null});
+      if(r.error)throw r.error;await lzRevDone(null);
+    }catch(e){if(el)el.disabled=false;msgErr(errTxt(e))}
+  },
+  lzrevno:async(id,v,el)=>{
+    const inp=document.querySelector(`[data-lzreason="${CSS.escape(v)}"]`);
+    const motivo=inp?inp.value.trim().slice(0,200):"";
+    if(el)el.disabled=true;
+    try{const r=await cli2().rpc("resolver_enlace",{p_enlace:v,p_ok:false,p_motivo:motivo||null});
+      if(r.error)throw r.error;await lzRevDone(null);
+    }catch(e){if(el)el.disabled=false;msgErr(errTxt(e))}
+  },
+  lztrook:async(id,v,el)=>{
+    if(el)el.disabled=true;
+    try{const r=await cli2().rpc("resolver_trofeo",{p_user:id,p_trofeo:v,p_ok:true});
+      if(r.error)throw r.error;await lzRevDone(id);
+    }catch(e){if(el)el.disabled=false;msgErr(errTxt(e))}
+  },
+  lztrono:async(id,v,el)=>{
+    if(el)el.disabled=true;
+    try{const r=await cli2().rpc("resolver_trofeo",{p_user:id,p_trofeo:v,p_ok:false});
+      if(r.error)throw r.error;await lzRevDone(id);
+    }catch(e){if(el)el.disabled=false;msgErr(errTxt(e))}
+  },
+  lzwithdraw:async(id,v,el)=>{
+    if(el)el.disabled=true;
+    try{const r=await cli2().rpc("resolver_enlace",{p_enlace:v,p_ok:false,p_motivo:null});
+      if(r.error)throw r.error;await lzRevDone(id);
+    }catch(e){if(el)el.disabled=false;msgErr(errTxt(e))}
+  }
+});
+
 })();
 </script><!--/LZ-->
 <script defer src="./teclado.js"></script>
