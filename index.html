@@ -2610,19 +2610,21 @@ const hs=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 const sd=str=>{let a=7;for(let i=0;i<str.length;i++)a=(a*31+str.charCodeAt(i))%9973;return a};
 let WGC={};
 function drawW(){
-  const c=$("#wave"),d=Math.min(devicePixelRatio||1,2),w=c.clientWidth,h=c.clientHeight;if(!w)return;
+  const c=$("#wave");if(!c||pl.hidden||document.hidden||c.offsetParent===null)return;
+  const r=c.getBoundingClientRect();if(r.bottom<=0||r.top>=innerHeight||r.right<=0||r.left>=innerWidth)return;
+  const d=Math.min(devicePixelRatio||1,2),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
   if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
   const g=c.getContext("2d");g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
   const mid=h/2,p=dur()?now()/dur():0,px=p*w,n=peaks.length,MG=Math.min(22,mid*.34),mini=pl.classList.contains("mini");
   if(n>1){
     const E=wenv().e,c3=TH==="light"?"#a88a74":"#ffffff";
-    const LY=[{k:1,f:.33,o:0,v:.9,gr:[col.w1,col.w2,col.w3],lw:1.8},{k:.7,f:.47,o:1.9,v:-1.15,gr:[col.w3,col.w1,col.w2],lw:1.4},{k:.38,f:.22,o:3.1,v:.7,gr:[c3,col.w2,c3],lw:1}];
+    const LY=[{k:1,f:.33,o:0,v:.9,gr:["#38bdf8","#a78bfa","#f472b6","#fb923c","#facc15","#4ade80","#22d3ee"],lw:2},{k:.72,f:.47,o:1.9,v:-1.15,gr:["#f472b6","#fb7185","#f59e0b","#a3e635","#2dd4bf","#818cf8"],lw:1.55},{k:.4,f:.22,o:3.1,v:.7,gr:[c3,"#fde68a",c3],lw:1.05}];
     const PS=LY.map((L,li)=>{
       const P=new Path2D();let x0=0,y0=0;
       for(let i=0;i<n;i++){const x=i/(n-1)*w,tp=Math.min(1,Math.min(i,n-1-i)/16),near=Math.max(0,1-Math.abs(x-px)/(w*.12)),a=Math.min(1,E[li][i]*(1+lvl*2.4*near))*tp,y=mid-a*L.k*(mid-MG)*.95*Math.sin(i*L.f+L.o+wph*L.v);
         if(!i)P.moveTo(x,y);else P.quadraticCurveTo(x0,y0,(x0+x)/2,(y0+y)/2);x0=x;y0=y}
       P.lineTo(x0,y0);
-      const gk="L"+li+"|"+w+"|"+TH;let gr=WGC[gk];if(!gr){gr=g.createLinearGradient(0,0,w,0);gr.addColorStop(0,L.gr[0]);gr.addColorStop(.5,L.gr[1]);gr.addColorStop(1,L.gr[2]);WGC[gk]=gr}
+      const gk="L"+li+"|"+w+"|"+TH;let gr=WGC[gk];if(!gr){gr=g.createLinearGradient(0,0,w,0);L.gr.forEach((cc,ci)=>gr.addColorStop(ci/(L.gr.length-1),cc));WGC[gk]=gr}
       return [P,gr];
     });
     g.lineJoin="round";g.lineCap="round";
