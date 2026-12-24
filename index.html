@@ -10074,6 +10074,7 @@ function pushRoute(){
     if(k==="duel"&&a&&window.openDuel)openDuel(a);
     else if(k==="chain"&&a&&window.ixOpenChain)ixOpenChain(a);
     else if(k==="prof"&&a&&window.lyricOpenPub)lyricOpenPub(a,false);
+    else if(k==="ev"&&a&&window.evOpenEvent)evOpenEvent(a);
     else if(k==="beat"){goArtist();setTimeout(()=>{try{window.ix2Notice&&ix2Notice({kind:"beat"})}catch(e){}},400)}
     else if(k==="opin"||k==="mentor"){goArtist();setTimeout(()=>{try{V.aacc="colab";render();const d=document.querySelector('details.acc[data-k="colab"]');if(d)d.open=true}catch(e){}},400)}
     else if(k==="challenge"){try{A.tab(null,"explore")}catch(e){}}
@@ -10875,7 +10876,25 @@ whenWeek:["Esta semana","This week","本周","هذا الأسبوع","Minggu ini
 whenMonth:["Este mes","This month","本月","هذا الشهر","Bulan ini","Ce mois-ci"],
 placeLbl:["Lugar","Place","地点","المكان","Tempat","Lieu"],
 dateLbl:["Fecha","Date","日期","التاريخ","Tanggal","Date"],
-noEvFilter:["No hay eventos con ese filtro.","No events match that filter.","没有符合该筛选的活动。","لا فعاليات تطابق هذا التصفية.","Tidak ada acara dengan filter itu.","Aucun événement avec ce filtre."]};
+noEvFilter:["No hay eventos con ese filtro.","No events match that filter.","没有符合该筛选的活动。","لا فعاليات تطابق هذا التصفية.","Tidak ada acara dengan filter itu.","Aucun événement avec ce filtre."],
+doors:["Apertura de puertas","Doors open","开门时间","فتح الأبواب","Pintu dibuka","Ouverture des portes"],
+acts:["Actúan","Performing","演出阵容","يقدّم العرض","Tampil","Sur scène"],
+buy:["Comprar entradas","Buy tickets","购票","شراء التذاكر","Beli tiket","Acheter des billets"],
+howPay:["Cómo pagar","How to pay","如何付款","كيفية الدفع","Cara membayar","Comment payer"],
+freeEntry:["Entrada gratuita","Free entry","免费入场","الدخول مجاني","Masuk gratis","Entrée gratuite"],
+noticePay:["Pagas con el método del organizador. Lyricist no cobra ni gestiona las entradas.","You pay with the organiser’s method. Lyricist does not charge for or manage tickets.","通过主办方的方式付款。Lyricist 不收费也不管理门票。","تدفع بطريقة المنظّم. Lyricist لا يتقاضى ولا يدير التذاكر.","Kamu membayar dengan cara penyelenggara. Lyricist tidak memungut bayaran atau mengelola tiket.","Tu paies avec le moyen de l’organisateur. Lyricist n’encaisse pas et ne gère pas les billets."],
+noticeFree:["Lo organiza {o}. Lyricist no gestiona las entradas.","Organised by {o}. Lyricist does not manage tickets.","由{o}主办。Lyricist 不管理门票。","ينظّمه {o}. Lyricist لا يدير التذاكر.","Diselenggarakan oleh {o}. Lyricist tidak mengelola tiket.","Organisé par {o}. Lyricist ne gère pas les billets."],
+noticeFreeNoOrg:["Lyricist no gestiona las entradas.","Lyricist does not manage tickets.","Lyricist 不管理门票。","Lyricist لا يدير التذاكر.","Lyricist tidak mengelola tiket.","Lyricist ne gère pas les billets."],
+qrHint:["Escanéalo desde otro móvil o guárdalo y ábrelo en tu aplicación de pago.","Scan it from another phone, or save it and open it in your payment app.","用另一部手机扫码，或保存后在你的支付应用中打开。","امسحه من هاتف آخر أو احفظه وافتحه في تطبيق الدفع.","Pindai dari ponsel lain, atau simpan dan buka di aplikasi pembayaranmu.","Scanne-le depuis un autre téléphone, ou enregistre-le et ouvre-le dans ton application de paiement."],
+saveImg:["Guardar imagen","Save image","保存图片","حفظ الصورة","Simpan gambar","Enregistrer l’image"],
+copy:["Copiar","Copy","复制","نسخ","Salin","Copier"],
+copied:["Copiado","Copied","已复制","تم النسخ","Tersalin","Copié"],
+viewProfile:["Ver perfil","View profile","查看主页","عرض الملف","Lihat profil","Voir le profil"],
+share:["Compartir","Share","分享","مشاركة","Bagikan","Partager"],
+gone:["Este evento ya no está disponible.","This event is no longer available.","该活动已不存在。","لم تعد هذه الفعالية متاحة.","Acara ini sudah tidak tersedia.","Cet événement n’est plus disponible."],
+fullPoster:["Ver cartel completo","View full poster","查看完整海报","عرض الملصق كاملًا","Lihat poster lengkap","Voir l’affiche entière"],
+orgBy:["Organiza {o}","Organised by {o}","主办：{o}","المنظّم: {o}","Penyelenggara: {o}","Organisé par {o}"],
+pendingLbl:["Entradas todavía no disponibles","Tickets not available yet","门票尚未开售","التذاكر غير متاحة بعد","Tiket belum tersedia","Billets pas encore disponibles"]};
 const evLng=()=>{const i=(typeof S!=="undefined"&&S&&S.lang)|0;return i>=0&&i<6?i:0};
 const evx=(k,p)=>{const a=EVX[k];let s=a?(a[evLng()]||a[0]):k;if(p)for(const n in p)s=s.split("{"+n+"}").join(p[n]);return s};
 const E=esc,icn=(n,c)=>{try{return ic(n,c)}catch(e){return ""}},cli=()=>window.lyricSB||null;
@@ -11146,6 +11165,170 @@ window.evBindAgenda=box=>{
    filas vuelven a enlazarse. */
 const evBind0=window.evBind;
 window.evBind=box=>{evBind0(box);if(EV.filter==="ev")window.evBindAgenda(box)};
+/* Página del evento: cartel, datos, artistas y botón de entradas
+   que lleva al método de pago del organizador. Lyricist nunca
+   cobra, guarda ni gestiona dinero. */
+function evTrack(id){
+  try{if(window.umami)umami.track("evento-entradas",{evento:id})}catch(e){}
+}
+function evOverlay(id,html){
+  const old=document.getElementById(id);if(old)old.remove();
+  const el=document.createElement("div");
+  el.id=id;el.className="xov evov evpage";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");
+  if(evLng()===3)el.dir="rtl";
+  el.innerHTML=`<div class="pvin">${html}</div>`;
+  document.body.appendChild(el);el.classList.add("in");
+  document.documentElement.classList.add("pubopen");
+  el.scrollTop=0;
+  return el;
+}
+function evCloseOverlay(el){
+  if(el)el.remove();
+  const exp=document.getElementById("expv");
+  if(!document.querySelector(".evpage")&&(!exp||exp.hidden))document.documentElement.classList.remove("pubopen");
+}
+async function evBlockedIds(){
+  try{
+    if(!cli()||typeof UID==="undefined"||!UID||NSX===":guest")return new Set();
+    const r=await cli().rpc("my_blocked_ids");
+    return new Set(((r&&r.data)||[]).map(x=>typeof x==="string"?x:((x&&(x.my_blocked_ids||x.id))||"")));
+  }catch(e){return new Set()}
+}
+async function evArtistsHTML(ev){
+  const arts=Array.isArray(ev.artistas)?ev.artistas:[];
+  if(!arts.length)return "";
+  const ids=arts.map(a=>a&&a.u).filter(u=>/^[0-9a-f-]{36}$/.test(String(u||"")));
+  let profs=new Map(),blocked=new Set();
+  if(ids.length&&cli()){
+    try{
+      const [r,b]=await Promise.all([
+        cli().from("profiles").select("user_id,handle,name,genre,photo").in("user_id",ids).eq("is_public",true),
+        evBlockedIds()]);
+      blocked=b;
+      (r.data||[]).forEach(p=>{if(p.handle&&!blocked.has(p.user_id))profs.set(p.user_id,p)});
+    }catch(e){}
+  }
+  const rows=arts.map(a=>{
+    const name=String((a&&a.n)||"").trim();if(!name)return "";
+    const p=a.u?profs.get(a.u):null;
+    if(!p)return `<div class="evart"><span class="evartav">${icn("note")}</span><span class="sm1"><b dir="auto">${E(name)}</b></span></div>`;
+    const ph=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.photo||"")?p.photo:"";
+    return `<div class="evart"><span class="evartav">${avIn(ph,p.name||name,icn("user"))}</span>
+      <span class="sm1"><b dir="auto">${E(p.name||name)}</b>${p.genre?`<span class="mut" dir="auto">${E(p.genre)}</span>`:""}</span>
+      <button type="button" class="pill evartbtn" data-evprof="${E(p.handle)}">${E(evx("viewProfile"))}</button></div>`;
+  }).join("");
+  return rows?`<section class="evacts"><h3>${E(evx("acts"))}</h3><div class="evartlist">${rows}</div></section>`:"";
+}
+function evTicketHTML(ev){
+  if(ev.estado==="cancelado")return `<p class="evfreelbl">${icn("x")}${E(evx("cancelled"))}</p>`;
+  const price=evPrice(ev);
+  if(ev.pago_tipo==="gratis")return `<p class="evfreelbl">${icn("check")}${E(evx("freeEntry"))}</p>`;
+  if(ev.pago_tipo==="enlace"&&/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[!-~]*)?$/.test(String(ev.pago_url||""))){
+    let dom="";try{dom=new URL(ev.pago_url).hostname}catch(e){}
+    return `<a class="pri evticket" id="evbuy" href="${E(ev.pago_url)}" target="_blank" rel="noopener noreferrer"><span>${E(evx("buy"))}</span>${price?`<b>${E(price)}</b>`:""}</a>
+    ${dom?`<p class="evdom" dir="ltr">${E(dom)}</p>`:""}`;
+  }
+  if(ev.pago_tipo==="qr"||ev.pago_tipo==="texto"){
+    return `<button type="button" class="pri evticket" id="evbuy"><span>${E(evx("howPay"))}</span>${price?`<b>${E(price)}</b>`:""}</button>`;
+  }
+  return `<p class="evfreelbl">${E(evx("pendingLbl"))}</p>`;
+}
+function evSheet(ev){
+  const old=document.getElementById("evsheet");if(old)old.remove();
+  const qr=ev.pago_tipo==="qr"?evImgUrl(ev.pago_qr_path):"";
+  const el=document.createElement("div");
+  el.id="evsheet";el.className="ovc evsheet";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");
+  if(evLng()===3)el.dir="rtl";
+  el.innerHTML=`<div class="ovh"><b>${E(evx("howPay"))}</b><button class="ib sm" id="evsheetx" aria-label="${E(evx("close"))}">${icn("x")}</button></div>
+    ${qr?`<div class="evqrbox"><img src="${E(qr)}" alt="QR" width="260" height="260"></div>`:""}
+    ${ev.pago_texto?`<p class="evpaytxt" dir="auto">${E(ev.pago_texto)}</p>`:""}
+    ${qr?`<p>${E(evx("qrHint"))}</p><button type="button" class="pri evsheetbtn" id="evqrsave">${icn("down")}${E(evx("saveImg"))}</button>`:""}
+    ${ev.pago_tipo==="texto"&&ev.pago_texto?`<button type="button" class="pri evsheetbtn" id="evpaycopy">${icn("copy")}${E(evx("copy"))}</button>`:""}`;
+  document.body.appendChild(el);
+  requestAnimationFrame(()=>el.classList.add("in"));
+  const close=()=>{el.classList.remove("in");setTimeout(()=>el.remove(),350)};
+  el.querySelector("#evsheetx").onclick=close;
+  const save=el.querySelector("#evqrsave");
+  if(save)save.onclick=async()=>{
+    try{
+      const r=await fetch(qr);const blob=await r.blob();
+      const ext=(qr.match(/\.(png|jpg|webp)$/)||[])[1]||"png";
+      const f=new File([blob],"lyricist-evento-qr."+ext,{type:blob.type});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}
+      const u=URL.createObjectURL(blob),a=document.createElement("a");
+      a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(u),4000);
+    }catch(e){try{window.open(qr,"_blank","noopener")}catch(x){}}
+  };
+  const cp=el.querySelector("#evpaycopy");
+  if(cp)cp.onclick=async()=>{
+    try{await navigator.clipboard.writeText(String(ev.pago_texto||""));msgOk(evx("copied"))}
+    catch(e){msg(String(ev.pago_texto||""))}
+  };
+}
+async function evOpenEvent(idOrRow){
+  let ev=null;
+  if(idOrRow&&typeof idOrRow==="object")ev=idOrRow;
+  else{
+    ev=(EV.list||[]).find(x=>x.id===idOrRow)||null;
+    if(!ev&&cli()&&/^[0-9a-f-]{36}$/.test(String(idOrRow||""))){
+      try{
+        const r=await cli().from("eventos").select(EV_COLS).eq("id",idOrRow).maybeSingle();
+        if(!r.error)ev=r.data;
+      }catch(e){}
+    }
+  }
+  if(!ev){
+    const el=evOverlay("evpage",`<div class="pubtop"><button class="ib" id="evback" aria-label="${E(evx("back"))}">${icn("back","flip")}</button><span style="width:40px"></span></div>
+      <div class="card evgone"><p>${E(evx("gone"))}</p></div>`);
+    el.querySelector("#evback").onclick=()=>evCloseOverlay(el);
+    return;
+  }
+  EV.cur=ev;
+  const d=evDay(ev),img=evImgUrl(ev.cartel_path);
+  const venue=[ev.sala,ev.ciudad,evCountryName(ev.pais)].filter(Boolean).join(" · ");
+  const notice=ev.pago_tipo==="gratis"
+    ?(ev.organizador?evx("noticeFree",{o:ev.organizador}):evx("noticeFreeNoOrg"))
+    :evx("noticePay");
+  const el=evOverlay("evpage",`
+    <div class="pubtop"><button class="ib" id="evback" aria-label="${E(evx("back"))}">${icn("back","flip")}</button>
+    <button class="ib" id="evshare" aria-label="${E(evx("share"))}">${icn("share")}</button></div>
+    ${img?`<button type="button" class="evposter" id="evposter" aria-label="${E(evx("fullPoster"))}"><img src="${E(img)}" alt="${E(ev.titulo)}" width="800" height="232"></button>`:""}
+    <h2 class="evtitle" dir="auto">${E(ev.titulo)}</h2>
+    <p class="evwhen">${icn("clock")}<span>${E(d.full)} · ${E(evTime(ev))}</span></p>
+    <p class="evwhere">${icn("pin")}<span dir="auto">${E(venue)}</span></p>
+    ${ev.direccion?`<p class="evaddr mut" dir="auto">${E(ev.direccion)}</p>`:""}
+    ${ev.apertura?`<p class="evdoors">${E(evx("doors"))}: ${E(String(ev.apertura).slice(0,5))}</p>`:""}
+    ${ev.organizador?`<p class="evorg mut" dir="auto">${E(evx("orgBy",{o:ev.organizador}))}</p>`:""}
+    ${ev.descripcion?`<p class="evdesc" dir="auto">${E(ev.descripcion)}</p>`:""}
+    <div id="evarts"></div>
+    <div class="evticketwrap">${evTicketHTML(ev)}<p class="evnotice">${E(notice)}</p></div>`);
+  el.querySelector("#evback").onclick=()=>evCloseOverlay(el);
+  el.querySelector("#evshare").onclick=async()=>{
+    const url="https://lyricist.es/#n=ev:"+ev.id;
+    try{if(navigator.share){await navigator.share({title:String(ev.titulo||"Lyricist"),url});return}}catch(e){if(e&&e.name==="AbortError")return}
+    try{await navigator.clipboard.writeText(url);msgOk(evx("copied"))}catch(e){msg(url)}
+  };
+  const poster=el.querySelector("#evposter");
+  if(poster)poster.onclick=()=>{
+    const full=evOverlay("evfull",`<div class="pubtop"><button class="ib" id="evfullx" aria-label="${E(evx("close"))}">${icn("x")}</button><span style="width:40px"></span></div>
+      <img class="evfullimg" src="${E(img)}" alt="${E(ev.titulo)}">`);
+    full.querySelector("#evfullx").onclick=()=>evCloseOverlay(full);
+  };
+  const buy=el.querySelector("#evbuy");
+  if(buy)buy.addEventListener("click",()=>{
+    evTrack(ev.id);
+    if(ev.pago_tipo==="qr"||ev.pago_tipo==="texto")evSheet(ev);
+  });
+  evArtistsHTML(ev).then(html=>{
+    const box=el.querySelector("#evarts");if(!box||!html)return;
+    box.innerHTML=html;
+    box.querySelectorAll("[data-evprof]").forEach(b=>b.onclick=()=>{
+      if(window.lyricOpenPub)window.lyricOpenPub(b.dataset.evprof,false);
+    });
+  }).catch(()=>{});
+}
+window.evOpenEvent=evOpenEvent;
 window.__ev={EVX,evx,evLng,E,icn,cli,EV,EV_COLS,evPais,evCountryName,evCountryOptions,evHasEvents,evGoExplore};
 })();
 </script>
