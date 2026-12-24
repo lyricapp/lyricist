@@ -4093,19 +4093,41 @@ const TROS=[["first","note",1,R=>R.songs],["w1k","pencil",1000,R=>R.words],["w10
   ["done1","star",1,R=>R.done],["done10","star",10,R=>R.done],["str3","flame",3,R=>R.streak],["str7","flame",7,R=>R.streak],["beat5","wave",5,R=>R.beats],
   ["arch","structure",5,R=>R.tags],["poly","globe",2,R=>Object.keys(R.lang).length],["cover","image",1,R=>R.cov],["night","moon",1,()=>S.st.nt?1:0],["lvl5","trophy",5,R=>R.lvl]];
 const TXP=10;
+/* Trofeos de escritura (los 15 de TROS): se cierran para siempre, sin
+   quitar nada de lo ganado. Antes de cerrar se hace una última
+   comprobación con los datos ya sincronizados, para que quien ya
+   cumplía una condición reciba su trofeo. El cierre se guarda en
+   S.st.trEnd, que viaja con la sincronización de la cuenta. Niveles,
+   XP, rimas, racha y estadísticas no cambian: miden escritura. */
+const TR1={primera:["Primera etapa","First chapter","第一阶段","المرحلة الأولى","Tahap pertama","Première étape"],
+  primeraSub:["Los ganaste escribiendo. Son tuyos para siempre.","You earned them by writing. They are yours forever.","你靠写作赢得了它们。它们永远属于你。","كسبتها بالكتابة. هي لك إلى الأبد.","Kamu mendapatkannya dengan menulis. Itu milikmu selamanya.","Tu les as gagnés en écrivant. Ils sont à toi pour toujours."]};
+const tr1x=k=>{const a=TR1[k],i=(typeof S!=="undefined"&&S&&S.lang)|0;return a[i>=0&&i<6?i:0]||a[0]};
 function trChk(){
-  stInit();const silent=!!S.st.init,R=stCalc(),nw=[];
+  stInit();const R=stCalc();
+  if(S.st.trEnd)return R;
+  const silent=!!S.st.init,nw=[];
   for(let k=0;k<3;k++){let any=false;TROS.forEach(([id,,g,f])=>{if(!S.st.tr[id]&&f(R)>=g){S.st.tr[id]=Date.now();nw.push(id);any=true;S.xp=(S.xp||0)+TXP;R.lvl=rxLvl(S.xp)}});if(!any)break}
   if(silent)S.st.init=0;
-  if(nw.length||silent){S._mt=Date.now();if(!GUEST){try{localStorage.setItem(K2,JSON.stringify(S))}catch(e){}abDirty=true;try{window.lyricPush&&window.lyricPush()}catch(e){}}}
+  /* Cerrar solo cuando la primera sincronización de la sesión ya
+     terminó (invitado: no hay sincronización). Hasta entonces se
+     sigue concediendo como antes, nunca se quita nada. */
+  const close=GUEST||(window.__syncReady&&window.__syncReady());
+  if(close)S.st.trEnd=1;
+  if(nw.length||silent||close){S._mt=Date.now();if(!GUEST){try{localStorage.setItem(K2,JSON.stringify(S))}catch(e){}abDirty=true;try{window.lyricPush&&window.lyricPush()}catch(e){}}}
   if(nw.length&&!silent){rxPop(TXP*nw.length,false);setTimeout(()=>msg(t("trNew")+" · "+nw.map(x=>t("tr_"+x)).join(", ")),450)}
   return R;
 }
 function trQ(){clearTimeout(window._trT);window._trT=setTimeout(()=>{try{trChk()}catch(e){}},2200)}
+/* Si la sincronización termina sin que nadie escriba, cerrar igual:
+   se espera a que esté lista y se hace la última comprobación. */
+(()=>{let n=0;const iv=setInterval(()=>{n++;try{stInit();
+  if(S.st.trEnd||n>300){clearInterval(iv);return}
+  if(GUEST||(window.__syncReady&&window.__syncReady())){trChk();if(S.st.trEnd)clearInterval(iv)}
+}catch(e){}},2000)})();
 const fnum=n=>{try{return Number(n).toLocaleString(LC[L])}catch(e){return String(n)}};
 const fdur=ms=>{const m=Math.round(ms/60000);return m<60?Math.max(1,m)+" "+t("stMin"):Math.floor(m/60)+" "+t("stH")+(m%60?" "+(m%60)+" "+t("stMin"):"")};
-function stCard(){stInit();const xp=S.xp||0,l=rxLvl(xp),n=Object.keys(S.st.tr).length;
-  return `<button class="card stcard" data-a="stats"><span class="sti">${ic("trophy")}</span><span class="sm1"><b>${t("stats")}</b><span class="mut">${t("rxLvl")} ${l} · ${fnum(xp)} XP · ${n}/${TROS.length} ${t("trophies").toLowerCase()}</span></span>${ic("next","flip")}</button>`}
+function stCard(){stInit();const xp=S.xp||0,l=rxLvl(xp);
+  return `<button class="card stcard" data-a="stats"><span class="sti">${ic("trophy")}</span><span class="sm1"><b>${t("stats")}</b><span class="mut">${t("rxLvl")} ${l} · ${fnum(xp)} XP</span></span>${ic("next","flip")}</button>`}
 function stSelTxt(k){const v=(S.st.d[k]||0);let d;try{const [y,m,dd]=k.split("-").map(Number);d=new Date(y,m-1,dd).toLocaleDateString(LC[L],{weekday:"short",day:"numeric",month:"short"})}catch(e){d=k}return `<b>${esc(d)}</b> · ${fnum(v)} ${t("words")}`}
 function statsV(){
   const R=trChk(),xp=S.xp||0,l=rxLvl(xp),lo=5*(l-1)*(l-1),hi=5*l*l,pc=Math.max(0,Math.min(100,(xp-lo)/(hi-lo)*100)),rng=V.str||14;
@@ -4116,7 +4138,7 @@ function statsV(){
   const LN={es:"lgEs",en:"lgEn",zh:"lgZh",ar:"lgAr"};
   const tile=(v,k)=>`<div class="stt"><b>${fnum(v)}</b><small>${t(k)}</small></div>`;
   const songRow=(s,right,bar)=>`<div class="str" data-a="open" data-id="${s.id}" role="button"><span class="tile" style="background:center/cover url(${cov(s)})"></span><span class="sm1"><b>${esc(s.title||t("untitled"))}</b>${bar!=null?`<span class="stbarx"><i style="transform:scaleX(${(bar/100).toFixed(3)})"></i></span>`:""}</span><span class="mut">${right}</span></div>`;
-  const nOk=Object.keys(S.st.tr).length;
+  const oldWon=TROS.filter(([id])=>S.st.tr[id]);
   $("#app").innerHTML=`<div class="eh"><button class="ib" data-a="stback" aria-label="${t("library")}">${ic("back","flip")}</button><div class="et"><h2>${t("stats")}</h2></div><span style="width:40px"></span></div>
   <div class="card sthd"><div class="row"><span class="stlv">${t("rxLvl")} ${l}</span><span class="stxp" id="stxp" data-to="${xp}">${fnum(S.st.xs!=null&&S.st.xs<=xp?S.st.xs:xp)} XP</span></div>
   <div class="stbarx"><i id="stlvb" data-w="${pc.toFixed(1)}"></i></div><span class="mut">${t("rk"+rxRank(l))} · ${fnum(Math.max(0,hi-xp))} XP ${t("stNext")} ${l+1}</span></div>
@@ -4129,7 +4151,7 @@ function statsV(){
   <div class="card"><div class="sth"><h3>${t("stTop")}</h3></div>${top.length?top.map(([s,ms])=>songRow(s,fdur(ms),Math.max(6,ms/tmx*100))).join(""):`<p class="mut">${t("stNone")}</p>`}</div>
   <div class="card"><div class="sth"><h3>${t("stState")}</h3></div><div class="stch">${[0,1,2,3].map(i=>`<span>${t("st"+i)}<b>${R.st[i]||0}</b></span>`).join("")}</div>
   ${Object.keys(R.lang).length?`<div class="sth" style="margin-top:14px"><h3>${t("stLang")}</h3></div><div class="stch">${Object.entries(R.lang).map(([k,v])=>`<span>${t(LN[k]||"stOther")}<b>${v}</b></span>`).join("")}</div>`:""}</div>
-  <div class="card"><div class="sth"><h3>${t("trophies")}</h3><span class="mut">${nOk}/${TROS.length} ${t("stUnl")}</span></div><div class="trg" data-tex="${texSaved()}">${TROS.map(([id,icn,g,f])=>{const ok=!!S.st.tr[id],v=Math.min(g,f(R));return `<div class="tro${ok?" ok":""}" title="${esc(t("trd_"+id))}"><span class="tic">${ic(icn)}</span><b>${t("tr_"+id)}</b><small>${t("trd_"+id)}</small>${ok?"":`<span class="stbarx"><i style="transform:scaleX(${(v/g).toFixed(3)})"></i></span><small>${fnum(v)}/${fnum(g)}</small>`}</div>`}).join("")}</div></div>`;
+  ${oldWon.length?`<div class="card"><div class="sth"><h3>${tr1x("primera")}</h3></div><p class="mut" style="margin:0 0 10px">${tr1x("primeraSub")}</p><div class="trg" data-tex="${texSaved()}">${oldWon.map(([id,icn])=>`<div class="tro ok" title="${esc(t("trd_"+id))}"><span class="tic">${ic(icn)}</span><b>${t("tr_"+id)}</b><small>${t("trd_"+id)}</small></div>`).join("")}</div></div>`:""}`;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=$("#stlvb");if(b)b.style.transform="scaleX("+(+b.dataset.w/100)+")";document.querySelectorAll(".stc .stb i").forEach(el=>{el.style.height=(+el.dataset.hpx||3)+"px"});
     const e=$("#stxp");if(!e)return;const to=+e.dataset.to,fr=S.st.xs!=null&&S.st.xs<=to?S.st.xs:to;S.st.xs=to;if(fr===to)return;const t0=performance.now();
     const f=ts=>{const p=Math.min(1,(ts-t0)/900),v=Math.round(fr+(to-fr)*(1-Math.pow(1-p,3)));if(!document.body.contains(e))return;e.textContent=fnum(v)+" XP";if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}));
@@ -6077,6 +6099,11 @@ function merge(R,L){const o=Object.assign({},R);
   o.songs=byId(R.songs,L.songs,(r,l)=>((l.updated||0)>(r.updated||0)?l:r));
   ["folders","lib","libFolders","trash","favs"].forEach(k=>o[k]=byId(R[k],L[k]));
   o.xp=Math.max(R.xp||0,L.xp||0);
+  try{const rs=R.st||{},ls=L.st||{};
+    o.st=Object.assign({},rs,{d:Object.assign({},ls.d,rs.d),ms:Object.assign({},ls.ms,rs.ms),
+      tr:Object.assign({},ls.tr,rs.tr)});
+    if(rs.trEnd&&ls.trEnd)o.st.trEnd=1;else delete o.st.trEnd;
+  }catch(e){}
   try{const ra=(R.artist||{}),la=(L.artist||{});
     if(la.tex&&(+la.texAt||0)>=(+ra.texAt||0))o.artist=Object.assign({},ra,{tex:la.tex,texAt:la.texAt});
     else if(ra.tex)o.artist=Object.assign({},ra);
