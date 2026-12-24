@@ -2890,3 +2890,7 @@ body.exon #expv{padding-bottom:calc(var(--nv,84px) + var(--pd,0px) + 40px + var(
 #player.lqd:not(.bub)::before{content:"";position:absolute;z-index:-1;left:1px;right:1px;top:50%;height:calc(50% - 1px);
  border-radius:0 0 25px 25px;pointer-events:none;
  background:linear-gradient(180deg,transparent 0,var(--q4) 18px,var(--q5) 100%)}
+/* Sin saltos al acomodarlo: la pieza de cristal no hereda la transición
+   de transform del reproductor flotante (.pl, .45s con muelle), que hacía
+   que cada movimiento del dedo se animara, llegara tarde y rebotara. */
+#player.lqd:not(.bub){transition:opacity .22s var(--ease)!important}
