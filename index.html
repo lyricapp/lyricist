@@ -6340,7 +6340,7 @@ window.pubAcc=()=>{
   ${inp2("tagline","tag",' maxlength="140"')}${inp2("genre","genre",' maxlength="40"')}
   <div class="row"><button class="pill${a.showfol?" on":""}" data-a="pubshowfol" aria-pressed="${a.showfol?"true":"false"}">${icn(a.showfol?"check":"user")}${px2("showfol")}</button></div><p class="mut" style="margin:-2px 0 6px">${px2("showfolN")}</p>
   <label class="fl">${px2("infl")}<input data-i="art:infl" value="${E(a.infl||"")}" maxlength="170" placeholder="${E(px2("inflPh"))}"></label>
-  <label class="fl">${px2("city")}<input data-i="art:city" value="${E(a.city||"")}" maxlength="60" autocomplete="address-level2"></label>
+  <label class="fl">${px2("city")}<input data-i="art:city" value="${E(a.city||"")}" maxlength="60" autocomplete="address-level2"></label>${window.evCountryRow?window.evCountryRow():""}
   <label class="fl">${px2("wlang")}<input data-i="art:wlang" value="${E(a.wlang||"")}" maxlength="40"></label>
   ${ready?`<div class="publink"><span class="mut">${px("link")}</span><code>${E(linkOf(h))}</code><div class="row"><button class="pill" data-a="pubcopy">${icn("copy")}${px("copy")}</button><button class="pill" data-a="pubshare">${icn("share")}${px("share")}</button><button class="pill" data-a="pubqr">${icn("qr")}${px("qr")}</button><button class="pill" data-a="pubview">${icn("eye")}${px("view")}</button></div><div id="pubqr"></div></div>`:""}
   <div class="row"><button class="pill" data-a="pubfind">${icn("search")}${px("find")}</button>${(a.pub||hget()!=null)?`<button class="pill dgr${V.cf==="pubdel"?" on":""}" data-a="pubdel">${icn("trash")}${V.cf==="pubdel"?px("delSure"):px("del")}</button>`:""}</div>
@@ -6359,7 +6359,7 @@ window.pubAcc=()=>{
   <div class="row"><button class="pill${a.showfol?" on":""}" data-a="pubshowfol" aria-pressed="${a.showfol?"true":"false"}">${icn(a.showfol?"check":"user")}${px2("showfol")}</button></div><p class="mut" style="margin:-2px 0 6px">${px2("showfolN")}</p>
   <label class="fl">${px2("writing")}<input data-i="art:writing" value="${E(a.writing||"")}" maxlength="80" placeholder="${E(px2("writingPh"))}"></label>
   <label class="fl">${px2("infl")}<input data-i="art:infl" value="${E(a.infl||"")}" maxlength="170" placeholder="${E(px2("inflPh"))}"></label>
-  <label class="fl">${px2("city")}<input data-i="art:city" value="${E(a.city||"")}" maxlength="60" autocomplete="address-level2"></label>
+  <label class="fl">${px2("city")}<input data-i="art:city" value="${E(a.city||"")}" maxlength="60" autocomplete="address-level2"></label>${window.evCountryRow?window.evCountryRow():""}
   <label class="fl">${px2("wlang")}<input data-i="art:wlang" value="${E(a.wlang||"")}" maxlength="40"></label>
   ${pubTrEditor()}
   ${(socInit(a),"")}<div class="soced"><b>${px("links")}</b><p class="mut">${px2("socN")}</p>${SOC.map(([k,n])=>{const v=a["soc_"+k]||"",on=a["socon_"+k]!==false;return `<div class="socr${v?"":" emp"}${on?"":" off"}"><span class="soci">${socSvg(k)}</span><input data-i="art:soc_${k}" value="${E(v)}" placeholder="${E(n)}${k==="sp"||k==="am"?" · "+px2("socLink"):k==="web"?" · https://…":" · @"+px2("socUser")}" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="url" aria-label="${E(n)}"><button class="socsw${on?" on":""}" data-a="socon" data-v="${k}" role="switch" aria-checked="${on}" aria-label="${E(px2("socShow"))} ${E(n)}"><i></i></button></div>`}).join("")}</div>
@@ -10834,6 +10834,107 @@ try{
   const mo=document.querySelector("#modal");
   if(mo)new MutationObserver(()=>{if(mo.hidden&&window.__pcInModal){window.__pcInModal=false;if(window.pcFadeStop)pcFadeStop(false)}}).observe(mo,{attributes:true,attributeFilter:["hidden"]});
 }catch(e){}
+})();
+</script>
+<script>/* Eventos cerca de ti: país privado, bloque en Explorar, agenda,
+   página del evento y paneles de fundador y gestor. El país vive en
+   S.artist.evpais: viaja dentro de S, que se sincroniza entero en
+   user_data (solo lo lee su dueño), y nunca entra en profiles ni en
+   el perfil público. Como invitado, save() no guarda nada: dura la
+   sesión. Sin GPS, sin permiso de ubicación, sin mirar la IP. */
+(function(){
+const EVX={
+ctryT:["Tu país y ciudad","Your country and city","你的国家和城市","بلدك ومدينتك","Negara dan kotamu","Ton pays et ta ville"],
+choose:["Elige tu país","Choose your country","选择你的国家","اختر بلدك","Pilih negaramu","Choisis ton pays"],
+cityOpt:["Ciudad (opcional)","City (optional)","城市（可选）","المدينة (اختياري)","Kota (opsional)","Ville (facultatif)"],
+whyT:["Para qué sirve","What it is for","用途","لماذا","Untuk apa","À quoi ça sert"],
+why1:["Eventos cerca de ti: en Explorar verás primero los de tu ciudad.","Events near you: in Explore you will see the ones in your city first.","你附近的活动：在“探索”中会先看到你所在城市的活动。","فعاليات بالقرب منك: في «استكشف» سترى أولًا فعاليات مدينتك.","Acara di dekatmu: di Jelajahi kamu akan melihat acara di kotamu lebih dulu.","Événements près de toi : dans Explorer, tu verras d’abord ceux de ta ville."],
+why2:["Tú decides: lo escribes tú, sin GPS. Tu país no aparece en tu perfil, y puedes borrarlo cuando quieras.","You decide: you type it yourself, no GPS. Your country does not appear on your profile, and you can remove it whenever you like.","由你决定：自己填写，不用 GPS。你的国家不会出现在主页上，随时可以删除。","أنت تقرر: تكتبه بنفسك، دون GPS. بلدك لا يظهر في ملفك، ويمكنك حذفه متى شئت.","Kamu yang memutuskan: kamu tulis sendiri, tanpa GPS. Negaramu tidak muncul di profil, dan bisa kamu hapus kapan saja.","Tu décides : tu l’écris toi-même, sans GPS. Ton pays n’apparaît pas sur ton profil, et tu peux le retirer quand tu veux."],
+save:["Guardar","Save","保存","حفظ","Simpan","Enregistrer"],
+saved:["Guardado","Saved","已保存","تم الحفظ","Tersimpan","Enregistré"],
+delCountry:["Borrar país","Remove country","删除国家","حذف البلد","Hapus negara","Retirer le pays"],
+needCountry:["Elige un país para guardar","Choose a country to save","请选择一个国家再保存","اختر بلدًا للحفظ","Pilih negara untuk menyimpan","Choisis un pays pour enregistrer"],
+guestNote:["Como invitado, se guarda solo en esta sesión.","As a guest, it is kept only for this session.","访客模式下只保留在本次会话中。","كضيف، يُحفظ لهذه الجلسة فقط.","Sebagai tamu, hanya disimpan untuk sesi ini.","En invité, il n’est gardé que pour cette session."],
+noEvYet:["Todavía no hay eventos en {p}. Cuando los haya, saldrán aquí.","There are no events in {p} yet. When there are, they will show up here.","{p}暂时还没有活动。有活动时会显示在这里。","لا توجد فعاليات في {p} بعد. عندما توجد ستظهر هنا.","Belum ada acara di {p}. Kalau ada, akan muncul di sini.","Il n’y a pas encore d’événements en {p}. Quand il y en aura, ils apparaîtront ici."],
+close:["Cerrar","Close","关闭","إغلاق","Tutup","Fermer"],
+back:["Volver","Back","返回","رجوع","Kembali","Retour"]};
+const evLng=()=>{const i=(typeof S!=="undefined"&&S&&S.lang)|0;return i>=0&&i<6?i:0};
+const evx=(k,p)=>{const a=EVX[k];let s=a?(a[evLng()]||a[0]):k;if(p)for(const n in p)s=s.split("{"+n+"}").join(p[n]);return s};
+const E=esc,icn=(n,c)=>{try{return ic(n,c)}catch(e){return ""}},cli=()=>window.lyricSB||null;
+const EV={list:null,t:0,any:null,anyT:0,filter:"all",place:"near",when:"next",cur:null,rows:null,rowsT:0,mine:null,edit:null,editRow:null,mgrs:null,prem:null};
+const EV_COLS="id,estado,titulo,descripcion,organizador,cartel_path,pais,ciudad,sala,direccion,dia,hora,apertura,duracion_h,tz,empieza_at,termina_at,precio,moneda,pago_tipo,pago_url,pago_qr_path,pago_texto,artistas,updated_at";
+const evPais=()=>{const p=String((S.artist||{}).evpais||"");return /^[A-Z]{2}$/.test(p)?p:""};
+const EV_CODES="AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(" ");
+function evCountryName(code){
+  try{const dn=new Intl.DisplayNames([LC[evLng()]],{type:"region"});return dn.of(code)||code}catch(e){return code}
+}
+function evCountryOptions(sel){
+  let names=[];
+  try{const dn=new Intl.DisplayNames([LC[evLng()]],{type:"region"});
+    names=EV_CODES.map(c=>[c,dn.of(c)||c]).filter(z=>z[1]&&z[1]!==z[0]);
+  }catch(e){names=EV_CODES.map(c=>[c,c])}
+  names.sort((a,b)=>a[1].localeCompare(b[1],LC[evLng()]));
+  return `<option value="">${E(evx("choose"))}</option>`+names.map(z=>`<option value="${z[0]}"${z[0]===sel?" selected":""}>${E(z[1])}</option>`).join("");
+}
+async function evHasEvents(pais){
+  if(!cli()||!navigator.onLine)return null;
+  try{
+    let q=cli().from("eventos").select("id").in("estado",["publicado","cancelado"]).gt("termina_at",new Date().toISOString()).limit(1);
+    if(pais)q=q.eq("pais",pais);
+    const r=await q;if(r.error)return null;
+    return !!(r.data&&r.data.length);
+  }catch(e){return null}
+}
+function evGoExplore(){
+  if(window.openExplore)window.openExplore();
+  const bd=document.querySelector("#expv #expbody");
+  if(bd&&window._expRefresh)window._expRefresh();
+}
+function evOpenCountry(){
+  const old=document.getElementById("evctry");if(old)old.remove();
+  const a=S.artist||{},sel=evPais();
+  const el=document.createElement("div");
+  el.id="evctry";el.className="xov evov";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");
+  if(evLng()===3)el.dir="rtl";
+  el.innerHTML=`<div class="pvin">
+    <div class="pubtop"><button class="ib" id="evcx" aria-label="${E(evx("back"))}">${icn("back","flip")}</button><b class="ext">${E(evx("ctryT"))}</b><span style="width:40px"></span></div>
+    <div class="card evform">
+      <label class="fl">${E(t("country"))}<select id="evcpais">${evCountryOptions(sel)}</select></label>
+      <label class="fl">${E(evx("cityOpt"))}<input id="evcciudad" maxlength="60" autocomplete="address-level2" value="${E(a.city||"")}"></label>
+      <div class="evwhy"><b>${E(evx("whyT"))}</b><p>${E(evx("why1"))}</p><p>${E(evx("why2"))}</p>${GUEST?`<p>${E(evx("guestNote"))}</p>`:""}</div>
+      <button class="pri evsave" id="evcsave">${icn("check")}${E(evx("save"))}</button>
+      ${sel?`<button class="pill evdel" id="evcdel">${icn("trash")}${E(evx("delCountry"))}</button>`:""}
+    </div></div>`;
+  document.body.appendChild(el);el.classList.add("in");
+  document.documentElement.classList.add("pubopen");
+  const close=()=>{el.remove();if(!document.getElementById("expv")||document.getElementById("expv").hidden)document.documentElement.classList.remove("pubopen")};
+  el.querySelector("#evcx").onclick=close;
+  el.querySelector("#evcsave").onclick=async()=>{
+    const p=el.querySelector("#evcpais").value;
+    if(!/^[A-Z]{2}$/.test(p)){msgErr(evx("needCountry"));return}
+    S.artist=S.artist||{};S.artist.evpais=p;
+    S.artist.city=el.querySelector("#evcciudad").value.trim().slice(0,60);
+    save();
+    EV.list=null;EV.t=0;EV.filter="all";EV.place="near";EV.when="next";
+    close();evGoExplore();
+    const has=await evHasEvents(p);
+    if(has===false)msg(evx("noEvYet",{p:evCountryName(p)}));
+    else msgOk(evx("saved"));
+  };
+  const del=el.querySelector("#evcdel");
+  if(del)del.onclick=()=>{
+    S.artist=S.artist||{};delete S.artist.evpais;save();
+    EV.list=null;EV.t=0;EV.filter="all";
+    close();evGoExplore();
+  };
+}
+window.evOpenCountry=evOpenCountry;
+window.evCountryRow=()=>{
+  const p=evPais();
+  return `<button type="button" class="evctryrow" data-a="evcountry">${icn("globe")}<span class="sm1"><b>${E(evx("ctryT"))}</b><span class="mut">${E(p?evCountryName(p):evx("choose"))}</span></span>${icn("next","flip")}</button>`;
+};
+try{Object.assign(A,{evcountry:()=>evOpenCountry()})}catch(e){}
+window.__ev={EVX,evx,evLng,E,icn,cli,EV,EV_COLS,evPais,evCountryName,evCountryOptions,evHasEvents,evGoExplore};
 })();
 </script>
 <script defer src="./teclado.js"></script>
