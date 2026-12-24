@@ -10927,6 +10927,8 @@ fPayUrl:["Enlace de pago","Payment link","付款链接","رابط الدفع","T
 fPayText:["Texto de pago","Payment text","付款说明","نص الدفع","Teks pembayaran","Texte de paiement"],
 fArtists:["Artistas","Artists","艺人","الفنانون","Artis","Artistes"],
 fPoster:["Cartel","Poster","海报","الملصق","Poster","Affiche"],
+fBg:["Imagen de fondo","Background image","背景图片","صورة الخلفية","Gambar latar","Image de fond"],
+bgHint:["Si la dejas vacía, el fondo adopta el cartel en blur; y al revés. PNG, JPG, WebP, GIF o AVIF.","If left empty, the background adopts the poster blurred, and vice versa. PNG, JPG, WebP, GIF or AVIF.","留空时背景会以模糊方式采用海报，反之亦然。PNG、JPG、WebP、GIF 或 AVIF。","إذا تركتها فارغة، تتبنّى الخلفية الملصق ضبابيًا، والعكس. PNG أو JPG أو WebP أو GIF أو AVIF.","Jika kosong, latar mengadopsi poster dalam blur, dan sebaliknya. PNG, JPG, WebP, GIF, atau AVIF.","Si vide, le fond adopte l’affiche en flou, et inversement. PNG, JPG, WebP, GIF ou AVIF."],
 fQr:["QR de pago","Payment QR","付款二维码","رمز QR للدفع","QR pembayaran","QR de paiement"],
 payPending:["Pendiente","Pending","待定","قيد الانتظار","Menunggu","En attente"],
 payLink:["Enlace","Link","链接","رابط","Tautan","Lien"],
@@ -10993,7 +10995,7 @@ const evLng=()=>{const i=(typeof S!=="undefined"&&S&&S.lang)|0;return i>=0&&i<6?
 const evx=(k,p)=>{const a=EVX[k];let s=a?(a[evLng()]||a[0]):k;if(p)for(const n in p)s=s.split("{"+n+"}").join(p[n]);return s};
 const E=esc,icn=(n,c)=>{try{return ic(n,c)}catch(e){return ""}},cli=()=>window.lyricSB||null;
 const EV={list:null,t:0,any:null,anyT:0,filter:"all",place:"near",when:"next",cur:null,rows:null,rowsT:0,mine:null,edit:null,editRow:null,mgrs:null,prem:null,orgMode:"free",orgSel:null,orgDirty:false,orgFree:""};
-const EV_COLS="id,estado,titulo,descripcion,organizador,cartel_path,pais,ciudad,sala,direccion,dia,hora,apertura,duracion_h,tz,empieza_at,termina_at,precio,moneda,pago_tipo,pago_url,pago_qr_path,pago_texto,artistas,updated_at";
+const EV_COLS="id,estado,titulo,descripcion,organizador,cartel_path,fondo_path,pais,ciudad,sala,direccion,dia,hora,apertura,duracion_h,tz,empieza_at,termina_at,precio,moneda,pago_tipo,pago_url,pago_qr_path,pago_texto,artistas,updated_at";
 const evPais=()=>{const p=String((S.artist||{}).evpais||"");return /^[A-Z]{2}$/.test(p)?p:""};
 const EV_CODES="AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(" ");
 function evCountryName(code){
@@ -11071,6 +11073,13 @@ try{Object.assign(A,{evcountry:()=>evOpenCountry()})}catch(e){}
    nunca rompe ni retrasa las secciones de artistas. */
 const evNrm=v=>String(v||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
 const evImgUrl=p=>/^[0-9a-f-]{36}\/[A-Za-z0-9_-]{8,64}\.(jpg|png|webp)$/.test(String(p||""))?SUPABASE_URL+"/storage/v1/object/public/eventos/"+p:"";
+/* Dos zonas, imagen distinta en cada una: cartel e imagen de
+   fondo. Si una está vacía adopta la otra en blur. */
+function evImgs(ev){
+  const cartel=ev._posterUrl||evImgUrl(ev.cartel_path);
+  const fondo=ev._fondoUrl||evImgUrl(ev.fondo_path);
+  return{main:cartel||fondo,bg:fondo||cartel,mainBlur:!cartel&&!!fondo};
+}
 function evSort(list){
   const myC=evNrm((S.artist||{}).city);
   return (list||[]).slice().sort((a,b)=>{
@@ -11129,10 +11138,10 @@ window.evSigPart=()=>{
   return base+"|"+EV.list.map(x=>x.id+":"+x.estado+":"+(x.updated_at||"")).join(",");
 };
 function evCard(ev){
-  const d=evDay(ev),img=evImgUrl(ev.cartel_path),price=evPrice(ev);
+  const d=evDay(ev),im=evImgs(ev),img=im.main,price=evPrice(ev);
   const place=[ev.sala,ev.ciudad].filter(Boolean).join(" · ");
-  return `<button type="button" class="evk${evBlurAttr(img)}" data-ev="${E(ev.id)}">
-    <span class="evkp">${img?`<img src="${E(img)}" alt="${E(ev.titulo)}" width="210" height="168" loading="lazy">`:`<span class="evkph">${icn("compass")}</span>`}
+  return `<button type="button" class="evk${evBlurAttr(im.bg)}" data-ev="${E(ev.id)}">
+    <span class="evkp">${img?`<img${im.mainBlur?' class="evadopt" ':" "}src="${E(img)}" alt="${E(ev.titulo)}" width="210" height="168" loading="lazy">`:`<span class="evkph">${icn("compass")}</span>`}
     <span class="evbadge"><b>${E(d.day)}</b><small>${E(d.mon)}</small></span>
     ${ev.estado==="cancelado"?`<span class="evcanc">${E(evx("cancelled"))}</span>`:""}</span>
     <span class="evkb"><b dir="auto">${E(ev.titulo)}</b>
@@ -11140,9 +11149,8 @@ function evCard(ev){
     <span class="evkm">${E(d.full)} · ${E(evTime(ev))}</span>
     ${price?`<span class="evkprice">${E(price)}</span>`:""}</span></button>`;
 }
-/* Solo las tarjetas: con cartel, cada tarjeta hereda su propia
-   imagen en blur; la sección y la página no. Sin cartel queda el
-   fondo conceptual de escenario. */
+/* Solo las tarjetas: el fondo es su imagen propia o, si falta,
+   el cartel en blur. Sin ninguna queda el fondo conceptual. */
 function evBlurAttr(img){
   return img&&/^https:\/\//.test(img)?` evhasimg" style="--evblur:url('${img.replace(/'/g,"%27")}')`:"";
 }
@@ -11225,10 +11233,10 @@ function evAgendaList(){
   return list.sort((a,b)=>String(a.empieza_at||a.dia).localeCompare(String(b.empieza_at||b.dia)));
 }
 function evRow(ev){
-  const d=evDay(ev),img=evImgUrl(ev.cartel_path),price=evPrice(ev);
+  const d=evDay(ev),im=evImgs(ev),img=im.main,price=evPrice(ev);
   const place=[ev.sala,ev.ciudad].filter(Boolean).join(" · ");
-  return `<button type="button" class="evrow${evBlurAttr(img)}" data-ev="${E(ev.id)}">
-    <span class="evrp">${img?`<img src="${E(img)}" alt="${E(ev.titulo)}" width="78" height="98" loading="lazy">`:`<span class="evkph">${icn("compass")}</span>`}</span>
+  return `<button type="button" class="evrow${evBlurAttr(im.bg)}" data-ev="${E(ev.id)}">
+    <span class="evrp">${img?`<img${im.mainBlur?' class="evadopt" ':" "}src="${E(img)}" alt="${E(ev.titulo)}" width="78" height="98" loading="lazy">`:`<span class="evkph">${icn("compass")}</span>`}</span>
     <span class="evrb"><span class="evrdate">${E(d.full)} · ${E(evTime(ev))}</span>
     <b dir="auto">${E(ev.titulo)}</b>
     <span class="evrm" dir="auto">${E(place)}${ev.estado==="cancelado"?" · "+E(evx("cancelled")):price?" · "+E(price):""}</span></span>
@@ -11385,7 +11393,7 @@ async function evOpenEvent(idOrRow){
     return;
   }
   EV.cur=ev;
-  const d=evDay(ev),img=ev._posterUrl||evImgUrl(ev.cartel_path);
+  const d=evDay(ev),im=evImgs(ev),img=im.main;
   const venue=[ev.sala,ev.ciudad,evCountryName(ev.pais)].filter(Boolean).join(" · ");
   const notice=ev.pago_tipo==="gratis"
     ?(ev.organizador?evx("noticeFree",{o:ev.organizador}):evx("noticeFreeNoOrg"))
@@ -11393,7 +11401,7 @@ async function evOpenEvent(idOrRow){
   const el=evOverlay("evpage",`
     <div class="pubtop"><button class="ib" id="evback" aria-label="${E(evx("back"))}">${icn("back","flip")}</button>
     <button class="ib" id="evshare" aria-label="${E(evx("share"))}">${icn("share")}</button></div>
-    ${img?`<button type="button" class="evposter" id="evposter" aria-label="${E(evx("fullPoster"))}"><img src="${E(img)}" alt="${E(ev.titulo)}" width="800" height="232"></button>`:""}
+    ${img?`<button type="button" class="evposter" id="evposter" aria-label="${E(evx("fullPoster"))}"><img${im.mainBlur?' class="evadopt" ':" "}src="${E(img)}" alt="${E(ev.titulo)}" width="800" height="232"></button>`:""}
     <h2 class="evtitle" dir="auto">${E(ev.titulo)}</h2>
     <p class="evwhen">${icn("clock")}<span>${E(d.full)} · ${E(evTime(ev))}</span></p>
     <p class="evwhere">${icn("pin")}<span dir="auto">${E(venue)}</span></p>
@@ -11505,7 +11513,7 @@ document.addEventListener("click",e=>{
 });
 /* ---------- formulario compartido fundador/gestor ---------- */
 function evBlank(){
-  return{id:null,estado:"borrador",titulo:"",descripcion:"",organizador:"",cartel_path:null,
+  return{id:null,estado:"borrador",titulo:"",descripcion:"",organizador:"",cartel_path:null,fondo_path:null,
     pais:evPais()||"ES",ciudad:"",sala:"",direccion:"",dia:"",hora:"20:00",apertura:"",
     duracion_h:6,tz:EV_TZ_AUTO[evPais()||"ES"]||"Europe/Madrid",precio:null,moneda:"",
     pago_tipo:"pendiente",pago_url:"",pago_qr_path:null,pago_texto:"",artistas:[]};
@@ -11590,7 +11598,7 @@ function evFormHTML(row,mode){
   try{tzOpts=Intl.supportedValuesOf("timeZone").map(z=>`<option value="${E(z)}">`).join("")}catch(e){}
   const payOpts=[["pendiente","payPending"],["gratis","free"],["enlace","payLink"],["qr","payQr"],["texto","payText"]]
     .map(([v,l])=>`<option value="${v}"${row.pago_tipo===v?" selected":""}>${E(evx(l))}</option>`).join("");
-  const poster=evImgUrl(row.cartel_path),qr=evImgUrl(row.pago_qr_path);
+  const poster=evImgUrl(row.cartel_path),fondo=evImgUrl(row.fondo_path),qr=evImgUrl(row.pago_qr_path);
   const lockedNote=mode==="manager"&&row.estado==="publicado"?`<p class="mut evlock">${E(evx("lockedNote"))}</p>`:"";
   const reviewNote=mode==="manager"&&row.estado==="revision"?`<p class="mut evlock">${E(evx("reviewLock"))}</p>`:"";
   return `<div class="card evform evpanel" id="evform">
@@ -11615,10 +11623,13 @@ function evFormHTML(row,mode){
     ${f("artistas",evx("fArtists"),`<textarea id="evf-artistas" class="nt" rows="3" dir="auto"${dis("artistas")}>${E((row.artistas||[]).map(a=>a.n||"").join("\n"))}</textarea><span class="mut evhint">${E(evx("artistHint"))}</span>`)}
     <div class="evimgrow">
       <label class="fl">${E(evx("fPoster"))}${poster?`<img class="evthumb" src="${E(poster)}" alt="${E(row.titulo)}" width="78" height="98">`:""}
-      <input id="evf-cartel" type="file" accept="image/jpeg,image/png,image/webp"${dis("cartel_path")}>
+      <input id="evf-cartel" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heic,image/heif"${dis("cartel_path")}>
       <span class="mut evhint">${E(evx("posterHint"))}</span></label>
+      <label class="fl">${E(evx("fBg"))}${fondo?`<img class="evthumb" src="${E(fondo)}" alt="" width="98" height="78">`:""}
+      <input id="evf-fondo" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heic,image/heif"${dis("fondo_path")}>
+      <span class="mut evhint">${E(evx("bgHint"))}</span></label>
       <label class="fl">${E(evx("fQr"))}${qr?`<img class="evthumb qr" src="${E(qr)}" alt="QR" width="98" height="98">`:""}
-      <input id="evf-qr" type="file" accept="image/jpeg,image/png,image/webp"${dis("pago_qr_path")}></label>
+      <input id="evf-qr" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heic,image/heif"${dis("pago_qr_path")}></label>
     </div>${lockedNote}
     <div id="evformmsg" aria-live="polite"></div>
     <div class="evacts2" id="evformacts"></div>
@@ -11733,7 +11744,7 @@ async function evResolveArtists(lines){
   return out;
 }
 async function evResize(file,kind){
-  if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("imgBad");
+  if(!["image/jpeg","image/png","image/webp","image/gif","image/avif","image/heic","image/heif"].includes(file.type))throw new Error("imgBad");
   let bmp;
   try{bmp=await createImageBitmap(file)}
   catch(e){
@@ -11753,8 +11764,8 @@ async function evResize(file,kind){
     const g=c.getContext("2d");
     if(kind==="qr"){g.fillStyle="#ffffff";g.fillRect(0,0,w,h)}
     g.drawImage(bmp,0,0,w,h);
-    const type=kind==="qr"?"image/png":"image/jpeg";
-    const blob=await new Promise(ok=>c.toBlob(ok,type,kind==="qr"?undefined:0.85));
+    const type=(kind==="qr"||file.type==="image/png")?"image/png":"image/jpeg";
+    const blob=await new Promise(ok=>c.toBlob(ok,type,type==="image/png"?undefined:0.85));
     if(blob&&blob.size<1572864)return blob;
     scale*=0.75;
   }
@@ -11766,7 +11777,7 @@ const evRandom=()=>{
 };
 async function evUpload(id,file,kind){
   const blob=await evResize(file,kind);
-  const ext=kind==="qr"?"png":"jpg";
+  const ext=blob.type==="image/png"?"png":"jpg";
   const path=id+"/"+evRandom()+"."+ext;
   const r=await cli().storage.from("eventos").upload(path,blob,
     {contentType:blob.type,upsert:false,cacheControl:"604800"});
@@ -11775,7 +11786,7 @@ async function evUpload(id,file,kind){
 }
 function evPayload(row,estado){
   return{estado,titulo:row.titulo,descripcion:row.descripcion,organizador:row.organizador,
-    cartel_path:row.cartel_path||null,pais:row.pais,ciudad:row.ciudad,sala:row.sala,
+    cartel_path:row.cartel_path||null,fondo_path:row.fondo_path||null,pais:row.pais,ciudad:row.ciudad,sala:row.sala,
     direccion:row.direccion,dia:row.dia,hora:row.hora,apertura:row.apertura,
     duracion_h:row.duracion_h,tz:row.tz,precio:row.precio,moneda:row.moneda,
     pago_tipo:row.pago_tipo,pago_url:row.pago_url,pago_qr_path:row.pago_qr_path||null,
@@ -11787,7 +11798,7 @@ async function evSaveFlow(target,mode){
   const bad=evValidate(row);
   if(bad){if(msgBox)msgBox.innerHTML=`<p class="mut evformerr">${E(bad)}</p>`;msgErr(bad);return null}
   row.artistas=(mode==="manager"&&(EV.editRow.estado==="publicado"||EV.editRow.estado==="revision"))?(EV.editRow.artistas||[]):await evResolveArtists(row._artistLines);
-  const oldPoster=EV.editRow.cartel_path||null,oldQr=EV.editRow.pago_qr_path||null;
+  const oldPoster=EV.editRow.cartel_path||null,oldFondo=EV.editRow.fondo_path||null,oldQr=EV.editRow.pago_qr_path||null;
   let id=EV.editRow.id;
   if(!id){
     const r=await cli().from("eventos").insert(evPayload(row,"borrador")).select(EV_COLS).single();
@@ -11807,19 +11818,23 @@ async function evSaveFlow(target,mode){
     EV.orgDirty=false;
   }
   const posterFile=(document.getElementById("evf-cartel")||{}).files?.[0];
+  const fondoFile=(document.getElementById("evf-fondo")||{}).files?.[0];
   const qrFile=(document.getElementById("evf-qr")||{}).files?.[0];
-  let newPoster=null,newQr=null;
+  let newPoster=null,newFondo=null,newQr=null;
   if(posterFile)newPoster=await evUpload(id,posterFile,"poster");
+  if(fondoFile)newFondo=await evUpload(id,fondoFile,"fondo");
   if(qrFile)newQr=await evUpload(id,qrFile,"qr");
   if(newPoster)row.cartel_path=newPoster;
+  if(newFondo)row.fondo_path=newFondo;
   if(newQr)row.pago_qr_path=newQr;
-  if(newPoster||newQr||target!==EV.editRow.estado){
+  if(newPoster||newFondo||newQr||target!==EV.editRow.estado){
     const r=await cli().from("eventos").update(evPayload(row,target)).eq("id",id).select(EV_COLS).single();
     if(r.error)throw r.error;
     EV.editRow=Object.assign({},r.data);
   }
   const olds=[];
   if(newPoster&&oldPoster&&oldPoster!==newPoster)olds.push(oldPoster);
+  if(newFondo&&oldFondo&&oldFondo!==newFondo)olds.push(oldFondo);
   if(newQr&&oldQr&&oldQr!==newQr)olds.push(oldQr);
   if(olds.length)try{await cli().storage.from("eventos").remove(olds)}catch(e){}
   EV.list=null;EV.t=0;EV.rowsT=0;
@@ -11894,8 +11909,10 @@ function evBindForm(mode){
     const row=evCollect();
     try{row.artistas=(mode==="manager"&&(EV.editRow.estado==="publicado"||EV.editRow.estado==="revision"))?(EV.editRow.artistas||[]):await evResolveArtists(row._artistLines)}catch(e){row.artistas=(row._artistLines||[]).map(n=>({n:n.replace(/^@/,"")}))}
     const pf=(document.getElementById("evf-cartel")||{}).files?.[0];
+    const ff=(document.getElementById("evf-fondo")||{}).files?.[0];
     const qf=(document.getElementById("evf-qr")||{}).files?.[0];
     if(pf)row._posterUrl=URL.createObjectURL(pf);
+    if(ff)row._fondoUrl=URL.createObjectURL(ff);
     if(qf)row._qrUrl=URL.createObjectURL(qf);
     if(!row.id)row.id="00000000-0000-0000-0000-000000000000";
     evOpenEvent(row);
@@ -11931,7 +11948,7 @@ function evBindForm(mode){
       const row=EV.editRow;
       const r=await cli().from("eventos").delete().eq("id",row.id);
       if(r.error)throw r.error;
-      const files=[row.cartel_path,row.pago_qr_path].filter(Boolean);
+      const files=[row.cartel_path,row.fondo_path,row.pago_qr_path].filter(Boolean);
       if(files.length)try{await cli().storage.from("eventos").remove(files)}catch(e){}
       EV.editRow=null;EV.list=null;EV.t=0;EV.rowsT=0;
       const wrap=document.getElementById("evformwrap");if(wrap)wrap.innerHTML="";

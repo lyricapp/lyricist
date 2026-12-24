@@ -6,7 +6,8 @@ create table public.eventos (
   titulo text not null check (char_length(btrim(titulo)) between 1 and 80),
   descripcion text check (char_length(descripcion) <= 800),
   organizador text check (char_length(organizador) <= 80),
-  cartel_path text check (cartel_path ~ '^[0-9a-f-]{36}/[A-Za-z0-9_-]{8,64}\.(jpg|webp)$'),
+  cartel_path text check (cartel_path ~ '^[0-9a-f-]{36}/[A-Za-z0-9_-]{8,64}\.(jpg|png|webp)$'),
+  fondo_path text check (fondo_path ~ '^[0-9a-f-]{36}/[A-Za-z0-9_-]{8,64}\.(jpg|png|webp)$'),
   pais text not null check (pais ~ '^[A-Z]{2}$'),
   ciudad text not null check (char_length(btrim(ciudad)) between 1 and 60),
   sala text check (char_length(sala) <= 80),
@@ -32,7 +33,7 @@ create table public.eventos (
   constraint eventos_precio_moneda check (precio is null or precio = 0 or moneda is not null),
   constraint eventos_listo check (
     estado in ('borrador','cancelado') or (
-      cartel_path is not null and sala is not null and case pago_tipo
+      (cartel_path is not null or fondo_path is not null) and sala is not null and case pago_tipo
         when 'gratis' then precio = 0
         when 'enlace' then pago_url is not null
         when 'qr'     then pago_qr_path is not null
@@ -161,12 +162,12 @@ create policy evento_gestores_propios on public.evento_gestores for select to au
   using (user_id = (select auth.uid()));
 
 revoke all on public.eventos, public.evento_gestores from public, anon, authenticated;
-grant select (id,estado,titulo,descripcion,organizador,cartel_path,pais,ciudad,sala,direccion,dia,hora,apertura,duracion_h,tz,
+grant select (id,estado,titulo,descripcion,organizador,cartel_path,fondo_path,pais,ciudad,sala,direccion,dia,hora,apertura,duracion_h,tz,
   empieza_at,termina_at,precio,moneda,pago_tipo,pago_url,pago_qr_path,pago_texto,artistas,updated_at)
   on public.eventos to anon, authenticated;
-grant insert (estado,titulo,descripcion,organizador,cartel_path,pais,ciudad,sala,direccion,dia,hora,apertura,duracion_h,tz,
+grant insert (estado,titulo,descripcion,organizador,cartel_path,fondo_path,pais,ciudad,sala,direccion,dia,hora,apertura,duracion_h,tz,
   precio,moneda,pago_tipo,pago_url,pago_qr_path,pago_texto,artistas) on public.eventos to authenticated;
-grant update (estado,titulo,descripcion,organizador,cartel_path,pais,ciudad,sala,direccion,dia,hora,apertura,duracion_h,tz,
+grant update (estado,titulo,descripcion,organizador,cartel_path,fondo_path,pais,ciudad,sala,direccion,dia,hora,apertura,duracion_h,tz,
   precio,moneda,pago_tipo,pago_url,pago_qr_path,pago_texto,artistas) on public.eventos to authenticated;
 grant delete on public.eventos to authenticated;
 grant select on public.evento_gestores to authenticated;
