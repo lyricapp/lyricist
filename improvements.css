@@ -2309,7 +2309,7 @@ body[data-view="settings"] .evpanel,body[data-view="settings"] .evform{padding:1
 .evorgpane{display:grid;gap:8px;min-width:0}
 .evorgpane[hidden]{display:none!important}
 .evorgsel:empty{display:none}
-.evorgsel .evmgrresrow{cursor:default}
+.evorgsel .evmgrresrow{cursor:pointer}
 @media (prefers-reduced-motion:reduce){.evorgseg button:active{transform:none}}
 
 /* Eventos, cuadre de raíz (2026-12-24): una sola escala para toda
@@ -2698,3 +2698,22 @@ body[data-view="settings"] .evpanel,body[data-view="settings"] .evform{
 
 /* Imagen adoptada de la otra zona: entra en blur. */
 .evon .evkp img.evadopt,.evon .evrp img.evadopt,.evposter img.evadopt{filter:blur(14px) saturate(1.15);transform:scale(1.12)}
+/* Estadísticas de evento: desplegable y gráficas de barras de la casa */
+.evstats{margin-top:14px;border:1px solid var(--line);border-radius:20px;background:var(--surf);padding:6px 14px 14px}
+.evstats summary{display:flex;align-items:center;gap:10px;min-height:52px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+.evstats summary::-webkit-details-marker{display:none}
+.evstats summary b{flex:1}
+.evstats[open ] .evstatarrow{transform:rotate(90deg)}
+.evstatarrow{transition:transform .18s var(--ease,ease)}
+.evstatsbody{display:flex;flex-direction:column;gap:12px}
+.evbars{display:flex;flex-direction:column;gap:8px}
+.evbarrow{display:flex;align-items:center;gap:10px;min-height:28px}
+.evbarlbl{flex:0 0 34%;min-width:0;overflow-wrap:anywhere;font-size:.9rem}
+.evbartrack{flex:1;height:14px;border-radius:999px;background:color-mix(in srgb,var(--fg) 8%,transparent);position:relative;overflow:hidden}
+.evbartrack i{position:absolute;inset-inline-start:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,var(--ac),color-mix(in srgb,var(--ac) 55%,#fff))}
+.evbartrack u{position:absolute;inset-inline-start:0;bottom:0;height:5px;border-radius:999px;background:var(--fg);opacity:.55}
+.evbarval{flex:none;font-size:.9rem}
+.evstatnums{display:flex;flex-wrap:wrap;gap:10px}
+.evstatnums span{flex:1 1 30%;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:16px;background:color-mix(in srgb,var(--ac) 8%,var(--surf));text-align:center}
+.evstatnums small{color:var(--mut);font-size:.78rem;line-height:1.3}
+@media (prefers-reduced-motion:reduce){.evstatarrow{transition:none}}

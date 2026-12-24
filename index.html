@@ -10079,6 +10079,7 @@ function pushRoute(){
     else if(k==="chain"&&a&&window.ixOpenChain)ixOpenChain(a);
     else if(k==="prof"&&a&&window.lyricOpenPub)lyricOpenPub(a,false);
     else if(k==="ev"&&a&&window.evOpenEvent)evOpenEvent(a);
+    else if(k==="evmine"&&window.evOpenMine)evOpenMine(a);
     else if(k==="beat"){goArtist();setTimeout(()=>{try{window.ix2Notice&&ix2Notice({kind:"beat"})}catch(e){}},400)}
     else if(k==="opin"||k==="mentor"){goArtist();setTimeout(()=>{try{V.aacc="colab";render();const d=document.querySelector('details.acc[data-k="colab"]');if(d)d.open=true}catch(e){}},400)}
     else if(k==="challenge"){try{A.tab(null,"explore")}catch(e){}}
@@ -10912,6 +10913,31 @@ orgFree:["Nombre libre","Free name","自由填写名称","اسم حر","Nama beb
 orgUser:["Usuario Lyricist","Lyricist user","Lyricist 用户","مستخدم Lyricist","Pengguna Lyricist","Utilisateur Lyricist"],
 orgFreeHint:["Escribe el nombre que se verá, por ejemplo Lyricist. No se asigna a nadie.","Type the name people will see, for example Lyricist. Nobody is assigned.","写下大家会看到的名称，例如 Lyricist。不会指派给任何人。","اكتب الاسم الذي سيظهر، مثل Lyricist. لن يُعيَّن لأحد.","Tulis nama yang akan terlihat, misalnya Lyricist. Tidak ditetapkan ke siapa pun.","Écris le nom qui s’affichera, par exemple Lyricist. Personne n’est assigné."],
 orgUserHint:["Al guardar, esta persona podrá editar solo este evento; no podrá publicarlo.","When you save, this person will be able to edit only this event; they will not be able to publish it.","保存后，此人只能编辑这个活动，不能发布。","عند الحفظ، سيتمكن هذا الشخص من تحرير هذه الفعالية فقط؛ ولن يتمكن من نشرها.","Saat disimpan, orang ini hanya bisa mengedit acara ini; ia tidak bisa menerbitkannya.","À l’enregistrement, cette personne pourra modifier uniquement cet événement ; elle ne pourra pas le publier."],
+statsT:["Estadísticas","Statistics","统计","الإحصائيات","Statistik","Statistiques"],
+statsTraffic:["Tráfico por día","Traffic by day","每日流量","الحركة حسب اليوم","Lalu lintas per hari","Trafic par jour"],
+statsCountry:["Por país","By country","按国家","حسب البلد","Per negara","Par pays"],
+statsAccess:["Accesos y entradas","Views and tickets","访问与购票","الزيارات والتذاكر","Kunjungan dan tiket","Visites et billets"],
+statsViews:["Accesos","Views","访问","زيارات","Kunjungan","Visites"],
+statsTickets:["Toques en entradas","Ticket taps","点击购票","نقرات التذاكر","Ketukan tiket","Touches billets"],
+statsNoTickets:["Sin tocar entradas","No ticket tap","未点击购票","بلا نقر على التذاكر","Tanpa ketuk tiket","Sans toucher aux billets"],
+statsNoData:["Todavía no hay datos. Saldrán cuando la gente abra el evento publicado.","No data yet. It will appear when people open the published event.","尚无数据。有人打开已发布活动后会显示。","لا بيانات بعد. ستظهر عندما يفتح الناس الفعالية المنشورة.","Belum ada data. Akan muncul saat orang membuka acara terbit.","Pas encore de données. Elles viendront quand on ouvrira l’événement publié."],
+statsAuthT:["Quién puede ver estas estadísticas","Who can see these statistics","谁可以查看这些统计","من يمكنه رؤية هذه الإحصائيات","Siapa yang bisa melihat statistik ini","Qui peut voir ces statistiques"],
+statsAuthHint:["Autoriza a cualquier cuenta: verá todas las estadísticas de este evento, sin poder editarlo.","Authorise any account: they will see all statistics for this event, without editing it.","授权任意账户：可查看该活动的全部统计，但不能编辑。","فوّض أي حساب: سيرى كل إحصائيات هذه الفعالية دون تحريرها.","Otorisasi akun mana pun: ia melihat semua statistik acara ini, tanpa mengeditnya.","Autorise n’importe quel compte : il verra toutes les statistiques de cet événement, sans le modifier."],
+statsNone:["Solo tú.","Only you.","只有你。","أنت فقط.","Hanya kamu.","Toi seulement."],
+statsInviteOk:["Acceso a estadísticas enviado: lo verá en su campana.","Statistics access sent: they will see it in their bell.","统计访问已发送：对方会在铃铛里看到。","أُرسل الوصول إلى الإحصائيات: سيراه في الجرس.","Akses statistik terkirim: ia akan melihatnya di lonceng.","Accès aux statistiques envoyé : elle le verra dans sa cloche."],
+statsKind:["te ha dado acceso a las estadísticas de un evento","gave you access to an event’s statistics","已让你查看一个活动的统计","منحك الوصول إلى إحصائيات فعالية","memberimu akses ke statistik acara","t’a donné accès aux statistiques d’un événement"],
+statsConv:["Conversión a entradas","Ticket conversion","购票转化","التحويل إلى التذاكر","Konversi tiket","Conversion billets"],
+statsTopCountry:["País con más accesos","Top country","访问最多的国家","البلد الأكثر زيارة","Negara teratas","Pays principal"],
+statsBestDay:["Mejor día","Best day","最佳日期","أفضل يوم","Hari terbaik","Meilleur jour"],
+statsTipLow:["Para el siguiente: pocos tocan entradas; prueba cartel más claro, precio visible y sala/ciudad arriba.","For the next one: few tap tickets; try a clearer poster, visible price and venue/city up top.","下一次：点击购票的人少；试试更清晰的海报、可见价格和靠前的场地/城市。","للتالية: قليلون ينقرون التذاكر؛ جرّب ملصقًا أوضح وسعرًا ظاهرًا والقاعة/المدينة في الأعلى.","Untuk berikutnya: sedikit yang mengetuk tiket; coba poster lebih jelas, harga terlihat, tempat/kota di atas.","Pour le prochain : peu touchent aux billets ; affiche plus claire, prix visible, salle/ville en haut."],
+statsTipCountry:["Para el siguiente: concentra la promoción en {c}, de donde viene casi todo el tráfico.","For the next one: focus promotion on {c}, where most traffic comes from.","下一次：把推广集中在{c}，大部分流量来自那里。","للتالية: ركّز الترويج على {c}، مصدر معظم الحركة.","Untuk berikutnya: fokuskan promosi ke {c}, sumber sebagian besar lalu lintas.","Pour le prochain : concentre la promotion sur {c}, d’où vient l’essentiel du trafic."],
+statsTipDay:["Para el siguiente: anuncia con la misma antelación que el {d}, tu mejor día.","For the next one: announce with the same lead time as {d}, your best day.","下一次：按{d}的提前量宣传，那是你最好的一天。","للتالية: أعلن بنفس مهلة {d}، أفضل أيامك.","Untuk berikutnya: umumkan dengan jeda yang sama seperti {d}, hari terbaikmu.","Pour le prochain : annonce avec le même délai que le {d}, ton meilleur jour."],
+noCountry:["Sin país elegido","No country chosen","未选国家","بلا بلد مختار","Tanpa negara","Sans pays choisi"],
+selTapOff:["Seleccionado. Tócalo para quitarlo y buscar de nuevo.","Selected. Tap to remove and search again.","已选中。点按可取消并重新搜索。","محدَّد. المسه لإزالته والبحث من جديد.","Terpilih. Ketuk untuk menghapus dan mencari lagi.","Sélectionné. Touche pour retirer et chercher à nouveau."],
+inviteKind:["te invita a organizar un evento","invited you to organise an event","邀请你主办一个活动","يدعوك لتنظيم فعالية","mengundangmu menyelenggarakan acara","t’invite à organiser un événement"],
+inviteOk:["Invitación enviada: lo verá en su campana y tendrá el panel de Eventos en Ajustes.","Invitation sent: they will see it in their bell and get the Events panel in Settings.","邀请已发送：对方会在铃铛里看到，并在设置中获得活动面板。","أُرسلت الدعوة: سيراها في الجرس وسيظهر له لوحة الفعاليات في الإعدادات.","Undangan terkirim: ia akan melihatnya di lonceng dan mendapat panel Acara di Pengaturan.","Invitation envoyée : elle la verra dans sa cloche et aura le panneau Événements dans les réglages."],
+untitledEv:["Evento sin título","Untitled event","无标题活动","فعالية بلا عنوان","Acara tanpa judul","Événement sans titre"],
+noDateEv:["Sin fecha todavía","No date yet","尚无日期","لا تاريخ بعد","Belum ada tanggal","Pas encore de date"],
 orgNeedPick:["Elige una persona de la lista o vuelve a nombre libre.","Choose a person from the list or go back to a free name.","从列表中选择一个人，或改回自由填写名称。","اختر شخصًا من القائمة أو عد إلى الاسم الحر.","Pilih seseorang dari daftar atau kembali ke nama bebas.","Choisis une personne dans la liste ou reviens au nom libre."],
 fVenue:["Sala","Venue","场地","القاعة","Tempat acara","Salle"],
 fAddr:["Dirección","Address","地址","العنوان","Alamat","Adresse"],
@@ -11285,8 +11311,21 @@ window.evBind=box=>{evBind0(box);if(EV.filter==="ev")window.evBindAgenda(box)};
 /* Página del evento: cartel, datos, artistas y botón de entradas
    que lleva al método de pago del organizador. Lyricist nunca
    cobra, guarda ni gestiona dinero. */
+function evStat(tipo,id){
+  try{
+    if(!cli()||!navigator.onLine||!/^[0-9a-f-]{36}$/.test(String(id||"")))return;
+    if(tipo==="vista"){
+      EV.statSeen=EV.statSeen||new Set();
+      if(EV.statSeen.has(id))return;
+      EV.statSeen.add(id);
+    }
+    const r=cli().rpc("registrar_evento_stat",{p_evento:id,p_tipo:tipo,p_pais:evPais()||""});
+    if(r&&r.then)r.then(()=>{},()=>{});
+  }catch(e){}
+}
 function evTrack(id){
   try{if(window.umami)umami.track("evento-entradas",{evento:id})}catch(e){}
+  evStat("entradas",id);
 }
 function evOverlay(id,html){
   const old=document.getElementById(id);if(old)old.remove();
@@ -11402,6 +11441,7 @@ async function evOpenEvent(idOrRow){
     return;
   }
   EV.cur=ev;
+  if(ev.estado==="publicado")evStat("vista",ev.id);
   const d=evDay(ev),im=evImgs(ev),img=im.main;
   const venue=[ev.sala,ev.ciudad,evCountryName(ev.pais)].filter(Boolean).join(" · ");
   const notice=ev.pago_tipo==="gratis"
@@ -11446,6 +11486,153 @@ async function evOpenEvent(idOrRow){
   }).catch(()=>{});
 }
 window.evOpenEvent=evOpenEvent;
+/* Estadísticas del evento: solo el fundador y las cuentas que él
+   autorice (o quien gestiona el evento). Desplegable con gráfica de
+   tráfico, país o accesos/entradas y consejos para el siguiente. */
+function evStatsHTML(ev,founder,open){
+  return `<details class="evstats" data-evstats="${E(ev.id)}"${open?" open":""}>
+    <summary>${icn("chart")||icn("compass")}<b>${E(evx("statsT"))}</b>${icn("next","flip evstatarrow")}</summary>
+    <div class="evstatsbody">
+      <select class="evsel evstatkind" aria-label="${E(evx("statsT"))}">
+        <option value="trafico">${E(evx("statsTraffic"))}</option>
+        <option value="pais">${E(evx("statsCountry"))}</option>
+        <option value="accesos">${E(evx("statsAccess"))}</option>
+      </select>
+      <div class="evstatbox"><p class="mut">…</p></div>
+      ${founder?`<div class="evmgr evstauth"><b>${E(evx("statsAuthT"))}</b>
+        <div class="evstlist"><p class="mut">…</p></div>
+        <div class="sbx exq evmgrsearch">${icn("search")}<input class="evstsearch" type="search" placeholder="${E(evx("mgrSearchPh"))}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="${E(evx("mgrSearchPh"))}"></div>
+        <div class="evstres evmgrres"></div>
+        <div class="evstsel evorgsel"></div>
+        <div class="row evmgrrow"><button type="button" class="pri evstassign" disabled>${icn("check")}${E(evx("assign"))}</button></div>
+        <p class="mut evhint">${E(evx("statsAuthHint"))}</p></div>`:""}
+    </div></details>`;
+}
+function evStatBars(rows){
+  const max=Math.max(1,...rows.map(r=>r.v));
+  return `<div class="evbars">${rows.map(r=>`<div class="evbarrow">
+    <span class="evbarlbl" dir="auto">${E(r.l)}</span>
+    <span class="evbartrack"><i style="width:${Math.max(r.v?4:0,Math.round(r.v/max*100))}%"></i>${r.v2!=null?`<u style="width:${Math.max(r.v2?4:0,Math.round(r.v2/max*100))}%"></u>`:""}</span>
+    <b class="evbarval">${r.v}${r.v2!=null?" · "+r.v2:""}</b></div>`).join("")}</div>`;
+}
+function evStatsPaint(box,rows,kind){
+  const sum=(tipo,f)=>rows.filter(r=>r.tipo===tipo&&(!f||f(r))).reduce((a,r)=>a+(r.n|0),0);
+  const vistas=sum("vista"),entradas=sum("entradas");
+  if(!vistas&&!entradas){box.innerHTML=`<p class="mut">${E(evx("statsNoData"))}</p>`;return}
+  let chart="";
+  if(kind==="pais"){
+    const by={};
+    rows.filter(r=>r.tipo==="vista").forEach(r=>{by[r.pais||""]=(by[r.pais||""]||0)+(r.n|0)});
+    chart=evStatBars(Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,10)
+      .map(([c,v])=>({l:c?evCountryName(c):evx("noCountry"),v})));
+  }else if(kind==="accesos"){
+    chart=evStatBars([
+      {l:evx("statsViews"),v:vistas},
+      {l:evx("statsTickets"),v:entradas},
+      {l:evx("statsNoTickets"),v:Math.max(0,vistas-entradas)}]);
+  }else{
+    const by={};
+    rows.forEach(r=>{by[r.dia]=by[r.dia]||{v:0,e:0};
+      if(r.tipo==="vista")by[r.dia].v+=r.n|0;else by[r.dia].e+=r.n|0});
+    chart=evStatBars(Object.entries(by).sort().slice(-14)
+      .map(([d,x])=>({l:String(d).slice(5),v:x.v,v2:x.e})))
+      +`<p class="mut evhint">${E(evx("statsViews"))} · ${E(evx("statsTickets"))}</p>`;
+  }
+  const conv=vistas?Math.round(entradas/vistas*100):0;
+  const byC={};rows.filter(r=>r.tipo==="vista"&&r.pais).forEach(r=>{byC[r.pais]=(byC[r.pais]||0)+(r.n|0)});
+  const topC=Object.entries(byC).sort((a,b)=>b[1]-a[1])[0];
+  const byD={};rows.filter(r=>r.tipo==="vista").forEach(r=>{byD[r.dia]=(byD[r.dia]||0)+(r.n|0)});
+  const topD=Object.entries(byD).sort((a,b)=>b[1]-a[1])[0];
+  const tips=[];
+  if(vistas>=10&&conv<5)tips.push(evx("statsTipLow"));
+  if(topC&&vistas&&topC[1]/vistas>=0.6)tips.push(evx("statsTipCountry",{c:evCountryName(topC[0])}));
+  if(topD&&Object.keys(byD).length>1)tips.push(evx("statsTipDay",{d:topD[0]}));
+  box.innerHTML=chart+`<div class="evstatnums">
+    <span><b>${vistas}</b><small>${E(evx("statsViews"))}</small></span>
+    <span><b>${entradas}</b><small>${E(evx("statsTickets"))}</small></span>
+    <span><b>${conv}%</b><small>${E(evx("statsConv"))}</small></span>
+    ${topC?`<span><b dir="auto">${E(evCountryName(topC[0]))}</b><small>${E(evx("statsTopCountry"))}</small></span>`:""}
+    ${topD?`<span><b>${E(topD[0])}</b><small>${E(evx("statsBestDay"))}</small></span>`:""}
+    </div>${tips.map(t=>`<p class="mut evhint">${E(t)}</p>`).join("")}`;
+}
+async function evStatsLoad(det){
+  const id=det.dataset.evstats,box=det.querySelector(".evstatbox");
+  if(!box||det.dataset.loaded)return;
+  det.dataset.loaded="1";
+  try{
+    const r=await cli().from("evento_estadisticas").select("dia,tipo,pais,n")
+      .eq("evento_id",id).order("dia",{ascending:true}).limit(1000);
+    if(r.error)throw r.error;
+    det._rows=r.data||[];
+  }catch(e){det._rows=[]}
+  if(!box.isConnected)return;
+  const sel=det.querySelector(".evstatkind");
+  evStatsPaint(box,det._rows,sel?sel.value:"trafico");
+}
+function evBindStats(root,founder){
+  root.querySelectorAll("[data-evstats]").forEach(det=>{
+    if(det.dataset.bound)return;det.dataset.bound="1";
+    const id=det.dataset.evstats;
+    det.addEventListener("toggle",()=>{if(det.open)evStatsLoad(det)});
+    if(det.open)evStatsLoad(det);
+    const sel=det.querySelector(".evstatkind");
+    if(sel)sel.onchange=()=>{const box=det.querySelector(".evstatbox");
+      if(box&&det._rows)evStatsPaint(box,det._rows,sel.value);else evStatsLoad(det)};
+    if(!founder)return;
+    const listBox=det.querySelector(".evstlist");
+    const loadAccess=async()=>{
+      if(!listBox)return;
+      try{
+        const r=await cli().rpc("stats_acceso_evento",{p_evento:id});
+        if(r.error)throw r.error;
+        const rows=r.data||[];
+        if(!listBox.isConnected)return;
+        listBox.innerHTML=rows.length?rows.map(m=>`<div class="evprow"><span class="sm1">
+          <b dir="auto">${E(m.name||m.handle||"")}</b>${m.handle?`<span class="mut">@${E(m.handle)}</span>`:""}</span>
+          <button type="button" class="pill" data-evstdel="${E(m.user_id)}">${E(evx("remove"))}</button></div>`).join("")
+          :`<p class="mut">${E(evx("statsNone"))}</p>`;
+        listBox.querySelectorAll("[data-evstdel]").forEach(b=>b.onclick=async()=>{
+          if(!b.dataset.s){b.dataset.s="1";b.textContent=evx("sureTap");
+            setTimeout(()=>{if(b.isConnected){delete b.dataset.s;b.textContent=evx("remove")}},4000);return}
+          b.disabled=true;
+          try{const q=await cli().rpc("quitar_stats_evento",{p_evento:id,p_user:b.dataset.evstdel});
+            if(q.error)throw q.error;msgOk(evx("removedOk"));loadAccess()}
+          catch(e){msgErr(evErr(e));b.disabled=false}
+        });
+      }catch(e){if(listBox.isConnected)listBox.innerHTML=`<p class="mut">${E(evx("statsNone"))}</p>`}
+    };
+    det.addEventListener("toggle",()=>{if(det.open)loadAccess()});
+    if(det.open)loadAccess();
+    const inp=det.querySelector(".evstsearch"),res=det.querySelector(".evstres"),
+      selBox=det.querySelector(".evstsel"),assign=det.querySelector(".evstassign");
+    let picked=null;
+    const paintSel=()=>{
+      if(!selBox)return;
+      if(!picked){selBox.innerHTML="";if(assign)assign.disabled=true;return}
+      const ph=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(picked.photo||"")?picked.photo:"";
+      selBox.innerHTML=`<button type="button" class="evmgrresrow on" aria-pressed="true" title="${E(evx("selTapOff"))}"><span class="evartav">${avIn(ph,picked.name||picked.handle,icn("user"))}</span><span class="sm1"><b dir="auto">${E(picked.name||picked.handle)}</b><span class="mut">@${E(picked.handle)}${picked.genre?" · "+E(picked.genre):""} · ${E(evx("selTapOff"))}</span></span>${icn("check")}</button>`;
+      const b=selBox.querySelector("button");
+      if(b)b.onclick=()=>{picked=null;paintSel();if(inp)inp.value="";if(res)res.innerHTML=""};
+      if(assign)assign.disabled=false;
+    };
+    evUserSearch(inp,res,{excludeTaken:false,
+      onType:()=>{picked=null;paintSel()},
+      onPick:p=>{picked={handle:p.handle,user_id:p.user_id,name:p.name||"",photo:p.photo||"",genre:p.genre||""};paintSel()}});
+    if(assign)assign.onclick=async()=>{
+      if(!picked)return;
+      assign.disabled=true;
+      try{
+        const r=await cli().rpc("asignar_stats_evento",{p_evento:id,p_handle:picked.handle});
+        if(r.error)throw r.error;
+        if(r.data===true){msgOk(evx("statsInviteOk"));
+          try{window.pushPing&&pushPing(picked.user_id||null,"ev_stats",(EV.editRow&&EV.editRow.titulo)||"",id,"./#n=evmine:"+id)}catch(e){}}
+        else msgOk(evx("assignedOk"));
+        picked=null;paintSel();if(inp)inp.value="";if(res)res.innerHTML="";
+        loadAccess();
+      }catch(e){msgErr(evErr(e));assign.disabled=false}
+    };
+  });
+}
 /* Panel del fundador: crea eventos, asigna quién los administra y
    es el único que publica. El servidor manda; esto solo lo refleja. */
 try{Object.assign(D,{evT:"Eventos|Events|活动|الفعاليات|Acara"});FR.evT="Événements"}catch(e){}
@@ -11484,8 +11671,8 @@ async function evAdminLoad(){
     const r=await cli().from("eventos").select(EV_COLS).order("empieza_at",{ascending:true}).limit(100);
     if(r.error)throw r.error;
     const now=Date.now();
-    const up=(r.data||[]).filter(x=>Date.parse(x.termina_at)>now);
-    const past=(r.data||[]).filter(x=>Date.parse(x.termina_at)<=now).reverse();
+    const up=(r.data||[]).filter(x=>!x.termina_at||Date.parse(x.termina_at)>now);
+    const past=(r.data||[]).filter(x=>x.termina_at&&Date.parse(x.termina_at)<=now).reverse();
     EV.rows=up.concat(past);EV.rowsT=Date.now();
     EV.revCount=(r.data||[]).filter(x=>x.estado==="revision").length;
   }catch(e){EV.rows=EV.rows||[]}
@@ -11495,8 +11682,8 @@ function evAdminListHTML(){
   if(!EV.rows||!EV.rows.length)return `<p class="mut">${E(evx("noEventsPanel"))}</p>`;
   return EV.rows.map(ev=>{
     const st=evStatus(ev),d=evDay(ev);
-    return `<div class="evprow"><span class="sm1"><b dir="auto">${E(ev.titulo)}</b>
-      <span class="mut">${E(d.full)} · ${E(evTime(ev))} · <span dir="auto">${E(ev.ciudad)}</span></span>
+    return `<div class="evprow"><span class="sm1"><b dir="auto">${E(ev.titulo||evx("untitledEv"))}</b>
+      <span class="mut">${E(d.full||evx("noDateEv"))}${evTime(ev)?" · "+E(evTime(ev)):""}${ev.ciudad?` · <span dir="auto">${E(ev.ciudad)}</span>`:""}</span>
       <span class="evst ${st[1]}">${E(evx(st[0]))}</span></span>
       <button type="button" class="pill" data-evedit="${E(ev.id)}">${E(evx("edit"))}</button></div>`;
   }).join("");
@@ -11560,11 +11747,16 @@ function evOrgParse(v){
 function evOrgSelHTML(){
   const sel=EV.orgSel;if(!sel)return "";
   const ph=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(sel.photo||"")?sel.photo:"";
-  return `<div class="evmgrresrow on"><span class="evartav">${avIn(ph,sel.name||sel.handle,icn("user"))}</span><span class="sm1"><b dir="auto">${E(sel.name||sel.handle)}</b><span class="mut">@${E(sel.handle)}${sel.genre?" · "+E(sel.genre):""}</span></span>${icn("check")}</div>`;
+  return `<button type="button" class="evmgrresrow on" id="evorgselbtn" aria-pressed="true" title="${E(evx("selTapOff"))}"><span class="evartav">${avIn(ph,sel.name||sel.handle,icn("user"))}</span><span class="sm1"><b dir="auto">${E(sel.name||sel.handle)}</b><span class="mut">@${E(sel.handle)}${sel.genre?" · "+E(sel.genre):""} · ${E(evx("selTapOff"))}</span></span>${icn("check")}</button>`;
 }
 function evOrgSelPaint(){
   const box=document.getElementById("evorgsel");
-  if(box)box.innerHTML=evOrgSelHTML();
+  if(!box)return;
+  box.innerHTML=evOrgSelHTML();
+  const b=document.getElementById("evorgselbtn");
+  if(b)b.onclick=()=>{EV.orgSel=null;EV.orgDirty=false;evOrgSelPaint();
+    const inp=document.getElementById("evorgsearch");if(inp)inp.value="";
+    const res=document.getElementById("evorgres");if(res)res.innerHTML=""};
 }
 function evOrgSync(){
   const user=EV.orgMode==="user";
@@ -11576,7 +11768,7 @@ function evOrgSync(){
   if(up)up.hidden=!user;
   if(!user){const inp=document.getElementById("evf-organizador");if(inp)inp.value=EV.orgFree||""}
   else{const inp=document.getElementById("evorgsearch");
-    if(inp&&document.activeElement!==inp)inp.value=EV.orgSel?"@"+EV.orgSel.handle:""}
+    if(inp&&EV.orgSel)inp.value=""}
   evOrgSelPaint();
 }
 function evOrgFieldHTML(row,mode,dis){
@@ -11593,7 +11785,7 @@ function evOrgFieldHTML(row,mode,dis){
       <span class="mut evhint">${E(evx("orgFreeHint"))}</span>
     </div>
     <div class="evorgpane" id="evorguserpane"${user?"":" hidden"}>
-      <div class="sbx exq evmgrsearch">${icn("search")}<input id="evorgsearch" type="search" value="${E(EV.orgSel?"@"+EV.orgSel.handle:"")}" placeholder="${E(evx("mgrSearchPh"))}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="${E(evx("mgrSearchPh"))}"></div>
+      <div class="sbx exq evmgrsearch">${icn("search")}<input id="evorgsearch" type="search" value="" placeholder="${E(evx("mgrSearchPh"))}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="${E(evx("mgrSearchPh"))}"></div>
       <div id="evorgres" class="evmgrres"></div>
       <div id="evorgsel" class="evorgsel">${evOrgSelHTML()}</div>
       <span class="mut evhint">${E(evx("orgUserHint"))}</span>
@@ -11646,8 +11838,10 @@ function evFormHTML(row,mode){
       <div id="evmgrlist"><p class="mut">…</p></div>
       <div class="sbx exq evmgrsearch">${icn("search")}<input id="evmgrhandle" type="search" placeholder="${E(evx("mgrSearchPh"))}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="${E(evx("mgrSearchPh"))}"></div>
       <div id="evmgrres" class="evmgrres"></div>
+      <div id="evmgrsel" class="evorgsel"></div>
       <div class="row evmgrrow"><button type="button" class="pri" id="evmgrassign" disabled>${icn("check")}${E(evx("assign"))}</button></div>
       <p class="mut evhint">${E(evx("mgrHint"))} ${E(evx("mgrMax"))}</p></div>`:""}
+    ${mode==="founder"&&row.id?evStatsHTML(row,true,false):""}
   </div>`;
 }
 function evFormActions(row,mode){
@@ -11666,7 +11860,7 @@ function evFormActions(row,mode){
 function evCloseForm(){
   const wrap=document.getElementById("evformwrap");
   if(wrap)wrap.innerHTML="";
-  EV.editRow=null;EV.mgrSel=null;EV.orgMode="free";EV.orgSel=null;EV.orgDirty=false;EV.orgFree="";
+  EV.editRow=null;EV.mgrSel=null;EV.orgMode="free";EV.orgSel=null;EV.orgDirty=false;EV.orgFree="";EV.orgPrevHandle=null;
   const eh=document.querySelector("#app>.eh");
   if(eh)eh.scrollIntoView({block:"start"});
   scrollTo(0,0);
@@ -11676,6 +11870,7 @@ function evOpenForm(row,mode){
   EV.editMode=mode;
   const orgParsed=mode==="founder"?evOrgParse(EV.editRow.organizador):null;
   EV.orgMode=orgParsed?"user":"free";EV.orgSel=orgParsed;EV.orgDirty=false;
+  EV.orgPrevHandle=orgParsed?orgParsed.handle:null;EV.lastInvite=false;
   EV.orgFree=EV.editRow.organizador||"";
   const wrap=document.getElementById("evformwrap");
   if(!wrap)return;
@@ -11683,6 +11878,7 @@ function evOpenForm(row,mode){
   const acts=document.getElementById("evformacts");
   acts.innerHTML=evFormActions(EV.editRow,mode);
   evBindForm(mode);
+  evBindStats(wrap,mode==="founder");
   wrap.scrollIntoView({block:"start",behavior:"smooth"});
   if(mode==="founder"&&EV.editRow.id)evMgrLoad(EV.editRow.id);
   const arts=EV.editRow.artistas||[];
@@ -11706,19 +11902,19 @@ function evPayFieldsSync(){
 function evCollect(){
   const g=id=>{const n=document.getElementById(id);return n?n.value.trim():""};
   const row=Object.assign({},EV.editRow);
-  row.titulo=g("evf-titulo").slice(0,80);
+  row.titulo=g("evf-titulo").slice(0,80)||null;
   row.descripcion=g("evf-descripcion").slice(0,800)||null;
   row.organizador=(EV.editMode==="founder"&&EV.orgMode==="user")
     ?(EV.orgSel?evOrgDisplay(EV.orgSel):null)
     :(g("evf-organizador").slice(0,80)||null);
-  row.pais=g("evf-pais");
-  row.ciudad=g("evf-ciudad").slice(0,60);
+  row.pais=g("evf-pais")||null;
+  row.ciudad=g("evf-ciudad").slice(0,60)||null;
   row.sala=g("evf-sala").slice(0,80)||null;
   row.direccion=g("evf-direccion").slice(0,160)||null;
-  row.dia=g("evf-dia");row.hora=g("evf-hora");
+  row.dia=g("evf-dia")||null;row.hora=g("evf-hora")||null;
   row.apertura=g("evf-apertura")||null;
   row.duracion_h=Math.max(1,Math.min(72,parseInt(g("evf-duracion_h"),10)||6));
-  row.tz=g("evf-tz");
+  row.tz=g("evf-tz")||null;
   const pr=g("evf-precio");
   row.precio=pr===""?null:Number(pr);
   row.moneda=g("evf-moneda").toUpperCase().slice(0,3)||null;
@@ -11729,15 +11925,19 @@ function evCollect(){
   row._artistLines=g("evf-artistas").split("\n").map(s=>s.trim()).filter(Boolean).slice(0,12);
   return row;
 }
-function evValidate(row){
+function evValidate(row,target){
   if(EV.editMode==="founder"&&EV.orgMode==="user"&&!EV.orgSel)return evx("orgNeedPick");
-  if(!row.titulo||!/^[A-Z]{2}$/.test(row.pais)||!row.ciudad||!/^\d{4}-\d{2}-\d{2}$/.test(row.dia)
-     ||!/^\d{2}:\d{2}/.test(row.hora)||!row.tz)return evx("needFields");
-  try{new Intl.DateTimeFormat("en",{timeZone:row.tz})}catch(e){return evx("needFields")}
+  const draft=target==="borrador";
+  if(!draft&&(!row.titulo||!/^[A-Z]{2}$/.test(row.pais||"")||!row.ciudad||!/^\d{4}-\d{2}-\d{2}$/.test(row.dia||"")
+     ||!/^\d{2}:\d{2}/.test(row.hora||"")||!row.tz))return evx("needFields");
+  if(draft&&((row.pais&&!/^[A-Z]{2}$/.test(row.pais))||(row.dia&&!/^\d{4}-\d{2}-\d{2}$/.test(row.dia))
+     ||(row.hora&&!/^\d{2}:\d{2}/.test(row.hora))))return evx("needFields");
+  if(row.tz)try{new Intl.DateTimeFormat("en",{timeZone:row.tz})}catch(e){return evx("needFields")}
   if(row.precio!=null&&(!isFinite(row.precio)||row.precio<0))return evx("needFields");
   if(row.precio>0&&!/^[A-Z]{3}$/.test(row.moneda||""))return evx("needFields");
-  if(row.pago_tipo==="enlace"&&!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[!-~]*)?$/.test(row.pago_url||""))
+  if(row.pago_tipo==="enlace"&&row.pago_url&&!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[!-~]*)?$/.test(row.pago_url))
     return evx("needFields");
+  if(!draft&&row.pago_tipo==="enlace"&&!row.pago_url)return evx("needFields");
   return "";
 }
 async function evResolveArtists(lines){
@@ -11804,9 +12004,13 @@ function evPayload(row,estado){
 async function evSaveFlow(target,mode){
   const msgBox=document.getElementById("evformmsg");
   const row=evCollect();
-  const bad=evValidate(row);
+  const bad=evValidate(row,target);
   if(bad){if(msgBox)msgBox.innerHTML=`<p class="mut evformerr">${E(bad)}</p>`;msgErr(bad);return null}
-  row.artistas=(mode==="manager"&&(EV.editRow.estado==="publicado"||EV.editRow.estado==="revision"))?(EV.editRow.artistas||[]):await evResolveArtists(row._artistLines);
+  EV.lastInvite=false;
+  if(mode==="manager"&&(EV.editRow.estado==="publicado"||EV.editRow.estado==="revision"))row.artistas=EV.editRow.artistas||[];
+  else if(target==="borrador"){try{row.artistas=await evResolveArtists(row._artistLines)}
+    catch(e){row.artistas=row._artistLines.map(n=>({n:n.replace(/^@/,"").slice(0,60)}))}}
+  else row.artistas=await evResolveArtists(row._artistLines);
   const oldPoster=EV.editRow.cartel_path||null,oldFondo=EV.editRow.fondo_path||null,oldQr=EV.editRow.pago_qr_path||null;
   let id=EV.editRow.id;
   if(!id){
@@ -11821,10 +12025,20 @@ async function evSaveFlow(target,mode){
     if(r.error)throw r.error;
     EV.editRow=Object.assign({},r.data);
   }
+  if(mode==="founder"&&EV.orgPrevHandle&&
+     !(EV.orgMode==="user"&&EV.orgSel&&EV.orgSel.handle===EV.orgPrevHandle)){
+    const g=await cli().rpc("gestores_evento",{p_evento:id});
+    const prev=!g.error&&(g.data||[]).find(x=>String(x.handle||"").toLowerCase()===EV.orgPrevHandle);
+    if(prev){const q=await cli().rpc("quitar_gestor_evento",{p_evento:id,p_user:prev.user_id});
+      if(q.error)throw q.error}
+    EV.orgPrevHandle=null;
+  }
   if(mode==="founder"&&EV.orgMode==="user"&&EV.orgSel&&EV.orgDirty){
     const r=await cli().rpc("asignar_gestor_evento",{p_evento:id,p_handle:EV.orgSel.handle});
     if(r.error)throw r.error;
-    EV.orgDirty=false;
+    EV.orgDirty=false;EV.orgPrevHandle=EV.orgSel.handle;
+    if(r.data===true){EV.lastInvite=true;
+      try{window.pushPing&&pushPing(EV.orgSel.user_id||null,"ev_invite",row.titulo||"",id,"./#n=evmine:"+id)}catch(e){}}
   }
   const posterFile=(document.getElementById("evf-cartel")||{}).files?.[0];
   const fondoFile=(document.getElementById("evf-fondo")||{}).files?.[0];
@@ -11850,7 +12064,7 @@ async function evSaveFlow(target,mode){
   return EV.editRow;
 }
 function evAfterSave(okMsg,mode){
-  msgOk(okMsg);
+  msgOk(EV.lastInvite?evx("inviteOk"):okMsg);
   if(mode==="founder")evAdminLoad();else if(window.evMineLoad)window.evMineLoad();
   evOpenForm(EV.editRow,mode);
 }
@@ -11882,7 +12096,7 @@ function evUserSearch(inp,res,opts){
         res.querySelectorAll("[data-evuserpick]").forEach(b=>b.onclick=()=>{
           const p=list.find(x=>x.handle===b.dataset.evuserpick);
           if(!p)return;
-          res.querySelectorAll("[data-evuserpick]").forEach(o=>o.classList.toggle("on",o===b));
+          inp.value="";res.innerHTML="";
           opts.onPick(p);
         });
       }catch(e){if(my===seq&&res.isConnected)res.innerHTML=`<p class="mut evhint">${E(evx("mgrNoRes"))}</p>`}
@@ -11928,7 +12142,7 @@ function evBindForm(mode){
   });
   on("evact-publish",()=>{
     const row=evCollect();
-    const bad=evValidate(row);
+    const bad=evValidate(row,"publicado");
     const msgBox=document.getElementById("evformmsg");
     if(bad){msgErr(bad);return}
     const dest=row.pago_tipo==="enlace"?row.pago_url
@@ -11969,14 +12183,25 @@ function evBindForm(mode){
   const assign=document.getElementById("evmgrassign");
   const mgrIn=document.getElementById("evmgrhandle"),mgrRes=document.getElementById("evmgrres");
   EV.mgrSel=null;
+  const mgrSelPaint=()=>{
+    const box=document.getElementById("evmgrsel");if(!box)return;
+    const sel=EV.mgrSel;
+    if(!sel){box.innerHTML="";return}
+    const ph=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(sel.photo||"")?sel.photo:"";
+    box.innerHTML=`<button type="button" class="evmgrresrow on" id="evmgrselbtn" aria-pressed="true" title="${E(evx("selTapOff"))}"><span class="evartav">${avIn(ph,sel.name||sel.handle,icn("user"))}</span><span class="sm1"><b dir="auto">${E(sel.name||sel.handle)}</b><span class="mut">@${E(sel.handle)}${sel.genre?" · "+E(sel.genre):""} · ${E(evx("selTapOff"))}</span></span>${icn("check")}</button>`;
+    const b=document.getElementById("evmgrselbtn");
+    if(b)b.onclick=()=>{EV.mgrSel=null;mgrSelPaint();mgrSync();
+      if(mgrIn)mgrIn.value="";if(mgrRes)mgrRes.innerHTML=""};
+  };
   const mgrSync=()=>{
     if(!assign)return;
     const v=(mgrIn?mgrIn.value:"").trim();
     assign.disabled=!(EV.mgrSel||/^@?[A-Za-z0-9_.-]{2,}$/.test(v));
   };
   evUserSearch(mgrIn,mgrRes,{excludeTaken:true,
-    onType:()=>{EV.mgrSel=null;mgrSync()},
-    onPick:p=>{EV.mgrSel=p.handle;mgrIn.value="@"+p.handle;mgrSync()}});
+    onType:()=>{EV.mgrSel=null;mgrSelPaint();mgrSync()},
+    onPick:p=>{EV.mgrSel={handle:p.handle,user_id:p.user_id,name:p.name||"",photo:p.photo||"",genre:p.genre||""};
+      mgrSelPaint();mgrSync()}});
   const orgFreeB=document.getElementById("evorgfree"),orgUserB=document.getElementById("evorguser");
   const orgIn=document.getElementById("evorgsearch"),orgRes=document.getElementById("evorgres");
   if(orgFreeB)orgFreeB.onclick=()=>{
@@ -11994,20 +12219,23 @@ function evBindForm(mode){
   evUserSearch(orgIn,orgRes,{excludeTaken:false,
     onType:()=>{EV.orgSel=null;EV.orgDirty=false;evOrgSelPaint()},
     onPick:p=>{
-      EV.orgSel={handle:p.handle,name:p.name||"",photo:p.photo||"",genre:p.genre||""};
-      EV.orgDirty=true;orgIn.value="@"+p.handle;evOrgSelPaint();
+      EV.orgSel={handle:p.handle,user_id:p.user_id,name:p.name||"",photo:p.photo||"",genre:p.genre||""};
+      EV.orgDirty=true;evOrgSelPaint();
     }});
   if(assign)assign.onclick=async()=>{
-    const h=EV.mgrSel||((document.getElementById("evmgrhandle")||{}).value||"").trim().replace(/^@/,"");
+    const h=(EV.mgrSel&&EV.mgrSel.handle)||((document.getElementById("evmgrhandle")||{}).value||"").trim().replace(/^@/,"");
     if(!h)return;
     assign.disabled=true;
     try{
+      const selUser=EV.mgrSel&&EV.mgrSel.user_id;
       const r=await cli().rpc("asignar_gestor_evento",{p_evento:EV.editRow.id,p_handle:h});
       if(r.error)throw r.error;
-      msgOk(evx("assignedOk"));
+      if(r.data===true){msgOk(evx("inviteOk"));
+        try{window.pushPing&&pushPing(selUser||null,"ev_invite",EV.editRow.titulo||"",EV.editRow.id,"./#n=evmine:"+EV.editRow.id)}catch(e){}}
+      else msgOk(evx("assignedOk"));
       if(mgrIn)mgrIn.value="";
       if(mgrRes)mgrRes.innerHTML="";
-      EV.mgrSel=null;
+      EV.mgrSel=null;mgrSelPaint();
       evMgrLoad(EV.editRow.id);
     }catch(e){msgErr(evErr(e))}
     mgrSync();
@@ -12022,7 +12250,7 @@ async function evMgrLoad(id){
   }catch(e){EV.mgrs=[]}
   if(EV.orgMode==="user"&&EV.orgSel&&!EV.orgDirty){
     const m=EV.mgrs.find(x=>String(x.handle||"").toLowerCase()===EV.orgSel.handle);
-    if(m){EV.orgSel={handle:m.handle,name:m.name||EV.orgSel.name};evOrgSync()}
+    if(m){EV.orgSel={handle:m.handle,user_id:m.user_id,name:m.name||EV.orgSel.name};evOrgSync()}
     else{EV.orgMode="free";EV.orgSel=null;evOrgSync()}
   }
   if(!box.isConnected)return;
@@ -12046,17 +12274,28 @@ async function evMgrLoad(id){
    que se revisa es lo que se publica, y en publicado solo corrige
    texto y horario o cancela. El servidor lo impone igualmente. */
 try{Object.assign(D,{evMineT:"Tus eventos|Your events|你的活动|فعالياتك|Acaramu"});FR.evMineT="Tes événements"}catch(e){}
+const evActiveMine=ev=>ev&&ev.estado!=="cancelado"&&(!ev.termina_at||Date.parse(ev.termina_at)>Date.now());
 function evIsManager(){
   if(typeof UID==="undefined"||!UID||NSX===":guest"||!cli())return false;
   if(Date.now()-(EV.mgrCheckT||0)>60000&&navigator.onLine){
     EV.mgrCheckT=Date.now();
-    cli().from("evento_gestores").select("evento_id").eq("user_id",UID).limit(1)
-      .then(r=>{
-        if(r.error)return;
-        const v=!!(r.data&&r.data.length);
+    (async()=>{
+      try{
+        const [g,st]=await Promise.all([
+          cli().from("evento_gestores").select("evento_id").eq("user_id",UID).limit(100),
+          cli().from("evento_stats_acceso").select("evento_id").eq("user_id",UID).limit(100)]);
+        if(g.error&&st.error)return;
+        const ids=[...new Set([...(g.data||[]),...(st.data||[])].map(x=>x.evento_id))];
+        let v=false;
+        if(ids.length){
+          const r=await cli().from("eventos").select("id,estado,termina_at").in("id",ids);
+          if(r.error)return;
+          v=(r.data||[]).some(evActiveMine);
+        }
         if(v!==EV.isManager){EV.isManager=v;
           if(typeof V!=="undefined"&&V.name==="settings"&&!V.sset)render()}
-      }).catch(()=>{});
+      }catch(e){}
+    })();
   }
   return !!EV.isManager;
 }
@@ -12064,30 +12303,41 @@ window.evIsManager=evIsManager;
 async function evMineLoad(){
   const box=document.getElementById("evminelist");
   try{
-    const g=await cli().from("evento_gestores").select("evento_id").eq("user_id",UID).limit(100);
-    if(g.error)throw g.error;
-    const ids=(g.data||[]).map(x=>x.evento_id);
-    EV.isManager=ids.length>0;
+    const [g,st]=await Promise.all([
+      cli().from("evento_gestores").select("evento_id").eq("user_id",UID).limit(100),
+      cli().from("evento_stats_acceso").select("evento_id").eq("user_id",UID).limit(100)]);
+    if(g.error&&st.error)throw g.error;
+    const gestorIds=new Set((g.data||[]).map(x=>x.evento_id));
+    const statsIds=new Set((st.data||[]).map(x=>x.evento_id));
+    const ids=[...new Set([...gestorIds,...statsIds])];
+    EV.isManager=ids.length>0; /* se afina abajo con evActiveMine */
     if(!ids.length){EV.mine=[]}
     else{
       const r=await cli().from("eventos").select(EV_COLS).in("id",ids).order("empieza_at",{ascending:true});
       if(r.error)throw r.error;
-      const now=Date.now();
-      EV.mine=(r.data||[]).filter(x=>Date.parse(x.termina_at)>now)
-        .concat((r.data||[]).filter(x=>Date.parse(x.termina_at)<=now).reverse());
+      EV.mine=(r.data||[]).filter(evActiveMine)
+        .map(x=>Object.assign({},x,{_gestor:gestorIds.has(x.id),_stats:statsIds.has(x.id)}));
     }
   }catch(e){EV.mine=EV.mine||[]}
-  if(box&&box.isConnected){box.innerHTML=evMineListHTML();evBindMineList(box)}
+  EV.isManager=!!(EV.mine&&EV.mine.length);
+  if(box&&box.isConnected){box.innerHTML=evMineListHTML();evBindMineList(box);evBindStats(box,false);
+    const want=EV.mineOpenId;EV.mineOpenId=null;
+    const row=want?(EV.mine||[]).find(x=>x.id===want)
+      :(EV.mine&&EV.mine.length===1?EV.mine[0]:null);
+    if(row&&row._gestor&&!EV.editRow)evOpenForm(row,"manager");
+    else if(row){const det=box.querySelector(`[data-evstats="${row.id}"]`);
+      if(det){det.open=true;det.scrollIntoView({block:"center",behavior:"smooth"})}}}
 }
 window.evMineLoad=evMineLoad;
 function evMineListHTML(){
   if(!EV.mine||!EV.mine.length)return `<p class="mut">${E(evx("noMine"))}</p>`;
   return EV.mine.map(ev=>{
     const st=evStatus(ev),d=evDay(ev);
-    return `<div class="evprow"><span class="sm1"><b dir="auto">${E(ev.titulo)}</b>
-      <span class="mut">${E(d.full)} · ${E(evTime(ev))} · <span dir="auto">${E(ev.ciudad)}</span></span>
+    return `<div class="evprow"><span class="sm1"><b dir="auto">${E(ev.titulo||evx("untitledEv"))}</b>
+      <span class="mut">${E(d.full||evx("noDateEv"))}${evTime(ev)?" · "+E(evTime(ev)):""}${ev.ciudad?` · <span dir="auto">${E(ev.ciudad)}</span>`:""}</span>
       <span class="evst ${st[1]}">${E(evx(st[0]))}</span></span>
-      <button type="button" class="pill" data-evmineedit="${E(ev.id)}">${E(evx("edit"))}</button></div>`;
+      ${ev._gestor?`<button type="button" class="pill" data-evmineedit="${E(ev.id)}">${E(evx("edit"))}</button>`:""}</div>
+      ${evStatsHTML(ev,false,false)}`;
   }).join("");
 }
 function evBindMineList(box){
@@ -12102,6 +12352,24 @@ window.evMinePanel=()=>{
     <div id="evminelist"><p class="mut">…</p></div></div>
     <div id="evformwrap"></div>`;
 };
+/* Invitación a organizar: la campana y el enlace del aviso push
+   llevan directo a Ajustes > Tus eventos > edición de ese evento.
+   El panel solo existe mientras el evento no ha terminado ni se
+   ha cancelado, o hasta que el fundador retira a la persona. */
+window.evOpenMine=id=>{
+  EV.mineOpenId=id||null;EV.isManager=true;EV.mgrCheckT=Date.now();
+  try{V.name="settings";V.sset="miseventos";V.sdir="in";V.menu=false;render();scrollTo(0,0)}catch(e){}
+};
+try{
+  const _kt=window.ixKindTxt;
+  if(_kt)window.ixKindTxt=k=>String(k||"")==="ev_invite"?evx("inviteKind")
+    :String(k||"")==="ev_stats"?evx("statsKind"):_kt(k);
+  const _n2=window.ix2Notice;
+  window.ix2Notice=n=>{
+    if(n&&(n.kind==="ev_invite"||n.kind==="ev_stats")){window.evOpenMine(n.ref_id);return true}
+    return _n2?_n2(n):false;
+  };
+}catch(e){}
 /* Probar Premium: interruptor solo para la cuenta fundadora, en
    Ajustes > Cuenta. Hoy Premium solo quita el límite de 500 MB. */
 function evPremPaint(){
