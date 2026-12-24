@@ -46,6 +46,8 @@ const TXT: Record<string, string[]> = {
   like: ["{n} reaccionó a un verso de «{r}»", "{n} reacted to a line in “{r}”", "{n} 对「{r}」中的一句歌词作出了反应", "{n} تفاعل مع بيت من «{r}»", "{n} bereaksi pada bait di “{r}”", "{n} a réagi à un couplet de « {r} »"],
   follow: ["{n} empezó a seguirte", "{n} started following you", "{n} 开始关注你了", "{n} بدأ بمتابعتك", "{n} mulai mengikutimu", "{n} a commencé à te suivre"],
   song: ["{n} publicó «{r}»", "{n} published “{r}”", "{n} 发布了「{r}」", "{n} نشر «{r}»", "{n} menerbitkan “{r}”", "{n} a publié « {r} »"],
+  ev_invite: ["Lyricist: {n} te invita a organizar un evento. Abre Ajustes > Tus eventos para editarlo.", "Lyricist: {n} invites you to organise an event. Open Settings > Your events to edit it.", "Lyricist：{n} 邀请你主办一个活动。打开设置 > 你的活动即可编辑。", "Lyricist: {n} يدعوك لتنظيم فعالية. افتح الإعدادات > فعالياتك لتحريرها.", "Lyricist: {n} mengundangmu menyelenggarakan acara. Buka Pengaturan > Acaramu untuk mengeditnya.", "Lyricist : {n} t’invite à organiser un événement. Ouvre Réglages > Tes événements pour le modifier."],
+  ev_stats: ["{n} te ha dado acceso a las estadísticas de un evento: «{r}»", "{n} gave you access to an event’s statistics: “{r}”", "{n} 已让你查看一个活动的统计:「{r}」", "{n} منحك الوصول إلى إحصائيات فعالية: «{r}»", "{n} memberimu akses ke statistik acara: “{r}”", "{n} t’a donné accès aux statistiques d’un événement : « {r} »"],
   challenge: ["{n} lanzó un reto: «{r}»", "{n} launched a challenge: “{r}”", "{n} 发起了挑战:「{r}」", "{n} أطلق تحديًا: «{r}»", "{n} meluncurkan tantangan: “{r}”", "{n} a lancé un défi : « {r} »"],
 };
 const BROADCAST = new Set(["song", "challenge"]);
@@ -95,6 +97,12 @@ async function verify(kind: string, sender: string, to: string | null, refId: st
       return !!to && await exists("follows", { follower: sender, followee: to });
     case "song":
       return !!refId && await exists("public_songs", { user_id: sender, song_id: refId });
+    case "ev_invite":
+      return !!to && !!refId && await exists("evento_gestores", { evento_id: refId, user_id: to }) &&
+        await exists("app_admins", { user_id: sender });
+    case "ev_stats":
+      return !!to && !!refId && await exists("evento_stats_acceso", { evento_id: refId, user_id: to }) &&
+        await exists("app_admins", { user_id: sender });
     case "challenge":
       return !!refId && await exists("challenges", { id: refId, created_by: sender });
     default:
