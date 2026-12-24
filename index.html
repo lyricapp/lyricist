@@ -6494,7 +6494,7 @@ async function expExtra(){
   EXC.col=colIds;EXC.rt=rtIds;EXC.xt=Date.now();return{col:colIds,rt:rtIds};
 }
 function expFilter(list){const me=typeof UID!=="undefined"?UID:null;return (list||[]).filter(x=>x.user_id!==me&&x.account_type!=="listener"&&!BLK.has(x.user_id))}
-function expSig(all,colIds,rtIds){return all.map(x=>x.user_id+":"+(x.open_collab?1:0)+":"+(x.near_ok?1:0)+":"+(x.city||"")).join(",")+"|"+[...colIds].sort().join(",")+"|"+(rtIds?[...rtIds].sort().join(","):"-")}
+function expSig(all,colIds,rtIds){return all.map(x=>x.user_id+":"+(x.open_collab?1:0)+":"+(x.near_ok?1:0)+":"+(x.city||"")).join(",")+"|"+[...colIds].sort().join(",")+"|"+(rtIds?[...rtIds].sort().join(","):"-")+"|"+(window.evSigPart?window.evSigPart():"")}
 async function expRender(box){
   const A0=S.artist||{};
   const keep=!!box.querySelector(".exs,.exstart");
@@ -6506,8 +6506,10 @@ async function expRender(box){
   if(!cli()||!navigator.onLine){if(!hasCache&&!keep)box.innerHTML=`<p class="mut pubmsg">${px("offline")}</p>`;return}
   try{
     try{await blkEnsure()}catch(e){}
+    const evP=(async()=>{try{if(window.evFetch)await window.evFetch()}catch(e){}})();
     const all=expFilter(await expProfiles());
     const ex2=await expExtra();
+    await evP;
     const sig=expSig(all,ex2.col,ex2.rt);
     if(sig!==EXC.sig){EXC.sig=sig;const y=box.closest("#expv")?box.closest("#expv").scrollTop:0;expBuild(box,all,ex2.col,ex2.rt);const ev=box.closest("#expv");if(ev&&y)ev.scrollTop=y}
   }catch(e){if(!hasCache)box.innerHTML=`<p class="mut pubmsg">${px("fail")}</p>`}
@@ -6535,19 +6537,20 @@ function expBuild(box,all,colIds,rtIds){
     <div class="extr nr"><span class="sm1"><b>${ex("near")}</b><small>${ex("nearOff")}</small></span><button class="exsw${A0.nearok?" on":""}" data-a="nearok" role="switch" aria-checked="${A0.nearok?"true":"false"}" aria-label="${E(ex("nearOn"))}"><i></i></button></div>
   </div></section>`;
   if(!all.length){
-    box.innerHTML=hero+`<div class="exstart"><div class="exorb"><i></i><i></i><i></i><span>${icn("compass")}</span></div><b>${ex("stT")}</b><p>${ex("stD")}</p><button class="pill on" data-a="exinvite">${icn("share")}${ex("inv")}</button></div>`+tune;
+    box.innerHTML=hero+(window.evBlockHTML?window.evBlockHTML():"")+`<div class="exstart"><div class="exorb"><i></i><i></i><i></i><span>${icn("compass")}</span></div><b>${ex("stT")}</b><p>${ex("stD")}</p><button class="pill on" data-a="exinvite">${icn("share")}${ex("inv")}</button></div>`+tune;
   }else{
     const S2=[["collab",collab,ex("none")],["reto",reto||[],rtIds?ex("none"):ex("noRt")],["near",nearList,A0.nearok&&myC?ex("none"):""],["style",style||[],style?ex("none"):ex("needG"),goPb],["infl",infl||[],infl?ex("none"):ex("needI"),goPb],["fresh",fresh,ex("none")]];
     if(window.ix2Mentors)S2.push(["ment",ment,ex("none")]);
     const lab=k=>k==="ment"?(window.ix2MentorsT?ix2MentorsT():k):ex(k);
-    const chipsR=`<div class="exf" role="tablist"><button class="on" data-f="all">${ex("fAll")}</button>${S2.filter(z=>z[1].length).map(z=>`<button data-f="${z[0]}">${E(lab(z[0]))}<span>${z[1].length}</span></button>`).join("")}</div>`;
+    const chipsR=`<div class="exf" role="tablist"><button class="${window.__ev&&__ev.EV.filter==="ev"?"":"on"}" data-f="all">${ex("fAll")}</button>${window.evChipHTML?window.evChipHTML():""}${S2.filter(z=>z[1].length).map(z=>`<button data-f="${z[0]}">${E(lab(z[0]))}<span>${z[1].length}</span></button>`).join("")}</div>`;
     const full=S2.filter(z=>z[1].length),empty=S2.filter(z=>!z[1].length&&z[3]);
-    box.innerHTML=chipsR+hero+full.map(z=>z[0]==="ment"?`<section class="exs" data-k="ment"><div class="exh"><h3>${E(lab("ment"))}</h3><span class="pcnt">${z[1].length}</span></div><div class="exr">${z[1].slice(0,16).map(card).join("")}</div></section>`:exRow(z[0],z[1],z[2])).join("")+empty.map(z=>exRow(z[0],z[1],z[2],"",`<button class="pill xs" ${z[3]}>${ex("tAdd")}</button>`)).join("")+tune;
-    box.querySelectorAll(".exf [data-f]").forEach(b=>b.onclick=()=>{const f=b.dataset.f;box.querySelectorAll(".exf [data-f]").forEach(o=>o.classList.toggle("on",o===b));
+    box.innerHTML=chipsR+hero+(window.evBlockHTML?window.evBlockHTML():"")+full.map(z=>z[0]==="ment"?`<section class="exs" data-k="ment"><div class="exh"><h3>${E(lab("ment"))}</h3><span class="pcnt">${z[1].length}</span></div><div class="exr">${z[1].slice(0,16).map(card).join("")}</div></section>`:exRow(z[0],z[1],z[2])).join("")+empty.map(z=>exRow(z[0],z[1],z[2],"",`<button class="pill xs" ${z[3]}>${ex("tAdd")}</button>`)).join("")+tune;
+    box.querySelectorAll(".exf [data-f]").forEach(b=>b.onclick=()=>{const f=b.dataset.f;if(window.evChipTap&&window.evChipTap(f,box,b))return;box.querySelectorAll(".exf [data-f]").forEach(o=>o.classList.toggle("on",o===b));
       box.querySelectorAll(".exs").forEach(sc=>sc.classList.toggle("exhide",f!=="all"&&sc.dataset.k!==f));box.querySelector(".exhero")&&box.querySelector(".exhero").classList.toggle("exhide",f!=="all");
       const sc=box.querySelector(`.exs[data-k="${f}"]`)||box;const v=document.getElementById("expv");if(v)v.scrollTo({top:0,behavior:"smooth"})});
   }
   box.querySelectorAll(".exs").forEach(sc=>{const r=sc.querySelector(".exr");if(r&&_sl[sc.dataset.k])r.scrollLeft=_sl[sc.dataset.k]});
+  try{window.evBind&&window.evBind(box)}catch(e){}
   box.querySelectorAll(".exk,.exch").forEach(b=>{
     b.addEventListener("pointerdown",e=>{const r=b.closest(".exr");b._pd={x:e.clientX,y:e.clientY,sl:r?r.scrollLeft:0}},{passive:true});
     b.onclick=e=>{const d=b._pd,r=b.closest(".exr");b._pd=null;
@@ -10857,7 +10860,14 @@ needCountry:["Elige un país para guardar","Choose a country to save","请选择
 guestNote:["Como invitado, se guarda solo en esta sesión.","As a guest, it is kept only for this session.","访客模式下只保留在本次会话中。","كضيف، يُحفظ لهذه الجلسة فقط.","Sebagai tamu, hanya disimpan untuk sesi ini.","En invité, il n’est gardé que pour cette session."],
 noEvYet:["Todavía no hay eventos en {p}. Cuando los haya, saldrán aquí.","There are no events in {p} yet. When there are, they will show up here.","{p}暂时还没有活动。有活动时会显示在这里。","لا توجد فعاليات في {p} بعد. عندما توجد ستظهر هنا.","Belum ada acara di {p}. Kalau ada, akan muncul di sini.","Il n’y a pas encore d’événements en {p}. Quand il y en aura, ils apparaîtront ici."],
 close:["Cerrar","Close","关闭","إغلاق","Tutup","Fermer"],
-back:["Volver","Back","返回","رجوع","Kembali","Retour"]};
+back:["Volver","Back","返回","رجوع","Kembali","Retour"],
+events:["Eventos","Events","活动","الفعاليات","Acara","Événements"],
+nearT:["Eventos cerca de ti","Events near you","你附近的活动","فعاليات بالقرب منك","Acara di dekatmu","Événements près de toi"],
+cardT:["Elige tu país para ver eventos cerca de ti","Choose your country to see events near you","选择你的国家，查看附近的活动","اختر بلدك لرؤية الفعاليات القريبة منك","Pilih negaramu untuk melihat acara di dekatmu","Choisis ton pays pour voir les événements près de toi"],
+cardD:["Es opcional y lo cambias cuando quieras.","It is optional and you can change it whenever you like.","这是可选的，随时可以更改。","هذا اختياري ويمكنك تغييره متى شئت.","Ini opsional dan bisa kamu ubah kapan saja.","C’est facultatif et tu peux le changer quand tu veux."],
+cardB:["Elegir país","Choose country","选择国家","اختر البلد","Pilih negara","Choisir un pays"],
+cancelled:["Cancelado","Cancelled","已取消","أُلغي","Dibatalkan","Annulé"],
+free:["Gratis","Free","免费","مجاني","Gratis","Gratuit"]};
 const evLng=()=>{const i=(typeof S!=="undefined"&&S&&S.lang)|0;return i>=0&&i<6?i:0};
 const evx=(k,p)=>{const a=EVX[k];let s=a?(a[evLng()]||a[0]):k;if(p)for(const n in p)s=s.split("{"+n+"}").join(p[n]);return s};
 const E=esc,icn=(n,c)=>{try{return ic(n,c)}catch(e){return ""}},cli=()=>window.lyricSB||null;
@@ -10934,6 +10944,140 @@ window.evCountryRow=()=>{
   return `<button type="button" class="evctryrow" data-a="evcountry">${icn("globe")}<span class="sm1"><b>${E(evx("ctryT"))}</b><span class="mut">${E(p?evCountryName(p):evx("choose"))}</span></span>${icn("next","flip")}</button>`;
 };
 try{Object.assign(A,{evcountry:()=>evOpenCountry()})}catch(e){}
+/* Bloque de eventos en Explorar: carrusel tras los filtros y el
+   héroe. Sin país no se enseña ningún evento; con país, solo los de
+   ese país, primero los de tu ciudad. Un fallo al pedir eventos
+   nunca rompe ni retrasa las secciones de artistas. */
+const evNrm=v=>String(v||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
+const evImgUrl=p=>/^[0-9a-f-]{36}\/[A-Za-z0-9_-]{8,64}\.(jpg|png|webp)$/.test(String(p||""))?SUPABASE_URL+"/storage/v1/object/public/eventos/"+p:"";
+function evSort(list){
+  const myC=evNrm((S.artist||{}).city);
+  return (list||[]).slice().sort((a,b)=>{
+    const ca=myC&&evNrm(a.ciudad)===myC?0:1,cb=myC&&evNrm(b.ciudad)===myC?0:1;
+    if(ca!==cb)return ca-cb;
+    return String(a.empieza_at||a.dia).localeCompare(String(b.empieza_at||b.dia));
+  });
+}
+function evPrice(ev){
+  if(ev.precio==null)return "";
+  const n=Number(ev.precio);
+  if(!isFinite(n))return "";
+  if(n===0)return evx("free");
+  if(!/^[A-Z]{3}$/.test(String(ev.moneda||"")))return "";
+  try{
+    const dec=n%1===0?0:2;
+    return new Intl.NumberFormat(LC[evLng()],{style:"currency",currency:ev.moneda,minimumFractionDigits:dec,maximumFractionDigits:dec}).format(n);
+  }catch(e){return n+" "+ev.moneda}
+}
+function evDay(ev){
+  const m=String(ev.dia||"").match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if(!m)return{day:"",mon:"",full:""};
+  const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));
+  const loc=LC[evLng()];
+  let mon="",full="";
+  try{mon=new Intl.DateTimeFormat(loc,{month:"short",timeZone:"UTC"}).format(d).replace(".","")}catch(e){}
+  try{full=new Intl.DateTimeFormat(loc,{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(d)}catch(e){full=ev.dia}
+  return{day:String(+m[3]),mon,full};
+}
+const evTime=ev=>String(ev.hora||"").slice(0,5);
+async function evFetch(force){
+  const pais=evPais(),now=Date.now();
+  if(!cli()||!navigator.onLine)return;
+  if(!pais){
+    if(!force&&EV.any!==null&&now-EV.anyT<120000)return;
+    const has=await evHasEvents("");
+    if(has!==null){EV.any=has;EV.anyT=now}
+    return;
+  }
+  if(!force&&EV.list&&EV.listPais===pais&&now-EV.t<120000)return;
+  try{
+    const r=await cli().from("eventos").select(EV_COLS)
+      .eq("pais",pais).in("estado",["publicado","cancelado"])
+      .gt("termina_at",new Date().toISOString())
+      .order("empieza_at",{ascending:true}).limit(60);
+    if(r.error)throw r.error;
+    EV.list=evSort(r.data||[]);EV.listPais=pais;EV.t=now;
+  }catch(e){EV.t=now;if(EV.listPais!==pais)EV.list=null}
+}
+window.evFetch=evFetch;
+window.evSigPart=()=>{
+  const pais=evPais();
+  const base=pais+"|"+evNrm((S.artist||{}).city)+"|"+EV.filter+"|"+EV.place+"|"+EV.when;
+  if(!pais)return base+"|any:"+(EV.any===null?"?":EV.any?1:0);
+  if(!EV.list)return base+"|none";
+  return base+"|"+EV.list.map(x=>x.id+":"+x.estado+":"+(x.updated_at||"")).join(",");
+};
+function evCard(ev){
+  const d=evDay(ev),img=evImgUrl(ev.cartel_path),price=evPrice(ev);
+  const place=[ev.sala,ev.ciudad].filter(Boolean).join(" · ");
+  return `<button type="button" class="evk" data-ev="${E(ev.id)}">
+    <span class="evkp">${img?`<img src="${E(img)}" alt="${E(ev.titulo)}" width="210" height="168" loading="lazy">`:`<span class="evkph">${icn("compass")}</span>`}
+    <span class="evbadge"><b>${E(d.day)}</b><small>${E(d.mon)}</small></span>
+    ${ev.estado==="cancelado"?`<span class="evcanc">${E(evx("cancelled"))}</span>`:""}</span>
+    <span class="evkb"><b dir="auto">${E(ev.titulo)}</b>
+    <span class="evkm" dir="auto">${E(place)}</span>
+    <span class="evkm">${E(d.full)} · ${E(evTime(ev))}</span>
+    ${price?`<span class="evkprice">${E(price)}</span>`:""}</span></button>`;
+}
+function evCarouselHTML(){
+  const list=EV.list||[];
+  return `<section class="exs evsec" data-k="ev"><div class="exh"><h3>${E(evx("nearT"))}</h3><span class="pcnt">${list.length}</span></div>
+  <div class="exr evr">${list.slice(0,8).map(evCard).join("")}</div></section>`;
+}
+function evBlockHTML(){
+  const pais=evPais();
+  if(!pais){
+    if(EV.any!==true)return "";
+    return `<section class="exs evsec" data-k="evcard"><div class="card evccard">
+      <span class="evcicon">${icn("pin")}</span>
+      <span class="sm1"><b>${E(evx("cardT"))}</b><span class="mut">${E(evx("cardD"))}</span>
+      <button type="button" class="pri evcbtn" data-evcountry="1">${E(evx("cardB"))}</button></span></div></section>`;
+  }
+  if(!EV.list||!EV.list.length)return "";
+  if(EV.filter==="ev"&&window.evAgendaHTML)return window.evAgendaHTML();
+  return evCarouselHTML();
+}
+window.evBlockHTML=evBlockHTML;
+window.evChipHTML=()=>{
+  if(!evPais()||!EV.list||!EV.list.length)return "";
+  return `<button data-f="ev"${EV.filter==="ev"?' class="on"':""}>${E(evx("events"))}<span>${EV.list.length}</span></button>`;
+};
+function evBindCards(root){
+  root.querySelectorAll("[data-ev]").forEach(b=>{
+    b.addEventListener("pointerdown",e=>{const r=b.closest(".exr");b._pd={x:e.clientX,y:e.clientY,sl:r?r.scrollLeft:0}},{passive:true});
+    b.onclick=e=>{
+      const d=b._pd,r=b.closest(".exr");b._pd=null;
+      if(d&&(Math.hypot(e.clientX-d.x,e.clientY-d.y)>12||(r&&Math.abs(r.scrollLeft-d.sl)>8)))return;
+      if(window.evOpenEvent)window.evOpenEvent(b.dataset.ev);
+    };
+  });
+  root.querySelectorAll("[data-evcountry]").forEach(b=>b.onclick=()=>evOpenCountry());
+}
+window.evBind=box=>{
+  evBindCards(box);
+  if(EV.filter==="ev"){
+    box.querySelectorAll(".exs").forEach(sc=>sc.classList.toggle("exhide",sc.dataset.k!=="ev"));
+    const hero=box.querySelector(".exhero");if(hero)hero.classList.add("exhide");
+  }
+};
+window.evChipTap=(f,box,b)=>{
+  if(f==="ev"){
+    EV.filter="ev";
+    box.querySelectorAll(".exf [data-f]").forEach(o=>o.classList.toggle("on",o===b));
+    const sec=box.querySelector('.exs[data-k="ev"]');
+    if(sec&&window.evAgendaHTML){sec.outerHTML=window.evAgendaHTML();evBindCards(box);if(window.evBindAgenda)window.evBindAgenda(box)}
+    box.querySelectorAll(".exs").forEach(sc=>sc.classList.toggle("exhide",sc.dataset.k!=="ev"));
+    const hero=box.querySelector(".exhero");if(hero)hero.classList.add("exhide");
+    const v=document.getElementById("expv");if(v)v.scrollTo({top:0,behavior:"smooth"});
+    return true;
+  }
+  if(EV.filter==="ev"){
+    EV.filter=f;
+    const sec=box.querySelector('.exs[data-k="ev"]');
+    if(sec){sec.outerHTML=evCarouselHTML();evBindCards(box)}
+  }else EV.filter=f;
+  return false;
+};
 window.__ev={EVX,evx,evLng,E,icn,cli,EV,EV_COLS,evPais,evCountryName,evCountryOptions,evHasEvents,evGoExplore};
 })();
 </script>
