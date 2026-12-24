@@ -58,6 +58,12 @@ language sql stable security definer set search_path to '' as $$
   select exists (select 1 from public.app_admins a where a.user_id = (select auth.uid()));
 $$;
 
+-- Solo Ricardo invita, retira invitados y autoriza estadísticas.
+create function public.es_ricardo() returns boolean
+language sql stable security definer set search_path to '' as $$
+  select (select auth.uid()) = '3bc4c63b-08a4-4867-b89d-1e4f5282556e'::uuid;
+$$;
+
 create function public.gestiona_evento(p_evento uuid) returns boolean
 language sql stable security definer set search_path to '' as $$
   select public.es_fundador() or exists (
@@ -98,6 +104,8 @@ begin
   new.updated_by := (select auth.uid());
   if tg_op = 'INSERT' then new.created_by := (select auth.uid()); return new; end if;
   new.id := old.id; new.created_by := old.created_by; new.created_at := old.created_at;
+  if not public.es_ricardo() and new.organizador is distinct from old.organizador then
+    raise exception 'campo_bloqueado'; end if;
   if public.es_fundador() then return new; end if;
 
   -- Gestor: prepara el borrador y lo envía a revisión. Solo el fundador publica.
@@ -132,7 +140,7 @@ create function public.asignar_gestor_evento(p_evento uuid, p_handle text) retur
 language plpgsql security definer set search_path to '' as $$
 declare v_user uuid; v_titulo text; v_me record; v_new boolean;
 begin
-  if not public.es_fundador() then raise exception 'no_permitido' using errcode = '42501'; end if;
+  if not public.es_ricardo() then raise exception 'no_permitido' using errcode = '42501'; end if;
   select titulo into v_titulo from public.eventos where id = p_evento;
   if not found then raise exception 'evento_no_existe'; end if;
   select user_id into v_user from public.profiles where handle = lower(ltrim(btrim(p_handle),'@'));
@@ -154,16 +162,19 @@ end $$;
 create function public.quitar_gestor_evento(p_evento uuid, p_user uuid) returns void
 language plpgsql security definer set search_path to '' as $$
 begin
-  if not public.es_fundador() then raise exception 'no_permitido' using errcode = '42501'; end if;
+  if not public.es_ricardo() then raise exception 'no_permitido' using errcode = '42501'; end if;
+  -- Cancelar la invitación elimina al invitado: acceso de gestor y de
+  -- estadísticas y sus avisos, vistos o no. El evento no se borra.
   delete from public.evento_gestores where evento_id = p_evento and user_id = p_user;
-  delete from public.notices where user_id = p_user and kind = 'ev_invite' and ref_id = p_evento;
+  delete from public.evento_stats_acceso where evento_id = p_evento and user_id = p_user;
+  delete from public.notices where user_id = p_user and kind in ('ev_invite','ev_stats') and ref_id = p_evento;
 end $$;
 
 create function public.gestores_evento(p_evento uuid) returns table (user_id uuid, handle text, name text)
 language sql stable security definer set search_path to '' as $$
   select g.user_id, p.handle, p.name from public.evento_gestores g
   left join public.profiles p on p.user_id = g.user_id
-  where g.evento_id = p_evento and public.es_fundador()
+  where g.evento_id = p_evento and public.es_ricardo()
   order by g.created_at;
 $$;
 
@@ -200,10 +211,10 @@ grant update (estado,titulo,descripcion,organizador,cartel_path,fondo_path,pais,
 grant delete on public.eventos to authenticated;
 grant select on public.evento_gestores to authenticated;
 
-revoke all on function public.es_fundador(), public.gestiona_evento(uuid), public.eventos_guardia(),
+revoke all on function public.es_fundador(), public.es_ricardo(), public.gestiona_evento(uuid), public.eventos_guardia(),
   public.asignar_gestor_evento(uuid,text), public.quitar_gestor_evento(uuid,uuid), public.gestores_evento(uuid)
   from public, anon, authenticated;
-grant execute on function public.es_fundador(), public.gestiona_evento(uuid),
+grant execute on function public.es_fundador(), public.es_ricardo(), public.gestiona_evento(uuid),
   public.asignar_gestor_evento(uuid,text), public.quitar_gestor_evento(uuid,uuid), public.gestores_evento(uuid)
   to authenticated;
 
@@ -271,7 +282,7 @@ create function public.asignar_stats_evento(p_evento uuid, p_handle text) return
 language plpgsql security definer set search_path to '' as $$
 declare v_user uuid; v_titulo text; v_me record; v_new boolean;
 begin
-  if not public.es_fundador() then raise exception 'no_permitido' using errcode = '42501'; end if;
+  if not public.es_ricardo() then raise exception 'no_permitido' using errcode = '42501'; end if;
   select titulo into v_titulo from public.eventos where id = p_evento;
   if not found then raise exception 'evento_no_existe'; end if;
   select user_id into v_user from public.profiles where handle = lower(ltrim(btrim(p_handle),'@'));
@@ -291,7 +302,7 @@ end $$;
 create function public.quitar_stats_evento(p_evento uuid, p_user uuid) returns void
 language plpgsql security definer set search_path to '' as $$
 begin
-  if not public.es_fundador() then raise exception 'no_permitido' using errcode = '42501'; end if;
+  if not public.es_ricardo() then raise exception 'no_permitido' using errcode = '42501'; end if;
   delete from public.evento_stats_acceso where evento_id = p_evento and user_id = p_user;
   delete from public.notices where user_id = p_user and kind = 'ev_stats' and ref_id = p_evento;
 end $$;
@@ -301,7 +312,7 @@ returns table (user_id uuid, handle text, name text)
 language sql stable security definer set search_path to '' as $$
   select a.user_id, p.handle, p.name from public.evento_stats_acceso a
   left join public.profiles p on p.user_id = a.user_id
-  where a.evento_id = p_evento and public.es_fundador()
+  where a.evento_id = p_evento and public.es_ricardo()
   order by a.created_at;
 $$;
 
