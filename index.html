@@ -1924,7 +1924,7 @@ const BANKS={
   sfx:[["Mixkit","https://mixkit.co/free-sound-effects/"],["Pixabay SFX","https://pixabay.com/sound-effects/"],["SoundBible","https://soundbible.com/"]],
   loop:[["Looperman","https://www.looperman.com/"],["Splice (gratis)","https://splice.com/sounds/free-samples"]]
 };
-const SCAT=[["acct","user","#d98a3d","sAcct"],["data","disk","#c99a3e","bkT"],["gen","globe","#7d8a99","sGen"],["disp","screen","#4fa3c4","sDisp"],["play","play","#e8873c","sPlay"],["tips","bulb","#e0a040","sTips"],["help","help","#5aa0c8","sHelp"],["eventos","compass","#f0b46a","evT"],["ads","spark","#f0b46a","adsT"],["legal","file","#f0b46a","lgT"]];
+const SCAT=[["acct","user","#d98a3d","sAcct"],["data","disk","#c99a3e","bkT"],["gen","globe","#7d8a99","sGen"],["disp","screen","#4fa3c4","sDisp"],["play","play","#e8873c","sPlay"],["tips","bulb","#e0a040","sTips"],["help","help","#5aa0c8","sHelp"],["eventos","compass","#f0b46a","evT"],["miseventos","compass","#f0b46a","evMineT"],["ads","spark","#f0b46a","adsT"],["legal","file","#f0b46a","lgT"]];
 const SMAP={acct:"acct",push:"acct",lang:"gen",wlang:"gen",theme:"disp",text:"disp",player:"play",backup:"data",tips:"tips",help:"help"};
 const SETK=[["acct","sAcct"],["tips","sTips"],["help","sHelp"],["lang","language"],["theme","theme"],["text","textsize"],["player","playermode"],["wlang","wlang"],["backup","backup"],["push","pushT"]];
 const ACCEPT="audio/*,video/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.mp4,.mov,.webm,.mkv";
@@ -3329,7 +3329,7 @@ function setV(){
     const sub={tips:TIP().on?t("abOn"):t("abOff"),help:"",gen:LANGS[L],disp:t(TH),play:t(S.bub?"bubble":S.mini?"miniP":S.dock?"fix":"float"),data:AB().on?t("abOn"):t("abOff"),acct:ACCT.email||"",ads:"",legal:"",eventos:(window.evReviewBadge?window.evReviewBadge():"")};
     if(window.AD&&window.AD.admin===null&&typeof UID!=="undefined"&&UID&&typeof NSX!=="undefined"&&NSX!==":guest")window.adCheck();
     const li=(act,v,icn,c,lbl,val)=>`<button class="srow" data-a="${act}" data-v="${v}"><span class="sic" style="--c:${c}">${ic(icn)}</span><span class="sm1"><b>${t(lbl)}</b></span>${val?`<span class="mut sval">${esc(val)}</span>`:""}${ic("next","flip")}</button>`;
-    $("#app").innerHTML=head("settings")+`<div class="sgl${dir==="back"?" sback":""}"><div class="sgrp">${SCAT.filter(([k])=>(k!=="ads"||(window.AD&&window.AD.admin===true))&&(k!=="eventos"||(window.AD&&window.AD.admin===true))&&(k!=="legal"||(window.lgFounder&&window.lgFounder()))).map(([k,i,c,l])=>li("scat",k,i,c,l,sub[k])).join("")}</div>
+    $("#app").innerHTML=head("settings")+`<div class="sgl${dir==="back"?" sback":""}"><div class="sgrp">${SCAT.filter(([k])=>(k!=="ads"||(window.AD&&window.AD.admin===true))&&(k!=="eventos"||(window.AD&&window.AD.admin===true))&&(k!=="miseventos"||(window.evIsManager&&window.evIsManager()))&&(k!=="legal"||(window.lgFounder&&window.lgFounder()))).map(([k,i,c,l])=>li("scat",k,i,c,l,sub[k])).join("")}</div>
     <div class="sgrp">${li("tab","artist","user","#e8667d","artist",S.artist.name||"")}${li("trash","","trash","#8a8078","trash",S.trash.length?String(S.trash.length):"")}</div></div>`+legal();
     V.flash=null;return;
   }
@@ -3349,6 +3349,7 @@ function setV(){
   C2.ads=()=>{if(!window.AD||window.AD.admin!==true)return `<div class="card"><p class="mut">${window.adx?window.adx("none"):""}</p></div>`;setTimeout(()=>{try{window.adAdminLoad()}catch(e){}},0);return window.adPanel()};
   C2.legal=()=>window.lgPanel?window.lgPanel():`<div class="card"><p class="mut">${t("lgT")}</p></div>`;
   C2.eventos=()=>window.evAdminPanel?window.evAdminPanel():`<div class="card"><p class="mut">${t("evT")}</p></div>`;
+  C2.miseventos=()=>window.evMinePanel?window.evMinePanel():`<div class="card"><p class="mut">${t("evMineT")}</p></div>`;
   $("#app").innerHTML=`<div class="eh"><button class="ib" data-a="sback" aria-label="${t("back")}">${ic("back","flip")}</button><div class="et"><h2>${t(cat[3])}</h2></div><span style="width:40px"></span></div><div class="${dir==="in"?"spush":""}">${C2[cat[0]]()}</div>`;
   V.flash=null;return;
   $("#app").innerHTML=head("settings")+
@@ -8893,6 +8894,7 @@ const FSN=["S","M","L","XL"];
   ${grp(nx("cData"),row("scat","data","disk","#c99a3e",t("bkT"),AB().on?t("abOn"):t("abOff"))+row("tab","artist","user","#e8667d",nx("artistP"),a.name||"")+row("trash","","trash","#8a8078",t("trash"),S.trash.length?String(S.trash.length):""))}
   ${grp(nx("cHelp"),row("scat","help","help","#5aa0c8",t("sHelp"),"")+row("fb","","pencil","#e0a040",t("fbT"),"")+row("tourgo","","star","#e8873c",dxl("tour"),""))}
   ${window.AD&&window.AD.admin===true?grp(t("evT"),row("scat","eventos","compass","#f0b46a",t("evT"),window.evReviewBadge?window.evReviewBadge():"")):""}
+  ${window.evIsManager&&window.evIsManager()?grp(t("evMineT"),row("scat","miseventos","compass","#f0b46a",t("evMineT"),"")):""}
   ${window.AD&&window.AD.admin===true?grp(t("adsT"),row("scat","ads","spark","#f0b46a",t("adsT"),"")):""}
   ${window.lgFounder&&window.lgFounder()?grp(t("lgT"),row("scat","legal","file","#f0b46a",t("lgT"),"")):""}
   </div>`+legal();
@@ -10964,7 +10966,15 @@ eReady:["Falta algo antes de enviarlo a revisión o publicarlo: cartel, sala y m
 eGeneric:["No se pudo guardar. Inténtalo otra vez.","It could not be saved. Try again.","无法保存。请重试。","تعذّر الحفظ. حاول مرة أخرى.","Tidak bisa disimpan. Coba lagi.","Enregistrement impossible. Réessaie."],
 edit:["Editar","Edit","编辑","تحرير","Edit","Modifier"],
 listT:["Tus eventos creados","Events you created","你创建的活动","الفعاليات التي أنشأتها","Acara yang kamu buat","Événements que tu as créés"],
-payQr:["QR","QR","二维码","QR","QR","QR"]};
+payQr:["QR","QR","二维码","QR","QR","QR"],
+myEvents:["Tus eventos","Your events","你的活动","فعالياتك","Acaramu","Tes événements"],
+lockedNote:["Para cambiar esto, escribe a Lyricist.","To change this, write to Lyricist.","如需更改，请联系 Lyricist。","لتغيير هذا، اكتب إلى Lyricist.","Untuk mengubah ini, tulis ke Lyricist.","Pour changer cela, écris à Lyricist."],
+reviewLock:["En revisión no se puede cambiar nada. Vuelve a borrador para editar.","While in review, nothing can be changed. Go back to draft to edit.","审核中不能更改。返回草稿即可编辑。","أثناء المراجعة لا يمكن تغيير شيء. عد إلى المسودة للتحرير.","Saat ditinjau, tidak ada yang bisa diubah. Kembali ke draf untuk mengedit.","En révision, rien ne peut changer. Reviens au brouillon pour modifier."],
+backDraft:["Volver a borrador","Back to draft","返回草稿","العودة إلى المسودة","Kembali ke draf","Revenir au brouillon"],
+sendReview:["Enviar a revisión","Send for review","送交审核","إرسال للمراجعة","Kirim untuk ditinjau","Envoyer en révision"],
+draftOk:["Vuelto a borrador","Back to draft","已返回草稿","عاد إلى المسودة","Kembali ke draf","Revenu au brouillon"],
+sentOk:["Enviado a revisión","Sent for review","已送交审核","أُرسل للمراجعة","Terkirim untuk ditinjau","Envoyé en révision"],
+noMine:["Aún no administras ningún evento.","You do not manage any event yet.","你还没有管理任何活动。","لا تدير أي فعالية بعد.","Kamu belum mengelola acara apa pun.","Tu n’administres encore aucun événement."]};
 const evLng=()=>{const i=(typeof S!=="undefined"&&S&&S.lang)|0;return i>=0&&i<6?i:0};
 const evx=(k,p)=>{const a=EVX[k];let s=a?(a[evLng()]||a[0]):k;if(p)for(const n in p)s=s.split("{"+n+"}").join(p[n]);return s};
 const E=esc,icn=(n,c)=>{try{return ic(n,c)}catch(e){return ""}},cli=()=>window.lyricSB||null;
@@ -11676,7 +11686,7 @@ async function evSaveFlow(target,mode){
   const row=evCollect();
   const bad=evValidate(row);
   if(bad){if(msgBox)msgBox.innerHTML=`<p class="mut evformerr">${E(bad)}</p>`;msgErr(bad);return null}
-  row.artistas=await evResolveArtists(row._artistLines);
+  row.artistas=(mode==="manager"&&(EV.editRow.estado==="publicado"||EV.editRow.estado==="revision"))?(EV.editRow.artistas||[]):await evResolveArtists(row._artistLines);
   const oldPoster=EV.editRow.cartel_path||null,oldQr=EV.editRow.pago_qr_path||null;
   let id=EV.editRow.id;
   if(!id){
@@ -11742,7 +11752,7 @@ function evBindForm(mode){
   on("evact-review",()=>run("revision",evx("sentOk")));
   on("evact-preview",async()=>{
     const row=evCollect();
-    try{row.artistas=await evResolveArtists(row._artistLines)}catch(e){row.artistas=(row._artistLines||[]).map(n=>({n:n.replace(/^@/,"")}))}
+    try{row.artistas=(mode==="manager"&&(EV.editRow.estado==="publicado"||EV.editRow.estado==="revision"))?(EV.editRow.artistas||[]):await evResolveArtists(row._artistLines)}catch(e){row.artistas=(row._artistLines||[]).map(n=>({n:n.replace(/^@/,"")}))}
     const pf=(document.getElementById("evf-cartel")||{}).files?.[0];
     const qf=(document.getElementById("evf-qr")||{}).files?.[0];
     if(pf)row._posterUrl=URL.createObjectURL(pf);
@@ -11824,6 +11834,67 @@ async function evMgrLoad(id){
     }catch(e){msgErr(evErr(e));b.disabled=false}
   });
 }
+/* Panel del gestor: solo sus eventos. Prepara el borrador y lo
+   envía a revisión; no crea, no publica, no borra ni asigna. Lo
+   que se revisa es lo que se publica, y en publicado solo corrige
+   texto y horario o cancela. El servidor lo impone igualmente. */
+try{Object.assign(D,{evMineT:"Tus eventos|Your events|你的活动|فعالياتك|Acaramu"});FR.evMineT="Tes événements"}catch(e){}
+function evIsManager(){
+  if(typeof UID==="undefined"||!UID||NSX===":guest"||!cli())return false;
+  if(Date.now()-(EV.mgrCheckT||0)>60000&&navigator.onLine){
+    EV.mgrCheckT=Date.now();
+    cli().from("evento_gestores").select("evento_id").eq("user_id",UID).limit(1)
+      .then(r=>{
+        if(r.error)return;
+        const v=!!(r.data&&r.data.length);
+        if(v!==EV.isManager){EV.isManager=v;
+          if(typeof V!=="undefined"&&V.name==="settings"&&!V.sset)render()}
+      }).catch(()=>{});
+  }
+  return !!EV.isManager;
+}
+window.evIsManager=evIsManager;
+async function evMineLoad(){
+  const box=document.getElementById("evminelist");
+  try{
+    const g=await cli().from("evento_gestores").select("evento_id").eq("user_id",UID).limit(100);
+    if(g.error)throw g.error;
+    const ids=(g.data||[]).map(x=>x.evento_id);
+    EV.isManager=ids.length>0;
+    if(!ids.length){EV.mine=[]}
+    else{
+      const r=await cli().from("eventos").select(EV_COLS).in("id",ids).order("empieza_at",{ascending:true});
+      if(r.error)throw r.error;
+      const now=Date.now();
+      EV.mine=(r.data||[]).filter(x=>Date.parse(x.termina_at)>now)
+        .concat((r.data||[]).filter(x=>Date.parse(x.termina_at)<=now).reverse());
+    }
+  }catch(e){EV.mine=EV.mine||[]}
+  if(box&&box.isConnected){box.innerHTML=evMineListHTML();evBindMineList(box)}
+}
+window.evMineLoad=evMineLoad;
+function evMineListHTML(){
+  if(!EV.mine||!EV.mine.length)return `<p class="mut">${E(evx("noMine"))}</p>`;
+  return EV.mine.map(ev=>{
+    const st=evStatus(ev),d=evDay(ev);
+    return `<div class="evprow"><span class="sm1"><b dir="auto">${E(ev.titulo)}</b>
+      <span class="mut">${E(d.full)} · ${E(evTime(ev))} · <span dir="auto">${E(ev.ciudad)}</span></span>
+      <span class="evst ${st[1]}">${E(evx(st[0]))}</span></span>
+      <button type="button" class="pill" data-evmineedit="${E(ev.id)}">${E(evx("edit"))}</button></div>`;
+  }).join("");
+}
+function evBindMineList(box){
+  box.querySelectorAll("[data-evmineedit]").forEach(b=>b.onclick=()=>{
+    const row=(EV.mine||[]).find(x=>x.id===b.dataset.evmineedit);
+    if(row)evOpenForm(row,"manager");
+  });
+}
+window.evMinePanel=()=>{
+  setTimeout(()=>evMineLoad(),0);
+  return `<div class="card evpanel"><b>${E(evx("myEvents"))}</b>
+    <div id="evminelist"><p class="mut">…</p></div></div>
+    <div id="evformwrap"></div>`;
+};
 window.__ev={EVX,evx,evLng,E,icn,cli,EV,EV_COLS,evPais,evCountryName,evCountryOptions,evHasEvents,evGoExplore};
 })();
 </script>
