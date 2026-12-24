@@ -1924,7 +1924,7 @@ const BANKS={
   sfx:[["Mixkit","https://mixkit.co/free-sound-effects/"],["Pixabay SFX","https://pixabay.com/sound-effects/"],["SoundBible","https://soundbible.com/"]],
   loop:[["Looperman","https://www.looperman.com/"],["Splice (gratis)","https://splice.com/sounds/free-samples"]]
 };
-const SCAT=[["acct","user","#d98a3d","sAcct"],["data","disk","#c99a3e","bkT"],["gen","globe","#7d8a99","sGen"],["disp","screen","#4fa3c4","sDisp"],["play","play","#e8873c","sPlay"],["tips","bulb","#e0a040","sTips"],["help","help","#5aa0c8","sHelp"],["ads","spark","#f0b46a","adsT"],["legal","file","#f0b46a","lgT"]];
+const SCAT=[["acct","user","#d98a3d","sAcct"],["data","disk","#c99a3e","bkT"],["gen","globe","#7d8a99","sGen"],["disp","screen","#4fa3c4","sDisp"],["play","play","#e8873c","sPlay"],["tips","bulb","#e0a040","sTips"],["help","help","#5aa0c8","sHelp"],["eventos","compass","#f0b46a","evT"],["ads","spark","#f0b46a","adsT"],["legal","file","#f0b46a","lgT"]];
 const SMAP={acct:"acct",push:"acct",lang:"gen",wlang:"gen",theme:"disp",text:"disp",player:"play",backup:"data",tips:"tips",help:"help"};
 const SETK=[["acct","sAcct"],["tips","sTips"],["help","sHelp"],["lang","language"],["theme","theme"],["text","textsize"],["player","playermode"],["wlang","wlang"],["backup","backup"],["push","pushT"]];
 const ACCEPT="audio/*,video/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.mp4,.mov,.webm,.mkv";
@@ -3326,10 +3326,10 @@ function setV(){
   const row=(k,l,b)=>`<div class="card${V.flash===k?" on":""}"><b>${t(l)}</b>${b}</div>`;
   const dir=V.sdir;V.sdir=null;
   if(!V.sset){
-    const sub={tips:TIP().on?t("abOn"):t("abOff"),help:"",gen:LANGS[L],disp:t(TH),play:t(S.bub?"bubble":S.mini?"miniP":S.dock?"fix":"float"),data:AB().on?t("abOn"):t("abOff"),acct:ACCT.email||"",ads:"",legal:""};
+    const sub={tips:TIP().on?t("abOn"):t("abOff"),help:"",gen:LANGS[L],disp:t(TH),play:t(S.bub?"bubble":S.mini?"miniP":S.dock?"fix":"float"),data:AB().on?t("abOn"):t("abOff"),acct:ACCT.email||"",ads:"",legal:"",eventos:(window.evReviewBadge?window.evReviewBadge():"")};
     if(window.AD&&window.AD.admin===null&&typeof UID!=="undefined"&&UID&&typeof NSX!=="undefined"&&NSX!==":guest")window.adCheck();
     const li=(act,v,icn,c,lbl,val)=>`<button class="srow" data-a="${act}" data-v="${v}"><span class="sic" style="--c:${c}">${ic(icn)}</span><span class="sm1"><b>${t(lbl)}</b></span>${val?`<span class="mut sval">${esc(val)}</span>`:""}${ic("next","flip")}</button>`;
-    $("#app").innerHTML=head("settings")+`<div class="sgl${dir==="back"?" sback":""}"><div class="sgrp">${SCAT.filter(([k])=>(k!=="ads"||(window.AD&&window.AD.admin===true))&&(k!=="legal"||(window.lgFounder&&window.lgFounder()))).map(([k,i,c,l])=>li("scat",k,i,c,l,sub[k])).join("")}</div>
+    $("#app").innerHTML=head("settings")+`<div class="sgl${dir==="back"?" sback":""}"><div class="sgrp">${SCAT.filter(([k])=>(k!=="ads"||(window.AD&&window.AD.admin===true))&&(k!=="eventos"||(window.AD&&window.AD.admin===true))&&(k!=="legal"||(window.lgFounder&&window.lgFounder()))).map(([k,i,c,l])=>li("scat",k,i,c,l,sub[k])).join("")}</div>
     <div class="sgrp">${li("tab","artist","user","#e8667d","artist",S.artist.name||"")}${li("trash","","trash","#8a8078","trash",S.trash.length?String(S.trash.length):"")}</div></div>`+legal();
     V.flash=null;return;
   }
@@ -3348,6 +3348,7 @@ function setV(){
   C2.data=()=>`<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#c99a3e">${ic("disk")}</span><b>${t("bkT")}</b></div><p>${t("bkWhat")}</p><p class="mut">${t("bkIncl")}</p>${iosSafariTab()?`<p class="bkw">${t("bkIOS")}</p>`:""}<p class="mut bkl" id="stq"></p><div class="bkb"><button class="pri" data-a="bk">${ic("down")}${t("bkExport")}</button><label class="pill">${ic("plus")}${t("bkImport")}<input type="file" accept=".zip,application/zip" data-c="restore" hidden></label></div><p class="mut bkl">${t("bkLast")}: ${abFmt(ABM.file)}</p></div>${abUI()}`;
   C2.ads=()=>{if(!window.AD||window.AD.admin!==true)return `<div class="card"><p class="mut">${window.adx?window.adx("none"):""}</p></div>`;setTimeout(()=>{try{window.adAdminLoad()}catch(e){}},0);return window.adPanel()};
   C2.legal=()=>window.lgPanel?window.lgPanel():`<div class="card"><p class="mut">${t("lgT")}</p></div>`;
+  C2.eventos=()=>window.evAdminPanel?window.evAdminPanel():`<div class="card"><p class="mut">${t("evT")}</p></div>`;
   $("#app").innerHTML=`<div class="eh"><button class="ib" data-a="sback" aria-label="${t("back")}">${ic("back","flip")}</button><div class="et"><h2>${t(cat[3])}</h2></div><span style="width:40px"></span></div><div class="${dir==="in"?"spush":""}">${C2[cat[0]]()}</div>`;
   V.flash=null;return;
   $("#app").innerHTML=head("settings")+
@@ -8891,6 +8892,7 @@ const FSN=["S","M","L","XL"];
   ${grp(nx("cApp"),row("scat","disp","screen","#4fa3c4",t("sDisp"),t(TH)+" · "+FSN[S.fs|0])+row("scat","play","play","#e8873c",t("sPlay"),nx(S.mini?"folded":"open"))+row("scat","gen","globe","#7d8a99",nx("lang"),LANGS[S.lang|0])+row("scat","tips","bulb","#e0a040",t("sTips"),TIP().on?t("abOn"):t("abOff")))}
   ${grp(nx("cData"),row("scat","data","disk","#c99a3e",t("bkT"),AB().on?t("abOn"):t("abOff"))+row("tab","artist","user","#e8667d",nx("artistP"),a.name||"")+row("trash","","trash","#8a8078",t("trash"),S.trash.length?String(S.trash.length):""))}
   ${grp(nx("cHelp"),row("scat","help","help","#5aa0c8",t("sHelp"),"")+row("fb","","pencil","#e0a040",t("fbT"),"")+row("tourgo","","star","#e8873c",dxl("tour"),""))}
+  ${window.AD&&window.AD.admin===true?grp(t("evT"),row("scat","eventos","compass","#f0b46a",t("evT"),window.evReviewBadge?window.evReviewBadge():"")):""}
   ${window.AD&&window.AD.admin===true?grp(t("adsT"),row("scat","ads","spark","#f0b46a",t("adsT"),"")):""}
   ${window.lgFounder&&window.lgFounder()?grp(t("lgT"),row("scat","legal","file","#f0b46a",t("lgT"),"")):""}
   </div>`+legal();
@@ -10894,7 +10896,75 @@ share:["Compartir","Share","分享","مشاركة","Bagikan","Partager"],
 gone:["Este evento ya no está disponible.","This event is no longer available.","该活动已不存在。","لم تعد هذه الفعالية متاحة.","Acara ini sudah tidak tersedia.","Cet événement n’est plus disponible."],
 fullPoster:["Ver cartel completo","View full poster","查看完整海报","عرض الملصق كاملًا","Lihat poster lengkap","Voir l’affiche entière"],
 orgBy:["Organiza {o}","Organised by {o}","主办：{o}","المنظّم: {o}","Penyelenggara: {o}","Organisé par {o}"],
-pendingLbl:["Entradas todavía no disponibles","Tickets not available yet","门票尚未开售","التذاكر غير متاحة بعد","Tiket belum tersedia","Billets pas encore disponibles"]};
+pendingLbl:["Entradas todavía no disponibles","Tickets not available yet","门票尚未开售","التذاكر غير متاحة بعد","Tiket belum tersedia","Billets pas encore disponibles"],
+newEvent:["Nuevo evento","New event","新建活动","فعالية جديدة","Acara baru","Nouvel événement"],
+editEvent:["Editar evento","Edit event","编辑活动","تحرير الفعالية","Edit acara","Modifier l’événement"],
+stDraft:["Borrador","Draft","草稿","مسودة","Draf","Brouillon"],
+stReview:["En revisión","In review","审核中","قيد المراجعة","Sedang ditinjau","En révision"],
+stPub:["Publicado","Published","已发布","منشور","Diterbitkan","Publié"],
+stPast:["Pasado","Past","已结束","انتهى","Lewat","Passé"],
+fTitle:["Título","Title","标题","العنوان","Judul","Titre"],
+fDesc:["Descripción","Description","描述","الوصف","Deskripsi","Description"],
+fOrg:["Organizador","Organiser","主办方","المنظّم","Penyelenggara","Organisateur"],
+fVenue:["Sala","Venue","场地","القاعة","Tempat acara","Salle"],
+fAddr:["Dirección","Address","地址","العنوان","Alamat","Adresse"],
+fDay:["Día","Day","日期","اليوم","Hari","Jour"],
+fTime:["Hora","Time","时间","الوقت","Jam","Heure"],
+fDoors:["Apertura de puertas","Doors open","开门时间","فتح الأبواب","Pintu dibuka","Ouverture des portes"],
+fDur:["Duración (horas)","Duration (hours)","时长（小时）","المدة (ساعات)","Durasi (jam)","Durée (heures)"],
+fTz:["Zona horaria","Time zone","时区","المنطقة الزمنية","Zona waktu","Fuseau horaire"],
+fPrice:["Precio","Price","价格","السعر","Harga","Prix"],
+fCurr:["Moneda","Currency","货币","العملة","Mata uang","Devise"],
+fPay:["Pago de entradas","Ticket payment","门票付款","دفع التذاكر","Pembayaran tiket","Paiement des billets"],
+fPayUrl:["Enlace de pago","Payment link","付款链接","رابط الدفع","Tautan pembayaran","Lien de paiement"],
+fPayText:["Texto de pago","Payment text","付款说明","نص الدفع","Teks pembayaran","Texte de paiement"],
+fArtists:["Artistas","Artists","艺人","الفنانون","Artis","Artistes"],
+fPoster:["Cartel","Poster","海报","الملصق","Poster","Affiche"],
+fQr:["QR de pago","Payment QR","付款二维码","رمز QR للدفع","QR pembayaran","QR de paiement"],
+payPending:["Pendiente","Pending","待定","قيد الانتظار","Menunggu","En attente"],
+payLink:["Enlace","Link","链接","رابط","Tautan","Lien"],
+payText:["Texto","Text","文字说明","نص","Teks","Texte"],
+posterHint:["Cartel recomendado: vertical 4:5, 1080 × 1350 px o más, JPG.","Recommended poster: vertical 4:5, 1080 × 1350 px or larger, JPG.","推荐海报：竖版 4:5，1080 × 1350 px 或更大，JPG。","الملصق الموصى به: عمودي 4:5، ‏1080 × 1350 بكسل أو أكبر، JPG.","Poster yang disarankan: vertikal 4:5, 1080 × 1350 px atau lebih besar, JPG.","Affiche conseillée : verticale 4:5, 1080 × 1350 px ou plus, JPG."],
+artistHint:["Uno por línea. Escribe @usuario para enlazar su perfil público, o un nombre.","One per line. Type @username to link their public profile, or a name.","每行一个。输入 @用户名可链接其公开主页，或直接写名字。","واحد في كل سطر. اكتب @المستخدم لربط ملفه العام، أو اسمًا.","Satu per baris. Tulis @pengguna untuk menautkan profil publiknya, atau sebuah nama.","Un par ligne. Écris @pseudo pour lier son profil public, ou un nom."],
+saveDraft:["Guardar borrador","Save draft","保存草稿","حفظ المسودة","Simpan draf","Enregistrer le brouillon"],
+preview:["Vista previa","Preview","预览","معاينة","Pratinjau","Aperçu"],
+publish:["Publicar","Publish","发布","نشر","Terbitkan","Publier"],
+confirmPublish:["Confirmar publicación","Confirm publishing","确认发布","تأكيد النشر","Konfirmasi terbit","Confirmer la publication"],
+cancelEvent:["Cancelar evento","Cancel event","取消活动","إلغاء الفعالية","Batalkan acara","Annuler l’événement"],
+del:["Borrar","Delete","删除","حذف","Hapus","Supprimer"],
+sureTap:["Toca otra vez para confirmar","Tap again to confirm","再点一次确认","المس مرة أخرى للتأكيد","Ketuk lagi untuk konfirmasi","Touche encore pour confirmer"],
+mgrT:["Quién administra este evento","Who manages this event","谁管理这个活动","من يدير هذه الفعالية","Siapa yang mengelola acara ini","Qui administre cet événement"],
+assign:["Asignar","Assign","指派","تعيين","Tetapkan","Assigner"],
+remove:["Quitar","Remove","移除","إزالة","Hapus","Retirer"],
+mgrMax:["Hasta 5 personas por evento.","Up to 5 people per event.","每个活动最多 5 人。","حتى 5 أشخاص لكل فعالية.","Hingga 5 orang per acara.","Jusqu’à 5 personnes par événement."],
+mgrNone:["Todavía nadie.","Nobody yet.","还没有人。","لا أحد بعد.","Belum ada.","Personne pour l’instant."],
+publishQ:["¿Has comprobado que este pago es del organizador?","Have you checked that this payment belongs to the organiser?","你确认这个付款方式属于主办方吗？","هل تحققت من أن هذا الدفع يخص المنظّم؟","Sudahkah kamu memeriksa bahwa pembayaran ini milik penyelenggara?","As-tu vérifié que ce paiement est bien celui de l’organisateur ?"],
+payDest:["Destino del pago","Payment destination","付款去向","وجهة الدفع","Tujuan pembayaran","Destination du paiement"],
+noEventsPanel:["Todavía no hay eventos.","No events yet.","还没有活动。","لا فعاليات بعد.","Belum ada acara.","Pas encore d’événements."],
+savedOk:["Evento guardado","Event saved","活动已保存","تم حفظ الفعالية","Acara tersimpan","Événement enregistré"],
+publishedOk:["Evento publicado","Event published","活动已发布","تم نشر الفعالية","Acara diterbitkan","Événement publié"],
+cancelledOk:["Evento cancelado","Event cancelled","活动已取消","أُلغيت الفعالية","Acara dibatalkan","Événement annulé"],
+deletedOk:["Evento borrado","Event deleted","活动已删除","حُذفت الفعالية","Acara dihapus","Événement supprimé"],
+assignedOk:["Persona asignada","Person assigned","已指派","تم التعيين","Orang ditetapkan","Personne assignée"],
+removedOk:["Persona retirada","Person removed","已移除","تمت الإزالة","Orang dihapus","Personne retirée"],
+imgBad:["Esa imagen no se pudo usar. Prueba con JPG, PNG o WebP.","That image could not be used. Try JPG, PNG or WebP.","该图片无法使用。请尝试 JPG、PNG 或 WebP。","تعذّر استخدام تلك الصورة. جرّب JPG أو PNG أو WebP.","Gambar itu tidak bisa dipakai. Coba JPG, PNG, atau WebP.","Cette image n’a pas pu être utilisée. Essaie JPG, PNG ou WebP."],
+imgBig:["La imagen sigue pesando demasiado. Prueba con una más pequeña.","The image is still too heavy. Try a smaller one.","图片仍然太大。请尝试更小的图片。","الصورة ما تزال كبيرة جدًا. جرّب صورة أصغر.","Gambar masih terlalu besar. Coba yang lebih kecil.","L’image est encore trop lourde. Essaie-en une plus petite."],
+needFields:["Faltan datos: revisa título, país, ciudad, día, hora y zona horaria.","Something is missing: check title, country, city, day, time and time zone.","缺少信息：请检查标题、国家、城市、日期、时间和时区。","ينقص شيء: راجع العنوان والبلد والمدينة واليوم والوقت والمنطقة الزمنية.","Ada yang kurang: periksa judul, negara, kota, hari, jam, dan zona waktu.","Il manque quelque chose : vérifie titre, pays, ville, jour, heure et fuseau."],
+ePast:["Ese evento ya terminó; cambia el día o la hora.","That event has already ended; change the day or time.","该活动已经结束；请更改日期或时间。","انتهت تلك الفعالية؛ غيّر اليوم أو الوقت.","Acara itu sudah berakhir; ubah hari atau jamnya.","Cet événement est déjà terminé ; change le jour ou l’heure."],
+eArtists:["Revisa la lista de artistas.","Check the artist list.","请检查艺人名单。","راجع قائمة الفنانين.","Periksa daftar artis.","Vérifie la liste des artistes."],
+eClosed:["Este evento está cerrado.","This event is closed.","该活动已关闭。","هذه الفعالية مغلقة.","Acara ini ditutup.","Cet événement est fermé."],
+eState:["Ese cambio de estado no está permitido.","That status change is not allowed.","不允许这样更改状态。","تغيير الحالة هذا غير مسموح.","Perubahan status itu tidak diizinkan.","Ce changement d’état n’est pas permis."],
+eReview:["En revisión no se puede cambiar nada más.","While in review, nothing else can be changed.","审核中不能更改其他内容。","أثناء المراجعة لا يمكن تغيير شيء آخر.","Saat ditinjau, tidak ada yang bisa diubah.","En révision, rien d’autre ne peut changer."],
+eLocked:["Ese campo no se puede cambiar en un evento publicado.","That field cannot be changed on a published event.","已发布活动的该字段不能更改。","لا يمكن تغيير ذلك الحقل في فعالية منشورة.","Kolom itu tidak bisa diubah pada acara terbit.","Ce champ ne peut pas changer sur un événement publié."],
+eNoPerm:["No tienes permiso para hacer eso.","You do not have permission to do that.","你没有权限这样做。","ليس لديك إذن لفعل ذلك.","Kamu tidak punya izin untuk itu.","Tu n’as pas la permission de faire cela."],
+eNoUser:["No encontramos ese usuario.","We could not find that user.","找不到该用户。","لم نجد ذلك المستخدم.","Pengguna itu tidak ditemukan.","Utilisateur introuvable."],
+eNoEvent:["Ese evento ya no existe.","That event no longer exists.","该活动已不存在。","لم تعد تلك الفعالية موجودة.","Acara itu sudah tidak ada.","Cet événement n’existe plus."],
+eMany:["Ya hay 5 personas administrando este evento.","There are already 5 people managing this event.","已有 5 人在管理这个活动。","يوجد بالفعل 5 أشخاص يديرون هذه الفعالية.","Sudah ada 5 orang yang mengelola acara ini.","Il y a déjà 5 personnes qui administrent cet événement."],
+eReady:["Falta algo antes de enviarlo a revisión o publicarlo: cartel, sala y método de pago.","Something is missing before review or publishing: poster, venue and payment method.","送审或发布前还缺：海报、场地和付款方式。","ينقص شيء قبل المراجعة أو النشر: الملصق والقاعة وطريقة الدفع.","Ada yang kurang sebelum ditinjau atau diterbitkan: poster, tempat, dan cara pembayaran.","Il manque quelque chose avant révision ou publication : affiche, salle et moyen de paiement."],
+eGeneric:["No se pudo guardar. Inténtalo otra vez.","It could not be saved. Try again.","无法保存。请重试。","تعذّر الحفظ. حاول مرة أخرى.","Tidak bisa disimpan. Coba lagi.","Enregistrement impossible. Réessaie."],
+edit:["Editar","Edit","编辑","تحرير","Edit","Modifier"],
+listT:["Tus eventos creados","Events you created","你创建的活动","الفعاليات التي أنشأتها","Acara yang kamu buat","Événements que tu as créés"],
+payQr:["QR","QR","二维码","QR","QR","QR"]};
 const evLng=()=>{const i=(typeof S!=="undefined"&&S&&S.lang)|0;return i>=0&&i<6?i:0};
 const evx=(k,p)=>{const a=EVX[k];let s=a?(a[evLng()]||a[0]):k;if(p)for(const n in p)s=s.split("{"+n+"}").join(p[n]);return s};
 const E=esc,icn=(n,c)=>{try{return ic(n,c)}catch(e){return ""}},cli=()=>window.lyricSB||null;
@@ -11235,7 +11305,7 @@ function evTicketHTML(ev){
 }
 function evSheet(ev){
   const old=document.getElementById("evsheet");if(old)old.remove();
-  const qr=ev.pago_tipo==="qr"?evImgUrl(ev.pago_qr_path):"";
+  const qr=ev.pago_tipo==="qr"?(ev._qrUrl||evImgUrl(ev.pago_qr_path)):"";
   const el=document.createElement("div");
   el.id="evsheet";el.className="ovc evsheet";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");
   if(evLng()===3)el.dir="rtl";
@@ -11285,7 +11355,7 @@ async function evOpenEvent(idOrRow){
     return;
   }
   EV.cur=ev;
-  const d=evDay(ev),img=evImgUrl(ev.cartel_path);
+  const d=evDay(ev),img=ev._posterUrl||evImgUrl(ev.cartel_path);
   const venue=[ev.sala,ev.ciudad,evCountryName(ev.pais)].filter(Boolean).join(" · ");
   const notice=ev.pago_tipo==="gratis"
     ?(ev.organizador?evx("noticeFree",{o:ev.organizador}):evx("noticeFreeNoOrg"))
@@ -11329,6 +11399,431 @@ async function evOpenEvent(idOrRow){
   }).catch(()=>{});
 }
 window.evOpenEvent=evOpenEvent;
+/* Panel del fundador: crea eventos, asigna quién los administra y
+   es el único que publica. El servidor manda; esto solo lo refleja. */
+try{Object.assign(D,{evT:"Eventos|Events|活动|الفعاليات|Acara"});FR.evT="Événements"}catch(e){}
+const EV_TZ_AUTO={GA:"Africa/Libreville",GQ:"Africa/Malabo",ES:"Europe/Madrid"};
+function evErr(e){
+  const m=String((e&&e.message)||e||"");
+  const map={evento_pasado:"ePast",artistas_mal:"eArtists",evento_cerrado:"eClosed",
+    estado_no_permitido:"eState",en_revision:"eReview",campo_bloqueado:"eLocked",
+    no_permitido:"eNoPerm",usuario_no_existe:"eNoUser",evento_no_existe:"eNoEvent",
+    demasiados_gestores:"eMany",eventos_listo:"eReady"};
+  for(const k in map)if(m.includes(k))return evx(map[k]);
+  if(window.lyricQuota&&lyricQuota.isStorage(e))return t("quotaFull");
+  return evx("eGeneric");
+}
+function evStatus(ev){
+  if(ev.estado==="cancelado")return["cancelled","off"];
+  if(ev.termina_at&&Date.parse(ev.termina_at)<=Date.now())return["stPast","off"];
+  return[{borrador:"stDraft",revision:"stReview",publicado:"stPub"}[ev.estado]||"stDraft",
+    ev.estado==="revision"?"rev":""];
+}
+function evReviewBadge(){
+  if(!(window.AD&&AD.admin===true))return "";
+  if(cli()&&navigator.onLine&&Date.now()-(EV.revT||0)>60000){
+    EV.revT=Date.now();
+    cli().from("eventos").select("id").eq("estado","revision").limit(100)
+      .then(r=>{if(r.error)return;const n=(r.data||[]).length;
+        if(n!==EV.revCount){EV.revCount=n;
+          if(typeof V!=="undefined"&&V.name==="settings"&&!V.sset)render()}}).catch(()=>{});
+  }
+  return EV.revCount?String(EV.revCount):"";
+}
+window.evReviewBadge=evReviewBadge;
+async function evAdminLoad(){
+  const box=document.getElementById("evadminlist");
+  try{
+    const r=await cli().from("eventos").select(EV_COLS).order("empieza_at",{ascending:true}).limit(100);
+    if(r.error)throw r.error;
+    const now=Date.now();
+    const up=(r.data||[]).filter(x=>Date.parse(x.termina_at)>now);
+    const past=(r.data||[]).filter(x=>Date.parse(x.termina_at)<=now).reverse();
+    EV.rows=up.concat(past);EV.rowsT=Date.now();
+    EV.revCount=(r.data||[]).filter(x=>x.estado==="revision").length;
+  }catch(e){EV.rows=EV.rows||[]}
+  if(box&&box.isConnected)box.innerHTML=evAdminListHTML(),evBindAdminList(box);
+}
+function evAdminListHTML(){
+  if(!EV.rows||!EV.rows.length)return `<p class="mut">${E(evx("noEventsPanel"))}</p>`;
+  return EV.rows.map(ev=>{
+    const st=evStatus(ev),d=evDay(ev);
+    return `<div class="evprow"><span class="sm1"><b dir="auto">${E(ev.titulo)}</b>
+      <span class="mut">${E(d.full)} · ${E(evTime(ev))} · <span dir="auto">${E(ev.ciudad)}</span></span>
+      <span class="evst ${st[1]}">${E(evx(st[0]))}</span></span>
+      <button type="button" class="pill" data-evedit="${E(ev.id)}">${E(evx("edit"))}</button></div>`;
+  }).join("");
+}
+function evBindAdminList(box){
+  box.querySelectorAll("[data-evedit]").forEach(b=>b.onclick=()=>{
+    const row=(EV.rows||[]).find(x=>x.id===b.dataset.evedit);
+    if(row)evOpenForm(row,"founder");
+  });
+}
+window.evAdminPanel=()=>{
+  if(!(window.AD&&AD.admin===true))return `<div class="card"><p class="mut">${E(evx("eNoPerm"))}</p></div>`;
+  setTimeout(()=>{if(Date.now()-(EV.rowsT||0)>30000||!EV.rows)evAdminLoad();
+    else{const b=document.getElementById("evadminlist");if(b){b.innerHTML=evAdminListHTML();evBindAdminList(b)}}},0);
+  return `<div class="card evpanel"><b>${E(evx("listT"))}</b>
+    <div id="evadminlist"><p class="mut">…</p></div>
+    <div class="row"><button type="button" class="pri" id="evnew">${icn("plus")}${E(evx("newEvent"))}</button></div></div>
+    <div id="evformwrap"></div>`;
+};
+document.addEventListener("click",e=>{
+  const b=e.target.closest&&e.target.closest("#evnew");
+  if(b)evOpenForm(null,"founder");
+});
+/* ---------- formulario compartido fundador/gestor ---------- */
+function evBlank(){
+  return{id:null,estado:"borrador",titulo:"",descripcion:"",organizador:"",cartel_path:null,
+    pais:evPais()||"ES",ciudad:"",sala:"",direccion:"",dia:"",hora:"20:00",apertura:"",
+    duracion_h:6,tz:EV_TZ_AUTO[evPais()||"ES"]||"Europe/Madrid",precio:null,moneda:"",
+    pago_tipo:"pendiente",pago_url:"",pago_qr_path:null,pago_texto:"",artistas:[]};
+}
+function evFieldDis(mode,row,k){
+  if(mode==="founder")return false;
+  if(row.estado==="revision"||row.estado==="cancelado")return true;
+  if(row.estado==="publicado")
+    return !["descripcion","direccion","sala","dia","hora","apertura","duracion_h"].includes(k);
+  return false;
+}
+function evFormHTML(row,mode){
+  const dis=k=>evFieldDis(mode,row,k)?" disabled":"";
+  const f=(k,label,inner)=>`<label class="fl">${E(label)}${inner}</label>`;
+  const inp=(k,type,extra)=>`<input id="evf-${k}" type="${type||"text"}" value="${E(row[k]==null?"":row[k])}"${extra||""}${dis(k)}>`;
+  let tzOpts="";
+  try{tzOpts=Intl.supportedValuesOf("timeZone").map(z=>`<option value="${E(z)}">`).join("")}catch(e){}
+  const payOpts=[["pendiente","payPending"],["gratis","free"],["enlace","payLink"],["qr","payQr"],["texto","payText"]]
+    .map(([v,l])=>`<option value="${v}"${row.pago_tipo===v?" selected":""}>${E(evx(l))}</option>`).join("");
+  const poster=evImgUrl(row.cartel_path),qr=evImgUrl(row.pago_qr_path);
+  const lockedNote=mode==="manager"&&row.estado==="publicado"?`<p class="mut evlock">${E(evx("lockedNote"))}</p>`:"";
+  const reviewNote=mode==="manager"&&row.estado==="revision"?`<p class="mut evlock">${E(evx("reviewLock"))}</p>`:"";
+  return `<div class="card evform evpanel" id="evform">
+    <b>${E(evx(row.id?"editEvent":"newEvent"))}</b>${reviewNote}
+    ${f("titulo",evx("fTitle"),inp("titulo","text",' maxlength="80" dir="auto"'))}
+    ${f("descripcion",evx("fDesc"),`<textarea id="evf-descripcion" class="nt" rows="4" maxlength="800" dir="auto"${dis("descripcion")}>${E(row.descripcion||"")}</textarea>`)}
+    ${f("organizador",evx("fOrg"),inp("organizador","text",' maxlength="80" dir="auto"'))}
+    ${f("pais",t("country"),`<select id="evf-pais"${dis("pais")}>${evCountryOptions(row.pais)}</select>`)}
+    ${f("ciudad",evx("cityOpt").replace(/ \(.*\)$/,""),inp("ciudad","text",' maxlength="60" dir="auto"'))}
+    ${f("sala",evx("fVenue"),inp("sala","text",' maxlength="80" dir="auto"'))}
+    ${f("direccion",evx("fAddr"),inp("direccion","text",' maxlength="160" dir="auto"'))}
+    <div class="ev2col">${f("dia",evx("fDay"),inp("dia","date"))}${f("hora",evx("fTime"),inp("hora","time"))}</div>
+    <div class="ev2col">${f("apertura",evx("fDoors"),inp("apertura","time"))}${f("duracion_h",evx("fDur"),inp("duracion_h","number",' min="1" max="72" step="1" inputmode="numeric"'))}</div>
+    ${f("tz",evx("fTz"),inp("tz","text",' list="evtzlist" autocapitalize="none" autocorrect="off" spellcheck="false"'))}
+    <datalist id="evtzlist">${tzOpts}</datalist>
+    <div class="ev2col">${f("precio",evx("fPrice"),inp("precio","number",' min="0" step="0.01" inputmode="decimal"'))}
+    ${f("moneda",evx("fCurr"),inp("moneda","text",' maxlength="3" list="evcurrlist" autocapitalize="characters" autocorrect="off" spellcheck="false"'))}</div>
+    <datalist id="evcurrlist"><option value="XAF"><option value="EUR"><option value="USD"><option value="GBP"></datalist>
+    ${f("pago_tipo",evx("fPay"),`<select id="evf-pago_tipo"${dis("pago_tipo")}>${payOpts}</select>`)}
+    <div id="evpay-enlace">${f("pago_url",evx("fPayUrl"),inp("pago_url","url",' placeholder="https://…" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr"'))}</div>
+    <div id="evpay-texto">${f("pago_texto",evx("fPayText"),`<textarea id="evf-pago_texto" class="nt" rows="3" maxlength="300" dir="auto"${dis("pago_texto")}>${E(row.pago_texto||"")}</textarea>`)}</div>
+    ${f("artistas",evx("fArtists"),`<textarea id="evf-artistas" class="nt" rows="3" dir="auto"${dis("artistas")}>${E((row.artistas||[]).map(a=>a.n||"").join("\n"))}</textarea><span class="mut evhint">${E(evx("artistHint"))}</span>`)}
+    <div class="evimgrow">
+      <label class="fl">${E(evx("fPoster"))}${poster?`<img class="evthumb" src="${E(poster)}" alt="${E(row.titulo)}" width="78" height="98">`:""}
+      <input id="evf-cartel" type="file" accept="image/jpeg,image/png,image/webp"${dis("cartel_path")}>
+      <span class="mut evhint">${E(evx("posterHint"))}</span></label>
+      <label class="fl">${E(evx("fQr"))}${qr?`<img class="evthumb qr" src="${E(qr)}" alt="QR" width="98" height="98">`:""}
+      <input id="evf-qr" type="file" accept="image/jpeg,image/png,image/webp"${dis("pago_qr_path")}></label>
+    </div>${lockedNote}
+    <div id="evformmsg" aria-live="polite"></div>
+    <div class="evacts2" id="evformacts"></div>
+    ${mode==="founder"&&row.id?`<div class="evmgr"><b>${E(evx("mgrT"))}</b>
+      <div id="evmgrlist"><p class="mut">…</p></div>
+      <div class="evmgradd"><input id="evmgrhandle" placeholder="@usuario" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <button type="button" class="pill" id="evmgrassign">${E(evx("assign"))}</button></div>
+      <p class="mut evhint">${E(evx("mgrMax"))}</p></div>`:""}
+  </div>`;
+}
+function evFormActions(row,mode){
+  const B=(id,label,cls)=>`<button type="button" class="${cls||"pill"}" id="${id}">${E(label)}</button>`;
+  if(mode==="manager"){
+    if(row.estado==="revision")return B("evact-preview",evx("preview"))+B("evact-draft",evx("backDraft"),"pri");
+    if(row.estado==="publicado")return B("evact-save",evx("save"),"pri")+B("evact-preview",evx("preview"))+B("evact-cancel",evx("cancelEvent"),"pill dgr");
+    if(row.estado==="cancelado")return B("evact-preview",evx("preview"));
+    return B("evact-draft",evx("saveDraft"))+B("evact-review",evx("sendReview"),"pri")+B("evact-preview",evx("preview"));
+  }
+  if(row.estado==="publicado")
+    return B("evact-save",evx("save"),"pri")+B("evact-preview",evx("preview"))+B("evact-cancel",evx("cancelEvent"),"pill dgr")+B("evact-del",evx("del"),"pill dgr");
+  return B("evact-draft",evx("saveDraft"))+B("evact-preview",evx("preview"))+B("evact-publish",evx("publish"),"pri")
+    +(row.id?B("evact-cancel",evx("cancelEvent"),"pill dgr")+B("evact-del",evx("del"),"pill dgr"):"");
+}
+function evOpenForm(row,mode){
+  EV.editRow=row?Object.assign({},row):evBlank();
+  EV.editMode=mode;
+  const wrap=document.getElementById("evformwrap");
+  if(!wrap)return;
+  wrap.innerHTML=evFormHTML(EV.editRow,mode);
+  const acts=document.getElementById("evformacts");
+  acts.innerHTML=evFormActions(EV.editRow,mode);
+  evBindForm(mode);
+  wrap.scrollIntoView({block:"start",behavior:"smooth"});
+  if(mode==="founder"&&EV.editRow.id)evMgrLoad(EV.editRow.id);
+  const arts=EV.editRow.artistas||[];
+  const ids=arts.map(a=>a.u).filter(Boolean);
+  if(ids.length&&cli()){
+    cli().from("profiles").select("user_id,handle").in("user_id",ids).then(r=>{
+      if(r.error||!EV.editRow)return;
+      const m=new Map((r.data||[]).map(p=>[p.user_id,p.handle]));
+      const ta=document.getElementById("evf-artistas");
+      if(ta&&document.activeElement!==ta)
+        ta.value=arts.map(a=>a.u&&m.get(a.u)?"@"+m.get(a.u):(a.n||"")).join("\n");
+    }).catch(()=>{});
+  }
+}
+function evPayFieldsSync(){
+  const tipo=(document.getElementById("evf-pago_tipo")||{}).value;
+  const u=document.getElementById("evpay-enlace"),x=document.getElementById("evpay-texto");
+  if(u)u.hidden=tipo!=="enlace";
+  if(x)x.hidden=!(tipo==="texto"||tipo==="qr");
+}
+function evCollect(){
+  const g=id=>{const n=document.getElementById(id);return n?n.value.trim():""};
+  const row=Object.assign({},EV.editRow);
+  row.titulo=g("evf-titulo").slice(0,80);
+  row.descripcion=g("evf-descripcion").slice(0,800)||null;
+  row.organizador=g("evf-organizador").slice(0,80)||null;
+  row.pais=g("evf-pais");
+  row.ciudad=g("evf-ciudad").slice(0,60);
+  row.sala=g("evf-sala").slice(0,80)||null;
+  row.direccion=g("evf-direccion").slice(0,160)||null;
+  row.dia=g("evf-dia");row.hora=g("evf-hora");
+  row.apertura=g("evf-apertura")||null;
+  row.duracion_h=Math.max(1,Math.min(72,parseInt(g("evf-duracion_h"),10)||6));
+  row.tz=g("evf-tz");
+  const pr=g("evf-precio");
+  row.precio=pr===""?null:Number(pr);
+  row.moneda=g("evf-moneda").toUpperCase().slice(0,3)||null;
+  row.pago_tipo=g("evf-pago_tipo")||"pendiente";
+  if(row.pago_tipo==="gratis")row.precio=0;
+  row.pago_url=g("evf-pago_url").slice(0,500)||null;
+  row.pago_texto=g("evf-pago_texto").slice(0,300)||null;
+  row._artistLines=g("evf-artistas").split("\n").map(s=>s.trim()).filter(Boolean).slice(0,12);
+  return row;
+}
+function evValidate(row){
+  if(!row.titulo||!/^[A-Z]{2}$/.test(row.pais)||!row.ciudad||!/^\d{4}-\d{2}-\d{2}$/.test(row.dia)
+     ||!/^\d{2}:\d{2}/.test(row.hora)||!row.tz)return evx("needFields");
+  try{new Intl.DateTimeFormat("en",{timeZone:row.tz})}catch(e){return evx("needFields")}
+  if(row.precio!=null&&(!isFinite(row.precio)||row.precio<0))return evx("needFields");
+  if(row.precio>0&&!/^[A-Z]{3}$/.test(row.moneda||""))return evx("needFields");
+  if(row.pago_tipo==="enlace"&&!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[!-~]*)?$/.test(row.pago_url||""))
+    return evx("needFields");
+  return "";
+}
+async function evResolveArtists(lines){
+  const out=[];
+  for(const ln of lines){
+    if(ln.startsWith("@")){
+      const h=ln.slice(1).toLowerCase();
+      const r=await cli().from("profiles").select("user_id,handle,name").eq("handle",h).maybeSingle();
+      if(r.error||!r.data)throw new Error("usuario_no_existe");
+      out.push({n:String(r.data.name||r.data.handle).slice(0,60),u:r.data.user_id});
+    }else out.push({n:ln.slice(0,60)});
+  }
+  return out;
+}
+async function evResize(file,kind){
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("imgBad");
+  let bmp;
+  try{bmp=await createImageBitmap(file)}
+  catch(e){
+    bmp=await new Promise((ok,no)=>{
+      const u=URL.createObjectURL(file),im=new Image();
+      im.onload=()=>{URL.revokeObjectURL(u);ok(im)};
+      im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("imgBad"))};
+      im.src=u;
+    });
+  }
+  const w0=bmp.width,h0=bmp.height;
+  if(!w0||!h0)throw new Error("imgBad");
+  let scale=Math.min(1,1600/Math.max(w0,h0));
+  for(let attempt=0;attempt<5;attempt++){
+    const w=Math.max(1,Math.round(w0*scale)),h=Math.max(1,Math.round(h0*scale));
+    const c=document.createElement("canvas");c.width=w;c.height=h;
+    const g=c.getContext("2d");
+    if(kind==="qr"){g.fillStyle="#ffffff";g.fillRect(0,0,w,h)}
+    g.drawImage(bmp,0,0,w,h);
+    const type=kind==="qr"?"image/png":"image/jpeg";
+    const blob=await new Promise(ok=>c.toBlob(ok,type,kind==="qr"?undefined:0.85));
+    if(blob&&blob.size<1572864)return blob;
+    scale*=0.75;
+  }
+  throw new Error("imgBig");
+}
+const evRandom=()=>{
+  const a=new Uint8Array(15);crypto.getRandomValues(a);
+  return[...a].map(b=>"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"[b%62]).join("");
+};
+async function evUpload(id,file,kind){
+  const blob=await evResize(file,kind);
+  const ext=kind==="qr"?"png":"jpg";
+  const path=id+"/"+evRandom()+"."+ext;
+  const r=await cli().storage.from("eventos").upload(path,blob,
+    {contentType:blob.type,upsert:false,cacheControl:"604800"});
+  if(r.error)throw r.error;
+  return path;
+}
+function evPayload(row,estado){
+  return{estado,titulo:row.titulo,descripcion:row.descripcion,organizador:row.organizador,
+    cartel_path:row.cartel_path||null,pais:row.pais,ciudad:row.ciudad,sala:row.sala,
+    direccion:row.direccion,dia:row.dia,hora:row.hora,apertura:row.apertura,
+    duracion_h:row.duracion_h,tz:row.tz,precio:row.precio,moneda:row.moneda,
+    pago_tipo:row.pago_tipo,pago_url:row.pago_url,pago_qr_path:row.pago_qr_path||null,
+    pago_texto:row.pago_texto,artistas:row.artistas||[]};
+}
+async function evSaveFlow(target,mode){
+  const msgBox=document.getElementById("evformmsg");
+  const row=evCollect();
+  const bad=evValidate(row);
+  if(bad){if(msgBox)msgBox.innerHTML=`<p class="mut evformerr">${E(bad)}</p>`;msgErr(bad);return null}
+  row.artistas=await evResolveArtists(row._artistLines);
+  const oldPoster=EV.editRow.cartel_path||null,oldQr=EV.editRow.pago_qr_path||null;
+  let id=EV.editRow.id;
+  if(!id){
+    const r=await cli().from("eventos").insert(evPayload(row,"borrador")).select(EV_COLS).single();
+    if(r.error)throw r.error;
+    id=r.data.id;EV.editRow=Object.assign({},r.data);
+  }else{
+    const keep=target==="publicado"||target==="revision"||target==="cancelado"
+      ?(EV.editRow.estado==="publicado"&&target==="cancelado"?"publicado":EV.editRow.estado)
+      :target;
+    const r=await cli().from("eventos").update(evPayload(row,keep)).eq("id",id).select(EV_COLS).single();
+    if(r.error)throw r.error;
+    EV.editRow=Object.assign({},r.data);
+  }
+  const posterFile=(document.getElementById("evf-cartel")||{}).files?.[0];
+  const qrFile=(document.getElementById("evf-qr")||{}).files?.[0];
+  let newPoster=null,newQr=null;
+  if(posterFile)newPoster=await evUpload(id,posterFile,"poster");
+  if(qrFile)newQr=await evUpload(id,qrFile,"qr");
+  if(newPoster)row.cartel_path=newPoster;
+  if(newQr)row.pago_qr_path=newQr;
+  if(newPoster||newQr||target!==EV.editRow.estado){
+    const r=await cli().from("eventos").update(evPayload(row,target)).eq("id",id).select(EV_COLS).single();
+    if(r.error)throw r.error;
+    EV.editRow=Object.assign({},r.data);
+  }
+  const olds=[];
+  if(newPoster&&oldPoster&&oldPoster!==newPoster)olds.push(oldPoster);
+  if(newQr&&oldQr&&oldQr!==newQr)olds.push(oldQr);
+  if(olds.length)try{await cli().storage.from("eventos").remove(olds)}catch(e){}
+  EV.list=null;EV.t=0;EV.rowsT=0;
+  return EV.editRow;
+}
+function evAfterSave(okMsg,mode){
+  msgOk(okMsg);
+  if(mode==="founder")evAdminLoad();else if(window.evMineLoad)window.evMineLoad();
+  evOpenForm(EV.editRow,mode);
+}
+function evBindForm(mode){
+  const tipo=document.getElementById("evf-pago_tipo");
+  if(tipo){evPayFieldsSync();tipo.onchange=evPayFieldsSync}
+  const pais=document.getElementById("evf-pais"),tz=document.getElementById("evf-tz");
+  if(pais&&tz)pais.onchange=()=>{
+    const auto=EV_TZ_AUTO[pais.value];
+    if(auto&&(!tz.value||Object.values(EV_TZ_AUTO).includes(tz.value)))tz.value=auto;
+  };
+  const on=(id,fn)=>{const b=document.getElementById(id);if(b)b.onclick=()=>fn(b)};
+  const run=async(target,okMsg)=>{
+    try{const r=await evSaveFlow(target,mode);if(r)evAfterSave(okMsg,mode)}
+    catch(e){msgErr(e.message==="imgBad"?evx("imgBad"):e.message==="imgBig"?evx("imgBig"):evErr(e))}
+  };
+  on("evact-draft",async()=>{
+    if(mode==="manager"&&EV.editRow.estado==="revision"){
+      try{
+        const r=await cli().from("eventos").update({estado:"borrador"}).eq("id",EV.editRow.id).select(EV_COLS).single();
+        if(r.error)throw r.error;EV.editRow=r.data;evAfterSave(evx("draftOk"),mode);
+      }catch(e){msgErr(evErr(e))}
+      return;
+    }
+    run("borrador",evx("savedOk"));
+  });
+  on("evact-save",()=>run("publicado",evx("savedOk")));
+  on("evact-review",()=>run("revision",evx("sentOk")));
+  on("evact-preview",async()=>{
+    const row=evCollect();
+    try{row.artistas=await evResolveArtists(row._artistLines)}catch(e){row.artistas=(row._artistLines||[]).map(n=>({n:n.replace(/^@/,"")}))}
+    const pf=(document.getElementById("evf-cartel")||{}).files?.[0];
+    const qf=(document.getElementById("evf-qr")||{}).files?.[0];
+    if(pf)row._posterUrl=URL.createObjectURL(pf);
+    if(qf)row._qrUrl=URL.createObjectURL(qf);
+    if(!row.id)row.id="00000000-0000-0000-0000-000000000000";
+    evOpenEvent(row);
+  });
+  on("evact-publish",()=>{
+    const row=evCollect();
+    const bad=evValidate(row);
+    const msgBox=document.getElementById("evformmsg");
+    if(bad){msgErr(bad);return}
+    const dest=row.pago_tipo==="enlace"?row.pago_url
+      :row.pago_tipo==="qr"?(row.pago_texto||"QR")
+      :row.pago_tipo==="texto"?row.pago_texto
+      :row.pago_tipo==="gratis"?evx("freeEntry"):evx("payPending");
+    if(msgBox)msgBox.innerHTML=`<div class="evconfirm"><b>${E(evx("payDest"))}</b>
+      <p dir="auto">${E(dest||"")}</p><p>${E(evx("publishQ"))}</p>
+      <div class="row"><button type="button" class="pri" id="evpubyes">${E(evx("confirmPublish"))}</button>
+      <button type="button" class="pill" id="evpubno">${E(evx("back"))}</button></div></div>`;
+    const yes=document.getElementById("evpubyes"),no=document.getElementById("evpubno");
+    if(no)no.onclick=()=>{msgBox.innerHTML=""};
+    if(yes)yes.onclick=()=>run("publicado",evx("publishedOk"));
+    if(msgBox)msgBox.scrollIntoView({block:"center",behavior:"smooth"});
+  });
+  const twoTap=(id,fn)=>{
+    on(id,b=>{
+      if(!b.dataset.s){b.dataset.s="1";b.textContent=evx("sureTap");
+        setTimeout(()=>{if(b.isConnected){delete b.dataset.s;evOpenForm(EV.editRow,mode)}},4000);return}
+      fn(b);
+    });
+  };
+  twoTap("evact-cancel",()=>run("cancelado",evx("cancelledOk")));
+  twoTap("evact-del",async()=>{
+    try{
+      const row=EV.editRow;
+      const r=await cli().from("eventos").delete().eq("id",row.id);
+      if(r.error)throw r.error;
+      const files=[row.cartel_path,row.pago_qr_path].filter(Boolean);
+      if(files.length)try{await cli().storage.from("eventos").remove(files)}catch(e){}
+      EV.editRow=null;EV.list=null;EV.t=0;EV.rowsT=0;
+      const wrap=document.getElementById("evformwrap");if(wrap)wrap.innerHTML="";
+      msgOk(evx("deletedOk"));evAdminLoad();
+    }catch(e){msgErr(evErr(e))}
+  });
+  const assign=document.getElementById("evmgrassign");
+  if(assign)assign.onclick=async()=>{
+    const h=(document.getElementById("evmgrhandle")||{}).value||"";
+    if(!h.trim())return;
+    assign.disabled=true;
+    try{
+      const r=await cli().rpc("asignar_gestor_evento",{p_evento:EV.editRow.id,p_handle:h.trim()});
+      if(r.error)throw r.error;
+      msgOk(evx("assignedOk"));evMgrLoad(EV.editRow.id);
+    }catch(e){msgErr(evErr(e))}
+    assign.disabled=false;
+  };
+}
+async function evMgrLoad(id){
+  const box=document.getElementById("evmgrlist");if(!box)return;
+  try{
+    const r=await cli().rpc("gestores_evento",{p_evento:id});
+    if(r.error)throw r.error;
+    EV.mgrs=r.data||[];
+  }catch(e){EV.mgrs=[]}
+  if(!box.isConnected)return;
+  box.innerHTML=EV.mgrs.length?EV.mgrs.map(m=>`<div class="evprow"><span class="sm1">
+    <b dir="auto">${E(m.name||m.handle||"")}</b>${m.handle?`<span class="mut">@${E(m.handle)}</span>`:""}</span>
+    <button type="button" class="pill" data-evmgrdel="${E(m.user_id)}">${E(evx("remove"))}</button></div>`).join("")
+    :`<p class="mut">${E(evx("mgrNone"))}</p>`;
+  box.querySelectorAll("[data-evmgrdel]").forEach(b=>b.onclick=async()=>{
+    if(!b.dataset.s){b.dataset.s="1";b.textContent=evx("sureTap");
+      setTimeout(()=>{if(b.isConnected){delete b.dataset.s;b.textContent=evx("remove")}},4000);return}
+    b.disabled=true;
+    try{
+      const r=await cli().rpc("quitar_gestor_evento",{p_evento:id,p_user:b.dataset.evmgrdel});
+      if(r.error)throw r.error;
+      msgOk(evx("removedOk"));evMgrLoad(id);
+    }catch(e){msgErr(evErr(e));b.disabled=false}
+  });
+}
 window.__ev={EVX,evx,evLng,E,icn,cli,EV,EV_COLS,evPais,evCountryName,evCountryOptions,evHasEvents,evGoExplore};
 })();
 </script>
