@@ -3193,9 +3193,6 @@ function webV(){
   $("#app").innerHTML=head("library")+nbCard()+(window.mkCard?mkCard():"")+(window.colabBtn?colabBtn():(window.pcCard?pcCard():""))+stCard()+learnCard()+foldersCard()+audioFoldersCard()+ungroupedCard()+`<button class="card stcard" data-a="trash"><span class="sti">${ic("trash")}</span><span class="sm1"><b>${t("trash")}</b><span class="mut">${S.trash.length}</span></span>${ic("next","flip")}</button>`;
   $("#file2").onchange=upload;
 }
-const TR_P=[{n:"Racha de escritura",d:"14 días seguidos",ic:"note"},{n:"Primera canción",d:"Terminada",ic:"star"},{n:"Colaborador",d:"5 beats compartidos",ic:"wave"}];
-const TR_D=[{n:"Racha de escritura",h:"@lunarbeat",p:62,days:9,ic:"note"},{n:"Canción más escuchada",h:"@mariposa.ro",p:40,days:9,ic:"wave"},{n:"Más reaccionado",h:"@tu_perfil",p:78,days:9,ic:"star"}];
-const TR_H=[{n:"Canción más escuchada",d:"Semana 49 · te la quitó @lunarbeat",ic:"wave"},{n:"Racha de escritura",d:"Noviembre · te la quitó @mariposa.ro",ic:"note"}];
 /* Texturas de la vitrina: cinco cojines épicos. La elección se
    publica al instante en el perfil público; quien no puede
    alternar se queda siempre con el gris (grafito). */
@@ -3295,15 +3292,10 @@ function trophiesV(){
   const texSec=pro?`<section class="texsec"><h3 class="trh">${tT}</h3>
   <div class="texrow">${TEXV.map(x=>`<button class="texb" data-tex="${x[0]}" aria-pressed="${x[0]===tx}"><i></i><span>${x[2][L6]||x[2][0]}</span></button>`).join("")}</div>
   <p class="mut trsub">${tN}</p></section>`:"";
-  $("#app").innerHTML=`<div class="eh"><button class="ib" data-a="tab" data-v="artist" aria-label="Perfil">${ic("back","flip")}</button><div class="et"><h2>Trofeos</h2></div><span style="width:40px"></span></div>
+  const lzT=window.lzx?lzx("myT"):"Mis trofeos";
+  $("#app").innerHTML=`<div class="eh"><button class="ib" data-a="tab" data-v="artist" aria-label="${esc(t("profile"))}">${ic("back","flip")}</button><div class="et"><h2>${esc(lzT)}</h2></div><span style="width:40px"></span></div>
   ${texSec}
-  <h3 class="trh">Permanentes</h3>
-  <div class="trg" data-tex="${tx}">${TR_P.map(x=>`<div class="trc"><span class="trico">${ic(x.ic)}</span><b>${esc(x.n)}</b><span class="mut">${esc(x.d)}</span></div>`).join("")}</div>
-  <h3 class="trh">En disputa</h3>
-  <p class="mut trsub">Se reinician cada mes. Quien lo supere se lo lleva.</p>
-  <div class="trg" data-tex="${tx}">${TR_D.map(x=>`<div class="trc trd"><span class="trico">${ic(x.ic)}</span><b>${esc(x.n)}</b><span class="mut">Lo tiene ${esc(x.h)}</span><div class="trp"><i style="width:${x.p}%"></i></div><span class="mut">Tú ${x.p}% · reinicio en ${x.days} días</span></div>`).join("")}</div>
-  <h3 class="trh">Historial</h3>
-  <div class="trg" data-tex="${tx}">${TR_H.map(x=>`<div class="trc"><span class="trico">${ic(x.ic)}</span><b>${esc(x.n)}</b><span class="mut">${esc(x.d)}</span></div>`).join("")}</div>`;
+  ${window.lzTrophiesHTML?window.lzTrophiesHTML(tx):""}`;
   document.querySelectorAll(".texb").forEach(b=>b.addEventListener("click",()=>{
     const v=b.dataset.tex;
     if(!pro)return;
@@ -3326,7 +3318,7 @@ function artistV(){
   <div class="row pfp"><label class="pill">${ic("camera")}${t(a.photo?"photoChange":"photoAdd")}<input type="file" accept="image/*" data-c="photo" hidden></label>${a.photo?`<button class="ib sm" data-a="photodel" aria-label="${t("photoDel")}">${ic("trash")}</button>`:""}</div></div>
   ${GUEST?"":(window.colabAcc?colabAcc():((window.collabAcc?window.collabAcc():"")+(window.ixAcc?window.ixAcc():"")))}
   ${GUEST?`<div class="card gstcard"><b>${t("gstOn")}</b><p class="mut">${t("gstProfD")}</p><div class="row"><button class="pri" data-a="gstgo">${ic("user")}${t("gstGo")}</button><button class="pill" data-a="gstexit">${t("gstExit")}</button></div></div>`:`<button class="pubhero" data-a="pubview">${ic("globe")}<span>Ver mi perfil público</span></button>`}
-  <button class="trhero" data-tex="${texSaved()}" data-a="tab" data-v="trophies">${ic("star")}<span>Mis trofeos</span>${ic("next","flip")}</button>
+  <button class="trhero" data-tex="${texSaved()}" data-a="tab" data-v="trophies">${ic("star")}<span>${esc(window.lzx?lzx("myT"):"Mis trofeos")}</span>${ic("next","flip")}</button>
   ${window.pubAcc?window.pubAcc():""}
   ${GUEST?"":(window.socialAcc?window.socialAcc():"")}
   ${window.favAcc?window.favAcc():""}
@@ -12477,6 +12469,240 @@ window.evPremiumCard=()=>{
 window.__ev={EVX,evx,evLng,E,icn,cli,EV,EV_COLS,evPais,evCountryName,evCountryOptions,evHasEvents,evGoExplore,evOrgDisplay,evOrgParse,evFormHTML,evCollect,evValidate,evSaveFlow};
 })();
 </script>
+<!--LZ--><style>
+/* Trofeos por lanzamientos: tarjetas, enlaces, código y revisión.
+   Propiedades lógicas para que el árabe se refleje solo; texto al
+   inicio, nunca justificado; sin desenfoque ni rebote al tocar. */
+.lztr{min-width:0}
+.lztr b,.lztr .mut{overflow-wrap:anywhere}
+.lzlock .trico{color:var(--mut)}
+.lzwon{border-color:color-mix(in srgb,var(--ac) 45%,transparent)}
+.lzst{display:inline-flex;align-items:center;gap:4px}
+.lzst svg{width:.9rem;height:.9rem;flex:none}
+.lzok{color:var(--ac)}
+.lzsong{display:grid;gap:8px;margin:0 0 10px;text-align:start}
+.lzsong>b{overflow-wrap:anywhere}
+.lzlink{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:14px;background:var(--surf);border:1px solid var(--line);min-width:0}
+.lzlink .sm1{display:grid;gap:2px;min-width:0;flex:1 1 120px;text-align:start}
+.lzlink .sm1 b,.lzlink .sm1 span{overflow-wrap:anywhere}
+.lzacts{display:inline-flex;gap:6px;flex-wrap:wrap}
+.lzadd{width:100%;margin:4px 0 6px;box-sizing:border-box}
+.lzform{display:grid;gap:10px;margin:0 0 12px;text-align:start}
+.lzform p{margin:0;text-align:start}
+.lzcode{font-size:clamp(1.3rem,7vw,1.9rem);font-weight:700;letter-spacing:.08em;text-align:center;padding:14px 8px;border-radius:16px;background:var(--surf);border:1px solid color-mix(in srgb,var(--ac) 45%,transparent);color:var(--ac);overflow-wrap:anywhere;direction:ltr}
+.lzrow{display:flex;gap:8px;flex-wrap:wrap}
+.lzrow .pri,.lzrow .pill{flex:1 1 130px;box-sizing:border-box}
+.lzwarn{border-color:color-mix(in srgb,var(--ac) 45%,transparent)}
+.lzrev{display:grid;gap:8px;margin:0 0 10px;text-align:start}
+.lzrev p{margin:0;text-align:start;overflow-wrap:anywhere}
+.lzrev .lzacts .pri,.lzrev .lzacts .pill{flex:1 1 110px;box-sizing:border-box}
+@media (prefers-reduced-motion:reduce){.lztr,.lzlink{transition:none}}
+</style>
+<script>
+/* Trofeos por canciones publicadas fuera (lanzamientos).
+   Los trofeos nuevos solo los concede el servidor: aquí solo se leen
+   lanzamientos, enlaces y trofeos propios, y se piden las acciones
+   por las funciones de la base de datos. Nunca se confía en ids de
+   trofeo que vengan de profiles.trophies (esa columna la escribe el
+   cliente): lo ganado lo confirma trofeos_de() o la tabla propia. */
+(function(){
+const LZ={
+myT:["Mis trofeos","My trophies","我的奖杯","جوائزي","Trofiku","Mes trophées"],
+rel:["Lanzamientos","Releases","发行","الإصدارات","Rilisan","Sorties"],
+relSub:["Se ganan con canciones tuyas ya publicadas en plataformas públicas, verificadas.","Earned with your own songs already released on public platforms, verified.","用你已在公开平台发行并验证的歌曲获得。","تُكسب بأغانيك المنشورة أصلًا على منصات عامة والموثّقة.","Didapat dengan lagumu yang sudah terbit di platform publik dan terverifikasi.","Ils se gagnent avec tes chansons déjà sorties sur des plateformes publiques, vérifiées."],
+rel1:["Primer lanzamiento","First release","首次发行","أول إصدار","Rilisan pertama","Première sortie"],
+rel1d:["1 canción publicada fuera, verificada","1 released song, verified","1 首已发行并验证的歌曲","أغنية واحدة منشورة وموثّقة","1 lagu terbit, terverifikasi","1 chanson sortie, vérifiée"],
+plat2:["En todas partes","Everywhere","无处不在","في كل مكان","Di mana-mana","Partout"],
+plat2d:["La misma canción verificada en 2 plataformas","The same song verified on 2 platforms","同一首歌在 2 个平台验证","الأغنية نفسها موثّقة على منصتين","Lagu yang sama terverifikasi di 2 platform","La même chanson vérifiée sur 2 plateformes"],
+rel3:["Con ritmo","In rhythm","有节奏","على الإيقاع","Berirama","En rythme"],
+rel3d:["3 canciones publicadas fuera, verificadas","3 released songs, verified","3 首已发行并验证的歌曲","3 أغانٍ منشورة وموثّقة","3 lagu terbit, terverifikasi","3 chansons sorties, vérifiées"],
+rel5:["EP","EP","EP","EP","EP","EP"],
+rel5d:["5 canciones publicadas fuera, verificadas","5 released songs, verified","5 首已发行并验证的歌曲","5 أغانٍ منشورة وموثّقة","5 lagu terbit, terverifikasi","5 chansons sorties, vérifiées"],
+rel10:["Disco completo","Full album","完整专辑","ألبوم كامل","Album penuh","Album complet"],
+rel10d:["10 canciones publicadas fuera, verificadas","10 released songs, verified","10 首已发行并验证的歌曲","10 أغانٍ منشورة وموثّقة","10 lagu terbit, terverifikasi","10 chansons sorties, vérifiées"],
+rel25:["Catálogo","Catalogue","作品目录","الكتالوج","Katalog","Catalogue"],
+rel25d:["25 canciones publicadas fuera, verificadas","25 released songs, verified","25 首已发行并验证的歌曲","25 أغنية منشورة وموثّقة","25 lagu terbit, terverifikasi","25 chansons sorties, vérifiées"],
+progSongs:["{n} de {g} canciones","{n} of {g} songs","{n} / {g} 首歌曲","{n} من {g} أغنية","{n} dari {g} lagu","{n} chansons sur {g}"],
+progPlat:["{n} de 2 plataformas","{n} of 2 platforms","{n} / 2 个平台","{n} من منصتين","{n} dari 2 platform","{n} plateformes sur 2"],
+won:["Ganado","Earned","已获得","تم كسبها","Didapat","Gagné"],
+inRev:["En revisión","In review","审核中","قيد المراجعة","Ditinjau","En révision"],
+yourSongs:["Tus canciones publicadas fuera","Your songs released out there","你在外面发行的歌曲","أغانيك المنشورة في الخارج","Lagumu yang terbit di luar","Tes chansons sorties ailleurs"],
+addSong:["Añadir canción publicada","Add a released song","添加已发行的歌曲","أضف أغنية منشورة","Tambah lagu terbit","Ajouter une chanson sortie"],
+noneYet:["Todavía no has añadido ninguna. Añade el enlace de una canción tuya que ya esté en una plataforma.","You have not added any yet. Add the link to one of your songs that is already on a platform.","你还没有添加。添加一首你已在平台上的歌曲链接。","لم تضف أي أغنية بعد. أضف رابط أغنية لك موجودة أصلًا على منصة.","Kamu belum menambahkan apa pun. Tambahkan tautan lagumu yang sudah ada di platform.","Tu n’en as encore ajouté aucune. Ajoute le lien d’une de tes chansons déjà sur une plateforme."],
+guestNote:["Crea tu cuenta de artista para ganar estos trofeos con tus canciones publicadas fuera.","Create your artist account to earn these trophies with your songs released out there.","创建你的艺人账户，用你在外面发行的歌曲获得这些奖杯。","أنشئ حساب الفنان الخاص بك لكسب هذه الجوائز بأغانيك المنشورة في الخارج.","Buat akun artismu untuk mendapatkan trofi ini dengan lagumu yang terbit di luar.","Crée ton compte d’artiste pour gagner ces trophées avec tes chansons sorties ailleurs."],
+listenerNote:["Estos trofeos son para cuentas de artista. Puedes cambiar tu tipo de cuenta en Ajustes.","These trophies are for artist accounts. You can change your account type in Settings.","这些奖杯适用于艺人账户。你可以在设置中更改账户类型。","هذه الجوائز لحسابات الفنانين. يمكنك تغيير نوع حسابك في الإعدادات.","Trofi ini untuk akun artis. Kamu bisa mengubah jenis akunmu di Pengaturan.","Ces trophées sont pour les comptes d’artiste. Tu peux changer ton type de compte dans les Réglages."],
+loading:["Un momento…","One moment…","稍等…","لحظة…","Sebentar…","Un moment…"],
+loadErr:["No se pudo cargar. Revisa tu conexión y vuelve a intentarlo.","It could not load. Check your connection and try again.","无法加载。检查你的连接后重试。","تعذّر التحميل. تحقق من اتصالك وحاول مجددًا.","Tidak bisa dimuat. Periksa koneksimu dan coba lagi.","Impossible de charger. Vérifie ta connexion et réessaie."],
+retry:["Reintentar","Try again","重试","حاول مجددًا","Coba lagi","Réessayer"],
+stPendiente:["Pendiente","Pending","待处理","قيد الانتظار","Menunggu","En attente"],
+stRevision:["En revisión","In review","审核中","قيد المراجعة","Ditinjau","En révision"],
+stVerificado:["Verificado","Verified","已验证","تم التحقق","Terverifikasi","Vérifié"],
+stRechazado:["Rechazado","Rejected","已拒绝","مرفوض","Ditolak","Refusé"],
+reason:["Motivo: {m}","Reason: {m}","原因:{m}","السبب: {m}","Alasan: {m}","Raison : {m}"],
+openLink:["Abrir enlace","Open link","打开链接","افتح الرابط","Buka tautan","Ouvrir le lien"],
+primera:["Primera etapa","First chapter","第一阶段","المرحلة الأولى","Tahap pertama","Première étape"],
+primeraSub:["Los ganaste escribiendo. Son tuyos para siempre.","You earned them by writing. They are yours forever.","你靠写作赢得了它们。它们永远属于你。","كسبتها بالكتابة. هي لك إلى الأبد.","Kamu mendapatkannya dengan menulis. Itu milikmu selamanya.","Tu les as gagnés en écrivant. Ils sont à toi pour toujours."],
+challenges:["Retos públicos","Public challenges","公开挑战","التحديات العامة","Tantangan publik","Défis publics"],
+challengeOne:["Reto","Challenge","挑战","تحدٍّ","Tantangan","Défi"],
+remove:["Quitar","Remove","移除","إزالة","Hapus","Retirer"],
+cancel:["Cancelar","Cancel","取消","إلغاء","Batal","Annuler"],
+removeWarn:["Si quitas esta canción puedes perder trofeos.","If you remove this song you may lose trophies.","如果你移除这首歌，可能会失去奖杯。","إذا أزلت هذه الأغنية فقد تخسر جوائز.","Jika kamu menghapus lagu ini, kamu bisa kehilangan trofi.","Si tu retires cette chanson, tu peux perdre des trophées."],
+chooseSong:["Elige una de tus canciones","Choose one of your songs","选择你的一首歌","اختر إحدى أغانيك","Pilih salah satu lagumu","Choisis une de tes chansons"],
+pasteLink:["Pega el enlace público de la canción","Paste the song’s public link","粘贴歌曲的公开链接","الصق الرابط العام للأغنية","Tempel tautan publik lagu","Colle le lien public de la chanson"],
+platformsNote:["Vale YouTube, SoundCloud, Spotify, Apple Music, Amazon Music, Deezer, Tidal, Audiomack, Boomplay, Bandcamp, TikTok e Instagram. Si tu enlace es corto (on.soundcloud.com, spotify.link, vm.tiktok.com), pega el enlace completo.","YouTube, SoundCloud, Spotify, Apple Music, Amazon Music, Deezer, Tidal, Audiomack, Boomplay, Bandcamp, TikTok and Instagram all work. If your link is short (on.soundcloud.com, spotify.link, vm.tiktok.com), paste the full link.","YouTube、SoundCloud、Spotify、Apple Music、Amazon Music、Deezer、Tidal、Audiomack、Boomplay、Bandcamp、TikTok 和 Instagram 都可以。如果链接是短链接(on.soundcloud.com、spotify.link、vm.tiktok.com)，请粘贴完整链接。","تصلح YouTube وSoundCloud وSpotify وApple Music وAmazon Music وDeezer وTidal وAudiomack وBoomplay وBandcamp وTikTok وInstagram. إذا كان رابطك قصيرًا (on.soundcloud.com أو spotify.link أو vm.tiktok.com)، الصق الرابط الكامل.","YouTube, SoundCloud, Spotify, Apple Music, Amazon Music, Deezer, Tidal, Audiomack, Boomplay, Bandcamp, TikTok, dan Instagram bisa. Jika tautanmu pendek (on.soundcloud.com, spotify.link, vm.tiktok.com), tempel tautan lengkapnya.","YouTube, SoundCloud, Spotify, Apple Music, Amazon Music, Deezer, Tidal, Audiomack, Boomplay, Bandcamp, TikTok et Instagram conviennent. Si ton lien est court (on.soundcloud.com, spotify.link, vm.tiktok.com), colle le lien complet."],
+addLink:["Añadir enlace","Add link","添加链接","أضف الرابط","Tambah tautan","Ajouter le lien"],
+noSongs:["Primero crea una canción en Lyricist.","First create a song in Lyricist.","先在 Lyricist 中创建一首歌。","أنشئ أولًا أغنية في Lyricist.","Buat dulu lagu di Lyricist.","Crée d’abord une chanson dans Lyricist."],
+yourCode:["Tu código personal","Your personal code","你的个人代码","رمزك الشخصي","Kode pribadimu","Ton code personnel"],
+copy:["Copiar","Copy","复制","نسخ","Salin","Copier"],
+copied:["Código copiado","Code copied","代码已复制","تم نسخ الرمز","Kode tersalin","Code copié"],
+pasteCode:["Pega este código en la descripción de tu canción, guarda los cambios y vuelve aquí.","Paste this code into your song’s description, save the changes and come back here.","把这个代码粘贴到歌曲描述中，保存更改后回到这里。","الصق هذا الرمز في وصف أغنيتك، احفظ التغييرات وعد إلى هنا.","Tempel kode ini di deskripsi lagumu, simpan perubahan, lalu kembali ke sini.","Colle ce code dans la description de ta chanson, enregistre, puis reviens ici."],
+check:["Comprobar","Check","检查","تحقق","Periksa","Vérifier"],
+verifiedOk:["Listo. Ya puedes quitar el código de la descripción.","Done. You can now remove the code from the description.","好了。你现在可以从描述中删除代码了。","تم. يمكنك الآن إزالة الرمز من الوصف.","Selesai. Kamu sekarang bisa menghapus kode dari deskripsi.","C’est fait. Tu peux retirer le code de la description."],
+manualNote:["En esta plataforma no podemos leer el código. Ponlo en tu biografía o en una red tuya, dinos dónde y Lyricist lo revisa a mano.","On this platform we cannot read the code. Put it in your bio or on one of your profiles, tell us where, and Lyricist will check it by hand.","在这个平台上我们无法读取代码。把它放在你的简介或你的某个主页上，告诉我们在哪里，Lyricist 会手动检查。","في هذه المنصة لا يمكننا قراءة الرمز. ضعه في سيرتك أو في إحدى صفحاتك، أخبرنا أين، وسيتحقق Lyricist يدويًا.","Di platform ini kami tidak bisa membaca kode. Taruh di bio atau salah satu profilmu, beri tahu kami di mana, dan Lyricist akan memeriksanya secara manual.","Sur cette plateforme, nous ne pouvons pas lire le code. Mets-le dans ta bio ou sur un de tes profils, dis-nous où, et Lyricist vérifiera à la main."],
+whereCode:["¿Dónde has puesto tu código?","Where did you put your code?","你把代码放在哪里了?","أين وضعت رمزك؟","Di mana kamu menaruh kodemu?","Où as-tu mis ton code ?"],
+sendReview:["Enviar a revisión","Send for review","提交审核","أرسل للمراجعة","Kirim untuk ditinjau","Envoyer en révision"],
+preferManual:["Prefiero que lo reviséis a mano","I’d rather you check it by hand","我希望你们手动检查","أفضّل أن تتحققوا يدويًا","Saya lebih suka diperiksa manual","Je préfère une vérification à la main"],
+sentReview:["Enviado a revisión. Verás el estado aquí.","Sent for review. You will see the status here.","已提交审核。你会在这里看到状态。","أُرسل للمراجعة. سترى الحالة هنا.","Terkirim untuk ditinjau. Kamu akan melihat statusnya di sini.","Envoyé en révision. Tu verras l’état ici."],
+rSinCodigo:["Aún no vemos el código. A veces tarda unos minutos.","We cannot see the code yet. Sometimes it takes a few minutes.","我们还看不到代码。有时需要几分钟。","لا نرى الرمز بعد. أحيانًا يستغرق بضع دقائق.","Kami belum melihat kodenya. Kadang butuh beberapa menit.","Nous ne voyons pas encore le code. Parfois, cela prend quelques minutes."],
+rNoPublica:["Esa canción no se ve pública. Hazla pública y vuelve a comprobar.","That song does not look public. Make it public and check again.","那首歌似乎不是公开的。把它设为公开后再检查。","لا تبدو تلك الأغنية عامة. اجعلها عامة وتحقق مجددًا.","Lagu itu tampaknya tidak publik. Jadikan publik lalu periksa lagi.","Cette chanson ne semble pas publique. Rends-la publique et vérifie à nouveau."],
+rSoloManual:["Aquí no podemos leer el código. Envíalo a revisión a mano.","We cannot read the code here. Send it for a hand check.","在这里我们无法读取代码。提交手动检查。","لا يمكننا قراءة الرمز هنا. أرسله للتحقق اليدوي.","Kami tidak bisa membaca kode di sini. Kirim untuk pemeriksaan manual.","Nous ne pouvons pas lire le code ici. Envoie-le en vérification à la main."],
+rServicio:["El servicio no responde ahora. Prueba en unos minutos o envíalo a revisión.","The service is not answering right now. Try in a few minutes or send it for review.","服务现在没有响应。几分钟后再试，或提交审核。","الخدمة لا تستجيب الآن. حاول بعد بضع دقائق أو أرسله للمراجعة.","Layanan tidak merespons saat ini. Coba beberapa menit lagi atau kirim untuk ditinjau.","Le service ne répond pas pour l’instant. Réessaie dans quelques minutes ou envoie-le en révision."],
+rIntentos:["Demasiados intentos. Espera una hora y vuelve a probar.","Too many tries. Wait an hour and try again.","尝试次数太多。等一小时后再试。","محاولات كثيرة جدًا. انتظر ساعة وحاول مجددًا.","Terlalu banyak percobaan. Tunggu satu jam lalu coba lagi.","Trop d’essais. Attends une heure et réessaie."],
+eNoSesion:["Inicia sesión para continuar.","Sign in to continue.","登录后继续。","سجّل الدخول للمتابعة.","Masuk untuk melanjutkan.","Connecte-toi pour continuer."],
+eSoloArtistas:["Estos trofeos son para cuentas de artista.","These trophies are for artist accounts.","这些奖杯适用于艺人账户。","هذه الجوائز لحسابات الفنانين.","Trofi ini untuk akun artis.","Ces trophées sont pour les comptes d’artiste."],
+eNoAdmitido:["Ese enlace no es de una plataforma admitida. Pega el enlace completo de la canción.","That link is not from a supported platform. Paste the song’s full link.","该链接不来自支持的平台。请粘贴歌曲的完整链接。","ذلك الرابط ليس من منصة مدعومة. الصق الرابط الكامل للأغنية.","Tautan itu bukan dari platform yang didukung. Tempel tautan lengkap lagu.","Ce lien ne vient pas d’une plateforme acceptée. Colle le lien complet de la chanson."],
+eRepetido:["Ese enlace ya lo has añadido.","You have already added that link.","你已经添加过该链接。","لقد أضفت ذلك الرابط أصلًا.","Kamu sudah menambahkan tautan itu.","Tu as déjà ajouté ce lien."],
+eYaVerificado:["Ese enlace ya está verificado en otra cuenta.","That link is already verified on another account.","该链接已在另一个账户验证。","ذلك الرابط موثّق أصلًا في حساب آخر.","Tautan itu sudah terverifikasi di akun lain.","Ce lien est déjà vérifié sur un autre compte."],
+eDemasiados:["Has llegado al límite de enlaces.","You have reached the link limit.","你已达到链接上限。","وصلت إلى حد الروابط.","Kamu sudah mencapai batas tautan.","Tu as atteint la limite de liens."],
+eDemasiadasRev:["Tienes demasiadas revisiones en espera.","You have too many reviews waiting.","你有太多待审核项。","لديك مراجعات معلّقة كثيرة جدًا.","Terlalu banyak peninjauan yang menunggu.","Tu as trop de révisions en attente."],
+eNoPermitido:["Eso no se puede hacer con tu cuenta.","That cannot be done with your account.","你的账户无法执行此操作。","لا يمكن فعل ذلك بحسابك.","Itu tidak bisa dilakukan dengan akunmu.","Ce n’est pas possible avec ton compte."],
+eNoExiste:["Eso ya no existe. Actualiza la pantalla.","That no longer exists. Refresh the screen.","那已不存在。刷新屏幕。","ذلك لم يعد موجودًا. حدّث الشاشة.","Itu sudah tidak ada. Muat ulang layar.","Cela n’existe plus. Actualise l’écran."],
+eReintenta:["Prueba otra vez en un momento.","Try again in a moment.","稍后再试。","حاول مجددًا بعد لحظة.","Coba lagi sebentar lagi.","Réessaie dans un instant."],
+eGenerico:["No se pudo. Prueba otra vez.","It could not be done. Try again.","未能完成。再试一次。","تعذّر ذلك. حاول مجددًا.","Tidak bisa. Coba lagi.","Impossible. Réessaie."],
+revT:["Revisión de trofeos","Trophy review","奖杯审核","مراجعة الجوائز","Peninjauan trofi","Révision des trophées"],
+revReminder:["Comprueba que el nombre del artista coincide y que el código está donde dice.","Check that the artist name matches and that the code is where they say it is.","检查艺人名称是否一致，以及代码是否在他们所说的位置。","تحقق من تطابق اسم الفنان ومن أن الرمز موجود حيث يقول.","Periksa nama artisnya cocok dan kodenya ada di tempat yang ia sebutkan.","Vérifie que le nom de l’artiste correspond et que le code est là où il le dit."],
+revNone:["Sin revisiones pendientes.","No pending reviews.","没有待审核项。","لا مراجعات معلّقة.","Tidak ada peninjauan tertunda.","Aucune révision en attente."],
+approve:["Aprobar","Approve","通过","موافقة","Setujui","Approuver"],
+reject:["Rechazar","Reject","拒绝","رفض","Tolak","Refuser"],
+rejectReason:["Motivo del rechazo (opcional)","Reason for rejecting (optional)","拒绝原因(可选)","سبب الرفض (اختياري)","Alasan penolakan (opsional)","Motif du refus (facultatif)"],
+codeIs:["Código: {c}","Code: {c}","代码:{c}","الرمز: {c}","Kode: {c}","Code : {c}"],
+saysAt:["Dice que está en: {m}","They say it is at: {m}","他们说在:{m}","يقول إنه في: {m}","Katanya ada di: {m}","Il dit qu’il est ici : {m}"],
+bigTrophy:["Trofeo grande","Big trophy","大奖杯","جائزة كبيرة","Trofi besar","Grand trophée"],
+verifiedSongs:["Canciones verificadas de esta cuenta","Verified songs from this account","此账户已验证的歌曲","الأغاني الموثّقة لهذا الحساب","Lagu terverifikasi dari akun ini","Chansons vérifiées de ce compte"],
+withdraw:["Retirar","Withdraw","撤回","سحب","Tarik","Retirer"],
+done:["Hecho.","Done.","完成。","تم.","Selesai.","Fait."],
+pendingN:["{n} en espera","{n} waiting","{n} 个待处理","{n} قيد الانتظار","{n} menunggu","{n} en attente"]
+};
+const lzx=(k,v)=>{const a=LZ[k];if(!a)return k;const i=(typeof S!=="undefined"&&S&&S.lang)|0;
+  let s=a[i>=0&&i<6?i:0]||a[0];if(v)for(const x in v)s=s.split("{"+x+"}").join(String(v[x]));return s};
+window.lzx=lzx;
+const REL=[["rel1","send",1],["plat2","globe",2],["rel3","wave",3],["rel5","disc",5],["rel10","trophy",10],["rel25","layers",25]];
+window.LZREL=REL;
+const PLAT={youtube:"YouTube",soundcloud:"SoundCloud",spotify:"Spotify",apple:"Apple Music",amazon:"Amazon Music",deezer:"Deezer",tidal:"Tidal",audiomack:"Audiomack",boomplay:"Boomplay",bandcamp:"Bandcamp",tiktok:"TikTok",instagram:"Instagram"};
+const ST={loaded:false,loading:false,err:false,lanz:[],enl:[],tro:[],ctr:[],code:null,form:null,confirm:null,
+  rev:null,revErr:false,revCount:null,revBusy:false,linksOf:{}};
+window.LZST=ST;
+const cli2=()=>window.lyricSB||null;
+const signed=()=>typeof UID!=="undefined"&&!!UID&&typeof NSX!=="undefined"&&NSX!==":guest";
+const isGuest=()=>typeof GUEST!=="undefined"&&!!GUEST;
+const isListener=()=>typeof LST==="function"&&LST();
+const E2=x=>esc(x==null?"":String(x));
+function errTxt(e){const m=String((e&&e.message)||e||"");
+  const map={no_sesion:"eNoSesion",solo_artistas:"eSoloArtistas",enlace_no_admitido:"eNoAdmitido",
+    enlace_repetido:"eRepetido",enlace_ya_verificado:"eYaVerificado",demasiados_intentos:"rIntentos",
+    demasiadas_revisiones:"eDemasiadasRev",demasiados:"eDemasiados",no_permitido:"eNoPermitido",
+    no_existe:"eNoExiste",reintenta:"eReintenta"};
+  for(const k in map)if(m.includes(k))return lzx(map[k]);
+  return lzx("eGenerico")}
+window.lzErrTxt=errTxt;
+async function lzLoad(force){
+  if(ST.loading)return;if(ST.loaded&&!force)return;
+  if(isGuest()||isListener()||!signed()||!cli2()){ST.loaded=true;ST.err=false;return}
+  ST.loading=true;
+  try{
+    const c=cli2();
+    const [a,b,d,f]=await Promise.all([
+      c.from("lanzamientos").select("id,song_id,titulo,created_at").order("created_at",{ascending:true}),
+      c.from("lanzamiento_enlaces").select("id,lanzamiento_id,plataforma,url,estado,motivo,metodo,created_at").order("created_at",{ascending:true}),
+      c.from("trofeos_lanzamiento").select("trofeo,estado,at"),
+      c.from("challenge_trophies").select("challenge_id,title,earned_at").eq("user_id",UID).order("earned_at",{ascending:false})
+    ]);
+    if(a.error||b.error||d.error)throw (a.error||b.error||d.error);
+    ST.lanz=a.data||[];ST.enl=b.data||[];ST.tro=d.data||[];ST.ctr=(f&&!f.error&&f.data)||[];
+    ST.loaded=true;ST.err=false;
+  }catch(e){ST.loaded=true;ST.err=true}
+  ST.loading=false;
+  if(typeof V!=="undefined"&&V.name==="trophies"&&typeof render==="function")render();
+}
+window.lzLoad=lzLoad;
+function lzProgress(){
+  const by={};
+  ST.enl.filter(e=>e.estado==="verificado").forEach(e=>{
+    by[e.lanzamiento_id]=by[e.lanzamiento_id]||new Set();by[e.lanzamiento_id].add(e.plataforma)});
+  const ks=Object.keys(by);
+  return {n:ks.length,plat:ks.reduce((m,k)=>Math.max(m,by[k].size),0)};
+}
+window.lzProgress=lzProgress;
+const troRow=id=>ST.tro.find(x=>x.trofeo===id)||null;
+function relGrid(tx){
+  const p=lzProgress();
+  return `<div class="trg" data-tex="${E2(tx)}">${REL.map(([id,icn,g])=>{
+    const r=troRow(id),won=r&&r.estado==="ganado",rev=r&&r.estado==="revision",rej=r&&r.estado==="rechazado";
+    const cur=id==="plat2"?p.plat:p.n,pc=Math.max(0,Math.min(100,g?cur/g*100:0));
+    const st=won?lzx("won"):rev?lzx("inRev"):rej?lzx("stRechazado"):(id==="plat2"?lzx("progPlat",{n:Math.min(cur,g)}):lzx("progSongs",{n:Math.min(cur,g),g}));
+    return `<div class="trc lztr${won?" lzwon":" lzlock"}"><span class="trico">${ic(icn)}</span><b>${E2(lzx(id))}</b><span class="mut">${E2(lzx(id+"d"))}</span>${won?"":`<div class="trp" aria-hidden="true"><i style="width:${pc}%"></i></div>`}<span class="mut lzst${won?" lzok":""}">${won?ic("check"):""}${E2(st)}</span></div>`;
+  }).join("")}</div>`;
+}
+function linkRow(e){
+  const stK={pendiente:"stPendiente",revision:"stRevision",verificado:"stVerificado",rechazado:"stRechazado"}[e.estado]||"stPendiente";
+  const url=/^https:\/\//.test(String(e.url||""))?e.url:"";
+  return `<div class="lzlink"><span class="sm1"><b>${E2(PLAT[e.plataforma]||e.plataforma)}</b>
+    <span class="mut lzst${e.estado==="verificado"?" lzok":""}">${e.estado==="verificado"?ic("check"):""}${E2(lzx(stK))}</span>
+    ${e.estado==="rechazado"&&e.motivo?`<span class="mut">${E2(lzx("reason",{m:e.motivo}))}</span>`:""}</span>
+    ${url?`<a class="pill xs" href="${E2(url)}" target="_blank" rel="noopener noreferrer">${E2(lzx("openLink"))}</a>`:""}
+    <span class="lzacts" data-lzacts="${E2(e.id)}"></span></div>`;
+}
+function releasesHTML(){
+  if(isGuest())return `<div class="card"><p class="mut" style="margin:0">${E2(lzx("guestNote"))}</p></div>`;
+  if(isListener())return `<div class="card"><p class="mut" style="margin:0">${E2(lzx("listenerNote"))}</p></div>`;
+  if(!ST.loaded)return `<div class="card"><p class="mut" style="margin:0">${E2(lzx("loading"))}</p></div>`;
+  let h="";
+  if(ST.err)h+=`<div class="card"><p class="mut" style="margin:0 0 10px">${E2(lzx("loadErr"))}</p><button class="pill" data-a="lzretry">${E2(lzx("retry"))}</button></div>`;
+  else if(!ST.lanz.length)h+=`<div class="card"><p class="mut" style="margin:0">${E2(lzx("noneYet"))}</p></div>`;
+  else h+=ST.lanz.map(l=>{
+    const links=ST.enl.filter(e=>e.lanzamiento_id===l.id);
+    return `<div class="card lzsong"><b>${E2(l.titulo)}</b>${links.map(linkRow).join("")}</div>`;
+  }).join("");
+  h+=`<div id="lzform"></div><button class="pri lzadd" data-a="lzadd">${ic("plus")}${E2(lzx("addSong"))}</button>`;
+  return h;
+}
+function primeraHTML(tx){
+  let old=[];try{stInit();old=(typeof TROS!=="undefined"?TROS:[]).filter(([id])=>S.st.tr[id])}catch(e){}
+  if(!old.length)return "";
+  return `<h3 class="trh">${E2(lzx("primera"))}</h3><p class="mut trsub">${E2(lzx("primeraSub"))}</p>
+  <div class="trg" data-tex="${E2(tx)}">${old.map(([id,icn])=>`<div class="trc lztr lzwon"><span class="trico">${ic(icn)}</span><b>${E2(t("tr_"+id))}</b><span class="mut">${E2(t("trd_"+id))}</span></div>`).join("")}</div>`;
+}
+function challengesHTML(tx){
+  if(!ST.ctr.length)return "";
+  return `<h3 class="trh">${E2(lzx("challenges"))}</h3>
+  <div class="trg" data-tex="${E2(tx)}">${ST.ctr.map(x=>{
+    const tt=String(x.title||""),pre=lzx("challengeOne");
+    const name=tt.toLowerCase().startsWith(pre.toLowerCase())?tt:(tt?pre+": "+tt:pre);
+    return `<div class="trc lztr lzwon"><span class="trico">${ic("flame")}</span><b>${E2(name)}</b></div>`;
+  }).join("")}</div>`;
+}
+window.lzTrophiesHTML=function(tx){
+  lzLoad(false);
+  return `<h3 class="trh">${E2(lzx("rel"))}</h3><p class="mut trsub">${E2(lzx("relSub"))}</p>${relGrid(tx)}
+  <h3 class="trh">${E2(lzx("yourSongs"))}</h3>${releasesHTML()}
+  ${primeraHTML(tx)}${challengesHTML(tx)}`;
+};
+Object.assign(A,{
+  lzretry:()=>{ST.loaded=false;ST.err=false;lzLoad(true);render()}
+});
+/*LZ-MORE*/
+})();
+</script><!--/LZ-->
 <script defer src="./teclado.js"></script>
 <script defer src="./umami-loader.js"></script>
 </body>
