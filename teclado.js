@@ -143,14 +143,27 @@ function smartCaps(){
   if(want!==may&&!mayLock){may=want;paintKeys()}
 }
 function afterType(txt){
-  if(txt===" "&&isMulti(target||ta())&&!noCaps(target||ta())){
-    var now=Date.now(),el=target||ta();
-    /* solo dos espacios seguidos: antes "a" entre dos espacios rápidos contaba como doble espacio */
-    if(now-lastSpace<450&&el&&/[^\s.,;:!?…][ \u00a0]{2}$/.test(beforeTail(el,8))){
-      lastSpace=0;del();del();insert(". ");return;
+  var el0=target||ta();
+  var elType=el0&&el0.getAttribute?(el0.getAttribute("type")||"").toLowerCase():"";
+  if(txt===" "&&el0&&!noCaps(el0)&&!numericField(el0)&&elType!=="search"&&elType!=="tel"){
+    var now=Date.now(),tail=beforeTail(el0,16);
+    var m=tail.match(/([^\s.,;:!?…])([ \u00a0]{0,2})$/);
+    /* Doble toque al espacio = punto, como el de iPhone. No basta
+       buscar dos espacios en el texto: al final de la línea el
+       editor puede quedarse con uno solo (o ninguno visible), y
+       entonces el punto nunca llegaba. Se recuerda el primer
+       toque tras una palabra y el segundo, seguido y en el mismo
+       sitio, convierte. Una letra entre medias lo cancela: escribir
+       rápido "voy a casa y a ti" no crea ningún punto. */
+    if(m&&lastSpace&&lastSpace.el===el0&&now-lastSpace.t<800&&
+       tail.replace(/[ \u00a0]+$/,"")===lastSpace.tail){
+      var n=m[2].length;lastSpace=null;
+      while(n--)del();
+      insert(". ");return;
     }
-    lastSpace=now;
-  }else lastSpace=0;
+    lastSpace=(m&&m[2].length<=1)?
+      {t:now,el:el0,tail:tail.replace(/[ \u00a0]+$/,"")}:null;
+  }else lastSpace=null;
   if(may&&!mayLock&&/[a-záéíóúñü]/i.test(txt)){may=false;paintKeys()}
   smartCaps();queueSug();queueLights();if(!keepCaret._r)keepCaret._r=requestAnimationFrame(function(){keepCaret._r=0;keepCaret()});
 }
