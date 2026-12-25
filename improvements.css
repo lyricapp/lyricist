@@ -3403,3 +3403,25 @@ html.stda body.edlock.lqon:not(.kbo) #app{padding-bottom:calc(var(--ph,122px) + 
 html.stda body.nonav.lqon #bar::before{-webkit-clip-path:inset(calc(100% - var(--lqgap) - var(--ph,122px) / 2) 0 0 0);clip-path:inset(calc(100% - var(--lqgap) - var(--ph,122px) / 2) 0 0 0)}
 html.stda{min-height:var(--fullh,100lvh)}
 html.stda body.edlock{bottom:auto;height:var(--fullh,100lvh);overflow:visible}
+
+/* ==== Puerta de inicio de sesion: logo y luz quietos ====
+   Antes el bloque iba centrado en vertical: saludo, rueda, botones y formulario cambiaban su
+   alto y empujaban el logo (252 px en un iPhone de 932). La luz era otra pieza, centrada en la
+   pantalla y con una animacion de tamano. Ahora el logo tiene un sitio fijo (--glt), que solo
+   depende de la pantalla; la luz se ancla a su centro y lo demas aparece debajo. */
+.gate{--gls:112px;--glt:max(calc(env(safe-area-inset-top,0px) + 16px),min(20vh,calc((var(--fullh,100vh) - 700px)*.6)))}
+@media (max-height:700px){.gate{--gls:84px}}
+.gcore{position:absolute;top:0;right:0;bottom:0;left:0;width:auto;max-width:none;box-sizing:border-box;isolation:isolate;
+ justify-content:flex-start;padding:var(--glt) 22px calc(20px + env(safe-area-inset-bottom,0px));
+ overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;overflow-anchor:none;scrollbar-width:none}
+.gcore>*{flex:none;max-width:420px}
+.glogo{width:var(--gls);height:var(--gls);transition:none}
+.ghalo{z-index:-1;max-width:none;max-height:none;width:min(92vmin,560px);height:min(92vmin,560px);
+ top:calc(var(--glt) + var(--gls)/2);left:50%;transform:translate(-50%,-50%);animation:none;opacity:.9}
+.ggr{transform:none;transition:opacity .8s ease .15s}
+.gate .glog,.gate.show-login .glog{transition:opacity .6s ease}
+.gate.show-login .glog{max-height:none;margin-top:22px;padding-top:4px}
+/* tras el vuelo a la cabecera el logo quedaba oculto: al cerrar sesion solo se veia la luz */
+.gate:not(.gone) .glogo{visibility:visible!important}
+/* con el teclado de Lyricist abierto se puede bajar hasta el final */
+body.lkb-field .gcore{padding-bottom:calc(var(--lkbh,300px) + 20px)}
