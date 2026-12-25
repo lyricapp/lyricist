@@ -3352,3 +3352,20 @@ body:is(.edlock,.kbo,.lkb-on) .paper .tw #ta{position:relative!important;top:aut
 .paper .tw{transform:translateZ(0)}
 /* Teclado: deslizar hacia abajo lo oculta, siguiendo el dedo. */
 #lkb{will-change:transform}
+
+/* Teclado sin recolocar el recuadro del texto: abrirlo o deslizarlo
+   hacia abajo no cambia ni la altura de la página ni los márgenes de
+   beats/hoja. Antes body.lkb-on encogía #app descontando el teclado
+   (y el padding inferior !important lo descontaba otra vez) y
+   comprimía los márgenes; al cerrarlo todo volvía de golpe y el
+   scroll se recolocaba bruscamente. Ahora el teclado se posa encima,
+   como el del sistema: la hoja queda exactamente donde estaba y solo
+   gana aire de scroll inferior para que el cursor pueda subir por
+   encima del teclado al escribir. */
+body.lkb-on #app{height:var(--fullh,100lvh)!important;
+ padding:calc(env(safe-area-inset-top,0px) + 2px) 16px calc(var(--nv,84px) + var(--pd,0px) + 12px)!important;
+ overflow:hidden}
+body.lkb-on .bt{margin:6px 0}
+body.lkb-on .paper{margin:10px 0 8px}
+body.lkb-on .paper .phd{padding-top:8px}
+body.lkb-on .paper .tw{scroll-padding-block:12px calc(var(--lkbh,300px) + 76px)}

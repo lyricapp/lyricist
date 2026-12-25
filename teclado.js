@@ -585,13 +585,58 @@ function paint(){
   dock.innerHTML='<div class="sugwrap"></div>'+toolsHtml()+kbSetHtml()+'<div class="fmtwrap" hidden></div><div class="keys">'+keysHtml()+'</div>';
   paintSug();paintFmt();fitDock();
 }
+var kbOpenT=0,kbScroll0=null,kbScrollEl=null;
+function kbHoldScroll(el,st){
+  if(!el||st===null||st===undefined)return;
+  if(el.scrollTop!==st)el.scrollTop=st;
+  requestAnimationFrame(function(){if(document.contains(el)&&el.scrollTop!==st)el.scrollTop=st});
+}
 function showDock(v){
   if(!dock)build();
-  dock.hidden=!v;
-  document.body.classList.toggle("lkb-on",v&&isEditor(target));
-  document.body.classList.toggle("lkb-field",v&&!isEditor(target));
-  if(v){paint();requestAnimationFrame(fitDock)}
-  else document.documentElement.style.removeProperty("--lkbh");
+  var wasHidden=dock.hidden,x=ta(),sc=x?scr(x):null;
+  if(v){
+    /* Foto del scroll antes de mostrar: invocar el teclado no mueve
+       el texto ni un píxel; solo escribir lleva el cursor a la vista. */
+    if(wasHidden&&kbScroll0===null&&sc){kbScrollEl=sc;kbScroll0=sc.scrollTop}
+    dock.hidden=false;
+    document.body.classList.toggle("lkb-on",isEditor(target));
+    document.body.classList.toggle("lkb-field",!isEditor(target));
+    paint();fitDock();
+    if(wasHidden){
+      kbHoldScroll(kbScrollEl,kbScroll0);kbScroll0=null;kbScrollEl=null;
+      clearTimeout(kbOpenT);
+      if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){
+        dock.style.transform="";dock.style.transition="";
+      }else{
+        /* Entra deslizando desde abajo, sin tocar la geometría de la
+           hoja: nada se recoloca, solo el teclado se posa encima. */
+        dock.style.transition="none";
+        dock.style.transform="translateY(105%)";
+        void dock.offsetHeight;
+        dock.style.transition="transform .28s cubic-bezier(.22,1,.36,1)";
+        dock.style.transform="translateY(0)";
+        kbOpenT=setTimeout(function(){dock.style.transform="";dock.style.transition=""},300);
+      }
+    }
+  }else{
+    var st=sc?sc.scrollTop:null;
+    clearTimeout(kbOpenT);
+    dock.hidden=true;
+    document.body.classList.remove("lkb-on","lkb-field");
+    document.documentElement.style.removeProperty("--lkbh");
+    dock.style.transform="";dock.style.transition="";
+    /* Cerrar tampoco recoloca: si el desenfoque movió el scroll,
+       vuelve exactamente al punto en el que estaba al cerrar. */
+    kbHoldScroll(sc,st);
+  }
+}
+function hideDockSuave(){
+  if(!dock||dock.hidden){showDock(false);return}
+  clearTimeout(kbOpenT);
+  dock.style.transition="transform .24s cubic-bezier(.22,1,.36,1)";
+  dock.style.transform="translateY(110%)";
+  setTimeout(function(){showDock(false);
+    if(document.activeElement)document.activeElement.blur()},240);
 }
 var pressT=0,repT=0,longFired=false,resolvedBtn=null,resolvedAt=0,downDone=false,downChar="";
 var kbDrag=null,kbDraggedAt=0;
@@ -626,7 +671,10 @@ function build(){
     /* Fuente y color personalizado necesitan su gesto nativo. */
     if(e.target.closest&&e.target.closest(".fmtwrap select,.fmtwrap input,.fmtwrap label"))return;
     e.preventDefault();
-    kbDrag={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,on:false,undo:false,snap:dragSnap()};
+    var kbBase=0;
+    try{var kbM=new DOMMatrixReadOnly(getComputedStyle(dock).transform);kbBase=Math.max(0,kbM.m42)}catch(err){}
+    clearTimeout(kbOpenT);
+    kbDrag={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,on:false,undo:false,snap:dragSnap(),base:kbBase,dy0:0};
     var b=e.target.closest("[data-k]");if(!b)return;
     /* El campo invisible decide la tecla; la lupa y la luz van a
        la elegida, para que lo que se ve sea lo que se escribe. */
@@ -667,13 +715,13 @@ function build(){
     var dx=e.clientX-kbDrag.x,dy=e.clientY-kbDrag.y;
     if(!kbDrag.on){
       if(dy<14||dy<Math.abs(dx)*1.4)return;
-      kbDrag.on=true;clearPress();hideLoupe();hideAcc();
+      kbDrag.on=true;kbDrag.dy0=dy;clearPress();hideLoupe();hideAcc();
       dock.querySelectorAll(".hitpress").forEach(function(x){x.classList.remove("hitpress")});
       if(!dragBack(kbDrag.snap)&&kbDrag.undo)del();
       kbDrag.undo=false;downDone=false;downChar="";
       dock.style.transition="none";
     }
-    dock.style.transform="translateY("+Math.max(0,dy-8)+"px)";
+    dock.style.transform="translateY("+Math.max(0,kbDrag.base+dy-kbDrag.dy0)+"px)";
   });
   function kbDragEnd(e){
     if(!kbDrag||e.pointerId!==kbDrag.id)return;
@@ -750,7 +798,7 @@ function build(){
     else if(k==="kblang"&&v){lang=v;if(mode==="solfeo")mode="letras";probCache={};paint()}
     else if(k==="dur"||k==="alt"||k==="oct"||k==="octshow"||k==="note"||k==="bar")pressSolfeo(k,v);
     else if(k==="tool"){
-      if(v==="hide"){showDock(false);if(document.activeElement)document.activeElement.blur()}
+      if(v==="hide"){hideDockSuave()}
       else if(v==="solfeo"){mode=mode==="solfeo"?"letras":"solfeo";paint()}
       else if(v==="kbset"){kbSet.open=!kbSet.open;paint()}
       else if(v==="lang"){lang=lang==="es"?"en":lang==="en"?"fr":"es";if(mode==="solfeo")mode="letras";probCache={};paint()}
@@ -877,7 +925,12 @@ function hook(){
 /* Armar ANTES del foco: si inputmode llega en focusin, iOS ya decidió
    abrir su teclado y coexisten. En pointerdown aún no hay foco. */
 document.addEventListener("pointerdown",function(e){
-  if(isField(e.target))arm(e.target);
+  if(isField(e.target)){
+    arm(e.target);
+    if(isEditor(e.target)&&(!dock||dock.hidden)){
+      var sc0=scr(e.target);kbScrollEl=sc0;kbScroll0=sc0.scrollTop;
+    }
+  }
 },true);
 document.addEventListener("focusin",function(e){
   if(isField(e.target))focusField(e.target);
