@@ -255,7 +255,7 @@ body::before{box-shadow:none}
 
 /* ===================================================================   Portadas: formatos flotando, sin tarjeta, y puntos que se pueden arrastrar
    ========================================================================== */
-.cca{padding:10px 16px 4px;gap:4px}
+.cca{padding:10px 16px 26px;gap:4px}
 .csl.card{flex:0 0 60%;min-height:0;padding:0;gap:10px;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:0;overflow:visible;
   transition:opacity .44s var(--sp,var(--ease,ease)),transform .44s var(--sp,var(--ease,ease))}
 .csl.card::before,.csl.card::after{display:none!important}
@@ -702,10 +702,10 @@ html,body{max-width:100%;overflow-x:clip}
 .gguest{background:transparent;color:#f6efe6;border:1.5px solid #f0b46a88;box-shadow:none;font-weight:600;padding:12px 26px}
 .gguest:active{background:#f0b46a22}
 .ggn{margin:10px 6px 0;font-size:.82rem;line-height:1.45;color:#e8d9c4;opacity:.92;text-align:center;max-width:320px}
-.gstbn{display:flex;gap:10px;align-items:center;margin:10px 14px 2px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surf);font-size:.85rem;line-height:1.4}
-.gstbn span{flex:1}
+.gstbn{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 12px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surf);font-size:.85rem;line-height:1.4}
+.gstbn span{flex:1 1 200px}
 .gstbn .pill{flex:none}
-.gstbned{margin:8px 2px 10px}
+.gstbned{margin:8px 0 10px}
 .gstp{z-index:10003}
 .gstp .row{gap:10px;flex-wrap:wrap}
 #toast{z-index:10004}
@@ -1354,7 +1354,7 @@ button.on:not(.nb1):not(.plus):not(.lk) .i,.pill.on .i{color:var(--ac)}
 .cca{scroll-snap-type:x mandatory;padding-inline:22%}
 .csl.card{transition:none;opacity:calc(1 - var(--d,0)*.58);transform:scale(calc(1 - var(--d,0)*.1)) translateY(calc(var(--d,0)*10px))}
 .csl:not(.cur){opacity:calc(1 - var(--d,1)*.58);transform:scale(calc(1 - var(--d,1)*.1)) translateY(calc(var(--d,1)*10px))}
-.csl .csh{max-width:100%;overflow:hidden;padding:0 4px;box-sizing:border-box}
+.csl .csh{max-width:100%;overflow:hidden;padding:0 10px 14px;box-sizing:border-box}
 .ccdots{gap:14px}
 .ccdots i{transition:background-color .15s ease,transform .15s ease}
 .ccdots i.on{width:7px;transform:scaleX(2.6)}
@@ -1807,7 +1807,7 @@ body[data-view="covers"] .pill{
  overflow-wrap:anywhere;text-wrap:balance}
 .trg .trc .mut,.trg .tro small,.ptrg .ptro small,.pvit .ptro small{
  color:var(--texmut)!important;line-height:1.4;overflow-wrap:anywhere;
- text-align:start}
+ text-align:center}
 .trg .trico,.trg .tro .tic,.ptrg .trsi,.pvit .trsi{margin-inline:auto;flex:none;
  border:1px solid rgba(255,235,190,.75);
  box-shadow:0 0 0 2px rgba(0,0,0,.22),0 0 0 3px var(--texframe2),
@@ -3758,7 +3758,7 @@ html:root[data-theme] body:not(#_a):not(#_b) :is(.pfh.pubhd,.card:not(.glass):no
 html:root[data-theme] body:not(#_a):not(#_b) :is(.pfh.pubhd,.card:not(.glass):not(.stcard):not(.pfh):not(.gstcard):not(.pfg>*):not(.pdg .acc),.card.stcard:not(.hsg>*),.hsg,.sgrp:not(.pfg>*),.shero,#drw .dft,.sheet:not(.moodsh),.exhero,.exstart,.exg,.extl,.evrow,.evk,.publh,.pubsc,button.exk,.adwa,.legal,.tipc,.apstart,.texsec,.pnl,.fpanel,.qftab,.shelf,#toast,.hnt,#tour .tb,#nbp .nbc,.ovc,.wlk,.apgrp,.stt:not(.card .stt),.colab-x)::before{box-shadow:none}
 /* hojas que suben desde abajo: flotan con aire, como la de los ánimos */
 html:root[data-theme] body:not(#_a):not(#_b) #modal>.sheet:not(.moodsh){width:var(--lqW,calc(100vw - 16px));max-width:none;box-sizing:border-box;margin:0 auto calc(var(--sbot,0px) + 8px);padding:18px 18px 20px}
-html:root[data-theme] body:not(#_a):not(#_b) #modal:has(.rmode)>.sheet{width:min(330px,88vw);margin-inline:auto 8px}
+
 html:root[data-theme]:not(.stda) body:not(#_a):not(#_b) #modal>.sheet:not(.moodsh){margin-bottom:calc(var(--fullh,100lvh) - 100dvh + var(--sbot,0px) + 8px)}
 
 /* --- textos --- */
@@ -3825,7 +3825,7 @@ html:root[data-theme] body:not(#_a):not(#_b) :is(.stseg,.aptabs){--fg:#fff1de;--
   --gtint:rgba(255,226,192,.1);--gtint2:rgba(255,226,192,.05);--gedge:rgba(255,222,184,.24);--ghi:rgba(255,240,220,.16);border:0!important;padding:5px;background:linear-gradient(168deg,var(--pf1),var(--pf2) 82%)!important;box-shadow:inset 0 0 0 1px var(--texframe),inset 0 0 0 2px var(--texframe2),inset 0 1px 0 rgba(255,240,210,.55),inset 0 10px 14px -12px rgba(255,236,212,.36),inset 0 -14px 20px -14px rgba(0,0,0,.5),inset 0 -1.5px 1px rgba(255,188,108,.6),0 3px 0 color-mix(in srgb,var(--texframe) 50%,rgba(0,0,0,.5)),0 20px 32px -24px rgba(0,0,0,.7)!important}
 html:root[data-theme] body:not(#_a):not(#_b) :is(.stseg,.aptabs) button{border:0!important;color:var(--mut)!important;background:none!important;box-shadow:none!important}
 html:root[data-theme] body:not(#_a):not(#_b) :is(.stseg,.aptabs) button.on{color:#3a1c08!important;background:radial-gradient(circle at 26% -10%,rgba(255,248,232,.55),transparent 56%),linear-gradient(180deg,#efc48f,#d69454)!important;box-shadow:inset 0 0 0 1px rgba(255,238,212,.7)!important}
-html:root[data-theme] body:not(#_a):not(#_b) .stseg button.on .i{color:#3a1c08!important}
+html:root[data-theme] body:not(#_a):not(#_b) :is(.stseg,.rmode) button.on .i{color:#3a1c08!important;filter:none}
 
 /* --- buscadores: un hilo del mismo marco --- */
 html:root[data-theme] body:not(#_a):not(#_b) :is(.sbx .q,.apsearch,.exq .q,#mkq){border:0!important;box-shadow:inset 0 0 0 1px var(--texframe2),inset 0 1px 0 rgba(255,240,214,.14)!important}
@@ -3951,7 +3951,7 @@ html:root[data-theme] body:not(#_a):not(#_b) #tour .th{box-shadow:0 0 30px 9999p
 html:root[data-theme="gray"] body:not(#_a):not(#_b) #tour .th{box-shadow:0 0 30px 9999px rgba(38,34,40,.56)!important}
 html:root[data-theme] body:not(#_a):not(#_b):has(#tour)::after,html:root[data-theme] body:not(#_a):not(#_b):has(#nbp)::after{display:none!important}
 html:root[data-theme] body:not(#_a):not(#_b) #nbp .nbs{background:rgba(60,28,10,.4)}
-html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) :is(.ovc .pill[aria-pressed="true"],.pnl .seg2 button.on,.pnl [role="tab"].on,.pnl .tsc button.on){color:#3a1c08!important;background:linear-gradient(180deg,#efc48f,#d69454)!important;box-shadow:inset 0 0 0 1px rgba(255,238,212,.7)!important;opacity:1!important}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) :is(.ovc .pill[aria-pressed="true"],.seg2 button.on,.rmode button.on,.fsb.on,.pnl [role="tab"].on,.pnl .tsc button.on){color:#3a1c08!important;background:linear-gradient(180deg,#efc48f,#d69454)!important;box-shadow:inset 0 0 0 1px rgba(255,238,212,.7)!important;opacity:1!important}
 html:root[data-theme] body:not(#_a):not(#_b) .shav .avin{color:#3a1c08!important}
 html:root[data-theme] body:not(#_a):not(#_b) .tipc .cap{color:#ffd9a6!important;opacity:1}
 html:root[data-theme="light"] body:not(#_a):not(#_b) .lcd:not(.off) .lcdt{color:#fffaf0;text-shadow:0 1px 3px rgba(60,26,4,.9)}
