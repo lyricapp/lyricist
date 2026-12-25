@@ -371,6 +371,29 @@ function nextProbs(){
   probCache[key]=probs;
   return probs;
 }
+/* Tecla que corresponde al dedo. El punto que da el iPhone queda algo por encima
+   de donde se cree tocar: sin corregirlo, el borde superior de una tecla y el
+   hueco entre filas los ganaba la fila de arriba. La frontera sube un poco y
+   los huecos dejan de ser zona muerta. Se mide en el momento, sin fotos viejas. */
+function keyAt(e){
+  var t=e.target;if(!t.closest||t.closest(".accpop,.fmtwrap,.sugwrap"))return t.closest?t.closest("[data-k]"):null;
+  var b0=t.closest("[data-k]"),box=dock.querySelector(".keys");if(!box)return b0;
+  var rows=[].slice.call(box.querySelectorAll(".krow")).filter(function(r){return r.offsetHeight});
+  if(!rows.length)return b0;
+  var tools=t.closest(".tools");
+  if(!tools&&!t.closest(".keys")&&t!==dock)return b0;
+  var h=rows[0].getBoundingClientRect().height,y=e.clientY+Math.min(9,h*.18),best=null,bd=1e9;
+  (tools||t===dock?[dock.querySelector(".tools")].concat(rows):rows).forEach(function(r){
+    if(!r||!r.offsetHeight)return;var q=r.getBoundingClientRect(),d=y<q.top?q.top-y:y>q.bottom?y-q.bottom:0;
+    if(d<bd){bd=d;best=r}});
+  if(!best||bd>14)return b0;
+  if(best.classList.contains("tools")&&b0)return b0;
+  var key=null,kd=1e9;
+  [].forEach.call(best.querySelectorAll("[data-k]"),function(c){
+    var q=c.getBoundingClientRect();if(!q.width)return;
+    var d=e.clientX<q.left?q.left-e.clientX:e.clientX>q.right?e.clientX-q.right:0;if(d<kd){kd=d;key=c}});
+  return key||b0;
+}
 function resolveKey(e,b){
   if(!kbSet.smart||mode!=="letras"||!b||b.dataset.k!=="ch")return b;
   var el=target||ta();
@@ -675,7 +698,7 @@ function build(){
     try{var kbM=new DOMMatrixReadOnly(getComputedStyle(dock).transform);kbBase=Math.max(0,kbM.m42)}catch(err){}
     clearTimeout(kbOpenT);
     kbDrag={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,on:false,undo:false,snap:dragSnap(),base:kbBase,dy0:0};
-    var b=e.target.closest("[data-k]");if(!b)return;
+    var b=keyAt(e);if(!b)return;
     /* El campo invisible decide la tecla; la lupa y la luz van a
        la elegida, para que lo que se ve sea lo que se escribe. */
     b=resolveKey(e,b);resolvedBtn=b;resolvedAt=Date.now();
@@ -748,9 +771,8 @@ function build(){
      Es idempotente con pointerdown (misma tecla, mismo sitio) y
      no inserta nada: la letra sigue entrando una sola vez. */
   dock.addEventListener("touchstart",function(e){
-    var b=e.target.closest&&e.target.closest("[data-k]");
-    if(b&&b.closest(".keys"))showLoupe(resolvedBtn&&Date.now()-resolvedAt<900&&
-      resolvedBtn.closest(".krow")===b.closest(".krow")?resolvedBtn:b);
+    var b=resolvedBtn&&Date.now()-resolvedAt<900?resolvedBtn:e.target.closest&&e.target.closest("[data-k]");
+    if(b&&b.closest(".keys"))showLoupe(b);
   },{passive:true});
   ["touchend","touchcancel"].forEach(function(ev){
     dock.addEventListener(ev,function(){hideLoupe()},{passive:true});
@@ -761,10 +783,9 @@ function build(){
     if(pop){if(downChar)del();insert(pop.dataset.v);downChar="";hideAcc();return}
     hideAcc();
     if(longFired){longFired=false;return}
-    var b=e.target.closest("[data-k]");if(!b)return;
-    if(resolvedBtn&&Date.now()-resolvedAt<900&&b.closest(".keys")&&
-       resolvedBtn.closest(".krow")===b.closest(".krow"))b=resolvedBtn;
-    resolvedBtn=null;
+    /* manda siempre la tecla elegida al tocar, aunque el dedo cayera en otra o en un hueco */
+    var b=resolvedBtn&&Date.now()-resolvedAt<900?resolvedBtn:e.target.closest("[data-k]");
+    resolvedBtn=null;if(!b)return;
     var k=b.dataset.k,v=b.dataset.v||"";
     if(downDone&&(k==="ch"||k==="space"||k==="verso"||k==="del"||k==="may"||
        k==="dur"||k==="alt"||k==="oct"||k==="octshow"||k==="note"||k==="bar")){downDone=false;return}

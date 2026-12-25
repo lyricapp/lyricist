@@ -2738,7 +2738,10 @@ body[data-view="settings"] .evpanel,body[data-view="settings"] .evform{
 #player.lqd[hidden]{display:none!important}
 html.stda #player.lqd:not(.bub){top:calc(var(--fullh,100lvh) - var(--nv,84px) + var(--lqOv) - var(--ph,122px))!important;bottom:auto!important}
 body.nonav #player.lqd:not(.bub){bottom:calc(8px + var(--sbot,0px) + var(--kb,0px))!important}
-html.stda body.nonav #player.lqd:not(.bub){top:calc(var(--fullh,100lvh) - var(--ph,122px) - 8px - var(--sbot,0px) - var(--kb,0px))!important}
+/* App instalada: se coloca solo por arriba. Con top y bottom a la vez la altura salia
+   de la diferencia y cada fit() la encogia hasta cero (iOS declara 59 px menos de alto). */
+html.stda body.nonav #player.lqd:not(.bub){top:calc(var(--fullh,100lvh) - var(--ph,122px) - 8px - var(--sbot,0px) - var(--kb,0px))!important;bottom:auto!important}
+#player.lqd:not(.bub){height:auto!important;min-height:0!important;max-height:none!important}
 #player.lqd>.pbg,#player.lqd>.ph,#player.lqd>.rz{display:none!important}
 /* pieza */
 .lqp{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:100%;height:122px;border-radius:26px;overflow:hidden;isolation:isolate;
