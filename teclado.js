@@ -117,6 +117,7 @@ function insert(txt){
 }
 function del(){
   var el=target||ta();if(!el)return;
+  lastSpace=0;
   if(el.id==="ta"||el.isContentEditable){
     if(document.activeElement!==el)el.focus({preventScroll:true});
     var ok=false;try{ok=document.execCommand("delete")}catch(e){}
@@ -144,11 +145,12 @@ function smartCaps(){
 function afterType(txt){
   if(txt===" "&&isMulti(target||ta())&&!noCaps(target||ta())){
     var now=Date.now(),el=target||ta();
-    if(now-lastSpace<450&&el&&/\S $/.test(beforeTail(el,8))){
-      del();del();insert(". ");lastSpace=0;return;
+    /* solo dos espacios seguidos: antes "a" entre dos espacios rápidos contaba como doble espacio */
+    if(now-lastSpace<450&&el&&/[^\s.,;:!?…][ \u00a0]{2}$/.test(beforeTail(el,8))){
+      lastSpace=0;del();del();insert(". ");return;
     }
     lastSpace=now;
-  }
+  }else lastSpace=0;
   if(may&&!mayLock&&/[a-záéíóúñü]/i.test(txt)){may=false;paintKeys()}
   smartCaps();queueSug();queueLights();if(!keepCaret._r)keepCaret._r=requestAnimationFrame(function(){keepCaret._r=0;keepCaret()});
 }
