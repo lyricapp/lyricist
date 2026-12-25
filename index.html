@@ -3349,6 +3349,8 @@ function trophiesV(){
     if(window.lyricPublish)window.lyricPublish(true);
   }));
 }
+/* Perfil: tres piezas con el material del reproductor en lugar de doce tarjetas sueltas */
+const pfL=a=>a[S.lang|0]||a[1];
 function artistV(){
   const a=S.artist,f=(k,l,ty,ac)=>`<label class="fl">${t(l)}<input data-i="art:${k}" type="${ty||"text"}"${ac?` autocomplete="${ac}"`:""} value="${esc(a[k]||"")}"></label>`;
   const pro=(S.plan||{}).tier==="pro",mo=moodOf(),nS=S.songs.length,nD=S.songs.filter(x=>(+((x.info||{}).status)||0)>=2).length,nP=S.songs.filter(x=>+((x.info||{}).status)===3).length;
@@ -3361,17 +3363,20 @@ function artistV(){
   ${LST()?`<div class="pfs"><span><b>${(S.favs||[]).length}</b>${t("favT")}</span><span><b>${nS}</b>${t("songs")}</span></div>`:`<div class="pfs"><span><b>${nS}</b>${t("songs")}</span><span><b>${nD}</b>${t("st2")}</span><span><b>${nP}</b>${t("st3")}</span></div>`}
   ${window.folStat?window.folStat():""}
   <div class="row pfp"><label class="pill">${ic("camera")}${t(a.photo?"photoChange":"photoAdd")}<input type="file" accept="image/*" data-c="photo" hidden></label>${a.photo?`<button class="ib sm" data-a="photodel" aria-label="${t("photoDel")}">${ic("trash")}</button>`:""}</div></div>
-  ${GUEST?"":(window.colabAcc?colabAcc():((window.collabAcc?window.collabAcc():"")+(window.ixAcc?window.ixAcc():"")))}
-  ${GUEST?`<div class="card gstcard"><b>${t("gstOn")}</b><p class="mut">${t("gstProfD")}</p><div class="row"><button class="pri" data-a="gstgo">${ic("user")}${t("gstGo")}</button><button class="pill" data-a="gstexit">${t("gstExit")}</button></div></div>`:`<button class="pubhero" data-a="pubview">${ic("globe")}<span>Ver mi perfil público</span></button>`}
+  ${GUEST?`<div class="card gstcard"><b>${t("gstOn")}</b><p class="mut">${t("gstProfD")}</p><div class="row"><button class="pri" data-a="gstgo">${ic("user")}${t("gstGo")}</button><button class="pill" data-a="gstexit">${t("gstExit")}</button></div></div>`:""}
+  <div class="pfg">${GUEST?"":`<button class="pubhero" data-a="pubview">${ic("globe")}<span>${pfL(["Ver mi perfil público","View my public profile","查看我的公开主页","عرض ملفي العام","Lihat profil publikku","Voir mon profil public"])}</span></button>`}
   <button class="trhero" data-tex="${texSaved()}" data-a="tab" data-v="trophies">${ic("star")}<span>${esc(window.lzx?lzx("myT"):"Mis trofeos")}</span>${ic("next","flip")}</button>
-  ${window.pubAcc?window.pubAcc():""}
+  ${GUEST?"":(window.colabAcc?colabAcc():((window.collabAcc?window.collabAcc():"")+(window.ixAcc?window.ixAcc():"")))}
   ${GUEST?"":(window.socialAcc?window.socialAcc():"")}
-  ${window.favAcc?window.favAcc():""}
+  ${window.favAcc?window.favAcc():""}</div>
+  <p class="pfcap">${pfL(["Tu perfil","Your profile","你的主页","ملفك","Profilmu","Ton profil"])}</p>
+  <div class="pfg">${window.pubAcc?window.pubAcc():""}
   ${acc("me","user","personal",`${f("name","aname","text","name")}${f("handle","handle","text","username")}${f("country","country","text","country-name")}<label class="fl">${t("bio")}<textarea class="nt" data-i="art:bio">${esc(a.bio||"")}</textarea></label>`,[a.name,a.country].filter(Boolean).join(" · "))}
-  ${acc("ct","send","aContact",`${f("email","email","email","email")}${f("phone","phone","tel","tel")}${f("contact","contact")}${f("social","social")}`,a.email||"")}
-  ${acc("pl","star","plan",`<p class="mut">${t("planFreeTxt")}</p><div class="row"><button class="pri" data-a="upsell">${t("upsell")}</button><button class="pill" data-a="managesub">${t("manageSub")}</button><button class="pill" data-a="restorebuy">${t("restoreBuy")}</button></div><p class="mut">${t("payNote")}</p>`,t(pro?"planPro":"planFree"))}
+  ${acc("ct","send","aContact",`${f("email","email","email","email")}${f("phone","phone","tel","tel")}${f("contact","contact")}${f("social","social")}`,a.email||"")}</div>
+  <p class="pfcap">${pfL(["Tu cuenta","Your account","你的账户","حسابك","Akunmu","Ton compte"])}</p>
+  <div class="pfg">${acc("pl","star","plan",`<p class="mut">${t("planFreeTxt")}</p><div class="row"><button class="pri" data-a="upsell">${t("upsell")}</button><button class="pill" data-a="managesub">${t("manageSub")}</button><button class="pill" data-a="restorebuy">${t("restoreBuy")}</button></div><p class="mut">${t("payNote")}</p>`,t(pro?"planPro":"planFree"))}
   ${""&&acc("bi","file","billing",`${f("b_name","billName","text","name")}${f("b_tax","taxId")}${f("b_addr","address","text","street-address")}${f("b_city","city","text","address-level2")}${f("b_zip","zip","text","postal-code")}<p class="mut">${t("billNote")}</p>`,a.b_name||"")}
-  ${acc("pv","disk","privacy",`<p class="mut">${t("local")}</p><div class="row"><button class="pill" data-a="bk">${ic("down")}${t("backupAll")}</button><button class="pill dgr${V.cf==="wipe"?" on":""}" data-a="wipe">${ic("trash")}${V.cf==="wipe"?t("wipeSure"):t("wipe")}</button></div>${UID&&NSX!==":guest"?`<div class="row" style="margin-top:10px"><button class="pill" data-a="blklist">${ic("ban")}${t("blkList")}</button></div><p class="mut" style="margin-top:10px">${t("acctDelNote")}</p><div class="row"><button class="pill dgr${V.cf==="acctdel"?" on":""}" data-a="acctdel">${ic("trash")}${V.cf==="acctdel"?t("acctDelSure"):t("acctDel")}</button></div>`:""}`,"")}`;
+  ${acc("pv","disk","privacy",`<p class="mut">${t("local")}</p><div class="row"><button class="pill" data-a="bk">${ic("down")}${t("backupAll")}</button><button class="pill dgr${V.cf==="wipe"?" on":""}" data-a="wipe">${ic("trash")}${V.cf==="wipe"?t("wipeSure"):t("wipe")}</button></div>${UID&&NSX!==":guest"?`<div class="row" style="margin-top:10px"><button class="pill" data-a="blklist">${ic("ban")}${t("blkList")}</button></div><p class="mut" style="margin-top:10px">${t("acctDelNote")}</p><div class="row"><button class="pill dgr${V.cf==="acctdel"?" on":""}" data-a="acctdel">${ic("trash")}${V.cf==="acctdel"?t("acctDelSure"):t("acctDel")}</button></div>`:""}`,"")}</div>`;
   document.querySelectorAll("details.acc").forEach(d=>d.addEventListener("toggle",()=>{if(!d.isConnected)return;if(d.open){V.aacc=d.dataset.k;document.querySelectorAll("details.acc").forEach(o=>{if(o!==d&&o.open)o.open=false})}else if(V.aacc===d.dataset.k)V.aacc=null}));
 }
 async function takeFromFile(f){
@@ -5558,6 +5563,10 @@ let introRQ=0;
    rellenarlos: ese era el parpadeo. Ahora, al salir, se guarda la página ya dibujada;
    al volver se compara con lo que tocaría pintar y, si nada ha cambiado, se repone la
    misma. Si algo cambió, manda siempre la nueva. */
+/* opciones seguidas (Estudio, Ayuda): una sola pieza con filas */
+function hsGroup(){if(V.name!=="web"&&V.name!=="settings")return;
+  document.querySelectorAll("#app .stcard").forEach(c=>{if(c.closest(".hsg"))return;const run=[c];let n=c.nextElementSibling;while(n&&n.classList.contains("stcard")){run.push(n);n=n.nextElementSibling}
+    if(run.length<2)return;const g=document.createElement("div");g.className="hsg";c.before(g);g.append(...run)})}
 const PGK={on:null,home:null,web:null,artist:null};
 const pgTimes=ap=>[...ap.querySelectorAll(".sdt")];
 function pgStash(){const ap=$("#app"),n=PGK.on;if(n&&PGK[n]&&ap&&V.name!==n)PGK[n].nodes=[...ap.childNodes]}
@@ -5576,7 +5585,7 @@ function pgKeep(){
 function render(){setTimeout(stqFill,0);
   if(introState==="run"){introRQ=1;return}
   if(RR){RQ=1;return}RR=1;DV++;slKick();karKick();
-  try{document.body.classList.toggle("mnu",!!V.menu);document.body.classList.toggle("edlock",V.name==="song");KB.taR=null;KB.taST=null;document.body.dataset.view=V.name;pgStash();VIEWS[V.name]();pgKeep();vtx();bar();try{drawerUI()}catch(e){}statics();pUI();modal();mkUI();fit();lcdFit();V.pw=null;gas(0);gKick();foldPhys();asy();hintSoon()}
+  try{document.body.classList.toggle("mnu",!!V.menu);document.body.classList.toggle("edlock",V.name==="song");KB.taR=null;KB.taST=null;document.body.dataset.view=V.name;pgStash();VIEWS[V.name]();hsGroup();pgKeep();vtx();bar();try{drawerUI()}catch(e){}statics();pUI();modal();mkUI();fit();lcdFit();V.pw=null;gas(0);gKick();foldPhys();asy();hintSoon()}
   catch(err){console.error(err)}finally{RR=0}
   if(RQ){RQ=0;render()}
 }
@@ -7041,7 +7050,7 @@ const cards=songs.length?songs.map((s,i)=>{const meta=[s.coauthor_handle&&window
 const mus=music.length?music.map(playerHTML).join(""):`<p class="mut pubmsg">${px("noMusic")}</p>`;
 const own=typeof UID!=="undefined"&&UID===p.user_id;
 const isLst=p.account_type==="listener";
-body.innerHTML=head+(isLst?`<div class="card lstpub"><b>${t("lstBadge")}</b><p class="mut">${t("lstPubD")}</p></div>`:pubExtraHTML(p,ENTS,CTR,col,RELT))+`<div id="pix"></div><div id="pix2"></div>`+(isLst?`<div class="pubtabs" hidden></div><div class="pubpanes"></div>`:`<div class="pubtabs" role="tablist"><button class="pill on" role="tab" aria-selected="true" data-t="l">${icn("note")}${px("tabL")}</button><button class="pill" role="tab" aria-selected="false" data-t="m">${icn("disc")}${px("tabM")}</button>${CO?`<button class="pill" role="tab" aria-selected="false" data-t="c">${icn("wave")}${E(CO.label)}</button>`:""}</div>
+body.innerHTML=head+(isLst?"":`<div class="hsg pdg">`)+(isLst?`<div class="card lstpub"><b>${t("lstBadge")}</b><p class="mut">${t("lstPubD")}</p></div>`:pubExtraHTML(p,ENTS,CTR,col,RELT))+`<div id="pix"></div><div id="pix2"></div>`+(isLst?"":"</div>")+(isLst?`<div class="pubtabs" hidden></div><div class="pubpanes"></div>`:`<div class="pubtabs" role="tablist"><button class="pill on" role="tab" aria-selected="true" data-t="l">${icn("note")}${px("tabL")}</button><button class="pill" role="tab" aria-selected="false" data-t="m">${icn("disc")}${px("tabM")}</button>${CO?`<button class="pill" role="tab" aria-selected="false" data-t="c">${icn("wave")}${E(CO.label)}</button>`:""}</div>
 <div class="pubpanes"><div class="pubpane act" role="tabpanel" data-t="l">${cards}</div><div class="pubpane" role="tabpanel" data-t="m">${mus}</div>${CO?`<div class="pubpane" role="tabpanel" data-t="c">${CO.html}</div>`:""}</div>`)+`<div id="psim"></div>${own?"":`<div class="pubrp"><button class="lk" id="pubblkb">${icn("ban")}${px("blk")}</button><button class="lk" id="pubrpb">${icn("flag")}${px("report")}</button><div id="pubrpf" hidden><textarea id="pubrpt" maxlength="1000" placeholder="${E(px("reportPh"))}"></textarea><div class="row"><button class="pri" id="pubrps">${px("reportSend")}</button></div></div><p class="mut" id="pubrpm" aria-live="polite"></p></div>`}`;
 body.querySelectorAll(".pubtabs [data-t]").forEach(b=>b.onclick=()=>{const k=b.dataset.t;body.querySelectorAll(".pubtabs [data-t]").forEach(o=>{const on=o===b;o.classList.toggle("on",on);o.setAttribute("aria-selected",on?"true":"false")});body.querySelectorAll(".pubpane").forEach(pn=>pn.classList.toggle("act",pn.dataset.t===k))});
 {const bb=body.querySelector("#pubblkb");if(bb){let armed=false,armT=null;const disarm=()=>{armed=false;clearTimeout(armT);if(bb.isConnected)bb.innerHTML=icn("ban")+px("blk")};bb.onclick=async()=>{const m=body.querySelector("#pubrpm");if(!armed){const me=await blkSession();if(!me){if(m)m.textContent=px("blkLogin");toast(px("blkLogin"));return}armed=true;bb.innerHTML=icn("ban")+px("blkSure");clearTimeout(armT);armT=setTimeout(disarm,8000);return}clearTimeout(armT);armed=false;bb.disabled=true;await blkEnsure();const r=await blkDo(p.user_id,p.name,p.handle);if(r===true){body.innerHTML=`<p class="mut pubmsg">${px("notFound")}</p>`}else{bb.disabled=false;bb.innerHTML=icn("ban")+px("blk");if(r==="nosession"&&m)m.textContent=px("blkLogin")}}}} fillSimilar(p,body.querySelector("#psim"));
