@@ -3186,3 +3186,37 @@ button:active:not(#bar .plus):not(.lkb button):not(#lkb button),
 #bar .menu>button:active,#bar .menu>label.mlbl:active{transform:none}
 #bar .menu>button:active,#bar .menu>label.mlbl:active{filter:brightness(1.08)}
 @media (prefers-reduced-motion:reduce){button:active,#bar .menu>label.mlbl:active{animation:none}}
+
+/* Fila del editor: todos los botones a la vista, sin scroll lateral que
+   escondía «Rimas» fuera de pantalla, en la línea cristal del reproductor
+   y la barra. Los interruptores Sílabas/Colores, igual de claros. */
+.stk>.pr{overflow:visible;-webkit-mask-image:none;mask-image:none;gap:6px;
+ margin-inline:0;padding-inline:2px}
+.stk>.pr .pill.lb{flex:1 1 0;min-width:0;padding:8px 2px 6px;border-radius:17px;
+ color:var(--lqT);border:0;
+ background:linear-gradient(180deg,rgba(255,226,192,.16),rgba(255,226,192,.07)),linear-gradient(100deg,var(--q2),var(--q5));
+ box-shadow:inset 0 0 0 1px var(--texframe),inset 0 1px 1px rgba(255,240,210,.5),
+  inset 0 -10px 14px -10px rgba(0,0,0,.5),0 3px 0 color-mix(in srgb,var(--texframe) 50%,rgba(0,0,0,.5))}
+.stk>.pr .pill.lb small.t{color:var(--lqM);font-size:.58rem;max-width:100%;
+ overflow:hidden;text-overflow:ellipsis}
+.stk>.pr .pill.lb .i{color:#ffe9c9;opacity:1}
+.stk>.pr .pill.lb.on{color:#4a2408;
+ background:radial-gradient(circle at 50% 118%,rgba(255,222,168,.95),transparent 60%),
+  linear-gradient(180deg,#ffc987,#f58d3f);
+ box-shadow:inset 0 0 0 1.5px rgba(255,242,220,.95),inset 0 1px 1px rgba(255,252,244,.95),
+  inset 0 -12px 16px -12px rgba(146,64,8,.55),0 0 0 2px rgba(255,176,96,.4),
+  0 8px 20px -8px rgba(245,141,63,.8)}
+.stk>.pr .pill.lb.on .i,.stk>.pr .pill.lb.on small.t{color:#4a2408;filter:none}
+.stk>.pr .sep{display:none}
+#p-rhyme .rtop .pill.lb,#p-rhyme .seg2 button{border:0;color:var(--lqT);
+ background:linear-gradient(180deg,rgba(255,226,192,.16),rgba(255,226,192,.07)),linear-gradient(100deg,var(--q2),var(--q5));
+ box-shadow:inset 0 0 0 1px var(--texframe),inset 0 1px 1px rgba(255,240,210,.5),
+  inset 0 -10px 14px -10px rgba(0,0,0,.5)}
+#p-rhyme .rtop .pill.lb small.t{color:var(--lqM)}
+#p-rhyme .rtop .pill.lb.on,#p-rhyme .seg2 button.on{color:#4a2408;
+ background:radial-gradient(circle at 50% 118%,rgba(255,222,168,.95),transparent 60%),
+  linear-gradient(180deg,#ffc987,#f58d3f);
+ box-shadow:inset 0 0 0 1.5px rgba(255,242,220,.95),inset 0 1px 1px rgba(255,252,244,.95),
+  0 0 0 2px rgba(255,176,96,.4),0 8px 20px -8px rgba(245,141,63,.8)}
+#p-rhyme .rtop .pill.lb.on small.t{color:#4a2408}
+.mir,.gut{will-change:transform}

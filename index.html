@@ -2831,7 +2831,16 @@ function kbMode(){
 }
 document.addEventListener("focusin",()=>setTimeout(kbMode,80));
 document.addEventListener("focusout",()=>setTimeout(kbMode,120));
-document.addEventListener("scroll",e=>{const ta=e.target;if(ta&&ta.id==="ta"){const mr=$("#mir"),gt=$("#gut");kbScroll();KB.taST=ta.scrollTop;if(mr)mr.scrollTop=KB.taST;if(gt)gt.style.transform="translateY("+(-KB.taST)+"px)"}},true);
+/* Marcas al ritmo del texto: espejo y canaleta se mueven por transform
+   (compositor) leído en cada frame mientras dura el scroll, no por el
+   evento scroll, que en iOS llega tarde durante el impulso y dejaba las
+   marcas detrás del texto. */
+const mirSync=()=>{const ta=$("#ta"),mr=$("#mir"),gt=$("#gut");if(!ta||!mr||!gt)return;const st=ta.scrollTop;KB.taST=st;const tr="translateY("+(-st)+"px)";if(mr._tr!==tr){mr._tr=tr;mr.style.transform=tr;gt.style.transform=tr}};
+let mirRaf=0,mirLast=-1,mirStill=0;
+const mirLoop=()=>{mirSync();const ta=$("#ta"),st=ta?ta.scrollTop:0;if(st===mirLast){if(++mirStill>8){mirRaf=0;mirStill=0;return}}else{mirLast=st;mirStill=0}mirRaf=requestAnimationFrame(mirLoop)};
+const mirKick=()=>{if(!mirRaf){mirLast=-1;mirStill=0;mirRaf=requestAnimationFrame(mirLoop)}};
+document.addEventListener("scroll",e=>{const ta=e.target;if(ta&&ta.id==="ta"){kbScroll();mirSync();mirKick()}},true);
+document.addEventListener("touchstart",e=>{if(e.target&&e.target.closest&&e.target.closest("#ta"))mirKick()},{passive:true,capture:true});
 function vv(){const v=window.visualViewport;if(!v)return;kbMode();const kbRaw=Math.max(0,Math.round(innerHeight-v.height-v.offsetTop));
   const ae=document.activeElement,ed=!!(ae&&(ae.id==="ta"||ae.isContentEditable||/^(INPUT|TEXTAREA)$/.test(ae.tagName)));
   if(!ed)window.__kbBase=kbRaw;
@@ -3601,8 +3610,8 @@ function mir2(){
   }
   for(let i=HS.length;i<gt._els.length;i++){if(gt._els[i])gt._els[i].remove()}
   gt._els.length=HS.length;
-  const stNow=KB.taST!=null?KB.taST:ta.scrollTop;
-  if(mr._st!==stNow){mr._st=stNow;mr.scrollTop=stNow;gt.style.transform="translateY("+(-stNow)+"px)"}
+  mr.style.height=Math.max(ta.scrollHeight,ta.clientHeight)+"px";
+  if(typeof mirSync==="function")mirSync()
   rxCheckQ();
 }
 /* Sugerencias de rima */
