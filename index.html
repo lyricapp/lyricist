@@ -3419,7 +3419,7 @@ const TGI={};[["tIntro","sIntro"],["tVerse","sVerse"],["tChorus","sChorus"],["tB
 [["tIntro","sIntro"],["tVerse","sVerse"],["tChorus","sChorus"],["tBridge","sBridge"],["tOutro","sOutro"]].forEach(([k,i])=>{const n=FR[k];if(n)TGI[n.toLowerCase()]=i});
 [["verso","sVerse"],["coro","sChorus"],["refrão","sChorus"]].forEach(([n,i])=>TGI[n]=i);
 const tgLabel=n=>{const m=n.trim().match(/^(.*?)\s*(\d+)?$/),ik=TGI[(m[1]||"").toLowerCase()];return ik?ic(ik)+(m[2]?`<small>${m[2]}</small>`:""):esc(n)};
-function lm(){const e=$("#lm");if(!e)return;const h=tags().map((g,i)=>`<span class="chip"><button class="lk" data-a="lgo" data-v="${i}" data-lp="tag:${i}" aria-label="${esc(g.name)}">${tgLabel(g.name)}${g.t!=null?" "+fmt(g.t):""}</button></span>`).join("")||`<span class="mut">${t("tagsHint")}</span>`;if(e._h!==h){e._h=h;e.innerHTML=h}}
+function lm(){const e=$("#lm");if(!e)return;const h=tags().map((g,i)=>`<span class="chip"><button class="lk" data-a="tgo" data-v="${i}" data-lp="tag:${i}" aria-label="${esc(g.name)}">${tgLabel(g.name)}${g.t!=null?" "+fmt(g.t):""}</button></span>`).join("")||`<span class="mut">${t("tagsHint")}</span>`;if(e._h!==h){e._h=h;e.innerHTML=h}}
 function infoCard(){
   const I=info(),f=(k,l)=>`<label class="fl">${t(l)}<input data-i="info:${k}" value="${esc(I[k]||"")}"></label>`,l=cur();
   return `<div class="card">${window.pcInfoSec?pcInfoSec(song()):""}${f("genre","genre")}${f("producer","producer")}${f("key","key")}${f("date","date")}
@@ -3539,127 +3539,105 @@ function rmeta(txt){
   let ci=0;gr.forEach(ix=>{if(ix.length>1){ix.forEach(i=>out[i].c=ci%8);ci++}});
   return out;
 }
+/* Marcas (píldora de la rima, sílabas y punto): su posición se lee del propio
+   #ta con Range.getClientRects, es decir, del mismo layout que pinta el texto.
+   No hay segunda copia del texto ni alturas que se sumen, así que no existe
+   desfase que acumular. Todo vive dentro de .tw y el scroll lo mueve junto.
+   Al teclear se miden solo los versos tocados y los visibles; los de debajo se
+   trasladan lo que mide el primero de ellos. */
 let mrq=0;
 function mirror(){if(mrq)return;mrq=requestAnimationFrame(()=>{mrq=0;mir2()})}
+function mkAll(){const m=$("#mir");if(m){m._all=true;mirror()}}
+function mkWatch(ta,mr){
+  if(mr._w)return;mr._w=1;
+  new MutationObserver(mirror).observe(ta,{childList:true,characterData:true,subtree:true});
+  /* si el texto cambia de caja (fuente cargada, tamaño, giro, teclado), se
+     recoloca en el mismo fotograma, antes de pintar */
+  if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>{if(!ta.isConnected)return;if(ta.offsetHeight!==mr._bh||ta.offsetWidth!==mr._bw){mr._all=true;mir2()}}).observe(ta,{box:"border-box"});
+  let st=0;ta.parentElement.addEventListener("scroll",()=>{clearTimeout(st);st=setTimeout(mirror,140)},{passive:true});
+}
+/* lector de posiciones: offset del texto -> rectángulos reales, relativos a #ta */
+function mkReader(ta){
+  const N=[],P=[];let p=0,n;const w=document.createTreeWalker(ta,NodeFilter.SHOW_TEXT);
+  while((n=w.nextNode())){if(!n.data.length)continue;N.push(n);P.push(p);p+=n.data.length}
+  const b=ta.getBoundingClientRect(),k=b.width/(ta.offsetWidth||1)||1,r=document.createRange(),fs=new Map(),base=parseFloat(getComputedStyle(ta).fontSize)||20;
+  const at=o=>{let a=0,z=N.length-1;while(a<z){const m=(a+z+1)>>1;if(P[m]<=o)a=m;else z=m-1}return a};
+  return{len:p,rects(a,e){
+    const i=at(a),j=at(e-1);r.setStart(N[i],a-P[i]);r.setEnd(N[j],e-P[j]);const out=[];
+    for(const q of r.getClientRects()){if(q.width<=0)continue;const x={l:(q.left-b.left)/k,r:(q.right-b.left)/k,c:(q.top+q.height/2-b.top)/k,h:q.height/k},u=out[out.length-1];
+      if(u&&Math.abs(u.c-x.c)<Math.min(u.h,x.h)/2){u.l=Math.min(u.l,x.l);u.r=Math.max(u.r,x.r)}else out.push(x)}
+    return out},
+    em(o){const e=N[at(o)].parentElement;if(e===ta)return base;let v=fs.get(e);if(!v){v=parseFloat(getComputedStyle(e).fontSize)||base;fs.set(e,v)}return v}}}
+const mkLast=(ln,e)=>{const c=ln.charCodeAt(e-1);return e>1&&c>=0xDC00&&c<=0xDFFF?e-2:e-1};
+function mkRead(R,v,o){
+  const ln=v.t,e=ln.trimEnd().length;v.y=null;v.p=[];v.d=false;if(!e||o+e>R.len)return;
+  if(v.w===undefined){const m=ln.match(/(\p{L}[\p{L}'’]*)[^\p{L}]*$/u);v.w=m?[m.index,m.index+m[1].length]:null}
+  let q=null;
+  if(v.w){const z=R.em(o+v.w[0]);q=R.rects(o+v.w[0],o+v.w[1]);v.p=q.map(x=>({l:x.l-.09*z,w:x.r-x.l+.18*z,c:x.c,z}))}
+  if(!v.w||v.w[1]!==e)q=R.rects(o+mkLast(ln,e),o+e);
+  if(q.length)v.y=q[q.length-1].c;
+}
+function mkPaint(mr,gt,v,sy,rc,ox,oy){
+  const on=!v.d&&v.n&&v.y!=null,col=rc&&v.c>=0?RH[v.c]:null;
+  if(on){let g=v.g;if(!g){g=v.g=document.createElement("i");gt.appendChild(g)}
+    const y=(v.y+oy-9).toFixed(2);if(g._y!==y){g._y=y;g.style.transform="translateY("+y+"px)"}
+    const s=(sy?v.n:"")+"|"+col;if(g._s!==s){g._s=s;g.textContent=sy?String(v.n):"";if(col!=null){const u=document.createElement("u");u.style.setProperty("--c",col);g.appendChild(u)}}
+  }else if(v.g){v.g.remove();v.g=null}
+  const P=on&&col!=null?v.p:[],B=v.b||(v.b=[]);
+  while(B.length>P.length)B.pop().remove();
+  P.forEach((q,i)=>{let b=B[i];if(!b){b=B[i]=document.createElement("b");mr.appendChild(b)}
+    const s=(q.l+ox).toFixed(2)+"px,"+(q.c+oy-.52*q.z).toFixed(2)+"px";if(b._p!==s){b._p=s;b.style.transform="translate("+s+")"}
+    const w=q.w.toFixed(2)+"|"+q.z;if(b._w!==w){b._w=w;b.style.width=q.w.toFixed(2)+"px";b.style.fontSize=q.z+"px"}
+    if(b._c!==col){b._c=col;b.style.setProperty("--c",col)}});
+}
+/* mide de la cola unos milisegundos, empezando por lo que está en pantalla */
+function mkSlice(R,mr,min,t0){const Q=mr._q,V=mr._v,O=mr._O,done=[];let k=0;while(k<Q.length){const i=Q[k++];mkRead(R,V[i],O[i]);done.push(V[i]);if(k>=min&&(k&3)===0&&performance.now()-t0>11)break}mr._q=Q.slice(k);return done}
+/* y sigue con el resto en ratos cortos, dejando paso al dedo y al teclado, sin rehacer nada más */
+function mkPump(mr,V){setTimeout(()=>{const ta=$("#ta"),gt=$("#gut");if(!ta||!gt||mr._v!==V||mrq||!mr.isConnected)return;
+  const d=mkSlice(mkReader(ta),mr,8,performance.now()),sy=S.sy!==false,rc=S.rm!==false,ox=ta.offsetLeft,oy=ta.offsetTop;d.forEach(v=>mkPaint(mr,gt,v,sy,rc,ox,oy));
+  mr._pend=mr._q.length>0;if(mr._pend)mkPump(mr,V)},4)}
 function mir2(){
-  const ta=$("#ta"),mr=$("#mir"),gt=$("#gut");if(!ta||!mr||!gt)return;
-  const rc=S.rm!==false,sy=S.sy!==false;
-  /* Estilo cacheado: getComputedStyle tras cada tecla forzaba recálculo de
-     estilos; solo cambia con teclado, tamaño de texto, idioma o ancho */
-  const csKey=(document.body.classList.contains("kbo")?1:0)+"|"+JSON.stringify(sheet().style||{})+"|"+document.documentElement.dir+"|"+ta.clientWidth+"|"+document.documentElement.dataset.theme+"|"+(S.fs==null?1:S.fs);
-  if(mr._csKey!==csKey){mr._csKey=csKey;const cs=getComputedStyle(ta);
-    const SK=["fontFamily","fontSize","fontWeight","fontStyle","letterSpacing","wordSpacing","lineHeight","paddingTop","paddingBottom","paddingLeft","paddingRight","direction","textAlign","textIndent","tabSize","hyphens","wordBreak","overflowWrap","whiteSpace","fontKerning","fontVariantLigatures","fontVariantNumeric","fontFeatureSettings","textTransform"];
-    mr._cs={};SK.forEach(k=>{mr._cs[k]=cs[k]});mr._cs.fontSizePx=parseFloat(cs.fontSize)||20;
-    const sk=SK.map(k=>cs[k]).join("|");
-    if(mr._sk!==sk){mr._sk=sk;SK.forEach(k=>{mr.style[k]=cs[k]})}
-    mr.style.width=ta.clientWidth+"px";mr._lh=null
-    if(document.fonts){if(!mr._fr){mr._fr=1;document.fonts.addEventListener("loadingdone",()=>{const m=$("#mir");if(m){m._lh=null;m._gc=null;m._csKey=null;mirror()}})}
-    /* La fuente elegida (y las de los fragmentos) puede llegar después de
-       medir con la de reserva: al llegar, se remide todo. Sin esto, cada
-       fuente desequilibraba marcas y canaleta a su manera. */
-    const fams=new Set([cs.fontFamily]);(sheet().fmt||[]).forEach(q=>{if(q.f&&FONTS[q.f])fams.add(FONTS[q.f])});
-    fams.forEach(f=>{try{document.fonts.load((cs.fontWeight||"400")+" "+cs.fontSize+" "+f,"AaÁé 123").then(()=>{const m=$("#mir");if(m&&m._csKey===csKey){m._lh=null;m._gc=null;mirror()}})}catch(e){}})}}
-  const cs=mr._cs;
-  const meta=(rc||sy)?rmeta(ta.value):[],lines=ta.value.split("\n"),fm=sheet().fmt||[],lh=parseFloat(cs.lineHeight)||(parseFloat(cs.fontSize)||20)*1.65;
-  let pos=0;
-  if(!mr._hc||mr._hc.size>4000)mr._hc=new Map();
-  const fmtKey=fm.length?JSON.stringify(fm):"",prevL=mr._lines,prevC=mr._cols,prevH=mr._h,sameFmt=mr._fmtKey===fmtKey;
-  const HS=lines.map((ln,i)=>{
-    if(sameFmt&&prevL&&prevL[i]===ln&&prevH&&prevH[i]!==undefined&&(prevC?prevC[i]:-1)===(rc&&meta[i]?meta[i].c:-1))return prevH[i];
-    const m=meta[i],a0=pos;pos+=ln.length+1;
-    const fk=fm.length?fm.filter(r=>r.b>a0&&r.a<a0+ln.length).map(r=>r.a+","+r.b+","+(r.f||"")+","+(r.z||"")+","+(r.w||"")+","+(r.i||"")+","+(r.c||"")).join(";"):"";
-    const ck=ln+"\u0001"+(rc&&m?m.c:-1)+"\u0001"+fk;
-    const hit=mr._hc.get(ck);if(hit!==undefined)return hit;
-    let mk=null;if(rc&&m&&m.c>=0){const r=ln.match(/^(.*?)(\p{L}[\p{L}'’]*)([^\p{L}]*)$/su);if(r)mk=[r[1].length,r[1].length+r[2].length]}
-    const cuts=new Set([0,ln.length]);fm.forEach(r=>{if(r.b>a0&&r.a<a0+ln.length){cuts.add(Math.max(0,r.a-a0));cuts.add(Math.min(ln.length,r.b-a0))}});if(mk){cuts.add(mk[0]);cuts.add(mk[1])}
-    const cz=[...cuts].sort((x,y)=>x-y);let h="";
-    for(let j=0;j<cz.length-1;j++){const x=cz[j],y=cz[j+1],seg=ln.slice(x,y);if(!seg)continue;const r=fm.find(q=>q.a<=a0+x&&q.b>=a0+y);const sp=r&&(r.f||r.z||r.w||r.i)?`<span style="${runCss(r,false)}">${esc(seg)}</span>`:esc(seg);h+=(mk&&x>=mk[0]&&y<=mk[1])?`<mark style="--c:${RH[m.c]}">${sp}</mark>`:sp}
-    h=h||"​";mr._hc.set(ck,h);return h;
-  });
-  /* Actualización incremental por prefijo/sufijo común: insertar o borrar
-     líneas en un texto largo ya no reconstruye ni remide todo el espejo
-     (eso hacía que las marcas se fueran descuadrando al seguir
-     escribiendo o borrando, y solo se cuadraran al volver a entrar).
-     Solo se tocan las líneas cambiadas y las que cambian de color. */
-  const old=mr._h;let chg=null;
-  if(old&&prevL&&mr.children.length===old.length){
-    let pfx=0;while(pfx<Math.min(old.length,HS.length)&&prevL[pfx]===lines[pfx])pfx++;
-    let sfx=0;while(sfx<Math.min(old.length,HS.length)-pfx&&prevL[old.length-1-sfx]===lines[HS.length-1-sfx])sfx++;
-    const rem=old.length-pfx-sfx,add=HS.length-pfx-sfx;
-    for(let k=0;k<rem;k++)mr.children[pfx].remove();
-    const anchor=mr.children[pfx]||null;
-    for(let k=0;k<add;k++){const d=document.createElement("div");d.className="ml";d.innerHTML=HS[pfx+k];mr.insertBefore(d,anchor)}
-    if(mr._lh&&mr._lh.length===old.length){mr._lh.splice(pfx,rem,...new Array(add).fill(undefined))}
-    if(mr._gc&&mr._gc.length===old.length){mr._gc.splice(pfx,rem,...new Array(add).fill(undefined))}
-    if(gt._els&&gt._els.length===old.length){for(let k=0;k<rem;k++){const el=gt._els[pfx+k];if(el)el.remove()}gt._els.splice(pfx,rem,...new Array(add).fill(null))}
-    chg=[];for(let i=0;i<HS.length;i++){
-      const oi=i<pfx?i:(i>=pfx+add?i-add+rem:-1);
-      if(oi<0||old[oi]!==HS[i]){if(oi>=0)mr.children[i].innerHTML=HS[i];chg.push(i)}}
-  }
-  else{mr.innerHTML=HS.map(x=>`<div class="ml">${x}</div>`).join("");mr._lh=null;mr._gc=null;if(gt._els){gt._els.forEach(el=>{if(el)el.remove()});gt._els=[]}}
-  mr._h=HS;mr._lines=lines;mr._cols=meta.map(m=>rc&&m?m.c:-1);mr._fmtKey=fmtKey;
-  /* Alturas cacheadas: solo se miden las líneas cambiadas (antes se leía
-     offsetTop de todas y cada tecla forzaba un layout completo del espejo) */
-  const padT=parseFloat(cs.paddingTop)||0;
-  /* Canvas solo para estimar la fila del caret (caretEst); la canaleta
-     usa alturas exactas del espejo, abajo. */
-  const skW=(mr._sk||"")+"|"+ta.clientWidth;
-  if(mr._skW!==skW){mr._skW=skW;mr._cw=Math.max(40,ta.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0));
-    if(!mr._ctx)mr._ctx=document.createElement("canvas").getContext("2d");
-    mr._ctx.font=(cs.fontWeight||"400")+" "+cs.fontSize+" "+cs.fontFamily;try{mr._ctx.letterSpacing=cs.letterSpacing||"0px"}catch(e){}}
-  const estRows=ln=>{const ctx=mr._ctx,cw=mr._cw||260;if(!ln)return 1;const sp=ctx.measureText(" ").width;let rows=1,cur=0;const ws=ln.split(" ");
-    for(let k=0;k<ws.length;k++){const w=ctx.measureText(ws[k]).width;
-      if(k>0){if(cur+sp+w<=cw){cur+=sp+w;continue}rows++;cur=0}
-      if(w<=cw)cur=w;else{const full=Math.floor(w/cw);rows+=full;cur=w-full*cw}}
-    return rows};
-  mr._padT=padT;mr._lhPx=lh;mr._estRows=estRows;
-  /* Alturas exactas del propio espejo, siempre: estimarlas por canvas
-     desincronizaba números y puntos en textos largos mientras se seguía
-     escribiendo (la corrección exacta se posponía y cada tecla la
-     reiniciaba), y las marcas invadían párrafos y espacios. Solo se leen
-     las líneas cambiadas; si cambia el número de líneas, una sola pasada
-     de lecturas tras un único recálculo de layout, sin escrituras entre
-     medias. */
-  if(!mr._lh||mr._lh.length!==HS.length){mr._lh=[...mr.children].map(el=>el.offsetHeight);mr._gc=null}
-  else{const chgS=chg?new Set(chg):null;for(let i=0;i<HS.length;i++)if(mr._lh[i]===undefined||(chgS&&chgS.has(i))){mr._lh[i]=mr.children[i].offsetHeight;if(mr._gc)mr._gc[i]=undefined}}
-  /* Centro exacto de la última fila visual de cada verso, medido sobre el
-     propio espejo: la canaleta se centra ahí en cualquier fuente, tamaño
-     o fragmento con otro cuerpo, en vez de suponer el alto de línea base.
-     Se cachea por línea y solo se remide la cambiada. */
-  if(!mr._gc||mr._gc.length!==HS.length)mr._gc=new Array(HS.length);
-  {let top=padT;
-   for(let i=0;i<HS.length;i++){const h=mr._lh[i]||lh;
-     if(mr._gc[i]===undefined&&meta[i]&&meta[i].n){
-       const el=mr.children[i];let c=null;
-       try{const rg=document.createRange();rg.selectNodeContents(el);const rs=rg.getClientRects();
-         if(rs.length){const q=rs[rs.length-1];c=q.top-el.getBoundingClientRect().top+q.height/2}}catch(e){}
-       mr._gc[i]=c}
-     top+=h}}
-  /* Canaleta proporcional al cuerpo del editor, no fija: número y punto
-     crecen y encogen con la letra en todos los tamaños y modos. */
-  gt.style.setProperty("--gfs",Math.max(10,Math.min(15,(cs.fontSizePx||20)*.58))+"px");
-  gt.style.setProperty("--gdot",Math.max(6,Math.min(10,(cs.fontSizePx||20)*.36))+"px");
-  /* Canaleta persistente: un <i> por línea, actualizado solo si cambia
-     (antes se reescribía todo el innerHTML en cada tecla) */
-  if(!gt._els)gt._els=[];
-  let acc=padT;
-  for(let i=0;i<HS.length;i++){
-    const m=meta[i],h=mr._lh[i]||lh;
-    let el=gt._els[i];
-    if(m&&m.n){
-      const ctr=mr._gc&&mr._gc[i]!=null?acc+mr._gc[i]:acc+h-lh/2;const y=(ctr-9).toFixed(1),tx=sy?String(m.n):"",col=rc&&m.c>=0?RH[m.c]:null;
-      if(!el){el=document.createElement("i");gt.appendChild(el);gt._els[i]=el;el._y=null}
-      if(el._y!==y){el._y=y;el.style.transform="translateY("+y+"px)"}
-      if(el._t!==tx){el._t=tx;el.textContent=tx;if(col!=null){const u=document.createElement("u");u.style.setProperty("--c",col);el.appendChild(u);el._c=col}}
-      else if(el._c!==col){el._c=col;const u=el.querySelector("u");if(col!=null){if(u)u.style.setProperty("--c",col);else{const n=document.createElement("u");n.style.setProperty("--c",col);el.appendChild(n)}}else if(u)u.remove()}
-    }else if(el){el.remove();gt._els[i]=null}
-    acc+=h;
-  }
-  for(let i=HS.length;i<gt._els.length;i++){if(gt._els[i])gt._els[i].remove()}
-  gt._els.length=HS.length;
-  mr.style.height="auto";gt.style.height=Math.max(mr.offsetHeight,ta.offsetHeight)+"px";
-  if(typeof mirSync==="function")mirSync()
-  rxCheckQ();
+  const ta=$("#ta"),mr=$("#mir"),gt=$("#gut");if(!ta||!mr||!gt||!ta.offsetWidth)return;
+  mkWatch(ta,mr);
+  const rc=S.rm!==false,sy=S.sy!==false,sh=sheet(),tx=ta.textContent,lines=tx.split("\n"),meta=rc||sy?rmeta(tx):[],fm=sh.fmt||[],n=lines.length;
+  /* identidad de cada verso: su texto y su formato, relativo a su inicio */
+  const O=new Array(n),K=new Array(n);let o=0;
+  for(let i=0;i<n;i++){const t=lines[i],a=o,z=o+t.length;O[i]=a;K[i]=fm.length?t+"\u0001"+fm.filter(r=>r.b>a&&r.a<z).map(r=>[Math.max(0,r.a-a),Math.min(z,r.b)-a,r.f,r.z,r.w,r.i]).join(";"):t;o=z+1}
+  const gk=[ta.offsetWidth,["kbo","lkb-on","edlock"].map(c=>+document.body.classList.contains(c)).join(""),document.documentElement.dir,S.fs,JSON.stringify(sh.style||{})].join("|");
+  if(mr._gk!==gk){mr._gk=gk;mr._all=true;const z=parseFloat(getComputedStyle(ta).fontSize)||20;
+    gt.style.setProperty("--gfs",Math.max(10,Math.min(15,z*.58))+"px");gt.style.setProperty("--gdot",Math.max(6,Math.min(10,z*.36))+"px")}
+  /* solo cambia el tramo entre el principio y el final comunes */
+  const A=mr._v||[],PK=mr._k||[],m=Math.min(A.length,n);let f=0;while(f<m&&PK[f]===K[f])f++;
+  let s=0;while(s<m-f&&PK[A.length-1-s]===K[n-1-s])s++;
+  const gone=A.slice(f,A.length-s),V=A.slice(0,f);
+  for(let i=f;i<n-s;i++){const u=gone.length?gone.shift():{};V.push({t:lines[i],g:u.g,b:u.b,d:true})}
+  gone.forEach(v=>{if(v.g)v.g.remove();(v.b||[]).forEach(x=>x.remove())});
+  for(let i=A.length-s;i<A.length;i++)V.push(A[i]);
+  for(let i=0;i<n;i++){const q=meta[i];V[i].n=q?q.n:0;V[i].c=q?q.c:-1}
+  mr._v=V;mr._k=K;
+  if(mr._all){mr._all=false;V.forEach(v=>{v.d=true})}
+  /* lecturas, todas juntas */
+  const R=mkReader(ta),sc=ta.parentElement,ox=ta.offsetLeft,oy=ta.offsetTop,H=sc.clientHeight||innerHeight,edl=document.body.classList.contains("edlock")||document.body.classList.contains("kbo");
+  const y0=edl?sc.scrollTop:Math.max(0,-sc.getBoundingClientRect().top),t0=performance.now();
+  let moved=false;
+  if(f+s<A.length||n!==A.length||f<n){for(let i=n-s;i<n;i++){const v=V[i];if(v.d||!v.n||v.y==null)continue;
+    const was=v.y;mkRead(R,v,O[i]);const dy=v.y==null?0:v.y-was;if(Math.abs(dy)>.004){for(let j=i+1;j<n;j++){const u=V[j];if(!u.d&&u.y!=null){u.y+=dy;u.p.forEach(q=>{q.c+=dy})}}}break}}
+  /* tres testigos (primero y último en pantalla, y el último del texto): si
+     alguno no está donde se guardó, se relee todo en vez de arrastrar el error */
+  {let a=-1,b=-1,c=-1;for(let i=0;i<n;i++){const v=V[i];if(v.d||!v.n||v.y==null)continue;if(a<0&&v.y>=y0)a=i;if(v.y<=y0+H)b=i;c=i}
+   for(const i of new Set([a,b,c])){if(i<0)continue;const v=V[i],e=v.t.trimEnd().length,q=R.rects(O[i]+mkLast(v.t,e),O[i]+e);if(!q.length||Math.abs(q[q.length-1].c-v.y)>.5){moved=true;break}}}
+  if(moved)V.forEach(v=>{v.d=true});
+  /* pendientes: primero los de la pantalla; el resto, por tramos de pocos ms */
+  mr._pend=false;let D=[];for(let i=0;i<n;i++)if(V[i].d){if(V[i].n)D.push(i);else{V[i].y=null;V[i].p=[]}}
+  if(D.length){
+    let c=0;{let a=0,z=D.length-1;while(a<z){const k=(a+z)>>1;const q=R.rects(O[D[k]],O[D[k]]+Math.max(1,lines[D[k]].length))[0];if(q&&q.c<y0)a=k+1;else z=k}c=a}
+    const Q=[];for(let a=c-1,z=c;a>=0||z<D.length;){if(z<D.length)Q.push(D[z++]);if(a>=0)Q.push(D[a--])}
+    mr._q=Q;mr._O=O;mkSlice(R,mr,14,t0);mr._pend=mr._q.length>0}
+  mr._bh=ta.offsetHeight;mr._bw=ta.offsetWidth;
+  /* escrituras */
+  for(let i=0;i<n;i++)mkPaint(mr,gt,V[i],sy,rc,ox,oy);
+  if(mr._pend)mkPump(mr,V);
+  mirSync();rxCheckQ();
 }
 /* Sugerencias de rima */
 const RKC={};
@@ -4901,7 +4879,7 @@ document.addEventListener("paste",e=>{const x=e.target;if(!x||x.id!=="ta")return
 document.addEventListener("beforeinput",e=>{const x=e.target;if(!x||x.id!=="ta")return;if(e.inputType==="historyUndo"){e.preventDefault();A.undo()}else if(e.inputType==="historyRedo"){e.preventDefault();A.redo()}},true);
 document.addEventListener("mousedown",e=>{if(e.target.closest&&e.target.closest(".fbar button,.fbar label")&&!e.target.closest("input,label.sw"))e.preventDefault()},true);
 document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest(".fbar label"))ED.pre=edTarget()},true);
-if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener("loadingdone",()=>{try{mirror()}catch(e){}});
+if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener("loadingdone",()=>{try{mkAll()}catch(e){}});
 Object.assign(D,{
 man:"Manual|Manual|手动|يدوي|Manual",rnT:"Renombrar|Rename|重命名|إعادة تسمية|Ganti nama",okT:"Listo|Done|完成|تم|Selesai",
 faddT:"Añadir canciones|Add songs|添加歌曲|إضافة أغانٍ|Tambah lagu",faddN:"Añadir a la carpeta|Add to folder|添加到文件夹|إضافة إلى المجلد|Tambah ke folder",
@@ -5675,10 +5653,8 @@ location.reload()},
   pn:(id,v)=>{V.pn=V.pn===v?"":v;document.querySelectorAll(".pnl").forEach(x=>x.hidden=x.id!=="p-"+V.pn);document.querySelectorAll('[data-a="pn"]').forEach(x=>x.classList.toggle("on",x.dataset.v===V.pn));if(V.pn==="rhyme"){rhUpd();rxUI()}},
   ins:(id,v)=>{const ta=$("#ta"),x=ta.value,i=ta.selectionStart,tag=(i&&x[i-1]!=="\n"?"\n":"")+"["+t(v)+(buf?" "+fmt(now()):"")+"]\n";
     ta.value=x.slice(0,i)+tag+x.slice(ta.selectionEnd);ta.selectionStart=ta.selectionEnd=i+tag.length;uh().t=0;textChanged(ta.value);lm();grow();if(V.pn)A.pn(0,V.pn);ta.focus()},
-  lgo:(id,v)=>{const g=tags()[+v];if(!g)return;const ta=$("#ta"),cs=getComputedStyle(ta);ta.focus({preventScroll:true});ta.setSelectionRange(g.off,g.off);
-    const m=document.createElement("div");m.style.cssText="position:absolute;visibility:hidden;white-space:pre-wrap;overflow-wrap:break-word;top:0;left:-9999px;width:"+ta.clientWidth+"px;padding:"+cs.padding+";font-family:"+cs.fontFamily+";font-size:"+cs.fontSize+";font-weight:"+cs.fontWeight+";line-height:"+cs.lineHeight;
-    m.textContent=ta.value.slice(0,g.off)+"\u200b";document.body.appendChild(m);const y=m.offsetHeight;m.remove();
-    if(document.body.classList.contains("kbo"))ta.scrollTo({top:Math.max(0,y-60),behavior:"smooth"});else scrollTo({top:ta.getBoundingClientRect().top+scrollY+y-170,behavior:"smooth"});if(g.t!=null&&buf)seekTo(g.t)},
+  tgo:(id,v)=>{const g=tags()[+v];if(!g)return;const ta=$("#ta");ta.focus({preventScroll:true});ta.setSelectionRange(g.off,g.off);
+    const sc=ta.parentElement,q=mkReader(ta).rects(g.off,g.off+1)[0];if(q)sc.scrollTo({top:Math.max(0,ta.offsetTop+q.c-60),behavior:"smooth"});if(g.t!=null&&buf)seekTo(g.t)},
   mark:()=>{if(!buf)return;const m=marks();m.push({name:"",t:now()});m.sort((a,b)=>a.t-b.t);save();mkUI();drawW()},
   mgo:(id,v)=>{if(buf)seekTo(marks()[+v].t)},
   mdel:(id,v)=>{marks().splice(+v,1);save();mkUI();drawW()},
@@ -5841,31 +5817,30 @@ document.addEventListener("pointerdown",e=>{const c=e.target.closest&&e.target.c
 /* karaoke: con la tarjeta cerrada solo arrastra la mitad izquierda */
 function kHalf(el,x){const r=el.getBoundingClientRect(),rtl=document.documentElement.dir==="rtl";return rtl?x>r.left+r.width/2:x<r.left+r.width/2}
 /* teclado: el cursor se mantiene donde lo tocaste */
-function caretR(){const ta=$("#ta"),sl=getSelection();if(!ta||!sl.rangeCount||!ta.contains(sl.anchorNode))return null;const r=sl.getRangeAt(0).cloneRange();r.collapse(true);let b=r.getClientRects()[0];
-  if(!b||!b.height){const n=r.startContainer;try{
-    if(n.nodeType===3&&r.startOffset>0){const r2=document.createRange();r2.setStart(n,r.startOffset-1);r2.setEnd(n,r.startOffset);const rs=r2.getClientRects();b=rs[rs.length-1]}
-    else if(n.nodeType===3&&n.length){const r2=document.createRange();r2.setStart(n,0);r2.setEnd(n,1);b=r2.getClientRects()[0]}
-    else{const c=n.nodeType===1?(n.childNodes[r.startOffset]||n.childNodes[r.startOffset-1]||n):n.parentElement;if(c&&c.getClientRects){const rs=c.getClientRects();b=rs[rs.length-1]||c.getBoundingClientRect()}}
-  }catch(e){}}
-  return b&&(b.top||b.bottom)?b:null}
-function caretEst(){
-  /* Posición del caret desde las alturas cacheadas del espejo: getClientRects
-     sobre el rango forzaba el layout completo del texto en cada tecla */
-  const ta=$("#ta"),mr=$("#mir");if(!ta||!mr||!mr._lh||!mr._estRows)return null;
-  const s=edSel()||ED.sel;if(!s)return null;
-  const pre=ta.value.slice(0,s[1]),lines=pre.split("\n"),li=lines.length-1,lh=mr._lhPx||33;
-  let y=mr._padT||0;for(let i=0;i<li;i++)y+=mr._lh[i]||lh;
-  y+=(mr._estRows(lines[li])-1)*lh;
-  const sc=ta.parentElement,tr=KB.taR||(KB.taR=sc.getBoundingClientRect()),top=tr.top-(KB.taST!=null?KB.taST:sc.scrollTop)+y;
-  return {top,bottom:top+lh,height:lh};
-}
+function caretR(){const ta=$("#ta"),sl=getSelection();if(!ta||!sl.rangeCount||!ta.contains(sl.anchorNode))return null;const r=sl.getRangeAt(0).cloneRange();r.collapse(true);
+  /* al inicio de una fila (tras un salto) el rango vacío puede no tener caja o
+     dar la de la fila anterior: se mira el carácter siguiente o el <br> final */
+  const box=(n,a,b)=>{const q=document.createRange();q.setStart(n,a);q.setEnd(n,b);const c=q.getClientRects();return c.length?c[c.length-1]:null},ok=b=>b&&b.height&&(b.top||b.bottom)?b:null;
+  let n=r.startContainer,o=r.startOffset;
+  if(n.nodeType===1){const c=n.childNodes[o],p=n.childNodes[o-1];if(c&&c.nodeType===3){n=c;o=0}else if(p&&p.nodeType===3){n=p;o=p.length}}
+  try{
+    if(n.nodeType===3){const pv=o>0?n.data[o-1]:null;
+      if(pv==="\n"||pv===null){let b=o<n.length?box(n,o,o+1):null;if(!ok(b)&&o>=n.length){const x=n.nextSibling||(n.parentElement!==ta&&n.parentElement.nextSibling);
+          if(x)b=x.nodeType===3?(x.length?box(x,0,1):null):(x.getClientRects()[0]||null)}
+        if(ok(b))return b;
+        if(pv==="\n"){const u=box(n,o-1,o);if(ok(u)){const h=parseFloat(getComputedStyle(ta).lineHeight)||u.height*1.4;return{top:u.top+h,bottom:u.bottom+h,left:u.left,height:u.height}}}}}
+    const b=r.getClientRects()[0];if(ok(b))return b;
+    if(n.nodeType===3&&o>0)return ok(box(n,o-1,o));
+    const e=n.nodeType===1?(n.childNodes[o]||n.childNodes[o-1]||n):n.parentElement;if(e&&e.getClientRects){const c=e.getClientRects();return ok(c[c.length-1])}
+  }catch(e){}
+  return null}
 function caretKeep(y0){const ta=$("#ta"),v=window.visualViewport;if(!ta||!document.body.classList.contains("kbo"))return;
   /* Rect y scroll frescos: la cabecera puede cambiar de alto sin evento de
      viewport y el scroll puede topar con el máximo; con valores cacheados la
      estimación se desviaba cientos de px en textos muy largos y el cursor
      quedaba bajo el teclado sin que el ajuste lo viera */
   const sc=ta.parentElement;KB.taR=sc.getBoundingClientRect();KB.taST=sc.scrollTop;
-  const c=caretEst()||caretR();if(!c)return;
+  const c=caretR();if(!c)return;
   const tr=KB.taR,vb=v?v.offsetTop+v.height:innerHeight,lo=Math.max(tr.top+10,0),hi=Math.min(tr.bottom,vb)-76;
   let d=0;if(c.bottom>hi)d=c.bottom-hi;else if(c.top<lo)d=c.top-lo;
   if(y0!=null){const want=Math.min(Math.max(y0,lo),Math.max(lo,hi-c.height));d=c.top-want}

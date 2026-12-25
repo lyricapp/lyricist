@@ -87,6 +87,8 @@ function beforeCursor(el){
   }
   return (el.value||"").slice(0,selRange(el)[0]);
 }
+/* el texto y sus marcas se desplazan juntos en .tw, no dentro de #ta */
+function scr(x){var p=x&&x.id==="ta"&&x.parentElement;return p&&p.classList.contains("tw")?p:x}
 function insert(txt){
   var el=target||ta();if(!el)return;
   if(numericField(el)&&el.id!=="ta")txt=txt.replace(/[^0-9.,-]/g,"");
@@ -96,7 +98,7 @@ function insert(txt){
     if(room<=0)return;
     txt=txt.slice(0,room);
   }
-  var st0=el.id==="ta"?el.scrollTop:null;
+  var st0=el.id==="ta"?scr(el).scrollTop:null;
   if(el.id==="ta"||el.isContentEditable){
     if(document.activeElement!==el)el.focus({preventScroll:true});
     var ok=false;
@@ -109,9 +111,9 @@ function insert(txt){
     setSel(el,a2+txt.length);
     try{el.dispatchEvent(new InputEvent("input",{bubbles:true,inputType:"insertText",data:txt}))}catch(e3){}
   }
-  if(st0!==null&&txt==="\n")el.scrollTop=st0;
+  if(st0!==null&&txt==="\n")scr(el).scrollTop=st0;
   afterType(txt);
-  if(st0!==null&&txt==="\n")el.scrollTop=st0;
+  if(st0!==null&&txt==="\n")scr(el).scrollTop=st0;
 }
 function del(){
   var el=target||ta();if(!el)return;
@@ -151,10 +153,11 @@ function afterType(txt){
   smartCaps();queueSug();queueLights();if(!keepCaret._r)keepCaret._r=requestAnimationFrame(function(){keepCaret._r=0;keepCaret()});
 }
 function keepCaret(){
-  try{var s=getSelection();if(s&&s.rangeCount){var r=s.getRangeAt(0).cloneRange();r.collapse(true);
-    var rc=r.getBoundingClientRect(),x=ta();
-    if(x&&rc.height>=0){var xr=x.getBoundingClientRect();
-      if(rc.bottom>xr.bottom-8)x.scrollTop+=rc.bottom-(xr.bottom-24)}}}catch(e){}
+  try{var x=ta(),rc=x&&window.caretR?caretR():null;if(!rc)return;
+    /* la hoja puede seguir por debajo del teclado: manda lo que quede más arriba */
+    var s=scr(x),xr=s.getBoundingClientRect(),lim=Math.min(xr.bottom,dock&&!dock.hidden?dock.getBoundingClientRect().top:1e9);
+    if(rc.bottom>lim-14)s.scrollTop+=rc.bottom-(lim-30);
+    else if(rc.top<xr.top)s.scrollTop+=rc.top-xr.top-10}catch(e){}
 }
 
 /* Rimas sin desplazar: foto de scroll/cursor antes de tocar y
@@ -169,11 +172,11 @@ function snapText(){
       var r2=document.createRange();r2.selectNodeContents(x);
       r2.setEnd(sel.getRangeAt(0).endContainer,sel.getRangeAt(0).endOffset);b=r2.toString().length;
     }}catch(e){}
-  return{st:x.scrollTop,a:a,b:b,wy:window.scrollY};
+  return{st:scr(x).scrollTop,a:a,b:b,wy:window.scrollY};
 }
 function restoreText(sn,keepCursor){
   if(!sn)return;var x=ta();if(!x)return;
-  if(x.scrollTop!==sn.st)x.scrollTop=sn.st;
+  if(scr(x).scrollTop!==sn.st)scr(x).scrollTop=sn.st;
   if(window.scrollY!==sn.wy)window.scrollTo(0,sn.wy);
   if(keepCursor&&sn.a!==null&&document.activeElement===x){
     try{var sel=getSelection(),cur=null;
@@ -191,7 +194,7 @@ function restoreText(sn,keepCursor){
         if(sn2&&en){rg.setStart(sn2[0],sn2[1]);rg.setEnd(en[0],en[1])}
         else{rg.selectNodeContents(x);rg.collapse(false)}
         sel.removeAllRanges();sel.addRange(rg);
-        if(x.scrollTop!==sn.st)x.scrollTop=sn.st;
+        if(scr(x).scrollTop!==sn.st)scr(x).scrollTop=sn.st;
       }}catch(e){}
   }
 }

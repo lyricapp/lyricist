@@ -3334,3 +3334,18 @@ body.edlock .tw #ta{position:relative;top:auto;right:auto;bottom:auto;left:auto;
 body.edlock .mir{bottom:auto;will-change:auto;transform:none!important}
 body.edlock .gut{bottom:auto;will-change:auto;transform:none!important}
 body.edlock .gut i{top:0}
+
+/* ==== Marcas leídas del propio texto: #mir y #gut son solo dos capas vacías dentro del scroll ==== */
+.mir,.gut,body.edlock .mir,body.edlock .gut{top:0;bottom:auto;height:0;overflow:visible;will-change:auto;transform:none!important}
+.mir{inset-inline:0;left:0;right:auto;width:0;direction:ltr;padding:0}
+.mir::after,body.edlock .mir::after,body.kbo.edlock .mir::after{display:none!important;content:none!important}
+.mir b{position:absolute;top:0;left:0;height:1.04em;border-radius:.34em;background:hsl(var(--c) 78% var(--cl)/.30);pointer-events:none}
+:root[data-theme="light"] .mir b{background:hsl(var(--c) 72% var(--cl)/.26)}
+.gut i,body.edlock .gut i{top:0}
+/* Un solo contenedor de scroll (.tw) también con el teclado de Lyricist y con el nativo:
+   teclado.css y las reglas de kbo volvían a dar el scroll a #ta y las marcas se quedaban quietas. */
+body:is(.edlock,.kbo,.lkb-on) .paper .tw{overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;scroll-padding-block:12px 76px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+body:is(.edlock,.kbo,.lkb-on) .paper .tw #ta{position:relative!important;top:auto;right:auto;bottom:auto;left:auto;height:auto!important;min-height:100%!important;overflow:visible!important}
+/* Modo claro: estos rótulos quedaban en crema sobre botón blanco y no se leían */
+:root[data-theme="light"] [data-a="pn"] :is(.i,.t,small),:root[data-theme="light"] .stk .pr>.pill.lb:not(.on) :is(.i,.t,small),
+:root[data-theme="light"] .bb .bh small,:root[data-theme="light"] .bb.tkb small,:root[data-theme="light"] .bb.tkb .i,:root[data-theme="light"] .bb .lcd.off .lcdt{color:#6b4326!important;filter:none;text-shadow:none}
