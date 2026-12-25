@@ -13202,20 +13202,25 @@ function ui(force){
   document.body.classList.toggle("lqrest",!!S.prest&&!free);rt.setProperty("--ph",ph+"px");if(free)return;
   const pb=parseFloat(getComputedStyle(bar).paddingBottom)||0;rt.setProperty("--lqb",pb+"px");
   const occ=nv+ph-24;rt.setProperty("--pd",Math.max(0,occ-nv)+"px");$("#app").style.paddingBottom=(occ+14)+"px"}}
-/* deslizar: abajo posa la pieza sobre la barra, arriba la devuelve; muelle con rebote */
-const rest=(v,vy)=>{const a=pl.getBoundingClientRect().top;pl.style.transform="";S.prest=v;save();open(false);fit();const b=pl.getBoundingClientRect().top,d=a-b;
-  if(!RMQ.matches&&Math.abs(d)>1){const o=Math.sign(d)*Math.min(7,Math.abs(d)*.12);pl.animate([{transform:`translateY(${d}px)`,easing:"cubic-bezier(.22,.8,.3,1)"},{transform:`translateY(${-o}px)`,offset:.55,easing:"ease-in-out"},{transform:`translateY(${o*.3}px)`,offset:.8,easing:"ease-in-out"},{transform:"none"}],{duration:460})}};
+/* deslizar: abajo posa la pieza sobre la barra, arriba la devuelve.
+   Al soltar se asienta en la ubicación más cercana con un solo
+   deslizamiento suave, sin rebote ni salto, para no friccionar la vista. */
+const rest=(v,vy=0)=>{const a=pl.getBoundingClientRect().top;pl.style.transform="";S.prest=v;save();open(false);fit();const b=pl.getBoundingClientRect().top,d=a-b;
+  if(!RMQ.matches&&Math.abs(d)>1){const dur=Math.min(480,Math.max(280,Math.abs(d)*6-Math.min(110,Math.abs(vy)*80)));
+    pl.animate([{transform:`translateY(${d}px)`},{transform:"none"}],{duration:dur,easing:"cubic-bezier(.33,0,.18,1)"})}};
 on("#lqup",()=>rest(false));
 /* ni la barra ni la pieza desplazan la página: el gesto sobre ellas
    no se convierte en scroll (Safari a veces ignora touch-action) */
 [$("#bar"),box].forEach(el=>{if(el)el.addEventListener("touchmove",e=>e.preventDefault(),{passive:false})});
 {let g=null,eat=0;const rng=()=>{const nv=$("#bar").offsetHeight,pb=parseFloat(getComputedStyle($("#bar")).paddingBottom)||0;return nv-24-pb};
- box.addEventListener("pointerdown",e=>{if(e.button||document.body.classList.contains("nonav")||e.target.closest(".lqs"))return;pl.getAnimations().forEach(a=>a.cancel());g={x:e.clientX,y:e.clientY,t:e.timeStamp,id:e.pointerId,on:false}},true);
- addEventListener("pointermove",e=>{if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x;let dy=e.clientY-g.y;
+ box.addEventListener("pointerdown",e=>{if(e.button||document.body.classList.contains("nonav")||e.target.closest(".lqs"))return;pl.getAnimations().forEach(a=>a.cancel());g={x:e.clientX,y:e.clientY,t:e.timeStamp,id:e.pointerId,on:false,s:[{y:e.clientY,t:e.timeStamp}]}},true);
+ addEventListener("pointermove",e=>{if(!g||e.pointerId!==g.id)return;g.s.push({y:e.clientY,t:e.timeStamp});while(g.s.length>2&&e.timeStamp-g.s[0].t>120)g.s.shift();const dx=e.clientX-g.x;let dy=e.clientY-g.y;
   if(!g.on){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)){g=null;return}if(Math.abs(dy)<9||Math.abs(dy)<Math.abs(dx)*1.2)return;g.on=true;g.y+=dy>0?9:-9;dy=e.clientY-g.y;try{box.setPointerCapture(e.pointerId)}catch(_){}open(false)}
   e.preventDefault();
   const R=rng(),lo=S.prest?-R:0,hi=S.prest?0:R;let y=dy;if(y<lo)y=lo+(y-lo)*.22;if(y>hi)y=hi+(y-hi)*.22;pl.style.transform=`translateY(${y}px)`},{capture:true,passive:false});
- const end=e=>{if(!g||e.pointerId!==g.id)return;const k=g;g=null;if(!k.on)return;eat=e.timeStamp;const dy=e.clientY-k.y,v=dy/Math.max(1,e.timeStamp-k.t),R=rng();rest(e.type==="pointercancel"?!!S.prest:S.prest?!(dy<-R*.4||v<-.35):(dy>R*.4||v>.35))};
+ const end=e=>{if(!g||e.pointerId!==g.id)return;const k=g;g=null;if(!k.on)return;eat=e.timeStamp;const dy=e.clientY-k.y,R=rng(),s0=k.s.find(q=>e.timeStamp-q.t<=90)||k.s[0],v=(e.clientY-s0.y)/Math.max(1,e.timeStamp-s0.t);
+  /* ubicación más cercana: pasada la mitad cambia de sitio; un gesto rápido también */
+  rest(e.type==="pointercancel"?!!S.prest:S.prest?!(dy<-R*.5||v<-.45):(dy>R*.5||v>.45),v)};
  addEventListener("pointerup",end,true);addEventListener("pointercancel",end,true);
  box.addEventListener("click",e=>{if(eat&&e.timeStamp-eat<350){eat=0;e.stopPropagation();e.preventDefault()}},true);
  /* la onda salta al soltar o al arrastrar en horizontal; en vertical es deslizar la pieza */
