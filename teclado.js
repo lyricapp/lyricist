@@ -578,7 +578,7 @@ function kbSetHtml(){
     '<span class="kbtx"><b>Disposición</b><small>Orden de las letras</small></span>'+
     '<span class="kbseg" role="group" aria-label="Idioma del teclado">'+langs+'</span></div></div></section>';
 }
-function fitDock(){if(dock&&!dock.hidden)document.documentElement.style.setProperty("--lkbh",dock.offsetHeight+"px")}
+function fitDock(){if(!dock)return;var k=dock.querySelector(".keys");if(k)dock.style.setProperty("--kr",k.children.length);if(!dock.hidden)document.documentElement.style.setProperty("--lkbh",dock.offsetHeight+"px")}
 function paintKeys(){
   if(!dock)return;
   /* Mayúsculas sin repintar el teclado: solo cambian las letras.
@@ -607,6 +607,7 @@ function paintKeys(){
 }
 function paint(){
   if(!dock)return;
+  dock.classList.toggle("ajs",kbSet.open);
   dock.innerHTML='<div class="sugwrap"></div>'+toolsHtml()+kbSetHtml()+'<div class="fmtwrap" hidden></div><div class="keys">'+keysHtml()+'</div>';
   paintSug();paintFmt();fitDock();
 }
@@ -736,6 +737,11 @@ function build(){
      si no llega, vuelve suave a su sitio. La letra que entró al
      tocar se retira: el gesto era esconder, no escribir. */
   dock.addEventListener("pointermove",function(e){
+    if(longFired&&dock.querySelector(".accpop")){
+      var ac=accAt(e);
+      dock.querySelectorAll(".accpop button").forEach(function(x){x.classList.toggle("sel",x===ac)});
+      return;
+    }
     if(!kbDrag||e.pointerId!==kbDrag.id)return;
     var dx=e.clientX-kbDrag.x,dy=e.clientY-kbDrag.y;
     if(!kbDrag.on){
@@ -765,6 +771,7 @@ function build(){
       setTimeout(function(){dock.style.transform="";dock.style.transition=""},250);
     }
   }
+  dock.addEventListener("pointerup",function(e){var ac=longFired&&accAt(e);if(ac)pickAcc(ac)});
   dock.addEventListener("pointerup",kbDragEnd);
   dock.addEventListener("pointercancel",kbDragEnd);
   dock.addEventListener("pointerleave",function(){clearPress()});
@@ -782,9 +789,10 @@ function build(){
   dock.addEventListener("click",function(e){
     if(Date.now()-kbDraggedAt<400)return;
     var pop=e.target.closest(".accpop button");
-    if(pop){if(downChar)del();insert(pop.dataset.v);downChar="";hideAcc();return}
-    hideAcc();
+    if(pop&&!longFired){pickAcc(pop);return}
+    /* soltar la pulsación larga no cierra los acentos que acaba de abrir */
     if(longFired){longFired=false;return}
+    hideAcc();
     /* manda siempre la tecla elegida al tocar, aunque el dedo cayera en otra o en un hueco */
     var b=resolvedBtn&&Date.now()-resolvedAt<900?resolvedBtn:e.target.closest("[data-k]");
     resolvedBtn=null;if(!b)return;
@@ -831,12 +839,20 @@ function build(){
     }
   });
 }
+/* Acento bajo el dedo: se elige deslizando hasta él y soltando, como en iOS, o tocándolo después */
+function accAt(e){
+  var x=dock.querySelector(".accpop")&&document.elementFromPoint(e.clientX,e.clientY);
+  return x&&x.closest?x.closest(".accpop button"):null;
+}
+function pickAcc(b){var v=b.dataset.v;if(downChar)del();insert(v);downChar="";hideAcc()}
 function showAcc(b){
-  hideAcc();
+  hideAcc();hideLoupe();kbDrag=null;
+  /* la mayúscula ya se gastó al entrar la letra: manda la que se escribió */
+  var up=may||mayLock||downChar!==downChar.toLowerCase();
   var opts=ACC[b.dataset.v];if(!opts)return;
   var pop=document.createElement("div");pop.className="accpop";
   pop.innerHTML=opts.split("").map(function(c){
-    var ch=may||mayLock?c.toUpperCase():c;
+    var ch=up?c.toUpperCase():c;
     return '<button data-v="'+esc(ch)+'">'+esc(ch)+'</button>';
   }).join("");
   dock.appendChild(pop);
