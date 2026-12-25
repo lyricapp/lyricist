@@ -3308,3 +3308,19 @@ button:active:not(#bar .plus):not(.lkb button):not(#lkb button),
   0 3px 0 color-mix(in srgb,var(--texframe) 50%,rgba(0,0,0,.5)),0 0 24px -14px var(--texglow)}
 .bb.tkb small{color:var(--lqM)}
 .bb.tkb .i{color:#ffe9c9;filter:drop-shadow(0 0 6px rgba(255,176,96,.7))}
+
+/* ==== Marcas de rimas y sílabas equilibradas en toda fuente, tamaño y modo ====
+   La marca ya no hereda la caja de la fuente (cada una trae su ascenso y su
+   descenso y la píldora salía alta, baja o torcida según la letra): se pinta
+   una banda de alto fijo en em, centrada sobre la palabra, con la luz del
+   modo (--cl: oscuro, claro y gris). La canaleta usa el cuerpo que le pasa
+   el editor (--gfs/--gdot), no un tamaño fijo. */
+.mir mark{background-color:transparent;
+ background-image:linear-gradient(hsl(var(--c) 78% var(--cl)/.30),hsl(var(--c) 78% var(--cl)/.30));
+ background-size:100% 1.04em;background-position:50% 50%;background-repeat:no-repeat;
+ box-shadow:none;border-radius:.34em;padding-inline:.09em;margin-inline:-.09em;
+ -webkit-box-decoration-break:clone;box-decoration-break:clone}
+:root[data-theme="light"] .mir mark{background-image:linear-gradient(hsl(var(--c) 72% var(--cl)/.26),hsl(var(--c) 72% var(--cl)/.26))}
+.gut i{height:18px;font-size:var(--gfs,.68rem);line-height:1;gap:.38em}
+.gut u{width:var(--gdot,7px);height:var(--gdot,7px);flex:none;
+ background:hsl(var(--c) 78% var(--cl));box-shadow:0 0 .55em hsl(var(--c) 85% var(--cl)/.7)}

@@ -3545,14 +3545,19 @@ function mir2(){
   const rc=S.rm!==false,sy=S.sy!==false;
   /* Estilo cacheado: getComputedStyle tras cada tecla forzaba recálculo de
      estilos; solo cambia con teclado, tamaño de texto, idioma o ancho */
-  const csKey=(document.body.classList.contains("kbo")?1:0)+"|"+JSON.stringify(sheet().style||{})+"|"+document.documentElement.dir+"|"+ta.clientWidth;
+  const csKey=(document.body.classList.contains("kbo")?1:0)+"|"+JSON.stringify(sheet().style||{})+"|"+document.documentElement.dir+"|"+ta.clientWidth+"|"+document.documentElement.dataset.theme+"|"+(S.fs==null?1:S.fs);
   if(mr._csKey!==csKey){mr._csKey=csKey;const cs=getComputedStyle(ta);
-    const SK=["fontFamily","fontSize","fontWeight","fontStyle","letterSpacing","wordSpacing","lineHeight","paddingTop","paddingBottom","paddingLeft","paddingRight","direction","textAlign","textIndent","tabSize","hyphens","wordBreak","overflowWrap","whiteSpace"];
+    const SK=["fontFamily","fontSize","fontWeight","fontStyle","letterSpacing","wordSpacing","lineHeight","paddingTop","paddingBottom","paddingLeft","paddingRight","direction","textAlign","textIndent","tabSize","hyphens","wordBreak","overflowWrap","whiteSpace","fontKerning","fontVariantLigatures","fontVariantNumeric","fontFeatureSettings","textTransform"];
     mr._cs={};SK.forEach(k=>{mr._cs[k]=cs[k]});mr._cs.fontSizePx=parseFloat(cs.fontSize)||20;
     const sk=SK.map(k=>cs[k]).join("|");
     if(mr._sk!==sk){mr._sk=sk;SK.forEach(k=>{mr.style[k]=cs[k]})}
     mr.style.width=ta.clientWidth+"px";mr._lh=null
-    if(!mr._fr&&document.fonts&&document.fonts.ready){mr._fr=1;document.fonts.ready.then(()=>{const m=$("#mir");if(m){m._lh=null;m._csKey=null;mirror()}})}}
+    if(document.fonts){if(!mr._fr){mr._fr=1;document.fonts.addEventListener("loadingdone",()=>{const m=$("#mir");if(m){m._lh=null;m._gc=null;m._csKey=null;mirror()}})}
+    /* La fuente elegida (y las de los fragmentos) puede llegar después de
+       medir con la de reserva: al llegar, se remide todo. Sin esto, cada
+       fuente desequilibraba marcas y canaleta a su manera. */
+    const fams=new Set([cs.fontFamily]);(sheet().fmt||[]).forEach(q=>{if(q.f&&FONTS[q.f])fams.add(FONTS[q.f])});
+    fams.forEach(f=>{try{document.fonts.load((cs.fontWeight||"400")+" "+cs.fontSize+" "+f,"AaÁé 123").then(()=>{const m=$("#mir");if(m&&m._csKey===csKey){m._lh=null;m._gc=null;mirror()}})}catch(e){}})}}
   const cs=mr._cs;
   const meta=(rc||sy)?rmeta(ta.value):[],lines=ta.value.split("\n"),fm=sheet().fmt||[],lh=parseFloat(cs.lineHeight)||(parseFloat(cs.fontSize)||20)*1.65;
   let pos=0;
@@ -3594,8 +3599,25 @@ function mir2(){
      las líneas cambiadas; si cambia el número de líneas, una sola pasada
      de lecturas tras un único recálculo de layout, sin escrituras entre
      medias. */
-  if(!mr._lh||mr._lh.length!==HS.length){mr._lh=[...mr.children].map(el=>el.offsetHeight)}
-  else if(chg&&chg.length){chg.forEach(i=>{mr._lh[i]=mr.children[i].offsetHeight})}
+  if(!mr._lh||mr._lh.length!==HS.length){mr._lh=[...mr.children].map(el=>el.offsetHeight);mr._gc=null}
+  else if(chg&&chg.length){chg.forEach(i=>{mr._lh[i]=mr.children[i].offsetHeight;if(mr._gc)mr._gc[i]=undefined})}
+  /* Centro exacto de la última fila visual de cada verso, medido sobre el
+     propio espejo: la canaleta se centra ahí en cualquier fuente, tamaño
+     o fragmento con otro cuerpo, en vez de suponer el alto de línea base.
+     Se cachea por línea y solo se remide la cambiada. */
+  if(!mr._gc||mr._gc.length!==HS.length)mr._gc=new Array(HS.length);
+  {const mrTop=mr.getBoundingClientRect().top;let top=padT;
+   for(let i=0;i<HS.length;i++){const h=mr._lh[i]||lh;
+     if(mr._gc[i]===undefined&&meta[i]&&meta[i].n){
+       const el=mr.children[i];let c=null;
+       try{const rg=document.createRange();rg.selectNodeContents(el);const rs=rg.getClientRects();
+         if(rs.length){const q=rs[rs.length-1];c=q.top-mrTop+q.height/2-top}}catch(e){}
+       mr._gc[i]=c}
+     top+=h}}
+  /* Canaleta proporcional al cuerpo del editor, no fija: número y punto
+     crecen y encogen con la letra en todos los tamaños y modos. */
+  gt.style.setProperty("--gfs",Math.max(10,Math.min(15,(cs.fontSizePx||20)*.58))+"px");
+  gt.style.setProperty("--gdot",Math.max(6,Math.min(10,(cs.fontSizePx||20)*.36))+"px");
   /* Canaleta persistente: un <i> por línea, actualizado solo si cambia
      (antes se reescribía todo el innerHTML en cada tecla) */
   if(!gt._els)gt._els=[];
@@ -3604,7 +3626,7 @@ function mir2(){
     const m=meta[i],h=mr._lh[i]||lh;
     let el=gt._els[i];
     if(m&&m.n){
-      const y=(acc+h-lh+(lh-18)/2).toFixed(1),tx=sy?String(m.n):"",col=rc&&m.c>=0?RH[m.c]:null;
+      const ctr=mr._gc&&mr._gc[i]!=null?acc+mr._gc[i]:acc+h-lh/2;const y=(ctr-9).toFixed(1),tx=sy?String(m.n):"",col=rc&&m.c>=0?RH[m.c]:null;
       if(!el){el=document.createElement("i");gt.appendChild(el);gt._els[i]=el;el._y=null}
       if(el._y!==y){el._y=y;el.style.top=y+"px"}
       if(el._t!==tx){el._t=tx;el.textContent=tx;if(col!=null){const u=document.createElement("u");u.style.setProperty("--c",col);el.appendChild(u);el._c=col}}
