@@ -5533,15 +5533,22 @@ const VIEWS={home,web:webV,artist:artistV,settings:setV,covers:coversV,trash:tra
 let RR=0,RQ=0;
 let VK0="";
 function vtx(){
-  const k=[V.name,V.lf||"",V.alf||"",V.name==="song"?V.id:"",V.stats?1:0].join("|");V.tx=null;
-  if(k===VK0)return;VK0=k;
+  const k=[V.name,V.lf||"",V.alf||"",V.name==="song"?V.id:"",V.stats?1:0,V.learn?1:0,V.tools?1:0,V.name==="settings"?V.sset||"":""].join("|");V.tx=null;
+  if(k===VK0)return;const first=!VK0;VK0=k;
   /* Cambio de sección rígido: la vista nueva entra ya en su sitio, sin
      desplazamiento ni escala inicial. Antes #app nacía 8px desplazado (o
      escalado al entrar/salir de carpetas) y se asentaba en 260ms: ese
      fotograma desplazado se leía como un salto/micro-parpadeo y la escala
      como un encogimiento de Componer. */
-  const app=$("#app");if(app){app.getAnimations().forEach(a=>a.cancel());app.style.transform="";app.style.transformOrigin=""}
+  const app=$("#app");if(app){app.getAnimations().forEach(a=>a.cancel());app.style.transform="";app.style.transformOrigin="";if(!first)pgIn(app)}
 }
+/* Cambio de página: el fondo no se mueve; solo el contenido aparece, sin
+   desplazamiento ni escala. pgOut lo retira un instante antes. */
+function pgIn(el){if(!el||!el.animate||RMQ.matches)return;el.animate([{opacity:0},{opacity:1}],{duration:260,easing:"cubic-bezier(.25,.6,.3,1)"})}
+function pgOut(el,go){if(!el||!el.animate||RMQ.matches){go();return}
+  const an=el.animate([{opacity:1},{opacity:0}],{duration:80,easing:"ease-out",fill:"forwards"});
+  clearTimeout(pgOut.t);if(pgOut.an&&pgOut.an!==an)pgOut.an.cancel();pgOut.an=an;
+  pgOut.t=setTimeout(()=>{pgOut.an=null;try{go()}finally{an.cancel()}},80)}
 const txFrom=el=>{if(!el)return null;const r=el.getBoundingClientRect(),ap=$("#app").getBoundingClientRect();return `${Math.round(r.left+r.width/2-ap.left)}px ${Math.round(r.top+r.height/2-(ap.top+scrollY))}px`};
 let introRQ=0;
 function render(){setTimeout(stqFill,0);
@@ -8922,7 +8929,7 @@ function placeLit(){const nav=document.querySelector("#bar .nav");if(!nav)return
 addEventListener("resize",()=>{litX=null;placeLit()});
 document.addEventListener("transitionend",e=>{if(e.target.classList&&e.target.classList.contains("nlit"))e.target.style.willChange=""});
 /* Explorar como pestaña: la barra queda por encima del explorador */
-const sync=()=>{const on=expOpen()&&!document.querySelector(OVL);const was=document.body.classList.contains("exon");document.body.classList.toggle("exon",on);if(on!==was||expOpen()!==sync.e){sync.e=expOpen();if(V.name!=="song")bar()}};
+const sync=()=>{const on=expOpen()&&!document.querySelector(OVL);const was=document.body.classList.contains("exon");document.body.classList.toggle("exon",on);if(on!==was||expOpen()!==sync.e){const e0=!!sync.e;sync.e=expOpen();if(!!sync.e!==e0)pgIn(sync.e?document.querySelector("#expv .pvin"):document.getElementById("app"));if(V.name!=="song")bar()}};
 new MutationObserver(sync).observe(document.body,{childList:true,attributes:true,attributeFilter:["hidden"],subtree:true});
 const T0=A.tab;
 A.tab=(id,v)=>{
@@ -13324,6 +13331,17 @@ addEventListener("scroll",()=>{
 },{passive:true});
 const g0=grpFit;grpFit=function(){if(!open)g0.apply(this,arguments)};
 const s0=grpSpacer;grpSpacer=function(){if(!open)s0.apply(this,arguments)};
+}catch(e){console.error(e)}})();
+</script>
+<script>/* Barra de exploración: la página que se va se apaga un instante, el fondo queda quieto y la nueva aparece */
+(function(){try{
+const t0=A.tab;
+A.tab=function(id,v,b){
+  const nb=b&&b.closest&&b.closest("#bar .nav .nb1"),me=this,ar=arguments;
+  if(!nb||nb.classList.contains("on")||V.menu)return t0.apply(me,ar);
+  const ex=document.getElementById("expv");
+  pgOut(ex&&!ex.hidden?ex.querySelector(".pvin"):document.getElementById("app"),()=>t0.apply(me,ar));
+};
 }catch(e){console.error(e)}})();
 </script>
 <script defer src="./teclado.js"></script>

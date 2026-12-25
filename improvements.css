@@ -3425,3 +3425,88 @@ html.stda body.edlock{bottom:auto;height:var(--fullh,100lvh);overflow:visible}
 .gate:not(.gone) .glogo{visibility:visible!important}
 /* con el teclado de Lyricist abierto se puede bajar hasta el final */
 body.lkb-field .gcore{padding-bottom:calc(var(--lkbh,300px) + 20px)}
+
+/* =====================================================================
+   0.3.9 · UN SOLO FONDO PARA TODA LA APP + AJUSTES EN BLOQUE SÓLIDO
+   Antes había varias copias del fondo con geometrías distintas (página,
+   cabeceras, franja de la hora, Explorar y capas a pantalla completa) y al
+   cambiar de sección se veía el salto. Ahora todas pintan el mismo dibujo,
+   con el mismo tamaño y anclado al mismo punto de la pantalla.
+   ===================================================================== */
+:root{--ubH:calc(var(--fullh,100vh)*1.14);--ubY:calc(var(--fullh,100vh)*-.14);
+  --ubS:160px 160px,100vw var(--ubH),100vw var(--ubH),100vw var(--ubH),100vw var(--ubH),100vw var(--ubH),100vw var(--ubH),100vw var(--ubH),100vw var(--ubH),100vw var(--ubH);
+  --ubP:0 0,50% var(--ubY),50% var(--ubY),50% var(--ubY),50% var(--ubY),50% var(--ubY),50% var(--ubY),50% var(--ubY),50% var(--ubY),50% var(--ubY);
+  --ubP2:0 0,50% calc(var(--ubY) + .5px),50% calc(var(--ubY) + .5px),50% calc(var(--ubY) + .5px),50% calc(var(--ubY) + .5px),50% calc(var(--ubY) + .5px),50% calc(var(--ubY) + .5px),50% calc(var(--ubY) + .5px),50% calc(var(--ubY) + .5px),50% calc(var(--ubY) + .5px);
+  --ubB:overlay,normal,normal,normal,normal,normal,normal,normal,normal,normal;
+  /* el mismo grano de la página, ya con su opacidad, para las piezas opacas */
+  --ubG:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .0385 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+:root[data-theme="light"]{--ubG:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .0275 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+:root[data-theme="gray"]{--ubG:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .033 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* piezas que empiezan en el borde superior de la pantalla */
+html:root[data-theme] body .hd,
+html:root[data-theme] body .eh,
+html:root[data-theme] body .gfix.on,
+html:root[data-theme] body #expv,html:root[data-theme] body #expv .exhd,
+html:root[data-theme] body #pubv,html:root[data-theme] body #publ,
+html:root[data-theme] body #chv,html:root[data-theme] body #cxed,html:root[data-theme] body #rted,
+html:root[data-theme] body .xov,html:root[data-theme] body .evov{
+  background:var(--ubG),var(--bgtop)!important;background-color:var(--g3)!important;
+  background-size:var(--ubS)!important;background-position:var(--ubP)!important;background-blend-mode:var(--ubB)!important}
+/* la base de la página: el grano ya va en su propia capa */
+html:root,html:root.stda{
+  background:var(--bgtop)!important;background-color:var(--g3)!important;
+  background-size:100vw var(--ubH)!important;background-position:50% var(--ubY)!important}
+/* piezas que empiezan un 14% por encima de la pantalla: mismo dibujo, sin desplazar */
+html:root body::before,html:root body #bar::before{
+  background:var(--bgtop)!important;background-color:var(--g3)!important;
+  background-size:100vw var(--ubH)!important;background-position:50% 0!important}
+/* la franja de la hora tapa solo su altura y ya no oscurece el título */
+html:root[data-theme] body::after,html:root[data-theme] body:not([data-view="home"])::after{
+  height:env(safe-area-inset-top,0px)!important;
+  background:var(--ubG),var(--bgtop)!important;
+  background-size:var(--ubS)!important;background-position:var(--ubP)!important;background-blend-mode:var(--ubB)!important}
+/* cabeceras dentro de otra cabecera: ya las pinta la de fuera */
+html:root[data-theme] body .gfix.on .hd,html:root[data-theme] body .stk .eh,
+html:root[data-theme] body.edlock .stk{background:none!important}
+body.edlock .stk::before,.gfix.on::after{display:none!important}
+.gfix.on{border-bottom:0!important;box-shadow:none!important}
+.hd::after,#expv .exhd::after,#app::after{background:none!important}
+/* cambio de tema en iPhone: medio píxel durante un fotograma obliga a repintar */
+html.thpaint:root[data-theme] body .hd,html.thpaint:root[data-theme] body .eh,
+html.thpaint:root[data-theme] body .gfix.on,html.thpaint:root[data-theme] body #expv{
+  background-position:var(--ubP2)!important}
+html.thpaint:root body::before,html.thpaint:root body #bar::before{background-position:50% .5px!important}
+html.thpaint:root[data-theme] body::after{display:none!important}
+
+/* ---------- Ajustes ---------- */
+:root{--stl:rgba(255,226,192,.11);--stp:rgba(255,226,192,.075)}
+:root[data-theme="light"]{--stl:rgba(120,72,30,.14);--stp:rgba(150,88,34,.09)}
+:root[data-theme="gray"]{--stl:rgba(255,255,255,.12);--stp:rgba(255,255,255,.075)}
+body[data-view="settings"] .sgl.s2{gap:0;padding-top:6px}
+body[data-view="settings"] .sgl.s2 .sgrp.scard{padding:0!important;margin:0!important;overflow:hidden;isolation:isolate}
+/* la fila es parte del bloque: sin borde, sombra ni fondo propios */
+html:root body[data-view="settings"] .sgrp button.srow:not(.nb1):not(.plus):not(.lk):not(.pri):not(.pri2):not(.gbtn):not(.gmb):not(.glk){
+  position:relative;min-height:60px;margin:0;padding:11px 16px;gap:14px;
+  background:transparent;border:0;border-radius:0;box-shadow:none;transform:none;
+  transition:background-color .22s var(--ease,ease)}
+html:root body[data-view="settings"] .sgrp button.srow:not(.nb1):not(.plus):not(.lk):not(.pri):not(.pri2):not(.gbtn):not(.gmb):not(.glk):active{
+  background:var(--stp);transform:none;transition-duration:.04s}
+/* un único separador, alineado con el texto y hasta el borde del bloque */
+body[data-view="settings"] .sgrp .srow+.srow::before{content:"";position:absolute;top:0;
+  inset-inline:66px 0;height:1px;background:var(--stl);pointer-events:none}
+body[data-view="settings"] .sgrp .srow:active::before,
+body[data-view="settings"] .sgrp .srow:active+.srow::before{opacity:0}
+body[data-view="settings"] .sgrp .sic{width:36px;height:36px;border-radius:11px;flex:none;border:0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(0,0,0,.16),0 3px 8px -4px rgba(0,0,0,.55)}
+body[data-view="settings"] .sgrp .sic .i{width:1.12rem;height:1.12rem}
+body[data-view="settings"] .sgrp .sm1{flex:1 1 auto;min-width:0}
+body[data-view="settings"] .sgrp .sm1 b{font-size:1rem;font-weight:550;letter-spacing:-.005em}
+body[data-view="settings"] .sgrp .sval{font-size:.9rem;max-width:46%;text-align:end;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto;margin-inline-end:-4px}
+body[data-view="settings"] .sgrp .srow>.i:last-child{width:.95rem;height:.95rem;opacity:.38}
+body[data-view="settings"] .scap{margin:26px 16px 10px;font-size:.7rem;letter-spacing:.14em;line-height:1.2}
+body[data-view="settings"] .shero{min-height:88px;margin:0!important;padding:16px}
+body[data-view="settings"] .sgrp .srow:focus-visible{outline:2px solid var(--ac);outline-offset:-3px;border-radius:22px}
+@media (prefers-reduced-motion:reduce){body[data-view="settings"] .sgrp .srow{transition:none}}
+body[data-view="settings"] .sgrp .sm1 b,body[data-view="settings"] .sgrp .sval{line-height:1.3}
+body[data-view="settings"] .sgrp .sm1,body[data-view="settings"] .sgrp .sval{align-self:center;position:static;transform:none;margin-block:0;padding-block:0}
