@@ -2835,13 +2835,14 @@ document.addEventListener("focusout",()=>setTimeout(kbMode,120));
    (compositor) leído en cada frame mientras dura el scroll, no por el
    evento scroll, que en iOS llega tarde durante el impulso y dejaba las
    marcas detrás del texto. */
-const mirSync=()=>{const ta=$("#ta"),mr=$("#mir"),gt=$("#gut");if(!ta||!mr||!gt)return;const st=ta.scrollTop;KB.taST=st;const tr="translateY("+(-st)+"px)";if(mr._tr!==tr){mr._tr=tr;mr.style.transform=tr;gt.style.transform=tr}};
-let mirRaf=0,mirLast=-1,mirStill=0;
-const mirLoop=()=>{mirSync();const ta=$("#ta"),st=ta?ta.scrollTop:0;if(st===mirLast){if(++mirStill>8){mirRaf=0;mirStill=0;return}}else{mirLast=st;mirStill=0}mirRaf=requestAnimationFrame(mirLoop)};
-const mirKick=()=>{if(!mirRaf){mirLast=-1;mirStill=0;mirRaf=requestAnimationFrame(mirLoop)}};
-document.addEventListener("scroll",e=>{const ta=e.target;if(ta&&ta.id==="ta"){kbScroll();mirSync();mirKick()}},true);
-document.addEventListener("touchstart",e=>{if(e.target&&e.target.closest&&e.target.closest("#ta"))mirKick()},{passive:true,capture:true});
-function vv(){const v=window.visualViewport;if(!v)return;kbMode();const kbRaw=Math.max(0,Math.round(innerHeight-v.height-v.offsetTop));
+ /* Marcas en el mismo contenedor de scroll que el texto (.tw): el scroll
+    nativo mueve texto, espejo y canaleta como una sola pieza en el
+    compositor. Antes el texto scrolleaba en #ta y las marcas lo seguían
+    por transform desde JS: en scroll rápido y escribiendo en textos
+    largos llegaban tarde y se descolocaban a otros versos. */
+ const mirSync=()=>{const ta=$("#ta");if(ta&&ta.parentElement)KB.taST=ta.parentElement.scrollTop};
+ document.addEventListener("scroll",e=>{const el=e.target;if(el&&el.classList&&el.classList.contains("tw")){kbScroll();mirSync()}},true);
+ function vv(){const v=window.visualViewport;if(!v)return;kbMode();const kbRaw=Math.max(0,Math.round(innerHeight-v.height-v.offsetTop));
   const ae=document.activeElement,ed=!!(ae&&(ae.id==="ta"||ae.isContentEditable||/^(INPUT|TEXTAREA)$/.test(ae.tagName)));
   if(!ed)window.__kbBase=kbRaw;
   const kb=ed?Math.max(0,kbRaw-(window.__kbBase||0)):0;document.documentElement.style.setProperty("--kb",kb+"px");if(v.scale>1.01)lockZoom();
@@ -3562,7 +3563,9 @@ function mir2(){
   const meta=(rc||sy)?rmeta(ta.value):[],lines=ta.value.split("\n"),fm=sheet().fmt||[],lh=parseFloat(cs.lineHeight)||(parseFloat(cs.fontSize)||20)*1.65;
   let pos=0;
   if(!mr._hc||mr._hc.size>4000)mr._hc=new Map();
+  const fmtKey=fm.length?JSON.stringify(fm):"",prevL=mr._lines,prevC=mr._cols,prevH=mr._h,sameFmt=mr._fmtKey===fmtKey;
   const HS=lines.map((ln,i)=>{
+    if(sameFmt&&prevL&&prevL[i]===ln&&prevH&&prevH[i]!==undefined&&(prevC?prevC[i]:-1)===(rc&&meta[i]?meta[i].c:-1))return prevH[i];
     const m=meta[i],a0=pos;pos+=ln.length+1;
     const fk=fm.length?fm.filter(r=>r.b>a0&&r.a<a0+ln.length).map(r=>r.a+","+r.b+","+(r.f||"")+","+(r.z||"")+","+(r.w||"")+","+(r.i||"")+","+(r.c||"")).join(";"):"";
     const ck=ln+"\u0001"+(rc&&m?m.c:-1)+"\u0001"+fk;
@@ -3573,10 +3576,28 @@ function mir2(){
     for(let j=0;j<cz.length-1;j++){const x=cz[j],y=cz[j+1],seg=ln.slice(x,y);if(!seg)continue;const r=fm.find(q=>q.a<=a0+x&&q.b>=a0+y);const sp=r&&(r.f||r.z||r.w||r.i)?`<span style="${runCss(r,false)}">${esc(seg)}</span>`:esc(seg);h+=(mk&&x>=mk[0]&&y<=mk[1])?`<mark style="--c:${RH[m.c]}">${sp}</mark>`:sp}
     h=h||"​";mr._hc.set(ck,h);return h;
   });
+  /* Actualización incremental por prefijo/sufijo común: insertar o borrar
+     líneas en un texto largo ya no reconstruye ni remide todo el espejo
+     (eso hacía que las marcas se fueran descuadrando al seguir
+     escribiendo o borrando, y solo se cuadraran al volver a entrar).
+     Solo se tocan las líneas cambiadas y las que cambian de color. */
   const old=mr._h;let chg=null;
-  if(old&&old.length===HS.length&&mr.children.length===HS.length){chg=[];for(let i=0;i<HS.length;i++)if(old[i]!==HS[i]){mr.children[i].innerHTML=HS[i];chg.push(i)}}
-  else mr.innerHTML=HS.map(x=>`<div class="ml">${x}</div>`).join("");
-  mr._h=HS;
+  if(old&&prevL&&mr.children.length===old.length){
+    let pfx=0;while(pfx<Math.min(old.length,HS.length)&&prevL[pfx]===lines[pfx])pfx++;
+    let sfx=0;while(sfx<Math.min(old.length,HS.length)-pfx&&prevL[old.length-1-sfx]===lines[HS.length-1-sfx])sfx++;
+    const rem=old.length-pfx-sfx,add=HS.length-pfx-sfx;
+    for(let k=0;k<rem;k++)mr.children[pfx].remove();
+    const anchor=mr.children[pfx]||null;
+    for(let k=0;k<add;k++){const d=document.createElement("div");d.className="ml";d.innerHTML=HS[pfx+k];mr.insertBefore(d,anchor)}
+    if(mr._lh&&mr._lh.length===old.length){mr._lh.splice(pfx,rem,...new Array(add).fill(undefined))}
+    if(mr._gc&&mr._gc.length===old.length){mr._gc.splice(pfx,rem,...new Array(add).fill(undefined))}
+    if(gt._els&&gt._els.length===old.length){for(let k=0;k<rem;k++){const el=gt._els[pfx+k];if(el)el.remove()}gt._els.splice(pfx,rem,...new Array(add).fill(null))}
+    chg=[];for(let i=0;i<HS.length;i++){
+      const oi=i<pfx?i:(i>=pfx+add?i-add+rem:-1);
+      if(oi<0||old[oi]!==HS[i]){if(oi>=0)mr.children[i].innerHTML=HS[i];chg.push(i)}}
+  }
+  else{mr.innerHTML=HS.map(x=>`<div class="ml">${x}</div>`).join("");mr._lh=null;mr._gc=null;if(gt._els){gt._els.forEach(el=>{if(el)el.remove()});gt._els=[]}}
+  mr._h=HS;mr._lines=lines;mr._cols=meta.map(m=>rc&&m?m.c:-1);mr._fmtKey=fmtKey;
   /* Alturas cacheadas: solo se miden las líneas cambiadas (antes se leía
      offsetTop de todas y cada tecla forzaba un layout completo del espejo) */
   const padT=parseFloat(cs.paddingTop)||0;
@@ -3600,18 +3621,18 @@ function mir2(){
      de lecturas tras un único recálculo de layout, sin escrituras entre
      medias. */
   if(!mr._lh||mr._lh.length!==HS.length){mr._lh=[...mr.children].map(el=>el.offsetHeight);mr._gc=null}
-  else if(chg&&chg.length){chg.forEach(i=>{mr._lh[i]=mr.children[i].offsetHeight;if(mr._gc)mr._gc[i]=undefined})}
+  else{const chgS=chg?new Set(chg):null;for(let i=0;i<HS.length;i++)if(mr._lh[i]===undefined||(chgS&&chgS.has(i))){mr._lh[i]=mr.children[i].offsetHeight;if(mr._gc)mr._gc[i]=undefined}}
   /* Centro exacto de la última fila visual de cada verso, medido sobre el
      propio espejo: la canaleta se centra ahí en cualquier fuente, tamaño
      o fragmento con otro cuerpo, en vez de suponer el alto de línea base.
      Se cachea por línea y solo se remide la cambiada. */
   if(!mr._gc||mr._gc.length!==HS.length)mr._gc=new Array(HS.length);
-  {const mrTop=mr.getBoundingClientRect().top;let top=padT;
+  {let top=padT;
    for(let i=0;i<HS.length;i++){const h=mr._lh[i]||lh;
      if(mr._gc[i]===undefined&&meta[i]&&meta[i].n){
        const el=mr.children[i];let c=null;
        try{const rg=document.createRange();rg.selectNodeContents(el);const rs=rg.getClientRects();
-         if(rs.length){const q=rs[rs.length-1];c=q.top-mrTop+q.height/2-top}}catch(e){}
+         if(rs.length){const q=rs[rs.length-1];c=q.top-el.getBoundingClientRect().top+q.height/2}}catch(e){}
        mr._gc[i]=c}
      top+=h}}
   /* Canaleta proporcional al cuerpo del editor, no fija: número y punto
@@ -3628,7 +3649,7 @@ function mir2(){
     if(m&&m.n){
       const ctr=mr._gc&&mr._gc[i]!=null?acc+mr._gc[i]:acc+h-lh/2;const y=(ctr-9).toFixed(1),tx=sy?String(m.n):"",col=rc&&m.c>=0?RH[m.c]:null;
       if(!el){el=document.createElement("i");gt.appendChild(el);gt._els[i]=el;el._y=null}
-      if(el._y!==y){el._y=y;el.style.top=y+"px"}
+      if(el._y!==y){el._y=y;el.style.transform="translateY("+y+"px)"}
       if(el._t!==tx){el._t=tx;el.textContent=tx;if(col!=null){const u=document.createElement("u");u.style.setProperty("--c",col);el.appendChild(u);el._c=col}}
       else if(el._c!==col){el._c=col;const u=el.querySelector("u");if(col!=null){if(u)u.style.setProperty("--c",col);else{const n=document.createElement("u");n.style.setProperty("--c",col);el.appendChild(n)}}else if(u)u.remove()}
     }else if(el){el.remove();gt._els[i]=null}
@@ -3636,7 +3657,7 @@ function mir2(){
   }
   for(let i=HS.length;i<gt._els.length;i++){if(gt._els[i])gt._els[i].remove()}
   gt._els.length=HS.length;
-  mr.style.height=Math.max(ta.scrollHeight,ta.clientHeight)+"px";
+  mr.style.height="auto";gt.style.height=Math.max(mr.offsetHeight,ta.offsetHeight)+"px";
   if(typeof mirSync==="function")mirSync()
   rxCheckQ();
 }
@@ -5835,7 +5856,7 @@ function caretEst(){
   const pre=ta.value.slice(0,s[1]),lines=pre.split("\n"),li=lines.length-1,lh=mr._lhPx||33;
   let y=mr._padT||0;for(let i=0;i<li;i++)y+=mr._lh[i]||lh;
   y+=(mr._estRows(lines[li])-1)*lh;
-  const tr=KB.taR||(KB.taR=ta.getBoundingClientRect()),top=tr.top-(KB.taST!=null?KB.taST:ta.scrollTop)+y;
+  const sc=ta.parentElement,tr=KB.taR||(KB.taR=sc.getBoundingClientRect()),top=tr.top-(KB.taST!=null?KB.taST:sc.scrollTop)+y;
   return {top,bottom:top+lh,height:lh};
 }
 function caretKeep(y0){const ta=$("#ta"),v=window.visualViewport;if(!ta||!document.body.classList.contains("kbo"))return;
@@ -5843,15 +5864,15 @@ function caretKeep(y0){const ta=$("#ta"),v=window.visualViewport;if(!ta||!docume
      viewport y el scroll puede topar con el máximo; con valores cacheados la
      estimación se desviaba cientos de px en textos muy largos y el cursor
      quedaba bajo el teclado sin que el ajuste lo viera */
-  KB.taR=ta.getBoundingClientRect();KB.taST=ta.scrollTop;
+  const sc=ta.parentElement;KB.taR=sc.getBoundingClientRect();KB.taST=sc.scrollTop;
   const c=caretEst()||caretR();if(!c)return;
   const tr=KB.taR,vb=v?v.offsetTop+v.height:innerHeight,lo=Math.max(tr.top+10,0),hi=Math.min(tr.bottom,vb)-76;
   let d=0;if(c.bottom>hi)d=c.bottom-hi;else if(c.top<lo)d=c.top-lo;
   if(y0!=null){const want=Math.min(Math.max(y0,lo),Math.max(lo,hi-c.height));d=c.top-want}
-  if(Math.abs(d)>8){ta.scrollTop+=d;KB.taST=ta.scrollTop}
+  if(Math.abs(d)>8){sc.scrollTop+=d;KB.taST=sc.scrollTop}
   /* Cerca de los bordes, verifica con el caret real y corrige si la
      estimación se quedó corta o el scroll topó con el límite */
-  if(c.bottom>hi-48||c.top<lo+48){const cr=caretR();if(cr){let d2=0;if(cr.bottom>hi)d2=cr.bottom-hi;else if(cr.top<lo)d2=cr.top-lo;if(Math.abs(d2)>8){ta.scrollTop+=d2;KB.taST=ta.scrollTop}}}}
+  if(c.bottom>hi-48||c.top<lo+48){const cr=caretR();if(cr){let d2=0;if(cr.bottom>hi)d2=cr.bottom-hi;else if(cr.top<lo)d2=cr.top-lo;if(Math.abs(d2)>8){sc.scrollTop+=d2;KB.taST=sc.scrollTop}}}}
 document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("#ta")&&document.activeElement&&document.activeElement.id!=="ta")KB.y=e.clientY},true);
 let ckT=0;document.addEventListener("selectionchange",()=>{if(!document.body.classList.contains("kbo"))return;cancelAnimationFrame(ckT);ckT=requestAnimationFrame(()=>caretKeep(null))});
 /* red de seguridad: si un gesto deja la pantalla bloqueada, se libera sola */

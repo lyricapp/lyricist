@@ -3324,3 +3324,13 @@ button:active:not(#bar .plus):not(.lkb button):not(#lkb button),
 .gut i{height:18px;font-size:var(--gfs,.68rem);line-height:1;gap:.38em}
 .gut u{width:var(--gdot,7px);height:var(--gdot,7px);flex:none;
  background:hsl(var(--c) 78% var(--cl));box-shadow:0 0 .55em hsl(var(--c) 85% var(--cl)/.7)}
+
+/* Marcas y texto en el mismo scroll: .tw es el contenedor que scrollea y
+   texto, espejo y canaleta se mueven juntos en el compositor, sin
+   sincronización por JS. En scroll rápido y en textos largos las marcas
+   ya no pueden quedarse atrás ni invadir otros versos. */
+body.edlock .tw{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scroll-padding-block:12px 76px;-webkit-overflow-scrolling:touch}
+body.edlock .tw #ta{position:relative;top:auto;right:auto;bottom:auto;left:auto;height:auto!important;min-height:100%;overflow:visible}
+body.edlock .mir{bottom:auto;will-change:auto;transform:none!important}
+body.edlock .gut{bottom:auto;will-change:auto;transform:none!important}
+body.edlock .gut i{top:0}
