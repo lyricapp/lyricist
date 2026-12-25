@@ -5040,13 +5040,13 @@ document.addEventListener("touchmove",e=>{
    El estado se deriva del DOM (sin contador): ningún cierre por otra vía
    (p. ej. el árbitro de arranque retirando el elemento) deja el bloqueo pegado. */
 const SLK={on:false,y:0,view:""};
-const SL_SEL="#modal,.ovc,#wel,#tour,#nbp,#tbub,#drw,#gate,.menu,.fpanel,.pnl,#ta";
+const SL_SEL="#modal,.ovc,#wel,#tour,#nbp,#tbub,#drw,#gate,.menu,.fpanel,.pnl,#ta,.xov,#expv,#pubv,#chv";
 function slCardOpen(){
   if(document.querySelector(".pnl:not([hidden]),.fpanel"))return true; /* paneles del editor y de filtros */
   const m=document.getElementById("modal");if(m&&!m.hidden)return true;
   const d=document.getElementById("drw");if(d&&d.classList.contains("in"))return true;
   const g=document.getElementById("gate");if(g&&!g.classList.contains("gone"))return true;
-  return !!document.querySelector(".ovc,#wel,#tour,#nbp,#tbub,.fscr,.menu");
+  return !!document.querySelector(".ovc,#wel,#tour,#nbp,#tbub,.fscr,.menu,.xov.in,#expv.in,#pubv.in,#chv.in");
 }
 function slAnyOpen(){
   if(document.body.classList.contains("kbo"))return true; /* escribiendo: el fondo no se desplaza ni panea */
@@ -8736,9 +8736,9 @@ const slugH=v=>String(v||"").toLowerCase().replace(/^@/,"").replace(/[^a-z0-9._-
 const openP=h=>{if(h&&window.lyricOpenPub)window.lyricOpenPub(h,false)};
 const br=v=>E(v||"").replace(/\n/g,"<br>");
 const ov=(id,title,z)=>{const old=document.getElementById(id);if(old)old.remove();const el=document.createElement("div");el.id=id;el.className="xov";el.style.zIndex=z;el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");if((S.lang|0)===3)el.dir="rtl";
-  el.innerHTML=`<div class="pvin"><div class="pubtop"><button class="ib xovx" aria-label="×">${I("back","flip")}</button><b class="ext">${E(title)}</b><span style="width:40px"></span></div><div class="xovb"></div></div>`;
+  el.innerHTML=`<div class="pvin"><div class="pubtop"><button type="button" class="ib xovx" style="visibility:visible" aria-label="${E(typeof t==="function"?t("back"):"Volver")}">${I("back","flip")}</button><b class="ext">${E(title)}</b><span style="width:40px"></span></div><div class="xovb"></div></div>`;
   el._sy=window.scrollY||0;document.body.appendChild(el);el.classList.add("in");document.documentElement.classList.add("pubopen");
-  const close=()=>{el.classList.remove("in");setTimeout(()=>{el.remove();if(!document.querySelector("#pubv,#expv,#chv,.xov"))document.documentElement.classList.remove("pubopen")},260)};
+  let closed=false;const close=()=>{if(closed)return;closed=true;try{if(id==="mkv"&&typeof AU!=="undefined"&&AU.a){AU.a.pause();AU.id=null}}catch(e){}el.classList.remove("in");setTimeout(()=>{el.remove();if(!document.querySelector("#pubv,#expv,#chv,.xov"))document.documentElement.classList.remove("pubopen")},260)};
   el.querySelector(".xovx").onclick=close;return {el,body:el.querySelector(".xovb"),close}};
 const AU={a:null,id:null};
 function playToggle(btn,url,id){try{if(AU.a&&AU.id===id&&!AU.a.paused){AU.a.pause();btn.innerHTML=I("play");return}if(AU.a)AU.a.pause();document.querySelectorAll(".bplay").forEach(b=>b.innerHTML=I("play"));AU.a=new Audio(url);AU.id=id;AU.a.play().catch(()=>{});btn.innerHTML=I("pause");AU.a.onended=()=>{btn.innerHTML=I("play")}}catch(e){}}
@@ -8761,13 +8761,15 @@ function wireBeats(box,list,after){
     try{try{await cli().storage.from("beats").remove([b.path])}catch(e){}if(window.r2Beat)await window.r2Beat.remove("published",b.path);const r=await cli().from("beats").delete().eq("id",id);if(r.error)throw r.error;after&&after()}catch(e){msg(tx("fail"))}});
 }
 function openMarket(tab){
-  const O=ov("mkv",tx("mkT"),10002);let cur=tab||"ex";
+  const O=ov("mkv",tx("mkT"),10002);let cur=tab||"ex",drawTok=0;
+  const withTimeout=p=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),8000))]);
   const draw=async()=>{
+    const tok=++drawTok;
     O.body.innerHTML=`<p class="mut" style="text-align:center;margin:0 0 10px">${tx("mkSub")}</p><div class="pubtabs" role="tablist">${["ex","up","mine"].map(k=>`<button class="pill${cur===k?" on":""}" data-tb="${k}" role="tab" aria-selected="${cur===k}">${tx(k==="ex"?"tabEx":k==="up"?"tabUp":"tabMine")}</button>`).join("")}</div><div id="mkb"><p class="mut pubmsg">${tx("loading")}</p></div>`;
-    O.body.querySelectorAll("[data-tb]").forEach(b=>b.onclick=()=>{cur=b.dataset.tb;draw()});
+    O.body.querySelectorAll("[data-tb]").forEach(b=>b.onclick=()=>{cur=b.dataset.tb;draw().catch(()=>{const x=O.body.querySelector("#mkb");if(x)x.innerHTML=`<p class="mut pubmsg">${tx("fail")}</p>`})});
     const box=O.body.querySelector("#mkb");
     if(!cli()||!navigator.onLine){box.innerHTML=`<p class="mut pubmsg">${tx("offline")}</p>`;return}
-    if(cur==="ex"){let list=[];try{const r=await cli().from("beats").select("id,user_id,name,handle,title,genre,bpm,music_key,path,uses,created_at").order("created_at",{ascending:false}).limit(80);list=r.data||[]}catch(e){}
+    if(cur==="ex"){let list=[];try{const r=await withTimeout(cli().from("beats").select("id,user_id,name,handle,title,genre,bpm,music_key,path,uses,created_at").order("created_at",{ascending:false}).limit(80));if(tok!==drawTok||!O.el.isConnected)return;list=r.data||[]}catch(e){if(tok!==drawTok||!O.el.isConnected)return;box.innerHTML=`<p class="mut pubmsg">${tx("offline")}</p>`;return}
       const paint=q=>{const n=String(q||"").toLowerCase();const L0=list.filter(b=>!n||[b.title,b.genre,b.name,b.handle].join(" ").toLowerCase().includes(n));
         box.querySelector("#mkl").innerHTML=L0.length?L0.map(b=>beatCard(b,false)).join(""):`<p class="mut pubmsg">${tx("noBeats")}</p>`;wireBeats(box.querySelector("#mkl"),L0)};
       box.innerHTML=`<div class="sbx exq">${I("search")}<input class="q" id="mkq" type="search" placeholder="${E(tx("filt"))}"></div><div id="mkl"></div>`;paint("");box.querySelector("#mkq").oninput=e=>paint(e.target.value);return}
@@ -8784,10 +8786,10 @@ function openMarket(tab){
         try{await window.r2Beat.upload("published",path,blob);
           const b=Math.round(+x.bpm||0);const r=await cli().from("beats").insert({user_id:UID,name:mm.name,handle:mm.handle,title:String(tt.value||x.name||"Beat").trim().slice(0,80),genre:String(box.querySelector("#mkg").value||"").trim().slice(0,40)||null,bpm:b>=20&&b<=400?b:null,music_key:String(x.key||"").slice(0,12)||null,path}).select("id").single();if(r.error){window.r2Beat.remove("published",path);throw r.error}if(r.data&&r.data.id){x.pubBeat=r.data.id;save()}
           m.textContent=tx("upOk");msgOk(tx("upOk"));setTimeout(()=>{cur="mine";draw()},700)}catch(e){const q=window.lyricQuota&&lyricQuota.is(e);if(q)lyricQuota.hit(false);const em=q?t("quotaFull"):(/size|large|413/i.test(String(e&&e.message))?tx("tooBig"):tx("fail"));m.textContent=em;bt.disabled=false;if(q)msgErr(em);else msgErr(em,()=>bt.click(),t("retry"))}};return}
-    if(cur==="mine"){let list=[];try{const r=await cli().from("beats").select("id,user_id,name,handle,title,genre,bpm,music_key,path,uses,created_at").eq("user_id",UID).order("created_at",{ascending:false});list=r.data||[]}catch(e){}
+    if(cur==="mine"){let list=[];try{const r=await withTimeout(cli().from("beats").select("id,user_id,name,handle,title,genre,bpm,music_key,path,uses,created_at").eq("user_id",UID).order("created_at",{ascending:false}));if(tok!==drawTok||!O.el.isConnected)return;list=r.data||[]}catch(e){if(tok!==drawTok||!O.el.isConnected)return;box.innerHTML=`<p class="mut pubmsg">${tx("offline")}</p>`;return}
       box.innerHTML=list.length?list.map(b=>beatCard(b,true)).join(""):`<p class="mut pubmsg">${tx("noMine")}</p>`;wireBeats(box,list,draw)}
   };
-  draw();
+  draw().catch(()=>{const b=O.body.querySelector("#mkb");if(b)b.innerHTML=`<p class="mut pubmsg">${tx("fail")}</p>`});
 }
 window.openMarket=openMarket;
 window.ov=ov;
