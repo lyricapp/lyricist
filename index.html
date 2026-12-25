@@ -2778,6 +2778,14 @@ function stepBeat(dir){
   for(let k=0;k<3;k++){i=(i+dir+3)%3;if(s.beats[i]){loadTrack(s.beats[i]);render();return}}
 }
 const DEFCV="icon-512.PNG";function cov(s){return (s&&s.cover)?s.cover:DEFCV}
+/* Cada portada se registra una sola vez como clase CSS y las tarjetas solo la nombran.
+   Antes la imagen entera iba escrita como texto dos veces por tarjeta: varios megas que
+   se rehacían y se volvían a descodificar en cada cambio de página. */
+const CVX=new Map();let cvSh=null;
+function cvc(s){const u=cov(s);let c=CVX.get(u);if(c)return c;c="cvx"+CVX.size;CVX.set(u,c);
+  try{if(!cvSh){cvSh=document.createElement("style");cvSh.id="cvsheet";document.head.appendChild(cvSh);cvSh.sheet.insertRule(".tile.cvi{background-position:center;background-size:cover}",0)}
+    cvSh.sheet.insertRule("."+c+"{background-image:url(\""+String(u).replace(/["\\\n]/g,"\\$&")+"\")!important}",cvSh.sheet.cssRules.length)}catch(e){console.error(e)}
+  return c}
 function pUI(){
   pl.hidden=!curId;if(pl.hidden){pst="";return}
   const bub=!!S.bub;
@@ -3043,7 +3051,7 @@ function missBlock(s){const stt=+((s.info||{}).status)||0,si=structInfo(s),hb=(s
 function srow(s){const l=S.lib.find(x=>x.id===s.beats.find(Boolean)),c=s.color||"#f0b46a",stt=+((s.info||{}).status)||0,si=structInfo(s),tk=(s.takes||[]).length,seg=[esc(t("st"+stt))];
   if(l&&l.bpm)seg.push(l.bpm+" BPM");if(l&&l.key)seg.push(esc(l.key));if(tk)seg.push(`${ic("mic")}×${tk}${(s.takes||[]).some(k=>k.chosen)?ic("star"):""}`);
   if(si.parts.length)seg.push(esc(si.parts.slice(0,3).map(p=>p.label+(p.n>1?" ×"+p.n:"")).join(" · ")));if(qLyric(s))seg.push(esc(t("inLyric")));
-  return `<div class="li lrow" data-a="open" data-id="${s.id}" data-ro="s:${s.id}" role="button" aria-label="${esc(s.title||t("untitled"))}"><span class="tile" style="background:center/cover url(${cov(s)})"></span><span class="sm1"><b>${esc(s.title||t("untitled"))}</b><span class="mut">${seg.join(" · ")}</span></span><span class="mut ldt">${esc(relT(s.updated))}</span></div>`}
+  return `<div class="li lrow" data-a="open" data-id="${s.id}" data-ro="s:${s.id}" role="button" aria-label="${esc(s.title||t("untitled"))}"><span class="tile cvi ${cvc(s)}"></span><span class="sm1"><b>${esc(s.title||t("untitled"))}</b><span class="mut">${seg.join(" · ")}</span></span><span class="mut ldt">${esc(relT(s.updated))}</span></div>`}
 const listWrap=Ls=>V.view==="list"?`<div class="card lwrap">${Ls.map(srow).join("")}</div>`:Ls.map(scard).join("");
 function qfCur(){if(V.qf==="dorm")return"dorm";if(V.st==="1"&&!V.aud)return"prog";if(V.st==="3"&&!V.aud)return"pub";if(V.aud==="take"&&V.st==="")return"take";if(V.aud==="nobeat"&&V.st==="")return"nobeat";if(!V.st&&!V.aud)return"all";return""}
 function qfApply(k,toggle){const off=toggle&&qfCur()===k&&k!=="all";
@@ -4052,7 +4060,7 @@ function faddModal(m){
   const f=S.folders.find(x=>x.id===V.faF);if(!f){V.modal=false;modal();return}
   const sel=V.faSel||(V.faSel=[]),L=sortS(S.songs.filter(s=>s.folder!==f.id));
   m.innerHTML=`<div class="sheet fadd"><div class="row" style="justify-content:space-between"><b>${t("faddT")} · ${esc(f.name)}</b><button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div>
-  <div class="lst">${L.length?L.map(s=>{const on=sel.includes(s.id),c=s.color||"#f0b46a";return `<button class="li${on?" on":""}" data-a="fatog" data-v="${s.id}"><span class="tile" style="background:center/cover url(${cov(s)})"></span><span class="sm1"><b>${esc(s.title||t("untitled"))}</b><span class="mut">${s.folder?esc(fname(s.folder)):t("none")}</span></span><span class="fck">${ic(on?"check":"plus")}</span></button>`}).join(""):`<p class="mut">${t("faddNone")}</p>`}</div>
+  <div class="lst">${L.length?L.map(s=>{const on=sel.includes(s.id),c=s.color||"#f0b46a";return `<button class="li${on?" on":""}" data-a="fatog" data-v="${s.id}"><span class="tile cvi ${cvc(s)}"></span><span class="sm1"><b>${esc(s.title||t("untitled"))}</b><span class="mut">${s.folder?esc(fname(s.folder)):t("none")}</span></span><span class="fck">${ic(on?"check":"plus")}</span></button>`}).join(""):`<p class="mut">${t("faddNone")}</p>`}</div>
   <button class="pri" style="width:100%" data-a="fago"${sel.length?"":" disabled"}>${t("faddN")}${sel.length?" ("+sel.length+")":""}</button></div>`;
 }
 const ROA={
@@ -4191,7 +4199,7 @@ function statsV(){
   const last=S.songs.slice().sort((a,b)=>(b.updated||0)-(a.updated||0))[0];
   const LN={es:"lgEs",en:"lgEn",zh:"lgZh",ar:"lgAr"};
   const tile=(v,k)=>`<div class="stt"><b>${fnum(v)}</b><small>${t(k)}</small></div>`;
-  const songRow=(s,right,bar)=>`<div class="str" data-a="open" data-id="${s.id}" role="button"><span class="tile" style="background:center/cover url(${cov(s)})"></span><span class="sm1"><b>${esc(s.title||t("untitled"))}</b>${bar!=null?`<span class="stbarx"><i style="transform:scaleX(${(bar/100).toFixed(3)})"></i></span>`:""}</span><span class="mut">${right}</span></div>`;
+  const songRow=(s,right,bar)=>`<div class="str" data-a="open" data-id="${s.id}" role="button"><span class="tile cvi ${cvc(s)}"></span><span class="sm1"><b>${esc(s.title||t("untitled"))}</b>${bar!=null?`<span class="stbarx"><i style="transform:scaleX(${(bar/100).toFixed(3)})"></i></span>`:""}</span><span class="mut">${right}</span></div>`;
   const oldWon=TROS.filter(([id])=>S.st.tr[id]);
   $("#app").innerHTML=`<div class="eh"><button class="ib" data-a="stback" aria-label="${t("library")}">${ic("back","flip")}</button><div class="et"><h2>${t("stats")}</h2></div><span style="width:40px"></span></div>
   <div class="card sthd"><div class="row"><span class="stlv">${t("rxLvl")} ${l}</span><span class="stxp" id="stxp" data-to="${xp}">${fnum(S.st.xs!=null&&S.st.xs<=xp?S.st.xs:xp)} XP</span></div>
@@ -4576,7 +4584,7 @@ function lyricPreview(s){
 function scard(s){
   const o=V.open===s.id,l=S.lib.find(x=>x.id===s.beats.find(Boolean)),c=s.color||"#f0b46a",stt=+((s.info||{}).status)||0;
   const meta=[s.folder?fname(s.folder):"",l&&l.key,l&&l.bpm?l.bpm+" BPM":"",l&&l.dur?fmt(l.dur):""].filter(Boolean).join(" · ")||`${s.sheets.length} ${t("sheet")}`;
-  return `<div class="card glass${o?" on":""} hc" data-a="tog" data-id="${s.id}" data-ro="s:${s.id}"><span class="cbw"><i style="background-image:url(${cov(s)})"></i></span><span class="cgl" style="--sc:${c}"><i></i></span><span class="slot" style="--sc:${c}"><i class="lg"></i><i class="lo"></i><i class="sc"></i></span><div class="sh"><span class="tile" style="background:center/cover url(${cov(s)})"></span><span class="sm1"><span class="sttl">${esc(s.title||t("untitled"))}</span><span class="mut">${esc(meta)}</span>${smeta(s)}${sigRow(s)}</span><span class="badge" style="color:${STC[stt]};background:${STC[stt]}24">${t("st"+stt)}</span></div>
+  return `<div class="card glass${o?" on":""} hc" data-a="tog" data-id="${s.id}" data-ro="s:${s.id}"><span class="cbw"><i class="${cvc(s)}"></i></span><span class="cgl" style="--sc:${c}"><i></i></span><span class="slot" style="--sc:${c}"><i class="lg"></i><i class="lo"></i><i class="sc"></i></span><div class="sh"><span class="tile cvi ${cvc(s)}"></span><span class="sm1"><span class="sttl">${esc(s.title||t("untitled"))}</span><span class="mut">${esc(meta)}</span>${smeta(s)}${sigRow(s)}</span><span class="badge" style="color:${STC[stt]};background:${STC[stt]}24">${t("st"+stt)}</span></div>
   ${mw(l)}${!o?lyricPreview(s):""}
   ${o?`<div class="scx${V.jo===s.id?" jo":""}">${missBlock(s)}<div class="row cdots">${dots2("scol",s.id,s.color,"s")}${s.color&&lbl(s.color)?`<span class="mut">${esc(lbl(s.color))}</span>`:""}</div><div class="row"><select data-c="smove" data-id="${s.id}" aria-label="${t("folders")}"><option value="">${t("none")}</option>${S.folders.map(x=>`<option value="${x.id}"${x.id===s.folder?" selected":""}>${esc(x.name)}</option>`).join("")}</select><button class="ib sm" data-a="sdup" data-id="${s.id}" aria-label="${t("duplicate")}">${ic("copy")}</button><button class="ib sm" data-a="scopy" data-id="${s.id}" aria-label="${t("copyAct")}">${ic("layers")}</button><button class="ib sm${V.clip&&V.clip.id===s.id&&V.clip.mode==="cut"?" on":""}" data-a="scut" data-id="${s.id}" aria-label="${t("cutAct")}">${ic("scissors")}</button><button class="ib" data-lp="del:song:${s.id}" aria-label="${t("holdToDelete")}">${ic("trash")}</button></div><div class="row scxa">${window.pcInviteBtn?pcInviteBtn(s):""}<button class="pri" data-a="open" data-id="${s.id}">${t("open")}</button></div></div>`:""}</div>`;
 }
@@ -5544,10 +5552,31 @@ function vtx(){
 }
 const txFrom=el=>{if(!el)return null;const r=el.getBoundingClientRect(),ap=$("#app").getBoundingClientRect();return `${Math.round(r.left+r.width/2-ap.left)}px ${Math.round(r.top+r.height/2-(ap.top+scrollY))}px`};
 let introRQ=0;
+/* Páginas vivas: Componer, Estudio y Perfil no se reconstruyen al volver a ellas.
+   Antes cada toque en la barra borraba la página y la creaba de cero, y el iPhone
+   llegaba a pintar los huecos (portadas, foto, dibujos, seguidores) antes de
+   rellenarlos: ese era el parpadeo. Ahora, al salir, se guarda la página ya dibujada;
+   al volver se compara con lo que tocaría pintar y, si nada ha cambiado, se repone la
+   misma. Si algo cambió, manda siempre la nueva. */
+const PGK={on:null,home:null,web:null,artist:null};
+const pgTimes=ap=>[...ap.querySelectorAll(".sdt")];
+function pgStash(){const ap=$("#app"),n=PGK.on;if(n&&PGK[n]&&ap&&V.name!==n)PGK[n].nodes=[...ap.childNodes]}
+function pgKeep(){
+  const ap=$("#app"),n=V.name,was=PGK.on;PGK.on=null;
+  if(!ap||!(n in PGK)||n==="on")return;
+  /* las fechas relativas («hace 2 min») no cuentan como cambio: solo se ponen al día */
+  const T=pgTimes(ap),H=T.map(e=>e.innerHTML);T.forEach(e=>{e.textContent=""});
+  const raw=TH+"|"+(S.lang|0)+"|"+ap.innerHTML;T.forEach((e,i)=>{e.innerHTML=H[i]});
+  const c=PGK[n];PGK.on=n;
+  if(was!==n&&c&&c.nodes&&c.raw===raw){
+    const old=c.nodes;c.nodes=null;ap.replaceChildren(...old);
+    const O=pgTimes(ap);if(O.length===H.length)O.forEach((e,i)=>{if(e.innerHTML!==H[i])e.innerHTML=H[i]});
+  }else PGK[n]={raw,nodes:null};
+}
 function render(){setTimeout(stqFill,0);
   if(introState==="run"){introRQ=1;return}
   if(RR){RQ=1;return}RR=1;DV++;slKick();karKick();
-  try{document.body.classList.toggle("mnu",!!V.menu);document.body.classList.toggle("edlock",V.name==="song");KB.taR=null;KB.taST=null;document.body.dataset.view=V.name;VIEWS[V.name]();vtx();bar();try{drawerUI()}catch(e){}statics();pUI();modal();mkUI();fit();lcdFit();V.pw=null;gas(0);gKick();foldPhys();asy();hintSoon()}
+  try{document.body.classList.toggle("mnu",!!V.menu);document.body.classList.toggle("edlock",V.name==="song");KB.taR=null;KB.taST=null;document.body.dataset.view=V.name;pgStash();VIEWS[V.name]();pgKeep();vtx();bar();try{drawerUI()}catch(e){}statics();pUI();modal();mkUI();fit();lcdFit();V.pw=null;gas(0);gKick();foldPhys();asy();hintSoon()}
   catch(err){console.error(err)}finally{RR=0}
   if(RQ){RQ=0;render()}
 }
@@ -7521,13 +7550,14 @@ function fersHTML(){if(!CM.fers)return `<p class="mut">${sx("loading")}</p>`;
     const right=!p?"":x.me?`<span class="mut cmmu">${icn("check")}${E(sx("fMut"))}</span>`:`<button class="pill xs on" data-fb="${E(x.id)}">${icn("plus")}${E(sx("fBack"))}</button>`;
     return `<div class="cmi cmf"><button class="cmfb"${p?` data-h="${E(hd)}"`:" disabled"}>${av(p)}<span class="sm1"><b>${E(nm)}</b><span class="mut">${sub} · ${E(ago(x.d))}</span></span></button>${right}</div>`}).join("")}
 window.folCounts=()=>CM.fers?{fers:CM.fers.length,fing:CM.nFing||0}:null;
+const folStatH=k=>`<span><b>${k.fers}</b> ${E(sx(k.fers===1?"nFer1":"nFers"))}</span><i></i><span><b>${k.fing}</b> ${E(sx("nFing"))}</span>`;
 function paintFolStat(){const e=document.getElementById("pfsoc");if(!e)return;const k=window.folCounts();if(!k)return;
-  e.innerHTML=`<span><b>${k.fers}</b> ${E(sx(k.fers===1?"nFer1":"nFers"))}</span><i></i><span><b>${k.fing}</b> ${E(sx("nFing"))}</span>`;e.hidden=false}
-window.folStat=()=>{const ok=signed();if(ok&&!CM.busy&&CM.fers==null)setTimeout(loadCM,0);setTimeout(paintFolStat,0);
-  return ok?`<button class="pfsoc" id="pfsoc" data-a="openfol" hidden></button>`:""};
+  const h=folStatH(k);if(e._h!==h){e._h=h;if(e.innerHTML!==h)e.innerHTML=h}if(e.hidden)e.hidden=false}
+window.folStat=()=>{const ok=signed();if(ok&&!CM.busy&&CM.fers==null)setTimeout(loadCM,0);setTimeout(paintFolStat,0);const k=ok&&window.folCounts();
+  return ok?`<button class="pfsoc" id="pfsoc" data-a="openfol"${k?"":" hidden"}>${k?folStatH(k):""}</button>`:""};
 function paintCM(){
   const box=document.getElementById("cmbox");if(!box)return;
-  const set=(id,h)=>{const e=box.querySelector(id);if(e)e.innerHTML=h};
+  const set=(id,h)=>{const e=box.querySelector(id);if(e&&e._h!==h){e._h=h;e.innerHTML=h}};
   set("#cmN",feedHTML());set("#cmF",fersHTML());set("#cmS",folHTML());paintFolStat();
   const sub=document.getElementById("cmsub");if(sub)sub.textContent=CM.newA?CM.newA+" "+sx("nNew"):"";
   box.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>openPub(b.dataset.h));
