@@ -1998,7 +1998,43 @@ else try{const r=localStorage.getItem(K2);if(r)S=JSON.parse(r)}catch(e){}
 S.artist=S.artist||{};S.trash=S.trash||[];S.libFolders=S.libFolders||[];S.eq=S.eq||[0,0,0];if(S.fs==null)S.fs=1;
 if(S.lang==null){let v=null;try{v=localStorage.getItem("cuaderno-lang")}catch(e){}S.lang=v!=null?+v:({es:0,en:1,zh:2,ar:3,id:4,fr:5}[(navigator.language||"es").slice(0,2)]??0)}
 if(NSX!==":guest")try{localStorage.setItem("cuaderno-lang",String(S.lang))}catch(e){}
-var abDirty=false;const save=()=>{S._mt=Date.now();if(GUEST)return;try{localStorage.setItem(K2,JSON.stringify(S))}catch(e){try{saveFail()}catch(x){}}abDirty=true;trQ();try{window.lyricPush&&window.lyricPush()}catch(e){}try{window.lyricPubQ&&window.lyricPubQ()}catch(e){}};
+/* ---------- Memoria de borrados ----------
+   S.dl guarda, por id, cuándo se borró algo (positivo) o cuándo se recuperó
+   (negativo). Sin ella, al unir dos copias de la cuenta es imposible saber si
+   un elemento que falta es nuevo en la otra copia o se borró aquí, y volvía. */
+const DLK=["songs","folders","lib","libFolders","favs","trash"];
+const dlIds=x=>{const o=new Set();DLK.forEach(k=>(x[k]||[]).forEach(e=>e&&e.id&&o.add(e.id)));return o};
+let DLB=dlIds(S);
+const dlBase=()=>{DLB=dlIds(S)};
+function dlTrack(){const c=dlIds(S),n=Date.now(),d=S.dl=S.dl||{};
+  DLB.forEach(id=>{if(!c.has(id))d[id]=n});c.forEach(id=>{if(d[id]>0)d[id]=-n});DLB=c}
+function dlJoin(a,b){const o=Object.assign({},a);Object.keys(b||{}).forEach(id=>{if(!o[id]||Math.abs(b[id])>Math.abs(o[id]))o[id]=b[id]});
+  const K=Object.keys(o);if(K.length>3000)K.sort((x,y)=>Math.abs(o[y])-Math.abs(o[x])).slice(3000).forEach(id=>delete o[id]);return o}
+/* Deja un estado coherente: nada borrado sigue en las listas, nada está a la vez
+   en su lista y en la papelera, y no hay copias repetidas en la papelera.
+   En la duda (borrado antiguo, sin memoria) se conserva lo que una canción usa. */
+function dlClean(X){const n=Date.now(),d=X.dl=X.dl||{};let ch=false;
+  const A=k=>Array.isArray(X[k])?X[k]:[],set=(k,v)=>{if(v.length!==A(k).length){X[k]=v;ch=true}};
+  A("songs").forEach(x=>{if(x&&d[x.id]>0&&(x.updated||0)>d[x.id]){d[x.id]=-x.updated;ch=true}});
+  DLK.forEach(k=>set(k,A(k).filter(x=>x&&!(d[x.id]>0))));
+  const LK={song:"songs",audio:"lib",folder:"folders"},seen=new Set();
+  const T=A("trash").slice().sort((a,b)=>(b.ts||0)-(a.ts||0)).filter(e=>{const id=e.data&&e.data.id;if(!id)return true;
+    const q=e.kind+":"+id;if(seen.has(q)){d[e.id]=n;return false}seen.add(q);return true});
+  const out=new Set();
+  ["song","audio","folder"].forEach(kd=>T.forEach(e=>{if(e.kind!==kd||!e.data)return;const id=e.data.id,L=A(LK[kd]),x=L.find(y=>y.id===id);if(!x)return;
+    const keep=d[id]<0?-d[id]>=(e.ts||0):kd==="song"?(x.updated||0)>(e.ts||0):kd==="audio"?A("songs").some(g=>(g.beats||[]).includes(id)):A("songs").some(g=>g.folder===id);
+    if(keep){d[e.id]=n;out.add(e.id)}else{X[LK[kd]]=L.filter(y=>y.id!==id);d[id]=n;e.ts=n}ch=true}));
+  const keepT=A("trash").filter(e=>T.includes(e)&&!out.has(e.id));set("trash",keepT);
+  /* referencias a cosas que ya no existen */
+  A("songs").forEach(g=>{if(g.folder&&d[g.folder]>0){g.folder="";ch=true}if(Array.isArray(g.beats))g.beats.forEach((b,i)=>{if(b&&d[b]>0){g.beats[i]=null;ch=true}})});
+  A("lib").forEach(l=>{if(l.folder&&d[l.folder]>0){l.folder="";ch=true}});
+  if(X.last&&d[X.last]>0){X.last=null;ch=true}
+  return ch}
+/* Copia restaurada: si la pide la persona, lo que trae vuelve a estar vivo. */
+function dlKeep(X,alive){const old=S.dl||{};
+  if(!alive){X.dl=dlJoin(X.dl||{},old);dlClean(X);return}
+  X.dl={};dlClean(X);const n=Date.now();dlIds(X).forEach(id=>{X.dl[id]=-n});X.dl=dlJoin(old,X.dl)}
+var abDirty=false;const save=()=>{S._mt=Date.now();if(GUEST)return;try{dlTrack()}catch(e){}try{localStorage.setItem(K2,JSON.stringify(S))}catch(e){try{saveFail()}catch(x){}}abDirty=true;trQ();try{window.lyricPush&&window.lyricPush()}catch(e){}try{window.lyricPubQ&&window.lyricPubQ()}catch(e){}};
 var FR={
 songs:"Chansons",audios:"Audios",artist:"Artiste",settings:"Réglages",search:"Chercher chansons, dossiers, réglages",filters:"Filtres",color:"Couleur",order:"Ordre",recent:"Plus récentes",old:"Plus anciennes",az:"A–Z",status:"État",any:"Tous",all:"Toutes",none:"Sans dossier",clear:"Effacer",folders:"Dossiers",newsong:"Nouvelle chanson",newfolder:"Nouveau dossier",empty:"Aucune chanson pour l’instant. Touche + pour créer la première.",nomatch:"Rien ne correspond à ta recherche.",open:"Ouvrir",del:"Supprimer",beat:"Beat",add:"Ajouter",sheet:"Feuille",delsheet:"Supprimer la feuille",untitled:"Sans titre",lyric:"Écris tes paroles ici…",tagsHint:"Les sections que tu insères apparaîtront ici.",
 tIntro:"Intro",tVerse:"Couplet",tChorus:"Refrain",tBridge:"Pont",tOutro:"Outro",info:"Infos de la chanson",genre:"Genre",producer:"Producteur du beat",key:"Tonalité",date:"Date",notes:"Notes",st0:"Brouillon",st1:"En cours",st2:"Terminée",aname:"Nom d’artiste",contact:"Contact",social:"Réseaux sociaux",bio:"Bio",local:"Enregistré sur cet appareil.",
@@ -3828,10 +3864,14 @@ async function restoreBackup(f){
     }
     if(z["cover/img"])await aput("cover-img",{ab:z["cover/img"].buffer,type:z["cover/type"]?TD.decode(z["cover/type"]):"image/png"});
     delete S2.bk;if(THEMES.includes(BK.theme))try{localStorage.setItem("cuaderno-theme",BK.theme)}catch(e){}
-    S2._mt=Date.now();S2._sy=0;localStorage.setItem(K2,JSON.stringify(S2));S=S2;try{window.lyricSyncFlush&&await window.lyricSyncFlush()}catch(e){}msg(t("restored2"));setTimeout(()=>location.reload(),600);
+    dlKeep(S2,true);S2._mt=Date.now();S2._sy=0;localStorage.setItem(K2,JSON.stringify(S2));S=S2;dlBase();try{window.lyricSyncFlush&&await window.lyricSyncFlush()}catch(e){}msg(t("restored2"));setTimeout(()=>location.reload(),600);
   }catch(e){msg(t("badBackup"))}
 }
 function purgeItem(it){
+  /* nunca se borra el archivo de algo que sigue en su lista */
+  const id=it.data&&it.data.id;if(it.kind==="audio"&&S.lib.some(l=>l.id===id))return;
+  if(it.kind==="song"&&S.songs.some(s=>s.id===id))return;
+  if(it.kind==="take"&&S.songs.some(s=>(s.takes||[]).some(k=>k.id===id)))return;
   if(it.kind==="audio")adel(it.data.id);
   else if(it.kind==="take")adel("take-"+it.data.id);
   else if(it.kind==="song")(it.data.takes||[]).forEach(k=>adel("take-"+k.id));
@@ -5294,7 +5334,7 @@ async function abRestore(i,ask){
   const o=(await aget("snaps"))||{list:[]},x=(o.list||[])[i];if(!x)return;
   if(ask&&!confirm(t("abRestoreQ")))return;
   await abSnap(true,"pre-restore");
-  try{const S2=JSON.parse(x.j);if(!S2||!Array.isArray(S2.songs))throw 0;S2._mt=Date.now();S2._sy=0;localStorage.setItem(K2,JSON.stringify(S2));S=S2;try{window.lyricSyncFlush&&await window.lyricSyncFlush()}catch(e){}msg(t("restored2"));setTimeout(()=>location.reload(),500)}catch(e){msg(t("badBackup"))}
+  try{const S2=JSON.parse(x.j);if(!S2||!Array.isArray(S2.songs))throw 0;dlKeep(S2,ask);S2._mt=Date.now();S2._sy=0;localStorage.setItem(K2,JSON.stringify(S2));S=S2;dlBase();try{window.lyricSyncFlush&&await window.lyricSyncFlush()}catch(e){}msg(t("restored2"));setTimeout(()=>location.reload(),500)}catch(e){msg(t("badBackup"))}
 }
 function msgAct(text,label,fn){toastShow("info",text,{act:fn,lb:label})}
 let abRemShown=false;
@@ -5306,7 +5346,7 @@ function abRemind(){
 const abHasC=j=>{try{const x=JSON.parse(j);return !!(x&&Array.isArray(x.songs)&&((x.songs||[]).length||(x.lib||[]).length||(x.folders||[]).length||(x.trash||[]).length))}catch(e){return false}};
 async function abUndoAuto(){
   ABM.skipT=ABM.autoT||Date.now();ABM.autoPend=0;abMeta();
-  try{const p=localStorage.getItem(KAB+":pre");if(p){const P=JSON.parse(p);P._mt=Date.now();P._sy=0;localStorage.setItem(K2,JSON.stringify(P));S=P;try{window.lyricSyncFlush&&await window.lyricSyncFlush()}catch(e){}}}catch(e){}
+  try{const p=localStorage.getItem(KAB+":pre");if(p){const P=JSON.parse(p);dlKeep(P,false);P._mt=Date.now();P._sy=0;localStorage.setItem(K2,JSON.stringify(P));S=P;dlBase();try{window.lyricSyncFlush&&await window.lyricSyncFlush()}catch(e){}}}catch(e){}
   location.reload();
 }
 async function abBoot(){
@@ -6083,7 +6123,8 @@ function tipCheck(){const T=TIP();if(!T.on)return;const d=new Date(),k=dayK(d),[
   if(T.how==="notif"&&"Notification" in window&&Notification.permission==="granted"){try{const o={body:t("lb"+n),tag:"lyr-tip",icon:(document.querySelector('link[rel="apple-touch-icon"]')||{}).href};if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(t("lt"+n),o));else new Notification(t("lt"+n),o);return}catch(e){}}
   const f=document.createElement("div");f.className="tipf";f.innerHTML=`<div style="position:relative">${tipCard(true)}<button class="ib sm x" data-a="tipx" aria-label="×">${ic("x")}</button></div>`;f.querySelector(".tipc").setAttribute("data-a","learntip");document.body.appendChild(f);setTimeout(()=>{if(f.isConnected)A.tipx()},14000)}
 document.addEventListener("click",e=>{const f=e.target.closest&&e.target.closest(".tipf .tipc");if(f)setTimeout(()=>A.tipx(),0)},true);
-purgeTrash();save();render();intro();setTimeout(tipCheck,2500);abBoot();Object.assign(A,EDA,EDB,EDC,STA,ROA);setTimeout(()=>{try{trChk()}catch(e){}},1500);slKick();karKick();
+if(GUEST){purgeTrash();save()}else try{localStorage.setItem(K2,JSON.stringify(S))}catch(e){}
+render();intro();setTimeout(tipCheck,2500);abBoot();Object.assign(A,EDA,EDB,EDC,STA,ROA);setTimeout(()=>{try{trChk()}catch(e){}},1500);slKick();karKick();
 if(S.last&&S.lib.some(l=>l.id===S.last))loadTrack(S.last,true);
 aget("cover-img").then(o=>o&&o.ab?csetImg(new Blob([o.ab],{type:o.type})).then(()=>{if(V.name==="covers")cdraw()}):0).catch(()=>{});
 </script>
@@ -6311,10 +6352,24 @@ const sb=()=>window.lyricSB||null;
 const ok=()=>typeof UID!=="undefined"&&UID&&typeof NSX!=="undefined"&&NSX!==":guest"&&sb();
 const has=x=>x&&((x.songs||[]).length||(x.folders||[]).length||(x.lib||[]).length);
 const write=x=>{try{localStorage.setItem(K2,JSON.stringify(x));return true}catch(e){return false}};
-const byId=(a,b,pick)=>{const m=new Map();(a||[]).forEach(x=>x&&m.set(x.id,x));(b||[]).forEach(x=>{if(!x)return;const o=m.get(x.id);m.set(x.id,o&&pick?pick(o,x):(o||x))});return [...m.values()]};
-function merge(R,L){const o=Object.assign({},R);
-  o.songs=byId(R.songs,L.songs,(r,l)=>((l.updated||0)>(r.updated||0)?l:r));
-  ["folders","lib","libFolders","trash","favs"].forEach(k=>o[k]=byId(R[k],L[k]));
+/* La base de datos reordena las claves: se compara siempre con las claves en orden. */
+const J=x=>JSON.stringify(x,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.keys(v).sort().reduce((o,q)=>(o[q]=v[q],o),{}):v);
+/* Foto de lo último que coincidía con la cuenta, para saber qué cambió aquí. */
+const LS1=["songs","folders","lib","libFolders","trash","favs"],SKIP=new Set([...LS1,"_mt","_sy","dl","st","xp","artist"]);
+let base=null,cv=null;
+const snap=x=>{const b={top:{},it:{},ord:{},art:J(x.artist||{})};Object.keys(x).forEach(k=>{if(!SKIP.has(k))b.top[k]=J(x[k])});
+  LS1.forEach(k=>{b.ord[k]=(x[k]||[]).map(e=>{if(e)b.it[k+e.id]=J(e);return e&&e.id}).join()});return b};
+/* Une la cuenta (R) con este dispositivo (L). Los borrados de los dos mandan
+   sobre la unión; en lo demás gana quien haya cambiado algo. */
+function merge(R,L,B){const o=Object.assign({},R);
+  LS1.forEach(k=>{const r=(R[k]||[]).filter(Boolean),l=(L[k]||[]).filter(Boolean),lm=new Map(l.map(x=>[x.id,x])),rm=new Map(r.map(x=>[x.id,x]));
+    const pick=id=>{const a=rm.get(id),b=lm.get(id);if(!a||!b)return a||b;const jb=J(b);if(J(a)===jb)return b;
+      if(k==="songs"&&(a.updated||0)!==(b.updated||0))return (b.updated||0)>(a.updated||0)?b:a;
+      return B&&B.it[k+id]!==jb?b:a};
+    const first=B&&B.ord[k]!==l.map(x=>x.id).join()?[l,r]:[r,l];
+    o[k]=[...new Set([...first[0],...first[1]].map(x=>x.id))].map(pick)});
+  o.dl=dlJoin(R.dl||{},L.dl||{});
+  if(B)Object.keys(L).forEach(k=>{if(!SKIP.has(k)&&J(L[k])!==B.top[k])o[k]=L[k]});
   o.xp=Math.max(R.xp||0,L.xp||0);
   try{const rs=R.st||{},ls=L.st||{};
     o.st=Object.assign({},rs,{d:Object.assign({},ls.d,rs.d),ms:Object.assign({},ls.ms,rs.ms),
@@ -6322,64 +6377,100 @@ function merge(R,L){const o=Object.assign({},R);
     if(rs.trEnd&&ls.trEnd)o.st.trEnd=1;else delete o.st.trEnd;
   }catch(e){}
   try{const ra=(R.artist||{}),la=(L.artist||{});
-    if(la.tex&&(+la.texAt||0)>=(+ra.texAt||0))o.artist=Object.assign({},ra,{tex:la.tex,texAt:la.texAt});
+    if(B&&J(la)!==B.art)o.artist=la;
+    else if(la.tex&&(+la.texAt||0)>=(+ra.texAt||0))o.artist=Object.assign({},ra,{tex:la.tex,texAt:la.texAt});
     else if(ra.tex)o.artist=Object.assign({},ra);
   }catch(e){}
+  dlClean(o);
   return o}
 /* Aplica el estado sincronizado sin recargar la página: normaliza, reaplica idioma/tamaño
    y redibuja la vista actual conservando el scroll. Si el editor está abierto no se
    redibuja bajo el usuario: el estado ya está en memoria y se verá al navegar. */
 const norm=()=>{S.songs=S.songs||[];S.folders=S.folders||[];S.lib=S.lib||[];S.artist=S.artist||{};S.trash=S.trash||[];S.libFolders=S.libFolders||[];S.eq=S.eq||[0,0,0];if(S.fs==null)S.fs=1;if(S.lang==null)S.lang=0;
   try{if(typeof V!=="undefined"&&S.filt){V.color=S.filt.color||"";V.st=S.filt.st||"";V.gen=S.filt.gen||"";V.fold=S.filt.fold||"";V.aud=S.filt.aud||"";V.qf=S.filt.qf||"";V.grp=S.grp!==false;V.view=S.view==="list"?"list":"cards";V.shelfOff=(S.shelfOff&&typeof S.shelfOff==="object")?S.shelfOff:{}}}catch(e){}};
+let openObj=null;
 const applyState=()=>{norm();try{if(S.last&&typeof MISS!=="undefined"&&MISS.has(S.last))S.last=null}catch(e){}
   try{if(typeof applyLang==="function")applyLang()}catch(e){}
   try{if(typeof applyFs==="function")applyFs()}catch(e){}
-  try{if(typeof V!=="undefined"&&V.name==="song")return;
+  try{if(typeof V!=="undefined"&&V.name==="song"){
+      /* canción abierta: se redibuja solo si la cuenta trae una versión más nueva */
+      const o=openObj,n=song();openObj=null;if(o&&o===n)return;if(n&&n._pc)return;if(!n){V.name="home";V.id=null}
+      if(typeof render==="function")render();return}
+    const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;
     const y=window.scrollY||0;if(typeof render==="function")render();window.scrollTo(0,y)}catch(e){}};
 async function sess(){try{const r=await sb().auth.getSession();const u=r&&r.data&&r.data.session&&r.data.session.user;return u&&u.id===UID}catch(e){return false}}
+const row1=async()=>{const {data,error}=await sb().from("user_data").select("data,updated_at").eq("user_id",UID).maybeSingle();if(error)throw error;return data};
+/* Trae la cuenta y la une con lo de aquí. Devuelve si queda algo por subir. */
+function join(row,first){
+  const R=row.data&&typeof row.data==="object"?row.data:{},had=has(S)||Object.keys(S.dl||{}).length>0;
+  const un=(S._mt||0)!==(S._sy||0)&&has(S);
+  try{dlTrack()}catch(e){}
+  if(had)try{localStorage.setItem(K2+":antes-sync",JSON.stringify(S))}catch(e){}
+  openObj=typeof V!=="undefined"&&V.name==="song"?song():null;
+  /* foto de la cuenta antes de unir: la unión puede retocar sus objetos */
+  const cl=x=>{const o=Object.assign({},x);delete o._mt;delete o._sy;return J(o)},Z=cl(R),nb=snap(R);
+  const M=had?merge(R,S,base):Object.assign({},R);if(!had){M.dl=Object.assign({},M.dl);dlClean(M)}
+  const diff=cl(M)!==Z;
+  cv=row.updated_at;const t0=Date.parse(cv)||1;M._sy=t0;M._mt=diff?Math.max(Date.now(),t0+1):t0;
+  S=M;dlBase();base=nb;write(M);applyState();
+  if(first)try{msg(TX[un&&diff?"merged":"pulled"][li()])}catch(e){}
+  return diff}
 async function push(){
   if(!ready||!ok()||busy){pend=true;return}
   if(!navigator.onLine){pend=true;return}
-  busy=true;pend=false;const mt=S._mt||Date.now();
-  try{const {error}=await sb().from("user_data").upsert({user_id:UID,data:S,updated_at:new Date(mt).toISOString()},{onConflict:"user_id"});
-    if(error)throw error;S._sy=mt;try{localStorage.setItem(K2,JSON.stringify(S))}catch(e){}
+  busy=true;pend=false;
+  try{
+    /* Solo se escribe si la cuenta sigue como la vimos. Si otro dispositivo la
+       cambió, primero se une y luego se sube: nunca se pisa a ciegas. */
+    let done=false;
+    for(let n=0;n<4&&!done;n++){
+      let mt=S._mt||Date.now();
+      /* nada nuevo desde la última subida confirmada */
+      if(cv&&mt===Date.parse(cv)){if(S._sy===mt){done=true;break}mt=S._mt=mt+1}
+      const at=new Date(mt).toISOString(),b=snap(S),v={data:S,updated_at:at};let hit=false;
+      if(cv){const {data,error}=await sb().from("user_data").update(v).eq("user_id",UID).eq("updated_at",cv).select("updated_at");if(error)throw error;hit=!!(data&&data.length)}
+      else{const {error}=await sb().from("user_data").insert(Object.assign({user_id:UID},v));if(error&&error.code!=="23505")throw error;hit=!error}
+      if(hit){cv=at;base=b;S._sy=mt;try{localStorage.setItem(K2,JSON.stringify(S))}catch(e){}done=true;break}
+      const r=await row1();if(r){if(!join(r)){done=true;break}}else{if(!(await sess()))throw 0;cv=null}
+    }
+    if(!done)throw 0;
     fails=0;if(failMsg){failMsg=false;try{msg(TX.ok[li()])}catch(e){}}
   }catch(e){pend=true;fails++;if(!failMsg){failMsg=true;try{msg(TX.fail[li()])}catch(x){}}}
-  busy=false;if(pend&&navigator.onLine){clearTimeout(tmr);tmr=setTimeout(push,Math.min(60000,8000*Math.pow(2,Math.min(fails,3))))}
+  busy=false;if(pend&&navigator.onLine){clearTimeout(tmr);tmr=setTimeout(push,fails?Math.min(60000,8000*Math.pow(2,Math.min(fails,3))):1500)}
 }
+/* Al volver a la app: si otro dispositivo cambió la cuenta, se une antes de seguir. */
+let seenAt=0;
+async function peek(){
+  if(!started){start();return}
+  if(!ready||!ok()||busy||!navigator.onLine||Date.now()-seenAt<15000)return;seenAt=Date.now();busy=true;let up=false;
+  try{const {data,error}=await sb().from("user_data").select("updated_at").eq("user_id",UID).maybeSingle();
+    if(!error&&data&&Date.parse(data.updated_at)!==Date.parse(cv||0)){const r=await row1();if(r)up=join(r)}}catch(e){}
+  busy=false;if(up||pend)push()}
 window.lyricPush=now=>{pend=true;clearTimeout(tmr);if(now)return push();tmr=setTimeout(push,3000)};
 async function start(){
   if(started||!ok())return;if(!navigator.onLine)return;started=true;
   if(!(await sess())){started=false;return}
   let row=null;
-  try{const {data,error}=await sb().from("user_data").select("data,updated_at").eq("user_id",UID).maybeSingle();if(error)throw error;row=data}
-  catch(e){started=false;return}
+  try{row=await row1()}catch(e){started=false;return}
+  seenAt=Date.now();
   const R=row&&row.data&&typeof row.data==="object"?row.data:null;try{if(!R)localStorage.setItem("lyricist-newacct:"+UID,"1")}catch(e){}
-  /* La decisión se basa en _sy (última subida confirmada), no solo en _mt:
-     un guardado de arranque puede adelantar _mt sin que haya cambios reales. */
-  const B={mt:S._mt||0,sy:S._sy||0,has:has(S)},rmt=R?(R._mt||Date.parse(row.updated_at)||1):0;
-  if(!R){ready=true;if(has(S)){S._mt=S._mt||Date.now();push()}return}
-  if(rmt>B.sy){
-    if(B.has&&(B.mt>B.sy||!B.sy)){
-      const M=merge(R,S);M._mt=Date.now();M._sy=0;
-      try{localStorage.setItem(K2+":antes-sync",JSON.stringify(S))}catch(e){}
-      S=M;write(M);ready=true;applyState();try{msg(TX.merged[li()])}catch(e){}push();return}
-    /* Nunca sustituir el estado local por el remoto a secas: las entradas
-       locales de la biblioteca (cuyos archivos viven en este dispositivo)
-       se unen con las remotas para que ninguna actualización ni otro
-       dispositivo haga desaparecer audios que aquí sí están. */
-    const N=has(S)?merge(R,S):Object.assign({},R);
-    N._mt=rmt;N._sy=rmt;
-    if(has(S))try{localStorage.setItem(K2+":antes-sync",JSON.stringify(S))}catch(e){}
-    S=N;write(N);ready=true;applyState();try{msg(TX.pulled[li()])}catch(e){}
-    if(has(S)&&(S.lib||[]).length!==(R.lib||[]).length)push();
-    return}
-  ready=true;if(pend||(S._mt||0)!==(S._sy||0))push();
+  if(!R){cv=row?row.updated_at:null;ready=true;if(has(S)){S._mt=S._mt||Date.now();push()}return}
+  let up=false;
+  if((Date.parse(row.updated_at)||1)===(S._sy||0)){
+    /* nadie más ha tocado la cuenta desde nuestra última subida */
+    cv=row.updated_at;base=snap(R);
+    if(dlClean(S)){dlBase();S._mt=Date.now();write(S);openObj=typeof V!=="undefined"&&V.name==="song"?song():null;applyState()}
+  }else up=join(row,true);
+  ready=true;
+  /* la caducidad de la papelera se aplica ya con los datos al día */
+  try{const n=S.trash.length;purgeTrash();if(S.trash.length!==n)save()}catch(e){}
+  if(up||pend||(S._mt||0)!==(S._sy||0))push();
 }
 window.lyricSyncStart=()=>{setTimeout(()=>{start()},300)};
 window.__syncReady=()=>ready;
 window.lyricSyncFlush=async()=>{if(!ready)return;clearTimeout(tmr);if(pend||(S._mt||0)!==(S._sy||0))await Promise.race([push(),new Promise(r=>setTimeout(r,3000))])};
 window.addEventListener("online",()=>{if(!started)start();else if(pend)push()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(()=>{try{peek()}catch(e){}},400)});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&ready&&(pend||(S._mt||0)!==(S._sy||0))){clearTimeout(tmr);push()}});
 try{sessionStorage.removeItem("lyricist_sync_rl");const m=sessionStorage.getItem("lyricist_sync_msg");if(m){sessionStorage.removeItem("lyricist_sync_msg");setTimeout(()=>{try{msg(TX[m][li()])}catch(e){}},2600)}}catch(e){}
 })();
