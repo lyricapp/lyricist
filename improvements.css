@@ -2910,3 +2910,9 @@ body.lkb-on #player,body.lkb-field #player{opacity:0!important;translate:0 48px;
 /* ni el reproductor salta hacia arriba con --kb mientras se esconde */
 html.kbup #player.lqd:not(.bub),body.kbo #player.lqd:not(.bub){bottom:calc(var(--nv,84px) - var(--lqOv))!important}
 html.kbup body.nonav #player.lqd:not(.bub),body.kbo.nonav #player.lqd:not(.bub){bottom:calc(8px + var(--sbot,0px))!important}
+/* La barra de exploración no hace scroll: es fija y el dedo sobre ella
+   (o sobre la pieza del reproductor) no desplaza la página de detrás.
+   Sin touch-action el navegador se quedaba el gesto y la página se
+   movía bajo la barra, como si la barra acompañara al reproductor. */
+#bar,#bar .nav,#bar .nav *,#player.lqd .lqp,#player.lqd .lqp *{touch-action:none!important}
+#bar{overscroll-behavior:none}

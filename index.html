@@ -13206,6 +13206,9 @@ function ui(force){
 const rest=(v,vy)=>{const a=pl.getBoundingClientRect().top;pl.style.transform="";S.prest=v;save();open(false);fit();const b=pl.getBoundingClientRect().top,d=a-b;
   if(!RMQ.matches&&Math.abs(d)>1){const o=Math.sign(d)*Math.min(7,Math.abs(d)*.12);pl.animate([{transform:`translateY(${d}px)`,easing:"cubic-bezier(.22,.8,.3,1)"},{transform:`translateY(${-o}px)`,offset:.55,easing:"ease-in-out"},{transform:`translateY(${o*.3}px)`,offset:.8,easing:"ease-in-out"},{transform:"none"}],{duration:460})}};
 on("#lqup",()=>rest(false));
+/* ni la barra ni la pieza desplazan la página: el gesto sobre ellas
+   no se convierte en scroll (Safari a veces ignora touch-action) */
+[$("#bar"),box].forEach(el=>{if(el)el.addEventListener("touchmove",e=>e.preventDefault(),{passive:false})});
 {let g=null,eat=0;const rng=()=>{const nv=$("#bar").offsetHeight,pb=parseFloat(getComputedStyle($("#bar")).paddingBottom)||0;return nv-24-pb};
  box.addEventListener("pointerdown",e=>{if(e.button||document.body.classList.contains("nonav")||e.target.closest(".lqs"))return;pl.getAnimations().forEach(a=>a.cancel());g={x:e.clientX,y:e.clientY,t:e.timeStamp,id:e.pointerId,on:false}},true);
  addEventListener("pointermove",e=>{if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x;let dy=e.clientY-g.y;
