@@ -2963,3 +2963,35 @@ body::before{top:calc(var(--fullh,100lvh)*-.14)!important;bottom:auto!important;
 body.lqon.lqrest:not(.nonav) #bar::before{
  -webkit-clip-path:inset(calc(100% - var(--lqb,8px) - var(--ph,122px) / 2) 0 0 0);
  clip-path:inset(calc(100% - var(--lqb,8px) - var(--ph,122px) / 2) 0 0 0)}
+
+/* Bordes como el botón «Mis trofeos» (.trhero) en reproductor y barra,
+   encajados como un solo mecanismo: la pieza del reproductor es la tapa
+   y la barra es la base. Mismo marco en las dos (1px dorado --texframe,
+   canto interior --texframe2, luz arriba, sombra abajo, base sólida de
+   3px y resplandor --texglow, cada modo con su tono), mismo radio (26)
+   y mismo ancho, así el borde inferior de la tapa cae sobre la base y
+   se lee una sola costura. El marco se pinta solo con sombras: no se
+   toca ni un tamaño ni una posición, así que al posar el reproductor
+   sobre la barra o devolverlo a su sitio nada cambia de geometría y
+   no hay sobresaltos; la barra queda quieta debajo y solo se descubre. */
+.lqp::after{box-shadow:
+ inset 0 0 0 1px var(--texframe),inset 0 0 0 2px var(--texframe2),
+ inset 0 1px 0 rgba(255,240,210,.65),inset 0 10px 14px -12px rgba(255,236,212,.5),
+ inset 0 -14px 20px -14px rgba(0,0,0,.6),inset 0 -1.5px 1px rgba(255,190,104,.7),
+ inset 1px 0 2px rgba(255,210,160,.4),inset -1px 0 2px rgba(255,204,140,.5)}
+#player.lqd:not(.bub){box-shadow:
+ 0 3px 0 color-mix(in srgb,var(--texframe) 50%,rgba(0,0,0,.5)),
+ 0 0 26px -14px var(--texglow)!important}
+#bar .nav,:root[data-theme="light"] #bar .nav,:root[data-theme="gray"] #bar .nav{
+ box-shadow:
+ inset 0 0 0 1px var(--texframe),inset 0 0 0 2px var(--texframe2),
+ inset 0 1px 0 rgba(255,240,210,.55),inset 0 -14px 20px -14px rgba(0,0,0,.55),
+ inset 0 -1.5px 1px rgba(255,186,112,.6),
+ 0 3px 0 color-mix(in srgb,var(--texframe) 50%,rgba(0,0,0,.5)),
+ 0 0 26px -14px var(--texglow)!important}
+/* el panel de más controles lleva el mismo marco: es parte de la tapa */
+#player.lqd .pb{box-shadow:
+ inset 0 0 0 1px var(--texframe),inset 0 0 0 2px var(--texframe2),
+ inset 0 1px 0 rgba(255,240,210,.6),inset 0 -14px 20px -14px rgba(0,0,0,.6),
+ 0 3px 0 color-mix(in srgb,var(--texframe) 50%,rgba(0,0,0,.5)),
+ 0 24px 44px -18px rgba(30,10,0,.8),0 0 26px -14px var(--texglow)}
