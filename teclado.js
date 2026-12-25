@@ -87,6 +87,8 @@ function beforeCursor(el){
   }
   return (el.value||"").slice(0,selRange(el)[0]);
 }
+/* el texto y sus marcas se desplazan juntos en .tw, no dentro de #ta */
+function scr(x){var p=x&&x.id==="ta"&&x.parentElement;return p&&p.classList.contains("tw")?p:x}
 function insert(txt){
   var el=target||ta();if(!el)return;
   if(numericField(el)&&el.id!=="ta")txt=txt.replace(/[^0-9.,-]/g,"");
@@ -96,7 +98,7 @@ function insert(txt){
     if(room<=0)return;
     txt=txt.slice(0,room);
   }
-  var st0=el.id==="ta"?el.scrollTop:null;
+  var st0=el.id==="ta"?scr(el).scrollTop:null;
   if(el.id==="ta"||el.isContentEditable){
     if(document.activeElement!==el)el.focus({preventScroll:true});
     var ok=false;
@@ -109,9 +111,9 @@ function insert(txt){
     setSel(el,a2+txt.length);
     try{el.dispatchEvent(new InputEvent("input",{bubbles:true,inputType:"insertText",data:txt}))}catch(e3){}
   }
-  if(st0!==null&&txt==="\n")el.scrollTop=st0;
+  if(st0!==null&&txt==="\n")scr(el).scrollTop=st0;
   afterType(txt);
-  if(st0!==null&&txt==="\n")el.scrollTop=st0;
+  if(st0!==null&&txt==="\n")scr(el).scrollTop=st0;
 }
 function del(){
   var el=target||ta();if(!el)return;
@@ -151,10 +153,11 @@ function afterType(txt){
   smartCaps();queueSug();queueLights();if(!keepCaret._r)keepCaret._r=requestAnimationFrame(function(){keepCaret._r=0;keepCaret()});
 }
 function keepCaret(){
-  try{var s=getSelection();if(s&&s.rangeCount){var r=s.getRangeAt(0).cloneRange();r.collapse(true);
-    var rc=r.getBoundingClientRect(),x=ta();
-    if(x&&rc.height>=0){var xr=x.getBoundingClientRect();
-      if(rc.bottom>xr.bottom-8)x.scrollTop+=rc.bottom-(xr.bottom-24)}}}catch(e){}
+  try{var x=ta(),rc=x&&window.caretR?caretR():null;if(!rc)return;
+    /* la hoja puede seguir por debajo del teclado: manda lo que quede más arriba */
+    var s=scr(x),xr=s.getBoundingClientRect(),lim=Math.min(xr.bottom,dock&&!dock.hidden?dock.getBoundingClientRect().top:1e9);
+    if(rc.bottom>lim-14)s.scrollTop+=rc.bottom-(lim-30);
+    else if(rc.top<xr.top)s.scrollTop+=rc.top-xr.top-10}catch(e){}
 }
 
 /* Rimas sin desplazar: foto de scroll/cursor antes de tocar y
@@ -169,11 +172,11 @@ function snapText(){
       var r2=document.createRange();r2.selectNodeContents(x);
       r2.setEnd(sel.getRangeAt(0).endContainer,sel.getRangeAt(0).endOffset);b=r2.toString().length;
     }}catch(e){}
-  return{st:x.scrollTop,a:a,b:b,wy:window.scrollY};
+  return{st:scr(x).scrollTop,a:a,b:b,wy:window.scrollY};
 }
 function restoreText(sn,keepCursor){
   if(!sn)return;var x=ta();if(!x)return;
-  if(x.scrollTop!==sn.st)x.scrollTop=sn.st;
+  if(scr(x).scrollTop!==sn.st)scr(x).scrollTop=sn.st;
   if(window.scrollY!==sn.wy)window.scrollTo(0,sn.wy);
   if(keepCursor&&sn.a!==null&&document.activeElement===x){
     try{var sel=getSelection(),cur=null;
@@ -191,7 +194,7 @@ function restoreText(sn,keepCursor){
         if(sn2&&en){rg.setStart(sn2[0],sn2[1]);rg.setEnd(en[0],en[1])}
         else{rg.selectNodeContents(x);rg.collapse(false)}
         sel.removeAllRanges();sel.addRange(rg);
-        if(x.scrollTop!==sn.st)x.scrollTop=sn.st;
+        if(scr(x).scrollTop!==sn.st)scr(x).scrollTop=sn.st;
       }}catch(e){}
   }
 }
@@ -582,15 +585,72 @@ function paint(){
   dock.innerHTML='<div class="sugwrap"></div>'+toolsHtml()+kbSetHtml()+'<div class="fmtwrap" hidden></div><div class="keys">'+keysHtml()+'</div>';
   paintSug();paintFmt();fitDock();
 }
+var kbOpenT=0,kbScroll0=null,kbScrollEl=null;
+function kbHoldScroll(el,st){
+  if(!el||st===null||st===undefined)return;
+  if(el.scrollTop!==st)el.scrollTop=st;
+  requestAnimationFrame(function(){if(document.contains(el)&&el.scrollTop!==st)el.scrollTop=st});
+}
 function showDock(v){
   if(!dock)build();
-  dock.hidden=!v;
-  document.body.classList.toggle("lkb-on",v&&isEditor(target));
-  document.body.classList.toggle("lkb-field",v&&!isEditor(target));
-  if(v){paint();requestAnimationFrame(fitDock)}
-  else document.documentElement.style.removeProperty("--lkbh");
+  var wasHidden=dock.hidden,x=ta(),sc=x?scr(x):null;
+  if(v){
+    /* Foto del scroll antes de mostrar: invocar el teclado no mueve
+       el texto ni un píxel; solo escribir lleva el cursor a la vista. */
+    if(wasHidden&&kbScroll0===null&&sc){kbScrollEl=sc;kbScroll0=sc.scrollTop}
+    dock.hidden=false;
+    document.body.classList.toggle("lkb-on",isEditor(target));
+    document.body.classList.toggle("lkb-field",!isEditor(target));
+    paint();fitDock();
+    if(wasHidden){
+      kbHoldScroll(kbScrollEl,kbScroll0);kbScroll0=null;kbScrollEl=null;
+      clearTimeout(kbOpenT);
+      if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){
+        dock.style.transform="";dock.style.transition="";
+      }else{
+        /* Entra deslizando desde abajo, sin tocar la geometría de la
+           hoja: nada se recoloca, solo el teclado se posa encima. */
+        dock.style.transition="none";
+        dock.style.transform="translateY(105%)";
+        void dock.offsetHeight;
+        dock.style.transition="transform .28s cubic-bezier(.22,1,.36,1)";
+        dock.style.transform="translateY(0)";
+        kbOpenT=setTimeout(function(){dock.style.transform="";dock.style.transition=""},300);
+      }
+    }
+  }else{
+    var st=sc?sc.scrollTop:null;
+    clearTimeout(kbOpenT);
+    dock.hidden=true;
+    document.body.classList.remove("lkb-on","lkb-field");
+    document.documentElement.style.removeProperty("--lkbh");
+    dock.style.transform="";dock.style.transition="";
+    /* Cerrar tampoco recoloca: si el desenfoque movió el scroll,
+       vuelve exactamente al punto en el que estaba al cerrar. */
+    kbHoldScroll(sc,st);
+  }
+}
+function hideDockSuave(){
+  if(!dock||dock.hidden){showDock(false);return}
+  clearTimeout(kbOpenT);
+  dock.style.transition="transform .24s cubic-bezier(.22,1,.36,1)";
+  dock.style.transform="translateY(110%)";
+  setTimeout(function(){showDock(false);
+    if(document.activeElement)document.activeElement.blur()},240);
 }
 var pressT=0,repT=0,longFired=false,resolvedBtn=null,resolvedAt=0,downDone=false,downChar="";
+var kbDrag=null,kbDraggedAt=0;
+/* Foto del texto antes de la tecla: si el toque acaba siendo un deslizamiento,
+   vuelve exactamente como estaba, tambien lo seleccionado y su formato. */
+function dragSnap(){
+  var x=ta();if(!x||!isEditor(target))return null;
+  try{return{t:x.textContent,f:JSON.stringify(sheet().fmt||[]),a:x.selectionStart,b:x.selectionEnd}}catch(e){return null}
+}
+function dragBack(sn){
+  var x=ta();if(!sn||!x||!isEditor(target))return false;
+  if(x.textContent===sn.t)return true;
+  try{textChanged(sn.t);sheet().fmt=JSON.parse(sn.f);edRender([sn.a,sn.b]);lm();grow();return x.textContent===sn.t}catch(e){return false}
+}
 function pressSolfeo(k,v){
   if(k==="dur"){dur=dur===v?"":v;paintKeys();return true}
   if(k==="alt"){alt=alt===v?"":v;paintKeys();return true}
@@ -611,6 +671,10 @@ function build(){
     /* Fuente y color personalizado necesitan su gesto nativo. */
     if(e.target.closest&&e.target.closest(".fmtwrap select,.fmtwrap input,.fmtwrap label"))return;
     e.preventDefault();
+    var kbBase=0;
+    try{var kbM=new DOMMatrixReadOnly(getComputedStyle(dock).transform);kbBase=Math.max(0,kbM.m42)}catch(err){}
+    clearTimeout(kbOpenT);
+    kbDrag={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,on:false,undo:false,snap:dragSnap(),base:kbBase,dy0:0};
     var b=e.target.closest("[data-k]");if(!b)return;
     /* El campo invisible decide la tecla; la lupa y la luz van a
        la elegida, para que lo que se ve sea lo que se escribe. */
@@ -626,6 +690,7 @@ function build(){
     else if(dk==="del"){del();downDone=true}
     else if(dk==="may"&&!e.repeat){if(mayLock){mayLock=false;may=false}else may=!may;paintKeys();downDone=true}
     else if(mode==="solfeo"&&pressSolfeo(dk,dv))downDone=true;
+    if(kbDrag)kbDrag.undo=downDone&&(dk==="ch"||dk==="space"||dk==="verso");
     if(b.dataset.k==="del"){
       pressT=setTimeout(function(){longFired=true;repT=setInterval(del,60)},420);
     }else if(b.dataset.k==="ch"&&ACC[b.dataset.v]){
@@ -642,6 +707,41 @@ function build(){
      iPhone ese aviso llega también al repintarse lo que hay bajo
      el dedo, y apagaba la lupa a mitad de toque. Solo cancela la
      pulsación larga; la lupa se va al soltar. */
+  /* Deslizar el teclado hacia abajo lo oculta, siguiendo el dedo;
+     si no llega, vuelve suave a su sitio. La letra que entró al
+     tocar se retira: el gesto era esconder, no escribir. */
+  dock.addEventListener("pointermove",function(e){
+    if(!kbDrag||e.pointerId!==kbDrag.id)return;
+    var dx=e.clientX-kbDrag.x,dy=e.clientY-kbDrag.y;
+    if(!kbDrag.on){
+      if(dy<14||dy<Math.abs(dx)*1.4)return;
+      kbDrag.on=true;kbDrag.dy0=dy;clearPress();hideLoupe();hideAcc();
+      dock.querySelectorAll(".hitpress").forEach(function(x){x.classList.remove("hitpress")});
+      if(!dragBack(kbDrag.snap)&&kbDrag.undo)del();
+      kbDrag.undo=false;downDone=false;downChar="";
+      dock.style.transition="none";
+    }
+    dock.style.transform="translateY("+Math.max(0,kbDrag.base+dy-kbDrag.dy0)+"px)";
+  });
+  function kbDragEnd(e){
+    if(!kbDrag||e.pointerId!==kbDrag.id)return;
+    var d=kbDrag;kbDrag=null;
+    if(!d.on)return;
+    kbDraggedAt=Date.now();
+    var dy=e.clientY-d.y,v=dy/Math.max(1,e.timeStamp-d.t);
+    if(e.type!=="pointercancel"&&(dy>64||(dy>28&&v>.45))){
+      dock.style.transition="transform .2s cubic-bezier(.22,1,.36,1)";
+      dock.style.transform="translateY(110%)";
+      setTimeout(function(){showDock(false);dock.style.transform="";dock.style.transition="";
+        if(document.activeElement)document.activeElement.blur()},200);
+    }else{
+      dock.style.transition="transform .24s cubic-bezier(.22,1,.36,1)";
+      dock.style.transform="translateY(0)";
+      setTimeout(function(){dock.style.transform="";dock.style.transition=""},250);
+    }
+  }
+  dock.addEventListener("pointerup",kbDragEnd);
+  dock.addEventListener("pointercancel",kbDragEnd);
   dock.addEventListener("pointerleave",function(){clearPress()});
   /* Respaldo táctil para Safari iOS: si un aviso de puntero se
      pierde, el toque real enciende la lupa igual, en cada toque.
@@ -656,6 +756,7 @@ function build(){
     dock.addEventListener(ev,function(){hideLoupe()},{passive:true});
   });
   dock.addEventListener("click",function(e){
+    if(Date.now()-kbDraggedAt<400)return;
     var pop=e.target.closest(".accpop button");
     if(pop){if(downChar)del();insert(pop.dataset.v);downChar="";hideAcc();return}
     hideAcc();
@@ -697,7 +798,7 @@ function build(){
     else if(k==="kblang"&&v){lang=v;if(mode==="solfeo")mode="letras";probCache={};paint()}
     else if(k==="dur"||k==="alt"||k==="oct"||k==="octshow"||k==="note"||k==="bar")pressSolfeo(k,v);
     else if(k==="tool"){
-      if(v==="hide"){showDock(false);if(document.activeElement)document.activeElement.blur()}
+      if(v==="hide"){hideDockSuave()}
       else if(v==="solfeo"){mode=mode==="solfeo"?"letras":"solfeo";paint()}
       else if(v==="kbset"){kbSet.open=!kbSet.open;paint()}
       else if(v==="lang"){lang=lang==="es"?"en":lang==="en"?"fr":"es";if(mode==="solfeo")mode="letras";probCache={};paint()}
@@ -824,7 +925,12 @@ function hook(){
 /* Armar ANTES del foco: si inputmode llega en focusin, iOS ya decidió
    abrir su teclado y coexisten. En pointerdown aún no hay foco. */
 document.addEventListener("pointerdown",function(e){
-  if(isField(e.target))arm(e.target);
+  if(isField(e.target)){
+    arm(e.target);
+    if(isEditor(e.target)&&(!dock||dock.hidden)){
+      var sc0=scr(e.target);kbScrollEl=sc0;kbScroll0=sc0.scrollTop;
+    }
+  }
 },true);
 document.addEventListener("focusin",function(e){
   if(isField(e.target))focusField(e.target);
