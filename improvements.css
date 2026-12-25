@@ -2949,3 +2949,17 @@ body.nonav:not(.lqon) #bar::before{display:none!important}
 /* la barra ya no proyecta la sombra oscura que formaba la franja */
 #bar .nav,:root[data-theme="light"] #bar .nav,:root[data-theme="gray"] #bar .nav{
  box-shadow:inset 0 0 0 1px rgba(224,156,96,.42),inset 0 -1.5px 1px rgba(255,186,112,.6),inset 0 1px 1px rgba(255,226,190,.35)!important}
+
+/* Un solo fondo: el que se ve bajo la lista de canciones.
+   1) La regla antigua ".nav,#bar{background:linear-gradient(--gtint…)}" pintaba el contenedor #bar.
+   2) body::before tiene top/bottom -14% pero height:var(--fullh): el fondo terminaba un 14% antes
+      del borde inferior y dejaba un escalón. Ahora llega hasta abajo.
+   3) #bar::before repite ese mismo fondo, con la misma geometría, solo para que las tarjetas no
+      asomen por debajo de la barra. Antes no se veía: "background:none!important" y "opacity:0". */
+body::before{top:calc(var(--fullh,100lvh)*-.14)!important;bottom:auto!important;height:calc(var(--fullh,100lvh)*1.28)!important}
+#bar,:root[data-theme="light"] #bar,:root[data-theme="gray"] #bar,html.stda #bar{background:none!important;box-shadow:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#bar::before,body.pdock #bar::before,html.stda #bar::before{top:calc(var(--fullh,100lvh)*-.14)!important;bottom:auto!important;height:calc(var(--fullh,100lvh)*1.14)!important;
+ background:var(--bgtop)!important;opacity:1!important;transition:none!important}
+body.lqon.lqrest:not(.nonav) #bar::before{
+ -webkit-clip-path:inset(calc(100% - var(--lqb,8px) - var(--ph,122px) / 2) 0 0 0);
+ clip-path:inset(calc(100% - var(--lqb,8px) - var(--ph,122px) / 2) 0 0 0)}
