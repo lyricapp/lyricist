@@ -594,6 +594,7 @@ function showDock(v){
   else document.documentElement.style.removeProperty("--lkbh");
 }
 var pressT=0,repT=0,longFired=false,resolvedBtn=null,resolvedAt=0,downDone=false,downChar="";
+var kbDrag=null,kbDraggedAt=0;
 function pressSolfeo(k,v){
   if(k==="dur"){dur=dur===v?"":v;paintKeys();return true}
   if(k==="alt"){alt=alt===v?"":v;paintKeys();return true}
@@ -614,6 +615,7 @@ function build(){
     /* Fuente y color personalizado necesitan su gesto nativo. */
     if(e.target.closest&&e.target.closest(".fmtwrap select,.fmtwrap input,.fmtwrap label"))return;
     e.preventDefault();
+    kbDrag={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,on:false,undo:false};
     var b=e.target.closest("[data-k]");if(!b)return;
     /* El campo invisible decide la tecla; la lupa y la luz van a
        la elegida, para que lo que se ve sea lo que se escribe. */
@@ -629,6 +631,7 @@ function build(){
     else if(dk==="del"){del();downDone=true}
     else if(dk==="may"&&!e.repeat){if(mayLock){mayLock=false;may=false}else may=!may;paintKeys();downDone=true}
     else if(mode==="solfeo"&&pressSolfeo(dk,dv))downDone=true;
+    if(kbDrag)kbDrag.undo=downDone&&(dk==="ch"||dk==="space"||dk==="verso");
     if(b.dataset.k==="del"){
       pressT=setTimeout(function(){longFired=true;repT=setInterval(del,60)},420);
     }else if(b.dataset.k==="ch"&&ACC[b.dataset.v]){
@@ -645,6 +648,40 @@ function build(){
      iPhone ese aviso llega también al repintarse lo que hay bajo
      el dedo, y apagaba la lupa a mitad de toque. Solo cancela la
      pulsación larga; la lupa se va al soltar. */
+  /* Deslizar el teclado hacia abajo lo oculta, siguiendo el dedo;
+     si no llega, vuelve suave a su sitio. La letra que entró al
+     tocar se retira: el gesto era esconder, no escribir. */
+  dock.addEventListener("pointermove",function(e){
+    if(!kbDrag||e.pointerId!==kbDrag.id)return;
+    var dx=e.clientX-kbDrag.x,dy=e.clientY-kbDrag.y;
+    if(!kbDrag.on){
+      if(dy<14||dy<Math.abs(dx)*1.4)return;
+      kbDrag.on=true;clearPress();hideLoupe();hideAcc();
+      dock.querySelectorAll(".hitpress").forEach(function(x){x.classList.remove("hitpress")});
+      if(kbDrag.undo){kbDrag.undo=false;del();downDone=false;downChar=""}
+      dock.style.transition="none";
+    }
+    dock.style.transform="translateY("+Math.max(0,dy-8)+"px)";
+  });
+  function kbDragEnd(e){
+    if(!kbDrag||e.pointerId!==kbDrag.id)return;
+    var d=kbDrag;kbDrag=null;
+    if(!d.on)return;
+    kbDraggedAt=Date.now();
+    var dy=e.clientY-d.y,v=dy/Math.max(1,e.timeStamp-d.t);
+    if(e.type!=="pointercancel"&&(dy>64||(dy>28&&v>.45))){
+      dock.style.transition="transform .2s cubic-bezier(.22,1,.36,1)";
+      dock.style.transform="translateY(110%)";
+      setTimeout(function(){showDock(false);dock.style.transform="";dock.style.transition="";
+        if(document.activeElement)document.activeElement.blur()},200);
+    }else{
+      dock.style.transition="transform .24s cubic-bezier(.22,1,.36,1)";
+      dock.style.transform="translateY(0)";
+      setTimeout(function(){dock.style.transform="";dock.style.transition=""},250);
+    }
+  }
+  dock.addEventListener("pointerup",kbDragEnd);
+  dock.addEventListener("pointercancel",kbDragEnd);
   dock.addEventListener("pointerleave",function(){clearPress()});
   /* Respaldo táctil para Safari iOS: si un aviso de puntero se
      pierde, el toque real enciende la lupa igual, en cada toque.
@@ -659,6 +696,7 @@ function build(){
     dock.addEventListener(ev,function(){hideLoupe()},{passive:true});
   });
   dock.addEventListener("click",function(e){
+    if(Date.now()-kbDraggedAt<400)return;
     var pop=e.target.closest(".accpop button");
     if(pop){if(downChar)del();insert(pop.dataset.v);downChar="";hideAcc();return}
     hideAcc();

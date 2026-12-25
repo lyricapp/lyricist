@@ -3349,3 +3349,13 @@ body:is(.edlock,.kbo,.lkb-on) .paper .tw #ta{position:relative!important;top:aut
 /* Modo claro: estos rótulos quedaban en crema sobre botón blanco y no se leían */
 :root[data-theme="light"] [data-a="pn"] :is(.i,.t,small),:root[data-theme="light"] .stk .pr>.pill.lb:not(.on) :is(.i,.t,small),
 :root[data-theme="light"] .bb .bh small,:root[data-theme="light"] .bb.tkb small,:root[data-theme="light"] .bb.tkb .i,:root[data-theme="light"] .bb .lcd.off .lcdt{color:#6b4326!important;filter:none;text-shadow:none}
+
+/* El scroll del texto no debe hacer parpadear el botón de tomas de voz:
+   la fila de beats/tomas va en su propia capa del compositor, aislada del
+   scroll de .tw, y el icono deja el drop-shadow (filtro que obligaba a
+   repintar la pieza en cada frame del desplazamiento). */
+.bt{transform:translateZ(0);backface-visibility:hidden;isolation:isolate}
+.bb.tkb .i{filter:none}
+.paper .tw{transform:translateZ(0)}
+/* Teclado: deslizar hacia abajo lo oculta, siguiendo el dedo. */
+#lkb{will-change:transform}
