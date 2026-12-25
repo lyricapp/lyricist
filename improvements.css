@@ -3068,3 +3068,51 @@ body.lqon.lqrest:not(.nonav) #bar::before{
  box-shadow:inset 0 0 0 1px var(--texframe2),inset 0 1px 0 rgba(255,246,230,.65),
   inset 0 -8px 12px -8px rgba(246,164,72,.6),0 0 16px -6px var(--texglow)}
 .qftab .pill.on .i{filter:drop-shadow(0 0 6px rgba(255,176,96,.9))}
+
+/* El signo + no se mueve nunca: heredaba la escala con muelle del
+   reproductor antiguo (body.pdock .plus .i{scale:1.174} con transición
+   de .6s), y al pulsar botones de la barra o del reproductor esa clase
+   se reevaluaba y el signo se animaba. Botón y signo quedan fijos en
+   todo estado, también al pulsar. */
+#bar .nav .plus,body.pdock #bar .nav .plus,
+#bar .nav .plus:active,body.pdock #bar .nav .plus:active{
+ transform:none!important;translate:none!important;scale:1!important;
+ transition:none!important;animation:none!important}
+#bar .nav .plus .i,body.pdock #bar .nav .plus .i,
+#bar .nav .plus:active .i,body.pdock #bar .nav .plus:active .i{
+ transform:none!important;translate:none!important;scale:1!important;
+ transition:none!important;animation:none!important}
+/* Marcado del reproductor que se nota mucho: el botón activo se llena
+   de ámbar luminoso con anillo y resplandor e icono oscuro, y el
+   inactivo baja un punto. Solo luz: ningún tamaño cambia. */
+#player.lqd.playing #lqplay,#player.lqd:not(.playing) #lqpause{
+ color:#4a2408;border-radius:99px;
+ background:radial-gradient(circle at 50% 112%,rgba(255,214,150,.95),transparent 58%),
+  radial-gradient(circle at 34% 12%,rgba(255,248,232,.95),transparent 50%),
+  linear-gradient(180deg,#ffc27d,#f58d3f);
+ box-shadow:inset 0 0 0 1.5px rgba(255,240,214,.95),inset 0 1px 1px rgba(255,252,244,.9),
+  0 0 0 2px rgba(255,176,96,.45),0 0 18px 2px rgba(255,160,70,.75)}
+#player.lqd:not(.playing) #lqplay svg,#player.lqd.playing #lqpause{opacity:.55}
+#player.lqd #lqrep{border-radius:99px}
+#player.lqd #lqrep.on{color:#4a2408;filter:none;
+ background:radial-gradient(circle at 50% 112%,rgba(255,214,150,.95),transparent 58%),
+  linear-gradient(180deg,#ffc27d,#f58d3f);
+ box-shadow:inset 0 0 0 1.5px rgba(255,240,214,.95),
+  0 0 0 2px rgba(255,176,96,.45),0 0 18px 2px rgba(255,160,70,.75)}
+#player.lqd .lqtg button.on{color:#4a2408;
+ background:radial-gradient(circle at 50% 112%,rgba(255,214,150,.95),transparent 58%),
+  linear-gradient(180deg,#ffc27d,#f58d3f);
+ box-shadow:inset 0 0 0 1.5px rgba(255,240,214,.95),
+  0 0 0 2px rgba(255,176,96,.4),0 0 16px 1px rgba(255,160,70,.7)}
+#player.lqd .lqtg button:not(.on){opacity:.55}
+#player.lqd #lqmore{border-radius:99px}
+#player.lqd.open #lqmore{color:#4a2408;
+ background:radial-gradient(circle at 50% 112%,rgba(255,214,150,.95),transparent 58%),
+  linear-gradient(180deg,#ffc27d,#f58d3f);
+ box-shadow:inset 0 0 0 1.5px rgba(255,240,214,.95),
+  0 0 0 2px rgba(255,176,96,.4),0 0 16px 1px rgba(255,160,70,.7)}
+/* y dentro del panel de más controles, igual de claro */
+#player.lqd .pb button.on,#player.lqd .pb .pill.on{color:#4a2408!important;
+ background:linear-gradient(180deg,#ffc27d,#f58d3f)!important;
+ box-shadow:inset 0 0 0 1.5px rgba(255,240,214,.95),
+  0 0 0 2px rgba(255,176,96,.4),0 0 16px 1px rgba(255,160,70,.7)!important}
