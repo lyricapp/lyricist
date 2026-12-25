@@ -79,9 +79,11 @@
       } catch (x) { return "masked|cross-origin"; }
     }
 
-    /* Registro manual de fallos conocidos (p. ej. micrófono): mismo canal,
+    /* Registro manual de fallos conocidos (p. ej. micrófono): mismo canal y
+       mismo tipo «error», el que la tabla admite; con otro se rechazaba y
+       además apagaba el vigilante,
        solo el nombre técnico del error, sin datos del usuario. */
-    window.lyricReport = function (kind, message) { send(kind || "app", message || "", "", null, null, ""); };
+    window.lyricReport = function (kind, message) { send("error", message || kind || "app", "", null, null, ""); };
 
     window.addEventListener("error", function (e) {
       try {
@@ -685,7 +687,8 @@ img,svg,canvas{-webkit-user-drag:none;user-drag:none}
 .rmode button.on{color:var(--fg);background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.04));box-shadow:0 4px 10px -4px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.16)}
 .rmode button.on .i{color:var(--ac)}
 .hn{font-size:.8rem;margin:4px 0 8px}.hn.warn{color:var(--ac)}
-.mhelp{display:flex;gap:10px;align-items:flex-start;margin:8px 0;padding:12px 14px;border-radius:16px;background:var(--surf);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);font-size:.82rem;line-height:1.5}.mhelp .i{flex:none;width:18px;height:18px;margin-top:2px;color:var(--w1)}
+.mhelp{display:flex;gap:10px;align-items:flex-start;margin:8px 0;padding:12px 14px;border-radius:16px;background:var(--surf);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);font-size:.82rem;line-height:1.5}.mhelp>.i{flex:none;width:18px;height:18px;margin-top:2px;color:var(--w1)}
+.mhelp>div{flex:1;min-width:0}.mhelp ol{margin:8px 0 0;padding-inline-start:1.3em}.mhelp li+li{margin-top:6px}.mhelp .row{margin-top:10px;gap:10px;flex-wrap:wrap}
 .mixc{margin:10px 0;padding:12px;border-radius:16px;background:var(--surf);display:grid;gap:8px}
 .mixr{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .mixr input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:120px;height:28px;margin:0;background:none;cursor:pointer}
@@ -2051,7 +2054,7 @@ recDevice:"Enregistrer avec l’appareil",importVoice:"Importer un audio",micNon
 trash:"Corbeille",trashEmpty:"La corbeille est vide.",trashNote:"Les éléments sont supprimés automatiquement après 30 jours.",restore:"Restaurer",delForever:"Supprimer définitivement",emptyTrash:"Vider la corbeille",sure:"Sûr ?",undo:"Annuler",redo:"Rétablir",versions:"Versions",versionsNote:"Copies automatiques de ce texte. Touche-en une pour la récupérer.",versionsEmpty:"Aucune version enregistrée pour l’instant.",oneSong:"Chanson",oneFolder:"Dossier",oneAudio:"Audio",movedTrash:"Déplacé dans la corbeille",restored:"Restauré",bubble:"Bulle",lines:"lignes",words:"mots",syll:"Syllabes",rhymes:"Rimes",rColors:"Couleurs",rOwn:"Les tiennes",rCons:"Riches",rAsso:"Assonances",rNone:"Écris un vers pour voir les rimes",wlang:"Langue d’écriture",auto:"Automatique",
 takes:"Prises de voix",take:"Prise",rec:"Enregistrer",stopRec:"Arrêter",withBeat:"Avec le beat",headphones:"Utilise un casque pour que le beat ne s’entende pas dans l’enregistrement.",micDenied:"Pas d’accès au micro. Active-le dans les réglages de l’appareil.",micBusy:"Le micro est occupé par une autre app. Ferme-la et appuie à nouveau sur enregistrer.",noTakes:"Aucune prise pour l’instant. Enregistre la première.",best:"Choisie",oneTake:"Prise de voix",expPdf:"Paroles en PDF",expZip:"Projet .zip",backup:"Sauvegarde",backupAll:"Enregistrer une sauvegarde",backupNote:"Comprend chansons, audios, prises et pochette. Garde-la hors de l’appareil.",restoreWarn:"Cela remplacera tout le contenu actuel de l’app. Continuer ?",restored2:"Sauvegarde restaurée",badBackup:"Fichier de sauvegarde non valide",pdfLatin:"Le PDF n’accepte que l’alphabet latin ; exporté en .txt",working:"Préparation…",sheets:"Feuilles",textLbl:"Texte",rhymeWith:"Rime avec",label:"Étiquette",labels:"Étiquettes",clearF:"Retirer les filtres",withTake:"Avec prises de voix",noAudio:"Sans audio",ordLines:"Plus de lignes",ordWords:"Plus de mots",showTime:"Afficher le temps",photoT:"Ajuster la photo",apply:"Appliquer",
 moodT:"Humeur",m_spark:"Inspiré",m_fire:"En feu",m_calm:"Calme",m_rain:"Mélancolique",m_bolt:"Plein d’énergie",m_music:"En création",m_block:"Bloqué",m_none:"Sans humeur",miniP:"Mini",expandP:"Agrandir",palAdd:"Ajouter une étiquette",palDel:"Supprimer l’étiquette",palNone:"Aucune étiquette. Ajoute-en une.",palDeleted:"Étiquette supprimée",rxLvl:"Niveau",rk0:"Apprenti",rk1:"Rimeur",rk2:"Troubadour",rk3:"Poète",rk4:"Maître",rk5:"Légende",rxUp:"Niveau supérieur !",rxThis:"Cette chanson",version:"Version",rights:"Tous droits réservés",
-acap:"A cappella",hintAcap:"Juste ta voix, sans beat. La prise la plus propre pour mixer ensuite.",hintBeat:"Le beat joue pendant l’enregistrement (décompte de 3). Avec un casque, la prise reste propre ; sans, le micro capte un peu le beat.",needBeat:"Charge un beat dans la chanson pour enregistrer avec ; sinon l’enregistrement sera a cappella.",micHelp:"Le micro n’a pas pu être utilisé. Autorise-le pour cette page et appuie à nouveau sur enregistrer. Sur Android : Réglages → Applications → Lyricist (ou Chrome) → Autorisations → Micro → Autoriser ; dans Chrome, touche aussi le cadenas près de l’adresse → Autorisations → Micro. Sur Safari : aA → Réglages du site web → Micro → Autoriser. Tu peux aussi enregistrer avec le dictaphone de l’appareil et importer l’audio.",mixT:"Écouter avec le beat",mixF:"Filtre de voix",fOff:"Désactivé",fSoft:"Doux",fPro:"Studio",mixBal:"Équilibre voix / beat",mixHint:"Nettoie les graves, le bourdonnement et les fuites du beat. Studio baisse aussi le niveau entre les phrases.",syncT:"Synchro",
+acap:"A cappella",hintAcap:"Juste ta voix, sans beat. La prise la plus propre pour mixer ensuite.",hintBeat:"Le beat joue pendant l’enregistrement (décompte de 3). Avec un casque, la prise reste propre ; sans, le micro capte un peu le beat.",needBeat:"Charge un beat dans la chanson pour enregistrer avec ; sinon l’enregistrement sera a cappella.",mixT:"Écouter avec le beat",mixF:"Filtre de voix",fOff:"Désactivé",fSoft:"Doux",fPro:"Studio",mixBal:"Équilibre voix / beat",mixHint:"Nettoie les graves, le bourdonnement et les fuites du beat. Studio baisse aussi le niveau entre les phrases.",syncT:"Synchro",
 m_love:"Amoureux",m_party:"En fête",m_sleepy:"Endormi",m_wink:"Taquin",m_groove:"Dans le groove",man:"Manuel",rnT:"Renommer",okT:"OK",faddT:"Ajouter des chansons",faddN:"Ajouter au dossier",faddNone:"Toutes tes chansons sont déjà ici.",fadded:"Ajouté au dossier",labAssign:"Attribuer une étiquette",kSlow:"Plus lent",kFast:"Plus rapide",
 stats:"Statistiques",trophies:"Trophées",trNew:"Nouveau trophée",stDone:"Terminées",stWords:"Mots",stStreak:"Jours d’affilée",stBeats:"Beats",stAct:"Activité",stActS:"Mots écrits",stTop:"Les plus travaillées",stLast:"Travaillées récemment",stLang:"Par langue",stState:"Par état",stNone:"Pas encore de données : écris un peu et reviens.",stNext:"avant le niveau",stMin:"min",stH:"h",stOther:"Autre",stToday:"Aujourd’hui",stUnl:"débloqués",lgEs:"Espagnol",lgEn:"Anglais",lgZh:"Chinois",lgAr:"Arabe",
 tr_first:"Premier vers",trd_first:"Crée ta première chanson",tr_w1k:"Plume",trd_w1k:"Écris 1 000 mots",tr_w10k:"Plume d’or",trd_w10k:"Écris 10 000 mots",tr_r25:"Rimeur",trd_r25:"Trouve 25 rimes",tr_r250:"Maître des rimes",trd_r250:"Trouve 250 rimes",tr_done1:"Terminée",trd_done1:"Marque une chanson comme terminée",tr_done10:"Album",trd_done10:"Termine 10 chansons",tr_str3:"Régularité",trd_str3:"Écris 3 jours d’affilée",tr_str7:"Inarrêtable",trd_str7:"Écris 7 jours d’affilée",tr_beat5:"Producteur",trd_beat5:"Aie 5 beats dans ta bibliothèque",tr_arch:"Architecte",trd_arch:"Utilise 5 sections dans une chanson",tr_poly:"Polyglotte",trd_poly:"Écris en 2 langues",tr_cover:"Pochettiste",trd_cover:"Donne une pochette à une chanson",tr_night:"Oiseau de nuit",trd_night:"Écris après minuit",tr_lvl5:"Vétéran",trd_lvl5:"Atteins le niveau 5",
@@ -3553,7 +3556,7 @@ async function takeFromFile(f){
     try{ensureCtx();const b=await new Promise((ok,no)=>ctx.decodeAudioData(ab.slice(0),ok,no));dur=b.duration}catch(e){}
     const id=uid(),type=f.type||"audio/mp4",ok=await aput("take-"+id,{ab,type});
     if(!ok){msgErr(t("notsaved"),()=>takeFromFile(f),t("retry"));return}
-    s.takes=s.takes||[];s.takes.push({id,name:t("take")+" "+(s.takes.length+1),dur,created:Date.now(),off:null,mime:type,chosen:false});s.updated=Date.now();save();V.micFail=false;render();msgOk(t("added"));
+    s.takes=s.takes||[];s.takes.push({id,name:t("take")+" "+(s.takes.length+1),dur,created:Date.now(),off:null,mime:type,chosen:false});s.updated=Date.now();save();V.mic="";render();msgOk(t("added"));
   }catch(e){msgErr(t("badfmt"),null,null,t("badfmtHint"))}
 }
 function setV(){
@@ -4767,12 +4770,28 @@ function scard(s){
 /* ---------- v27: grabación de voz (solo micrófono) y filtro de escucha ---------- */
 const MIX=()=>S.mix=Object.assign({f:1,bal:.5},S.mix||{});
 const MIC_ANDROID=/Android/i.test(navigator.userAgent||"");
-function micFail(e){
-  V.micFail=true;const n=(e&&e.name)||"Error";
-  try{window.lyricReport&&lyricReport("mic","mic:"+n+((e&&e.constraint)?" constraint="+e.constraint:""))}catch(x){}
-  const key=(n==="NotFoundError"||n==="OverconstrainedError")?"micNone":(n==="NotReadableError"||n==="AbortError")?"micBusy":(n==="NoAPI"||n==="NotSupportedError"||!window.isSecureContext)?"micApi":"micDenied";
-  msgErr(t(key));
-  if(V.modal==="takes")modal();
+/* El aviso de permiso lo pinta el navegador y a veces no sale: sitio bloqueado,
+   Android sin permiso para el navegador o navegador interno de otra app. No se
+   puede forzar, así que se averigua el caso y se explica qué hacer en cada uno. */
+const micPerm=async()=>{try{return await Promise.race([navigator.permissions.query({name:"microphone"}),new Promise(r=>setTimeout(r,300))])}catch(e){return null}};
+const micInApp=()=>instKind()==="app"||/; wv\)/.test(navigator.userAgent||"");
+async function micWhy(e,ms,tag){
+  const n=(e&&e.name)||"Error",p=await micPerm(),st=p?p.state:"";
+  const k=(n==="NotFoundError"||n==="OverconstrainedError")?"none":(n==="NotReadableError"||n==="AbortError")?"busy":micInApp()?"app":(n==="NoAPI"||n==="NotSupportedError"||!window.isSecureContext)?"api":(st==="prompt"&&ms>350)?"again":"off";
+  try{window.lyricReport&&lyricReport("mic","mic:"+(tag||"")+n+" "+k+" "+(st||"?")+" "+(ms<350?"sin-aviso":"con-aviso")+(isStandalone()?" instalada":"")+((e&&e.constraint)?" constraint="+e.constraint:""))}catch(x){}
+  /* si se permite desde los ajustes, el mensaje se retira solo */
+  if(p&&k==="off")p.onchange=()=>{if(p.state!=="denied"&&V.mic==="off"){V.mic="";if(V.modal==="takes")modal()}};
+  return k}
+/* mientras el permiso está en el aire: primero «pulsa Permitir»; si tarda, qué hacer si no se ve */
+function micWait(f){let on=1,a,b;micPerm().then(p=>{if(on&&!(p&&p.state==="granted")){a=setTimeout(()=>f("wait"),500);b=setTimeout(()=>f("slow"),7000)}});return()=>{on=0;clearTimeout(a);clearTimeout(b)}}
+const micTx=k=>t({none:"micNone",busy:"micBusy",api:"micApi",app:"micApp",again:"micAgain",wait:"micWait",slow:"micSlow"}[k]||"micOff");
+const micSteps=k=>k!=="off"&&k!=="slow"?[]:MIC_ANDROID?[t(isStandalone()?"micS1i":"micS1"),t("micS2"),t("micS3")]:[t(instKind()==="ios"?"micSios":"micSgen"),t("micS3")];
+function micCard(k){
+  const s=micSteps(k),u=location.host+location.pathname;
+  return `<div class="mhelp" role="status">${ic(k==="wait"?"mic":"warn")}<div><b>${micTx(k)}</b>${s.length?`<ol>${s.map(x=>`<li>${x}</li>`).join("")}</ol>`:""}${k==="app"?`<div class="row">${MIC_ANDROID?`<a class="pill" href="intent://${esc(u)}#Intent;scheme=https;package=com.android.chrome;end">${t("micOpen")}</a>`:""}${instCopyHTML()}</div>`:""}</div></div>`}
+async function micFail(e,ms){
+  V.mic=await micWhy(e,ms);
+  if(V.modal==="takes"){modal();const c=$("#modal .mhelp");if(c)c.scrollIntoView({block:"nearest"})}else msgErr(micTx(V.mic));
 }
 /* Micrófono robusto (Android incluido): escalera de restricciones, de las
    ideales a las mínimas. Algunos Android rechazan restricciones concretas
@@ -4827,9 +4846,10 @@ function takesModal(m){
   <div class="rmode"><button class="${TK.wb?"":"on"}" data-a="rwb" data-v="0">${ic("mic")}<span>${t("acap")}</span></button><button class="${TK.wb?"on":""}" data-a="rwb" data-v="1">${ic("wave")}<span>${t("withBeat")}</span></button></div>
   <p class="mut hn">${TK.wb?t("hintBeat"):t("hintAcap")}</p>${TK.wb&&!buf?`<p class="mut hn warn">${t("needBeat")}</p>`:""}
   <div class="row rcrow"><button class="recb${TK.rec?" on":""}" data-a="rec" aria-label="${t(TK.rec?"stopRec":"rec")}">${TK.rec?'<i class="sq"></i>':ic("mic")}</button><span class="rtm" id="rtm">${TK.rec?fmt((performance.now()-TK.t0)/1000):"0:00"}</span><label class="pill">${ic("plus")}${t("importVoice")}<input type="file" accept="audio/*" data-c="takein" hidden></label></div>
-  ${V.micFail?`<div class="mhelp">${ic("warn")}<div>${t("micHelp")}</div></div>`:""}
+  ${V.mic?micCard(V.mic):""}
   <div class="mixc"><b>${t("mixT")}</b><div class="mixr"><span class="mut">${t("mixF")}</span>${sg("mixf",[[0,t("fOff")],[1,t("fSoft")],[2,t("fPro")]],mx.f)}</div><div class="mixr"><span class="mut">${t("mixBal")}</span><input type="range" min="0" max="100" value="${Math.round(mx.bal*100)}" data-i="mixbal" aria-label="${t("mixBal")}"></div><p class="mut hn">${t("mixHint")}</p></div>
   ${ts.length?ts.map(takeRow).join(""):`<p class="mut">${t("noTakes")}</p>`}</div>`;
+  instWire(m);
 }
 function stopTake(){
   if(TK.au){try{TK.au.pause()}catch(e){}TK.au=null}
@@ -4841,14 +4861,20 @@ function stopTake(){
   TK.pid=null;TK.pb=false;TK.vg=null;setStud(false);
 }
 async function recStart(){
-  if(TK.rec||TK.cd)return;
-  const wbm=TK.wb&&buf;
-  let st;try{st=await micStream(wbm)}catch(e){micFail(e);return}
+  if(TK.rec||TK.cd||TK.ask)return;
+  const wbm=TK.wb&&buf,id=V.id,t0=performance.now(),had=V.mic;
+  TK.ask=1;V.mic="";
+  const end=micWait(k=>{V.mic=k;if(V.modal==="takes")modal()});
+  let st;try{st=await micStream(wbm)}catch(e){end();TK.ask=0;micFail(e,performance.now()-t0);return}
+  end();TK.ask=0;
+  /* el permiso puede llegar tarde, con el panel ya cerrado: no se graba a escondidas */
+  if(V.modal!=="takes"||V.id!==id){st.getTracks().forEach(x=>x.stop());V.mic="";return}
+  if(V.mic||had){V.mic="";modal()}
   const mt=micMime();
   let r;try{r=micRecorder(st,mt)}catch(e){st.getTracks().forEach(x=>x.stop());micFail(e);return}
   r.onerror=e=>{try{window.lyricReport&&lyricReport("mic","mic:recorder-"+((e&&e.error&&e.error.name)||"Error"))}catch(x){}try{recStop()}catch(x){}micFail((e&&e.error)||{name:"AbortError"})};
 
-  stopTake();TK.stream=st;TK.chunks=[];TK.off=null;TK.bs=false;TK.sid=V.id;V.micFail=false;
+  stopTake();TK.stream=st;TK.chunks=[];TK.off=null;TK.bs=false;TK.sid=V.id;
   if(wbm){ /* cuenta atrás de 3 tiempos */
     TK.cd=1;for(let i=3;i>0&&TK.cd;i--){const e=$("#rtm");if(e)e.textContent=String(i);try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}await new Promise(ok=>setTimeout(ok,650))}
     if(!TK.cd){st.getTracks().forEach(x=>x.stop());TK.stream=null;return}TK.cd=0;
@@ -4908,7 +4934,18 @@ acap:"A cappella|A cappella|清唱|بدون موسيقى|A cappella",
 hintAcap:"Solo tu voz, sin beat. Es la toma más limpia para mezclar después.|Just your voice, no beat. The cleanest take for mixing later.|只录人声，不带伴奏。最适合后期混音。|صوتك فقط بدون إيقاع. أنظف تسجيل للمزج لاحقاً.|Hanya suaramu tanpa beat. Rekaman paling bersih untuk dimixing.",
 hintBeat:"El beat suena mientras grabas (cuenta atrás de 3). Con auriculares queda limpio; sin ellos el micrófono recogerá parte del beat.|The beat plays while you record (3-count). With headphones it stays clean; without them the mic picks up some beat.|录音时播放伴奏（3拍倒数）。戴耳机更干净，否则麦克风会收进部分伴奏。|يعمل الإيقاع أثناء التسجيل (عد تنازلي 3). مع السماعات يبقى نظيفاً، وبدونها يلتقط الميكروفون جزءاً منه.|Beat diputar saat merekam (hitung mundur 3). Dengan headphone lebih bersih; tanpa itu mikrofon menangkap sebagian beat.",
 needBeat:"Carga un beat en la canción para grabar con él; si no, se grabará a cappella.|Load a beat in the song to record with it; otherwise it records a cappella.|请先在歌曲中加载伴奏，否则将清唱录制。|حمّل إيقاعاً في الأغنية للتسجيل معه، وإلا سيُسجَّل بدون موسيقى.|Muat beat di lagu untuk merekam bersamanya; jika tidak, direkam a cappella.",
-micHelp:"No se pudo usar el micrófono. Permítelo para esta página y vuelve a pulsar grabar. En Android: Ajustes → Aplicaciones → Lyricist (o Chrome) → Permisos → Micrófono → Permitir; en Chrome también puedes tocar el candado junto a la dirección → Permisos → Micrófono. En Safari: aA → Ajustes del sitio web → Micrófono → Permitir. También puedes grabar con la grabadora del dispositivo e importar el audio.|The microphone could not be used. Allow it for this page and press record again. On Android: Settings → Apps → Lyricist (or Chrome) → Permissions → Microphone → Allow; in Chrome you can also tap the padlock by the address → Permissions → Microphone. On Safari: aA → Website Settings → Microphone → Allow. You can also record with your device recorder and import the audio.|无法使用麦克风。请为此页面允许麦克风后再次点击录制。Android：设置 → 应用 → Lyricist（或 Chrome）→ 权限 → 麦克风 → 允许；也可在 Chrome 点地址栏旁的锁 → 权限 → 麦克风。Safari：aA → 网站设置 → 麦克风 → 允许。也可用设备录音机录制后导入。|تعذّر استخدام الميكروفون. اسمح به لهذه الصفحة ثم اضغط تسجيل مجدداً. في أندرويد: الإعدادات ← التطبيقات ← Lyricist (أو Chrome) ← الأذونات ← الميكروفون ← سماح؛ وفي Chrome يمكنك أيضاً لمس القفل بجانب العنوان ← الأذونات ← الميكروفون. في سفاري: aA ← إعدادات الموقع ← الميكروفون ← سماح. يمكنك أيضاً التسجيل بمسجل الجهاز واستيراد الملف.|Mikrofon tidak dapat dipakai. Izinkan untuk halaman ini lalu tekan rekam lagi. Di Android: Pengaturan → Aplikasi → Lyricist (atau Chrome) → Izin → Mikrofon → Izinkan; di Chrome bisa juga ketuk gembok di samping alamat → Izin → Mikrofon. Di Safari: aA → Pengaturan Situs Web → Mikrofon → Izinkan. Bisa juga merekam dengan perekam perangkat lalu impor.",
+micWait:"Pulsa «Permitir» en el aviso del micrófono.|Tap “Allow” in the microphone prompt.|请在麦克风提示中点按“允许”。|اضغط «السماح» في طلب إذن الميكروفون.|Ketuk “Izinkan” pada permintaan mikrofon.|Appuie sur « Autoriser » dans la demande d’accès au micro.",
+micSlow:"¿No te sale el aviso del permiso?|Can’t see the permission prompt?|没有看到权限提示？|ألا يظهر لك طلب الإذن؟|Permintaan izin tidak muncul?|Tu ne vois pas la demande d’autorisation ?",
+micOff:"El micrófono está bloqueado para Lyricist y el aviso ya no sale solo.|The microphone is blocked for Lyricist, so the prompt no longer appears.|Lyricist 的麦克风已被屏蔽，因此不再弹出提示。|الميكروفون محظور على Lyricist ولم يعد طلب الإذن يظهر.|Mikrofon diblokir untuk Lyricist, jadi permintaan izin tidak muncul lagi.|Le micro est bloqué pour Lyricist et la demande n’apparaît plus.",
+micAgain:"El aviso se cerró sin dar permiso. Pulsa grabar otra vez y elige «Permitir».|The prompt was closed without giving permission. Press record again and choose “Allow”.|提示已关闭但未授权。请再次点按录制并选择“允许”。|أُغلق الطلب دون منح الإذن. اضغط تسجيل مجدداً واختر «السماح».|Permintaan ditutup tanpa memberi izin. Tekan rekam lagi dan pilih “Izinkan”.|La demande s’est fermée sans autorisation. Appuie à nouveau sur enregistrer et choisis « Autoriser ».",
+micApp:"Estás en el navegador interno de otra app y no deja usar el micrófono. Abre Lyricist en tu navegador.|You’re in another app’s built-in browser, which doesn’t allow the microphone. Open Lyricist in your browser.|你正在其他应用的内置浏览器中，无法使用麦克风。请在浏览器中打开 Lyricist。|أنت داخل متصفح تطبيق آخر لا يسمح باستخدام الميكروفون. افتح Lyricist في متصفحك.|Kamu berada di peramban aplikasi lain yang tidak mengizinkan mikrofon. Buka Lyricist di perambanmu.|Tu es dans le navigateur intégré d’une autre app, qui bloque le micro. Ouvre Lyricist dans ton navigateur.",
+micOpen:"Abrir en Chrome|Open in Chrome|在 Chrome 中打开|افتح في Chrome|Buka di Chrome|Ouvrir dans Chrome",
+micS1:"En el navegador, toca el icono junto a la dirección → Permisos → Micrófono → Permitir.|In the browser, tap the icon next to the address → Permissions → Microphone → Allow.|在浏览器中点按地址旁的图标 → 权限 → 麦克风 → 允许。|في المتصفح، اضغط الأيقونة بجانب العنوان ← الأذونات ← الميكروفون ← السماح.|Di peramban, ketuk ikon di samping alamat → Izin → Mikrofon → Izinkan.|Dans le navigateur, touche l’icône près de l’adresse → Autorisations → Micro → Autoriser.",
+micS1i:"Abre Chrome → ⋮ → Configuración → Configuración de sitios → Micrófono → lyricist.es → Permitir.|Open Chrome → ⋮ → Settings → Site settings → Microphone → lyricist.es → Allow.|打开 Chrome → ⋮ → 设置 → 网站设置 → 麦克风 → lyricist.es → 允许。|افتح Chrome ← ⋮ ← الإعدادات ← إعدادات الموقع ← الميكروفون ← lyricist.es ← السماح.|Buka Chrome → ⋮ → Setelan → Setelan situs → Mikrofon → lyricist.es → Izinkan.|Ouvre Chrome → ⋮ → Paramètres → Paramètres des sites → Micro → lyricist.es → Autoriser.",
+micS2:"En Ajustes de Android → Aplicaciones → Chrome (o tu navegador) → Permisos → Micrófono → Permitir.|In Android Settings → Apps → Chrome (or your browser) → Permissions → Microphone → Allow.|在 Android 设置 → 应用 → Chrome（或你的浏览器）→ 权限 → 麦克风 → 允许。|في إعدادات Android ← التطبيقات ← Chrome (أو متصفحك) ← الأذونات ← الميكروفون ← السماح.|Di Setelan Android → Aplikasi → Chrome (atau perambanmu) → Izin → Mikrofon → Izinkan.|Dans Paramètres Android → Applications → Chrome (ou ton navigateur) → Autorisations → Micro → Autoriser.",
+micS3:"Vuelve aquí y pulsa grabar. También puedes importar un audio.|Come back here and press record. You can also import audio.|返回这里点按录制，也可以导入音频。|ارجع إلى هنا واضغط تسجيل. يمكنك أيضاً استيراد ملف صوتي.|Kembali ke sini dan tekan rekam. Kamu juga bisa mengimpor audio.|Reviens ici et appuie sur enregistrer. Tu peux aussi importer un audio.",
+micSios:"En Safari, toca el botón junto a la dirección → Ajustes del sitio web → Micrófono → Permitir.|In Safari, tap the button next to the address → Website Settings → Microphone → Allow.|在 Safari 中点按地址旁的按钮 → 网站设置 → 麦克风 → 允许。|في Safari، اضغط الزر بجانب العنوان ← إعدادات موقع الويب ← الميكروفون ← السماح.|Di Safari, ketuk tombol di samping alamat → Pengaturan Situs Web → Mikrofon → Izinkan.|Dans Safari, touche le bouton près de l’adresse → Réglages du site web → Micro → Autoriser.",
+micSgen:"En el navegador, pulsa el icono junto a la dirección → Micrófono → Permitir.|In the browser, click the icon next to the address → Microphone → Allow.|在浏览器中点击地址旁的图标 → 麦克风 → 允许。|في المتصفح، اضغط الأيقونة بجانب العنوان ← الميكروفون ← السماح.|Di peramban, klik ikon di samping alamat → Mikrofon → Izinkan.|Dans le navigateur, clique sur l’icône près de l’adresse → Micro → Autoriser.",
 mixT:"Escucha con beat|Listen with beat|伴奏试听|الاستماع مع الإيقاع|Dengar dengan beat",
 mixF:"Filtro de voz|Voice filter|人声滤波|فلتر الصوت|Filter suara",
 fOff:"Sin filtro|Off|关闭|بدون|Mati",fSoft:"Suave|Soft|柔和|خفيف|Lembut",fPro:"Estudio|Studio|录音棚|استوديو|Studio",
@@ -7590,7 +7627,9 @@ function openEditor(mode){
     else box.innerHTML=`<button class="pill" id="cxvrec">${icn("mic")}${cx("rec")}</button>`;
     const a=box.querySelector("#cxvrec"),b=box.querySelector("#cxvstop"),c=box.querySelector("#cxvrm");if(a)a.onclick=startRec;if(b)b.onclick=stopRec;if(c)c.onclick=()=>{if(st.vurl)URL.revokeObjectURL(st.vurl);st.voice=null;st.vurl="";vr()};bindPlayers(box)}
   async function startRec(){
-    let ms;try{ms=await micStream(true)}catch(e){try{window.lyricReport&&lyricReport("mic","mic:collab-"+((e&&e.name)||"Error"))}catch(x){}msgErr(cx("mic"));return}
+    if(TK.ask)return;TK.ask=1;const q0=performance.now(),end=micWait(k=>msg(micTx(k)+(k==="slow"?" "+micSteps(k)[0]:"")));
+    let ms;try{ms=await micStream(true)}catch(e){end();const k=await micWhy(e,performance.now()-q0,"collab-");msgErr(micTx(k),null,null,micSteps(k).join(" "));return}finally{end();TK.ask=0}
+    if(!$e("#cxvr")){ms.getTracks().forEach(x=>x.stop());return}
     let r;try{r=micRecorder(ms,micMime())}catch(e){ms.getTracks().forEach(x=>x.stop());try{window.lyricReport&&lyricReport("mic","mic:collab-"+((e&&e.name)||"Error"))}catch(x){}msgErr(cx("mic"));return}
     const ch=[],t0=Date.now();
     r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};

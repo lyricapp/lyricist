@@ -92,7 +92,19 @@ body.edlock .paper .tw #ta::after,body.edlock .paper .tw .mir::after,
 body.lkb-on .paper .tw #ta::after,body.lkb-on .paper .tw .mir::after,
 .paper #ta::after,.paper .mir::after{content:"";display:block;height:68dvh}
 body.edlock .paper .tw #ta,body.lkb-on .paper .tw #ta{padding-bottom:56px}
-#lkb{max-height:42dvh;overflow-y:auto;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:5px 7px calc(6px + env(safe-area-inset-bottom,0px));
+/* el alto de la tecla (--kh) sale del hueco real entre las filas que haya (--kr):
+   el teclado nunca se recorta ni se desplaza, ninguna fila queda fuera */
+#lkb{--kvh:1vh;--kh:clamp(34px,calc((52*var(--kvh) - 120px - env(safe-area-inset-bottom,0px))/var(--kr,4)),max(40px,min(5.6*var(--kvh),50px)));
+  background:var(--g2)}
+@supports (height:1dvh){#lkb{--kvh:1dvh}}
+/* solo con los ajustes abiertos hay más de lo que cabe */
+#lkb.ajs{max-height:calc(52*var(--kvh));overflow-y:auto}
+/* tumbado: rimas y herramientas comparten fila para dejar sitio a las teclas */
+@media (max-height:430px) and (orientation:landscape){
+  #lkb:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8px;align-items:center}
+  #lkb>*{grid-column:1/-1}#lkb>.sugwrap{grid-column:1}#lkb>.tools{grid-column:2}
+}
+#lkb{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:5px 7px calc(6px + env(safe-area-inset-bottom,0px));
   border-radius:28px 28px 0 0;background:linear-gradient(180deg,color-mix(in srgb,var(--g1) 42%,var(--g2)),var(--g2) 30%);
   box-shadow:0 -20px 44px -22px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.09);
   touch-action:manipulation;-webkit-user-select:none;user-select:none}
@@ -109,7 +121,7 @@ body.edlock .paper .tw #ta,body.lkb-on .paper .tw #ta{padding-bottom:56px}
 #lkb .tools button.on{background:linear-gradient(180deg,#ffa25e,#f47f3e);color:#2a1608}
 #lkb .krow{display:flex;gap:5px;margin-bottom:5px}
 #lkb .krow:last-child{margin-bottom:0}
-#lkb .krow button{flex:1 1 0;min-width:0;height:clamp(40px,5.6dvh,50px);border:0;border-radius:14px;background:rgba(255,255,255,.07);color:var(--fg);font:inherit;font-size:1.08rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+#lkb .krow button{flex:1 1 0;min-width:0;padding:0;justify-content:center;align-items:center;height:var(--kh);border:0;border-radius:14px;background:rgba(255,255,255,.07);color:var(--fg);font:inherit;font-size:1.08rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
 #lkb .krow button.wide{flex:1.4 1 0;font-size:.92rem;font-weight:700}
 #lkb .krow button.space{flex:3.6 1 0;display:flex;align-items:center;justify-content:center;padding:0}
 #lkb .space .wm2{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:600;font-size:1.02rem;letter-spacing:.14em;text-indent:.14em;
@@ -117,6 +129,7 @@ body.edlock .paper .tw #ta,body.lkb-on .paper .tw #ta{padding-bottom:56px}
 #lkb .krow button.verso{flex:1.6 1 0;background:linear-gradient(180deg,#f2788f,#e75477);color:#fff;font-weight:800;font-size:.98rem}
 #lkb .krow button.acc{color:var(--ac);font-weight:700}
 #lkb .krow button.on{outline:1.5px solid var(--ac);outline-offset:-1.5px}
+#lkb .krow button.note{flex-direction:column}
 #lkb .note b{display:block;font-size:1rem;line-height:1.1}
 #lkb .note small{display:block;font-size:.62rem;opacity:.62}
 #lkb .krow button.dur{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:3px 1px}
@@ -124,10 +137,11 @@ body.edlock .paper .tw #ta,body.lkb-on .paper .tw #ta{padding-bottom:56px}
 #lkb .krow button.dur small{font-size:.64rem;line-height:1;opacity:.78}
 #lkb .krow.solrow{gap:4px}
 #lkb .krow.solrow button{font-size:.95rem;padding:0 1px;overflow:hidden;white-space:nowrap}
-#lkb .krow.solrow button.bar{flex:1.5 1 0;font-size:.82rem;font-weight:700}
+#lkb .krow.solrow button.bar{flex:1.9 1 0;font-size:.76rem;font-weight:700}
 #lkb .accpop{position:absolute;display:flex;gap:5px;padding:6px;border-radius:18px;background:var(--g2);box-shadow:0 14px 34px -12px rgba(0,0,0,.8);z-index:2}
-#lkb .accpop button{width:44px;height:46px;border:0;border-radius:13px;background:rgba(255,255,255,.09);color:var(--fg);font:inherit;font-size:1.1rem}
-@media (max-height:640px){#lkb .krow button{height:42px}}
+#lkb .accpop button.sel{background:color-mix(in srgb,var(--ac) 45%,transparent)}
+#lkb .accpop button{padding:0;width:44px;height:46px;border:0;border-radius:13px;background:rgba(255,255,255,.09);color:var(--fg);font:inherit;font-size:1.1rem}
+
 
 /* Notas 2026-12-23: tarjetas desplegadas de tamaño normal.
    Botones principales intactos; lo desplegado, mucho más pequeño,
@@ -445,7 +459,7 @@ body.lkb-field #pubv,body.lkb-field #publ,body.lkb-field #cxed,body.lkb-field #r
   padding-bottom:calc(var(--lkbh,300px) + 32px)}
 /* Fuera del editor la fila de herramientas respira: idioma y ocultar */
 #lkb .tools button.hidekb{flex:1.4 1 0}
-#lkb .tools button{text-align:center}
+#lkb .tools button{justify-content:center}
 
 /* Colaboraciones privadas: la fila nunca estrangula el título.
    Antes chip + Cancelar dejaban el texto en una columna letra a letra
