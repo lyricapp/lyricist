@@ -257,8 +257,6 @@ h2{font-size:1.5rem;font-weight:700;margin:0;letter-spacing:-.01em}
 .card{background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:12px;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 .q,.fl input,.fl select,.nt,.nm,.shelf{min-height:44px}
 input[type=range]{height:44px;margin-block:-14px}
-.q,.fl input,.fl select,.nt,.nm,.shelf{min-height:44px}
-input[type=range]{height:44px;margin-block:-14px}
 .q,.fl input,.fl select,.nt{width:100%;background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:10px 14px;color:var(--fg)}
 @keyframes aura{0%,100%{box-shadow:0 0 0 1px rgba(255,122,198,.5),0 0 16px -2px rgba(255,122,198,.26)}25%{box-shadow:0 0 0 1px rgba(255,184,107,.5),0 0 16px -2px rgba(255,184,107,.26)}50%{box-shadow:0 0 0 1px rgba(94,230,214,.5),0 0 16px -2px rgba(94,230,214,.26)}75%{box-shadow:0 0 0 1px rgba(107,183,255,.5),0 0 16px -2px rgba(107,183,255,.26)}}
 .q:focus,.fl input:focus,.fl select:focus,.nt:focus{outline:none;box-shadow:none}
@@ -1035,7 +1033,6 @@ body.mlock{overflow:hidden}
 .fsw>.sw{overflow:visible}.fsw>button.sw::after{content:"";position:absolute;top:-7px;right:-7px;bottom:-7px;left:-7px}
 .pk input[type=color]{top:-11px;right:-11px;bottom:-11px;left:-11px;width:auto;height:auto}
 .fsw .sw.cus input{top:-7px;right:-7px;bottom:-7px;left:-7px;width:auto;height:auto}
-body.mlock:not(.kbo) #toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 10px)}
 body.mlock:not(.kbo) #toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 10px)}
 body.kbo #toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 66px)}
 body.kbo .ovc,body.kbo .tipf{bottom:calc(var(--kb,0px) + 12px)}
@@ -2698,7 +2695,7 @@ async function loadTrack(id,quiet,go){
     if(quiet){curId=null;if(S.last===id){S.last=null;save()}pUI();return}
     msgErr(t("gone"),()=>reUp(id),t("reup"));return}
   MISS.delete(id);S.last=id;save();
-  const l=cur();trRaw(ab,l);if(go&&TR.ok){bel.play().catch(()=>{})}trRaw(ab,l);if(go&&TR.ok){bel.play().catch(()=>{})}
+  const l=cur();trRaw(ab,l);if(go&&TR.ok){bel.play().catch(()=>{})}
   if(l&&l.video){try{vurl=URL.createObjectURL(new Blob([ab.slice(0)],{type:l.mime||"video/mp4"}));vid.src=vurl;vid.hidden=false}catch(e){}}
   try{const b=await new Promise((ok,no)=>ctx.decodeAudioData(ab.slice(0),ok,no));if(curId===id){buf=b;peaks=mkPeaks(b);const sv=pposAll()[id];if(sv>1&&sv<b.duration-1&&!go)pos=sv;if(go){if(!bel.paused)pos=natNow();start()}else trSync()}}catch(e){bel.pause();msgErr(t("badfmt"),null,null,t("badfmtHint"))}
   pUI();fit();
@@ -3859,7 +3856,7 @@ function recStop(){
 async function recDone(type){
   if(TK.stream)TK.stream.getTracks().forEach(x=>x.stop());
   const dur=TK.dur,off=TK.off,s=S.songs.find(x=>x.id===TK.sid),chunks=TK.chunks;TK.rec=null;TK.stream=null;
-  if(TK.bs&&playing)pause();TK.bs=false;setStud(false);setStud(false);
+  if(TK.bs&&playing)pause();TK.bs=false;setStud(false);
   const blob=new Blob(chunks,{type});
   if(blob.size&&s){
     const id=uid(),ab=await blob.arrayBuffer(),ok=await aput("take-"+id,{ab,type});
@@ -4806,7 +4803,6 @@ async function micStream(wbm){
   const md=navigator.mediaDevices;
   if(!md||!md.getUserMedia||!window.MediaRecorder)throw{name:"NoAPI"};
   if(navigator.audioSession)try{navigator.audioSession.type="auto"}catch(e){}
-  if(navigator.audioSession)try{navigator.audioSession.type="auto"}catch(e){}
   try{if(TK.stream){TK.stream.getTracks().forEach(x=>x.stop());TK.stream=null}}catch(e){}
   const ladder=[
     {audio:{echoCancellation:{ideal:!!wbm},noiseSuppression:{ideal:!!wbm},autoGainControl:{ideal:false},channelCount:{ideal:1},sampleRate:{ideal:48000}}},
@@ -4862,7 +4858,7 @@ function stopTake(){
   if(bgn)try{bgn.gain.value=1}catch(e){}
   if(TK.url){URL.revokeObjectURL(TK.url);TK.url=null}
   if(TK.pb&&playing)pause();
-  TK.pid=null;TK.pb=false;TK.vg=null;setStud(false);setStud(false);
+  TK.pid=null;TK.pb=false;TK.vg=null;setStud(false);
 }
 async function recStart(){
   if(TK.rec||TK.cd||TK.ask)return;
@@ -10649,7 +10645,7 @@ async function pcEnsure(id,path){
   if(!data){const r=await pcCli().storage.from("audios").download(path);if(r.error||!r.data)throw r.error||new Error("track");data=r.data}
   if(pcAudioUrl)URL.revokeObjectURL(pcAudioUrl);
   pcAudioUrl=URL.createObjectURL(data);pcAudioId=id;pcAudioPath=path;
-  pcAudio=new Audio(pcAudioUrl);pcAudio.preload="auto";pcAudio.volume=1;mediaOwn(pcAudio);mediaOwn(pcAudio);
+  pcAudio=new Audio(pcAudioUrl);pcAudio.preload="auto";pcAudio.volume=1;mediaOwn(pcAudio);
   const saved=pcPosAll()[id];
   pcAudio.addEventListener("loadedmetadata",()=>{try{if(saved&&saved.path===path&&saved.t>1&&saved.t<pcAudio.duration-1)pcAudio.currentTime=saved.t}catch(e){}pcPlayerPaint()});
   let lastSv=0;
