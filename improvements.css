@@ -3608,3 +3608,125 @@ html:root #modal .moodsh button.moodno:not(.nb1):not(.plus):not(.lk):not(.pri):n
 @keyframes mjBzV{0%,46%,100%{transform:scale(1) rotate(0)}52%{transform:scale(.9) rotate(-4deg)}60%{transform:scale(1.16) rotate(3deg)}68%{transform:scale(1.02) rotate(-2deg)}76%{transform:scale(1.06) rotate(0)}}
 html:root #modal .moodsh .mood .av,html:root[data-theme] #modal .moodsh .mood:has(.mj-fire) .av{background:none!important}
 @media (prefers-reduced-motion:reduce){.mj *{animation:none!important}}
+
+/* =====================================================================
+   0.3.9 · PERFIL con el material del reproductor, en bronce apagado
+   Cuatro piezas (tu tarjeta y tres grupos). Dentro, filas limpias con el
+   icono en su esfera y una sola línea fina: sin cajas dentro de cajas.
+   ===================================================================== */
+:root{--pf1:color-mix(in srgb,var(--q1) 38%,#1a0e07);--pf2:color-mix(in srgb,var(--q4) 25%,#150b06);
+  --pfl:rgba(255,222,184,.13)}
+:root[data-theme="light"]{--pf1:color-mix(in srgb,var(--q1) 62%,#3a1d0c);--pf2:color-mix(in srgb,var(--q4) 56%,#2c1408);--pfl:rgba(255,232,204,.2)}
+:root[data-theme="gray"]{--pf1:color-mix(in srgb,var(--q1) 50%,#1d1815);--pf2:color-mix(in srgb,var(--q4) 38%,#181310);--pfl:rgba(255,236,216,.14)}
+html:root[data-theme] body[data-view="artist"] :is(.pfh,.pfg,.gstcard){
+  --fg:#fff1de;--mut:#dcc0a4;--line:var(--pfl);--ac:#ffc98c;--ac2:#f0a468;--acf:#3a1c08;
+  --surf:rgba(255,226,192,.07);--surf2:rgba(255,226,192,.12);--pls:#38200f;--g2:#2d190d;--g1:#4a2a16;
+  --gtint:rgba(255,226,192,.1);--gtint2:rgba(255,226,192,.05);--gedge:rgba(255,222,184,.24);--ghi:rgba(255,240,220,.16);
+  color:var(--fg);border:0!important;border-radius:26px!important;
+  background:
+    radial-gradient(260px 90px at 8% -14px,rgba(255,226,190,.17),transparent 74%),
+    radial-gradient(240px 80px at 96% calc(100% + 14px),rgba(247,186,92,.17),transparent 74%),
+    linear-gradient(168deg,var(--pf1),var(--pf2) 82%)!important;
+  position:relative;
+  box-shadow:0 3px 0 color-mix(in srgb,var(--texframe) 50%,rgba(0,0,0,.5)),
+    0 22px 36px -24px rgba(0,0,0,.7),0 0 26px -14px var(--texglow)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body[data-view="artist"] .pfg{overflow:hidden;isolation:isolate;margin:18px 0 0;padding:0}
+body[data-view="artist"] .pfcap{margin:28px 18px -7px;font-size:.7rem;font-weight:700;letter-spacing:.14em;line-height:1.2;text-transform:uppercase;color:var(--mut)}
+
+/* el marco es el mismo del reproductor y de la barra: canto dorado doble, luz arriba y resplandor abajo */
+html:root[data-theme] body[data-view="artist"] :is(.pfh,.pfg,.gstcard)::after{content:"";position:absolute;inset:0;z-index:4;border-radius:inherit;pointer-events:none;background:none;opacity:1;transform:none;filter:none;
+  box-shadow:inset 0 0 0 1px var(--texframe),inset 0 0 0 2px var(--texframe2),
+    inset 0 1px 0 rgba(255,240,210,.6),inset 0 10px 14px -12px rgba(255,236,212,.42),
+    inset 0 -14px 20px -14px rgba(0,0,0,.55),inset 0 -1.5px 1px rgba(255,188,108,.65),
+    inset 1px 0 2px rgba(255,210,160,.34),inset -1px 0 2px rgba(255,204,140,.42)}
+/* --- tu tarjeta --- */
+html:root body[data-view="artist"] .pfh.hc{padding:30px 20px 22px;gap:8px;overflow:hidden}
+/* el color del ánimo sigue tiñendo la tarjeta, como una luz detrás de la foto */
+body[data-view="artist"] .pfh .pban{opacity:.5;-webkit-mask-image:linear-gradient(180deg,#000,rgba(0,0,0,.45) 38%,transparent 72%);mask-image:linear-gradient(180deg,#000,rgba(0,0,0,.45) 38%,transparent 72%)}
+body[data-view="artist"] .pfh .pban.nop i{background:radial-gradient(56% 60% at 50% 22%,var(--rc),transparent 74%)!important}
+body[data-view="artist"] .pfh .pfn{font-size:1.5rem;font-weight:700;letter-spacing:-.02em;margin-top:6px;color:var(--fg)}
+body[data-view="artist"] .pfh .role input{color:var(--fg)!important;opacity:.82;background:none!important;border:0!important;box-shadow:none!important}
+html:root[data-theme] body[data-view="artist"] .pfh .role input{background:none!important;box-shadow:none!important}
+html:root[data-theme] body[data-view="artist"] .pfh .mbd.mbig{background:radial-gradient(circle at 50% 110%,color-mix(in srgb,var(--rc) 46%,transparent),transparent 62%),#2a170c!important}
+body[data-view="artist"] .pfh .pfm{opacity:1;color:var(--mut)}
+html:root[data-theme] body[data-view="artist"] .pfs{display:flex;gap:0;margin:14px 0 2px}
+html:root[data-theme] body[data-view="artist"] .pfs span{flex:1 1 0;min-width:0;padding:4px;opacity:1;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;color:var(--mut);font-size:.76rem}
+html:root[data-theme] body[data-view="artist"] .pfs span+span{border-inline-start:1px solid var(--pfl)!important}
+body[data-view="artist"] .pfs b{font-size:1.4rem;font-weight:700;letter-spacing:-.02em;color:var(--fg);font-variant-numeric:tabular-nums}
+html:root body[data-view="artist"] .pfh .pfsoc:not(.nb1):not(.plus):not(.lk):not(.pri):not(.pri2):not(.gbtn):not(.gmb):not(.glk){background:none!important;border:0!important;box-shadow:none!important;margin:2px auto 0;min-height:44px;color:var(--mut);font-size:.86rem}
+body[data-view="artist"] .pfh .pfsoc[hidden]{display:none!important}
+
+/* --- filas --- */
+html:root[data-theme] body[data-view="artist"] .pfg>details.card.acc,
+html:root[data-theme] body[data-view="artist"] .pfg>.sgrp{
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--fg);position:relative;overflow:visible}
+html:root body[data-view="artist"] .pfg>details.acc>summary{min-height:66px;box-sizing:border-box;padding:11px 18px 11px 14px;gap:14px;border:0!important}
+html:root body[data-view="artist"] .pfg>*+*::before{content:"";position:absolute;z-index:1;top:0;inset-inline:70px 0;height:1px;background:var(--pfl);pointer-events:none;display:block}
+html:root body[data-view="artist"] .pfg>.pubhero+*::before{display:none}
+html:root body[data-view="artist"] .pfg>details.acc>summary:active{background:rgba(255,226,192,.07)}
+.pfg>details.acc>summary b{font-size:1rem;font-weight:600;letter-spacing:-.005em;color:var(--fg)}
+.pfg>details.acc>summary .sm1{display:flex;flex-direction:column;gap:1px}
+.pfg>details.acc>summary .sm1 .mut{font-size:.82rem;line-height:1.35;color:var(--mut)}
+.pfg>details.acc>summary .sm1 .mut:empty{display:none}
+.pfg>details.acc>summary .acv{width:.95rem;height:.95rem;opacity:.45;transition:transform .28s var(--ease,ease)}
+/* la esfera del icono, igual en todas */
+html:root body[data-view="artist"] .pfg>details.acc>summary>.i:first-child,
+html:root body[data-view="artist"] .pfg>details.acc>summary>.accic{
+  width:42px;height:42px;box-sizing:border-box;padding:11px;border-radius:50%;flex:none;display:block;color:#ffe6c4;
+  background:radial-gradient(circle at 50% 116%,rgba(255,186,116,.5),transparent 56%),radial-gradient(circle at 34% 8%,rgba(255,240,220,.34),transparent 50%),rgba(190,124,76,.26);
+  box-shadow:inset 0 0 0 1px rgba(255,216,174,.34),inset 0 1px 1px rgba(255,248,236,.4),0 4px 10px -5px rgba(30,12,2,.7)}
+.pfg>details.acc>summary>.accic .i{width:20px;height:20px;display:block}
+/* abierta: el contenido respira debajo, sin otra caja */
+html:root body[data-view="artist"] .pfg>details.acc>.accb{padding:4px 18px 24px;display:grid;gap:14px;animation:pfIn .26s ease both}
+@keyframes pfIn{from{opacity:0}to{opacity:1}}
+html:root body[data-view="artist"] .pfg>details.acc[open]>summary::after{content:none}
+
+/* la principal, encendida pero en oro tranquilo */
+html:root[data-theme] body[data-view="artist"] .pfg>.pubhero:not(.nb1):not(.plus):not(.lk):not(.pri):not(.pri2):not(.gbtn):not(.gmb):not(.glk){
+  position:relative;width:calc(100% - 24px);box-sizing:border-box;margin:12px 12px 6px;min-height:54px;border:0!important;border-radius:19px!important;color:#3a1c08!important;font-weight:650;font-size:1rem;
+  background:radial-gradient(circle at 26% -10%,rgba(255,248,232,.6),transparent 56%),linear-gradient(180deg,#efc48f,#d69454)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,238,212,.7),inset 0 -10px 14px -12px rgba(120,58,14,.5),0 8px 18px -12px rgba(20,8,0,.8)!important}
+html:root body[data-view="artist"] .pfg>.pubhero .i{color:#3a1c08}
+html:root[data-theme] body[data-view="artist"] .pfg>.pubhero:active{transform:scale(.985)!important;filter:brightness(.96)}
+/* Mis trofeos conserva su cojín, dentro de la pieza */
+html:root body[data-view="artist"] .pfg>.trhero{width:calc(100% - 24px);box-sizing:border-box;margin:6px 12px 8px;min-height:54px;border-radius:19px!important}
+html:root body[data-view="artist"] .pfg>.trhero+*::before,html:root body[data-view="artist"] .pfg>.trhero::before{display:none}
+
+/* --- lo de dentro: campos, píldoras y textos --- */
+html:root[data-theme] body[data-view="artist"] :is(.pfh,.pfg,.gstcard) .pill:not(.pri):not(.pri2){
+  min-height:42px;border:0!important;border-radius:999px!important;color:var(--fg)!important;
+  background:linear-gradient(180deg,rgba(255,226,192,.15),rgba(255,226,192,.075))!important;
+  box-shadow:inset 0 0 0 1px rgba(255,220,180,.22),inset 0 1px 1px rgba(255,240,220,.16)!important}
+html:root[data-theme] body[data-view="artist"] :is(.pfh,.pfg) .pill.xs{min-height:34px}
+html:root[data-theme] body[data-view="artist"] .pfg .pill.on:not(.pri):not(.pri2){color:#3a1c08!important;background:linear-gradient(180deg,#efc48f,#d69454)!important;box-shadow:inset 0 0 0 1px rgba(255,238,212,.7)!important}
+html:root[data-theme] body[data-view="artist"] .pfg .pill.on .i{color:#3a1c08!important}
+html:root[data-theme] body[data-view="artist"] .pfg .pill:not(.on) .i,html:root[data-theme] body[data-view="artist"] .pfh .pill .i{color:var(--ac)}
+html:root[data-theme] body[data-view="artist"] .pfg .pri{color:#3a1c08!important;border:0!important;background:linear-gradient(180deg,#efc48f,#d69454)!important;box-shadow:inset 0 0 0 1px rgba(255,238,212,.7),0 8px 18px -12px rgba(20,8,0,.8)!important}
+html:root[data-theme] body[data-view="artist"] .pfg :is(input:not([type=file]):not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select){
+  color:var(--fg)!important;border:0!important;border-radius:15px!important;min-height:48px;
+  background:rgba(14,6,2,.34)!important;box-shadow:inset 0 0 0 1px rgba(255,220,180,.15),inset 0 2px 5px -2px rgba(0,0,0,.5)!important}
+html:root[data-theme] body[data-view="artist"] .pfg :is(input,textarea,select):focus{outline:none;box-shadow:inset 0 0 0 1.5px var(--ac)!important}
+html:root[data-theme] body[data-view="artist"] .pfg ::placeholder{color:var(--mut);opacity:.75}
+html:root[data-theme] body[data-view="artist"] .pfg .fl{color:var(--mut);font-size:.84rem}
+html:root[data-theme] body[data-view="artist"] .pfg .mut{color:var(--mut);line-height:1.5}
+html:root[data-theme] body[data-view="artist"] .pfg p{margin:0}
+.pfg .row{gap:10px}
+html:root[data-theme] body[data-view="artist"] .gstcard{margin:18px 0 0;padding:20px}
+.pfg>details.acc>summary:focus-visible{outline:2px solid #ffe2b8;outline-offset:-4px;border-radius:22px}
+@media (prefers-reduced-motion:reduce){html:root body[data-view="artist"] .pfg>details.acc>.accb{animation:none}}
+.pfg .fl{margin:0!important;display:grid;gap:7px}
+html:root[data-theme] body[data-view="artist"] .pfg .colstats{gap:16px 4px;margin:2px 0 6px}
+html:root[data-theme] body[data-view="artist"] .pfg .colstat{background:none!important;border:0!important;box-shadow:none!important;padding:0 2px;color:var(--mut)}
+.pfg .colstat b{font-size:1.25rem;font-weight:700;color:var(--fg);font-variant-numeric:tabular-nums}
+.pfg .colstat>span{color:var(--mut)}
+.pfg .colsec{margin:0;padding:0}
+.pfg .colsec h4{margin:0 0 8px;font-size:.95rem;font-weight:650;color:var(--fg)}
+.pfg .colsec+.colsec{padding-top:16px;border-top:1px solid var(--pfl)}
+html:root[data-theme="light"] body[data-view="artist"] :is(.pfh,.pfg,.gstcard){--mut:#f0dac3}
+html:root[data-theme] body[data-view="artist"] .pfh .role input::placeholder{color:var(--mut)!important;opacity:.85}
+/* un solo botón no necesita marco alrededor (modo invitado) */
+html:root[data-theme] body[data-view="artist"] .pfg:not(:has(>:nth-child(2))):has(>.trhero){background:none!important;box-shadow:none!important;overflow:visible}
+html:root[data-theme] body[data-view="artist"] .pfg:not(:has(>:nth-child(2))):has(>.trhero)::after{display:none}
+html:root body[data-view="artist"] .pfg:not(:has(>:nth-child(2)))>.trhero{width:100%;margin:0}

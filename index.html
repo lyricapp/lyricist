@@ -3349,6 +3349,8 @@ function trophiesV(){
     if(window.lyricPublish)window.lyricPublish(true);
   }));
 }
+/* Perfil: tres piezas con el material del reproductor en lugar de doce tarjetas sueltas */
+const pfL=a=>a[S.lang|0]||a[1];
 function artistV(){
   const a=S.artist,f=(k,l,ty,ac)=>`<label class="fl">${t(l)}<input data-i="art:${k}" type="${ty||"text"}"${ac?` autocomplete="${ac}"`:""} value="${esc(a[k]||"")}"></label>`;
   const pro=(S.plan||{}).tier==="pro",mo=moodOf(),nS=S.songs.length,nD=S.songs.filter(x=>(+((x.info||{}).status)||0)>=2).length,nP=S.songs.filter(x=>+((x.info||{}).status)===3).length;
@@ -3361,17 +3363,20 @@ function artistV(){
   ${LST()?`<div class="pfs"><span><b>${(S.favs||[]).length}</b>${t("favT")}</span><span><b>${nS}</b>${t("songs")}</span></div>`:`<div class="pfs"><span><b>${nS}</b>${t("songs")}</span><span><b>${nD}</b>${t("st2")}</span><span><b>${nP}</b>${t("st3")}</span></div>`}
   ${window.folStat?window.folStat():""}
   <div class="row pfp"><label class="pill">${ic("camera")}${t(a.photo?"photoChange":"photoAdd")}<input type="file" accept="image/*" data-c="photo" hidden></label>${a.photo?`<button class="ib sm" data-a="photodel" aria-label="${t("photoDel")}">${ic("trash")}</button>`:""}</div></div>
-  ${GUEST?"":(window.colabAcc?colabAcc():((window.collabAcc?window.collabAcc():"")+(window.ixAcc?window.ixAcc():"")))}
-  ${GUEST?`<div class="card gstcard"><b>${t("gstOn")}</b><p class="mut">${t("gstProfD")}</p><div class="row"><button class="pri" data-a="gstgo">${ic("user")}${t("gstGo")}</button><button class="pill" data-a="gstexit">${t("gstExit")}</button></div></div>`:`<button class="pubhero" data-a="pubview">${ic("globe")}<span>Ver mi perfil público</span></button>`}
+  ${GUEST?`<div class="card gstcard"><b>${t("gstOn")}</b><p class="mut">${t("gstProfD")}</p><div class="row"><button class="pri" data-a="gstgo">${ic("user")}${t("gstGo")}</button><button class="pill" data-a="gstexit">${t("gstExit")}</button></div></div>`:""}
+  <div class="pfg">${GUEST?"":`<button class="pubhero" data-a="pubview">${ic("globe")}<span>${pfL(["Ver mi perfil público","View my public profile","查看我的公开主页","عرض ملفي العام","Lihat profil publikku","Voir mon profil public"])}</span></button>`}
   <button class="trhero" data-tex="${texSaved()}" data-a="tab" data-v="trophies">${ic("star")}<span>${esc(window.lzx?lzx("myT"):"Mis trofeos")}</span>${ic("next","flip")}</button>
-  ${window.pubAcc?window.pubAcc():""}
+  ${GUEST?"":(window.colabAcc?colabAcc():((window.collabAcc?window.collabAcc():"")+(window.ixAcc?window.ixAcc():"")))}
   ${GUEST?"":(window.socialAcc?window.socialAcc():"")}
-  ${window.favAcc?window.favAcc():""}
+  ${window.favAcc?window.favAcc():""}</div>
+  <p class="pfcap">${pfL(["Tu perfil","Your profile","你的主页","ملفك","Profilmu","Ton profil"])}</p>
+  <div class="pfg">${window.pubAcc?window.pubAcc():""}
   ${acc("me","user","personal",`${f("name","aname","text","name")}${f("handle","handle","text","username")}${f("country","country","text","country-name")}<label class="fl">${t("bio")}<textarea class="nt" data-i="art:bio">${esc(a.bio||"")}</textarea></label>`,[a.name,a.country].filter(Boolean).join(" · "))}
-  ${acc("ct","send","aContact",`${f("email","email","email","email")}${f("phone","phone","tel","tel")}${f("contact","contact")}${f("social","social")}`,a.email||"")}
-  ${acc("pl","star","plan",`<p class="mut">${t("planFreeTxt")}</p><div class="row"><button class="pri" data-a="upsell">${t("upsell")}</button><button class="pill" data-a="managesub">${t("manageSub")}</button><button class="pill" data-a="restorebuy">${t("restoreBuy")}</button></div><p class="mut">${t("payNote")}</p>`,t(pro?"planPro":"planFree"))}
+  ${acc("ct","send","aContact",`${f("email","email","email","email")}${f("phone","phone","tel","tel")}${f("contact","contact")}${f("social","social")}`,a.email||"")}</div>
+  <p class="pfcap">${pfL(["Tu cuenta","Your account","你的账户","حسابك","Akunmu","Ton compte"])}</p>
+  <div class="pfg">${acc("pl","star","plan",`<p class="mut">${t("planFreeTxt")}</p><div class="row"><button class="pri" data-a="upsell">${t("upsell")}</button><button class="pill" data-a="managesub">${t("manageSub")}</button><button class="pill" data-a="restorebuy">${t("restoreBuy")}</button></div><p class="mut">${t("payNote")}</p>`,t(pro?"planPro":"planFree"))}
   ${""&&acc("bi","file","billing",`${f("b_name","billName","text","name")}${f("b_tax","taxId")}${f("b_addr","address","text","street-address")}${f("b_city","city","text","address-level2")}${f("b_zip","zip","text","postal-code")}<p class="mut">${t("billNote")}</p>`,a.b_name||"")}
-  ${acc("pv","disk","privacy",`<p class="mut">${t("local")}</p><div class="row"><button class="pill" data-a="bk">${ic("down")}${t("backupAll")}</button><button class="pill dgr${V.cf==="wipe"?" on":""}" data-a="wipe">${ic("trash")}${V.cf==="wipe"?t("wipeSure"):t("wipe")}</button></div>${UID&&NSX!==":guest"?`<div class="row" style="margin-top:10px"><button class="pill" data-a="blklist">${ic("ban")}${t("blkList")}</button></div><p class="mut" style="margin-top:10px">${t("acctDelNote")}</p><div class="row"><button class="pill dgr${V.cf==="acctdel"?" on":""}" data-a="acctdel">${ic("trash")}${V.cf==="acctdel"?t("acctDelSure"):t("acctDel")}</button></div>`:""}`,"")}`;
+  ${acc("pv","disk","privacy",`<p class="mut">${t("local")}</p><div class="row"><button class="pill" data-a="bk">${ic("down")}${t("backupAll")}</button><button class="pill dgr${V.cf==="wipe"?" on":""}" data-a="wipe">${ic("trash")}${V.cf==="wipe"?t("wipeSure"):t("wipe")}</button></div>${UID&&NSX!==":guest"?`<div class="row" style="margin-top:10px"><button class="pill" data-a="blklist">${ic("ban")}${t("blkList")}</button></div><p class="mut" style="margin-top:10px">${t("acctDelNote")}</p><div class="row"><button class="pill dgr${V.cf==="acctdel"?" on":""}" data-a="acctdel">${ic("trash")}${V.cf==="acctdel"?t("acctDelSure"):t("acctDel")}</button></div>`:""}`,"")}</div>`;
   document.querySelectorAll("details.acc").forEach(d=>d.addEventListener("toggle",()=>{if(!d.isConnected)return;if(d.open){V.aacc=d.dataset.k;document.querySelectorAll("details.acc").forEach(o=>{if(o!==d&&o.open)o.open=false})}else if(V.aacc===d.dataset.k)V.aacc=null}));
 }
 async function takeFromFile(f){
