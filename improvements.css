@@ -3020,3 +3020,51 @@ body.lqon.lqrest:not(.nonav) #bar::before{
 #bar .nav .nb1.on .nbav{box-shadow:inset 0 0 0 1px #fff4e3,inset 0 -6px 8px -6px rgba(246,164,72,.9),
  0 0 16px -4px rgba(255,176,96,.95)}
 #bar .nav .nbav .avimg{filter:saturate(1.12) brightness(1.05)}
+
+/* Tarjetas de canciones y filtros especializados inspirados en el
+   reproductor y la barra de cristal: mismo marco dorado --texframe con
+   canto interior, luz cálida arriba, resplandor ámbar abajo y base
+   sólida, cada modo con su tono. Solo luz y borde: ni tamaños ni
+   posiciones cambian, y el texto conserva su contraste. */
+.card.glass:not(.on){
+ background:
+  radial-gradient(120px 46px at 8% -6%,rgba(255,226,190,.20),transparent 72%),
+  radial-gradient(110px 44px at 96% 104%,rgba(247,186,92,.22),transparent 72%),
+  radial-gradient(90px 36px at 4% 106%,rgba(238,160,70,.14),transparent 74%),
+  linear-gradient(140deg,color-mix(in srgb,#fff 11.5%,var(--gcs)),color-mix(in srgb,#fff 3%,var(--gcs)) 42%,color-mix(in srgb,#fff 7%,var(--gcs)));
+ border-color:var(--texframe2);
+ box-shadow:inset 0 0 0 1px var(--texframe2),inset 0 1px 0 rgba(255,240,210,.45),
+  inset 0 -14px 20px -14px rgba(0,0,0,.5),inset 0 -1.5px 1px rgba(255,190,104,.45),
+  0 3px 0 color-mix(in srgb,var(--texframe) 38%,rgba(0,0,0,.5)),
+  0 18px 34px -22px rgba(0,0,0,.75),0 0 26px -16px var(--texglow)}
+:root[data-theme="light"] .card.glass:not(.on){
+ background:
+  radial-gradient(120px 46px at 8% -6%,rgba(255,240,220,.55),transparent 72%),
+  radial-gradient(110px 44px at 96% 104%,rgba(247,186,92,.28),transparent 72%),
+  linear-gradient(140deg,color-mix(in srgb,#fff 95%,var(--g2)),color-mix(in srgb,#fff 60%,var(--g2)) 45%,color-mix(in srgb,#fff 82%,var(--g2)));
+ box-shadow:inset 0 0 0 1px var(--texframe2),inset 0 1px 0 rgba(255,252,246,.8),
+  inset 0 -14px 20px -14px rgba(140,84,40,.28),inset 0 -1.5px 1px rgba(255,190,104,.5),
+  0 3px 0 color-mix(in srgb,var(--texframe) 38%,rgba(90,50,20,.35)),
+  0 16px 30px -20px rgba(120,70,30,.35),0 0 26px -16px var(--texglow)}
+.card.glass .tile{box-shadow:inset 0 0 0 1px var(--texframe2),inset 0 1px 0 rgba(255,240,210,.5),
+ inset 0 -8px 12px -8px rgba(246,164,72,.55),0 8px 18px -8px rgba(0,0,0,.7),0 0 16px -8px var(--texglow)}
+/* la tabla de filtros como la base de la barra, y cada botón con su marco */
+.qftab{background:
+  radial-gradient(130px 50px at 98% 104%,rgba(206,124,46,.20),transparent 74%),
+  radial-gradient(110px 42px at 4% -8%,rgba(255,226,190,.14),transparent 72%),
+  var(--g2);
+ border-color:var(--texframe2);
+ box-shadow:inset 0 0 0 1px var(--texframe2),inset 0 1px 0 rgba(255,240,210,.4),
+  inset 0 -12px 16px -12px rgba(0,0,0,.45),
+  0 3px 0 color-mix(in srgb,var(--texframe) 38%,rgba(0,0,0,.5)),0 0 24px -16px var(--texglow)}
+.qftab .pill{border:1px solid var(--texframe2);
+ box-shadow:inset 0 1px 0 rgba(255,240,210,.4),inset 0 -8px 12px -8px rgba(0,0,0,.4),
+  inset 0 -1px 1px rgba(255,190,104,.4)}
+.qftab .pill.on{border-color:var(--texframe);
+ background:
+  radial-gradient(circle at 50% 112%,rgba(255,190,120,.55),transparent 56%),
+  radial-gradient(circle at 34% 12%,rgba(255,240,220,.45),transparent 48%),
+  linear-gradient(180deg,rgba(240,163,92,.34),rgba(240,163,92,.16));
+ box-shadow:inset 0 0 0 1px var(--texframe2),inset 0 1px 0 rgba(255,246,230,.65),
+  inset 0 -8px 12px -8px rgba(246,164,72,.6),0 0 16px -6px var(--texglow)}
+.qftab .pill.on .i{filter:drop-shadow(0 0 6px rgba(255,176,96,.9))}
