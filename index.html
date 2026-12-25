@@ -445,7 +445,7 @@ button:disabled,button[disabled]{opacity:.38;pointer-events:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .tw{position:relative}
 .mir{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;color:transparent;white-space:pre-wrap;overflow-wrap:break-word;overflow:hidden;border:0;box-sizing:border-box;z-index:0}
-.mir mark{color:transparent;background:hsl(var(--c) 78% 60%/.24);border-radius:7px;box-shadow:0 0 0 2px hsl(var(--c) 78% 60%/.24)}
+.mir mark{color:transparent;background:hsl(var(--c) 78% 60%/.24);border-radius:7px;box-shadow:0 0 0 2px hsl(var(--c) 78% 60%/.24);padding:0;margin:0;font:inherit;letter-spacing:inherit}
 .tw #ta{position:relative;z-index:1}
 .gut{position:absolute;top:0;bottom:0;inset-inline-end:10px;width:36px;pointer-events:none;z-index:2}
 .gut i{position:absolute;inset-inline-end:0;display:flex;align-items:center;gap:5px;height:18px;font-style:normal;font-size:.68rem;color:var(--mut);font-variant-numeric:tabular-nums}
@@ -3545,14 +3545,16 @@ function mir2(){
   const rc=S.rm!==false,sy=S.sy!==false;
   /* Estilo cacheado: getComputedStyle tras cada tecla forzaba recálculo de
      estilos; solo cambia con teclado, tamaño de texto, idioma o ancho */
-  const csKey=(document.body.classList.contains("kbo")?1:0)+"|"+JSON.stringify(sheet().style||{})+"|"+document.documentElement.dir+"|"+innerWidth;
+  const csKey=(document.body.classList.contains("kbo")?1:0)+"|"+JSON.stringify(sheet().style||{})+"|"+document.documentElement.dir+"|"+ta.clientWidth;
   if(mr._csKey!==csKey){mr._csKey=csKey;const cs=getComputedStyle(ta);
-    const SK=["fontFamily","fontSize","fontWeight","letterSpacing","paddingTop","paddingBottom","paddingLeft","paddingRight","direction","textAlign"];
+    const SK=["fontFamily","fontSize","fontWeight","fontStyle","letterSpacing","wordSpacing","lineHeight","paddingTop","paddingBottom","paddingLeft","paddingRight","direction","textAlign","textIndent","tabSize","hyphens","wordBreak","overflowWrap","whiteSpace"];
     mr._cs={};SK.forEach(k=>{mr._cs[k]=cs[k]});mr._cs.fontSizePx=parseFloat(cs.fontSize)||20;
     const sk=SK.map(k=>cs[k]).join("|");
-    if(mr._sk!==sk){mr._sk=sk;SK.forEach(k=>{mr.style[k]=cs[k]});mr.style.lineHeight="1.65";mr._h=null;mr._lh=null}}
+    if(mr._sk!==sk){mr._sk=sk;SK.forEach(k=>{mr.style[k]=cs[k]})}
+    mr.style.width=ta.clientWidth+"px";mr._lh=null
+    if(!mr._fr&&document.fonts&&document.fonts.ready){mr._fr=1;document.fonts.ready.then(()=>{const m=$("#mir");if(m){m._lh=null;m._csKey=null;mirror()}})}}
   const cs=mr._cs;
-  const meta=(rc||sy)?rmeta(ta.value):[],lines=ta.value.split("\n"),fm=sheet().fmt||[],lh=(parseFloat(cs.fontSize)||20)*1.65;
+  const meta=(rc||sy)?rmeta(ta.value):[],lines=ta.value.split("\n"),fm=sheet().fmt||[],lh=parseFloat(cs.lineHeight)||(parseFloat(cs.fontSize)||20)*1.65;
   let pos=0;
   if(!mr._hc||mr._hc.size>4000)mr._hc=new Map();
   const HS=lines.map((ln,i)=>{
@@ -3573,11 +3575,10 @@ function mir2(){
   /* Alturas cacheadas: solo se miden las líneas cambiadas (antes se leía
      offsetTop de todas y cada tecla forzaba un layout completo del espejo) */
   const padT=parseFloat(cs.paddingTop)||0;
-  /* Alturas sin forzar layout por tecla: las líneas cambiadas se estiman con
-     canvas (ancho de palabras) y se corrigen con medida exacta al pausar.
-     Leer offsetHeight tras cada tecla forzaba el layout completo del texto
-     largo y producía los tirones al escribir. */
-  if(mr._skW!==sk){mr._skW=sk;mr._cw=Math.max(40,ta.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0));
+  /* Canvas solo para estimar la fila del caret (caretEst); la canaleta
+     usa alturas exactas del espejo, abajo. */
+  const skW=(mr._sk||"")+"|"+ta.clientWidth;
+  if(mr._skW!==skW){mr._skW=skW;mr._cw=Math.max(40,ta.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0));
     if(!mr._ctx)mr._ctx=document.createElement("canvas").getContext("2d");
     mr._ctx.font=(cs.fontWeight||"400")+" "+cs.fontSize+" "+cs.fontFamily;try{mr._ctx.letterSpacing=cs.letterSpacing||"0px"}catch(e){}}
   const estRows=ln=>{const ctx=mr._ctx,cw=mr._cw||260;if(!ln)return 1;const sp=ctx.measureText(" ").width;let rows=1,cur=0;const ws=ln.split(" ");
@@ -3585,13 +3586,16 @@ function mir2(){
       if(k>0){if(cur+sp+w<=cw){cur+=sp+w;continue}rows++;cur=0}
       if(w<=cw)cur=w;else{const full=Math.floor(w/cw);rows+=full;cur=w-full*cw}}
     return rows};
-  const estH=ln=>estRows(ln)*lh;
   mr._padT=padT;mr._lhPx=lh;mr._estRows=estRows;
-  const schedExact=()=>{clearTimeout(mr._et);mr._et=setTimeout(()=>{mr._exact=true;mir2();mr._exact=false;if(document.body.classList.contains("kbo")&&typeof caretKeep==="function")caretKeep(null)},400)};
-  if(!mr._lh){mr._lh=[...mr.children].map(el=>el.offsetHeight)}
-  else if(mr._exact){mr._lh=[...mr.children].map(el=>el.offsetHeight)}
-  else if(!chg||mr._lh.length!==HS.length){mr._lh=HS.map((_,i)=>estH(lines[i]));schedExact()}
-  else if(chg.length){chg.forEach(i=>{mr._lh[i]=estH(lines[i])});schedExact()}
+  /* Alturas exactas del propio espejo, siempre: estimarlas por canvas
+     desincronizaba números y puntos en textos largos mientras se seguía
+     escribiendo (la corrección exacta se posponía y cada tecla la
+     reiniciaba), y las marcas invadían párrafos y espacios. Solo se leen
+     las líneas cambiadas; si cambia el número de líneas, una sola pasada
+     de lecturas tras un único recálculo de layout, sin escrituras entre
+     medias. */
+  if(!mr._lh||mr._lh.length!==HS.length){mr._lh=[...mr.children].map(el=>el.offsetHeight)}
+  else if(chg&&chg.length){chg.forEach(i=>{mr._lh[i]=mr.children[i].offsetHeight})}
   /* Canaleta persistente: un <i> por línea, actualizado solo si cambia
      (antes se reescribía todo el innerHTML en cada tecla) */
   if(!gt._els)gt._els=[];
