@@ -3116,3 +3116,73 @@ body.lqon.lqrest:not(.nonav) #bar::before{
  background:linear-gradient(180deg,#ffc27d,#f58d3f)!important;
  box-shadow:inset 0 0 0 1.5px rgba(255,240,214,.95),
   0 0 0 2px rgba(255,176,96,.4),0 0 16px 1px rgba(255,160,70,.7)!important}
+
+/* Las tres opciones del + como una sola pieza de cristal ámbar, en el
+   lenguaje del reproductor y la barra: marco dorado de «Mis trofeos»,
+   luz cálida arriba y resplandor abajo, cada modo con su tono. Nace
+   del botón + con un asentamiento suave y las opciones entran en
+   cascada; «Nueva canción» va encendida como el botón de reproducir.
+   Nada se sale de la pieza y el + sigue fijo. */
+#bar .barmenu .scr{background:rgba(24,10,2,.42);
+ -webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3)}
+#bar .menu{width:min(344px,calc(100vw - 28px));min-width:0;gap:9px;padding:11px;
+ bottom:calc(100% + 14px);border-radius:27px;color:var(--lqT);
+ background:
+  radial-gradient(150px 60px at 8% -4%,rgba(255,226,190,.42),transparent 72%),
+  radial-gradient(150px 56px at 96% 104%,rgba(247,186,92,.55),transparent 72%),
+  radial-gradient(120px 40px at 12% 106%,rgba(238,160,70,.4),transparent 74%),
+  linear-gradient(102deg,var(--q1),var(--q2) 34%,var(--q4) 72%,var(--q5));
+ -webkit-backdrop-filter:var(--lqBlur);backdrop-filter:var(--lqBlur);
+ box-shadow:inset 0 0 0 1px var(--texframe),inset 0 0 0 2px var(--texframe2),
+  inset 0 1px 0 rgba(255,240,210,.65),inset 0 -14px 20px -14px rgba(0,0,0,.6),
+  inset 0 -1.5px 1px rgba(255,190,104,.7),
+  0 3px 0 color-mix(in srgb,var(--texframe) 50%,rgba(0,0,0,.5)),
+  0 30px 54px -18px rgba(24,9,0,.85),0 0 34px -12px var(--texglow);
+ transform-origin:50% 100%;animation:lqMenuIn .46s cubic-bezier(.22,1,.36,1) both}
+@keyframes lqMenuIn{from{opacity:0;transform:translateX(-50%) translateY(26px) scale(.9)}
+ 60%{opacity:1}to{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
+#bar .menu>button,#bar .menu>label.mlbl{position:relative;justify-content:flex-start;
+ min-height:60px;padding:10px 18px 10px 13px;gap:14px;border:0;border-radius:19px;
+ font-size:1.02rem;font-weight:650;letter-spacing:-.01em;text-align:start;color:var(--lqT);
+ background:linear-gradient(180deg,rgba(255,226,192,.17),rgba(255,226,192,.08));
+ box-shadow:inset 0 0 0 1px rgba(255,220,180,.3),inset 0 1px 1px rgba(255,240,220,.35),
+  inset 0 -10px 14px -10px rgba(0,0,0,.45);
+ animation:lqOptIn .5s cubic-bezier(.22,1,.36,1) both;transition:transform .18s ease,filter .18s ease}
+#bar .menu>*:nth-child(1){animation-delay:.05s}
+#bar .menu>*:nth-child(2){animation-delay:.12s}
+#bar .menu>*:nth-child(3){animation-delay:.19s}
+@keyframes lqOptIn{from{opacity:0;transform:translateY(16px) scale(.96)}
+ to{opacity:1;transform:translateY(0) scale(1)}}
+#bar .menu>button .i,#bar .menu>label.mlbl .i{width:24px;height:24px;padding:9px;
+ border-radius:50%;color:#ffe9c9;box-sizing:content-box;
+ background:radial-gradient(circle at 50% 112%,rgba(255,190,120,.8),transparent 54%),
+  radial-gradient(circle at 34% 12%,rgba(255,240,220,.65),transparent 48%),
+  rgba(190,120,68,.5);
+ box-shadow:inset 0 0 0 1px rgba(255,214,170,.55),inset 0 1px 1px rgba(255,248,236,.8),
+  0 4px 10px -4px rgba(40,16,2,.7)}
+#bar .menu>.pri{color:#4a2408;
+ background:radial-gradient(circle at 50% 118%,rgba(255,222,168,.95),transparent 60%),
+  radial-gradient(circle at 30% 8%,rgba(255,250,238,.9),transparent 52%),
+  linear-gradient(180deg,#ffc987,#f58d3f);
+ box-shadow:inset 0 0 0 1.5px rgba(255,242,220,.95),inset 0 1px 1px rgba(255,252,244,.95),
+  inset 0 -12px 16px -12px rgba(146,64,8,.55),
+  0 0 0 2px rgba(255,176,96,.4),0 10px 24px -8px rgba(245,141,63,.8),0 0 26px -4px rgba(255,160,70,.75)}
+#bar .menu>.pri .i{color:#4a2408;background:rgba(255,244,224,.5);
+ box-shadow:inset 0 0 0 1px rgba(255,252,244,.9),0 3px 8px -3px rgba(120,52,4,.55)}
+#bar .menu>button:active,#bar .menu>label.mlbl:active{transform:scale(.975);filter:brightness(1.12)}
+@media (prefers-reduced-motion:reduce){#bar .menu,#bar .menu>*{animation:none}}
+@media (prefers-reduced-transparency:reduce){#bar .menu{background:#7a451f}}
+
+/* Todos los botones: fuera dobles rebotes. El muelle de la casa
+   (--sp, con sobrepaso 1.22) pasa a una curva suave sin sobrepaso,
+   así nada rebota dos veces al asentarse. Al pulsar, un solo
+   hundimiento tenue y elegante que vuelve sin sobresalto; el +
+   sigue totalmente fijo y el teclado conserva su respuesta al toque. */
+:root{--sp:cubic-bezier(.22,1,.36,1)}
+@keyframes lqPress{0%{scale:1}45%{scale:.985}100%{scale:1}}
+button:active:not(#bar .plus):not(.lkb button):not(#lkb button),
+#bar .menu>label.mlbl:active{animation:lqPress .3s cubic-bezier(.22,1,.36,1)}
+.shelf:active,.lrow:active,.nbc:active,.hd .hdtop .avbtn:active,
+#bar .menu>button:active,#bar .menu>label.mlbl:active{transform:none}
+#bar .menu>button:active,#bar .menu>label.mlbl:active{filter:brightness(1.08)}
+@media (prefers-reduced-motion:reduce){button:active,#bar .menu>label.mlbl:active{animation:none}}
