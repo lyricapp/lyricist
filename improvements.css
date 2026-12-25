@@ -3383,4 +3383,23 @@ body.lkb-on .paper .tw{scroll-padding-block:12px calc(var(--lkbh,300px) + 76px)}
    mismo degradado de la app, así debajo nunca asoma negro. Solo en
    standalone; en el navegador nada cambia. */
 html.stda{background:var(--bgtop)}
-html.stda body::before,html.stda #player.lqd:not(.bub),html.stda #bar{opacity:.99}
+html.stda body::before{opacity:.99}
+/* Raiz del corte: WebKit limita el lienzo de cada capa fija (y de sus hijas) al alto
+   que declara iOS, 59 px menos que la pantalla (RenderLayerBacking::updateCompositedBounds).
+   Solo deja de hacerlo si la capa o un ancestro tiene transform; la opacidad no influye y
+   ademas apagaba el desenfoque del cristal. Transform identidad: no mueve nada.
+   En #bar va en sus piezas y no en el contenedor, porque #bar::before es fixed. */
+html.stda #player.lqd:not(.bub),html.stda #bar .nav,html.stda #bar::before{transform:translateZ(0)}
+
+/* Pagina de texto en la app instalada: el reproductor no cruza la linea de corte de iOS.
+   iOS declara --fbot px menos que la pantalla y en esta pagina, que esta fija, deja de pintar
+   ahi. Dos medidas independientes:
+   1) la pieza termina siempre por encima de esa linea (--lqgap), asi que no hay nada que cortar;
+   2) documento y cuerpo miden la pantalla entera, como en las secciones donde no ocurre. */
+/* la linea esta a la altura de la zona de la hora; --fbot puede valer 0 si innerHeight ya da la pantalla entera */
+html.stda{--lqgap:max(calc(8px + var(--sbot,0px)),calc(var(--fbot,0px) + 4px),calc(env(safe-area-inset-top,0px) + 4px))}
+html.stda body.nonav #player.lqd:not(.bub){top:calc(var(--fullh,100lvh) - var(--ph,122px) - var(--lqgap) - var(--kb,0px))!important;bottom:auto!important}
+html.stda body.edlock.lqon:not(.kbo) #app{padding-bottom:calc(var(--ph,122px) + var(--lqgap) + 14px)!important}
+html.stda body.nonav.lqon #bar::before{-webkit-clip-path:inset(calc(100% - var(--lqgap) - var(--ph,122px) / 2) 0 0 0);clip-path:inset(calc(100% - var(--lqgap) - var(--ph,122px) / 2) 0 0 0)}
+html.stda{min-height:var(--fullh,100lvh)}
+html.stda body.edlock{bottom:auto;height:var(--fullh,100lvh);overflow:visible}
