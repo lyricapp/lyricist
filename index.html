@@ -136,7 +136,7 @@ document.querySelector('meta[name="theme-color"]').setAttribute("content",c);}ca
   window.__fullH=function(){var ih=innerHeight||0;if(!de.classList.contains("stda"))return ih;
     var sh=screen.height||0,sw=screen.width||0,scr=(innerWidth>ih)?Math.min(sh,sw):Math.max(sh,sw);
     var vvH=0;try{var v=window.visualViewport;if(v)vvH=Math.round(v.height+v.offsetTop)}catch(e){}
-    return Math.max(ih,scr,vvH)};
+    return scr>=ih&&scr?scr:Math.max(ih,vvH)};
   var fitFull=function(){if(!de.classList.contains("stda"))return;var fh=window.__fullH(),fb=Math.max(0,fh-(innerHeight||0));
     de.style.setProperty("--fullh",fh+"px");de.style.setProperty("--fbot",fb+"px");
     if(fb>0)de.style.setProperty("--sbot","34px");else de.style.removeProperty("--sbot")};
@@ -2857,7 +2857,7 @@ rz.onpointermove=e=>{if(rzOn)setW(rw+(e.clientX-rx))};
 rz.onpointerup=rz.onpointercancel=()=>{rzOn=false;TL.on=false;document.body.classList.remove("tlock")};
 /* pulsación Lyricist: entra al instante, vuelve despacio; sin rebote ni desenfoque; halo ámbar tenue */
 const PZ_SEL="button,a.psoc,.srow,.pubres,.pfsoc,.cmi .cmain,.ixnt .ixb,.tcc,.gguest,.extr,.thc";
-const PZ_NO="input,select,textarea,label.sw,.exsw,#rz,#wave,canvas,#splash";
+const PZ_NO="input,select,textarea,label.sw,.exsw,#rz,#wave,canvas,#splash,#lkb .keys";
 let pzEl=null,pzA=null,pzX=0,pzY=0,pzS=false,pzF=false;
 const pzC={};function pzRGB(c){if(pzC[c])return pzC[c];const d=document.createElement("i");d.style.color=c;document.body.appendChild(d);const m=(getComputedStyle(d).color.match(/[\d.]+/g)||[240,180,106]);d.remove();return pzC[c]="rgba("+m[0]+","+m[1]+","+m[2]+",.34)"}
 function pzRel(){
@@ -13229,8 +13229,8 @@ function ui(force){
 {const p0=pUI;pUI=function(){S.mini=false;const r=p0.apply(this,arguments);pl.classList.remove("mini","fold");ui();return r}}
 /* espacio que ocupa la pieza: la app lo lee en --pd para no tapar nada */
 {const f0=fit;fit=function(){f0.apply(this,arguments);const kb=document.documentElement.classList.contains("kbup")||document.body.classList.contains("kbo")||document.body.classList.contains("lkb-on")||document.body.classList.contains("lkb-field");const shown=!pl.hidden&&pl.getClientRects().length>0&&(kb||getComputedStyle(pl).visibility!=="hidden");document.body.classList.toggle("lqon",shown);if(!shown){document.body.classList.remove("lqrest");return}
-  const rt=document.documentElement.style,bar=$("#bar"),nv=bar.offsetHeight,ph=pl.offsetHeight,nav=bar.querySelector(".nav"),free=document.body.classList.contains("nonav")||!nav||nv<30;
-  document.body.classList.toggle("lqrest",!!S.prest&&!free);rt.setProperty("--ph",ph+"px");if(free)return;
+  const rt=document.documentElement.style,bar=$("#bar"),nv=bar.offsetHeight,ph=box.offsetHeight||122,nav=bar.querySelector(".nav"),free=document.body.classList.contains("nonav")||!nav||nv<30;
+  document.body.classList.toggle("lqrest",!!S.prest&&!free);rt.setProperty("--ph",ph+"px");if(free){rt.setProperty("--pd",ph+"px");return}
   const pb=parseFloat(getComputedStyle(bar).paddingBottom)||0;rt.setProperty("--lqb",pb+"px");
   const occ=nv+ph-24;rt.setProperty("--pd",Math.max(0,occ-nv)+"px");$("#app").style.paddingBottom=(occ+14)+"px"}}
 /* deslizar: abajo posa la pieza sobre la barra, arriba la devuelve.
