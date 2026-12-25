@@ -3383,4 +3383,10 @@ body.lkb-on .paper .tw{scroll-padding-block:12px calc(var(--lkbh,300px) + 76px)}
    mismo degradado de la app, así debajo nunca asoma negro. Solo en
    standalone; en el navegador nada cambia. */
 html.stda{background:var(--bgtop)}
-html.stda body::before,html.stda #player.lqd:not(.bub),html.stda #bar{opacity:.99}
+html.stda body::before{opacity:.99}
+/* Raiz del corte: WebKit limita el lienzo de cada capa fija (y de sus hijas) al alto
+   que declara iOS, 59 px menos que la pantalla (RenderLayerBacking::updateCompositedBounds).
+   Solo deja de hacerlo si la capa o un ancestro tiene transform; la opacidad no influye y
+   ademas apagaba el desenfoque del cristal. Transform identidad: no mueve nada.
+   En #bar va en sus piezas y no en el contenedor, porque #bar::before es fixed. */
+html.stda #player.lqd:not(.bub),html.stda #bar .nav,html.stda #bar::before{transform:translateZ(0)}
