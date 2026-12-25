@@ -13254,6 +13254,46 @@ drawW=function(){
 pst="";pUI();fit();
 }catch(e){console.error(e)}})();
 </script><!--/LG-->
+<script>
+/* Buscador y teclado sin sobresaltos (25 dic 2026).
+   Raíz: el buscador vive en la cabecera fija (.gfix) y Safari, al
+   enfocarlo con el dedo, desplaza la página para "mostrarlo" aunque
+   ya se ve: la lista saltaba, sobre todo tras haberla desplazado.
+   Además el teclado propio tapa el final de la lista sin reservar
+   espacio, y los ajustes de altura de la lista (grpFit/grpSpacer)
+   podían caer justo al abrirlo y empujarla.
+   Arreglo: el foco entra sin desplazar (preventScroll), el teclado
+   reserva su altura al final de la página —añadir aire abajo no
+   mueve lo que se ve— y ese aire solo se retira cuando retirarlo
+   ya no puede recortar el scroll. Los ajustes de altura esperan a
+   que el teclado se cierre. */
+(()=>{try{
+document.addEventListener("pointerdown",e=>{
+  const el=e.target&&e.target.closest?e.target.closest(".gfix input.q"):null;
+  if(el&&document.activeElement!==el){e.preventDefault();el.focus({preventScroll:true})}
+},true);
+let extra=0,open=false;
+const app=()=>document.getElementById("app");
+const maxY=()=>Math.max(0,document.documentElement.scrollHeight-innerHeight);
+const f0=fit;fit=function(){f0.apply(this,arguments);const a=app();
+  if(a&&extra>0)a.style.paddingBottom=(parseFloat(a.style.paddingBottom)||0)+extra+"px"};
+function sync(){
+  const now=document.body.classList.contains("lkb-field");
+  if(now&&!open){open=true;const d=document.getElementById("lkb");
+    extra=Math.max(extra,d?d.offsetHeight:0);fit()}
+  else if(now&&open){const d=document.getElementById("lkb");
+    const h=d?d.offsetHeight:0;if(h>extra){extra=h;fit()}}
+  else if(!now&&open){open=false;try{grpFit();grpSpacer()}catch(e){}
+    if(extra>0&&scrollY<=maxY()-extra){extra=0;fit()}}
+}
+new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:["class"]});
+addEventListener("scroll",()=>{
+  if(!open&&extra>0&&scrollY<=maxY()-extra){extra=0;fit()}
+},{passive:true});
+const g0=grpFit;grpFit=function(){if(!open)g0.apply(this,arguments)};
+const s0=grpSpacer;grpSpacer=function(){if(!open)s0.apply(this,arguments)};
+}catch(e){console.error(e)}})();
+</script>
 <script defer src="./teclado.js"></script>
 <script defer src="./umami-loader.js"></script>
 </body>
