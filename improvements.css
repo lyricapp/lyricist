@@ -2925,3 +2925,27 @@ html.kbup body.nonav #player.lqd:not(.bub),body.kbo.nonav #player.lqd:not(.bub){
    en reposo; su sitio y su tamaño no cambian nunca. */
 #bar .nav{transition:none!important}
 body.lqrest:not(.nonav) #bar .nav{opacity:1!important}
+
+/* Sin franjas detrás del reproductor y la barra: detrás de la pieza no
+   hay una banda de otro tono ni la sombra oscura de la barra. El fondo
+   que se ve en los márgenes y bajo la barra es el mismo degradado de
+   la app (--bgtop), pintado a pantalla completa y recortado justo
+   donde empieza la mitad inferior del reproductor, para que el
+   degradado continúe sin corte y el contenido de detrás deje de
+   verse al superar esa mitad. Sin reproductor, solo cubre la barra;
+   en la vista de canción, la mitad inferior del reproductor. */
+#bar::before{content:"";display:block!important;position:fixed;top:0;left:0;right:0;
+ height:var(--fullh,100lvh);z-index:-1;pointer-events:none;
+ background:var(--bgtop);box-shadow:none!important;
+ -webkit-clip-path:inset(calc(100% - var(--nv,84px)) 0 0 0);
+ clip-path:inset(calc(100% - var(--nv,84px)) 0 0 0)}
+body.lqon #bar::before{
+ -webkit-clip-path:inset(calc(100% - var(--nv,84px) - var(--ph,122px) / 2 + var(--lqOv,24px)) 0 0 0);
+ clip-path:inset(calc(100% - var(--nv,84px) - var(--ph,122px) / 2 + var(--lqOv,24px)) 0 0 0)}
+body.nonav.lqon #bar::before{
+ -webkit-clip-path:inset(calc(100% - 8px - var(--sbot,0px) - var(--ph,122px) / 2) 0 0 0);
+ clip-path:inset(calc(100% - 8px - var(--sbot,0px) - var(--ph,122px) / 2) 0 0 0)}
+body.nonav:not(.lqon) #bar::before{display:none!important}
+/* la barra ya no proyecta la sombra oscura que formaba la franja */
+#bar .nav,:root[data-theme="light"] #bar .nav,:root[data-theme="gray"] #bar .nav{
+ box-shadow:inset 0 0 0 1px rgba(224,156,96,.42),inset 0 -1.5px 1px rgba(255,186,112,.6),inset 0 1px 1px rgba(255,226,190,.35)!important}
