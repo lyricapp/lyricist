@@ -13201,7 +13201,7 @@ function ui(force){
   const rt=document.documentElement.style,bar=$("#bar"),nv=bar.offsetHeight,ph=pl.offsetHeight,nav=bar.querySelector(".nav"),free=document.body.classList.contains("nonav")||!nav||nv<30;
   document.body.classList.toggle("lqrest",!!S.prest&&!free);rt.setProperty("--ph",ph+"px");if(free)return;
   const pb=parseFloat(getComputedStyle(bar).paddingBottom)||0;rt.setProperty("--lqb",pb+"px");
-  const occ=S.prest?ph+pb:nv+ph-24;rt.setProperty("--pd",Math.max(0,occ-nv)+"px");$("#app").style.paddingBottom=(occ+14)+"px"}}
+  const occ=nv+ph-24;rt.setProperty("--pd",Math.max(0,occ-nv)+"px");$("#app").style.paddingBottom=(occ+14)+"px"}}
 /* deslizar: abajo posa la pieza sobre la barra, arriba la devuelve; muelle con rebote */
 const rest=(v,vy)=>{const a=pl.getBoundingClientRect().top;pl.style.transform="";S.prest=v;save();open(false);fit();const b=pl.getBoundingClientRect().top,d=a-b;
   if(!RMQ.matches&&Math.abs(d)>1){const o=Math.sign(d)*Math.min(7,Math.abs(d)*.12);pl.animate([{transform:`translateY(${d}px)`,easing:"cubic-bezier(.22,.8,.3,1)"},{transform:`translateY(${-o}px)`,offset:.55,easing:"ease-in-out"},{transform:`translateY(${o*.3}px)`,offset:.8,easing:"ease-in-out"},{transform:"none"}],{duration:460})}};

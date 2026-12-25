@@ -2916,3 +2916,12 @@ html.kbup body.nonav #player.lqd:not(.bub),body.kbo.nonav #player.lqd:not(.bub){
    movía bajo la barra, como si la barra acompañara al reproductor. */
 #bar,#bar .nav,#bar .nav *,#player.lqd .lqp,#player.lqd .lqp *{touch-action:none!important}
 #bar{overscroll-behavior:none}
+
+/* La barra no se mueve al devolver el reproductor a su lugar: queda
+   siempre presente y quieta debajo de la pieza (en reposo la pieza la
+   tapa entera), sin desvanecerse ni reaparecer. Antes, al soltar, la
+   barra aparecía con un fundido mientras el reproductor aún subía con
+   el muelle, y parecía moverse/acompañar. Solo deja de recibir toques
+   en reposo; su sitio y su tamaño no cambian nunca. */
+#bar .nav{transition:none!important}
+body.lqrest:not(.nonav) #bar .nav{opacity:1!important}
