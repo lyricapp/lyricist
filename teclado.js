@@ -595,6 +595,17 @@ function showDock(v){
 }
 var pressT=0,repT=0,longFired=false,resolvedBtn=null,resolvedAt=0,downDone=false,downChar="";
 var kbDrag=null,kbDraggedAt=0;
+/* Foto del texto antes de la tecla: si el toque acaba siendo un deslizamiento,
+   vuelve exactamente como estaba, tambien lo seleccionado y su formato. */
+function dragSnap(){
+  var x=ta();if(!x||!isEditor(target))return null;
+  try{return{t:x.textContent,f:JSON.stringify(sheet().fmt||[]),a:x.selectionStart,b:x.selectionEnd}}catch(e){return null}
+}
+function dragBack(sn){
+  var x=ta();if(!sn||!x||!isEditor(target))return false;
+  if(x.textContent===sn.t)return true;
+  try{textChanged(sn.t);sheet().fmt=JSON.parse(sn.f);edRender([sn.a,sn.b]);lm();grow();return x.textContent===sn.t}catch(e){return false}
+}
 function pressSolfeo(k,v){
   if(k==="dur"){dur=dur===v?"":v;paintKeys();return true}
   if(k==="alt"){alt=alt===v?"":v;paintKeys();return true}
@@ -615,7 +626,7 @@ function build(){
     /* Fuente y color personalizado necesitan su gesto nativo. */
     if(e.target.closest&&e.target.closest(".fmtwrap select,.fmtwrap input,.fmtwrap label"))return;
     e.preventDefault();
-    kbDrag={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,on:false,undo:false};
+    kbDrag={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,on:false,undo:false,snap:dragSnap()};
     var b=e.target.closest("[data-k]");if(!b)return;
     /* El campo invisible decide la tecla; la lupa y la luz van a
        la elegida, para que lo que se ve sea lo que se escribe. */
@@ -658,7 +669,8 @@ function build(){
       if(dy<14||dy<Math.abs(dx)*1.4)return;
       kbDrag.on=true;clearPress();hideLoupe();hideAcc();
       dock.querySelectorAll(".hitpress").forEach(function(x){x.classList.remove("hitpress")});
-      if(kbDrag.undo){kbDrag.undo=false;del();downDone=false;downChar=""}
+      if(!dragBack(kbDrag.snap)&&kbDrag.undo)del();
+      kbDrag.undo=false;downDone=false;downChar="";
       dock.style.transition="none";
     }
     dock.style.transform="translateY("+Math.max(0,dy-8)+"px)";
