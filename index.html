@@ -5563,6 +5563,10 @@ let introRQ=0;
    rellenarlos: ese era el parpadeo. Ahora, al salir, se guarda la página ya dibujada;
    al volver se compara con lo que tocaría pintar y, si nada ha cambiado, se repone la
    misma. Si algo cambió, manda siempre la nueva. */
+/* opciones seguidas (Estudio, Ayuda): una sola pieza con filas */
+function hsGroup(){if(V.name!=="web"&&V.name!=="settings")return;
+  document.querySelectorAll("#app .stcard").forEach(c=>{if(c.closest(".hsg"))return;const run=[c];let n=c.nextElementSibling;while(n&&n.classList.contains("stcard")){run.push(n);n=n.nextElementSibling}
+    if(run.length<2)return;const g=document.createElement("div");g.className="hsg";c.before(g);g.append(...run)})}
 const PGK={on:null,home:null,web:null,artist:null};
 const pgTimes=ap=>[...ap.querySelectorAll(".sdt")];
 function pgStash(){const ap=$("#app"),n=PGK.on;if(n&&PGK[n]&&ap&&V.name!==n)PGK[n].nodes=[...ap.childNodes]}
@@ -5581,7 +5585,7 @@ function pgKeep(){
 function render(){setTimeout(stqFill,0);
   if(introState==="run"){introRQ=1;return}
   if(RR){RQ=1;return}RR=1;DV++;slKick();karKick();
-  try{document.body.classList.toggle("mnu",!!V.menu);document.body.classList.toggle("edlock",V.name==="song");KB.taR=null;KB.taST=null;document.body.dataset.view=V.name;pgStash();VIEWS[V.name]();pgKeep();vtx();bar();try{drawerUI()}catch(e){}statics();pUI();modal();mkUI();fit();lcdFit();V.pw=null;gas(0);gKick();foldPhys();asy();hintSoon()}
+  try{document.body.classList.toggle("mnu",!!V.menu);document.body.classList.toggle("edlock",V.name==="song");KB.taR=null;KB.taST=null;document.body.dataset.view=V.name;pgStash();VIEWS[V.name]();hsGroup();pgKeep();vtx();bar();try{drawerUI()}catch(e){}statics();pUI();modal();mkUI();fit();lcdFit();V.pw=null;gas(0);gKick();foldPhys();asy();hintSoon()}
   catch(err){console.error(err)}finally{RR=0}
   if(RQ){RQ=0;render()}
 }
@@ -7046,7 +7050,7 @@ const cards=songs.length?songs.map((s,i)=>{const meta=[s.coauthor_handle&&window
 const mus=music.length?music.map(playerHTML).join(""):`<p class="mut pubmsg">${px("noMusic")}</p>`;
 const own=typeof UID!=="undefined"&&UID===p.user_id;
 const isLst=p.account_type==="listener";
-body.innerHTML=head+(isLst?`<div class="card lstpub"><b>${t("lstBadge")}</b><p class="mut">${t("lstPubD")}</p></div>`:pubExtraHTML(p,ENTS,CTR,col,RELT))+`<div id="pix"></div><div id="pix2"></div>`+(isLst?`<div class="pubtabs" hidden></div><div class="pubpanes"></div>`:`<div class="pubtabs" role="tablist"><button class="pill on" role="tab" aria-selected="true" data-t="l">${icn("note")}${px("tabL")}</button><button class="pill" role="tab" aria-selected="false" data-t="m">${icn("disc")}${px("tabM")}</button>${CO?`<button class="pill" role="tab" aria-selected="false" data-t="c">${icn("wave")}${E(CO.label)}</button>`:""}</div>
+body.innerHTML=head+(isLst?"":`<div class="hsg pdg">`)+(isLst?`<div class="card lstpub"><b>${t("lstBadge")}</b><p class="mut">${t("lstPubD")}</p></div>`:pubExtraHTML(p,ENTS,CTR,col,RELT))+`<div id="pix"></div><div id="pix2"></div>`+(isLst?"":"</div>")+(isLst?`<div class="pubtabs" hidden></div><div class="pubpanes"></div>`:`<div class="pubtabs" role="tablist"><button class="pill on" role="tab" aria-selected="true" data-t="l">${icn("note")}${px("tabL")}</button><button class="pill" role="tab" aria-selected="false" data-t="m">${icn("disc")}${px("tabM")}</button>${CO?`<button class="pill" role="tab" aria-selected="false" data-t="c">${icn("wave")}${E(CO.label)}</button>`:""}</div>
 <div class="pubpanes"><div class="pubpane act" role="tabpanel" data-t="l">${cards}</div><div class="pubpane" role="tabpanel" data-t="m">${mus}</div>${CO?`<div class="pubpane" role="tabpanel" data-t="c">${CO.html}</div>`:""}</div>`)+`<div id="psim"></div>${own?"":`<div class="pubrp"><button class="lk" id="pubblkb">${icn("ban")}${px("blk")}</button><button class="lk" id="pubrpb">${icn("flag")}${px("report")}</button><div id="pubrpf" hidden><textarea id="pubrpt" maxlength="1000" placeholder="${E(px("reportPh"))}"></textarea><div class="row"><button class="pri" id="pubrps">${px("reportSend")}</button></div></div><p class="mut" id="pubrpm" aria-live="polite"></p></div>`}`;
 body.querySelectorAll(".pubtabs [data-t]").forEach(b=>b.onclick=()=>{const k=b.dataset.t;body.querySelectorAll(".pubtabs [data-t]").forEach(o=>{const on=o===b;o.classList.toggle("on",on);o.setAttribute("aria-selected",on?"true":"false")});body.querySelectorAll(".pubpane").forEach(pn=>pn.classList.toggle("act",pn.dataset.t===k))});
 {const bb=body.querySelector("#pubblkb");if(bb){let armed=false,armT=null;const disarm=()=>{armed=false;clearTimeout(armT);if(bb.isConnected)bb.innerHTML=icn("ban")+px("blk")};bb.onclick=async()=>{const m=body.querySelector("#pubrpm");if(!armed){const me=await blkSession();if(!me){if(m)m.textContent=px("blkLogin");toast(px("blkLogin"));return}armed=true;bb.innerHTML=icn("ban")+px("blkSure");clearTimeout(armT);armT=setTimeout(disarm,8000);return}clearTimeout(armT);armed=false;bb.disabled=true;await blkEnsure();const r=await blkDo(p.user_id,p.name,p.handle);if(r===true){body.innerHTML=`<p class="mut pubmsg">${px("notFound")}</p>`}else{bb.disabled=false;bb.innerHTML=icn("ban")+px("blk");if(r==="nosession"&&m)m.textContent=px("blkLogin")}}}} fillSimilar(p,body.querySelector("#psim"));
