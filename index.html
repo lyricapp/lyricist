@@ -13197,7 +13197,7 @@ function ui(force){
 }
 {const p0=pUI;pUI=function(){S.mini=false;const r=p0.apply(this,arguments);pl.classList.remove("mini","fold");ui();return r}}
 /* espacio que ocupa la pieza: la app lo lee en --pd para no tapar nada */
-{const f0=fit;fit=function(){f0.apply(this,arguments);const shown=!pl.hidden&&pl.getClientRects().length>0&&getComputedStyle(pl).visibility!=="hidden";document.body.classList.toggle("lqon",shown);if(!shown){document.body.classList.remove("lqrest");return}
+{const f0=fit;fit=function(){f0.apply(this,arguments);const kb=document.documentElement.classList.contains("kbup")||document.body.classList.contains("kbo")||document.body.classList.contains("lkb-on")||document.body.classList.contains("lkb-field");const shown=!pl.hidden&&pl.getClientRects().length>0&&(kb||getComputedStyle(pl).visibility!=="hidden");document.body.classList.toggle("lqon",shown);if(!shown){document.body.classList.remove("lqrest");return}
   const rt=document.documentElement.style,bar=$("#bar"),nv=bar.offsetHeight,ph=pl.offsetHeight,nav=bar.querySelector(".nav"),free=document.body.classList.contains("nonav")||!nav||nv<30;
   document.body.classList.toggle("lqrest",!!S.prest&&!free);rt.setProperty("--ph",ph+"px");if(free)return;
   const pb=parseFloat(getComputedStyle(bar).paddingBottom)||0;rt.setProperty("--lqb",pb+"px");
