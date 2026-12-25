@@ -2108,18 +2108,11 @@ details:not([open]) .ptrg[data-tex]::before{animation:none!important}
  transform:scale(1.14)}
 .texsec .texb.texlock:active i{transform:scale(1.14) translateY(1px)}
 
-/* Barra de desplazamiento de la casa: píldora de cristal ámbar sobre
-   carril invisible. Solo color y forma; no toca el scroll. Las filas
-   horizontales que la ocultan conservan su regla, más específica. */
-:root{--sbar:color-mix(in srgb,var(--ac) 62%,transparent);--sbar2:color-mix(in srgb,var(--ac2,var(--ac)) 62%,transparent)}
-:root[data-theme="light"]{--sbar:color-mix(in srgb,var(--ac) 55%,transparent);--sbar2:color-mix(in srgb,var(--ac2,var(--ac)) 55%,transparent)}
-:root[data-theme="gray"]{--sbar:color-mix(in srgb,var(--ac) 58%,transparent);--sbar2:color-mix(in srgb,var(--ac2,var(--ac)) 58%,transparent)}
-html{scrollbar-width:thin;scrollbar-color:var(--sbar) transparent}
-*::-webkit-scrollbar{width:9px;height:9px;background:transparent}
-*::-webkit-scrollbar-track{background:transparent;border:0}
-*::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--sbar),var(--sbar2));border:2px solid transparent;border-radius:999px;background-clip:padding-box;box-shadow:inset 0 1px 0 rgba(255,240,215,.45)}
-*::-webkit-scrollbar-thumb:hover,*::-webkit-scrollbar-thumb:active{background:linear-gradient(180deg,var(--ac),var(--ac2,var(--ac)));border:2px solid transparent;background-clip:padding-box}
-*::-webkit-scrollbar-corner{background:transparent}
+/* Sin barra de desplazamiento visible: el contenido se desplaza igual,
+   pero ninguna píldora ni carril asoma por la derecha (ni abajo). */
+html,body,*{scrollbar-width:none!important;scrollbar-color:transparent transparent!important}
+*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important;background:transparent!important}
+*::-webkit-scrollbar-track,*::-webkit-scrollbar-thumb,*::-webkit-scrollbar-corner{background:transparent!important;border:0!important;box-shadow:none!important}
 
 /* Eventos: pantalla de país y ciudad (privado, sin GPS) */
 .evov{z-index:10020;background:var(--bgtop)}
