@@ -3302,9 +3302,6 @@ body:is(.edlock,.kbo,.lkb-on) .paper .tw #ta{position:relative!important;top:aut
 body.lkb-on #app{height:var(--fullh,100lvh)!important;
  padding:calc(env(safe-area-inset-top,0px) + 2px) 16px calc(var(--nv,84px) + var(--pd,0px) + 12px)!important;
  overflow:hidden}
-body.lkb-on .bt{margin:6px 0}
-body.lkb-on .paper{margin:10px 0 8px}
-body.lkb-on .paper .phd{padding-top:8px}
 body:is(.edlock,.kbo,.lkb-on) .paper .tw{scroll-padding-block:0}
 
 /* App instalada: sin franja inferior y reproductor entero.
@@ -3896,8 +3893,8 @@ html:root[data-theme] body:not(#_a):not(#_b) .card.glass .cbw{opacity:.5}
 html:root[data-theme] body:not(#_a):not(#_b) .card.glass .cbw::after{background:linear-gradient(180deg,color-mix(in srgb,var(--pf1) 52%,transparent),color-mix(in srgb,var(--pf2) 80%,transparent)),linear-gradient(90deg,color-mix(in srgb,var(--pf2) 45%,transparent),transparent 78%)!important}
 html:root[data-theme] body:not(#_a):not(#_b) :is(.card.glass,:is(.pfh.pubhd,.card:not(.glass):not(.stcard):not(.pfh):not(.gstcard):not(.pfg>*):not(.pdg .acc),.card.stcard:not(.hsg>*),.hsg,.sgrp:not(.pfg>*),.shero,#drw .dft,.sheet:not(.moodsh),.exhero,.exstart,.exg,.extl,.evrow,.evk,.publh,.pubsc,button.exk,.adwa,.legal,.tipc,.apstart,.texsec,.pnl,.fpanel,.qftab,.shelf,#toast,.hnt,#tour .tb,#nbp .nbc,.ovc,.wlk,.apgrp,.stt:not(.card .stt),.colab-x)) :is(.sttl,.mut,b){text-shadow:none!important}
 /* hoja de escribir y sus herramientas: luz de lámpara, no de noche */
-html:root[data-theme="dark"] body:not(#_a):not(#_b) .paper{background:radial-gradient(120% 60% at 50% 0%,rgba(255,196,130,.13),transparent 70%),linear-gradient(180deg,#4a2a18,#372013)!important}
-html:root[data-theme="gray"] body:not(#_a):not(#_b) .paper{background:radial-gradient(120% 60% at 50% 0%,rgba(255,226,196,.1),transparent 70%),linear-gradient(180deg,#4c4f5c,#41444f)!important}
+html:root[data-theme="dark"] body:not(#_a):not(#_b) .paper{background:var(--hecl),radial-gradient(120% 60% at 50% 0%,rgba(255,196,130,.13),transparent 70%),linear-gradient(180deg,#4a2a18,#372013)!important}
+html:root[data-theme="gray"] body:not(#_a):not(#_b) .paper{background:var(--hecl),radial-gradient(120% 60% at 50% 0%,rgba(255,226,196,.1),transparent 70%),linear-gradient(180deg,#4c4f5c,#41444f)!important}
 html:root:not([data-theme="light"]) body:not(#_a):not(#_b) .stk .pr .pill.lb:not(.on),
 html:root:not([data-theme="light"]) body:not(#_a):not(#_b) :is(.bt .bb,.tkb){background:linear-gradient(180deg,color-mix(in srgb,#ffe2c0 8%,var(--pf1)),var(--pf2))!important;border:0!important;box-shadow:inset 0 0 0 1px var(--texframe2),inset 0 1px 1px rgba(255,240,220,.22),0 6px 14px -10px rgba(0,0,0,.6)!important}
 html:root:not([data-theme="light"]) body:not(#_a):not(#_b) :is(.sbx .q,.apsearch,.exq .q,#mkq){background-color:rgba(255,214,168,.1)!important;color:var(--fg)}
@@ -4022,3 +4019,76 @@ html:root:not([data-theme="dark"]) body:not(#_a):not(#_b):not(#_c):not(#_d) :is(
 /* aviso de invitado: era una caja oscura suelta; ahora es una pieza más */
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) .gstbn{--fg:#fff1de;--mut:#ecd2b6;--ac:#ffc98c;color:var(--fg);border:0;border-radius:22px;padding:13px 16px;background:var(--mat);
   box-shadow:inset 0 0 0 1px var(--texframe),inset 0 0 0 2px var(--texframe2),inset 0 1px 0 rgba(255,240,210,.5),inset 0 -14px 20px -14px rgba(0,0,0,.5),0 3px 0 color-mix(in srgb,var(--texframe) 50%,rgba(0,0,0,.5))}
+
+/* ==== La hoja de composición ====
+   Arquitectura: título, herramientas, sonido y hoja. La letra empieza arriba y no se mueve de sitio
+   al salir ningún teclado: por eso las medidas de aquí valen igual leyendo que escribiendo. */
+body:is(.edlock,.kbo,.lkb-on) .bt{margin:8px 0 0}
+body:is(.edlock,.kbo,.lkb-on) .paper{margin:8px 0}
+body:is(.edlock,.kbo,.lkb-on) .paper .phd{padding:0}
+body:is(.edlock,.kbo,.lkb-on) .paper .tw #ta{padding-block:6px 64px}
+/* sonido: una sola fila con los beats, el hueco para otro y la voz */
+.bt{display:flex;flex-wrap:wrap;gap:8px}
+.bt>.pcbar{flex:1 0 100%}
+.bt>.bb,.bt>.bb:not(.tkb){display:flex;align-items:center;flex:1 1 0;min-width:0;height:44px;box-sizing:border-box;padding:0 8px}
+.bt .bb:not(.tkb) .bm{flex-direction:row;align-items:center;gap:8px}
+.bt .bb .lcd{flex:1 1 0;min-width:0;height:26px;border-radius:0;background:none;box-shadow:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 8px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 8px),transparent)}
+html[dir=rtl] .bt .bb .lcd{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 8px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 8px),transparent)}
+.bt .bb .lcd::before,.bt .bb .lcd::after{content:none}
+.bt .bb .lcdt{inset-inline-start:0;font-size:.76rem}
+.bt .bb:not(.tkb)::after{content:none}
+.bt>.bb.nx{flex:0 0 44px;padding:0;justify-content:center;opacity:1}
+.bt>.bb.nx .bm{width:auto}
+.bt>.bb.e1:not(.nx),.bt>.bb.tkb.e1{justify-content:center;opacity:1}
+.bt>.bb.e1:not(.nx) .bm{width:auto}
+.bt>.bb.tkb{flex:0 0 auto;min-width:48px;justify-content:center;gap:7px}
+.bt>.bb.tkb.e1{flex:1 1 0}
+.bt .bb b{font-size:.86rem;font-weight:650;font-variant-numeric:tabular-nums}
+/* herramientas: menos botones, así caben más grandes */
+body .stk>.pr .pill.lb{min-height:44px}
+body .stk>.pr .pill.lb small.t{font-size:.66rem}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c) .bt .bb .led{color:inherit}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c) .bt .bb.e1 .led{opacity:1}
+html:root[data-theme="light"] body:not(#_a):not(#_b):not(#_c) .bt .bb :is(.lcdt,b),html:root[data-theme="light"] body:not(#_a):not(#_b):not(#_c) .bt .bb.e1 .led{color:#4a2a14!important;text-shadow:none}
+html:root[data-theme="light"] body:not(#_a):not(#_b):not(#_c) .bt .bb.e1 .led{background:none;box-shadow:0 0 0 1.5px rgba(120,66,24,.4)}
+.stk .et .mut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* secciones: el índice de la canción, dentro de su hoja */
+.phd{display:block}
+.lmn{display:flex;gap:6px;height:44px;box-sizing:border-box;align-items:center;padding:0 14px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+.lmn::-webkit-scrollbar{display:none}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) .lmn .tgn{flex:none;position:relative;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 12px;border:0!important;border-radius:999px;font:inherit;font-size:.78rem;font-weight:600;letter-spacing:0;text-transform:none;white-space:nowrap;
+  color:var(--hmut)!important;background:var(--hchip)!important;box-shadow:inset 0 0 0 1px var(--hln)!important;transition:color .2s,background-color .2s}
+.lmn .tgn::after{content:"";position:absolute;inset:-7px -3px}
+.lmn .tgn .i{width:.95rem;height:.95rem}
+.lmn .tgn small{font-size:.7rem;opacity:.8}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) .lmn .tgn.on{color:#3a1c08!important;background:linear-gradient(180deg,#efc48f,#d69454)!important;box-shadow:inset 0 0 0 1px rgba(255,238,212,.7)!important}
+/* el papel: el mismo eclipse de las tarjetas, más callado, detrás de la letra */
+.paper{--hsec:linear-gradient(90deg,rgba(255,196,128,.26),rgba(255,196,128,.09));--hsln:rgba(255,206,146,.3);--hln:rgba(255,220,180,.16);--hchip:rgba(255,226,192,.08);--hmut:#ecd2b6;--hsel:rgba(255,184,104,.36);--hcar:#ffc98c;--hlin:rgba(255,196,128,.17);--hmoon:#2a160b;--hcor:rgba(255,190,110,.2);
+  --hecl:radial-gradient(circle 74px at var(--lnx) calc(100% + 44px),var(--hmoon) calc(100% - 1px),transparent),radial-gradient(circle 290px at var(--lnx) calc(100% + 44px),var(--hcor) 30%,color-mix(in srgb,var(--hcor) 45%,transparent) 44%,color-mix(in srgb,var(--hcor) 14%,transparent) 68%,transparent)}
+:root[data-theme="gray"] .paper{--hmoon:#34363f;--hcor:rgba(255,206,150,.16);--hmut:#dcd8d6}
+:root[data-theme="light"] .paper{--hsec:linear-gradient(90deg,rgba(214,130,50,.26),rgba(214,130,50,.08));--hsln:rgba(164,73,15,.28);--hsec:linear-gradient(90deg,rgba(255,196,128,.26),rgba(255,196,128,.09));--hsln:rgba(255,206,146,.3);--hln:rgba(120,66,24,.22);--hchip:rgba(150,88,36,.08);--hmut:#6b4326;--hsel:rgba(214,120,40,.3);--hcar:#a4490f;--hlin:rgba(214,130,50,.17);--hmoon:rgba(120,66,24,.1);--hcor:rgba(226,140,58,.2)}
+/* el cursor: color de la marca y una luna en el margen que acompaña al verso que escribes */
+.paper #ta{caret-color:var(--hcar)}
+.paper #ta::selection,.paper #ta *::selection{background:var(--hsel)}
+/* placa de sección: detrás de «[Verso 1]», en la capa de las rimas */
+.mir b.sec{height:1.32em;border-radius:.5em;background:var(--hsec);box-shadow:inset 0 0 0 1px var(--hsln)}
+:root[data-theme="light"] .mir b.sec{background:var(--hsec)}
+.lin{position:absolute;top:0;inset-inline:0;height:33px;pointer-events:none;opacity:0;z-index:0;background:linear-gradient(90deg,transparent 28px,var(--hlin) 28px,color-mix(in srgb,var(--hlin) 30%,transparent) 62%,transparent);transition:opacity .22s}
+html[dir=rtl] .lin{background:linear-gradient(270deg,transparent 28px,var(--hlin) 28px,color-mix(in srgb,var(--hlin) 30%,transparent) 62%,transparent)}
+.lin.vis{opacity:1}
+.lin.mv{transition:opacity .22s,transform .17s var(--sp)}
+.lin::before{content:"";position:absolute;top:50%;inset-inline-start:14px;width:29px;height:29px;margin-top:-14.5px;
+  background:radial-gradient(circle 4px at 66% 34%,#fff 18%,#ffe2ac 42%,transparent),radial-gradient(closest-side,#170a04 38%,#fff0d2 41%,#ffcf8c 47%,rgba(255,176,92,.42) 54%,rgba(255,176,92,.12) 76%,transparent)}
+@media (prefers-reduced-motion:reduce){.lin.mv{transition:none}}
+/* recuento, en el panel Hojas; y acciones de la canción, juntas en Info */
+.hcnt{margin:8px 4px 2px;font-size:.78rem;text-align:center}
+.acts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.stk .acts .pill.lb{grid-column:span 2;flex-direction:row;justify-content:center;gap:6px;min-width:0;min-height:44px;padding:4px 8px}
+.stk .acts .pill.lb:nth-child(-n+2){grid-column:span 3}
+.stk .acts .pill.lb small.t{font-size:.8rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* pantalla muy baja (teléfono tumbado): al escribir se recoge todo menos el título */
+body.kbslim :is(.hl,.stk>.pr,.phd,.gstbn){display:none!important}
+/* escribiendo con el teclado del teléfono, el aviso de invitado (debajo de la hoja) le cede el sitio */
+body.kbo .gstbned{display:none}
+html:root[data-theme="light"] body:not(#_a):not(#_b) .paper{background:var(--hecl),linear-gradient(180deg,var(--pp1),var(--pp2))}

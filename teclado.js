@@ -197,13 +197,7 @@ function afterType(txt){
   if(may&&!mayLock&&/[a-záéíóúñü]/i.test(txt)){may=false;paintKeys()}
   smartCaps();queueSug();queueLights();if(!keepCaret._r)keepCaret._r=requestAnimationFrame(function(){keepCaret._r=0;keepCaret()});
 }
-function keepCaret(){
-  try{var x=ta(),rc=x&&window.caretR?caretR():null;if(!rc)return;
-    /* la hoja puede seguir por debajo del teclado: manda lo que quede más arriba */
-    var s=scr(x),xr=s.getBoundingClientRect(),lim=Math.min(xr.bottom,dock&&!dock.hidden?dock.getBoundingClientRect().top:1e9);
-    if(rc.bottom>lim-14)s.scrollTop+=rc.bottom-(lim-30);
-    else if(rc.top<xr.top)s.scrollTop+=rc.top-xr.top-10}catch(e){}
-}
+function keepCaret(){if(isEditor(target)&&window.caretKeep)caretKeep(null)}
 
 /* Rimas sin desplazar: foto de scroll/cursor antes de tocar y
    restauración después, también tras los repintados diferidos. */
@@ -730,6 +724,11 @@ function showDock(v){
     paint();fitDock();
     if(wasHidden){
       kbHoldScroll(kbScrollEl,kbScroll0);kbScroll0=null;kbScrollEl=null;
+      if(isEditor(target)&&sc){
+        /* tumbado: si no quedan tres líneas, se recogen herramientas y beats */
+        if(window.kbTop&&kbTop()-sc.getBoundingClientRect().top<96)document.body.classList.add("kbslim");
+        setTimeout(function(){if(window.caretKeep)caretKeep(null,true)},320);
+      }
       clearTimeout(kbOpenT);
       if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){
         dock.style.transform="";dock.style.transition="";
@@ -748,7 +747,7 @@ function showDock(v){
     var st=sc?sc.scrollTop:null;
     clearTimeout(kbOpenT);
     dock.hidden=true;
-    document.body.classList.remove("lkb-on","lkb-field");
+    document.body.classList.remove("lkb-on","lkb-field","kbslim");
     document.documentElement.style.removeProperty("--lkbh");
     dock.style.transform="";dock.style.transition="";
     /* Cerrar tampoco recoloca: si el desenfoque movió el scroll,
