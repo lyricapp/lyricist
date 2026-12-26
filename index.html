@@ -992,7 +992,8 @@ body.mlock{overflow:hidden}
 .legal,.legal *,#tour .tb,#tour .tb *,.lcard p,.lcard .lh b{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 [hidden] *,#drw:not(.in) *,#gate.gone *,.pubpane:not(.act) *,body.docoff *{animation-play-state:paused!important}
 /* Zona táctil de iOS: todo control llega a 44 pt de alto aunque se dibuje más pequeño; a los lados crece hasta 6 px para no invadir al vecino */
-:where(.dot,.pill,.pri,.pri2,.nb1,.chip .lk){position:relative}
+/* sin posición propia, la zona se extendería por toda la pantalla y se tragaría los toques */
+:where(.ib,.dot,.pill,.pri,.pri2,.nb1,.seg2 button,.stseg button,.rmode button,.chip .lk,#toast .tx){position:relative}
 :is(.ib,.dot,.pill,.pri,.pri2,.nb1,.seg2 button,.stseg button,.rmode button,.chip .lk,#toast .tx)::after{content:"";position:absolute;inset:min(0px,(100% - 44px)/2) max(-6px,min(0px,(100% - 44px)/2))}
 .fsw>.sw{overflow:visible}.fsw>button.sw::after{content:"";position:absolute;top:-7px;right:-7px;bottom:-7px;left:-7px}
 .pk input[type=color]{top:-11px;right:-11px;bottom:-11px;left:-11px;width:auto;height:auto}
