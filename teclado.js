@@ -10,9 +10,35 @@ var LSR="lyricist-teclado-rimas",LSM="lyricist-rimas-modo";
 var rimaMode="c";try{rimaMode=localStorage.getItem(LSM)==="a"?"a":"c"}catch(e){}
 var mode="letras",lang="es",may=false,mayLock=false,oct=4,dur="",alt="",target=null,dock=null;
 var showRimas=true,showFmt=false;try{showRimas=localStorage.getItem(LSR)!=="0"}catch(e){}
-var kbSet={lupa:true,smart:true,open:false};
-try{var _ks=JSON.parse(localStorage.getItem("lyricist-teclado-ajustes")||"{}");if(_ks.lupa===false)kbSet.lupa=false;if(_ks.smart===false)kbSet.smart=false}catch(e){}
-function saveKbSet(){try{localStorage.setItem("lyricist-teclado-ajustes",JSON.stringify({lupa:kbSet.lupa,smart:kbSet.smart}))}catch(e){}}
+var kbSet={lupa:true,smart:true,sys:false,open:false};
+try{var _ks=JSON.parse(localStorage.getItem("lyricist-teclado-ajustes")||"{}");if(_ks.lupa===false)kbSet.lupa=false;if(_ks.smart===false)kbSet.smart=false;if(_ks.sys===true)kbSet.sys=true;if(/^(es|en|fr)$/.test(_ks.lang||""))lang=_ks.lang}catch(e){}
+function saveKbSet(){try{localStorage.setItem("lyricist-teclado-ajustes",JSON.stringify({lupa:kbSet.lupa,smart:kbSet.smart,sys:kbSet.sys,lang:lang}))}catch(e){}}
+/* Textos del teclado, los mismos en su panel y en Ajustes: es, en, zh, ar, id, fr */
+var KT={
+ title:["Teclado","Keyboard","键盘","لوحة المفاتيح","Papan ketik","Clavier"],
+ sub:["A tu manera, sin salir del verso","Your way, without leaving the verse","随你所好，不离开歌词","على طريقتك، دون مغادرة البيت","Sesukamu, tanpa keluar dari bait","À ta façon, sans quitter le vers"],
+ which:["Con qué teclado escribes","Which keyboard you type with","使用哪个键盘","بأي لوحة مفاتيح تكتب","Papan ketik yang kamu pakai","Avec quel clavier tu écris"],
+ ours:["Lyricist","Lyricist","Lyricist","Lyricist","Lyricist","Lyricist"],
+ oursD:["Rimas, estructura, voz y solfeo junto a las teclas","Rhymes, structure, voice and solfège by the keys","押韵、结构、录音和唱名就在按键旁","القوافي والبنية والصوت والصولفيج بجانب المفاتيح","Rima, struktur, suara, dan solfeggio di dekat tombol","Rimes, structure, voix et solfège près des touches"],
+ phone:["El de tu teléfono","Your phone’s","手机自带键盘","لوحة هاتفك","Milik ponselmu","Celui de ton téléphone"],
+ phoneD:["Con su autocorrector, su dictado y sus idiomas","With its autocorrect, dictation and languages","带自动更正、听写和多语言","مع التصحيح التلقائي والإملاء واللغات","Dengan koreksi otomatis, dikte, dan bahasanya","Avec sa correction, sa dictée et ses langues"],
+ phoneN:["En el editor, Estructura, Rimas y Voz están en sus botones de arriba. El solfeo solo está en el teclado de Lyricist.","In the editor, Structure, Rhymes and Voice stay in the buttons at the top. Solfège is only on the Lyricist keyboard.","在编辑器中，结构、押韵和录音位于顶部按钮。唱名仅在 Lyricist 键盘中提供。","في المحرّر تبقى البنية والقوافي والصوت في الأزرار العلوية. الصولفيج متاح فقط في لوحة Lyricist.","Di editor, Struktur, Rima, dan Suara ada di tombol atas. Solfeggio hanya ada di papan ketik Lyricist.","Dans l’éditeur, Structure, Rimes et Voix restent dans les boutons du haut. Le solfège n’existe que sur le clavier Lyricist."],
+ write:["Escritura","Typing","输入","الكتابة","Mengetik","Écriture"],
+ lupa:["Lupa","Key preview","按键放大","تكبير المفتاح","Pratinjau tombol","Loupe"],
+ lupaD:["La tecla crece sobre tu dedo al pulsar","The key grows above your finger","按下时按键在手指上方放大","يكبر المفتاح فوق إصبعك عند الضغط","Tombol membesar di atas jarimu","La touche grandit au-dessus du doigt"],
+ smart:["Pulsación inteligente","Smart touch","智能触键","لمس ذكي","Sentuhan pintar","Frappe intelligente"],
+ smartD:["Entre dos teclas, elige la letra más probable","Between two keys, picks the likelier letter","触到两键之间时，选择更可能的字母","بين مفتاحين يختار الحرف الأرجح","Di antara dua tombol, memilih huruf yang lebih mungkin","Entre deux touches, choisit la lettre la plus probable"],
+ verse:["Verso","Verse","歌词","البيت","Bait","Vers"],
+ rimas:["Rimas","Rhymes","押韵","القوافي","Rima","Rimes"],
+ rimasD:["Sugerencias sobre el teclado en el editor","Suggestions above the keyboard in the editor","在编辑器键盘上方显示建议","اقتراحات فوق لوحة المفاتيح في المحرّر","Saran di atas papan ketik di editor","Suggestions au-dessus du clavier dans l’éditeur"],
+ lang:["Idioma","Language","语言","اللغة","Bahasa","Langue"],
+ order:["Disposición","Layout","布局","التخطيط","Tata letak","Disposition"],
+ orderD:["Orden de las letras","Order of the letters","字母顺序","ترتيب الحروف","Urutan huruf","Ordre des lettres"],
+ hold:["Mantén pulsada una tecla para ver sus acentos, números y signos; desliza hasta el que quieras y suelta.","Hold a key to see its accents, numbers and symbols; slide to the one you want and let go.","长按按键可查看重音、数字和符号；滑到所需字符后松开。","اضغط مطولًا على مفتاح لرؤية التشكيلات والأرقام والرموز، ثم مرّر إلى ما تريد وارفع إصبعك.","Tahan tombol untuk melihat aksen, angka, dan simbol; geser ke yang kamu mau lalu lepas.","Maintiens une touche pour voir ses accents, chiffres et signes ; glisse vers celui que tu veux et relâche."],
+ toPhone:["Usar el teclado del teléfono","Use the phone’s keyboard","使用手机键盘","استخدام لوحة مفاتيح الهاتف","Pakai papan ketik ponsel","Utiliser le clavier du téléphone"],
+ toPhoneD:["Para volver: Ajustes, Teclado","To switch back: Settings, Keyboard","恢复方法：设置 → 键盘","للعودة: الإعدادات، لوحة المفاتيح","Untuk kembali: Pengaturan, Papan ketik","Pour revenir : Réglages, Clavier"],
+ close:["Cerrar","Close","关闭","إغلاق","Tutup","Fermer"]};
+function kt(k){var i=0;try{i=S.lang|0}catch(e){}return KT[k][i]||KT[k][0]}
 function ta(){return document.getElementById("ta")}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 /* Todos los campos donde se escribe en Lyricist usan este teclado:
@@ -115,6 +141,10 @@ function insert(txt){
   afterType(txt);
   if(st0!==null&&txt==="\n")scr(el).scrollTop=st0;
 }
+function lastLen(s){
+  try{var g=Array.from(new Intl.Segmenter(undefined,{granularity:"grapheme"}).segment(s.slice(-40)));return g.length?g[g.length-1].segment.length:1}
+  catch(e){return /[\uDC00-\uDFFF]$/.test(s)&&s.length>1?2:1}
+}
 function del(){
   var el=target||ta();if(!el)return;
   lastSpace=0;
@@ -126,7 +156,7 @@ function del(){
       try{el.dispatchEvent(new InputEvent("input",{bubbles:true,inputType:"deleteContentBackward"}))}catch(e2){}}
   }else{
     var sr3=selRange(el),a2=sr3[0],b2=sr3[1];
-    if(a2===b2&&a2>0)a2--;
+    if(a2===b2&&a2>0)a2-=lastLen((el.value||"").slice(0,a2));
     el.value=(el.value||"").slice(0,a2)+(el.value||"").slice(b2);
     setSel(el,a2);
     try{el.dispatchEvent(new InputEvent("input",{bubbles:true,inputType:"deleteContentBackward"}))}catch(e3){}
@@ -503,7 +533,29 @@ var ROWS={
        ["_","\\","|","~","<",">","$","£","¥","•"],
        ["123",".",",","?","!","'","⌫"],
        ["ABC",",","ESPACIO",".","verso"]]};
-var ACC={a:"áàäâ",e:"éèëê",i:"íìïî",o:"óòöô",u:"úùüû",n:"ñ",c:"ç",s:"ß","?":"¿","!":"¡"};
+var ACC={a:"áàäâãª",e:"éèêëē€",i:"íìïîī",o:"óòöôõº",u:"úüùûū",n:"ñń",c:"çćč",s:"ßśš",y:"ýÿ",z:"žźż",l:"ł",g:"ğ",r:"ř",t:"ť",d:"ď"};
+var ACCFR={a:"àâæáä",e:"éèêëē€",i:"îïíì",o:"ôœóòö",u:"ùûüú",c:"çćč",y:"ÿý"};
+/* número o signo de cada tecla de letras, por su sitio, como en los teclados del móvil */
+var POSV=[["1","2","3","4","5","6","7","8","9","0"],["@","#","$","_","&","-","+","(",")","/"],["*",'"',"'",":",";","!¡","?¿"]];
+var SYMV={"0":"°º⁰","1":"½⅓¼¹ª","2":"²⅔","3":"³¾","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹",
+ "-":"–—•·","/":"\\÷|",":":";…",";":":…","(":"[{<«",")":"]}>»","€":"$£¥¢","&":"§+","@":"©®™",'"':"“”«»„",
+ ",":";·","?":"¿‽","!":"¡","'":"’‘`´","[":"({","]":")}","{":"[(","}":"])","#":"♯♭♮№","%":"‰","^":"↑↓←→","*":"×★†","+":"±","=":"≠≈∞",
+ "_":"—–","\\":"/","|":"¦","~":"≈","<":"«≤‹",">":"»≥›","$":"€£¥¢","£":"€$¥","¥":"€$£","•":"·°★"};
+var TONES=["\uD83C\uDFFB","\uD83C\uDFFC","\uD83C\uDFFD","\uD83C\uDFFE","\uD83C\uDFFF"];
+function accOf(b){
+  var v=b.dataset.v,out=[],el=target||ta(),t=el&&el.getAttribute?(el.getAttribute("type")||"").toLowerCase():"";
+  if(mode==="emoji"&&/^(👍|👏|🙏|💪)$/.test(v))return TONES.map(function(x){return v+x});
+  if(b.classList.contains("acc")&&v==="@")return[".","_","-",".com",".es"];
+  if(v===".")out=Array.from(mode==="letras"||mode==="emoji"?",?!¿¡:…":"…·•");
+  else if(mode==="letras"){
+    out=Array.from((lang==="fr"&&ACCFR[v])||ACC[v]||"");
+    if(v==="'")out=["’","‘"];
+    LAYOUTS[lang].forEach(function(r,i){var p=r.indexOf(v)-(i===2?1:0);if(r.indexOf(v)>=0&&POSV[i][p])out=out.concat(Array.from(POSV[i][p]))});
+  }else out=Array.from(SYMV[v]||"");
+  if(el&&el.id!=="ta"&&numericField(el))out=out.filter(function(c){return /[0-9.,-]/.test(c)});
+  return out.filter(function(c,i){return out.indexOf(c)===i&&c!==v});
+}
+function upAcc(c){return c==="ß"?"ẞ":c.length===1&&c.toUpperCase().length===1?c.toUpperCase():c}
 var NOTES=[["Do","C"],["Re","D"],["Mi","E"],["Fa","F"],["Sol","G"],["La","A"],["Si","B"]];
 var DUR_ICO={
   redonda:'<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="14" rx="7" ry="4.6" transform="rotate(-18 12 14)" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>',
@@ -561,6 +613,38 @@ function paintFmt(){
   if(dock){var wrap=dock.querySelector(".fmtwrap");if(wrap)wrap.hidden=true}
   fitDock();
 }
+var PHICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6.4" y="2.8" width="11.2" height="18.4" rx="2.8"/><path d="M9.4 14h.01M12 14h.01M14.6 14h.01M10 17.4h4"/></svg>';
+/* cambia de teclado sin recargar: los campos recuperan lo que traían y el foco se suelta para que abra el bueno */
+function setSys(v){
+  v=!!v;if(kbSet.sys===v)return;
+  kbSet.sys=v;kbSet.open=false;kbScroll0=null;kbScrollEl=null;saveKbSet();
+  document.documentElement.classList.toggle("kbsys",v);
+  var a=document.activeElement;if(isField(a))a.blur();
+  if(v&&dock&&!dock.hidden)hideDockSuave();
+  document.querySelectorAll("input,textarea,[contenteditable]").forEach(function(el){if(el._lkb)dress(el)});
+}
+document.documentElement.classList.toggle("kbsys",kbSet.sys);
+function setPanel(){
+  function kb(c){var h="";[10,9,7].forEach(function(n,i){h+="<span>"+Array(n+1).join("<i></i>")+"</span>"});return '<span class="kbpv '+c+'" aria-hidden="true">'+h+'<span><i class="sp"></i></span></span>'}
+  function op(v,l,d,c){var on=kbSet.sys===(v==="1");return '<button class="kbop'+(on?" on":"")+'" role="radio" aria-checked="'+on+'" data-a="kbsel" data-v="'+v+'">'+kb(c)+'<b>'+kt(l)+'</b><small>'+kt(d)+'</small></button>'}
+  function row(k,l,d,on){return '<div class="kbln"><span><b>'+kt(l)+'</b><small>'+kt(d)+'</small></span><button class="exsw'+(on?" on":"")+'" role="switch" aria-checked="'+on+'" aria-label="'+kt(l)+'" data-a="kbopt" data-v="'+k+'"><i></i></button></div>'}
+  var h='<div class="card"><b id="kbwh">'+kt("which")+'</b><div class="kbops" role="radiogroup" aria-labelledby="kbwh">'+op("0","ours","oursD","ly")+op("1","phone","phoneD","ph")+'</div>'+(kbSet.sys?'<p class="mut kbnt">'+kt("phoneN")+'</p>':"")+'</div>';
+  if(kbSet.sys)return h;
+  return h+'<div class="card"><b>'+kt("write")+'</b>'+row("lupa","lupa","lupaD",kbSet.lupa)+row("smart","smart","smartD",kbSet.smart)+row("rimas","rimas","rimasD",showRimas)+'<p class="mut kbnt">'+kt("hold")+'</p></div>'+
+    '<div class="card"><b>'+kt("order")+'</b><small class="mut kbod">'+kt("orderD")+'</small><div class="row">'+[["es","Español"],["en","English"],["fr","Français"]].map(function(x){return '<button class="pill'+(lang===x[0]?" on":"")+'" data-a="kbord" data-v="'+x[0]+'" aria-pressed="'+(lang===x[0])+'">'+x[1]+'</button>'}).join("")+'</div></div>';
+}
+function setOpt(k){
+  if(k==="rimas"){showRimas=!showRimas;try{localStorage.setItem(LSR,showRimas?"1":"0")}catch(e){}return showRimas}
+  kbSet[k]=!kbSet[k];saveKbSet();return kbSet[k];
+}
+function setLang(v){lang=v;saveKbSet();if(mode==="solfeo")mode="letras";probCache={}}
+window.lyricKb={panel:setPanel,name:function(){return kt(kbSet.sys?"phone":"ours")},sys:function(){return kbSet.sys},set:setSys};
+try{
+  Object.assign(A,{kbsel:function(id,v){setSys(v==="1");render()},
+    kbopt:function(id,v,b){var on=setOpt(v);if(b){b.classList.toggle("on",on);b.setAttribute("aria-checked",on)}},
+    kbord:function(id,v){setLang(v);render()}});
+  if(V.name==="settings")render();
+}catch(e){}
 function kbSetHtml(){
   if(!kbSet.open)return '<div class="kbset" hidden></div>';
   var ico={
@@ -577,19 +661,21 @@ function kbSetHtml(){
   var langs=[["es","ES"],["en","EN"],["fr","FR"]].map(function(x){
     return '<button data-k="kblang" data-v="'+x[0]+'" class="'+(lang===x[0]?"on":"")+'" aria-pressed="'+(lang===x[0])+'">'+x[1]+'<i class="kbled"></i></button>';
   }).join("");
-  return '<section class="kbset" role="group" aria-label="Ajustes del teclado">'+
+  return '<section class="kbset" role="group" aria-label="'+kt("title")+'">'+
     '<header class="kbhead"><span class="kbtile main" aria-hidden="true">'+KBICO+'</span>'+
-    '<span class="kbtx"><b>Teclado</b><small>A tu manera, sin salir del verso</small></span>'+
-    '<button class="kbclose" data-k="kbclose" aria-label="Cerrar ajustes del teclado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>'+
-    '<div class="kbgroup"><span class="kblab">Escritura</span>'+
-    sw("lupa","Lupa","La tecla crece sobre tu dedo al pulsar",kbSet.lupa)+
-    sw("smart","Pulsación inteligente","El campo invisible se adapta a la letra probable",kbSet.smart)+'</div>'+
-    '<div class="kbgroup"><span class="kblab">Verso</span>'+
-    sw("rimas","Rimas","Sugerencias sobre el teclado en el editor",showRimas)+'</div>'+
-    '<div class="kbgroup"><span class="kblab">Idioma</span>'+
+    '<span class="kbtx"><b>'+kt("title")+'</b><small>'+kt("sub")+'</small></span>'+
+    '<button class="kbclose" data-k="kbclose" aria-label="'+kt("close")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>'+
+    '<div class="kbgroup"><span class="kblab">'+kt("write")+'</span>'+
+    sw("lupa",kt("lupa"),kt("lupaD"),kbSet.lupa)+
+    sw("smart",kt("smart"),kt("smartD"),kbSet.smart)+'</div>'+
+    '<div class="kbgroup"><span class="kblab">'+kt("verse")+'</span>'+
+    sw("rimas",kt("rimas"),kt("rimasD"),showRimas)+'</div>'+
+    '<div class="kbgroup"><span class="kblab">'+kt("which")+'</span>'+
+    '<button class="kbrow" data-k="kbphone"><span class="kbtile" aria-hidden="true">'+PHICO+'</span><span class="kbtx"><b>'+kt("toPhone")+'</b><small>'+kt("toPhoneD")+'</small></span></button></div>'+
+    '<div class="kbgroup"><span class="kblab">'+kt("lang")+'</span>'+
     '<div class="kbrow langrow"><span class="kbtile" aria-hidden="true">'+ico.lang+'</span>'+
-    '<span class="kbtx"><b>Disposición</b><small>Orden de las letras</small></span>'+
-    '<span class="kbseg" role="group" aria-label="Idioma del teclado">'+langs+'</span></div></div></section>';
+    '<span class="kbtx"><b>'+kt("order")+'</b><small>'+kt("orderD")+'</small></span>'+
+    '<span class="kbseg" role="group" aria-label="'+kt("order")+'">'+langs+'</span></div></div></section>';
 }
 function fitDock(){if(!dock)return;var k=dock.querySelector(".keys");if(k)dock.style.setProperty("--kr",k.children.length);if(!dock.hidden)document.documentElement.style.setProperty("--lkbh",dock.offsetHeight+"px")}
 function paintKeys(){
@@ -631,7 +717,8 @@ function kbHoldScroll(el,st){
   requestAnimationFrame(function(){if(document.contains(el)&&el.scrollTop!==st)el.scrollTop=st});
 }
 function showDock(v){
-  if(!dock)build();
+  if(kbSet.sys)v=false;
+  if(!dock){if(!v)return;build()}
   var wasHidden=dock.hidden,x=ta(),sc=x?scr(x):null;
   if(v){
     /* Foto del scroll antes de mostrar: invocar el teclado no mueve
@@ -732,8 +819,8 @@ function build(){
     if(kbDrag)kbDrag.undo=downDone&&(dk==="ch"||dk==="space"||dk==="verso");
     if(b.dataset.k==="del"){
       pressT=setTimeout(function(){longFired=true;repT=setInterval(del,60)},420);
-    }else if(b.dataset.k==="ch"&&ACC[b.dataset.v]){
-      pressT=setTimeout(function(){longFired=true;showAcc(b)},380);
+    }else if(b.dataset.k==="ch"&&accOf(b).length){
+      pressT=setTimeout(function(){longFired=true;accX0=e.clientX;accMv=false;showAcc(b)},380);
     }else if(b.dataset.k==="may"){
       pressT=setTimeout(function(){longFired=true;mayLock=true;may=false;paintKeys()},420);
     }
@@ -829,23 +916,20 @@ function build(){
     else if(k==="showrimas"){showRimas=true;try{localStorage.setItem(LSR,"1")}catch(e2){}paintSug()}
     else if(k==="rimamode"){rimaMode=rimaMode==="c"?"a":"c";try{localStorage.setItem(LSM,rimaMode)}catch(e2){}paintSug()}
     else if(k==="kbsw"){
-      var on;
-      if(v==="lupa")on=kbSet.lupa=!kbSet.lupa;
-      else if(v==="smart")on=kbSet.smart=!kbSet.smart;
-      else{on=showRimas=!showRimas;try{localStorage.setItem(LSR,showRimas?"1":"0")}catch(e2){}}
-      saveKbSet();
+      var on=setOpt(v);
       b.classList.toggle("on",on);b.setAttribute("aria-checked",on);
       var swi=b.querySelector(".kbsw");if(swi)swi.classList.toggle("on",on);
       if(v==="rimas")paintSug();
     }
     else if(k==="kbclose"){kbSet.open=false;paint()}
-    else if(k==="kblang"&&v){lang=v;if(mode==="solfeo")mode="letras";probCache={};paint()}
+    else if(k==="kblang"&&v){setLang(v);paint()}
+    else if(k==="kbphone")setSys(true);
     else if(k==="dur"||k==="alt"||k==="oct"||k==="octshow"||k==="note"||k==="bar")pressSolfeo(k,v);
     else if(k==="tool"){
       if(v==="hide"){hideDockSuave()}
       else if(v==="solfeo"){mode=mode==="solfeo"?"letras":"solfeo";paint()}
       else if(v==="kbset"){kbSet.open=!kbSet.open;paint()}
-      else if(v==="lang"){lang=lang==="es"?"en":lang==="en"?"fr":"es";if(mode==="solfeo")mode="letras";probCache={};paint()}
+      else if(v==="lang"){setLang(lang==="es"?"en":lang==="en"?"fr":"es");paint()}
       else if(v==="texto"){showFmt=!showFmt;paintFmt();paintKeys()}
       else if(v==="voz"){var tb=document.querySelector('[data-a="takes"]');if(tb)tb.click()}
       else{var pb=document.querySelector('[data-a="pn"][data-v="'+v+'"]');if(pb)pb.click();queueLights()}
@@ -854,23 +938,31 @@ function build(){
 }
 /* Acento bajo el dedo: se elige deslizando hasta él y soltando, como en iOS, o tocándolo después */
 function accAt(e){
-  var x=dock.querySelector(".accpop")&&document.elementFromPoint(e.clientX,e.clientY);
-  return x&&x.closest?x.closest(".accpop button"):null;
+  var p=dock.querySelector(".accpop");if(!p)return null;
+  var x=document.elementFromPoint(e.clientX,e.clientY),hit=x&&x.closest?x.closest(".accpop button"):null;
+  if(hit)return hit;
+  if(Math.abs(e.clientX-accX0)>8)accMv=true;
+  var q=p.getBoundingClientRect();
+  if(!accMv||e.clientY<q.top-40||e.clientY>q.bottom+70||e.clientX<q.left-30||e.clientX>q.right+30)return null;
+  var best=null,bd=1e9;
+  p.querySelectorAll("button").forEach(function(b){var r=b.getBoundingClientRect(),d=Math.abs(e.clientX-(r.left+r.width/2));if(d<bd){bd=d;best=b}});
+  return best;
 }
-function pickAcc(b){var v=b.dataset.v;if(downChar)del();insert(v);downChar="";hideAcc()}
+var accX0=0,accMv=false;
+function pickAcc(b){var v=b.dataset.v;if(downChar)del();insert(v);downChar="";hideAcc();if(document.activeElement!==target&&target&&target.focus&&!isEditor(target))target.focus({preventScroll:true})}
 function showAcc(b){
   hideAcc();hideLoupe();kbDrag=null;
   /* la mayúscula ya se gastó al entrar la letra: manda la que se escribió */
   var up=may||mayLock||downChar!==downChar.toLowerCase();
-  var opts=ACC[b.dataset.v];if(!opts)return;
+  var opts=accOf(b);if(!opts.length)return;
   var pop=document.createElement("div");pop.className="accpop";
-  pop.innerHTML=opts.split("").map(function(c){
-    var ch=up?c.toUpperCase():c;
+  pop.innerHTML=opts.map(function(c){
+    var ch=up?upAcc(c):c;
     return '<button data-v="'+esc(ch)+'">'+esc(ch)+'</button>';
   }).join("");
   dock.appendChild(pop);
   var dr=dock.getBoundingClientRect(),br=b.getBoundingClientRect();
-  pop.style.left=Math.max(6,Math.min(br.left-dr.left+dock.scrollLeft-10,dr.width-pop.offsetWidth-6))+"px";
+  pop.style.left=Math.max(6,Math.min(br.left-dr.left+br.width/2-pop.offsetWidth/2,dr.width-pop.offsetWidth-6))+"px";
   pop.style.top=(br.top-dr.top+dock.scrollTop-pop.offsetHeight-6)+"px";
   pop.style.bottom="auto";
 }
@@ -929,6 +1021,12 @@ function dressPanels(){
 }
 
 /* ---------- enganche ligero, sin observadores pesados ---------- */
+function dress(el){
+  function put(k,v){if(v===null||v===undefined)el.removeAttribute(k);else el.setAttribute(k,v)}
+  if(kbSet.sys){put("inputmode",el._lkbIm);put("autocomplete",el._lkbAc);return}
+  put("inputmode","none");
+  if(!/one-time-code|email|username/.test(el._lkbAc||""))put("autocomplete","off");
+}
 function arm(el){
   if(!el||el._lkb)return;
   el._lkb=1;
@@ -936,14 +1034,14 @@ function arm(el){
      que es lo que impide que el teclado del iPhone aparezca. */
   el._lkbNoCaps=noCaps(el);
   el._lkbNum=numericField(el);
-  el.setAttribute("inputmode","none");
-  if(!/one-time-code|email|username/.test(el.getAttribute("autocomplete")||""))
-    el.setAttribute("autocomplete","off");
+  el._lkbIm=el.getAttribute("inputmode");el._lkbAc=el.getAttribute("autocomplete");
+  dress(el);
   el.addEventListener("focus",function(){focusField(el)});
   el.addEventListener("input",function(){queueSug();queueLights()});
 }
 function focusField(el){
   arm(el);target=el;
+  if(kbSet.sys)return;
   /* Cada campo abre en su capa: código en números, resto en letras;
      solfeo solo vive en el editor. */
   if(numericField(el))mode="nums";
@@ -979,7 +1077,7 @@ function hook(){
 document.addEventListener("pointerdown",function(e){
   if(isField(e.target)){
     arm(e.target);
-    if(isEditor(e.target)&&(!dock||dock.hidden)){
+    if(!kbSet.sys&&isEditor(e.target)&&(!dock||dock.hidden)){
       var sc0=scr(e.target);kbScrollEl=sc0;kbScroll0=sc0.scrollTop;
     }
   }
