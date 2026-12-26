@@ -139,8 +139,10 @@ body.edlock .paper .tw #ta,body.lkb-on .paper .tw #ta{padding-bottom:56px}
 #lkb .krow.solrow button{font-size:.95rem;padding:0 1px;overflow:hidden;white-space:nowrap}
 #lkb .krow.solrow button.bar{flex:1.9 1 0;font-size:.76rem;font-weight:700}
 #lkb .accpop{position:absolute;display:flex;gap:5px;padding:6px;border-radius:18px;background:var(--g2);box-shadow:0 14px 34px -12px rgba(0,0,0,.8);z-index:2}
+#lkb .accpop button{display:grid;place-items:center;text-align:center}
 #lkb .accpop button.sel{background:color-mix(in srgb,var(--ac) 45%,transparent)}
-#lkb .accpop button{padding:0;width:44px;height:46px;border:0;border-radius:13px;background:rgba(255,255,255,.09);color:var(--fg);font:inherit;font-size:1.1rem}
+#lkb .accpop{box-sizing:border-box;max-width:calc(100% - 12px)}
+#lkb .accpop button{padding:0;flex:0 1 44px;min-width:0;white-space:nowrap;width:44px;height:46px;border:0;border-radius:13px;background:rgba(255,255,255,.09);color:var(--fg);font:inherit;font-size:1.1rem}
 
 
 /* Notas 2026-12-23: tarjetas desplegadas de tamaño normal.
@@ -192,7 +194,7 @@ details.acc .accic{width:32px;height:32px;border-radius:11px}
 
 /* Cierre Rimas en el teclado: sin botón Rimas arriba, sugerencias
    vivas en tira superior deslizable y pulsable, quitables. */
-[data-a="pn"][data-v="rhyme"]{display:none!important}
+html:not(.kbsys) [data-a="pn"][data-v="rhyme"]{display:none!important}
 #lkb .sug{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
 #lkb .sug::-webkit-scrollbar{display:none}
 #lkb .sug button{flex:0 0 auto;min-width:76px;max-width:132px}
@@ -445,6 +447,29 @@ button.on .i,.pill.on .i{color:var(--ac);filter:drop-shadow(0 0 5px color-mix(in
 [data-a="pn"][data-v="style"]{display:inline-flex!important}
 .stk #p-style:not([hidden]){display:block!important}
 #lkb .fmtwrap{display:none!important}
+
+/* Ajustes, Teclado */
+.kbops{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+/* los interruptores de toda la app se veían siempre apagados: la regla general de botones los pintaba de cristal */
+button.exsw:not(#_a){border:0;padding:0;border-radius:999px;background:color-mix(in srgb,var(--fg) 20%,transparent)}
+button.exsw.on:not(#_a){background:linear-gradient(135deg,#ffa25e,#f47f3e)}
+button.kbop:not(#_a){all:unset;box-sizing:border-box;min-width:0;display:flex;flex-direction:column;gap:4px;padding:10px 10px 12px;border-radius:20px;cursor:pointer;background:color-mix(in srgb,var(--fg) 6%,transparent);box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow .2s ease;-webkit-tap-highlight-color:transparent}
+button.kbop.on:not(#_a){box-shadow:inset 0 0 0 2px var(--ac),0 0 18px -6px var(--ac)}
+button.kbop:not(#_a):focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.kbop b{font-size:.95rem;margin-top:6px}.kbop small,.kbln small{font-size:.8rem;line-height:1.35;color:var(--mut)}
+.kbpv{display:grid;gap:4px;padding:10px 8px;border-radius:14px;direction:ltr}
+.kbpv span{display:flex;justify-content:center;gap:3px}
+.kbpv i{flex:0 1 11px;height:11px;border-radius:3.5px}
+.kbpv i.sp{flex-basis:56%}
+.kbpv.ly{background:linear-gradient(180deg,#4a2712,#241208)}.kbpv.ly i{background:linear-gradient(180deg,#ffc98f,#d9813e)}
+.kbpv.ph{background:linear-gradient(180deg,#cfd3da,#b9bec7)}.kbpv.ph i{background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.28)}
+.kbln{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 0}
+.kbln+.kbln{border-top:1px solid var(--line)}
+.kbln>span{flex:1;min-width:0;display:grid;gap:2px}.kbln b{font-weight:600}
+.kbod{display:block;margin:2px 0 10px;font-size:.8rem}
+html.kbsys .stk>.pr>.pill.lb{padding-inline:1px}
+html.kbsys .stk>.pr small.t{font-size:.54rem;letter-spacing:-.02em}
+.kbnt{margin:12px 0 0;font-size:.84rem;line-height:1.45}
 
 /* Teclado en todos los campos: por encima de cualquier capa de la
    app (invitar a colaborar vive en z 10003 y la puerta en 9999);
