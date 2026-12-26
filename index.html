@@ -13607,6 +13607,7 @@ const LGT=k=>({play:["Reproducir","Play","播放","تشغيل","Putar","Lire"],p
  loop:["Repetir","Repeat","循环","تكرار","Ulangi","Répéter"],mute:["Silenciar","Mute","静音","كتم الصوت","Bisukan","Couper le son"],eq:["Ecualizador","Equaliser","均衡器","المعادل","Ekualiser","Égaliseur"],more:["Más controles","More controls","更多控制","مزيد من عناصر التحكم","Kontrol lainnya","Plus de contrôles"],
  up:["Mostrar la barra de navegación","Show the navigation bar","显示导航栏","إظهار شريط التنقل","Tampilkan bilah navigasi","Afficher la barre de navigation"],down:["Ocultar la barra de navegación","Hide the navigation bar","隐藏导航栏","إخفاء شريط التنقل","Sembunyikan bilah navigasi","Masquer la barre de navigation"],
  abA:["Marcar inicio (A)","Set start (A)","标记起点 (A)","تحديد البداية (A)","Tandai awal (A)","Marquer le début (A)"],abB:["Marcar final (B)","Set end (B)","标记终点 (B)","تحديد النهاية (B)","Tandai akhir (B)","Marquer la fin (B)"],abX:["Quitar la marca A-B","Clear A-B","清除 A-B 标记","إزالة علامة A-B","Hapus tanda A-B","Effacer la marque A-B"],
+ phide:["Ocultar el reproductor","Hide the player","隐藏播放器","إخفاء المشغّل","Sembunyikan pemutar","Masquer le lecteur"],pshow:["Mostrar el reproductor","Show the player","显示播放器","إظهار المشغّل","Tampilkan pemutar","Afficher le lecteur"],
  pos:["Posición","Position","位置","الموضع","Posisi","Position"],vol:["Volumen","Volume","音量","مستوى الصوت","Volume","Volume"]}[k][L]||k);
 const f=(d,s)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${d}</svg>`,ln=(d,s)=>f(d,s).replace("<svg","<svg class=\"ln\"");
 const NX='<path d="M3.5 5.3c0-1 1-1.5 1.9-1l11 6.8c.7.4.7 1.4 0 1.8l-11 6.8c-.9.5-1.9 0-1.9-1z"/><rect x="17.6" y="4" width="3.2" height="16" rx="1.4"/>',SP='<path d="M3 9.8c0-.6.4-1 1-1h3.3l4.5-3.9c.6-.5 1.5-.1 1.5.7v12.8c0 .8-.9 1.2-1.5.7l-4.5-3.9H4c-.6 0-1-.4-1-1z"/>';
@@ -13617,7 +13618,7 @@ const I={play:f('<path d="M7.5 5.2c0-1 1.1-1.6 2-1.1l10.3 6.7c.8.5.8 1.8 0 2.3L9
  mut:f(SP+'<path d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',24),
  more:ln('<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.4"/><circle cx="8.5" cy="17" r="2.4"/>',24)};
 const w=$("#wave"),box=document.createElement("div");box.className="lqp";
-box.innerHTML=`<div class="lqhd"><div class="lqn" dir="auto"><span></span></div><span class="lqtx" dir="ltr"></span></div><div class="lqs lqpos" role="slider" tabindex="0"></div>
+box.innerHTML=`<div class="lqhd"><div class="lqn" dir="auto"><span></span></div><span class="lqtx" dir="ltr"></span><button id="lqhide">${ln('<path d="M6 5.5l6 6 6-6M5 18.5h14"/>',20)}</button></div><div class="lqs lqpos" role="slider" tabindex="0"></div>
 <div class="lqkeys"><button id="lqrep">${I.loop}</button><button id="lqprev">${I.prev}</button><button id="lqplay">${I.play}</button><button id="lqnext">${I.next}</button><button id="lqmore" aria-expanded="false">${I.more}</button></div>
 <button id="lqup"><i></i></button>`;
 /* cajón: los controles que ya existían, en una fila de teclas, y el volumen */
@@ -13629,6 +13630,7 @@ pb.insertBefore(kr,$("#mk"));pb.insertBefore(vr,$("#mk"));
 /* ranura: el cajón solo existe por encima de la pieza; por detrás no hay nada que ver */
 const dw=document.createElement("div");dw.className="lqdw";pb.before(dw);dw.append(pb);
 pl.append(box);pl.classList.add("lqd");
+const tab=document.createElement("button");tab.id="lqtab";tab.innerHTML=`<i></i><span dir="auto"></span>${ln('<path d="M6 14.5l6-6 6 6"/>',18)}`;
 const q=s=>pl.querySelector(s),pS=q(".lqpos"),vS=q(".lqv"),nm=q(".lqn"),ns=q(".lqn span"),tx=q(".lqtx"),ch=q(".lqc");pS.append(w);
 /* S se reemplaza al sincronizar la cuenta: el volumen se lee siempre con respaldo */
 const vol=()=>Number.isFinite(S.vol)?Math.min(1,Math.max(0,S.vol)):1,volSet=()=>setVol(vol()*vol(),!!S.mut);
@@ -13676,16 +13678,20 @@ function ui(force){
   slideTx(nm,ns,l?l.name+(l.key?` (${l.key})`:""):t("pick"),force);
   {const r=abL[curId];ch.dir=r?"ltr":"auto";if(r)ch.textContent="A "+f2(r.a)+(r.b!=null?" – B "+f2(r.b):"");else ch.textContent=[g,l&&l.bpm?l.bpm+" BPM":""].filter(Boolean).join(" · ")}
   [["#lqplay",ic],["#lqprev","prev"],["#lqnext","next"],["#lqrep","loop"],["#lqspk","mute"],["#eqb","eq"],["#lqmore","more"],["#bstop","stop"],["#lqup",S.prest?"up":"down"]].forEach(([a,k])=>q(a).setAttribute("aria-label",LGT(k)));
+  {const n=l?l.name:t("pick"),e=tab.children[1];if(e.textContent!==n)e.textContent=n;tab.classList.toggle("on",playing);tab.setAttribute("aria-label",LGT("pshow")+": "+n);q("#lqhide").setAttribute("aria-label",LGT("phide"))}
   $("#sp").setAttribute("aria-label",LGT("speed")+" "+rate+"×");pS.setAttribute("aria-label",LGT("pos"));vS.setAttribute("aria-label",LGT("vol"));
 }
 {const p0=pUI;pUI=function(){S.mini=false;const r=p0.apply(this,arguments);pl.classList.remove("mini","fold");ui();return r}}
 {const e0=A.eq;A.eq=function(){const r=e0.apply(this,arguments);ui(true);return r}}
+let hmv=false; /* ocultándose o saliendo */
 /* espacio que ocupa la pieza: la app lo lee en --pd para no tapar nada */
-{const f0=fit;fit=function(){f0.apply(this,arguments);const kb=document.documentElement.classList.contains("kbup")||document.body.classList.contains("kbo")||document.body.classList.contains("lkb-on")||document.body.classList.contains("lkb-field");const shown=!pl.hidden&&pl.getClientRects().length>0&&(kb||getComputedStyle(pl).visibility!=="hidden");document.body.classList.toggle("lqon",shown);if(!shown){document.body.classList.remove("lqrest");return}
+{const f0=fit;fit=function(){f0.apply(this,arguments);const kb=document.documentElement.classList.contains("kbup")||document.body.classList.contains("kbo")||document.body.classList.contains("lkb-on")||document.body.classList.contains("lkb-field");const shown=!pl.hidden&&pl.getClientRects().length>0&&(kb||document.body.classList.contains("lqhid")||getComputedStyle(pl).visibility!=="hidden");document.body.classList.toggle("lqon",shown);if(!shown){document.body.classList.remove("lqrest","lqhid","lqtabon");return}
   const rt=document.documentElement.style,bar=$("#bar"),nv=bar.offsetHeight,ph=box.offsetHeight||140,nav=bar.querySelector(".nav"),free=document.body.classList.contains("nonav")||!nav||nv<30;
-  document.body.classList.toggle("lqrest",!!S.prest&&!free);rt.setProperty("--ph",ph+"px");if(free){rt.setProperty("--pd",ph+"px");return}
+  if(tab.parentNode!==bar)bar.append(tab);
+  const hid=!!S.phid&&!free;if(!hmv||free){document.body.classList.toggle("lqhid",hid);document.body.classList.toggle("lqtabon",hid)}
+  document.body.classList.toggle("lqrest",!!S.prest&&!free&&!hid);rt.setProperty("--ph",ph+"px");if(free){rt.setProperty("--pd",ph+"px");return}
   const pb=parseFloat(getComputedStyle(bar).paddingBottom)||0;rt.setProperty("--lqb",pb+"px");
-  const occ=nv+ph-24;rt.setProperty("--pd",Math.max(0,occ-nv)+"px");$("#app").style.paddingBottom=(occ+14)+"px"}}
+  const occ=hid?nv:nv+ph-24;rt.setProperty("--pd",Math.max(0,occ-nv)+"px");$("#app").style.paddingBottom=(occ+14)+"px"}}
 /* deslizar: abajo la tapa cierra sobre la barra, arriba la descubre.
    Al soltar corre hasta el tope más cercano, sin rebote;
    --sl (0 cerrado, 1 abierto) enciende la luz de la barra a la vez. */
@@ -13693,6 +13699,23 @@ const light=v=>document.body.style.setProperty("--sl",v);
 const rest=(v,vy=0,op=false)=>{const a=pl.getBoundingClientRect().top;pl.style.transform="";document.body.classList.remove("lqdrag");const ch=!!S.prest!==!!v;S.prest=v;save();open(op);fit();light(v?0:1);ui(true);const b=pl.getBoundingClientRect().top,d=a-b;if(ch)buzz();
   if(!RMQ.matches&&Math.abs(d)>1){const dur=Math.min(480,Math.max(280,Math.abs(d)*6-Math.min(110,Math.abs(vy)*80)));
     pl.animate([{transform:`translateY(${d}px)`},{transform:"none"}],{duration:dur,easing:"cubic-bezier(.33,0,.18,1)"})}};
+/* ocultar y sacar. La pieza se levanta hasta librar la barra, pasa detrás de ella y baja. El fondo
+   opaco de la barra, con su misma curva, la tapa del todo: nunca asoma por detrás ni por debajo. Al salir hace el mismo camino al revés. */
+{const bar=$("#bar"),B=document.body,ty=y=>`translateY(${y}px)`,run=(el,k,ms,e,p)=>el.animate(k,Object.assign({duration:ms,easing:e,fill:"forwards"},p?{pseudoElement:"::before"}:{}));
+ const E0="cubic-bezier(.45,0,.25,1)",E1="cubic-bezier(.22,.7,.2,1)",free=()=>B.classList.contains("nonav");
+ const geo=()=>{const h=box.offsetHeight,b=pl.getBoundingClientRect().top;return{h,b,up:bar.querySelector(".nav").getBoundingClientRect().top-h-b}};
+ let an=[];const end=()=>{hmv=false;fit();ui(true);B.classList.remove("lqslot","lqmv");an.forEach(a=>a.cancel());an=[]},then=(a,f)=>a.finished.then(f,end);
+ const hide=()=>{if(hmv||S.phid||free())return;buzz();const a0=pl.getBoundingClientRect().top,op=pl.classList.contains("open");pl.getAnimations().forEach(a=>a.cancel());
+  S.prest=false;open(false);fit();light(1);ui(true);const g=geo(),out=()=>{S.phid=true;save();end()};if(RMQ.matches){out();return}
+  hmv=true;B.classList.add("lqmv");const d=a0-g.b,p1=run(pl,[{transform:ty(d)},{transform:ty(g.up)}],Math.max(op?280:170,Math.min(340,Math.abs(d-g.up)*3)),"cubic-bezier(.4,0,.2,1)");an.push(p1);
+  then(p1,()=>{if(free()){end();return}B.classList.add("lqslot","lqtabon");const m=pgMax()-g.h+24;if(scrollY>m)scrollTo({top:Math.max(0,m),behavior:"smooth"});
+   const k=[{transform:ty(0)},{transform:ty(g.h+30)}],e=E0,p2=run(box,k,380,e);an.push(p2,run(pl,k,380,e,1));then(p2,out)})};
+ const show=()=>{if(hmv||!S.phid||free())return;buzz();S.phid=S.prest=false;save();if(RMQ.matches){end();return}
+  hmv=true;B.classList.add("lqmv","lqslot");B.classList.remove("lqhid","lqtabon");fit();light(1);ui(true);const g=geo(),k=[{transform:ty(g.h+30)},{transform:ty(0)}],e=E1;
+  const hold=run(pl,[{transform:ty(g.up)},{transform:ty(g.up)}],1,"linear"),p1=run(box,k,420,e);an.push(hold,p1,run(pl,k,420,e,1));
+  then(p1,()=>{B.classList.remove("lqslot");const p2=run(pl,[{transform:ty(g.up)},{transform:ty(0)}],240,"cubic-bezier(.4,0,.2,1)");an.push(p2);then(p2,end)})};
+ on("#lqhide",hide);let y0=null;tab.addEventListener("click",e=>{e.stopPropagation();show()});
+ tab.addEventListener("pointerdown",e=>{y0=e.clientY;try{tab.setPointerCapture(e.pointerId)}catch(_){}});tab.addEventListener("pointermove",e=>{if(y0!=null&&y0-e.clientY>12){y0=null;show()}});["pointerup","pointercancel"].forEach(k=>tab.addEventListener(k,()=>{y0=null}))}
 /* ni la barra ni la pieza desplazan la página: el gesto sobre ellas
    no se convierte en scroll (Safari a veces ignora touch-action) */
 [$("#bar"),box].forEach(el=>{if(el)el.addEventListener("touchmove",e=>e.preventDefault(),{passive:false})});
@@ -13718,7 +13741,7 @@ const G={};const RIB=[
  {a:1,c:1,o:0,v:.95,w:2.1,al:1,gr:["#ff9a5a","#ff4d8d","#ff4a2c","#ff7a1a","#ffd21f","#ff2fc0","#4f7bff","#1fe0c0","#2fe07a","#ff2fd0"]},
  {a:.36,c:.62,o:1.1,v:.6,w:1.9,al:1,gr:["#35e0ee","#4a7dff","#b88cff","#ffa6bc","#54e0a0","#39d0ff","#9a7bff","#ff86d0","#3fe0ee"]}];
 drawW=function(){
-  const c=w;if(pl.hidden||document.hidden)return;const W=c.clientWidth,H=c.clientHeight;if(!W||!H)return;const d=Math.min(devicePixelRatio||1,3);
+  const c=w;if(pl.hidden||document.hidden||document.body.classList.contains("lqhid"))return;const W=c.clientWidth,H=c.clientHeight;if(!W||!H)return;const d=Math.min(devicePixelRatio||1,3);
   if(c.width!==Math.round(W*d)||c.height!==Math.round(H*d)){c.width=Math.round(W*d);c.height=Math.round(H*d);for(const k in G)delete G[k]}
   const g=c.getContext("2d");g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
   const mid=H/2,p=dur()?now()/dur():0,E=peaks.length>1?wenv().e[1]:null,N=Math.round(W/1.5),cy=Math.min(9.5,Math.max(6.6,W/23)),amp=H*.27;
