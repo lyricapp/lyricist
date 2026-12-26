@@ -6191,10 +6191,10 @@ function caretR(){const ta=$("#ta"),sl=getSelection();if(!ta||!sl.rangeCount||!t
 const twOrg=()=>{const x=$("#ta"),p=x&&x.parentElement;return p?p.getBoundingClientRect().top-p.scrollTop:null};
 const TG={on:false,down:false,late:false,x:0,y:0,st:0,sc:null,t0:0,tm:0};
 document.addEventListener("touchstart",e=>{clearTimeout(TG.tm);const x=e.target.closest&&e.target.closest("#ta");TG.on=TG.down=!!x&&e.touches.length===1;if(!TG.on)return;TG.sc=x.parentElement;TG.st=TG.sc.scrollTop;TG.x=e.touches[0].clientX;TG.y=e.touches[0].clientY;TG.t0=Date.now()},{capture:true,passive:true});
-document.addEventListener("touchmove",e=>{if(TG.on&&Math.hypot(e.touches[0].clientX-TG.x,e.touches[0].clientY-TG.y)>10)TG.on=false},{capture:true,passive:true});
+document.addEventListener("touchmove",e=>{if(TG.on&&Math.hypot(e.touches[0].clientX-TG.x,e.touches[0].clientY-TG.y)>6)TG.on=false},{capture:true,passive:true});
 ["touchend","touchcancel"].forEach(k=>document.addEventListener(k,()=>{if(!TG.down)return;clearTimeout(TG.tm);TG.tm=setTimeout(()=>{TG.on=TG.down=false;if(TG.late){TG.late=false;caretKeep(null)}},350)},{capture:true,passive:true}));
 /* con el dedo quieto la hoja no se desplaza, lo pida quien lo pida */
-document.addEventListener("scroll",e=>{if(!TG.on||e.target!==TG.sc)return;if(Date.now()-TG.t0<60){TG.st=TG.sc.scrollTop;return}if(Math.abs(TG.sc.scrollTop-TG.st)>1)TG.sc.scrollTop=TG.st},{capture:true,passive:true});
+document.addEventListener("scroll",e=>{if(!TG.on||e.target!==TG.sc)return;if(Date.now()-TG.t0<60){TG.st=TG.sc.scrollTop;return}requestAnimationFrame(()=>{if(TG.on&&Math.abs(TG.sc.scrollTop-TG.st)>1)TG.sc.scrollTop=TG.st})},{capture:true,passive:true});
 function caretKeep(y0){const ta=$("#ta"),v=window.visualViewport;if(!ta||!document.body.classList.contains("kbo"))return;
   if(TG.down){TG.late=true;return}if(!getSelection().isCollapsed)return;
   /* Rect y scroll frescos: la cabecera puede cambiar de alto sin evento de
