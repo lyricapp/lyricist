@@ -1,15 +1,19 @@
-const C="lyricist-0.3.9-219";
+const C="lyricist-0.3.9-220";
+/* Archivos con versión en el nombre (fonts-v1.css, tex-…-v1.webp): su contenido no cambia nunca,
+   así que se conservan al publicar. Si uno cambia, debe estrenar nombre (v2). */
+const F="lyricist-fijos",FIJO=/\/(fonts-v\d+\.css|tex-[a-z]+-v\d+\.webp)$/;
 const wait=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("t")),ms))]);
-self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.allSettled(["./","./index.html","./improvements.css","./teclado.css","./teclado.js","./fonts-v1.css","./manifest.webmanifest","./mp3enc.js","./umami-loader.js","./que-es-lyricist.html","./icon-192.PNG","./icon-512.PNG"].map(u=>c.add(u)))))});
+self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.allSettled(["./","./index.html","./improvements.css","./teclado.css","./teclado.js","./manifest.webmanifest","./mp3enc.js","./umami-loader.js","./que-es-lyricist.html","./icon-192.PNG","./icon-512.PNG"].map(u=>c.add(u)))).then(()=>caches.open(F)).then(c=>c.match("./fonts-v1.css").then(m=>m||c.add("./fonts-v1.css"))).catch(()=>{}))});
 /* Al activar una versión nueva solo se retiran las cachés antiguas de
    Lyricist. Los datos del usuario (IndexedDB y localStorage) no se tocan
    nunca: una actualización no debe perder audios ni canciones. */
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k.indexOf("lyricist-")===0).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==F&&k.indexOf("lyricist-")===0).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{
   const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);if(u.origin!==location.origin)return;
   /* Archivos que no cambian (tipografías, iconos, codificador MP3): primero la copia guardada */
-  if(/\/(fonts-v\d+\.css|icon-\d+\.PNG|mp3enc\.js)$/.test(u.pathname)){
-    e.respondWith(caches.match(r,{ignoreSearch:true}).then(m=>m||fetch(r).then(res=>{if(res&&res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp))}return res})));
+  const fijo=FIJO.test(u.pathname);
+  if(fijo||/\/(icon-\d+\.PNG|mp3enc\.js)$/.test(u.pathname)){
+    e.respondWith(caches.match(r,{ignoreSearch:true}).then(m=>m||fetch(r).then(res=>{if(res&&res.ok){const cp=res.clone();caches.open(fijo?F:C).then(c=>c.put(r,cp))}return res})));
     return;
   }
   /* Solo la navegación a la app («/» o index.html) se guarda como cáscara de

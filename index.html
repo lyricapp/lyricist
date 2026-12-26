@@ -238,8 +238,6 @@ button:focus-visible{outline:none;box-shadow:0 0 0 2px var(--onb)}
 .avbtn .i{width:2.05rem;height:2.05rem}
 .pri{background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--acf);border-color:transparent;font-weight:600}
 @property --h{syntax:"<number>";inherits:true;initial-value:38}
-@keyframes sweep{0%{--h:38}33%{--h:12}66%{--h:50}100%{--h:-14}}
-html{animation:sweep 36s steps(36,end) infinite alternate}
 :root{--cl:72%;--ecl:rgba(0,0,0,.5);--rule:rgba(255,255,255,.042);--pp1:rgba(255,255,255,.05);--pp2:rgba(255,255,255,.018);--sp:cubic-bezier(.22,1,.36,1);--t1:.18s;--t2:.28s;--t3:.44s}
 :root[data-theme="light"]{--cl:46%;--ecl:rgba(24,30,90,.1);--rule:rgba(30,35,80,.09);--pp1:rgba(255,255,255,.95);--pp2:rgba(255,255,255,.7)}
 :root[data-theme="gray"]{--cl:74%;--ecl:rgba(0,0,0,.4);--rule:rgba(255,255,255,.08);--pp1:rgba(255,255,255,.1);--pp2:rgba(255,255,255,.05)}
@@ -783,11 +781,8 @@ img,svg,canvas{-webkit-user-drag:none;user-drag:none}
 .slot .si{inset-inline-start:5px;top:-2%;bottom:-2%;width:4px;background:radial-gradient(closest-side at 0% 50%,var(--sc),transparent);opacity:calc(.0 + var(--lv)*.28);filter:blur(1.5px)}
 html[dir=rtl] .slot .sb{background:radial-gradient(closest-side at 0% 50%,var(--sc),transparent)}
 html[dir=rtl] .slot .si{background:radial-gradient(closest-side at 100% 50%,var(--sc),transparent)}
-.slot:not(.live) i{animation:slb 4.8s steps(48,end) infinite}
-@keyframes slb{0%,100%{--lv:.0}50%{--lv:.1}}
+.slot:not(.live) i{--lv:.05}
 @property --lv{syntax:'<number>';inherits:true;initial-value:0}
-@media (prefers-reduced-motion:reduce){.slot:not(.live) i{animation:none}}
-
 /* luz del botón de beat: tenue y contenida */
 .bb.on::before{background:radial-gradient(22% 55% at 21px 50%,var(--ac),transparent 75%)!important;opacity:.10!important}
 .bb.on .led{box-shadow:0 0 2px 0 var(--ac)!important}
@@ -6279,7 +6274,12 @@ addEventListener("touchend",e=>{if(!e.touches.length){ACT.clear();setTimeout(()=
 addEventListener("touchcancel",e=>{if(!e.touches.length){ACT.clear();setTimeout(()=>{if(!ACT.size&&TL.on)unlockAll()},120)}},true);
 ["blur","orientationchange","pagehide"].forEach(n=>addEventListener(n,()=>{ACT.clear();unlockAll()}));
 document.addEventListener("visibilitychange",()=>{if(document.hidden){ACT.clear();unlockAll()}else tipCheck()});
-document.addEventListener("visibilitychange",()=>{document.body.classList.toggle("docoff",document.hidden)});/* B3: pausa las animaciones decorativas con la app no visible */
+document.addEventListener("visibilitychange",()=>{document.body.classList.toggle("docoff",document.hidden)});
+/* Tono de los brillos (--h): 38 → 12 → 50 → -14 en 36 s y vuelta. Como animación CSS en la raíz obligaba a recalcular toda la página en cada fotograma. */
+{const K=[[0,38],[.33,12],[.66,50],[1,-14]],hue=()=>{if(document.hidden||RMQ.matches)return;
+  let p=performance.now()/36e3%2;if(p>1)p=2-p;const i=p<.33?0:p<.66?1:2,[a,x]=K[i],[b,y]=K[i+1];
+  document.documentElement.style.setProperty("--h",(x+(y-x)*(p-a)/(b-a)).toFixed(1))};
+ setInterval(hue,2000)}/* B3: pausa las animaciones decorativas con la app no visible */
 document.addEventListener("focusin",()=>{if(!ACT.size&&TL.on)unlockAll()});
 setInterval(()=>{if(TL.on&&!ACT.size&&performance.now()-actT>900)unlockAll()},1000);
 /* burbuja de etiquetas */
