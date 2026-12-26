@@ -329,11 +329,13 @@ async function canRead(uid: string | null, area: string, path: string): Promise<
     return !(await blocked(c.owner_id, uid));
   }
   if (area === "published") {
-    const { data } = await admin.from("beats").select("user_id").eq("path", base).limit(5);
+    const { data } = await admin.from("beats").select("user_id,status").eq("path", base).limit(5);
     if (!data || !data.length) return false;
     for (const beat of data) {
       const owner = beat.user_id;
       if (uid && uid === owner) return true;
+      // Borradores y pausados: solo su dueño.
+      if (beat.status !== "published") continue;
       if (!(await isPublicProfile(owner))) continue;
       if (uid && (await blocked(owner, uid))) continue;
       return true;
