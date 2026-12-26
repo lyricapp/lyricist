@@ -2589,9 +2589,9 @@ const TR={raw:null,ok:false,url:null,key:"",reps:1,job:0,tm:0};
 /* decodificar no necesita un motor en marcha: uno sin conexión no compite por el sonido del sistema */
 const decAudio=ab=>new Promise((ok,no)=>{const p=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,1,48000).decodeAudioData(ab.slice(0),ok,no);if(p&&p.catch)p.catch(no)});
 /* El motor en directo existe solo mientras hace falta (tomas con beat, volumen o ecualizador
-   en movimiento). Si se queda encendido, iOS puede darle a él las órdenes de la pantalla
-   bloqueada, los auriculares y el centro de control, y el reproductor no se entera. */
-function ctxFree(){if(!ctx||stud||src||live||(warm&&!document.hidden))return;const c=ctx;ctx=lo=mi=hi=bgn=vgn=null;c.close().catch(()=>{})}
+   en movimiento). Si se queda encendido, iOS lo toma por la pieza que manda y, como un motor
+   no admite avanzar ni retroceder, desactiva la línea de tiempo fuera de la app. */
+function ctxFree(){if(!ctx||stud||src||live||(warm&&!document.hidden))return;const c=ctx;ctx=lo=mi=hi=bgn=vgn=null;c.close().then(mediaPos).catch(()=>{})}
 /* iOS solo deja encender el motor con un toque claro, no al arrastrar: se prepara al abrir
    el panel del volumen y se apaga al cerrarlo, al salir de la app o a los 30 s sin usarlo */
 let warm=0;
@@ -2755,7 +2755,7 @@ function pickFile(accept,fn){const inp=document.createElement("input");inp.type=
 async function reUpFile(id,f){
   msgProg(t("upSaving"));
   try{
-    ensureCtx();const ab=await f.arrayBuffer(),b=await new Promise((ok,no)=>ctx.decodeAudioData(ab.slice(0),ok,no));
+    const ab=await f.arrayBuffer(),b=await decAudio(ab);
     const saved=await aput(id,ab);if(!saved){msgErr(t("notsaved"),()=>reUp(id),t("retry"));return}
     const l=S.lib.find(x=>x.id===id),ch=b.getChannelData(0);
     if(l){l.bpm=detectBPM(ch,b.sampleRate);l.key=detectKey(ch,b.sampleRate);l.dur=b.duration;l.pk=mkPeaks(b).filter((_,i)=>i%5===0).map(v=>+v.toFixed(2));l.video=/^video\//.test(f.type)||/\.(mp4|mov|m4v|webm|mkv|avi)$/i.test(f.name);l.mime=f.type}
