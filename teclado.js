@@ -671,7 +671,7 @@ function kbSetHtml(){
     '<span class="kbtx"><b>'+kt("order")+'</b><small>'+kt("orderD")+'</small></span>'+
     '<span class="kbseg" role="group" aria-label="'+kt("order")+'">'+langs+'</span></div></div></section>';
 }
-function fitDock(){if(!dock)return;var k=dock.querySelector(".keys");if(k)dock.style.setProperty("--kr",k.children.length);if(!dock.hidden)document.documentElement.style.setProperty("--lkbh",dock.offsetHeight+"px")}
+function fitDock(){if(!dock)return;var k=dock.querySelector(".keys");if(k)dock.style.setProperty("--kr",k.children.length);if(!dock.hidden)document.documentElement.style.setProperty("--lkbh",dock.offsetHeight+"px");if(window.shKb)shKb()}
 function paintKeys(){
   if(!dock)return;
   /* Mayúsculas sin repintar el teclado: solo cambian las letras.
@@ -749,6 +749,7 @@ function showDock(v){
     dock.hidden=true;
     document.body.classList.remove("lkb-on","lkb-field","kbslim");
     document.documentElement.style.removeProperty("--lkbh");
+    if(window.shKb)shKb();
     dock.style.transform="";dock.style.transition="";
     /* Cerrar tampoco recoloca: si el desenfoque movió el scroll,
        vuelve exactamente al punto en el que estaba al cerrar. */
