@@ -3185,7 +3185,7 @@ const libList=m=>S.lib.length?S.lib.map(l=>`<div class="li"><span class="tile" s
 function modal(){
   const m=$("#modal"),shut=m.hidden||m.inert;document.body.classList.toggle("mlock",!!V.modal);
   if(!V.modal){if(!shut)shMove(m,false);try{slSync()}catch(e){}return}
-  if(shut){shReset(m);m.classList.remove("kbon");m.hidden=false;shT=performance.now()}queueMicrotask(()=>{if(V.modal){shMove(m,true);shKb()}});try{slSync()}catch(e){}if(V.modal==="ver"){verModal(m);return}if(V.modal==="takes"){takesModal(m);return}if(V.modal==="maq"&&window.maqModal){maqModal(m);return}if(V.modal==="photo"){photoModal(m);return}if(V.modal==="mood"){moodModal(m);return}if(V.modal==="labels"){labelsModal(m);return}if(V.modal==="ctx"){ctxModal(m);return}if(V.modal==="fadd"){faddModal(m);return}if(V.modal==="te"){teModal(m);return}if(V.modal==="snaps"){snapsModal(m);return}if(V.modal==="file"){fileModal(m);return}if(V.modal==="pcx"&&window.pcxModal){pcxModal(m);return}
+  if(shut){shReset(m);m.classList.remove("kbon");m.hidden=false;shT=performance.now()}queueMicrotask(()=>{if(V.modal){shMove(m,true);shKb()}});try{slSync()}catch(e){}if(V.modal==="ver"){verModal(m);return}if(V.modal==="takes"){takesModal(m);return}if(V.modal==="maq"&&window.maqModal){maqModal(m);return}if(V.modal==="photo"){photoModal(m);return}if(V.modal==="mood"){moodModal(m);return}if(V.modal==="labels"){labelsModal(m);return}if(V.modal==="ctx"){ctxModal(m);return}if(V.modal==="fadd"){faddModal(m);return}if(V.modal==="te"){teModal(m);return}if(V.modal==="snaps"){snapsModal(m);return}if(V.modal==="file"){fileModal(m);return}if(V.modal==="exb"){exModal(m);return}if(V.modal==="pcx"&&window.pcxModal){pcxModal(m);return}
   m.innerHTML=`<div class="sheet"><div class="row" style="justify-content:space-between"><b>${V.modal==="slot"?t("beat")+" "+(mslot+1):t("audios")}</b><button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div>
   <label class="pri up">${ic("plus")}${t("upload")}<input id="file" type="file" accept="${ACCEPT}" hidden></label>${libList(true)}</div>`;
   $("#file").onchange=upload;
@@ -3712,7 +3712,7 @@ function infoCard(){
 }
 function editor(){
   const s=song(),l=cur(),st=sheet().style,stt=+info().status||0,h=uh();
-  const sub=s._pc&&window.pcSub?pcSub(s):[t("st"+stt),l&&l.bpm?l.bpm+" BPM":"",l&&l.key].filter(Boolean).join(" · ");
+  const sub=s._pc&&window.pcSub?pcSub(s):t("st"+stt);
   const tg=["tIntro","tVerse","tChorus","tBridge","tOutro"].map((k,i)=>`<button class="pill lb tgb" data-a="ins" data-v="${k}" aria-label="${t(k)}" title="${t(k)}">${ic(["sIntro","sVerse","sChorus","sBridge","sOutro"][i])}<small class="t">${t(k)}</small></button>`).join("");
   const isScore=sheet().type==="score";
   $("#app").innerHTML=`<div class="stk"><div class="eh"><button class="ib" data-a="back" aria-label="${t("songs")}">${ic("back","flip")}</button>
@@ -3725,7 +3725,7 @@ function editor(){
     <div class="pnl" id="p-style"${V.pn==="style"?"":" hidden"}>${fmtBar()}</div>
   <div class="pnl" id="p-info"${V.pn==="info"?"":" hidden"}>${infoCard()}</div></div>
   <div class="hl" id="hl"><div class="hlw">
-  <div class="bt n${[0,1,2].filter(i=>S.lib.some(y=>y.id===s.beats[i])).length}">${s._pc&&window.pcBar?pcBar(s):""}${(B=>{const e=B.findIndex(x=>!x),any=B.some(Boolean);return B.map((x,i)=>x?`<button class="rkm rkb${x.id===curId&&playing?" on":""}" data-a="beat" data-v="${i}" data-bid="${x.id}" data-lp="slot:${i}" aria-label="${t("beat")} ${i+1}: ${esc(x.name)}"><i class="knb" style="--ps:${bbPos(x.id)}"><i></i></i><span class="scr${V.pw===i?" pw":""}"><span class="lcd"><span class="lcdt">${esc(x.name)}</span></span><i class="vu"><i></i></i></span></button>`:i===e?`<button class="rkm rke${any?" nx":""}" data-a="beat" data-v="${i}" aria-label="${t("add")}: ${t("beat")} ${i+1}"><i class="sok">${ic("plus")}</i>${any?"":`<span class="scr off"><span class="lcd"><span class="lcdt">${t("beat")}</span></span><i class="vu"><i></i></i></span>`}</button>`:"").join("")})([0,1,2].map(i=>S.lib.find(y=>y.id===s.beats[i])))}${tkBtn(s)}</div>
+  <div class="bt n${[0,1,2].filter(i=>S.lib.some(y=>y.id===s.beats[i])).length}">${s._pc&&window.pcBar?pcBar(s):""}${(B=>{const e=B.findIndex(x=>!x),any=B.some(Boolean);return B.map((x,i)=>x?`<button class="rkm rkb${x.id===curId&&playing?" on":""}" data-a="beat" data-v="${i}" data-bid="${x.id}" data-lp="slot:${i}" aria-label="${t("beat")} ${i+1}: ${esc([x.name,x.bpm?x.bpm+" BPM":"",keyS(x.key)].filter(Boolean).join(", "))}"><i class="knb" style="--ps:${bbPos(x.id)}"><i></i></i><span class="scr${V.pw===i?" pw":""}"><span class="lcd"><span class="lcdt">${esc(x.name)}</span></span>${bbMeta(x)}<i class="vu"><i></i></i></span></button>`:i===e?`<button class="rkm rke${any?" nx":""}" data-a="beat" data-v="${i}" aria-label="${t("add")}: ${t("beat")} ${i+1}"><i class="sok">${ic("plus")}</i>${any?"":`<span class="scr off"><span class="lcd"><span class="lcdt">${t("beat")}</span></span><i class="vu"><i></i></i></span>`}</button>`:"").join("")})([0,1,2].map(i=>S.lib.find(y=>y.id===s.beats[i])))}${tkBtn(s)}</div>
   ${isScore?scoreRow():""}</div></div>
   <div class="paper"><div class="phd"><nav class="lmn" id="lm" aria-label="${t("structure")}"></nav></div><div class="tw"><i class="lin" id="lin" aria-hidden="true"></i><div class="mir" id="mir" aria-hidden="true"></div><div id="ta" data-i="text" data-ph="${isScore?t("scorePh"):t("lyric")}" contenteditable="plaintext-only" role="textbox" aria-multiline="true" spellcheck="true"></div><div class="gut" id="gut" aria-hidden="true"></div></div></div>`;
   edInit();styleTA();lm();if(document.body.classList.contains("kbo"))kbLayer(true);
@@ -4000,7 +4000,7 @@ function pdfMake(title,sub,secs){
   const ln=(tx,sz,f,gr,lh)=>{if(y-lh<M)np();y-=lh;cur.push(`BT /${f} ${sz} Tf ${gr} g ${M} ${y.toFixed(1)} Td (${e2(tx)}) Tj ET`)};
   const wrap=(tx,sz,mx)=>{const out=[];let l="";tx.split(" ").forEach(w=>{const q=l?l+" "+w:w;if(pdfW(pdfFix(q),sz)>mx&&l){out.push(l);l=w}else l=q});out.push(l);return out};
   wrap(title||" ",22,W-2*M).forEach(l=>ln(l,22,"F2",0,28));
-  if(sub)ln(sub,10,"F1",.45,16);y-=10;
+  sub.filter(Boolean).forEach(x=>wrap(x,10,W-2*M).forEach(l=>ln(l,10,"F1",.45,16)));y-=10;
   secs.forEach(sc=>{
     if(sc.h){y-=8;ln(sc.h.toUpperCase(),9,"F2",.45,16)}
     sc.text.split("\n").forEach(l=>{
@@ -4048,13 +4048,25 @@ function fileModal(m){
 const safeN=x=>(String(x||"").replace(/[^\p{L}\p{N} ._-]/gu,"").trim()||"lyricist").slice(0,60);
 const EXT={"audio/mpeg":"mp3","audio/mp3":"mp3","audio/mp4":"m4a","audio/x-m4a":"m4a","audio/wav":"wav","audio/x-wav":"wav","audio/ogg":"ogg","audio/webm":"webm","audio/aac":"aac","audio/flac":"flac","video/mp4":"mp4","video/quicktime":"mov","video/webm":"webm"};
 const extOf=(m,n)=>EXT[(m||"").split(";")[0]]||((String(n||"").match(/\.(\w{2,4})$/)||[])[1])||"bin";
-function songPdf(s){
-  const secs=s.sheets.map((h,i)=>({h:s.sheets.length>1?t("sheet")+" "+(i+1):"",text:h.text})),I=s.info||{};
-  const sub=[S.artist&&S.artist.name,I.genre,I.key].filter(Boolean).join(" · ");
-  return {ok:secs.every(x=>pdfOK(x.text))&&pdfOK(s.title||""),blob:()=>pdfMake(s.title||t("untitled"),sub,secs),text:secs.map(x=>(x.h?x.h+"\n":"")+x.text).join("\n\n")};
+/* PDF e imagen llevan el BPM, la nota y el nombre de un beat. Con varios, se elige cuál */
+const EXBT={h:["¿Qué beat acompaña a la letra?","Which beat goes with the lyrics?","歌词配哪个节拍?","أي إيقاع يرافق الكلمات؟","Beat mana yang menyertai lirik?","Quel beat accompagne les paroles ?"],
+p:["Su BPM, su nota y su nombre saldrán bajo el título.","Its BPM, key and name will appear under the title.","其 BPM、调性和名称会显示在标题下方。","سيظهر إيقاعه ومقامه واسمه أسفل العنوان.","BPM, nada, dan namanya akan tampil di bawah judul.","Son BPM, sa tonalité et son nom apparaîtront sous le titre."],
+n:["Sin datos del beat","Without beat details","不显示节拍信息","بدون بيانات الإيقاع","Tanpa data beat","Sans les infos du beat"]};
+const exbt=k=>EXBT[k][S.lang|0]||EXBT[k][0];
+const exBeats=s=>s.beats.map(id=>S.lib.find(l=>l.id===id)).filter(l=>l&&(l.bpm||keyS(l.key)));
+const exLine=l=>l?[l.bpm?l.bpm+" BPM":"",keyS(l.key),l.name].filter(Boolean).join(" · "):"";
+const exRun=(k,l)=>k==="lyimg"?lyImg(l):exportPdf(l);
+function exAsk(k){const L=exBeats(song());if(L.length<2){exRun(k,L[0]);return}V.exk=k;V.modal="exb";modal()}
+function exModal(m){
+  m.innerHTML=`<div class="sheet"><div class="row" style="justify-content:space-between"><b>${exbt("h")}</b><button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div><p class="mut" style="margin:8px 0 10px">${exbt("p")}</p>${exBeats(song()).map(l=>`<button class="li exb" data-a="expb" data-v="${l.id}"><span class="tile">${ic("wave")}</span><span class="sm1"><b>${esc(l.name)}</b><span class="mut"><bdi dir="ltr">${esc([l.bpm?l.bpm+" BPM":"",keyS(l.key)].filter(Boolean).join(" · "))}</bdi></span></span></button>`).join("")}<div class="row" style="margin-top:12px"><button class="pill" data-a="expb" data-v="">${exbt("n")}</button></div></div>`;
 }
-async function exportPdf(){
-  const s=song(),p=songPdf(s),nm=safeN(s.title||t("untitled"));
+function songPdf(s,l){
+  const secs=s.sheets.map((h,i)=>({h:s.sheets.length>1?t("sheet")+" "+(i+1):"",text:h.text})),I=s.info||{};
+  const sub=[[S.artist&&S.artist.name,I.genre,l&&keyS(l.key)?"":I.key].filter(Boolean).join(" · "),exLine(l&&!pdfOK(l.name||"")?Object.assign({},l,{name:""}):l)];
+  return {ok:secs.every(x=>pdfOK(x.text))&&pdfOK(s.title||""),blob:()=>pdfMake(s.title||t("untitled"),sub,secs),text:(l?exLine(l)+"\n\n":"")+secs.map(x=>(x.h?x.h+"\n":"")+x.text).join("\n\n")};
+}
+async function exportPdf(l){
+  const s=song(),p=songPdf(s,l),nm=safeN(s.title||t("untitled"));
   if(p.ok)await saveFile(nm+".pdf",p.blob());
   else{msg(t("pdfLatin"));await saveFile(nm+".txt",new Blob([(s.title||"")+"\n\n"+p.text],{type:"text/plain"}))}
 }
@@ -4718,7 +4730,7 @@ async function sendFbShare(pre){
   try{await navigator.clipboard.writeText(tx);msg(t("fbCopied"))}catch(e){msg(tx)}
 }
 /* ---------- v0.3: letra como imagen ---------- */
-async function lyImg(){
+async function lyImg(bt){
   const s=song(),sh=sheet();if(!s||!sh)return;
   const raw=(sh.text||"").replace(/\r/g,"").replace(/\s+$/,""),W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
   const FT="'L Playfair Display',Georgia,serif",FB="'L Kalam','Segoe Print',cursive";
@@ -4729,6 +4741,7 @@ async function lyImg(){
   let title=(s.title||"").trim()||"Lyricist";while(g.measureText(title).width>W-160&&title.length>3)title=title.slice(0,-2);
   g.fillText(title.length<(s.title||"").trim().length?title+"…":title,80,150);
   const ln=g.createLinearGradient(80,0,W-80,0);ln.addColorStop(0,"#f0b46a");ln.addColorStop(1,"rgba(240,180,106,0)");g.fillStyle=ln;g.fillRect(80,178,W-160,2);
+  if(bt){const ex=exLine(bt);let x=ex;g.fillStyle="#e3b27a";g.font="600 29px 'L Inter',system-ui,sans-serif";while(g.measureText(x+"…").width>W-160&&x.length>8)x=x.slice(0,-1);g.fillText(x===ex?x:x.trimEnd()+"…",80,226)}
   const top=250,avail=H-top-250,mw=W-160;let size=44,lines=[];
   const wrap=(sz)=>{g.font="400 "+sz+"px "+FB;const out=[];raw.split("\n").forEach(l=>{if(!l.trim()){out.push("");return}const tag=/^\s*\[[^\]]+\]\s*$/.test(l);if(tag){out.push(l.trim());return}let cur="";l.split(/\s+/).forEach(w=>{const tt=cur?cur+" "+w:w;if(g.measureText(tt).width>mw&&cur){out.push(cur);cur=w}else cur=tt});out.push(cur)});return out};
   for(;size>=24;size-=2){lines=wrap(size);if(lines.length*size*1.42<=avail)break}
@@ -5412,6 +5425,9 @@ document.addEventListener("wheel",e=>{
   if(e.cancelable)e.preventDefault();
 },{passive:false});
 slSync();
+/* la nota como se escribe en el estudio: «A min» es Am, «C maj» es C; «–» es que no se detectó */
+const keyS=k=>!k||k==="–"?"":String(k).trim().replace(/\s*maj(or)?$/i,"").replace(/\s*min(or)?$/i,"m");
+const bbMeta=l=>l.bpm||keyS(l.key)?`<span class="mt" dir="ltr">${l.bpm?`<b>${l.bpm}</b>`:""}${keyS(l.key)?`<em>${esc(keyS(l.key))}</em>`:""}</span>`:"";
 const bbPos=id=>id===curId&&dur()?(Math.round(Math.min(1,now()/dur())*90)/90).toFixed(3):"0";
 function bbSync(){document.querySelectorAll(".rkb[data-bid]").forEach(el=>el.classList.toggle("on",!!playing&&el.dataset.bid===curId))}
 function karKick(){if(karLoop.run)return;karLoop.run=1;karT=0;requestAnimationFrame(karLoop)}
@@ -6089,7 +6105,8 @@ location.reload()},
   tplayb:(id)=>takePlay(id,true),
   tbest:(id)=>{const s=song();(s.takes||[]).forEach(k=>k.chosen=k.id===id&&!k.chosen);touch();modal()},
   tkdel:(id)=>{const s=song(),i=(s.takes||[]).findIndex(k=>k.id===id);if(i<0)return;if(TK.pid===id)stopTake();const k=s.takes.splice(i,1)[0],e=toTrash("take",k,{songId:s.id,idx:i});touch();render();msg(t("movedTrash"),()=>restoreTrash(e.id))},
-  expdf:()=>exportPdf(),
+  expdf:()=>exAsk("expdf"),
+  expb:(id,v)=>{const k=V.exk,l=S.lib.find(x=>x.id===v);V.modal=false;modal();exRun(k,l)},
   expzip:()=>exportZip(),
   bk:()=>backupAll(),
   lgo:()=>{V.cf="lgo";render()},
@@ -6097,7 +6114,7 @@ location.reload()},
   keept:()=>{window.lyricKeep&&window.lyricKeep(!window.lyricKeep());render()},
   instopen:()=>{try{sqManual("inst")}catch(e){}instGo()},
   fb:(id,v,b)=>sendFb(!!(b&&b.closest&&b.closest("#drw"))),
-  lyimg:()=>lyImg(),
+  lyimg:()=>exAsk("lyimg"),
   paldel:(id,v)=>{const P=PAL().slice(),i=+v,old=P.splice(i,1)[0],aff=[],lab=(S.labels||{})[old];S.pal=P;
     if(!P.includes(old)){S.songs.forEach(s=>{if(s.color===old){s.color="";aff.push(s)}});S.folders.forEach(f=>{if(f.color===old){f.color=P[0]||"#f0b46a";aff.push(f)}});if(S.labels)delete S.labels[old]}
     save();modal();msg(t("palDeleted"),()=>{const Q=PAL().slice();Q.splice(i,0,old);S.pal=Q;aff.forEach(o=>o.color=old);if(lab){S.labels=S.labels||{};S.labels[old]=lab}save();modal();render()})},
@@ -6168,14 +6185,13 @@ document.addEventListener("change",e=>{
   if(c==="restore"){const f=x.files[0];x.value="";restoreBackup(f)}
   if(c==="newcover"){V.name="covers";V.menu=false;bar();cload({target:x})}
 });
-function editor_sub(){const e=document.querySelector(".et .mut");if(!e||V.name!=="song")return;const s=song();if(s&&s._pc&&window.pcSub){e.textContent=pcSub(s);return}const l=cur();e.textContent=[t("st"+(+info().status||0)),l&&l.bpm?l.bpm+" BPM":"",l&&l.key].filter(Boolean).join(" · ")}
+function editor_sub(){const e=document.querySelector(".et .mut");if(!e||V.name!=="song")return;const s=song();if(s&&s._pc&&window.pcSub){e.textContent=pcSub(s);return}e.textContent=t("st"+(+info().status||0))}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 document.addEventListener("selectionchange",()=>{if(V.pn==="rhyme"&&document.activeElement&&document.activeElement.id==="ta")rhQ()});
 addEventListener("resize",mirror);
 
 /* ---------- v0.2 ---------- */
-function lcdFit(){const rtl=document.documentElement.dir==="rtl";document.querySelectorAll(".lcd").forEach(l=>{const x=l.firstElementChild;if(!x)return;const d=x.offsetWidth+(x.offsetWidth>l.clientWidth?8:0)-l.clientWidth;
-  if(d>2){l.style.setProperty("--mq",(rtl?d:-d)+"px");l.style.setProperty("--md",(d/24+3.6).toFixed(2)+"s");l.classList.add("mq")}else{l.classList.remove("mq");l.style.removeProperty("--mq")}})}
+function lcdFit(){const rtl=document.documentElement.dir==="rtl";document.querySelectorAll(".lcd").forEach(l=>{const x=l.firstElementChild;if(!x)return;const w=x.offsetWidth,d=w>l.clientWidth?w+8-l.clientWidth:0;l.classList.toggle("mq",d>0);l.style.setProperty("--mq",(rtl?d:-d)+"px");l.style.setProperty("--md",(d/24+3.6).toFixed(2)+"s")})}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>lcdFit());
 addEventListener("resize",()=>lcdFit());
 /* ---------- v39 ---------- */

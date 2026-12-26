@@ -3980,6 +3980,20 @@ html[dir=rtl] .bt .lcd{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% 
 .bt .scr.off .lcdt{color:color-mix(in srgb,var(--rkl) 62%,transparent)}
 .bt .lcd.mq .lcdt{animation:lcdm var(--md,6s) linear infinite alternate}
 @keyframes lcdm{0%,18%{transform:translateX(0)}82%,100%{transform:translateX(var(--mq))}}
+/* BPM y nota, siempre a la vista: junto al nombre si hay sitio; si no, en su propia línea, mayores que él */
+.bt .mt{display:flex;min-width:0;max-width:100%;align-items:center;gap:5px;height:16px;font-size:.78rem;font-variant-numeric:tabular-nums;white-space:nowrap;color:#e9b98a}
+.bt .mt b{font-size:inherit;font-weight:680}
+.bt .mt b{flex:none}
+.bt .mt em{min-width:0;overflow:hidden;text-overflow:ellipsis;font-style:normal;font-weight:680;color:var(--rkl)}
+.bt .rkb.on .mt{color:#ffe3bd}
+.bt.n1 .rkb .scr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-content:space-between}
+.bt.n1 .vu{grid-column:1/-1}
+.bt:is(.n2,.n3) .scr:has(.mt){height:40px;padding-block:4px 5px}
+.bt:is(.n2,.n3) .scr:has(.mt) .lcd{height:11px}
+.bt:is(.n2,.n3) .scr:has(.mt) .lcdt{font-size:.62rem;font-weight:560;color:#c99a6c}
+.bt:is(.n2,.n3) .scr:has(.mt) .vu{height:4px}
+.bt:is(.n2,.n3) .mt{height:13px;justify-content:space-between;gap:3px;font-size:.74rem}
+.bt.n2 .mt{font-size:.7rem}
 .bt .scr.pw{animation:scrpw .5s var(--ease) both}
 @keyframes scrpw{0%{filter:brightness(.3)}45%{filter:brightness(1.9)}100%{filter:none}}
 /* medidor: LED ámbar y, arriba del todo, los de aviso */
@@ -3999,7 +4013,7 @@ html:root[data-theme] body:not(#_a):not(#_b):not(#_c) .bt .rkm.rkt{flex:0 0 auto
 .bt:is(.n2,.n3) .knb{width:30px;height:30px}
 .bt:is(.n2,.n3) .knb::after{inset:7px}
 .bt:is(.n2,.n3) .sok{width:28px;height:28px}
-html:root[data-theme] body:not(#_a):not(#_b):not(#_c) .bt:is(.n2,.n3) .rkm{gap:6px;padding:0 6px}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c) .bt:is(.n2,.n3) .rkm{gap:5px;padding:0 5px}
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c) .bt.n2 .rkm.nx{flex-basis:42px;padding:0}
 .bt:is(.n2,.n3) .scr{padding-inline:5px}
 .bt.n3 .knb{width:26px;height:26px}
@@ -4009,8 +4023,15 @@ html:root[data-theme] body:not(#_a):not(#_b):not(#_c) .bt.n2 .rkm.nx{flex-basis:
 .bt .rkm:active :is(.knb,.sok){scale:.94}
 .bt .rkm :is(.knb,.sok){transition:scale .18s var(--sp)}
 .bt .rkm:focus-visible{outline:2px solid var(--rkl);outline-offset:-2px;border-radius:9px}
-@media (max-width:359px){.bt:is(.n2,.n3) .knb{display:none}}
+/* antes que apretar los datos, se retira el mando */
+@media (max-width:479px){.bt.n3 .knb{display:none}}
+@media (max-width:379px){.bt.n2 .knb{display:none}
+ html:root[data-theme] body:not(#_a):not(#_b):not(#_c) .bt.n3 .rkb{padding:0 3px}.bt.n3 .scr{padding-inline:3px}.bt.n3 .mt{font-size:.63rem;gap:2px}
+ .bt.n1 .rkb .scr:has(.mt){display:flex;height:40px;padding-block:4px 5px}.bt.n1 .scr:has(.mt) .lcd{height:11px}.bt.n1 .scr:has(.mt) .lcdt{font-size:.62rem}.bt.n1 .scr:has(.mt) .vu{height:4px}.bt.n1 .mt{height:13px;justify-content:space-between}}
 @media (prefers-reduced-motion:reduce){.bt .lcd.mq .lcdt,.bt .scr.pw{animation:none}.bt .knb>i{transition:none}}
+/* elegir beat al exportar: toda la fila se toca */
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c) button.li.exb{width:100%;box-sizing:border-box;padding:10px 14px;margin:0 0 8px;border-radius:18px;text-align:start}
+button.li.exb .tile{background:var(--surf2);color:var(--ac)}
 /* herramientas: menos botones, así caben más grandes */
 body .stk>.pr .pill.lb{min-height:44px}
 body .stk>.pr .pill.lb small.t{font-size:.66rem}
