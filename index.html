@@ -695,6 +695,18 @@ img,svg,canvas{-webkit-user-drag:none;user-drag:none}
 .mixr input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--fg);border:2px solid var(--ac)}
 .tk .sy{display:flex;align-items:center;gap:6px;width:100%;font-size:.76rem}
 .tk{flex-wrap:wrap}
+.tk .sy .pill{margin-inline-start:auto;min-height:34px;padding:6px 13px;font-size:.8rem}
+.mqc{display:grid;gap:2px;margin:12px 0;min-width:0}.mqc>b,.mqc>.mut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mqc>b{font-size:1.08rem}
+.mqpl{display:flex;align-items:center;gap:12px;margin-top:12px;transition:opacity .3s ease}.mqpl.wt{opacity:.45}
+.mqb{width:52px;height:52px;flex:none}.mqb .i{width:1.7rem;height:1.7rem}
+.mqw{position:relative;flex:1;min-width:0;height:48px;direction:ltr;--p:0%}
+.mqw svg{position:absolute;top:0;left:0;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;opacity:.3}
+.mqw i{position:absolute;top:0;right:0;bottom:0;left:0;color:var(--ac);clip-path:inset(0 calc(100% - var(--p)) 0 0)}.mqw i svg{opacity:1}
+.mqw input{position:absolute;top:0;left:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.mqs{display:flex;justify-content:space-between;gap:12px;margin-top:6px;font-size:.8rem;font-variant-numeric:tabular-nums}.mqs span:last-child{text-align:end}
+.mqgo{justify-content:space-between;gap:10px;flex-wrap:wrap}.mqgo .pri{flex:1 1 190px;justify-content:center;white-space:nowrap;padding-inline:10px;font-size:.92rem}.mqgo .pri:disabled{opacity:.45}
+.mqsy{display:inline-flex;align-items:center;gap:10px}.mqsy b{min-width:4.6em;text-align:center;font-variant-numeric:tabular-nums}
+.mqsh .mixc .fl{margin:0}
 .artnm{font-size:.74rem;color:var(--mut);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-inline-end:2px}
 .fld.sm{padding-block:10px;height:92px;margin:14px 0}
 .fld.sm .ffr{top:30px}
@@ -3267,7 +3279,7 @@ const libList=m=>S.lib.length?S.lib.map(l=>`<div class="li"><span class="tile" s
 function modal(){
   const m=$("#modal"),shut=m.hidden||m.inert;document.body.classList.toggle("mlock",!!V.modal);
   if(!V.modal){if(!shut)shMove(m,false);try{slSync()}catch(e){}return}
-  if(shut){shReset(m);m.hidden=false;shT=performance.now()}queueMicrotask(()=>{if(V.modal)shMove(m,true)});try{slSync()}catch(e){}if(V.modal==="ver"){verModal(m);return}if(V.modal==="takes"){takesModal(m);return}if(V.modal==="photo"){photoModal(m);return}if(V.modal==="mood"){moodModal(m);return}if(V.modal==="labels"){labelsModal(m);return}if(V.modal==="ctx"){ctxModal(m);return}if(V.modal==="fadd"){faddModal(m);return}if(V.modal==="te"){teModal(m);return}if(V.modal==="snaps"){snapsModal(m);return}if(V.modal==="file"){fileModal(m);return}if(V.modal==="pcx"&&window.pcxModal){pcxModal(m);return}
+  if(shut){shReset(m);m.hidden=false;shT=performance.now()}queueMicrotask(()=>{if(V.modal)shMove(m,true)});try{slSync()}catch(e){}if(V.modal==="ver"){verModal(m);return}if(V.modal==="takes"){takesModal(m);return}if(V.modal==="maq"&&window.maqModal){maqModal(m);return}if(V.modal==="photo"){photoModal(m);return}if(V.modal==="mood"){moodModal(m);return}if(V.modal==="labels"){labelsModal(m);return}if(V.modal==="ctx"){ctxModal(m);return}if(V.modal==="fadd"){faddModal(m);return}if(V.modal==="te"){teModal(m);return}if(V.modal==="snaps"){snapsModal(m);return}if(V.modal==="file"){fileModal(m);return}if(V.modal==="pcx"&&window.pcxModal){pcxModal(m);return}
   m.innerHTML=`<div class="sheet"><div class="row" style="justify-content:space-between"><b>${V.modal==="slot"?t("beat")+" "+(mslot+1):t("audios")}</b><button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div>
   <label class="pri up">${ic("plus")}${t("upload")}<input id="file" type="file" accept="${ACCEPT}" hidden></label>${libList(true)}</div>`;
   $("#file").onchange=upload;
@@ -3751,7 +3763,7 @@ function infoCard(){
   ${song()._pc?"":`<label class="fl">${t("folders")}<select data-c="smove" data-id="${song().id}"><option value="">${t("none")}</option>${S.folders.map(x=>`<option value="${x.id}"${x.id===song().folder?" selected":""}>${esc(x.name)}</option>`).join("")}</select></label>`}
   <label class="fl">${t("notes")}<textarea class="nt" data-i="info:notes">${esc(I.notes||"")}</textarea></label>
   ${l?`<p class="mut">${l.bpm||"–"} BPM · ${esc(l.key||"–")}</p>`:""}
-  <div class="row"><button class="pill" data-a="expdf">${ic("file")}${t("expPdf")}</button><button class="pill" data-a="expzip">${ic("down")}${t("expZip")}</button></div>
+  <div class="row"><button class="pill" data-a="maq">${ic("wave")}${t("maqT")}</button><button class="pill" data-a="expdf">${ic("file")}${t("expPdf")}</button><button class="pill" data-a="expzip">${ic("down")}${t("expZip")}</button></div>
   ${song().sheets.length>1?`<button class="pill" data-a="delsheet">${ic("trash")}${t("delsheet")}</button>`:""}</div>`;
 }
 function editor(){
@@ -4000,7 +4012,7 @@ async function recDone(type){
   if(blob.size&&s){
     const id=uid(),ab=await blob.arrayBuffer(),ok=await aput("take-"+id,{ab,type});
     if(!ok)msg(t("notsaved"));
-    else{s.takes=s.takes||[];s.takes.push({id,name:t("take")+" "+(s.takes.length+1),dur,created:Date.now(),off,mime:type,chosen:false});s.updated=Date.now();save()}
+    else{s.takes=s.takes||[];s.takes.push({id,name:t("take")+" "+(s.takes.length+1),dur,created:Date.now(),off,...(off!=null&&TK.inf||{}),mime:type,chosen:false});s.updated=Date.now();save()}
   }
   if(V.name==="song")render();else if(V.modal==="takes")modal();
 }
@@ -4977,7 +4989,7 @@ function takeRow(k){
   ${wb?`<button class="ib${pb?" on":""}" data-a="tplayb" data-id="${k.id}" aria-label="${t("withBeat")}">${ic("wave")}</button>`:""}
   <button class="ib${k.chosen?" on":""}" data-a="tbest" data-id="${k.id}" aria-label="${t("best")}">${ic("star")}</button>
   <button class="ib" data-a="tkdel" data-id="${k.id}" aria-label="${t("del")}">${ic("trash")}</button>
-  ${k.off!=null?`<div class="sy"><span class="mut">${t("syncT")} ${(k.lat||0)>0?"+":""}${k.lat||0} ms</span><button class="ib sm" data-a="tsync" data-id="${k.id}" data-v="-20" aria-label="−">−</button><button class="ib sm" data-a="tsync" data-id="${k.id}" data-v="20" aria-label="+">+</button></div>`:""}</div>`;
+  ${k.off!=null||song().beats.some(Boolean)?`<div class="sy">${k.off!=null?`<span class="mut">${t("syncT")} ${(k.lat||0)>0?"+":""}${k.lat||0} ms</span><button class="ib sm" data-a="tsync" data-id="${k.id}" data-v="-20" aria-label="−">−</button><button class="ib sm" data-a="tsync" data-id="${k.id}" data-v="20" aria-label="+">+</button>`:""}${song().beats.some(Boolean)?`<button class="pill" data-a="maq" data-id="${k.id}">${ic("wave")}${t("maqT")}</button>`:""}</div>`:""}</div>`;
 }
 function takesModal(m){
   const s=song(),ts=s.takes||[],mx=MIX(),sg=(a,arr,c)=>`<div class="seg2">${arr.map(([v,l])=>`<button class="${String(v)===String(c)?"on":""}" data-a="${a}" data-v="${v}">${l}</button>`).join("")}</div>`;
@@ -5018,6 +5030,8 @@ async function recStart(){
     TK.cd=1;for(let i=3;i>0&&TK.cd;i--){const e=$("#rtm");if(e)e.textContent=String(i);try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}await new Promise(ok=>setTimeout(ok,650))}
     if(!TK.cd){st.getTracks().forEach(x=>x.stop());TK.stream=null;return}TK.cd=0;
     setStud(true,"play-and-record");TK.off=now();if(!playing){start();TK.bs=true}
+    let il=0;try{il=st.getAudioTracks()[0].getSettings().latency||0}catch(e){}
+    TK.inf={beat:curId,rate,loop,io:Math.min(400,Math.round(((ctx.baseLatency||0)+(ctx.outputLatency||0)+il)*1000))};
   }
   r.ondataavailable=e=>{if(e.data&&e.data.size)TK.chunks.push(e.data)};
   r.onstop=()=>recDone(r.mimeType||mt||"audio/webm");
@@ -5026,14 +5040,16 @@ async function recStart(){
   TK.tm=setInterval(()=>{const e=$("#rtm");if(e)e.textContent=fmt((performance.now()-TK.t0)/1000)},250);
   if(V.modal==="takes")modal();
 }
-function vchain(src,f){
-  const mk=(ty,fr,g,q)=>{const b=ctx.createBiquadFilter();b.type=ty;b.frequency.value=fr;if(g!=null)b.gain.value=g;if(q)b.Q.value=q;return b};
+function vchain(src,f,cx,gate,tap){
+  const off=!!cx;cx=cx||ctx;
+  const mk=(ty,fr,g,q)=>{const b=cx.createBiquadFilter();b.type=ty;b.frequency.value=fr;if(g!=null)b.gain.value=g;if(q)b.Q.value=q;return b};
   const hp=mk("highpass",f===2?120:85),mud=mk("peaking",280,f===2?-4:-2,1),pr=mk("peaking",3200,f===2?4:2,.9),lp=mk("lowpass",f===2?9500:13000);
-  const cp=ctx.createDynamicsCompressor();cp.threshold.value=f===2?-30:-24;cp.ratio.value=f===2?5:3;cp.attack.value=.004;cp.release.value=.2;
-  const gt=ctx.createGain(),out=ctx.createGain(),an2=ctx.createAnalyser();an2.fftSize=512;
+  const cp=cx.createDynamicsCompressor();cp.threshold.value=f===2?-30:-24;cp.ratio.value=f===2?5:3;cp.attack.value=.004;cp.release.value=.2;
+  const gt=cx.createGain(),out=cx.createGain(),an2=cx.createAnalyser();an2.fftSize=512;
   src.connect(hp);hp.connect(mud);mud.connect(pr);pr.connect(lp);pr.connect(an2);lp.connect(cp);cp.connect(gt);gt.connect(out);
-  const nodes=[src,hp,mud,pr,lp,cp,gt,out,an2];let gi=0;
-  if(f===2){ /* puerta: baja el nivel entre frases para que el beat colado no moleste */
+  const nodes=[src,hp,mud,pr,lp,cp,gt,out,an2];let gi=0;if(tap)pr.connect(tap);
+  if(off){if(gate)gate.forEach(([t,o])=>gt.gain.setTargetAtTime(o?1:.2,t,o?.012:.09))}
+  else if(f===2){ /* puerta: baja el nivel entre frases para que el beat colado no moleste */
     const bf=new Float32Array(an2.fftSize);let hold=0;
     gi=setInterval(()=>{an2.getFloatTimeDomainData(bf);let s=0;for(let i=0;i<bf.length;i++)s+=bf[i]*bf[i];const rms=Math.sqrt(s/bf.length);
       if(rms>.014)hold=6;else if(hold>0)hold--;
@@ -8563,7 +8579,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.getElem
     const top=[...document.querySelectorAll("#modal:not([hidden]),#drw.in,#tbub,.fpanel,#nbp,.ovc.in,.xov.in,#expv,#pubv,#publ,#cxed,#rted,#chv")].filter(o=>!o.inert)
       .map(o=>[o,parseInt(getComputedStyle(o.closest(".gfix")||o).zIndex)||0]).reduce((a,b)=>a&&a[1]>b[1]?a:b,null);
     if(top){const o=top[0];
-      if(o.id==="modal"){if(!TK.rec)A.mclose()}
+      if(o.id==="modal"){if(V.modal==="maq")A.maqback();else if(!TK.rec)A.mclose()}
       else if(o.id==="drw"){V.drawer=false;drawerUI()}
       else if(o.id==="tbub")tbClose();
       else if(o.classList.contains("fpanel"))A.fp();
@@ -9748,7 +9764,7 @@ function gstPrompt(){
 }
 function lstNotice(){msg(t("lstNoPub"),()=>{V.name="settings";V.sset="acct";V.sdir="in";render();scrollTo(0,0)},t("typeChg"))}
 window.lyricGstPrompt=gstPrompt;
-const GST_SEL='[data-a="pubtog"],[data-a="pubsong"],[data-a="pubdel"],[data-a="pubopencol"],[data-a="pubshowfol"],[data-a="pubcopy"],[data-a="pubshare"],[data-a="pubqr"],[data-a="pubview"],[data-a="exgopb"],[data-a="nearok"],[data-a="x2dlgo"],[data-a="x2wd"],[data-a="x2ment"],[data-a="ixchstart"],[data-a="ixopask"],[data-a="fb"],#pubfol,.rxb,#pubrps,[data-vote],[data-rqs],#mtask,#mtsend,#chsend,#rtjoin,#rtgo,#mku,#dlsave,#dlacc,.cxjoin button,#publfav,[data-a="atdl"],[data-a="atbeat"],[data-a="cexp"],[data-a="expdf"],[data-a="expzip"],[data-a="lyimg"],[data-a="fshare"],[data-a="fileopen"],[data-a="bk"],[data-a="wipe"],[data-a="abnow"],[data-a="abon"],[data-a="abrest"],[data-a="abview"],[data-a="x2conew"],[data-a="x2mans"],[data-a="x2wddel"],[data-a="ixreq"],[data-a="ixreqdel"],[data-a="exinvite"],[data-buse],[data-bdel],[data-tb="up"],[data-tb="mine"],label.pri.up,[data-a^="pcx"]';
+const GST_SEL='[data-a="pubtog"],[data-a="pubsong"],[data-a="pubdel"],[data-a="pubopencol"],[data-a="pubshowfol"],[data-a="pubcopy"],[data-a="pubshare"],[data-a="pubqr"],[data-a="pubview"],[data-a="exgopb"],[data-a="nearok"],[data-a="x2dlgo"],[data-a="x2wd"],[data-a="x2ment"],[data-a="ixchstart"],[data-a="ixopask"],[data-a="fb"],#pubfol,.rxb,#pubrps,[data-vote],[data-rqs],#mtask,#mtsend,#chsend,#rtjoin,#rtgo,#mku,#dlsave,#dlacc,.cxjoin button,#publfav,[data-a="atdl"],[data-a="atbeat"],[data-a="cexp"],[data-a="expdf"],[data-a="expzip"],[data-a="maqshare"],[data-a="lyimg"],[data-a="fshare"],[data-a="fileopen"],[data-a="bk"],[data-a="wipe"],[data-a="abnow"],[data-a="abon"],[data-a="abrest"],[data-a="abview"],[data-a="x2conew"],[data-a="x2mans"],[data-a="x2wddel"],[data-a="ixreq"],[data-a="ixreqdel"],[data-a="exinvite"],[data-buse],[data-bdel],[data-tb="up"],[data-tb="mine"],label.pri.up,[data-a^="pcx"]';
 const LST_SEL='[data-a="pubsong"],[data-a="pubopencol"],[data-a="x2dlgo"],[data-a="x2wd"],[data-a="x2ment"],[data-a="ixchstart"],[data-a="ixopask"],#chsend,#rtjoin,#rtgo,#mku,#dlsave,#dlacc,.cxjoin button,#mtask,#mtsend,[data-a^="pcx"]';
 document.addEventListener("click",e=>{
   if(!GUEST&&!LST())return;
@@ -10461,7 +10477,139 @@ const tab0=A.tab;A.tab=(id,v,b)=>{const up=b&&b.closest&&b.closest(".eh");if(!up
 /* cada nivel guarda desde dónde se entró y «atrás» devuelve a ese punto exacto */
 ["stats","learnopen","toolsopen","fopen","afopen"].forEach(k=>{const o=A[k];if(o)A[k]=(...a)=>{if(window.navPush)navPush();return o(...a)}});
 ["stback","learnback","toolsback","fback","afback"].forEach(k=>{const o=A[k];if(o)A[k]=(...a)=>{if(k==="toolsback")atStop();V.tx={k:"out"};if(!(window.navBack&&navBack()))o(...a)}});
-const modal0=modal;modal=function(){modal0.apply(this,arguments);if(V.modal==="slot"){const sh=document.querySelector("#modal .sheet");if(sh&&!sh.querySelector(".atlink"))sh.insertAdjacentHTML("beforeend",`<div class="row atlink" style="margin-top:12px"><button class="pill" style="white-space:normal;max-width:100%;text-align:start" data-a="toolsopen" data-v="ext">${ic("cut")}${t("atBeatLink")}</button></div>`)}};})();
+const modal0=modal;modal=function(){modal0.apply(this,arguments);if(V.modal==="slot"){const sh=document.querySelector("#modal .sheet");if(sh&&!sh.querySelector(".atlink"))sh.insertAdjacentHTML("beforeend",`<div class="row atlink" style="margin-top:12px"><button class="pill" style="white-space:normal;max-width:100%;text-align:start" data-a="toolsopen" data-v="ext">${ic("cut")}${t("atBeatLink")}</button></div>`)}};
+/* ---------- Maqueta: la voz y el beat en un solo archivo ----------
+   Se mezcla con el motor sin conexión: más rápido que en directo y con el encaje exacto a la muestra.
+   Usa el mismo filtro de voz, balance y ecualizador que «Escuchar con beat». Nada sale del dispositivo. */
+Object.assign(D,{
+maqT:"Maqueta|Demo|小样|نسخة تجريبية|Demo",
+maqMix:"Mezclando la voz y el beat…|Mixing voice and beat…|正在混合人声和伴奏…|جارٍ مزج الصوت والإيقاع…|Mencampur suara dan beat…",
+maqMp3:"Ya puedes escucharla. Preparando el archivo…|Ready to play. Preparing the file…|可以试听了。正在准备文件…|يمكنك الاستماع الآن. جارٍ تجهيز الملف…|Sudah bisa didengar. Menyiapkan file…",
+maqOk:"Lista|Ready|已就绪|جاهزة|Siap",
+maqAll:"Canción entera|Whole song|整首歌|الأغنية كاملة|Lagu penuh",maqCut:"Solo lo cantado|Sung part only|仅演唱部分|الجزء المغنّى فقط|Bagian vokal saja",
+maqLen:"Duración|Length|时长|المدة|Durasi",maqTake:"Toma de voz|Voice take|人声录音|تسجيل الصوت|Rekaman suara",
+maqIn:"La voz entra en|Voice comes in at|人声进入时间|يدخل الصوت عند|Suara masuk pada",
+maqEarly:"Adelantar la voz|Move voice earlier|人声提前|تقديم الصوت|Majukan suara",maqLate:"Retrasar la voz|Move voice later|人声延后|تأخير الصوت|Mundurkan suara",
+maqSy:"Encaje de la voz|Voice timing|人声对齐|ضبط توقيت الصوت|Ketepatan suara",
+maqShare:"Compartir o guardar|Share or save|分享或保存|مشاركة أو حفظ|Bagikan atau simpan",
+maqNeed:"Para la maqueta hacen falta un beat y una toma de voz en la canción.|A demo needs a beat and a voice take in the song.|制作小样需要歌曲中有伴奏和人声录音。|تحتاج النسخة التجريبية إلى إيقاع وتسجيل صوتي في الأغنية.|Demo membutuhkan beat dan rekaman suara di lagu ini.",
+maqNo:"No se pudo crear la maqueta. Comprueba que el beat y la toma suenan bien.|Couldn’t create the demo. Check that the beat and the take play correctly.|无法生成小样。请检查伴奏和录音能否正常播放。|تعذّر إنشاء النسخة. تأكد أن الإيقاع والتسجيل يعملان.|Demo tidak bisa dibuat. Pastikan beat dan rekaman bisa diputar."});
+Object.assign(FR,{maqT:"Maquette",maqMix:"Mixage de la voix et du beat…",maqMp3:"Tu peux déjà l’écouter. Préparation du fichier…",maqOk:"Prête",maqAll:"Chanson entière",maqCut:"Partie chantée",maqLen:"Durée",maqTake:"Prise de voix",maqIn:"La voix entre à",maqEarly:"Avancer la voix",maqLate:"Retarder la voix",maqSy:"Calage de la voix",maqShare:"Partager ou enregistrer",maqNeed:"Pour la maquette, il faut un beat et une prise de voix dans la chanson.",maqNo:"Impossible de créer la maquette. Vérifie que le beat et la prise se lisent bien."});
+const MQ={job:0,q:Promise.resolve(),tm:0,k:null,beat:"",part:"",fmt:"mp3",wav:null,mp3:null,url:"",au:null,ph:"",pk:null,dur:0,vb:null,bb:null};
+const mqBeats=s=>(s.beats||[]).filter(b=>b&&S.lib.some(l=>l.id===b)),mqK=()=>((song()||{}).takes||[]).find(x=>x.id===MQ.k),mqLat=k=>k.ms!=null?k.ms:(k.lat||k.io||0);
+async function mqDec(key,slot){
+  if(MQ[slot]&&MQ[slot].k===key)return MQ[slot].b;
+  if(slot==="bb"&&key===curId&&buf)return buf;
+  MQ[slot]=null;const o=await aget(key),ab=o&&(o.ab||o);if(!ab)throw new Error("gone");
+  const b=await decAudio(ab);MQ[slot]={k:key,b};return b;
+}
+/* puerta del filtro «Estudio»: se calcula sobre la voz ya filtrada, con los mismos umbrales que en directo */
+async function mqGate(vb){
+  const oc=new OfflineAudioContext(1,vb.length,vb.sampleRate),s=oc.createBufferSource(),tap=oc.createGain();s.buffer=vb;
+  vchain(s,2,oc,null,tap);tap.connect(oc.destination);s.start();
+  const d=(await oc.startRendering()).getChannelData(0),st=Math.round(vb.sampleRate*.03),out=[];let hold=0,on=null;
+  for(let i=0;i+512<=d.length;i+=st){let e=0;for(let j=0;j<512;j++)e+=d[i+j]*d[i+j];if(Math.sqrt(e/512)>.014)hold=6;else if(hold>0)hold--;if(on!==hold>0){on=hold>0;out.push([(i+512)/vb.sampleRate,on])}}
+  return out;
+}
+async function mqMix(k,ok){
+  const vb=await mqDec("take-"+k.id,"vb");if(!ok())return null;const bb=await mqDec(MQ.beat,"bb");if(!ok())return null;
+  const sr=[44100,48000].includes(bb.sampleRate)?bb.sampleRate:44100,R=k.rate||1,bd=bb.duration/R,mx=MIX();
+  /* vs: segundo de la canción en el que empieza la voz */
+  const vs=(k.off==null?(k.in||0):k.off/R)-mqLat(k)/1000,ve=vs+vb.duration,lp=ve>bd+.3&&(k.loop===true||(k.loop==null&&ve>bd+3)),end=lp||ve>bd?ve+(lp?1.5:.3):bd;
+  const cut=MQ.part==="cut",a=cut?Math.max(0,vs-2):0,z=cut?Math.min(end,ve+2.5):end,n=Math.max(1,Math.ceil((z-a)*sr));
+  const oc=new OfflineAudioContext(2,n,sr),b=oc.createBufferSource(),v=oc.createBufferSource(),bg=oc.createGain(),vg=oc.createGain(),ma=oc.createGain(),[x,y,w]=eqNodes(oc);
+  b.buffer=bb;b.loop=lp;b.playbackRate.value=R;b.connect(x);x.connect(y);y.connect(w);w.connect(bg);bg.connect(ma);
+  const at=Math.max(0,vs-a),from=Math.max(0,a-vs);v.buffer=vb;
+  const g=mx.f===2?(await mqGate(vb)).map(([t,o])=>[Math.max(0,t-from)+at,o]):null;if(!ok())return null;
+  (mx.f?vchain(v,mx.f,oc,g).out:v).connect(vg);vg.connect(ma);ma.connect(oc.destination);
+  const q=mx.bal;vg.gain.value=q<.5?q*2:1+(q-.5)*2;bg.gain.value=q>.5?(1-q)*2:1;
+  const T=z-a;if(a>0){ma.gain.setValueAtTime(0,0);ma.gain.linearRampToValueAtTime(1,.4)}if(lp||z<bd-.05){const f=Math.min(1.5,T/2);ma.gain.setValueAtTime(1,Math.max(a>0?.4:0,T-f));ma.gain.linearRampToValueAtTime(0,T)}
+  b.start(0,(a*R)%bb.duration);if(from<vb.duration)v.start(at,from);
+  const m=await oc.startRendering();if(!ok())return null;
+  /* volumen final: el pico queda justo por debajo del máximo, sin recortar */
+  let pk=0;const C=[m.getChannelData(0),m.getChannelData(1)];
+  for(const d of C)for(let i=0;i<d.length;i++){const e=d[i]<0?-d[i]:d[i];if(e>pk)pk=e}
+  const f=pk?Math.min(2,.92/pk):1;for(const d of C){for(let i=0;i<d.length;i++)d[i]*=f;await atYield()}
+  return m;
+}
+/* título y artista dentro del MP3 */
+const mqTag=(ti,ar)=>{const F=(id,s)=>{if(!s)return[];const u=[1,255,254];for(const c of s){for(let i=0;i<c.length;i++){const x=c.charCodeAt(i);u.push(x&255,x>>8)}}const n=u.length;return[...id].map(c=>c.charCodeAt(0)).concat([n>>>24,n>>16&255,n>>8&255,n&255,0,0],u)},b=F("TIT2",ti).concat(F("TPE1",ar)),n=b.length;return new Uint8Array([73,68,51,3,0,0,n>>21&127,n>>14&127,n>>7&127,n&127].concat(b))};
+async function mqWork(j){
+  const ok=()=>j===MQ.job&&V.modal==="maq",k=mqK();if(!ok()||!k)return;
+  for(let i=0;AT.busy&&i<100;i++)await tWait(50);
+  AT.cancel=false;MQ.wav=MQ.mp3=null;MQ.ph="mix";mqPaint();
+  try{
+    const m=await mqMix(k,ok);if(!m)return;
+    const wav=await atWav(m);if(!ok())return;
+    const old=MQ.au,p=old?old.currentTime:0,on=old&&!old.paused,u=MQ.url;
+    MQ.wav=wav;MQ.dur=m.duration;MQ.pk=mkPeaks(m);MQ.url=URL.createObjectURL(wav);MQ.ph="enc";
+    if(old)old.pause();if(u)URL.revokeObjectURL(u);
+    /* el mismo reproductor en cada cambio: el iPhone solo deja sonar solo al que ya se tocó */
+    const au=old||new Audio();if(!old){MQ.au=au;mediaOwn(au,(song().title||t("maqT")));["play","pause","ended","timeupdate","loadedmetadata"].forEach(e=>au.addEventListener(e,mqTime))}
+    au.src=MQ.url;if(p&&p<m.duration)au.currentTime=p;if(on)au.play().catch(()=>{});
+    mqPaint();
+    const mp=await atMp3(m,256);if(!ok())return;
+    MQ.mp3=new Blob([mqTag(song().title||t("maqT"),S.artist.name||""),mp],{type:"audio/mpeg"});MQ.ph="ok";mqPaint();
+  }catch(e){if(!ok()||(e&&e.message==="cancel"))return;console.error(e);MQ.ph="err";mqPaint()}
+}
+const mqRun=ms=>{const j=++MQ.job;AT.cancel=true;clearTimeout(MQ.tm);MQ.tm=setTimeout(()=>{MQ.q=MQ.q.then(()=>mqWork(j)).catch(()=>{})},ms||0)};
+function mqEnd(){
+  if(!MQ.k)return;MQ.job++;clearTimeout(MQ.tm);AT.cancel=true;const a=MQ.au;MQ.au=null;MQ.k=null;
+  if(a){a.pause();a.removeAttribute("src");a.load();if(mOwn===a)mOwn=bel}
+  if(MQ.url)URL.revokeObjectURL(MQ.url);MQ.url="";MQ.wav=MQ.mp3=MQ.vb=MQ.bb=MQ.pk=null;MQ.ph="";
+}
+const mqTime=()=>{const a=MQ.au,r=$("#mqr");if(!a||!r)return;const p=a.currentTime||0,d=MQ.dur||1;if(!r._d)r.value=p;r.parentNode.style.setProperty("--p",(+r.value/d*100).toFixed(2)+"%");$("#mqt").textContent=fmt(+r.value)+" / "+fmt(d);
+  const b=$("#mqp"),on=!a.paused;if(b&&b._on!==on){b._on=on;b.innerHTML=ic(on?"pause":"play")}};
+function mqPaint(){
+  const e=$("#mqst");if(!e)return;const w=!!MQ.wav,rd=MQ.fmt==="wav"?w:!!MQ.mp3,bl=MQ.fmt==="wav"?MQ.wav:MQ.mp3;
+  const bars=c=>`<svg class="${c}" viewBox="0 0 240 40" preserveAspectRatio="none" aria-hidden="true"><path d="${(MQ.pk||Array(60).fill(.08)).filter((_,i)=>!MQ.pk||i%4===0).map((v,i)=>{const h=Math.max(1.2,v*18);return`M${i*4+2} ${(20-h).toFixed(1)}V${(20+h).toFixed(1)}`}).join("")}"/></svg>`;
+  e.innerHTML=MQ.ph==="err"?`<p class="mut hn warn">${t("maqNo")}</p>`:`<div class="mqpl${w?"":" wt"}"><button class="ib mqb" id="mqp" data-a="maqplay" aria-label="▶"${w?"":" disabled"}>${ic("play")}</button><div class="mqw">${bars("a")}<i>${bars("b")}</i><input type="range" id="mqr" min="0" max="${MQ.dur||1}" step=".05" value="0" aria-label="${t("maqT")}"${w?"":" disabled"}></div></div>
+  <div class="mqs"><span class="mut" id="mqt">0:00 / ${fmt(MQ.dur)}</span><span class="mut" role="status">${rd?t("maqOk")+" · "+atSz(bl.size):MQ.ph==="enc"?t("maqMp3"):t("maqMix")}${!rd&&MQ.ph==="enc"?' <b id="atpct"></b>':""}</span></div>${rd?"":'<div class="atprog"><i id="atfill"></i></div>'}`;
+  const s=$("#mqgo");if(s)s.disabled=!rd;const r=$("#mqr");
+  if(r){r.oninput=()=>{r._d=1;mqTime()};r.onchange=()=>{r._d=0;if(MQ.au)MQ.au.currentTime=+r.value}}
+  mqTime();
+}
+window.maqModal=m=>{
+  const s=song(),k=mqK();if(!s||!k){V.modal=false;modal();return}
+  const bs=mqBeats(s),mx=MIX(),sg=(a,arr,c)=>`<div class="seg2">${arr.map(([v,l])=>`<button class="${String(v)===String(c)?"on":""}" data-a="${a}" data-v="${v}">${l}</button>`).join("")}</div>`,bn=id=>esc((S.lib.find(l=>l.id===id)||{}).name||"");
+  const lt=mqLat(k);
+  m.innerHTML=`<div class="sheet mqsh"><div class="row" style="justify-content:space-between"><button class="ib" data-a="maqback" aria-label="${t("back")}">${ic("back","flip")}</button><b>${t("maqT")}</b><button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div>
+  <div class="mqc"><b>${esc(s.title||t("maqT"))}</b><span class="mut">${esc(k.name)} + ${bn(MQ.beat)}</span><div id="mqst"></div></div>
+  <div class="row mqgo"><button class="pri" id="mqgo" data-a="maqshare" disabled>${ic("share")}${t("maqShare")}</button>${sg("maqfmt",[["mp3","MP3"],["wav","WAV"]],MQ.fmt)}</div>
+  <div class="mixc">
+  ${s.takes.length>1?`<label class="fl">${t("maqTake")}<select data-c="maqtake">${s.takes.map(x=>`<option value="${x.id}"${x.id===k.id?" selected":""}>${esc(x.name)} · ${fmt(x.dur)}${x.chosen?" ★":""}</option>`).join("")}</select></label>`:""}
+  ${bs.length>1?`<label class="fl">${t("beat")}<select data-c="maqbeat">${bs.map(b=>`<option value="${b}"${b===MQ.beat?" selected":""}>${bn(b)}</option>`).join("")}</select></label>`:""}
+  <div class="mixr"><span class="mut">${t("maqLen")}</span>${sg("maqpart",[["all",t("maqAll")],["cut",t("maqCut")]],MQ.part)}</div>
+  <div class="mixr"><span class="mut">${t("mixF")}</span>${sg("maqf",[[0,t("fOff")],[1,t("fSoft")],[2,t("fPro")]],mx.f)}</div>
+  <div class="mixr"><span class="mut">${t("mixBal")}</span><input type="range" min="0" max="100" value="${Math.round(mx.bal*100)}" data-c="maqbal" aria-label="${t("mixBal")}"></div>
+  ${k.off==null?`<div class="mixr"><span class="mut">${t("maqIn")} <b id="mqin">${fmt(k.in||0)}</b></span><input type="range" min="0" max="${Math.round((S.lib.find(l=>l.id===MQ.beat)||{}).dur||180)}" step="1" value="${Math.round(k.in||0)}" data-c="maqin" aria-label="${t("maqIn")}"></div>`:""}
+  <div class="mixr"><span class="mut">${t("maqSy")}</span><span class="mqsy"><button class="ib sm" data-a="maqms" data-v="-20" aria-label="${t("maqLate")}">−</button><b dir="ltr">${lt>0?"+":""}${lt} ms</b><button class="ib sm" data-a="maqms" data-v="20" aria-label="${t("maqEarly")}">+</button></span></div></div></div>`;
+  mqPaint();
+};
+Object.assign(A,{
+  maq:id=>{
+    const s=song();if(!s)return;const ts=s.takes||[],bs=mqBeats(s),k=ts.find(x=>x.id===id)||ts.find(x=>x.chosen)||ts.filter(x=>x.off!=null).pop()||ts[ts.length-1];
+    if(!k||!bs.length){V.modal="takes";modal();msg(t("maqNeed"));return}
+    if(TK.rec)return;stopTake();if(playing)pause();mqEnd();
+    const b=[k.beat,curId,bs[0]].find(x=>bs.includes(x)),l=S.lib.find(x=>x.id===b);
+    MQ.k=k.id;MQ.beat=b;MQ.part=k.dur<((l&&l.dur)||0)*.5?"cut":"all";V.modal="maq";modal();mqRun()},
+  maqback:()=>{V.modal="takes";modal()},
+  maqplay:()=>{const a=MQ.au;if(!a)return;if(a.paused){audSes("playback");a.play().catch(()=>{})}else a.pause()},
+  maqfmt:(id,v)=>{MQ.fmt=v;modal()},
+  maqpart:(id,v)=>{if(MQ.part===v)return;MQ.part=v;modal();mqRun()},
+  maqf:(id,v)=>{MIX().f=+v;save();modal();mqRun()},
+  maqms:(id,v)=>{const k=mqK();if(!k)return;k.ms=Math.max(-1000,Math.min(1000,mqLat(k)+ +v));touch();modal();mqRun(500)},
+  maqshare:async()=>{const b=MQ.fmt==="wav"?MQ.wav:MQ.mp3;if(!b)return;const a=MQ.au;if(a)a.pause();await saveFile(safeN(song().title||"Lyricist")+" - "+safeN(t("maqT"))+"."+MQ.fmt,b)}
+});
+document.addEventListener("input",e=>{const x=e.target;if(x.dataset&&x.dataset.c==="maqin"){const o=$("#mqin");if(o)o.textContent=fmt(+x.value)}});
+document.addEventListener("change",e=>{const x=e.target,c=x.dataset&&x.dataset.c;if(!c||c.slice(0,3)!=="maq")return;const k=mqK();if(!k)return;
+  if(c==="maqtake"){MQ.k=x.value;const n=mqK();if(n.beat&&mqBeats(song()).includes(n.beat))MQ.beat=n.beat;if(MQ.au)MQ.au.currentTime=0;modal()}
+  else if(c==="maqbeat"){MQ.beat=x.value;modal()}
+  else if(c==="maqbal"){MIX().bal=+x.value/100;save()}
+  else if(c==="maqin"){k.in=+x.value;touch()}
+  mqRun()});
+const modalMq=modal;modal=function(){modalMq.apply(this,arguments);if(V.modal!=="maq")mqEnd()};
+})();
 </script>
 <script>/* Notificaciones push web (VAPID): suscripción, interruptor en Ajustes > Cuenta,
    avisos al actuar (duelos, cadenas, opiniones, reacciones…) y enlaces profundos
