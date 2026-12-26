@@ -3360,7 +3360,10 @@ html.stda body.edlock{bottom:auto;height:var(--fullh,100lvh);overflow:visible}
  justify-content:flex-start;padding:var(--glt) 22px calc(20px + env(safe-area-inset-bottom,0px));
  overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;overflow-anchor:none;scrollbar-width:none}
 .gcore>*{flex:none;max-width:420px}
-.glogo{position:relative;z-index:-1;width:var(--gls);height:var(--gls);border-radius:0;box-shadow:none;transition:none}
+/* El eclipse va detrás del texto y los botones, pero sin capa negativa: dentro de un bloque con
+   desplazamiento, Safari dejaba sin dibujar todo lo que quedaba delante (los botones respondían, pero no se veían). */
+.glogo{position:relative;z-index:0;width:var(--gls);height:var(--gls);border-radius:0;box-shadow:none;transition:none}
+.gcore>:not(.glogo){position:relative;z-index:1}
 .gword{margin-top:34px;height:clamp(38px,12vw,50px);font-size:0;letter-spacing:0}.gword svg{height:100%;overflow:visible;transform:translateX(-1%)}
 .ggr{margin-top:14px}
 .gspin{display:none!important}
