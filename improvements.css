@@ -3953,32 +3953,26 @@ body.dfrom .xov .pubtop>button:first-child{visibility:visible!important}
 .xov .pubtop .ext{flex:1;text-align:center;min-width:0;overflow-wrap:anywhere}
 
 /* ==== La luz de Lyricist ====
-   Toda luz de la app es un trozo del eclipse: borde fino encendido, punto de diamante y corona que
-   se difumina. Está dibujada de una vez; con la música solo cambian opacidad y escala. Sin filtros
-   de desenfoque. --sc: color de la canción o carpeta. --gy: altura de la que nace la luz. */
+   Toda luz de la app es un trozo del eclipse: borde fino encendido que se difumina enseguida.
+   Está dibujada de una vez; con la música solo cambia la opacidad. Sin filtros de desenfoque. --sc: color de la canción o carpeta. --gy: altura de la que nace la luz. */
 .slot{--sc:#f0b46a;position:absolute;inset-inline-start:0;top:var(--gy,50%);width:10px;height:108px;margin-top:-54px;pointer-events:none;z-index:4}
-/* en reposo: una brasa en el borde dorado */
-.slot::before{content:"";position:absolute;top:0;bottom:0;left:0;width:3px;background:radial-gradient(100% 50% at 0 50%,color-mix(in srgb,var(--sc) 62%,#fff0d6),color-mix(in srgb,var(--sc) 70%,transparent) 55%,transparent);opacity:.8}
-.slot.off::before{opacity:.18}
-/* encendida: filo blanco cálido, halo por fuera del borde y punto de diamante */
-.slot i{position:absolute;top:0;right:0;bottom:0;left:0;opacity:0;
- background:radial-gradient(3.5px 40% at 0 50%,#fffaf0 34%,#fff0d200),radial-gradient(10px 50% at 0 50%,color-mix(in srgb,var(--sc) 78%,#ffe2b0),color-mix(in srgb,var(--sc) 36%,transparent) 48%,transparent)}
-.slot i::before{content:"";position:absolute;top:-4px;bottom:-4px;left:-14px;width:14px;background:radial-gradient(100% 50% at 100% 50%,color-mix(in srgb,var(--sc) 72%,transparent),color-mix(in srgb,var(--sc) 26%,transparent) 42%,transparent)}
-.slot i::after{content:"";position:absolute;top:50%;left:-13px;width:28px;height:28px;margin-top:-14px;background:radial-gradient(closest-side,#fff 12%,#fff2d0 24%,color-mix(in srgb,var(--sc) 55%,transparent) 48%,transparent)}
-/* el haz: corona ancha, rayos finos y destello central */
-.cgl{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:0}
-.cgl i{position:absolute;left:0;top:var(--gy,50%);width:64%;height:190px;margin-top:-95px;opacity:0;transform-origin:0 50%}
-.cgl i.live,.slot.live i{will-change:opacity,transform}
-.cgl i::before,.cgl i::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;
- --m:radial-gradient(100% 50% at 0 50%,#000,rgba(0,0,0,.78) 10%,rgba(0,0,0,.5) 24%,rgba(0,0,0,.28) 40%,rgba(0,0,0,.13) 57%,rgba(0,0,0,.045) 75%,transparent);-webkit-mask-image:var(--m);mask-image:var(--m)}
-.cgl i::before{background:linear-gradient(90deg,color-mix(in srgb,var(--sc) 70%,#ffe6bd),var(--sc) 30%);opacity:.72}
-.cgl i::after{background:radial-gradient(100% 2.5px at 0 50%,#fff4dc,color-mix(in srgb,var(--sc) 60%,#ffe0ae) 45%,transparent),
- conic-gradient(from 0deg at 0 50%,transparent 38deg,rgba(255,226,178,.3) 47deg,transparent 55deg 62deg,rgba(255,226,178,.42) 70deg,transparent 77deg 82deg,rgba(255,232,192,.5) 90deg,transparent 97deg 105deg,rgba(255,226,178,.36) 111deg,transparent 119deg 126deg,rgba(255,226,178,.24) 134deg,transparent 143deg);opacity:.8}
-html[dir=rtl] .cgl,html[dir=rtl] .slot{transform:scaleX(-1)}
+/* en reposo: una brasa en el borde dorado. --s1: filo encendido; --s2: brasa */
+.slot{--s1:color-mix(in srgb,var(--sc) 26%,#fff6e4);--s2:color-mix(in srgb,var(--sc) 62%,#fff0d6)}
+/* sobre fondo claro el filo es de su color y deja ver el canto: en blanco parecería un hueco */
+:root[data-theme="light"] .slot{--s1:color-mix(in srgb,var(--sc) 86%,#fff);--s2:var(--sc);margin-inline-start:1px}
+.slot::before{content:"";position:absolute;top:0;bottom:0;left:0;width:3px;background:radial-gradient(100% 50% at 0 50%,var(--s2) 30%,color-mix(in srgb,var(--sc) 78%,transparent) 62%,transparent);opacity:.9}
+/* encendida: el propio borde y un velo corto de su color que muere antes del texto */
+.slot i{position:absolute;top:0;bottom:0;left:0;width:15px;opacity:0;transition:opacity .5s ease-out;
+ background:radial-gradient(3px 50% at 0 50%,var(--s1) 46%,var(--sc) 78%,transparent),radial-gradient(100% 50% at 0 50%,color-mix(in srgb,var(--sc) 82%,transparent),color-mix(in srgb,var(--sc) 42%,transparent) 30%,color-mix(in srgb,var(--sc) 13%,transparent) 64%,transparent)}
+.slot.live i{transition:none;will-change:opacity}
+html[dir=rtl] .slot{transform:scaleX(-1)}
+/* modo lista: una marca por fila, sobre el borde de la tarjeta */
+.lrow{position:relative}
+.lrow .slot{--gy:50%;inset-inline-start:-14px;height:46px;margin-top:-23px}
+.lwrap,.fld .ffr{overflow:hidden} /* la luz sigue la curva de las esquinas */
 /* carpetas: la misma luz, a la medida de la solapa */
-.fld .slot{--gy:50%;height:50px;margin-top:-25px}.fld .slot i::after{width:22px;height:22px;left:-10px;margin-top:-11px}
-.fld .cgl{--gy:50%}.fld .cgl i{height:130px;margin-top:-65px;width:72%}
-.fld .ffr>:not(.cgl):not(.slot){position:relative;z-index:1}
+.fld .slot{--gy:50%;height:50px;margin-top:-25px}
+.fld .ffr>:not(.slot){position:relative;z-index:1}
 /* avatar: corona alrededor del aro, sin desenfoque */
 .duo .rgl.gw b{background:radial-gradient(closest-side,var(--rc,var(--ac)) calc(100% - 15px),color-mix(in srgb,var(--rc,var(--ac)) 52%,transparent) calc(100% - 11px),color-mix(in srgb,var(--rc,var(--ac)) 18%,transparent) calc(100% - 5px),transparent)}
 .duo .rgl.gw .ra{top:calc(-15px - var(--rw));right:calc(-15px - var(--rw));bottom:calc(-15px - var(--rw));left:calc(-15px - var(--rw))}

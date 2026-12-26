@@ -3332,7 +3332,7 @@ function missBlock(s){const stt=+((s.info||{}).status)||0,si=structInfo(s),hb=(s
 function srow(s){const l=S.lib.find(x=>x.id===s.beats.find(Boolean)),c=s.color||"#f0b46a",stt=+((s.info||{}).status)||0,si=structInfo(s),tk=(s.takes||[]).length,seg=[esc(t("st"+stt))];
   if(l&&l.bpm)seg.push(l.bpm+" BPM");if(l&&l.key)seg.push(esc(l.key));if(tk)seg.push(`${ic("mic")}×${tk}${(s.takes||[]).some(k=>k.chosen)?ic("star"):""}`);
   if(si.parts.length)seg.push(esc(si.parts.slice(0,3).map(p=>p.label+(p.n>1?" ×"+p.n:"")).join(" · ")));if(qLyric(s))seg.push(esc(t("inLyric")));
-  return `<div class="li lrow" data-a="open" data-id="${s.id}" data-ro="s:${s.id}" role="button" aria-label="${esc(s.title||t("untitled"))}"><span class="tile cvi ${cvc(s)}"></span><span class="sm1"><b>${esc(s.title||t("untitled"))}</b><span class="mut">${seg.join(" · ")}</span></span><span class="mut ldt">${esc(relT(s.updated))}</span></div>`}
+  return `<div class="li lrow" data-a="open" data-id="${s.id}" data-ro="s:${s.id}" role="button" aria-label="${esc(s.title||t("untitled"))}"><span class="slot" style="--sc:${c}"><i></i></span><span class="tile cvi ${cvc(s)}"></span><span class="sm1"><b>${esc(s.title||t("untitled"))}</b><span class="mut">${seg.join(" · ")}</span></span><span class="mut ldt">${esc(relT(s.updated))}</span></div>`}
 const listWrap=Ls=>V.view==="list"?`<div class="card lwrap">${Ls.map(srow).join("")}</div>`:Ls.map(scard).join("");
 function qfCur(){if(V.qf==="dorm")return"dorm";if(V.st==="1"&&!V.aud)return"prog";if(V.st==="3"&&!V.aud)return"pub";if(V.aud==="take"&&V.st==="")return"take";if(V.aud==="nobeat"&&V.st==="")return"nobeat";if(!V.st&&!V.aud)return"all";return""}
 function qfApply(k,toggle){const off=toggle&&qfCur()===k&&k!=="all";
@@ -3420,7 +3420,7 @@ function gas(dt){
       for(let i=0;i<6;i++){const j=s0+i*5,x=(.15+.7*hs(j))*w,y=mid+(hs(j+1)-.5)*8,dd=2.4+hs(j+2)*2;g.globalAlpha=lt?.22:.18;g.drawImage(spr(col.w2,lt),x-dd/2,y-dd/2,dd,dd)}
       g.globalAlpha=1;g.globalCompositeOperation="source-over";return;
     }
-    const cxp=st.cx,boost=1+st.lv*1.3,sv=window.slVG||0;
+    const cxp=st.cx,boost=1+st.lv*1.3;
     if(cv._sc==null){const sl=cv.closest(".card");const v=sl&&sl.querySelector(".slot")?sl.querySelector(".slot").style.getPropertyValue("--sc").trim():"";cv._sc=/^#[0-9a-f]{6}$/i.test(v)?v:""}
     const scol=cv._sc||col.w2;
     band(col.w1,1,0,.9,15,24,lt?.12:.07,cxp,boost,true);
@@ -3435,10 +3435,6 @@ function gas(dt){
       const tw=.6+.4*Math.sin(st.ph*1.3+tt*.35+i*1.7),a=Math.min(.9,(.3+.5*tw)*(.6+.4*z)*(1+st.lv))*.8;
       const dd=(2.6+hs(j+4)*3)*(.8+.3*z);g.globalAlpha=a;g.drawImage(spr(cl[i%4],lt),x-dd/2,y-dd/2,dd,dd);
     }
-    {const sx=rtl?w:0,dx=Math.max(24,Math.abs(cx-sx)),fl=.05+.24*sv;
-      const gi=cv._gl||(cv._gl=cv.closest(".card")&&cv.closest(".card").querySelector(".cgl i"));if(gi){const gw=Math.round((rtl?w-cx:cx)+cv.offsetLeft);if(!(Math.abs(gi._w-gw)<6)){gi._w=gw;gi.style.width=`max(64%,${gw+40}px)`}}
-      if(sv>.02){for(let i=0;i<7;i++){const p=(tt*.32+i/7)%1,x=sx+(rtl?-1:1)*p*dx,y=mid+Math.sin(p*6.283+i)*h*.05*(1-p),dd=2+2.4*(1-p);
-        g.globalAlpha=Math.min(.85,sv*1.2)*Math.sin(Math.PI*p);g.drawImage(spr(scol,lt),x-dd/2,y-dd/2,dd,dd)}}}
     g.globalAlpha=1;g.globalCompositeOperation="source-over";
   });
   return anim;
@@ -4871,7 +4867,7 @@ function moodModal(m){
 /* ---------- v27: carpetas físicas ---------- */
 function foldersCard(){
   const row=(id,name,c,k,tg,ro)=>{const L=S.songs.filter(s=>id==="none"?!s.folder:s.folder===id),n=L.length,p=Math.min(3,n),pg=L.filter(s=>(+((s.info||{}).status)||0)===1).length,dn=L.filter(s=>(+((s.info||{}).status)||0)>=2).length,mx=n?Math.max(...L.map(s=>s.updated||0)):0,pct=n?Math.round(dn/n*100):0,tl=tg&&lbl(tg);
-    return `<button class="fld${n?"":" emp"}" data-a="fopen" data-v="${id}"${ro===false?"":` data-ro="f:${id}"`} style="--fc:${c};--fa:${c}66;--fb:${c}22"><span class="fbk"></span>${[...Array(p)].map((_,i)=>`<span class="fpp p${i}"></span>`).join("")}<span class="ffr"><span class="cgl" style="--sc:${tg||c}"><i></i></span><span class="slot${tg?"":" off"}" style="--sc:${tg||c}"><i></i></span><span class="tile">${ic(k)}</span><span class="sm1"><span class="fnm"><b class="tnm">${esc(name)}</b>${tl?`<span class="ftg"><i style="background:${tg}"></i>${esc(tl)}</span>`:""}</span><span class="mut fsub">${n} ${n===1?t("oneSong"):t("songs")}${n?` · ${pg} ${t("st1").toLowerCase()} · ${dn} ${(dn===1?t("st2"):t("stDone")).toLowerCase()}`:""}</span>${n?`<span class="fmeta"><span class="fprog" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="mut fdate">${esc(relT(mx))}</span></span>`:""}</span>${ic("next","flip")}</span></button>`};
+    return `<button class="fld${n?"":" emp"}" data-a="fopen" data-v="${id}"${ro===false?"":` data-ro="f:${id}"`} style="--fc:${c};--fa:${c}66;--fb:${c}22"><span class="fbk"></span>${[...Array(p)].map((_,i)=>`<span class="fpp p${i}"></span>`).join("")}<span class="ffr"><span class="slot" style="--sc:${tg||c}"><i></i></span><span class="tile">${ic(k)}</span><span class="sm1"><span class="fnm"><b class="tnm">${esc(name)}</b>${tl?`<span class="ftg"><i style="background:${tg}"></i>${esc(tl)}</span>`:""}</span><span class="mut fsub">${n} ${n===1?t("oneSong"):t("songs")}${n?` · ${pg} ${t("st1").toLowerCase()} · ${dn} ${(dn===1?t("st2"):t("stDone")).toLowerCase()}`:""}</span>${n?`<span class="fmeta"><span class="fprog" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="mut fdate">${esc(relT(mx))}</span></span>`:""}</span>${ic("next","flip")}</span></button>`};
   return `<div class="row" style="justify-content:space-between;margin:0 0 10px"><b>${t("folders")}</b><button class="pill" data-a="newfolder">${ic("plus")}${t("newfolder")}</button></div><div class="fsc">`+S.folders.map(f=>row(f.id,f.name,f.color||"#f0b46a","folder",f.tag)).join("")+(cnt("none")?row("none",t("none"),"#a1968b","folder","",false):"")+`</div>`+(S.folders.length?"":`<p class="mut" style="margin:-4px 0 6px">${t("noSFolders")}</p>`);
 }
 function foldPhys(){
@@ -4895,7 +4891,7 @@ function lyricPreview(s){
 function scard(s){
   const o=V.open===s.id,l=S.lib.find(x=>x.id===s.beats.find(Boolean)),c=s.color||"#f0b46a",stt=+((s.info||{}).status)||0;
   const meta=[s.folder?fname(s.folder):"",l&&l.key,l&&l.bpm?l.bpm+" BPM":"",l&&l.dur?fmt(l.dur):""].filter(Boolean).join(" · ")||`${s.sheets.length} ${t("sheet")}`;
-  return `<div class="card glass${o?" on":""} hc" data-a="tog" data-id="${s.id}" data-ro="s:${s.id}" style="--tc:${c}"><span class="cbw"><i class="${cvc(s)}"></i></span><span class="cgl" style="--sc:${c}"><i></i></span><span class="slot" style="--sc:${c}"><i></i></span><div class="sh"><span class="tile cvi ${cvc(s)}"></span><span class="sm1"><span class="sttl">${esc(s.title||t("untitled"))}</span><span class="mut">${esc(meta)}</span>${smeta(s)}${sigRow(s)}</span><span class="badge" style="color:${STC[stt]};background:${STC[stt]}24">${t("st"+stt)}</span></div>
+  return `<div class="card glass${o?" on":""} hc" data-a="tog" data-id="${s.id}" data-ro="s:${s.id}" style="--tc:${c}"><span class="cbw"><i class="${cvc(s)}"></i></span><span class="slot" style="--sc:${c}"><i></i></span><div class="sh"><span class="tile cvi ${cvc(s)}"></span><span class="sm1"><span class="sttl">${esc(s.title||t("untitled"))}</span><span class="mut">${esc(meta)}</span>${smeta(s)}${sigRow(s)}</span><span class="badge" style="color:${STC[stt]};background:${STC[stt]}24">${t("st"+stt)}</span></div>
   ${mw(l)}${!o?lyricPreview(s):""}
   ${o?`<div class="scx${V.jo===s.id?" jo":""}">${missBlock(s)}<div class="row cdots">${dots2("scol",s.id,s.color,"s")}${s.color&&lbl(s.color)?`<span class="mut">${esc(lbl(s.color))}</span>`:""}</div><div class="row"><select data-c="smove" data-id="${s.id}" aria-label="${t("folders")}"><option value="">${t("none")}</option>${S.folders.map(x=>`<option value="${x.id}"${x.id===s.folder?" selected":""}>${esc(x.name)}</option>`).join("")}</select><button class="ib sm" data-a="sdup" data-id="${s.id}" aria-label="${t("duplicate")}">${ic("copy")}</button><button class="ib sm" data-a="scopy" data-id="${s.id}" aria-label="${t("copyAct")}">${ic("layers")}</button><button class="ib sm${V.clip&&V.clip.id===s.id&&V.clip.mode==="cut"?" on":""}" data-a="scut" data-id="${s.id}" aria-label="${t("cutAct")}">${ic("scissors")}</button><button class="ib" data-lp="del:song:${s.id}" aria-label="${t("holdToDelete")}">${ic("trash")}</button></div><div class="row scxa">${window.pcInviteBtn?pcInviteBtn(s):""}<button class="pri" data-a="open" data-id="${s.id}">${t("open")}</button></div></div>`:""}</div>`;
 }
@@ -5298,11 +5294,11 @@ const EDA={
 
 const emptyCard=(txt,second)=>`<div class="emc"><div class="emg"><svg viewBox="0 0 96 96" width="96" height="96" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M48 24c-8-5-20-6-30-3v47c10-3 22-2 30 3 8-5 20-6 30-3V21c-10-3-22-2-30 3z" opacity=".9"/><path d="M48 24v47" opacity=".5"/><path d="M26 34c5-1 11-1 16 1M26 44c5-1 11-1 16 1M26 54c5-1 11-1 16 1" opacity=".45"/><path d="M62 38v14" /><circle cx="59" cy="53" r="3.4" fill="currentColor" stroke="none"/><path d="M62 38c3 1 5 3 6 6" /></svg></div><p>${txt}</p><div class="emb"><button class="pill pri" data-a="newsong">${ic("plus")}${t("newsong")}</button>${second?`<button class="pill" data-a="newfolder">${ic("folder")}${t("newfolder")}</button>`:""}</div></div>`;
 /* ---------- v27c: la ranura late con la música de la tarjeta ---------- */
-const slD=new Uint8Array(128);let slV=0,slP=0,slA=0,slK=.08,slId=null;
+const slD=new Uint8Array(128);let slV=0,slR=0,slP=0,slA=0,slK=.08,slId=null;
 function slKick(){if(slotLoop.run)return;slotLoop.run=1;requestAnimationFrame(slotLoop)}
 function slotLoop(){
   if((typeof playing!=="undefined"&&playing&&curId)||slV>=.002)requestAnimationFrame(slotLoop);else slotLoop.run=0;
-  if(slotLoop.dv!==DV){slotLoop.dv=DV;const m=new Map();document.querySelectorAll(".card .slot,.fld .slot").forEach(el=>{const cd=el.closest(".card"),f=cd?null:el.closest(".fld"),k=cd?"s:"+cd.dataset.id:(f&&f.dataset.a==="afopen"?"a:":"f:")+(f&&f.dataset.v);el._b=el.firstElementChild;el._g=el.parentElement.querySelector(".cgl i");if(!m.has(k))m.set(k,[]);m.get(k).push(el)});slotLoop.m=m;slotLoop.n=m.size;slotLoop.bbs=document.querySelectorAll(".bb[data-bid]");slotLoop.live=[];slotLoop.z=-1}
+  if(slotLoop.dv!==DV){slotLoop.dv=DV;const m=new Map();document.querySelectorAll(".card .slot,.fld .slot").forEach(el=>{const cd=el.closest("[data-id]"),f=cd?null:el.closest(".fld"),k=cd?"s:"+cd.dataset.id:(f&&f.dataset.a==="afopen"?"a:":"f:")+(f&&f.dataset.v);el._b=el.firstElementChild;if(!m.has(k))m.set(k,[]);m.get(k).push(el)});slotLoop.m=m;slotLoop.n=m.size;slotLoop.bbs=document.querySelectorAll(".bb[data-bid]");slotLoop.live=[];slotLoop.z=-1}
   const M=slotLoop.m,bbs=slotLoop.bbs;if(!slotLoop.n&&!bbs.length)return;
   const idle=!(typeof playing!=="undefined"&&playing&&curId);
   if(idle&&slV<.002&&slotLoop.z===1)return;
@@ -5314,13 +5310,14 @@ function slotLoop(){
     const raw=(b/6/255)*.62+(m/25/255)*.3+(h/58/255)*.2,fx=Math.max(0,raw-slP)*3.5;slP=raw;
     slA+=(raw-slA)*.05;const d=raw-slA;slK=Math.max(slK*.992,Math.abs(d),.04);
     tg=Math.max(0,Math.min(1,Math.pow(Math.max(0,.5+.5*d/slK*1.5),1.25)+fx));}catch(e){}}
-  slV+=(tg-slV)*(tg>slV?.92:.45);window.slVG=slV;
+  slV+=(tg-slV)*(tg>slV?.92:.45);if(slotLoop.c!==curId||idle){slotLoop.c=curId;slR=0}if(!idle)slR=Math.min(1,slR+.05);
   bbs.forEach(el=>{const on=playing&&el.dataset.bid===curId;if(el.classList.contains("on")!==on)el.classList.toggle("on",on);const v=on?slV.toFixed(2):"0";if(el._lv!==v){el._lv=v;const d=el._ld||(el._ld=el.querySelector(".led")),w=el._bg||(el._bg=el.querySelector(".bglw"));if(d)d.style.setProperty("--lv",v);if(w)w.style.opacity=(v*.34).toFixed(2)}});
   const tg2=id||aid?[...(M.get("s:"+id)||[]),...(M.get("f:"+fid)||[]),...(M.get("a:"+aid)||[])]:[];
-  /* Solo opacidad y escala: la luz ya está dibujada y no se vuelve a pintar */
-  const lz=(el,v)=>{if(el._lv===v)return;el._lv=v;if(el._b)el._b.style.opacity=v;if(el._g){el._g.style.opacity=v;el._g.style.transform=`scaleX(${(.74+.26*v).toFixed(3)})`}};
-  slotLoop.live.forEach(el=>{if(!tg2.includes(el)){el.classList.remove("live");if(el._g)el._g.classList.remove("live");lz(el,"0")}});
-  tg2.forEach(el=>{if(!el.classList.contains("live")){el.classList.add("live");if(el._g)el._g.classList.add("live")}lz(el,slV.toFixed(2))});
+  /* Solo opacidad: la luz ya está dibujada y no se vuelve a pintar. Encendida se queda a media
+     luz y late por encima; al parar se apaga sola (transición en .slot i). */
+  const lz=(el,v)=>{if(el._lv===v)return;el._lv=v;el._b.style.opacity=v},lv=(slR*.6+slV*.4).toFixed(2);
+  slotLoop.live.forEach(el=>{if(!tg2.includes(el)){el.classList.remove("live");lz(el,"0")}});
+  tg2.forEach(el=>{if(!el.classList.contains("live"))el.classList.add("live");lz(el,lv)});
   slotLoop.live=tg2;
   slotLoop.z=(idle&&slV<.002)?1:-1;
 }
@@ -5551,7 +5548,7 @@ const AFPAL=["#8fb6d8","#d8a1a1","#a1c9a1","#d8c58f","#d8b48f","#d8a1c0"];
 const acnt=f=>S.lib.filter(l=>f==="none"?(!l.folder&&!inSong(l.id)):l.folder===f).length;
 function audioFoldersCard(){
   const row=(id,name,c)=>{const its=S.lib.filter(l=>l.folder===id),n=acnt(id),p=Math.min(3,n);
-    return `<button class="fld sm${n?"":" emp"}" data-a="afopen" data-v="${id}" data-ro="af:${id}" style="--fc:${c};--fa:${c}66;--fb:${c}22"><span class="fbk"></span>${its.slice(0,p).map((l,i)=>`<span class="fpp fpa p${i}" style="--pc:${l.color||c}">${awave(l)}</span>`).join("")}<span class="ffr"><span class="cgl" style="--sc:${c}"><i></i></span><span class="slot" style="--sc:${c}"><i></i></span><span class="tile">${ic("wave")}</span><span class="sm1"><b class="tnm">${esc(name)}</b><span class="mut">${n} ${n===1?t("oneAudio"):t("audios")}</span></span>${ic("next","flip")}</span></button>`};
+    return `<button class="fld sm${n?"":" emp"}" data-a="afopen" data-v="${id}" data-ro="af:${id}" style="--fc:${c};--fa:${c}66;--fb:${c}22"><span class="fbk"></span>${its.slice(0,p).map((l,i)=>`<span class="fpp fpa p${i}" style="--pc:${l.color||c}">${awave(l)}</span>`).join("")}<span class="ffr"><span class="slot" style="--sc:${c}"><i></i></span><span class="tile">${ic("wave")}</span><span class="sm1"><b class="tnm">${esc(name)}</b><span class="mut">${n} ${n===1?t("oneAudio"):t("audios")}</span></span>${ic("next","flip")}</span></button>`};
   return `<div class="row" style="justify-content:space-between;margin:14px 0 10px"><b>${t("audFolders")}</b><button class="pill" data-a="newafolder">${ic("plus")}${t("newAudioFolder")}</button></div><div class="fsc afsc">`+S.libFolders.map(f=>row(f.id,f.name,f.color||"#8fb6d8")).join("")+`</div>`+(S.libFolders.length?"":`<p class="mut" style="margin:-4px 0 6px">${t("noAFolders")}</p>`);
 }
 function ungroupedCard(){
@@ -7467,7 +7464,7 @@ const head=`<div class="card pfh hc pubhd" style="--rc:${col}"><span class="cbw 
   ${lk?`<div class="publk">${lk}</div>`:""}</div>`;
 const cards=songs.length?songs.map((s,i)=>{const meta=[s.coauthor_handle&&window.pcWith?pcWith(s.coauthor_handle):"",s.dedicated_to?IXDED(true)+" @"+s.dedicated_to:"",s.genre,s.music_key,s.bpm?s.bpm+" BPM":""].filter(Boolean).join(" · ");
   const prev=String(s.lyrics||"").split("\n").map(z=>z.trim()).filter(z=>z&&!/^\[.*\]$/.test(z)).slice(0,2);
-  return `<button class="card glass pubsc hc" data-i="${i}"><span class="cbw"><i style="background-image:url(${cov(s)})"></i></span><span class="cgl" style="--sc:${col}"><i></i></span><span class="sh"><span class="tile" style="background:center/cover url(${cov(s)})"></span><span class="sm1"><span class="sttl">${E(s.title||t("untitled"))}</span>${meta?`<span class="mut">${E(meta)}</span>`:""}</span>${s.link?`<span class="pubpl" style="color:${col}">${icn("play")}</span>`:""}</span>${prev.length?`<span class="pubprev">${prev.map(E).join("<br>")}</span>`:""}</button>`}).join(""):`<p class="mut pubmsg">${px("noLyrics")}</p>`;
+  return `<button class="card glass pubsc hc" data-i="${i}"><span class="cbw"><i style="background-image:url(${cov(s)})"></i></span><span class="sh"><span class="tile" style="background:center/cover url(${cov(s)})"></span><span class="sm1"><span class="sttl">${E(s.title||t("untitled"))}</span>${meta?`<span class="mut">${E(meta)}</span>`:""}</span>${s.link?`<span class="pubpl" style="color:${col}">${icn("play")}</span>`:""}</span>${prev.length?`<span class="pubprev">${prev.map(E).join("<br>")}</span>`:""}</button>`}).join(""):`<p class="mut pubmsg">${px("noLyrics")}</p>`;
 const mus=music.length?music.map(playerHTML).join(""):`<p class="mut pubmsg">${px("noMusic")}</p>`;
 const own=typeof UID!=="undefined"&&UID===p.user_id;
 const isLst=p.account_type==="listener";
@@ -7838,7 +7835,7 @@ window.collabPublic=async function(p,col){
     const L=(r.data||[]).filter(x=>x.audio_path);if(!L.length)return null;
     const okImg=v=>v&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
     const own=typeof UID!=="undefined"&&UID===p.user_id;
-    const html=L.map(x=>`<div class="card hc cxpub" data-id="${E(x.id)}">${okImg(x.mood_img)?`<span class="cbw"><i style="background-image:url(${x.mood_img})"></i></span><div class="cximg big"><i style="background-image:url(${x.mood_img})"></i></div>`:`<span class="cgl" style="--sc:${col}"><i></i></span>`}
+    const html=L.map(x=>`<div class="card hc cxpub" data-id="${E(x.id)}">${okImg(x.mood_img)?`<span class="cbw"><i style="background-image:url(${x.mood_img})"></i></span><div class="cximg big"><i style="background-image:url(${x.mood_img})"></i></div>`:""}
       <div class="cxmh"><span class="sm1"><b class="sttl">${E(x.title||"")}</b><span class="mut">${[x.bpm?x.bpm+" BPM":"",x.music_key,x.frag_secs?x.frag_secs+" s":"",cx("until")+" "+dstr(x.expires_at)].filter(Boolean).map(E).join(" · ")}</span></span></div>
       ${playerRow(x.audio_path,cx("frag"))}${x.voice_path?playerRow(x.voice_path,cx("voiceL")):""}
       ${x.note?`<p class="cxnote">${E(x.note)}</p>`:""}
