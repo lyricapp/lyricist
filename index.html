@@ -2591,7 +2591,7 @@ const decAudio=ab=>new Promise((ok,no)=>{const p=new(window.OfflineAudioContext|
 /* El motor en directo existe solo mientras hace falta (tomas con beat, volumen o ecualizador
    en movimiento). Si se queda encendido, iOS lo toma por la pieza que manda y, como un motor
    no admite avanzar ni retroceder, desactiva la línea de tiempo fuera de la app. */
-function ctxFree(){if(!ctx||stud||src||live||(warm&&!document.hidden))return;const c=ctx;ctx=lo=mi=hi=bgn=vgn=null;c.close().then(mediaPos).catch(()=>{})}
+function ctxFree(){if(!ctx||stud||src||live||(warm&&!document.hidden))return;const c=ctx;ctx=lo=mi=hi=bgn=vgn=null;c.close().then(()=>{mediaPos();mArm()}).catch(()=>{})}
 /* iOS solo deja encender el motor con un toque claro, no al arrastrar: se prepara al abrir
    el panel del volumen y se apaga al cerrarlo, al salir de la app o a los 30 s sin usarlo */
 let warm=0;
@@ -2715,7 +2715,7 @@ function start(){
     stopSrc();trSync();const p=pos%buf.duration;if(Math.abs((bel.currentTime||0)-p)>.03)bel.currentTime=p;
     /* música de verdad: suena bloqueado y con el interruptor de silencio. Grabando no se toca, cortaría el micro */
     if(!TK.rec&&!TK.stream&&!TK.ask)audSes("playback");
-    playing=true;if(warm)engWarm(true);else ctxFree();natPlay();mediaTake(bel);
+    playing=true;if(warm)engWarm(true);else ctxFree();natPlay();mediaTake(bel);mArm();
   }
   mediaMeta();
   if(!vid.hidden){vsync();vid.play().catch(()=>{})}
@@ -2794,7 +2794,7 @@ async function loadTrack(id,quiet,go){
 const mSes="mediaSession"in navigator?navigator.mediaSession:null;let mOwn=null,mSig="";
 function mediaTake(el){if(mOwn&&mOwn!==el&&!mOwn.paused)mOwn.pause();mOwn=el}
 function mediaOwn(el,name){el._nm=name||"";
-  el.addEventListener("play",()=>{if(playing&&!stud)pause();mediaTake(el);mediaMeta()});
+  el.addEventListener("play",()=>{if(playing&&!stud)pause();mediaTake(el);mediaMeta();mArm()});
   ["pause","ended","seeked","loadedmetadata"].forEach(k=>el.addEventListener(k,()=>{if(mOwn===el)mediaMeta()}))}
 const mBeat=()=>!mOwn||mOwn===bel;
 /* pistas entre las que saltar: los beats de la canción o, si solo hay uno, la biblioteca */
@@ -2813,7 +2813,18 @@ const M_ACT={
 
 const mSkip=s=>d=>{const n=s*(d.seekOffset||10);mBeat()?seekTo(now()+n):mOwn.currentTime=Math.max(0,mOwn.currentTime+n)};
 const mSet=(k,f)=>{try{mSes.setActionHandler(k,f)}catch(e){}};
-if(mSes)for(const k in M_ACT)mSet(k,M_ACT[k]);
+/* iOS decide si activa la línea de tiempo en el momento en que se registran los mandos, y no
+   lo revisa mientras la lista de mandos sea la misma. Si se registra al arrancar, aún no hay
+   música y queda desactivada para siempre. Por eso se quita y se pone con la música sonando. */
+if(mSes)for(const k in M_ACT)if(k!=="seekto")mSet(k,M_ACT[k]);
+let mArmT=0,mArmN=0;
+function mArm(){
+  if(!mSes)return;clearTimeout(mArmT);mArmN=0;
+  const go=()=>{const el=mOwn;
+    if(!el||el.paused||el.readyState<3||ctx){if(++mArmN<20)mArmT=setTimeout(go,500);return}
+    mSet("seekto",null);mArmT=setTimeout(()=>{mSet("seekto",M_ACT.seekto);mediaPos()},300)};
+  mArmT=setTimeout(go,500);
+}
 function mediaMeta(){
   if(!mSes||!mOwn)return;
   const b=mBeat(),l=cur(),sg=curSong2(),cv=b&&sg?cov(sg):"",ti=b?(sg&&sg.title)||(l&&l.name)||"Lyricist":mOwn._nm||"Lyricist",ar=(S.artist&&S.artist.name)||"Lyricist",al=b&&sg&&l?l.name:"Lyricist",many=b&&trackList().length>1,sig=[ti,ar,al,cv,many].join("|");
