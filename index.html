@@ -6511,7 +6511,7 @@ say(rnd(T.gr[LI][band],'lyricist-gr'));
 let keep=false;try{keep=localStorage.getItem(KEEP_KEY)==='true';keepChk.checked=keep}catch(e){}
 let fired=false,booted=false;
 const hideGate=()=>{gate.classList.add('gone');try{window.lyricSyncStart&&window.lyricSyncStart()}catch(e){}if(!fired){fired=true;setTimeout(()=>{try{window.afterGate&&window.afterGate()}catch(e){}},500)}};
-const showLogin=()=>gate.classList.add('show-login');
+const showLogin=()=>{gate.classList.remove('gone','bye');gate.classList.add('show-login');const c=gate.querySelector('.gcore');if(c)c.scrollTop=0};
 const stored=()=>{try{const r=JSON.parse(localStorage.getItem(SBK)||'null');if(!r)return null;const s=r.user?r:(r.currentSession||r.session||null);return s&&(s.user||s.refresh_token||s.access_token)?s:null}catch(e){return null}};
 const clearGuest=()=>{try{localStorage.removeItem('lyricist-guest')}catch(e){}};
 const markExpired=()=>{try{sessionStorage.setItem('lyricist_expired','1')}catch(e){}};
