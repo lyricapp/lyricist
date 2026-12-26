@@ -2607,6 +2607,7 @@ const trSoon=()=>{clearTimeout(TR.tm);TR.tm=setTimeout(trSync,live?600:160)};
 function trLive(){if(!live&&trKey()===TR.key)return;TR.job++;if(playing&&!src&&!stud&&!document.hidden)liveOn();if(ctx&&ctx.state==="suspended")ctx.resume().catch(()=>{});if(warm)engWarm(true);trSoon()}
 const tWait=ms=>new Promise(r=>setTimeout(r,ms));
 function liveSrc(p,at){
+  {const R=abR();if(R&&p>=R.b)p=R.a+(p-R.a)%(R.b-R.a)}
   const on=!!src&&src._on;
   if(src){src.onended=null;try{src.stop()}catch(e){}}
   const g=ctx.createGain();g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(1,at+.012);g.connect(lo);
@@ -2689,12 +2690,12 @@ async function bakeWav(b,g,reps){
 const natNow=()=>{const p=bel.currentTime||0,d=buf.duration;return p>=d&&(loop||TR.reps>1)?p%d:p};
 function now(){if(!buf)return 0;if(!playing)return pos;if(!src)return Math.min(natNow(),buf.duration);let p=pos+(ctx.currentTime-last)*rate;const R=abR();if(R&&pos<R.b){if(p>=R.b)p=R.a+(p-R.a)%(R.b-R.a)}else if(loop)p%=buf.duration;return Math.min(p,buf.duration)}
 /* marca A-B: el tramo se repite. Al grabar o escuchar una toma no actúa, para no descolocarla */
-const abL={};let abT=0;
+const abL={};let abT=0,abE=-1e9;
 const abR=()=>{const r=abL[curId];return r&&r.b!=null&&!stud&&buf?r:null};
 const abLoop=s=>{const R=abR();s.loop=loop||!!R;s.loopStart=R?R.a:0;s.loopEnd=R?R.b:0};
 function abRun(){clearTimeout(abT);const R=abR();if(!R||!playing)return;
   if(bel.loop)bel.loop=false;const q=natNow();
-  if(q>=R.b-.012){bel.currentTime=R.a;if(!src&&!vid.hidden)try{vid.currentTime=R.a}catch(e){}}
+  if(q>=R.b-.012){const e=bel.ended;bel.currentTime=R.a;if(e&&!src){abE=performance.now();natPlay()}if(!src&&!vid.hidden)try{vid.currentTime=R.a}catch(e){}}
   abT=setTimeout(abRun,Math.max(8,Math.min(400,(R.b-(q>=R.b-.012?R.a:q))/rate*1000-6)))}
 function abApply(){const p=now(),R=abR();if(playing){pos=p;if(src)last=ctx.currentTime}if(src)abLoop(src);if(!R)bel.loop=loop;
   if(R&&p>=R.b-.02)seekTo(R.a);abRun();pUI()}
@@ -2728,7 +2729,7 @@ function start(){
 }
 function trEnd(){const R=abR();if(R&&playing){seekTo(R.a);if(!src)natPlay();abRun();return}if(live)bel.pause();stopSrc();playing=false;pos=0;pposSave();vid.pause();pUI();mediaMeta()}
 /* si el sistema para o reanuda el audio (llamada, auriculares, pantalla bloqueada), la app lo refleja */
-bel.addEventListener("pause",()=>{if(playing&&!src&&bel.paused&&!bel.ended)pause()});
+bel.addEventListener("pause",()=>{if(playing&&!src&&bel.paused&&!bel.ended){if(performance.now()-abE<400){natPlay();return}pause()}});
 bel.addEventListener("play",()=>{if(!playing&&!stud&&buf&&!bel.paused){pos=natNow();playing=true;mediaMeta();pUI();tick()}});
 bel.addEventListener("ended",()=>{if(playing&&!src)trEnd()});
 bel.addEventListener("error",()=>{if(TR.ok&&!TR.key&&bel.getAttribute("src")){TR.ok=false;TR.key="-";trSync()}});
