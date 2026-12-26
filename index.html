@@ -2512,7 +2512,10 @@ async function clearAudDBs(){
    ecualizador (live): el cambio se oye al instante y, al soltar, el elemento
    lo releva ya sincronizado, sin cortes. */
 let ctx,lo,mi,hi,bgn,vgn,buf=null,src=null,playing=false,pos=0,last=0,rate=1,loop=false,curId=null,mslot=0,peaks=[],vurl=null;
-const vid=$("#vid"),dur=()=>buf?buf.duration:0,cur=()=>S.lib.find(x=>x.id===curId);
+/* XT: audio de otra parte de la app (mercado, colaboraciones…) que suena en el
+   reproductor. XV: sus datos, solo mientras el reproductor se pinta. */
+let XT=null,XV=null;
+const vid=$("#vid"),dur=()=>XV?XV.dur:buf?buf.duration:0,cur=()=>XV?XV.track:S.lib.find(x=>x.id===curId);
 const marks=()=>{const l=cur();return l?(l.marks=l.marks||[]):[]};
 const bel=$("#bgau"),TOUCHOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.platform||"")&&navigator.maxTouchPoints>1);
 /* iOS no permite cambiar el volumen de un elemento */
@@ -2627,7 +2630,7 @@ async function bakeWav(b,g,reps){
   return new Blob([h.buffer].concat(Array(reps).fill(o)),{type:"audio/wav"});
 }
 const natNow=()=>{const p=bel.currentTime||0,d=buf.duration;return p>=d&&(loop||TR.reps>1)?p%d:p};
-function now(){if(!buf)return 0;if(!playing)return pos;if(!src)return Math.min(natNow(),buf.duration);let p=pos+(ctx.currentTime-last)*rate;const R=abR();if(R&&pos<R.b){if(p>=R.b)p=R.a+(p-R.a)%(R.b-R.a)}else if(loop)p%=buf.duration;return Math.min(p,buf.duration)}
+function now(){if(XV)return XV.now;if(!buf)return 0;if(!playing)return pos;if(!src)return Math.min(natNow(),buf.duration);let p=pos+(ctx.currentTime-last)*rate;const R=abR();if(R&&pos<R.b){if(p>=R.b)p=R.a+(p-R.a)%(R.b-R.a)}else if(loop)p%=buf.duration;return Math.min(p,buf.duration)}
 /* marca A-B: el tramo se repite. Al grabar o escuchar una toma no actúa, para no descolocarla */
 const abL={};let abT=0,abE=-1e9;
 const abR=()=>{const r=abL[curId];return r&&r.b!=null&&!stud&&buf?r:null};
@@ -2737,11 +2740,37 @@ async function loadTrack(id,quiet,go){
    siempre el elemento que suena (mOwn): el beat o, si se escucha otra cosa
    en la app, esa otra. Solo suena uno. */
 const mSes="mediaSession"in navigator?navigator.mediaSession:null;let mOwn=null,mSig="";
-function mediaTake(el){if(mOwn&&mOwn!==el&&!mOwn.paused)mOwn.pause();mOwn=el}
+function mediaTake(el){if(mOwn&&mOwn!==el&&!mOwn.paused)mOwn.pause();mOwn=el;xTake(el)}
 function mediaOwn(el,name){el._nm=name||"";
   el.addEventListener("play",()=>{if(playing&&!stud)pause();mediaTake(el);mediaMeta();mArm()});
+  ["pause","ended","seeked","loadedmetadata"].forEach(k=>el.addEventListener(k,()=>{if(XT===el)pUI()}));
   ["pause","ended","seeked","loadedmetadata"].forEach(k=>el.addEventListener(k,()=>{if(mOwn===el)mediaMeta()}))}
 const mBeat=()=>!mOwn||mOwn===bel;
+/* Un solo reproductor para toda la app: lo que suena fuera de la canción se
+   ve y se maneja en él; el contenido solo lleva su botón de reproducir.
+   el._xt: datos de la pista; el._step: saltar de pista; el._noxp: herramientas
+   con su propia línea de tiempo (mezcla, toma sobre el beat). */
+const NOPK=[];let xRaf=0,xT0=0;
+function xView(fn){
+  if(!XT||XV)return fn();
+  const el=XT,k=[playing,loop,rate,peaks,curId],d=el.duration;
+  XV={dur:isFinite(d)&&d>0?d:0,now:el.currentTime||0,track:Object.assign({marks:[]},el._xt,{name:(el._xt&&el._xt.name)||el._nm||"Lyricist"})};
+  playing=!el.paused;loop=el.loop;rate=el.playbackRate||1;peaks=NOPK;curId="xt:";
+  try{return fn()}finally{XV=null;[playing,loop,rate,peaks,curId]=k}
+}
+function xTake(el){
+  if(el===bel||el._noxp){xEnd();return}
+  XT=el;try{el.volume=volG;el.muted=volM}catch(e){}
+  pst="";pUI();xSync();cancelAnimationFrame(xRaf);xT0=performance.now();
+  const f=n=>{if(!XT||XT.paused)return;wph+=Math.min(100,Math.max(0,n-xT0))/900;xT0=n;pUI();xRaf=requestAnimationFrame(f)};xRaf=requestAnimationFrame(f);
+}
+function xEnd(stop){const el=XT;if(!el)return;XT=null;cancelAnimationFrame(xRaf);if(stop&&!el.paused)el.pause();pst="";pUI();xSync()}
+/* con una pantalla abierta encima, el reproductor sube con ella */
+function xSync(){
+  const b=document.body,was=b.classList.contains("xpov"),on=!!XT&&[...document.querySelectorAll("#pubv,#publ,#cxed,#rted,#chv,.xov")].some(e=>!e.inert);
+  b.classList.toggle("xt",!!XT);b.classList.toggle("xpov",on);if(on)b.classList.add("nonav");else if(was)b.classList.toggle("nonav",V.name==="song");
+  fit();
+}
 /* pistas entre las que saltar: los beats de la canción o, si solo hay uno, la biblioteca */
 function trackList(){const s=curSong2(),a=s?s.beats.filter(Boolean):[];return a.length>1?a:S.lib.filter(x=>x.kind!=="take"&&!x.del).map(x=>x.id)}
 let stepGo=false;
@@ -2985,7 +3014,7 @@ function skip(d){
   clearTimeout(SKR);SKR=setTimeout(()=>{document.querySelectorAll(".skn").forEach(e=>e.textContent=SKS[0])},1400);
   try{navigator.vibrate&&navigator.vibrate(6)}catch(e){}
 }
-function curSong2(){return S.songs.find(x=>x.beats&&x.beats.includes(curId))}
+function curSong2(){if(XV)return null;return S.songs.find(x=>x.beats&&x.beats.includes(curId))}
 function stepBeat(dir){
   const s=curSong2();if(!s)return;
   let i=s.beats.indexOf(curId);
@@ -4760,7 +4789,7 @@ const awave=l=>{const pk=l.pk&&l.pk.length>3?l.pk:null,sd=(l.id||"a").split("").
 const OWNER="Ricardo Jesús Ngundia Mitogo",VER="0.3.9 beta",DATA_V=2;
 const LEGAL_TXT=[["Aviso legal",`Lyricist es una aplicación de composición musical en fase beta, desarrollada por ${OWNER}. La aplicación, su código, su diseño y su nombre pertenecen a su autor. Las letras, los audios y demás contenidos que publica cada usuario siguen siendo de su autor, que al publicarlos concede a Lyricist permiso para mostrarlos dentro de la app. El uso de Lyricist implica aceptar estos textos. La versión beta se ofrece tal cual, sin garantías, y puede cambiar o interrumpirse.`],["Privacidad",`Última actualización: 24 de diciembre de 2026.<br><br>Quién trata tus datos: ${OWNER}, autor de Lyricist. Contacto: applyricist@gmail.com.<br><br><b>Tu cuenta.</b> Puedes entrar con Google o con tu correo electrónico. Con Google recibimos tu nombre, tu correo y un identificador de Google para reconocerte (y tu foto de Google, si tu cuenta la tiene). Con tu correo, solo usamos esa dirección: te enviamos un código de un solo uso para entrar. Lyricist no guarda contraseñas. Al crear la cuenta eliges si eres oyente o artista, y lo puedes cambiar en Ajustes. La primera elección no activa ninguna espera. Después, entre un cambio de tipo de cuenta y el siguiente deben pasar 30 días. Si pasas de artista a oyente, tus canciones publicadas se ocultan, no se borran: dejan de mostrarse a las demás personas, salvo las que tengan coautor, que siguen visibles porque también son de la otra persona. Si vuelves a artista, tus canciones ocultas vuelven a mostrarse sin tener que publicarlas otra vez.<br><br><b>Modo invitado.</b> Si entras como invitado, no se guarda nada tuyo: ni canciones, ni audios, ni ajustes. Al cerrar la app, todo desaparece. La única excepción es el informe técnico anónimo si la app falla.<br><br><b>Tus canciones.</b> Se guardan en tu dispositivo y, si tienes sesión iniciada, se sincronizan con tu cuenta para que las tengas en todos tus dispositivos. Con tus audios pasa lo mismo, como se explica en el apartado «Audios».<br><br><b>Tu perfil público.</b> Solo existe si lo activas, y muestra lo que tú escribes: nombre artístico, @usuario, foto, estilo, enlaces y demás campos del perfil. La ciudad la escribes tú a mano; la app no usa tu ubicación GPS. La ciudad solo se comparte para la función «cerca» si la activas, y puedes cambiarla o borrarla cuando quieras.<br><br><b>Eventos cerca de ti.</b> Para ver eventos eliges tu país y, si quieres, tu ciudad. Es opcional, y puedes cambiarlo o borrarlo cuando quieras. La app no usa tu ubicación GPS. El país se guarda con tus ajustes privados, no aparece en tu perfil público y no lo ven otras personas. Los datos de cada evento los facilita su organizador. Las entradas se compran fuera de Lyricist, con el método de pago del organizador y según sus propias condiciones: Lyricist no cobra ni gestiona entradas. Contamos de forma anónima y agregada cuántas veces se abre cada evento y cuántas veces se toca su botón de entradas, agrupado por día y por el país elegido para ver eventos, sin saber quién lo abre ni quién lo toca, sin tu cuenta, sin tu dirección IP y sin GPS. Si administras un evento, guardamos qué cuenta lo administra y quién hizo el último cambio.<br><br><b>Lo que publicas.</b> Las letras publicadas, las colecciones públicas, los beats, los versos en cadenas y duelos, las participaciones en retos, las opiniones, las reacciones, los seguidores y los avisos se guardan asociados a tu cuenta. Si pones tu perfil en privado, tu contenido público deja de mostrarse.<br><br><b>Trofeos por canciones publicadas fuera.</b> Si quieres ganar estos trofeos, guardamos los enlaces públicos de tus canciones que tú añades, un código personal, el resultado de la comprobación y lo que nos cuentes al pedir una revisión. Para comprobar que la canción es tuya, consultamos su descripción pública en YouTube o SoundCloud y buscamos ese código. No guardamos la descripción. En las demás plataformas lo revisa a mano el responsable de Lyricist. En tu perfil público solo se ven los trofeos ganados. Puedes quitar tus enlaces cuando quieras, y se borran con tu cuenta. Para YouTube usamos los servicios de la API de YouTube, sujetos a las <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">condiciones de YouTube</a> y a la <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">política de privacidad de Google</a>.<br><br><b>Colaboraciones privadas.</b> Si invitas a otro artista a trabajar en una canción, la copia compartida solo es visible para vosotros dos. No aparece en Explorar, duelos ni perfiles. La otra persona no ve la letra hasta que acepta la invitación. La pista asociada a la colaboración tampoco puede escucharla hasta que acepta el acuerdo de la colaboración; si quien invita sustituye esa pista, el artista invitado tendrá que aceptar el acuerdo otra vez antes de poder escucharla. Publicarla requiere que ambos estéis de acuerdo, y la canción pública muestra el crédito de los dos. Si la colaboración termina, cada uno conserva lo suyo: el dueño conserva su canción y el invitado deja de ver la copia compartida.<br><br><b>Audios.</b> Tus audios se guardan en tu dispositivo. Con la sesión iniciada, los beats de tu biblioteca se copian automáticamente a un almacenamiento privado de Cloudflare R2 en Europa occidental, para que no se pierdan si cambias de móvil o si el navegador borra su almacenamiento, y para que puedas escucharlos en tus otros dispositivos. Los beats que publicas y los fragmentos de colaboraciones también se guardan en ese almacenamiento privado de Cloudflare R2 en Europa occidental. Tus tomas de voz se copian automáticamente a un almacenamiento privado de Supabase en la Unión Europea (Irlanda), y la imagen de portada que prepares en el diseñador de portadas también se guarda en Supabase. Cada cuenta gratuita tiene 500 MB en total en la nube, sumando Cloudflare R2 y Supabase; al llegar a ese límite no se suben audios nuevos a la nube. La copia incluye también los audios que ya tuvieras guardados antes de esta actualización: la primera vez que abras la app con tu sesión iniciada, se copiarán a la nube. El almacenamiento es privado: a tus audios de biblioteca solo se puede acceder con tu cuenta y no se muestran a nadie más. Los audios que publicas se reproducen con enlaces temporales. En una colaboración privada, la pista asociada solo puede escucharla el artista invitado después de aceptar el acuerdo. Los archivos muy grandes (más de 50 MB) se quedan solo en tu dispositivo. Si borras un audio definitivamente (al vaciar la papelera, o cuando lleva 30 días en ella), se elimina de tu dispositivo y de la nube; si borras un audio publicado o de una colaboración, su archivo también se elimina de la nube. Nunca grabamos audio sin que tú lo grabes o lo subas. En modo invitado no se sube nada a la nube: los audios de invitado solo viven mientras la app está abierta y desaparecen al cerrarla.<br><br><b>Notificaciones push.</b> Solo si las activas, guardamos la dirección de entrega de tu navegador y sus claves, asociadas a tu cuenta, para enviarte avisos. Los entrega el servicio de notificaciones de tu navegador o dispositivo (Apple, Google o Mozilla). Puedes desactivarlas en Ajustes, y al desactivarlas se borra esa suscripción.<br><br><b>Registro de errores.</b> Cuando la app falla, se envía un informe técnico anónimo (el mensaje y la traza del error, la página donde ocurrió, la versión de la app y el tipo de navegador) para poder arreglarlo. Está diseñado para no incluir tu identificador, tu correo ni lo que escribes. Cuando el micrófono no se puede usar (por ejemplo, si el permiso está denegado o el micrófono está ocupado), se envía un aviso técnico parecido con el nombre técnico del fallo, la página, la versión y el tipo de navegador, para poder corregir los problemas de grabación en cada modelo de móvil. Nunca incluye el audio ni nada de lo que grabes.<br><br><b>Comentarios y denuncias.</b> Si nos envías un comentario, guardamos tu mensaje junto con tu correo de cuenta, la versión de la app, el idioma y datos técnicos del dispositivo, para responderte. Si denuncias un perfil, guardamos tu denuncia y tu cuenta, para poder moderar. Si bloqueas a una persona, guardamos ese bloqueo para que dejéis de veros e interactuar; puedes deshacerlo cuando quieras.<br><br><b>Almacenamiento en tu dispositivo.</b> No usamos cookies de seguimiento. Solo usamos el almacenamiento local necesario para tu sesión, tus ajustes, tus canciones y recordar qué anuncios has descartado. El botón del canal de WhatsApp abre un servicio externo (WhatsApp, de Meta); si lo tocas, se aplican sus propias políticas.<br><br><b>Medición de visitas.</b> Para saber cuántas personas visitan Lyricist y qué páginas se leen, usamos Umami, una herramienta de medición que no usa cookies ni identifica a las personas. Recoge solo datos agregados y anónimos: páginas visitadas, país aproximado, tipo de dispositivo y navegador, y la página desde la que llegaste. No guarda tu dirección IP ni permite seguirte entre sitios web, y respeta la señal «No rastrear» de tu navegador. Las estadísticas son privadas, solo las ve el responsable de Lyricist, y se conservan seis meses. Puedes bloquear esta medición con cualquier bloqueador de contenido sin que Lyricist deje de funcionar.<br><br><b>Proveedores.</b> Google, si entras con Google. Supabase, para el inicio de sesión, la base de datos, tus tomas de voz, la imagen de portada y las notificaciones (datos alojados en la Unión Europea, Irlanda). Cloudflare, que guarda los beats y otros audios que se suben a la nube en Cloudflare R2, en Europa occidental. Resend, que envía los códigos de acceso por correo desde acceso@lyricist.es y para ello trata tu dirección de correo y el código que te envía. Vercel, que aloja la web y puede registrar datos técnicos de conexión, como la dirección IP, por seguridad. Apple, Google o Mozilla, solo si activas las notificaciones push. Y si abres un perfil con música enlazada, los reproductores de Spotify, YouTube (en su modo sin cookies), Apple Music o SoundCloud pueden cargarse y tratar datos según sus propias políticas. No vendemos ni cedemos tus datos a nadie más; algunos proveedores pueden tratar datos fuera de la Unión Europea con las garantías que exige la ley europea.<br><br><b>Por qué podemos usarlos.</b> Porque son necesarios para que la app funcione (tu cuenta, tus canciones y lo que publicas); porque tú lo autorizas al activarlo (tu perfil público, la función «cerca», el país que eliges para ver eventos y las notificaciones push); y por interés legítimo en que la app sea segura y funcione bien (informes de error, moderación y registros técnicos).<br><br><b>Cuánto tiempo.</b> Mientras mantengas tu cuenta o tu contenido publicado. La copia en la nube de tus audios se conserva mientras mantengas tu cuenta y el audio en tu biblioteca: al borrar el audio definitivamente, o al borrar tu cuenta, esa copia se elimina. Guardamos copias de seguridad periódicas de los datos de las tablas (cuentas, canciones y publicaciones; no incluyen los archivos de audio), que se conservan un máximo de 4 semanas; los datos borrados desaparecen de ellas al renovarse.<br><br><b>Borrar tu cuenta.</b> En Ajustes, en «Privacidad y datos», toca «Eliminar mi cuenta y todos mis datos» y vuelve a tocar para confirmar. Se borran tu cuenta y tu registro de acceso, tu perfil, tus canciones sincronizadas, lo que hayas publicado, tus audios (incluida su copia en la nube), tus avisos y tus datos del dispositivo. No se puede deshacer: exporta antes una copia de seguridad. Sin la app, escribe a applyricist@gmail.com desde el correo de tu cuenta con el asunto «Borrar mi cuenta»; lo haremos en un máximo de 30 días. Quedan solo excepciones mínimas: las copias de seguridad (máximo 4 semanas), las denuncias sobre tu cuenta y registros mínimos de actividad compartida (como el resultado de un duelo, ya sin tus letras ni tus audios), por seguridad y moderación.<br><br><b>Tus derechos.</b> Puedes pedir el acceso, la rectificación, la supresión, la portabilidad o la limitación de tus datos, u oponerte a su uso, desde la propia app o escribiendo al correo de contacto. Si crees que no hemos atendido bien tu petición, puedes reclamar ante la Agencia Española de Protección de Datos.<br><br><b>Menores.</b> Si tienes menos de 14 años, usa Lyricist con permiso de tus padres o tutores.<br><br><b>Cambios.</b> Esta política puede actualizarse. La versión vigente es la publicada en <a href="./privacidad.html" target="_blank" rel="noopener">lyricist.es/privacidad.html</a>, y este texto recoge lo mismo dentro de la app.`],["Condiciones de uso","Eres responsable del contenido que publiques: debe ser tuyo o contar con permiso de su autor. Queda prohibido publicar contenido ilegal, que vulnere derechos de terceros o que acose o dañe a otras personas. Ante una denuncia, podemos retirar el contenido y, en casos graves, limitar la cuenta. Eres responsable de la actividad realizada con tu cuenta. La versión beta se ofrece sin garantías y puede cambiar o interrumpirse. Si usas la comprobación de canciones de YouTube, aceptas también las condiciones del servicio de YouTube."]];
 const legal=()=>{const items=window.lgItems?window.lgItems():LEGAL_TXT;const upd=window.lgUpdated?window.lgUpdated():"Actualizado: 24 de diciembre de 2026";const body=b=>window.lgBodyHTML?window.lgBodyHTML(b):`<p>${b}</p>`;return `<div class="legal"><b>Lyricist</b><span>${t("version")} ${VER}</span><span>© 2026 ${OWNER}</span><span>${t("rights")}</span><div class="lgd">${items.map(([h,b])=>`<details><summary>${h}</summary><div class="lgb">${body(b)}</div></details>`).join("")}</div><span class="lgn">${upd}</span></div>`};
-let lastAct={k:"",t:0};const FASTA=new Set(["ksp","fatog","labpick","rstep","rins","fx","fz","fclr","fal","fscope","skb","skf","pcxback","pcxfwd","pcxtrack","pcxstop","pstop","fsw","fcp","stbar"]);
+let lastAct={k:"",t:0};const FASTA=new Set(["ksp","fatog","labpick","rstep","rins","fx","fz","fclr","fal","fscope","skb","skf","pcxtrack","pstop","fsw","fcp","stbar"]);
 Object.assign(D,{
 miniP:"Mini|Mini|迷你|مصغّر|Mini",
 expandP:"Ampliar|Expand|展开|توسيع|Perbesar",
@@ -5031,7 +5060,7 @@ async function takePlay(id,wb){
   const _rc1=_audRecN;const o=await aget("take-"+id);if(!o||!o.ab){msgErr(t("takeGone"),()=>pickFile("audio/*",f=>reUpTake(id,f)),t("reup"));return}
   if(_audRecN>_rc1){try{msgOk(t("reupOk"))}catch(e){}}
   TK.url=URL.createObjectURL(new Blob([o.ab],{type:o.type||k.mime}));
-  const au=new Audio(TK.url);mediaOwn(au,k.name);TK.au=au;TK.pid=id;TK.pb=!!wb;
+  const au=new Audio(TK.url);au._noxp=!!(wb&&buf&&k.off!=null);mediaOwn(au,k.name);TK.au=au;TK.pid=id;TK.pb=!!wb;
   au.onended=()=>{stopTake();if(V.modal==="takes")modal()};
   const mx=MIX(),lat=k.lat||0,withB=wb&&buf&&k.off!=null;
   if(withB){
@@ -7652,15 +7681,15 @@ const recMime=()=>window.MediaRecorder?(["audio/mp4","audio/webm;codecs=opus","a
 /* ---------- reproductor mínimo compartido ---------- */
 const AU=new Audio();AU.preload="none";mediaOwn(AU);let AUb=null;
 function auIcon(b,on){b.innerHTML=icn(on?"pause":"play");b.setAttribute("aria-pressed",on?"true":"false")}
-AU.addEventListener("timeupdate",()=>{if(!AUb)return;const bar=AUb.parentNode&&AUb.parentNode.querySelector(".cxbar i");if(bar&&AU.duration)bar.style.transform="scaleX("+(AU.currentTime/AU.duration)+")"});
-AU.addEventListener("ended",()=>{if(AUb){auIcon(AUb,false);const bar=AUb.parentNode&&AUb.parentNode.querySelector(".cxbar i");if(bar)bar.style.transform="scaleX(0)"}AUb=null});
+["play","pause"].forEach(k=>AU.addEventListener(k,()=>{if(AUb)auIcon(AUb,!AU.paused)}));
+AU.addEventListener("ended",()=>{if(AUb)auIcon(AUb,false)});
 function auToggle(b,url){
   if(AUb===b&&!AU.paused){AU.pause();auIcon(b,false);return}
-  if(AUb&&AUb!==b){auIcon(AUb,false);const o=AUb.parentNode&&AUb.parentNode.querySelector(".cxbar i");if(o)o.style.transform="scaleX(0)"}
+  if(AUb&&AUb!==b)auIcon(AUb,false);
   try{if(typeof playing!=="undefined"&&playing&&typeof pause==="function")pause()}catch(e){}
   if(AU.src!==url){AU.src=url}AU._nm=b.getAttribute("aria-label")||"";AUb=b;auIcon(b,true);const pr=AU.play();if(pr&&pr.catch)pr.catch(()=>{auIcon(b,false);AUb=null;SIGNC.delete((b.dataset.bucket||"collab")+"/"+(b.dataset.path||""));toast(cx("fail"))});
 }
-const playerRow=(path,label,bucket)=>`<div class="cxpl"><button class="ib cxpb" data-path="${E(path||"")}" data-bucket="${E(bucket||"collab")}" aria-label="${E(label)}">${icn("play")}</button><span class="sm1"><b>${E(label)}</b><span class="cxbar"><i></i></span></span></div>`;
+const playerRow=(path,label,bucket)=>`<div class="cxpl"><button class="ib xplay cxpb" data-path="${E(path||"")}" data-bucket="${E(bucket||"collab")}" aria-label="${E(label)}">${icn("play")}</button><span class="sm1"><b>${E(label)}</b></span></div>`;
 function bindPlayers(root){root.querySelectorAll(".cxpb").forEach(b=>b.onclick=async()=>{
   if(AUb===b&&!AU.paused){auToggle(b,AU.src);return}
   const url=await signUrl(b.dataset.bucket||"collab",b.dataset.path);
@@ -8547,7 +8576,7 @@ Object.assign(A,{
   drawer:()=>{V.drawer=!V.drawer;if(V.menu){V.menu=false;render()}else drawerUI()},
   dgo:(id,v)=>{V.drawer=false;V.dfrom=true;drawerUI();V.menu=false;
     if(v==="explore"){setTimeout(()=>window.openExplore&&openExplore(),300)}
-    else if(v==="market"){setTimeout(()=>window.openMarket&&openMarket("ex"),300)}
+    else if(v==="market"){setTimeout(()=>window.openMarket&&openMarket("ex",true),300)}
     else if(v==="settings"){V.sset=null;V.name="settings";render();scrollTo(0,0)}
     else if(v==="acct"||v==="data"||v==="help"){V.name="settings";V.sset=v;V.sdir="in";render();scrollTo(0,0)}
     else if(v==="trash")A.trash();
@@ -9014,6 +9043,18 @@ function openChainOrphan(v){
 (function(){
 const T2={
 mkT:["Mercado de beats","Beat market","伴奏市场","سوق الإيقاعات","Pasar beat","Marché de beats"],
+mkSubEmpty:["Subir mi primer beat","Upload my first beat","上传我的第一个伴奏","ارفع أول إيقاع لي","Unggah beat pertamaku","Publier mon premier beat"],
+mkNoRes:["Ningún beat coincide con estos filtros","No beats match these filters","没有符合筛选条件的伴奏","لا توجد إيقاعات تطابق عوامل التصفية","Tidak ada beat yang cocok","Aucun beat ne correspond à ces filtres"],
+mkClear:["Limpiar filtros","Clear filters","清除筛选","مسح عوامل التصفية","Hapus filter","Effacer les filtres"],
+mkMood:["Ánimo","Mood","情绪","المزاج","Suasana","Ambiance"],mkKey:["Tonalidad","Key","调性","المقام","Nada dasar","Tonalité"],
+mkSort:["Orden","Sort","排序","الترتيب","Urutkan","Tri"],mkNew:["Recientes","Newest","最新","الأحدث","Terbaru","Récents"],mkTop:["Más usados","Most used","最多使用","الأكثر استخدامًا","Terpopuler","Les plus utilisés"],
+mkFav:["Favoritos","Favorites","收藏","المفضلة","Favorit","Favoris"],mkFavA:["Añadir a favoritos","Add to favorites","加入收藏","أضف إلى المفضلة","Tambah ke favorit","Ajouter aux favoris"],
+mkTags:["Etiquetas (hasta 5, separadas por comas)","Tags (up to 5, comma separated)","标签(最多 5 个,用逗号分隔)","وسوم (حتى 5، مفصولة بفواصل)","Tag (maks 5, pisahkan dengan koma)","Tags (5 max, séparés par des virgules)"],
+mkDraft:["Guardar borrador","Save draft","保存草稿","احفظ كمسودة","Simpan draf","Enregistrer le brouillon"],mkDraftOk:["Borrador guardado. Solo lo ves tú.","Draft saved. Only you can see it.","草稿已保存,仅你可见。","حُفظت المسودة. لا يراها غيرك.","Draf disimpan. Hanya kamu yang melihatnya.","Brouillon enregistré. Toi seul le vois."],
+mkEdit:["Editar","Edit","编辑","تعديل","Edit","Modifier"],mkPause:["Pausar","Pause","暂停发布","إيقاف مؤقت","Jeda","Mettre en pause"],mkPub:["Publicar","Publish","发布","انشر","Terbitkan","Publier"],
+st_draft:["Borrador","Draft","草稿","مسودة","Draf","Brouillon"],st_published:["Publicado","Published","已发布","منشور","Terbit","Publié"],st_paused:["Pausado","Paused","已暂停","متوقف","Dijeda","En pause"],
+md_dark:["Oscuro","Dark","黑暗","مظلم","Gelap","Sombre"],md_sad:["Triste","Sad","悲伤","حزين","Sedih","Triste"],md_chill:["Relajado","Chill","放松","هادئ","Santai","Détendu"],md_happy:["Alegre","Happy","欢快","مرح","Ceria","Joyeux"],md_hype:["Enérgico","Hype","激昂","حماسي","Energik","Énergique"],md_love:["Romántico","Romantic","浪漫","رومانسي","Romantis","Romantique"],md_epic:["Épico","Epic","史诗","ملحمي","Epik","Épique"],
+mkPlay:["Escuchar","Play","播放","تشغيل","Putar","Écouter"],
 mkSub:["Instrumentales de otros artistas, siempre con crédito al productor","Instrumentals from other artists, always credited to the producer","来自其他艺术家的伴奏,始终署名制作人","موسيقى من فنانين آخرين مع ذكر المنتج دائمًا","Instrumental dari artis lain, selalu kredit ke produser","Des instrus d’autres artistes, toujours créditées au producteur"],
 tabEx:["Explorar","Explore","探索","استكشف","Jelajahi","Explorer"],tabUp:["Subir","Upload","上传","رفع","Unggah","Publier"],tabMine:["Mis beats","My beats","我的伴奏","إيقاعاتي","Beat-ku","Mes beats"],
 filt:["Filtra por título, género o productor","Filter by title, genre or producer","按标题、风格或制作人筛选","صفِّ حسب العنوان أو النوع أو المنتج","Saring judul, genre, atau produser","Filtre par titre, genre ou producteur"],
@@ -9085,10 +9126,21 @@ const br=v=>E(v||"").replace(/\n/g,"<br>");
 const ov=(id,title,z)=>{const old=document.getElementById(id);if(old)old.remove();const el=document.createElement("div");el.id=id;el.className="xov";if(old)el.style.animation="none";el.style.zIndex=z;el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");if((S.lang|0)===3)el.dir="rtl";
   el.innerHTML=`<div class="pvin"><div class="pubtop"><button type="button" class="ib xovx" style="visibility:visible" aria-label="${E(typeof t==="function"?t("back"):"Volver")}">${I("back","flip")}</button><b class="ext">${E(title)}</b><span style="width:40px"></span></div><div class="xovb"></div></div>`;
   el._sy=window.scrollY||0;document.body.appendChild(el);el.classList.add("in");document.documentElement.classList.add("pubopen");
-  let closed=false;const close=()=>{if(closed)return;closed=true;try{if(id==="mkv"&&typeof AU!=="undefined"&&AU.a){AU.a.pause();AU.id=null}}catch(e){}scrOut(el);if(!document.querySelector("#pubv:not([inert]),#expv,#chv:not([inert]),.xov:not([inert])"))document.documentElement.classList.remove("pubopen")};
+  let closed=false;const close=()=>{if(closed)return;closed=true;scrOut(el);if(!document.querySelector("#pubv:not([inert]),#expv,#chv:not([inert]),.xov:not([inert])"))document.documentElement.classList.remove("pubopen")};
   el.querySelector(".xovx").onclick=close;return {el,body:el.querySelector(".xovb"),close}};
 const AU={a:null,id:null};
-function playToggle(btn,url,id){try{if(AU.a&&AU.id===id&&!AU.a.paused){AU.a.pause();btn.innerHTML=I("play");return}if(AU.a)AU.a.pause();document.querySelectorAll(".bplay").forEach(b=>b.innerHTML=I("play"));AU.a=new Audio(url);mediaOwn(AU.a);AU.id=id;AU.a.play().catch(()=>{});btn.innerHTML=I("pause");AU.a.onended=()=>{btn.innerHTML=I("play")}}catch(e){}}
+const auOn=id=>!!(AU.a&&AU.id===id&&!AU.a.paused);
+const auSync=()=>document.querySelectorAll(".bplay[data-bp]").forEach(b=>{const on=auOn(b.dataset.bp);b.innerHTML=I(on?"pause":"play");b.setAttribute("aria-pressed",on)});
+/* Suena en el reproductor de la app; anterior y siguiente recorren la lista visible */
+async function playBeat(b,list){
+  if(AU.a&&AU.id===b.id){if(AU.a.paused)AU.a.play().catch(()=>{});else AU.a.pause();return}
+  const tk=AU.tk=(AU.tk||0)+1,u=await beatUrl(b.path);if(tk!==AU.tk)return;if(!u){msg(tx("fail"));return}
+  if(AU.a)AU.a.pause();const a=new Audio(u);AU.a=a;AU.id=b.id;
+  a._xt={name:b.title+" · "+(b.name||"@"+(b.handle||"")),key:b.music_key||"",bpm:b.bpm||0,genre:b.genre||""};
+  a._step=d=>{const i=list.findIndex(z=>z.id===b.id),n=list[(i+d+list.length)%list.length];if(n&&n.id!==b.id)playBeat(n,list);else a.currentTime=0};
+  mediaOwn(a,a._xt.name);["play","pause","ended"].forEach(k=>a.addEventListener(k,()=>{if(a===AU.a)auSync()}));
+  a.play().catch(()=>{if(a===AU.a)auSync()});
+}
 const beatUrl=async path=>{try{if(window.cxSign)return await window.cxSign("beats",path)}catch(e){}return""};
 async function importBeat(b){
   msg(tx("loading"));
@@ -9099,44 +9151,98 @@ async function importBeat(b){
     save();if(signed())cli().from("beat_uses").insert({beat_id:b.id,user_id:UID}).then(r=>{if(r&&!r.error)try{window.pushPing&&pushPing(b.user_id,"beat",b.title,b.id,"./#n=beat")}catch(e){}},()=>{});
     msg(savedOk?tx("used")+" @"+(b.handle||""):t("notsaved"));if(typeof V!=="undefined"&&V.name==="web")render()}catch(e){msg(tx("fail"))}
 }
-const beatCard=(b,own)=>`<div class="card bkx"><button class="ib bplay" data-bp="${E(b.id)}" aria-label="play">${I("play")}</button><span class="sm1"><b>${E(b.title)}</b><span class="mut"><button class="lk" data-h="${E(b.handle||"")}">${E(b.name||("@"+(b.handle||"")))}</button>${[b.genre,b.music_key,b.bpm?b.bpm+" BPM":""].filter(Boolean).map(x=>" · "+E(x)).join("")} · ${b.uses||0} ${tx("uses")}</span></span>${own?`<button class="pill xs dgr" data-bdel="${E(b.id)}">${tx("del")}</button>`:`<button class="pill xs" data-buse="${E(b.id)}">${I("plus")}${tx("use")}</button>`}</div>`;
+const BMOODS=["dark","sad","chill","happy","hype","love","epic"];
+const beatCard=(b,own,fav)=>{const st=b.status||"published",tags=Array.isArray(b.tags)?b.tags:[];
+  return `<div class="card bkx" data-bk="${E(b.id)}"><button type="button" class="ib xplay bplay" aria-pressed="${auOn(b.id)}" data-bp="${E(b.id)}" aria-label="${E(tx("mkPlay")+": "+b.title)}">${I(auOn(b.id)?"pause":"play")}</button><span class="sm1"><b>${E(b.title)}</b><span class="mut"><button class="lk" data-h="${E(b.handle||"")}">${E(b.name||("@"+(b.handle||"")))}</button>${[b.genre,b.music_key,b.bpm?b.bpm+" BPM":"",BMOODS.includes(b.mood)?tx("md_"+b.mood):""].filter(Boolean).map(x=>" · "+E(x)).join("")} · ${b.uses||0} ${tx("uses")}</span>${tags.length?`<span class="mut bktags">${tags.map(x=>"#"+E(x)).join(" ")}</span>`:""}</span>${own&&b.status?`<span class="bkst s-${E(st)}">${tx("st_"+st)}</span>`:""}${fav?`<button type="button" class="ib bkfav${fav.has(b.id)?" on":""}" data-bfav="${E(b.id)}" aria-pressed="${fav.has(b.id)}" aria-label="${E(tx("mkFavA"))}">${I("star")}</button>`:""}<span class="bkact">${own?`<button class="pill xs" data-bedit="${E(b.id)}">${tx("mkEdit")}</button>${b.status?`<button class="pill xs" data-bst="${E(b.id)}">${tx(st==="published"?"mkPause":"mkPub")}</button>`:""}<button class="pill xs dgr" data-bdel="${E(b.id)}">${tx("del")}</button>`:`<button class="pill xs" data-buse="${E(b.id)}">${I("plus")}${tx("use")}</button>`}</span></div>`};
 function wireBeats(box,list,after){
-  box.querySelectorAll("[data-bp]").forEach(x=>x.onclick=async()=>{const b=list.find(z=>z.id===x.dataset.bp);if(!b)return;const u=await beatUrl(b.path);if(u)playToggle(x,u,b.id);else msg(tx("fail"))});
+  box.querySelectorAll("[data-bp]").forEach(x=>x.onclick=()=>{const b=list.find(z=>z.id===x.dataset.bp);if(b)playBeat(b,list)});
   box.querySelectorAll("[data-buse]").forEach(x=>x.onclick=()=>{const b=list.find(z=>z.id===x.dataset.buse);if(b)importBeat(b)});
   box.querySelectorAll("[data-h]").forEach(x=>x.onclick=e=>{e.stopPropagation();openP(x.dataset.h)});
   let cf=null;box.querySelectorAll("[data-bdel]").forEach(x=>x.onclick=async()=>{const id=x.dataset.bdel;if(cf!==id){cf=id;x.textContent=tx("sure");return}const b=list.find(z=>z.id===id);
     try{try{await cli().storage.from("beats").remove([b.path])}catch(e){}if(window.r2Beat)await window.r2Beat.remove("published",b.path);const r=await cli().from("beats").delete().eq("id",id);if(r.error)throw r.error;after&&after()}catch(e){msg(tx("fail"))}});
 }
-function openMarket(tab){
+/* ¿Tiene ya la base de datos estado, ánimo, etiquetas y favoritos
+   (supabase/migracion-mercado-beats.sql)? Si no, el mercado funciona sin ellos. */
+let BEXT=null;
+const beatExt=async()=>{if(BEXT!==null)return BEXT;const r=await cli().from("beats").select("status").limit(1);if(!r.error)return BEXT=true;if(/^(42703|PGRST204)$/.test(r.error.code||""))return BEXT=false;throw r.error};
+const BCOLS="id,user_id,name,handle,title,genre,bpm,music_key,path,uses,created_at";
+const beatTags=v=>[...new Set(String(v||"").split(/[,،，、]/).map(x=>x.trim().replace(/^#+/,"").toLowerCase().slice(0,20)).filter(Boolean))].slice(0,5);
+const beatFields=(b,ext)=>`<label class="fl">${tx("title")}<input data-f="title" maxlength="80" value="${E(b.title||"")}"></label><div class="bk2"><label class="fl">${tx("genre")}<input data-f="genre" maxlength="40" value="${E(b.genre||"")}"></label><label class="fl">BPM<input data-f="bpm" type="number" inputmode="numeric" min="20" max="400" value="${E(String(b.bpm||""))}"></label><label class="fl">${tx("mkKey")}<input data-f="music_key" maxlength="12" value="${E(b.music_key||"")}"></label>${ext?`<label class="fl">${tx("mkMood")}<select data-f="mood"><option value="">—</option>${BMOODS.map(m=>`<option value="${m}"${b.mood===m?" selected":""}>${tx("md_"+m)}</option>`).join("")}</select></label>`:""}</div>${ext?`<label class="fl">${tx("mkTags")}<input data-f="tags" maxlength="120" value="${E((b.tags||[]).join(", "))}"></label>`:""}`;
+const readFields=(box,ext)=>{const v=k=>{const x=box.querySelector(`[data-f="${k}"]`);return x?String(x.value||"").trim():""},n=Math.round(+v("bpm")||0);
+  const o={title:(v("title")||"Beat").slice(0,80),genre:v("genre").slice(0,40)||null,bpm:n>=20&&n<=400?n:null,music_key:v("music_key").slice(0,12)||null};
+  if(ext){o.mood=v("mood")||null;o.tags=beatTags(v("tags"))}return o};
+function openMarket(tab,nav){
   const O=ov("mkv",tx("mkT"),10002);let cur=tab||"ex",drawTok=0;
+  const F={q:"",genre:"",key:"",mood:"",bpm:"",sort:"new",fav:false};
+  if(nav)O.el.querySelector(".xovx").onclick=()=>{O.close();A.dback()};
   const withTimeout=p=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),8000))]);
+  const fail=(box,k)=>{box.innerHTML=`<p class="mut pubmsg">${tx(k||"fail")}</p>`};
+  const go=k=>{cur=k;draw().catch(()=>{const x=O.body.querySelector("#mkb");if(x)fail(x)})};
   const draw=async()=>{
-    const tok=++drawTok;
+    const tok=++drawTok,gone=()=>tok!==drawTok||!O.el.isConnected;
     O.body.innerHTML=`<p class="mut" style="text-align:center;margin:0 0 10px">${tx("mkSub")}</p><div class="pubtabs" role="tablist">${["ex","up","mine"].map(k=>`<button class="pill${cur===k?" on":""}" data-tb="${k}" role="tab" aria-selected="${cur===k}">${tx(k==="ex"?"tabEx":k==="up"?"tabUp":"tabMine")}</button>`).join("")}</div><div id="mkb"><p class="mut pubmsg">${tx("loading")}</p></div>`;
-    O.body.querySelectorAll("[data-tb]").forEach(b=>b.onclick=()=>{cur=b.dataset.tb;draw().catch(()=>{const x=O.body.querySelector("#mkb");if(x)x.innerHTML=`<p class="mut pubmsg">${tx("fail")}</p>`})});
+    O.body.querySelectorAll("[data-tb]").forEach(b=>b.onclick=()=>go(b.dataset.tb));
     const box=O.body.querySelector("#mkb");
-    if(!cli()||!navigator.onLine){box.innerHTML=`<p class="mut pubmsg">${tx("offline")}</p>`;return}
-    if(cur==="ex"){let list=[];try{const r=await withTimeout(cli().from("beats").select("id,user_id,name,handle,title,genre,bpm,music_key,path,uses,created_at").order("created_at",{ascending:false}).limit(80));if(tok!==drawTok||!O.el.isConnected)return;list=r.data||[]}catch(e){if(tok!==drawTok||!O.el.isConnected)return;box.innerHTML=`<p class="mut pubmsg">${tx("offline")}</p>`;return}
-      const paint=q=>{const n=String(q||"").toLowerCase();const L0=list.filter(b=>!n||[b.title,b.genre,b.name,b.handle].join(" ").toLowerCase().includes(n));
-        box.querySelector("#mkl").innerHTML=L0.length?L0.map(b=>beatCard(b,false)).join(""):`<p class="mut pubmsg">${tx("noBeats")}</p>`;wireBeats(box.querySelector("#mkl"),L0)};
-      box.innerHTML=`<div class="sbx exq">${I("search")}<input class="q" id="mkq" type="search" placeholder="${E(tx("filt"))}"></div><div id="mkl"></div>`;paint("");box.querySelector("#mkq").oninput=e=>paint(e.target.value);return}
-    if(LST()){box.innerHTML=`<p class="mut pubmsg">${t("lstNoPub")}</p><div class="row" style="justify-content:center"><button class="pill" data-a="acctgo">${t("typeChg")}</button></div>`;return}
-    if(!signed()||!(S.artist||{}).pub){box.innerHTML=`<p class="mut pubmsg">${tx("needPub")}</p>`;return}
-    if(cur==="up"){const lib=S.lib.filter(x=>!x.video);
-      if(!lib.length){box.innerHTML=`<p class="mut pubmsg">${tx("noLib")}</p>`;return}
-      box.innerHTML=`<div class="card" style="display:grid;gap:10px"><label class="fl">${tx("pick")}<select id="mkp">${lib.map(x=>`<option value="${E(x.id)}">${E(x.name||"audio")}</option>`).join("")}</select></label><label class="fl">${tx("title")}<input id="mkt" maxlength="80" value="${E(lib[0].name||"")}"></label><label class="fl">${tx("genre")}<input id="mkg" maxlength="40" value="${E((S.artist||{}).genre||"")}"></label><p class="mut" style="margin:0">${tx("upNote")}</p><div class="row"><button class="pri" id="mku">${I("plus")}${tx("publish")}</button></div><p class="mut" id="mkm" aria-live="polite"></p></div>`;
-      const sel=box.querySelector("#mkp"),tt=box.querySelector("#mkt");sel.onchange=()=>{const x=lib.find(z=>z.id===sel.value);if(x)tt.value=x.name||""};
-      box.querySelector("#mku").onclick=async()=>{const x=lib.find(z=>z.id===sel.value),m=box.querySelector("#mkm"),bt=box.querySelector("#mku");if(!x)return;const raw=await aget(x.id);if(!raw){m.textContent=tx("fail");return}
-        const blob=raw instanceof Blob?raw:new Blob([raw],{type:x.mime||"audio/mpeg"});if(blob.size>52428800){m.textContent=tx("tooBig");return}
-        bt.disabled=true;m.textContent=tx("uploading");msgProg(tx("uploading"));const typ=(blob.type||x.mime||"audio/mpeg").split(";")[0],ext=/wav/.test(typ)?"wav":/ogg/.test(typ)?"ogg":/webm/.test(typ)?"webm":/mp4|m4a|aac/.test(typ)?"m4a":"mp3";
-        const path=`${UID}/${(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2))}.${ext}`,mm=me();
-        try{await window.r2Beat.upload("published",path,blob);
-          const b=Math.round(+x.bpm||0);const r=await cli().from("beats").insert({user_id:UID,name:mm.name,handle:mm.handle,title:String(tt.value||x.name||"Beat").trim().slice(0,80),genre:String(box.querySelector("#mkg").value||"").trim().slice(0,40)||null,bpm:b>=20&&b<=400?b:null,music_key:String(x.key||"").slice(0,12)||null,path}).select("id").single();if(r.error){window.r2Beat.remove("published",path);throw r.error}if(r.data&&r.data.id){x.pubBeat=r.data.id;save()}
-          m.textContent=tx("upOk");msgOk(tx("upOk"));setTimeout(()=>{cur="mine";draw()},700)}catch(e){const q=window.lyricQuota&&lyricQuota.is(e);if(q)lyricQuota.hit(false);const em=q?t("quotaFull"):(/size|large|413/i.test(String(e&&e.message))?tx("tooBig"):tx("fail"));m.textContent=em;bt.disabled=false;if(q)msgErr(em);else msgErr(em,()=>bt.click(),t("retry"))}};return}
-    if(cur==="mine"){let list=[];try{const r=await withTimeout(cli().from("beats").select("id,user_id,name,handle,title,genre,bpm,music_key,path,uses,created_at").eq("user_id",UID).order("created_at",{ascending:false}));if(tok!==drawTok||!O.el.isConnected)return;list=r.data||[]}catch(e){if(tok!==drawTok||!O.el.isConnected)return;box.innerHTML=`<p class="mut pubmsg">${tx("offline")}</p>`;return}
-      box.innerHTML=list.length?list.map(b=>beatCard(b,true)).join(""):`<p class="mut pubmsg">${tx("noMine")}</p>`;wireBeats(box,list,draw)}
-  };
-  draw().catch(()=>{const b=O.body.querySelector("#mkb");if(b)b.innerHTML=`<p class="mut pubmsg">${tx("fail")}</p>`});
+    if(!cli()||!navigator.onLine)return fail(box,"offline");
+    if(cur!=="ex"){
+      if(LST()){box.innerHTML=`<p class="mut pubmsg">${t("lstNoPub")}</p><div class="row" style="justify-content:center"><button class="pill" data-a="acctgo">${t("typeChg")}</button></div>`;return}
+      if(!signed()||!(S.artist||{}).pub)return fail(box,"needPub")}
+    let ext=false,list=[],fav=null;
+    try{ext=await withTimeout(beatExt());if(gone())return;
+      if(cur!=="up"){let q=cli().from("beats").select(BCOLS+(ext?",status,mood,tags":""));
+        if(cur==="mine")q=q.eq("user_id",UID);else if(ext)q=q.eq("status","published");
+        const r=await withTimeout(q.order("created_at",{ascending:false}).limit(200));if(gone())return;if(r.error)throw r.error;list=r.data||[];
+        if(cur==="ex"&&ext&&signed()){const f=await withTimeout(cli().from("beat_favs").select("beat_id").eq("user_id",UID));if(gone())return;if(!f.error)fav=new Set((f.data||[]).map(x=>x.beat_id))}}
+    }catch(e){if(!gone())fail(box,navigator.onLine?"fail":"offline");return}
+    if(cur==="ex")return drawEx(box,list,ext,fav);
+    if(cur==="up")return drawUp(box,ext);
+    drawMine(box,list,ext)};
+  const drawEx=(box,list,ext,fav)=>{
+    if(!list.length){box.innerHTML=`<p class="mut pubmsg">${tx("noBeats")}</p>${LST()?"":`<div class="row" style="justify-content:center"><button class="pri" id="mkfirst">${I("plus")}${tx("mkSubEmpty")}</button></div>`}`;const f=box.querySelector("#mkfirst");if(f)f.onclick=()=>go("up");return}
+    const uniq=k=>{const m=new Map();list.forEach(b=>{const v=String(b[k]||"").trim();if(v&&!m.has(v.toLowerCase()))m.set(v.toLowerCase(),v)});return [...m].sort((a,b)=>a[1].localeCompare(b[1]))};
+    const sel=(k,lab,opts)=>opts.length?`<select class="bksel" data-fl="${k}" aria-label="${E(lab)}"><option value="">${E(lab)}</option>${opts.map(([v,n])=>`<option value="${E(v)}">${E(n)}</option>`).join("")}</select>`:"";
+    box.innerHTML=`<div class="sbx exq">${I("search")}<input class="q" id="mkq" type="search" placeholder="${E(tx("filt"))}" aria-label="${E(tx("filt"))}"></div><div class="bkfl">${sel("genre",tx("genre"),uniq("genre"))}${sel("bpm","BPM",[["0-89","< 90"],["90-109","90–109"],["110-129","110–129"],["130-149","130–149"],["150-999","150 +"]])}${sel("key",tx("mkKey"),uniq("music_key"))}${ext?sel("mood",tx("mkMood"),BMOODS.map(m=>[m,tx("md_"+m)])):""}<select class="bksel" data-fl="sort" aria-label="${E(tx("mkSort"))}"><option value="new">${tx("mkNew")}</option><option value="top">${tx("mkTop")}</option></select>${fav?`<button type="button" class="pill xs" id="mkfv" aria-pressed="false">${I("star")}${tx("mkFav")}</button>`:""}</div><div id="mkl" aria-live="polite"></div>`;
+    const l=box.querySelector("#mkl"),qi=box.querySelector("#mkq"),fv=box.querySelector("#mkfv"),low=v=>String(v||"").trim().toLowerCase();
+    const sync=()=>{qi.value=F.q;box.querySelectorAll("[data-fl]").forEach(x=>{x.value=F[x.dataset.fl];if(x.selectedIndex<0){x.value=F[x.dataset.fl]=""}x.classList.toggle("on",x.dataset.fl!=="sort"&&!!x.value)});if(fv){fv.classList.toggle("on",F.fav);fv.setAttribute("aria-pressed",F.fav)}};
+    const paint=()=>{sync();const n=low(F.q),[lo,hi]=F.bpm?F.bpm.split("-").map(Number):[0,0];
+      let L0=list.filter(b=>(!n||[b.title,b.genre,b.name,b.handle,...(b.tags||[])].join(" ").toLowerCase().includes(n))&&(!F.genre||low(b.genre)===F.genre)&&(!F.key||low(b.music_key)===F.key)&&(!F.mood||b.mood===F.mood)&&(!F.bpm||(b.bpm>=lo&&b.bpm<=hi))&&(!F.fav||!fav||fav.has(b.id)));
+      if(F.sort==="top")L0=L0.slice().sort((a,b)=>(b.uses||0)-(a.uses||0));
+      if(!L0.length){l.innerHTML=`<p class="mut pubmsg">${tx("mkNoRes")}</p><div class="row" style="justify-content:center"><button class="pill" id="mkcl">${tx("mkClear")}</button></div>`;l.querySelector("#mkcl").onclick=()=>{Object.assign(F,{q:"",genre:"",key:"",mood:"",bpm:"",fav:false});paint()};return}
+      l.innerHTML=L0.map(b=>beatCard(b,false,fav)).join("");wireBeats(l,L0);
+      l.querySelectorAll("[data-bfav]").forEach(x=>x.onclick=async()=>{const id=x.dataset.bfav,on=!fav.has(id);x.disabled=true;
+        try{const q=cli().from("beat_favs"),r=on?await q.insert({beat_id:id,user_id:UID}):await q.delete().eq("beat_id",id).eq("user_id",UID);if(r.error&&r.error.code!=="23505")throw r.error;
+          if(on)fav.add(id);else fav.delete(id);x.classList.toggle("on",on);x.setAttribute("aria-pressed",on);if(F.fav&&!on)paint()}catch(e){msg(tx("fail"))}x.disabled=false})};
+    qi.oninput=()=>{F.q=qi.value;paint()};
+    box.querySelectorAll("[data-fl]").forEach(x=>x.onchange=()=>{F[x.dataset.fl]=x.value;paint()});
+    if(fv)fv.onclick=()=>{F.fav=!F.fav;paint()};paint()};
+  const drawUp=(box,ext)=>{
+    const lib=S.lib.filter(x=>!x.video);if(!lib.length)return fail(box,"noLib");
+    const from=x=>({title:x.name||"",genre:(S.artist||{}).genre||"",bpm:Math.round(+x.bpm||0)||"",music_key:x.key||""});
+    box.innerHTML=`<div class="card bkform"><label class="fl">${tx("pick")}<select id="mkp">${lib.map(x=>`<option value="${E(x.id)}">${E(x.name||"audio")}</option>`).join("")}</select></label><div id="mkf">${beatFields(from(lib[0]),ext)}</div><p class="mut" style="margin:0">${tx("upNote")}</p><div class="row"><button class="pri" id="mku">${I("plus")}${tx("publish")}</button>${ext?`<button class="pill" id="mkd">${tx("mkDraft")}</button>`:""}</div><p class="mut" id="mkm" aria-live="polite"></p></div>`;
+    const sel=box.querySelector("#mkp"),fb=box.querySelector("#mkf"),m=box.querySelector("#mkm"),bts=[...box.querySelectorAll("#mku,#mkd")];
+    /* al cambiar de audio solo cambia lo que depende de él */
+    sel.onchange=()=>{const x=lib.find(z=>z.id===sel.value);if(!x)return;const o=from(x);["title","bpm","music_key"].forEach(k=>{fb.querySelector(`[data-f="${k}"]`).value=o[k]})};
+    const send=async(status,bt)=>{const x=lib.find(z=>z.id===sel.value);if(!x)return;const f=readFields(fb,ext);bts.forEach(b=>b.disabled=true);
+      let path="";
+      try{const raw=await aget(x.id);if(!raw)throw new Error("noaudio");
+        const blob=raw instanceof Blob?raw:new Blob([raw],{type:x.mime||"audio/mpeg"});if(blob.size>52428800)throw new Error("too large");
+        m.textContent=tx("uploading");msgProg(tx("uploading"));const typ=(blob.type||x.mime||"audio/mpeg").split(";")[0],e0=/wav/.test(typ)?"wav":/ogg/.test(typ)?"ogg":/webm/.test(typ)?"webm":/mp4|m4a|aac/.test(typ)?"m4a":"mp3";
+        const mm=me(),p=`${UID}/${(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2))}.${e0}`;
+        path=p;await window.r2Beat.upload("published",p,blob);
+        const r=await cli().from("beats").insert({user_id:UID,name:mm.name,handle:mm.handle,path:p,...f,...(ext?{status}:{})}).select("id").single();if(r.error)throw r.error;
+        path="";if(r.data&&r.data.id){x.pubBeat=r.data.id;save()}
+        const ok=tx(status==="draft"?"mkDraftOk":"upOk");m.textContent=ok;msgOk(ok);setTimeout(()=>{if(O.el.isConnected&&cur==="up")go("mine")},700)
+      }catch(e){if(path)window.r2Beat.remove("published",path);const q=window.lyricQuota&&lyricQuota.is(e);if(q)lyricQuota.hit(false);
+        const big=/size|large|too_big|413/i.test(String(e&&e.message)),em=q?t("quotaFull"):tx(big?"tooBig":"fail");m.textContent=em;bts.forEach(b=>b.disabled=false);if(q||big)msgErr(em);else msgErr(em,()=>bt.click(),t("retry"))}};
+    bts.forEach(b=>b.onclick=()=>send(b.id==="mkd"?"draft":"published",b))};
+  const drawMine=(box,list,ext)=>{
+    if(!list.length){box.innerHTML=`<p class="mut pubmsg">${tx("noMine")}</p><div class="row" style="justify-content:center"><button class="pri" id="mkfirst">${I("plus")}${tx("mkSubEmpty")}</button></div>`;box.querySelector("#mkfirst").onclick=()=>go("up");return}
+    box.innerHTML=list.map(b=>beatCard(b,true)).join("");wireBeats(box,list,()=>go("mine"));
+    const upd=async(x,b,o)=>{x.disabled=true;try{const r=await cli().from("beats").update(o).eq("id",b.id).select("id").single();if(r.error)throw r.error;msgOk(tx("saved"));if(O.el.isConnected&&cur==="mine")go("mine")}catch(e){msg(tx("fail"));x.disabled=false}};
+    box.querySelectorAll("[data-bst]").forEach(x=>x.onclick=()=>{const b=list.find(z=>z.id===x.dataset.bst);if(b)upd(x,b,{status:b.status==="published"?"paused":"published"})});
+    box.querySelectorAll("[data-bedit]").forEach(x=>x.onclick=()=>{const b=list.find(z=>z.id===x.dataset.bedit),c=x.closest(".bkx"),o=c.nextElementSibling;if(o&&o.matches(".bkform")){o.remove();return}
+      const f=document.createElement("div");f.className="card bkform";f.innerHTML=beatFields(b,ext)+`<div class="row"><button class="pri">${tx("save")}</button></div>`;c.after(f);const g=f.querySelector(".pri");g.onclick=()=>upd(g,b,readFields(f,ext))})};
+  go(cur);
 }
 window.openMarket=openMarket;
 window.ov=ov;
@@ -9278,8 +9384,8 @@ window.ix2LyricHook=(el,s,ctx)=>{
 /* Secciones en el perfil público */
 window.ix2Public=async(p,col,box)=>{
   if(!box||!cli())return;let beats=[],words=[],duels=[],colls=[];
-  try{const c=cli();const [r1,r2,r3,r4]=await Promise.all([
-      c.from("beats").select("id,user_id,name,handle,title,genre,bpm,music_key,path,uses,created_at").eq("user_id",p.user_id).order("created_at",{ascending:false}).limit(20),
+  try{const c=cli();const bx=await beatExt().catch(()=>false);const [r1,r2,r3,r4]=await Promise.all([
+      (q=>bx?q.eq("status","published"):q)(c.from("beats").select(BCOLS+(bx?",status,mood,tags":"")).eq("user_id",p.user_id)).order("created_at",{ascending:false}).limit(20),
       c.from("word_bars").select("id,word,bars,day").eq("user_id",p.user_id).order("day",{ascending:false}).limit(10),
       c.from("duels").select("id,challenger,ch_name,ch_handle,opponent,op_name,op_handle,title,status,ends_at").or(`challenger.eq.${p.user_id},opponent.eq.${p.user_id}`).eq("status","active").order("created_at",{ascending:false}).limit(10),
       c.from("collections").select("id,title,collection_items(count)").eq("user_id",p.user_id).eq("is_public",true).order("created_at",{ascending:false}).limit(10)]);
@@ -9765,7 +9871,7 @@ function gstPrompt(){
 }
 function lstNotice(){msg(t("lstNoPub"),()=>{V.name="settings";V.sset="acct";V.sdir="in";render();scrollTo(0,0)},t("typeChg"))}
 window.lyricGstPrompt=gstPrompt;
-const GST_SEL='[data-a="pubtog"],[data-a="pubsong"],[data-a="pubdel"],[data-a="pubopencol"],[data-a="pubshowfol"],[data-a="pubcopy"],[data-a="pubshare"],[data-a="pubqr"],[data-a="pubview"],[data-a="exgopb"],[data-a="nearok"],[data-a="x2dlgo"],[data-a="x2wd"],[data-a="x2ment"],[data-a="ixchstart"],[data-a="ixopask"],[data-a="fb"],#pubfol,.rxb,#pubrps,[data-vote],[data-rqs],#mtask,#mtsend,#chsend,#rtjoin,#rtgo,#mku,#dlsave,#dlacc,.cxjoin button,#publfav,[data-a="atdl"],[data-a="atbeat"],[data-a="cexp"],[data-a="expdf"],[data-a="expzip"],[data-a="maqshare"],[data-a="lyimg"],[data-a="fshare"],[data-a="fileopen"],[data-a="bk"],[data-a="wipe"],[data-a="abnow"],[data-a="abon"],[data-a="abrest"],[data-a="abview"],[data-a="x2conew"],[data-a="x2mans"],[data-a="x2wddel"],[data-a="ixreq"],[data-a="ixreqdel"],[data-a="exinvite"],[data-buse],[data-bdel],[data-tb="up"],[data-tb="mine"],label.pri.up,[data-a^="pcx"]';
+const GST_SEL='[data-a="pubtog"],[data-a="pubsong"],[data-a="pubdel"],[data-a="pubopencol"],[data-a="pubshowfol"],[data-a="pubcopy"],[data-a="pubshare"],[data-a="pubqr"],[data-a="pubview"],[data-a="exgopb"],[data-a="nearok"],[data-a="x2dlgo"],[data-a="x2wd"],[data-a="x2ment"],[data-a="ixchstart"],[data-a="ixopask"],[data-a="fb"],#pubfol,.rxb,#pubrps,[data-vote],[data-rqs],#mtask,#mtsend,#chsend,#rtjoin,#rtgo,#mku,#dlsave,#dlacc,.cxjoin button,#publfav,[data-a="atdl"],[data-a="atbeat"],[data-a="cexp"],[data-a="expdf"],[data-a="expzip"],[data-a="maqshare"],[data-a="lyimg"],[data-a="fshare"],[data-a="fileopen"],[data-a="bk"],[data-a="wipe"],[data-a="abnow"],[data-a="abon"],[data-a="abrest"],[data-a="abview"],[data-a="x2conew"],[data-a="x2mans"],[data-a="x2wddel"],[data-a="ixreq"],[data-a="ixreqdel"],[data-a="exinvite"],[data-buse],[data-bdel],#mkfirst,[data-tb="up"],[data-tb="mine"],label.pri.up,[data-a^="pcx"]';
 const LST_SEL='[data-a="pubsong"],[data-a="pubopencol"],[data-a="x2dlgo"],[data-a="x2wd"],[data-a="x2ment"],[data-a="ixchstart"],[data-a="ixopask"],#chsend,#rtjoin,#rtgo,#mku,#dlsave,#dlacc,.cxjoin button,#mtask,#mtsend,[data-a^="pcx"]';
 document.addEventListener("click",e=>{
   if(!GUEST&&!LST())return;
@@ -10546,7 +10652,7 @@ async function mqWork(j){
     MQ.wav=wav;MQ.dur=m.duration;MQ.pk=mkPeaks(m);MQ.url=URL.createObjectURL(wav);MQ.ph="enc";
     if(old)old.pause();if(u)URL.revokeObjectURL(u);
     /* el mismo reproductor en cada cambio: el iPhone solo deja sonar solo al que ya se tocó */
-    const au=old||new Audio();if(!old){MQ.au=au;mediaOwn(au,(song().title||t("maqT")));["play","pause","ended","timeupdate","loadedmetadata"].forEach(e=>au.addEventListener(e,mqTime))}
+    const au=old||new Audio();if(!old){MQ.au=au;au._noxp=true;mediaOwn(au,(song().title||t("maqT")));["play","pause","ended","timeupdate","loadedmetadata"].forEach(e=>au.addEventListener(e,mqTime))}
     au.src=MQ.url;if(p&&p<m.duration)au.currentTime=p;if(on)au.play().catch(()=>{});
     mqPaint();
     const mp=await atMp3(m,256);if(!ok())return;
@@ -10916,24 +11022,14 @@ function pcPosSave(){try{if(!pcAudioId||!pcAudio)return;const a=pcPosAll();const
 function pcPlayerPaint(){
   document.querySelectorAll("[data-pcplayer]").forEach(box=>{
     const id=box.dataset.pcplayer,on=pcAudio&&pcAudioId===id;
-    const dur=on&&isFinite(pcAudio.duration)?pcAudio.duration:0,cur=on?(pcAudio.currentTime||0):((pcPosAll()[id]||{}).t||0);
-    const bar=box.querySelector("[data-pcseek]"),tm=box.querySelector("[data-pctime]"),dn=box.querySelector("[data-pcdur]"),pb=box.querySelector('[data-a="pcxtrack"]');
-    if(bar){const v=dur?Math.min(100,cur/dur*100):0;if(document.activeElement!==bar)bar.value=v;bar.style.setProperty("--pcp",v+"%")}
-    if(tm)tm.textContent=pcFmt(cur);if(dn)dn.textContent=pcFmt(dur);
-    if(pb)pb.innerHTML=ic(on&&!pcAudio.paused?"pause":"play");
+    const pb=box.querySelector('[data-a="pcxtrack"]'),go=!!(on&&!pcAudio.paused);
+    if(pb&&pb._on!==go){pb._on=go;pb.innerHTML=ic(go?"pause":"play");pb.setAttribute("aria-pressed",go)}
     box.classList.toggle("on",!!(on&&!pcAudio.paused));
   });
 }
 const pcTrackBtn=(id,path,name,enabled)=>path?`<div class="pcplayer" data-pcplayer="${id}">
-  <div class="pcp-top">${ic("wave")}<span class="sm1"><b>${esc(name||pct("trackT"))}</b><span class="mut">${pct("trackT")}</span></span></div>
-  <input class="pcp-bar" type="range" min="0" max="100" step="0.1" value="0" data-pcseek="${id}" aria-label="${pct("trackT")}"${enabled?"":" disabled"}>
-  <div class="pcp-time"><span data-pctime>0:00</span><span data-pcdur>0:00</span></div>
-  <div class="pcp-ctl">
-    <button class="ib" data-a="pcxback" data-id="${id}" aria-label="${pct("trackBack")}"${enabled?"":" disabled"}>${ic("skb")}<b class="skn">10</b></button>
-    <button class="ib big" data-a="pcxtrack" data-id="${id}" data-path="${esc(path)}" aria-label="${pct("trackPlay")}"${enabled?"":" disabled"}>${ic("play")}</button>
-    <button class="ib" data-a="pcxfwd" data-id="${id}" aria-label="${pct("trackFwd")}"${enabled?"":" disabled"}>${ic("skf")}<b class="skn">10</b></button>
-    <button class="ib" data-a="pcxstop" data-id="${id}" aria-label="${pct("trackStop")}"${enabled?"":" disabled"}>${ic("stop")}</button>
-  </div></div>`:"";
+  <button class="ib xplay" data-a="pcxtrack" data-id="${id}" data-path="${esc(path)}" aria-label="${pct("trackPlay")}"${enabled?"":" disabled"}>${ic("play")}</button>
+  <span class="sm1"><b>${esc(name||pct("trackT"))}</b><span class="mut">${pct("trackT")}</span></span></div>`:"";
 let pcAudio=null,pcAudioId=null,pcAudioUrl=null,pcAudioPath=null,pcFadeT=0;
 function pcFadeStop(reset){
   if(!pcAudio)return;
@@ -10951,7 +11047,7 @@ async function pcEnsure(id,path){
   if(!data){const r=await pcCli().storage.from("audios").download(path);if(r.error||!r.data)throw r.error||new Error("track");data=r.data}
   if(pcAudioUrl)URL.revokeObjectURL(pcAudioUrl);
   pcAudioUrl=URL.createObjectURL(data);pcAudioId=id;pcAudioPath=path;
-  pcAudio=new Audio(pcAudioUrl);pcAudio.preload="auto";pcAudio.volume=1;mediaOwn(pcAudio);
+  pcAudio=new Audio(pcAudioUrl);pcAudio.preload="auto";pcAudio.volume=1;mediaOwn(pcAudio,((PC.get(id)||{}).track_name)||pct("trackT"));
   const saved=pcPosAll()[id];
   pcAudio.addEventListener("loadedmetadata",()=>{try{if(saved&&saved.path===path&&saved.t>1&&saved.t<pcAudio.duration-1)pcAudio.currentTime=saved.t}catch(e){}pcPlayerPaint()});
   let lastSv=0;
@@ -10972,12 +11068,6 @@ async function pcPlayTrack(btn,id,path){
     await a.play();pcPlayerPaint();
   }catch(e){if(btn)btn.disabled=false;msgErr(pct("trackFail"))}
 }
-function pcSeekBy(id,d){if(pcAudio&&pcAudioId===id&&isFinite(pcAudio.duration)){pcAudio.currentTime=Math.min(Math.max(0,pcAudio.currentTime+d),Math.max(0,pcAudio.duration-0.05));pcPosSave();pcPlayerPaint()}}
-document.addEventListener("input",e=>{
-  const bar=e.target&&e.target.closest?e.target.closest("[data-pcseek]"):null;if(!bar)return;
-  const id=bar.dataset.pcseek;bar.style.setProperty("--pcp",bar.value+"%");
-  if(pcAudio&&pcAudioId===id&&isFinite(pcAudio.duration)&&pcAudio.duration){pcAudio.currentTime=bar.value/100*pcAudio.duration;pcPosSave();pcPlayerPaint()}
-});
 async function pcShareTrack(collabId,libId){
   const l=(S.lib||[]).find(x=>x.id===libId);if(!l)throw new Error("pc_bad_track");
   const ab=await aget(libId);if(!ab)throw new Error("pc_bad_track");
@@ -11202,9 +11292,6 @@ Object.assign(A,{
     catch(e){msgErr(pcErr(e))}
   },
   pcxtrack:(id,v,el)=>{const b=el||document.querySelector(`[data-a="pcxtrack"][data-id="${id}"]`);if(b&&!b.disabled)pcPlayTrack(b,id,b.dataset.path)},
-  pcxback:id=>pcSeekBy(id,-10),
-  pcxfwd:id=>pcSeekBy(id,10),
-  pcxstop:id=>{if(pcAudioId===id)pcFadeStop(true)},
   pcxtrackshare:async id=>{
     const sel=document.getElementById("pctracksel-"+id);if(!sel||!sel.value)return;
     const row=PC.get(id),lib=(S.lib||[]).find(l=>l.id===sel.value);
@@ -13658,19 +13745,20 @@ const keys=(el,get,set,step)=>el.addEventListener("keydown",e=>{const k={ArrowRi
  vS.addEventListener("pointerdown",e=>{e.stopPropagation();d=true;vS.classList.add("drag");vS.setPointerCapture(e.pointerId);g(e)});vS.addEventListener("pointermove",e=>{if(d)g(e)});vS.addEventListener("pointerup",z);vS.addEventListener("pointercancel",z);
  keys(vS,vol,v=>{S.vol=v;S.mut=false;volSet();save();ui(true)},.05)}
 /* onda: tocar o arrastrar en horizontal mueve el punto; en vertical desliza la tapa */
-{let d=null;const go=e=>{if(!buf)return;const r=d.ab&&abL[curId];if(!r){seekTo(at(w,e)*dur());return}
+{let d=null;const go=e=>{if(XT){if(XT.duration>0)XT.currentTime=at(w,e)*XT.duration;return}if(!buf)return;const r=d.ab&&abL[curId];if(!r){seekTo(at(w,e)*dur());return}
    const v=at(w,e)*dur();if(d.ab==="a")r.a=r.b!=null?Math.min(v,r.b-abGap):v;else r.b=Math.max(v,r.a+abGap);r.a=Math.max(0,r.a);if(r.b!=null)r.b=Math.min(r.b,dur());abApply();ui(true)};
- const abHit=e=>{const r=abL[curId],D=dur();if(!r||!D)return"";const q=w.getBoundingClientRect(),x=e.clientX-q.left,A1=Math.abs(x-r.a/D*q.width),B1=r.b!=null?Math.abs(x-r.b/D*q.width):1e9;return Math.min(A1,B1)>18?"":A1<B1?"a":"b"};
+ const abHit=e=>{if(XT)return"";const r=abL[curId],D=dur();if(!r||!D)return"";const q=w.getBoundingClientRect(),x=e.clientX-q.left,A1=Math.abs(x-r.a/D*q.width),B1=r.b!=null?Math.abs(x-r.b/D*q.width):1e9;return Math.min(A1,B1)>18?"":A1<B1?"a":"b"};
  pS.addEventListener("pointerdown",e=>{if(!e.button)d={x:e.clientX,y:e.clientY,on:false,ab:abHit(e)}});
  pS.addEventListener("pointermove",e=>{if(!d)return;const x=Math.abs(e.clientX-d.x),y=Math.abs(e.clientY-d.y);if(!d.on){if(y>8&&y>x){d=null;return}if(x<8)return;d.on=true;pS.setPointerCapture(e.pointerId)}go(e)});
  pS.addEventListener("pointerup",e=>{if(d){if(!d.on)d.ab="";go(e)}d=null});pS.addEventListener("pointercancel",()=>{d=null});
- keys(pS,()=>dur()?now()/dur():0,v=>{if(buf)seekTo(v*dur())},.03)}
+ keys(pS,()=>xView(()=>dur()?now()/dur():0),v=>{if(XT){if(XT.duration>0)XT.currentTime=v*XT.duration}else if(buf)seekTo(v*dur())},.03)}
 const f2=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 let sg="";
 /* texto largo: se desliza despacio en su hueco, en vez de cortarse */
 const slideTx=(bx,sp,tx,force)=>{if(sp.textContent===tx&&!force&&bx._w===bx.clientWidth)return;sp.textContent=tx;const wd=bx._w=bx.clientWidth;if(bx._a){bx._a.cancel();bx._a=null}
   const ov=sp.offsetWidth-wd;bx.classList.toggle("mv",ov>1);if(ov>1&&!RMQ.matches){const dx=(getComputedStyle(bx).direction==="rtl"?1:-1)*(ov+6),T=5200+ov*60;bx._a=sp.animate([{transform:"none"},{transform:"none",offset:.34},{transform:`translateX(${dx}px)`,offset:.6},{transform:`translateX(${dx}px)`,offset:.82},{transform:"none"}],{duration:T,iterations:Infinity,easing:"ease-in-out"})}};
 function ui(force){
+  if(XT&&!XV)return xView(()=>ui(force));
   if(pl.hidden)return;const l=cur(),d=dur(),tt=f2(now())+" / "+f2(d);
   if(tx.textContent!==tt){tx.textContent=tt;pS.setAttribute("aria-valuenow",d?Math.round(now()/d*100):0);pS.setAttribute("aria-valuetext",tt)}
   const s2=curSong2(),g=(s2&&s2.info&&s2.info.genre)||(l&&l.genre)||"",eq=!$("#eq").hidden,sig=[playing,loop,vol(),S.mut,L,l&&l.name,l&&l.key,l&&l.bpm,g,box.offsetWidth,S.prest,eq,JSON.stringify(abL[curId]||0)].join("|");
@@ -13771,6 +13859,29 @@ drawW=function(){
 pst="";pUI();fit();
 }catch(e){console.error(e)}})();
 </script><!--/LG-->
+<!--XP--><script>
+/* XP: mandos del reproductor cuando suena algo de fuera de la canción (ver xTake). */
+(()=>{try{
+{const p0=pUI;pUI=function(){return xView(()=>p0.apply(this,arguments))}}
+{const d0=drawW;drawW=function(){return xView(()=>d0.apply(this,arguments))}}
+{const b0=bar;bar=function(){const r=b0.apply(this,arguments);if(XT)xSync();return r}}
+const by=(d)=>{const e=XT,t=(e.currentTime||0)+d;e.currentTime=Math.max(0,e.duration>0?Math.min(e.duration-.05,t):t)};
+const over=(k,fn)=>{const a0=A[k];A[k]=function(){if(!XT)return a0.apply(this,arguments);fn();if(XT)pUI()}};
+over("play",()=>{if(XT.paused)XT.play().catch(()=>{});else if(XT===TK.au)M_ACT.pause();else XT.pause()});
+over("loop",()=>{XT.loop=!XT.loop});
+over("speed",()=>{XT.playbackRate=RATES[(RATES.indexOf(XT.playbackRate)+1)%RATES.length]});
+over("skb",()=>by(-10));over("skf",()=>by(10));
+over("pstop",()=>{try{XT.currentTime=0}catch(e){}xEnd(true)});
+{const s0=stepTrack;stepTrack=async function(d){if(!XT)return s0.apply(this,arguments);if(d<0&&XT.currentTime>3){XT.currentTime=0;return}if(XT._step)XT._step(d);else by(d*10)}}
+{const v0=setVol;setVol=function(){v0.apply(this,arguments);if(XT)try{XT.volume=volG;XT.muted=volM}catch(e){}}}
+/* el beat de la canción recupera el reproductor en cuanto se usa */
+{const s0=start;start=function(){xEnd(true);return s0.apply(this,arguments)}}
+{const l0=loadTrack;loadTrack=function(id,quiet){if(!quiet)xEnd(true);return l0.apply(this,arguments)}}
+{const o0=openSong;openSong=function(){xEnd(true);return o0.apply(this,arguments)}}
+{const t0=stopTake;stopTake=function(){const a=TK.au,r=t0.apply(this,arguments);if(a&&XT===a)xEnd();return r}}
+new MutationObserver(()=>{if(XT||document.body.classList.contains("xpov"))xSync()}).observe(document.body,{childList:true});
+}catch(e){console.error(e)}})();
+</script><!--/XP-->
 <script>
 /* Buscador y teclado sin sobresaltos (25 dic 2026).
    Raíz: el buscador vive en la cabecera fija (.gfix) y Safari, al
