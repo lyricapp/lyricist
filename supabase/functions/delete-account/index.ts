@@ -143,7 +143,7 @@ Deno.serve(async (req) => {
 
   // Archivos del usuario: collabs y beats publicados, y la copia privada
   // de sus audios de biblioteca y tomas de voz (contenedor «audios»).
-  for (const bucket of ["collab", "beats", "audios"]) {
+  for (const bucket of ["collab", "beats", "audios", "portadas"]) {
     await delBucket(bucket, uid, fails);
   }
   await delR2(uid, fails);
