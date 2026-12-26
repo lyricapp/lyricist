@@ -3306,7 +3306,11 @@ function vSongs(){
   return sortS(Ls);
 }
 let RTc=null,RTl=-1;const RTm=()=>{if(RTl!==L){RTl=L;try{RTc=new Intl.RelativeTimeFormat(LC[L],{numeric:"auto"})}catch(e){RTc=null}}return RTc};
-function relT(ts){const r=RTm(),d=Math.round((Date.now()-(ts||Date.now()))/1000),a=Math.abs(d);if(!r)return DFm().format(new Date(ts||Date.now()));
+let RTn=null,RTnl=-1;
+function relS(ts){if(RTnl!==L){RTnl=L;try{RTn=new Intl.RelativeTimeFormat(LC[L],{numeric:"auto",style:"narrow"})}catch(e){RTn=null}}return relT(ts,RTn)}
+/* estado de la canción como fase del eclipse: creciente, media, llena y totalidad */
+const fase=n=>`<i class="fase f${n}" aria-hidden="true"></i>`;
+function relT(ts,rf){const r=rf||RTm(),d=Math.round((Date.now()-(ts||Date.now()))/1000),a=Math.abs(d);if(!r)return DFm().format(new Date(ts||Date.now()));
   const u=a<60?[-d,"second"]:a<3600?[-Math.round(d/60),"minute"]:a<86400?[-Math.round(d/3600),"hour"]:a<604800?[-Math.round(d/86400),"day"]:a<2592000?[-Math.round(d/604800),"week"]:a<31536000?[-Math.round(d/2592000),"month"]:[-Math.round(d/31536000),"year"];
   try{return r.format(u[0],u[1])}catch(e){return DFm().format(new Date(ts||Date.now()))}}
 const STI={sIntro:"tIntro",sVerse:"tVerse",sChorus:"tChorus",sBridge:"tBridge",sOutro:"tOutro"};
@@ -3329,10 +3333,10 @@ function missBlock(s){const stt=+((s.info||{}).status)||0,si=structInfo(s),hb=(s
   if(miss.length)h+=`<div class="miss"><b>${t("missT")}:</b> ${miss.map(esc).join(" · ")}</div><div class="mact">${!hc?`<button class="pill" data-a="mrec" data-id="${s.id}">${ic("mic")}${t("rec")} ${t("take").toLowerCase()}</button>`:""}${!hb?`<button class="pill" data-a="mbeat" data-id="${s.id}">${ic("wave")}${t("add")} ${t("beat").toLowerCase()}</button>`:""}</div>`;
   if(stt===3&&!s.pub)h+=`<div class="miss warn">${ic("globe")}<span>${t("pubHidden")}</span></div>`;
   return h}
-function srow(s){const l=S.lib.find(x=>x.id===s.beats.find(Boolean)),c=s.color||"#f0b46a",stt=+((s.info||{}).status)||0,si=structInfo(s),tk=(s.takes||[]).length,seg=[esc(t("st"+stt))];
+function srow(s){const l=S.lib.find(x=>x.id===s.beats.find(Boolean)),c=s.color||"#f0b46a",stt=+((s.info||{}).status)||0,si=structInfo(s),tk=(s.takes||[]).length,seg=[`<span class="lst" style="color:${STC[stt]}">${fase(stt)}</span>${esc(t("st"+stt))}`];
   if(l&&l.bpm)seg.push(l.bpm+" BPM");if(l&&l.key)seg.push(esc(l.key));if(tk)seg.push(`${ic("mic")}×${tk}${(s.takes||[]).some(k=>k.chosen)?ic("star"):""}`);
   if(si.parts.length)seg.push(esc(si.parts.slice(0,3).map(p=>p.label+(p.n>1?" ×"+p.n:"")).join(" · ")));if(qLyric(s))seg.push(esc(t("inLyric")));
-  return `<div class="li lrow" data-a="open" data-id="${s.id}" data-ro="s:${s.id}" role="button" aria-label="${esc(s.title||t("untitled"))}"><span class="slot" style="--sc:${c}"><i></i></span><span class="tile cvi ${cvc(s)}"></span><span class="sm1"><b>${esc(s.title||t("untitled"))}</b><span class="mut">${seg.join(" · ")}</span></span><span class="mut ldt">${esc(relT(s.updated))}</span></div>`}
+  return `<div class="li lrow" data-a="open" data-id="${s.id}" data-ro="s:${s.id}" role="button" aria-label="${esc(s.title||t("untitled"))}"><span class="slot" style="--sc:${c}"><i></i></span><span class="tile cvi ${cvc(s)}"></span><span class="sm1"><b>${esc(s.title||t("untitled"))}</b><span class="mut">${seg.join(" · ")}</span></span><span class="mut ldt sdt">${esc(relS(s.updated))}</span></div>`}
 const listWrap=Ls=>V.view==="list"?`<div class="card lwrap">${Ls.map(srow).join("")}</div>`:Ls.map(scard).join("");
 function qfCur(){if(V.qf==="dorm")return"dorm";if(V.st==="1"&&!V.aud)return"prog";if(V.st==="3"&&!V.aud)return"pub";if(V.aud==="take"&&V.st==="")return"take";if(V.aud==="nobeat"&&V.st==="")return"nobeat";if(!V.st&&!V.aud)return"all";return""}
 function qfApply(k,toggle){const off=toggle&&qfCur()===k&&k!=="all";
@@ -3452,7 +3456,7 @@ function res(){
      agrupado y el botón parecía no hacer nada tras reordenar arrastrando) */
   const grouped=V.grp&&!q&&!fAny()&&Ls.length;
   if(grouped){[1,0,2,3].forEach(st=>{const G=Ls.filter(s=>(+((s.info||{}).status)||0)===st);if(!G.length)return;const w=G.reduce((n,s)=>n+sWords(s),0),off=!!(V.shelfOff&&V.shelfOff[st]);
-    h+=`<section class="shsec${off?" off":""}" data-st="${st}"><button class="shelf" data-a="shelf" data-v="${st}" aria-expanded="${!off}" aria-label="${t("st"+st)}"><span class="badge" style="color:${STC[st]};background:${STC[st]}24">${t("st"+st)}</span><b>${G.length} ${G.length===1?t("oneSong"):t("songs")}</b><span class="mut">${w} ${t("words")}</span><span class="chv${off?"":" on"}">${ic("next")}</span></button><div class="shbody"><div class="shbin">${listWrap(G)}</div></div></section>`})}
+    h+=`<section class="shsec${off?" off":""}" data-st="${st}"><button class="shelf" data-a="shelf" data-v="${st}" aria-expanded="${!off}" aria-label="${t("st"+st)}"><span class="badge" style="color:${STC[st]};background:${STC[st]}24">${fase(st)}${t("st"+st)}</span><b>${G.length} ${G.length===1?t("oneSong"):t("songs")}</b><span class="mut">${w} ${t("words")}</span><span class="chv${off?"":" on"}">${ic("next")}</span></button><div class="shbody"><div class="shbin">${listWrap(G)}</div></div></section>`})}
   else h+=listWrap(Ls);
   if(!Ls.length&&!extra)h+=((q||fAny())?`<div class="card emptyres">${ic("search")}<p class="mut">${t("nomatch")}</p>${fAny()?`<button class="pill" data-a="fclear">${t("clearF")}</button>`:""}</div>`:emptyCard(t("empty"),true));
   const el=$("#res");el.classList.toggle("grp",!!grouped);
@@ -3460,8 +3464,22 @@ function res(){
      quedarse sin resultados: siempre la misma capa fija con su espaciador,
      y #res conserva su altura de pantalla (grpFit) para que nada salte. */
   const gfx=document.querySelector(".gfix");if(gfx)gfx.classList.add("on");
-  if(el._h===h){grpFit();grpSpacer();return}el._h=h;el.innerHTML=h;grpFit();grpSpacer();gObserve();
+  const ch=resPut(el,h);grpFit();grpSpacer();if(ch)gObserve();
 }
+/* Pone la lista sin rehacerla: cada tarjeta recuerda el texto con el que nació (_s, sin la fecha).
+   Misma estructura: se cambian en su sitio solo las distintas. Otra estructura (filtro, orden,
+   grupos, vista): las que siguen iguales se trasladan con su onda y su portada ya pintadas. */
+function resPut(el,h){
+  const Q=".card.glass[data-id],.lrow",k=TH+"|"+(S.lang|0),A=[...el.querySelectorAll(Q)],ids=A.map(n=>n.dataset.id).join(),ok=el._k===k&&A.every(n=>n._s!=null);
+  /* si solo han pasado los minutos, se ponen al día las fechas y nada más */
+  const tm=[],hk=h.replace(/(class="[^"]*sdt">)([^<]*)/g,(m,a,b)=>{tm.push(b);return a});
+  if(ok&&el._h===hk&&el._ids===ids){el.querySelectorAll(".sdt").forEach((e,i)=>{if(tm[i]!=null&&e.innerHTML!==tm[i])e.innerHTML=tm[i]});return false}
+  const tp=document.createElement("template");tp.innerHTML=h;const B=[...tp.content.querySelectorAll(Q)],dt=n=>n.querySelector(".sdt");
+  B.forEach(n=>{const d=dt(n),x=d?d.textContent:"";if(d)d.textContent="";n._s=n.outerHTML;if(d)d.textContent=x});
+  const P=B.map(n=>{const c=document.createComment("");n.replaceWith(c);return c}),sk=tp.innerHTML,old=(o,n)=>{const a=dt(o),b=dt(n);if(a&&b&&a.textContent!==b.textContent)a.textContent=b.textContent;return o};
+  if(ok&&el._sk===sk&&el._ids===ids&&A.length===B.length&&B.every((n,i)=>n.dataset.id===A[i].dataset.id))B.forEach((n,i)=>{if(n._s===A[i]._s)old(A[i],n);else A[i].replaceWith(n)});
+  else{const M=new Map(ok?A.map(n=>[n._s,n]):[]);B.forEach((n,i)=>{const o=M.get(n._s);if(o)M.delete(n._s);P[i].replaceWith(o?old(o,n):n)});el.replaceChildren(tp.content)}
+  el._h=hk;el._sk=sk;el._k=k;el._ids=B.map(n=>n.dataset.id).join();DV++;return true}
 /* Ningún cambio de layout durante el desplazamiento: en Safari el colapso
    de su barra dispara resize a mitad de gesto y grpFit/grpSpacer cambiaban
    minHeight/altura del espaciador (y con ello scrollHeight), empujando la
@@ -3491,10 +3509,16 @@ function filterPanel(){
 function home(){
   const n=(V.color?1:0)+(V.ord!=="recent"&&V.ord!=="man"?1:0)+(V.st!==""?1:0)+(V.gen?1:0)+(V.fold?1:0)+(V.aud?1:0)+(V.qf?1:0);
   const gf=true;
-  $("#app").innerHTML=`<div class="gsp${gf?" on":""}" aria-hidden="true" style="height:${window.__gspH||0}px"></div><div class="gfix${gf?" on":""}"><div class="hd"><div class="hdtop">${hmb()}<h1 class="wm${introState!=="done"?" pre":""}" dir="ltr" lang="en" aria-label="Lyricist">${HL}</h1><div class="row" style="margin:0;flex-wrap:nowrap">${(()=>{const mo=moodOf(),rb=mo?'<b class="rb"></b>':"";return `<span class="duo dh" style="--rc:${mo?mo[1]:"var(--ac)"}"><i class="rgl gw"><b class="ra"></b>${rb}</i><i class="rgl"><b class="ra"></b>${rb}</i><button class="ib avbtn" data-a="tab" data-v="artist" aria-label="${t("profile")}"${avStyle()}>${myAvIn()}</button>${mo?`<i class="mbd sm" data-a="moodcycle" data-lp="mood:0" style="--rc:${mo[1]}">${mji(mo[0])}</i>`:""}</span>`})()}</div></div>${S.artist.name?`<div class="artwrap"><span class="artnm2"><i class="artdot"></i><b class="artname">${esc(S.artist.name)}</b></span>${hkey()}</div>`:""}
+  const top=`<div class="gsp${gf?" on":""}" aria-hidden="true" style="height:${window.__gspH||0}px"></div><div class="gfix${gf?" on":""}"><div class="hd"><div class="hdtop">${hmb()}<h1 class="wm${introState!=="done"?" pre":""}" dir="ltr" lang="en" aria-label="Lyricist">${HL}</h1><div class="row" style="margin:0;flex-wrap:nowrap">${(()=>{const mo=moodOf(),rb=mo?'<b class="rb"></b>':"";return `<span class="duo dh" style="--rc:${mo?mo[1]:"var(--ac)"}"><i class="rgl gw"><b class="ra"></b>${rb}</i><i class="rgl"><b class="ra"></b>${rb}</i><button class="ib avbtn" data-a="tab" data-v="artist" aria-label="${t("profile")}"${avStyle()}>${myAvIn()}</button>${mo?`<i class="mbd sm" data-a="moodcycle" data-lp="mood:0" style="--rc:${mo[1]}">${mji(mo[0])}</i>`:""}</span>`})()}</div></div>${S.artist.name?`<div class="artwrap"><span class="artnm2"><i class="artdot"></i><b class="artname">${esc(S.artist.name)}</b></span>${hkey()}</div>`:""}
   <div class="row sr"><div class="sbx">${ic("search")}<input class="q" data-i="search" placeholder="${t("search")}" value="${esc(V.q)}" aria-label="${t("search")}"><button class="ib fbtn${V.fp||n?" on":""}" data-a="fp" aria-label="${t("filters")}">${ic("filter")}${n?`<i class="bd">${n}</i>`:""}</button></div>${V.fp?`<div class="fscr" data-a="fp"></div>`+filterPanel():""}</div></div>
-  ${qfRow()}</div>
-  <div id="res"></div>`;
+  ${qfRow()}</div>`;
+  /* La lista vive entre pintados: si ya está en la página se queda donde está; si se guardó al
+     salir, vuelve entera. res() cambia solo las tarjetas que son distintas. */
+  const ap=$("#app"),st=PGK.home&&PGK.home.nodes,r0=ap.querySelector(":scope>#res")||(st&&st.find(n=>n.id==="res"));
+  if(!r0)ap.innerHTML=top+'<div id="res"></div>';
+  else{let hd;if(st&&PGK.home.top===top)hd=st.filter(n=>n!==r0&&n.nodeType===1);else{const tp=document.createElement("template");tp.innerHTML=top;hd=[...tp.content.children]}
+    if(r0.parentNode===ap){[...ap.childNodes].forEach(n=>{if(n!==r0)n.remove()});r0.before(...hd)}else ap.replaceChildren(...hd,r0)}
+  PGK.home={top,nodes:null};
   res();grpSpacer();requestAnimationFrame(()=>grpSpacer());
 }
 const hmb=()=>`<button class="ib hmb" data-a="drawer" aria-label="${typeof dxl==="function"?dxl("menu"):"Menu"}" aria-expanded="${V.drawer?"true":"false"}">${ic("burger")}</button>`;
@@ -4418,7 +4442,7 @@ function roEnd(st,cancel){
   if(st.j===st.i0||cancel){const dy=st.dy||0;clean();if(!RMQ.matches)el.animate([{translate:`0 ${dy}px`,scale:.955},{translate:"0 0",scale:1}],{duration:MO.n,easing:MO.sp});return}
   const ids=st.items.map(x=>x.dataset.ro.slice(x.dataset.ro.indexOf(":")+1)),mv=ids.splice(st.i0,1)[0];ids.splice(st.j,0,mv);
   const vt=el.getBoundingClientRect().top,key=el.dataset.ro,sct=roScTop(st);
-  roCommit(roKind(el),ids);render();
+  roCommit(roKind(el),ids);clean();render();
   const sc2=document.querySelector(".fsc"+(st.sc&&st.sc.classList.contains("afsc")?".afsc":""));if(st.sc&&sc2)sc2.scrollTop=sct;
   const ne=document.querySelector(`[data-ro="${key}"]`);if(ne&&!RMQ.matches){const nt=ne.getBoundingClientRect().top;ne.animate([{translate:`0 ${vt-nt}px`,scale:.955},{translate:"0 0",scale:1}],{duration:MO.s,easing:MO.sp})}
 }
@@ -4891,7 +4915,7 @@ function lyricPreview(s){
 function scard(s){
   const o=V.open===s.id,l=S.lib.find(x=>x.id===s.beats.find(Boolean)),c=s.color||"#f0b46a",stt=+((s.info||{}).status)||0;
   const meta=[s.folder?fname(s.folder):"",l&&l.key,l&&l.bpm?l.bpm+" BPM":"",l&&l.dur?fmt(l.dur):""].filter(Boolean).join(" · ")||`${s.sheets.length} ${t("sheet")}`;
-  return `<div class="card glass${o?" on":""} hc" data-a="tog" data-id="${s.id}" data-ro="s:${s.id}" style="--tc:${c}"><span class="cbw"><i class="${cvc(s)}"></i></span><span class="slot" style="--sc:${c}"><i></i></span><div class="sh"><span class="tile cvi ${cvc(s)}"></span><span class="sm1"><span class="sttl">${esc(s.title||t("untitled"))}</span><span class="mut">${esc(meta)}</span>${smeta(s)}${sigRow(s)}</span><span class="badge" style="color:${STC[stt]};background:${STC[stt]}24">${t("st"+stt)}</span></div>
+  return `<div class="card glass${o?" on":""} hc" data-a="tog" data-id="${s.id}" data-ro="s:${s.id}" style="--tc:${c}">${s.cover?`<span class="cbw"><i class="${cvc(s)}"></i></span>`:""}<span class="slot" style="--sc:${c}"><i></i></span><div class="sh"><span class="tile cvi ${cvc(s)}"></span><span class="sm1"><span class="sttl">${esc(s.title||t("untitled"))}</span><span class="mut">${esc(meta)}</span>${smeta(s)}${sigRow(s)}</span><span class="badge" style="color:${STC[stt]};background:${STC[stt]}24">${fase(stt)}${t("st"+stt)}</span></div>
   ${mw(l)}${!o?lyricPreview(s):""}
   ${o?`<div class="scx${V.jo===s.id?" jo":""}">${missBlock(s)}<div class="row cdots">${dots2("scol",s.id,s.color,"s")}${s.color&&lbl(s.color)?`<span class="mut">${esc(lbl(s.color))}</span>`:""}</div><div class="row"><select data-c="smove" data-id="${s.id}" aria-label="${t("folders")}"><option value="">${t("none")}</option>${S.folders.map(x=>`<option value="${x.id}"${x.id===s.folder?" selected":""}>${esc(x.name)}</option>`).join("")}</select><button class="ib sm" data-a="sdup" data-id="${s.id}" aria-label="${t("duplicate")}">${ic("copy")}</button><button class="ib sm" data-a="scopy" data-id="${s.id}" aria-label="${t("copyAct")}">${ic("layers")}</button><button class="ib sm${V.clip&&V.clip.id===s.id&&V.clip.mode==="cut"?" on":""}" data-a="scut" data-id="${s.id}" aria-label="${t("cutAct")}">${ic("scissors")}</button><button class="ib" data-lp="del:song:${s.id}" aria-label="${t("holdToDelete")}">${ic("trash")}</button></div><div class="row scxa">${window.pcInviteBtn?pcInviteBtn(s):""}<button class="pri" data-a="open" data-id="${s.id}">${t("open")}</button></div></div>`:""}</div>`;
 }
@@ -5298,7 +5322,7 @@ const slD=new Uint8Array(128);let slV=0,slR=0,slP=0,slA=0,slK=.08,slId=null;
 function slKick(){if(slotLoop.run)return;slotLoop.run=1;requestAnimationFrame(slotLoop)}
 function slotLoop(){
   if((typeof playing!=="undefined"&&playing&&curId)||slV>=.002)requestAnimationFrame(slotLoop);else slotLoop.run=0;
-  if(slotLoop.dv!==DV){slotLoop.dv=DV;const m=new Map();document.querySelectorAll(".card .slot,.fld .slot").forEach(el=>{const cd=el.closest("[data-id]"),f=cd?null:el.closest(".fld"),k=cd?"s:"+cd.dataset.id:(f&&f.dataset.a==="afopen"?"a:":"f:")+(f&&f.dataset.v);el._b=el.firstElementChild;if(!m.has(k))m.set(k,[]);m.get(k).push(el)});slotLoop.m=m;slotLoop.n=m.size;slotLoop.bbs=document.querySelectorAll(".bb[data-bid]");slotLoop.live=[];slotLoop.z=-1}
+  if(slotLoop.dv!==DV){slotLoop.dv=DV;const m=new Map();document.querySelectorAll(".card .slot,.fld .slot").forEach(el=>{const cd=el.closest("[data-id]"),f=cd?null:el.closest(".fld"),k=cd?"s:"+cd.dataset.id:(f&&f.dataset.a==="afopen"?"a:":"f:")+(f&&f.dataset.v);el._b=el.firstElementChild;if(!m.has(k))m.set(k,[]);m.get(k).push(el)});slotLoop.m=m;slotLoop.n=m.size;slotLoop.bbs=document.querySelectorAll(".bb[data-bid]");if(!slotLoop.live)slotLoop.live=[];slotLoop.z=-1}
   const M=slotLoop.m,bbs=slotLoop.bbs;if(!slotLoop.n&&!bbs.length)return;
   const idle=!(typeof playing!=="undefined"&&playing&&curId);
   if(idle&&slV<.002&&slotLoop.z===1)return;
@@ -5441,8 +5465,10 @@ function karLoop(ts){
   const els=karLoop.els,dt=karT?Math.min(.1,Math.max(0,(ts-karT)/1000)):0;karT=ts;if(!els.length)return;
   const act=(typeof curId!=="undefined"&&curId)?S.songs.find(x=>x.beats&&x.beats.includes(curId)):null;
   els.forEach(el=>{
-    const sid=el.dataset.sid,k=KAR[sid]||(KAR[sid]={p:0,lt:0,id:null,D:0,dg:0}),lt=el.querySelector(".lyt");if(!lt||!lt.children.length)return;
-    const live=act&&act.id===sid;const wc=live||k.dg;if(wc&&!el._wc){el._wc=1;lt.style.willChange="transform"}else if(!wc&&el._wc){el._wc=0;lt.style.willChange=""}if(!live&&!k.dg&&el._p===k.p&&el._y!=null)return;el._p=k.p;
+    const sid=el.dataset.sid,k=KAR[sid]||(KAR[sid]={p:0,lt:0,id:null,D:0,dg:0}),live=act&&act.id===sid;
+    if(!live&&!k.dg&&!el._wc&&!el.classList.contains("big")&&(el._y==null?!k.p:el._p===k.p))return;
+    const lt=el.querySelector(".lyt");if(!lt||!lt.children.length)return;
+    const wc=live||k.dg;if(wc&&!el._wc){el._wc=1;lt.style.willChange="transform"}else if(!wc&&el._wc){el._wc=0;lt.style.willChange=""}if(!live&&!k.dg&&el._p===k.p&&el._y!=null)return;el._p=k.p;
     if(live){
       const tm=now(),d=dur();
       if(k.id!==curId){k.id=curId;k.p=0;k.lt=tm}
@@ -5920,6 +5946,7 @@ function pgStash(){const ap=$("#app"),n=PGK.on;if(n&&PGK[n]&&ap&&V.name!==n)PGK[
 function pgKeep(){
   const ap=$("#app"),n=V.name,was=PGK.on;PGK.on=null;
   if(!ap||!(n in PGK)||n==="on")return;
+  if(n==="home"){PGK.on=n;return}
   /* las fechas relativas («hace 2 min») no cuentan como cambio: solo se ponen al día */
   const T=pgTimes(ap),H=T.map(e=>e.innerHTML);T.forEach(e=>{e.textContent=""});
   const raw=TH+"|"+(S.lang|0)+"|"+ap.innerHTML;T.forEach((e,i)=>{e.innerHTML=H[i]});
