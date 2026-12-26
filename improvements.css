@@ -322,7 +322,7 @@ body::before{box-shadow:none}
 .card.glass .tile{width:50px;height:50px;border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 18px -8px rgba(0,0,0,.75)}
 .card.glass .sttl{font-weight:700;font-size:1.16rem;letter-spacing:-.015em}
 .card.glass .badge{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 28%,transparent)}
-.card.glass .badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor}
+.card.glass .badge::before{content:"";width:6px;height:6px;border-radius:50%;background:radial-gradient(circle,#fff6e4 0 20%,currentColor 62%);box-shadow:0 0 8px currentColor}
 
 /* ===================================================================   Tema claro: botones activos con el acento de Lyricist (sin el tono que rota)
    ========================================================================== */
@@ -823,9 +823,6 @@ html.thswap *,html.thswap *::before,html.thswap *::after{transition:none!importa
 .ixnt .ixb:active{background:var(--surf2);color:var(--fg)}
 /* Insignia de ánimo fuera de la foto: no tapa el redondel */
 .hdtop .mbd.sm{top:auto;bottom:-11px;inset-inline-end:auto;inset-inline-start:-11px}
-/* Resplandor del avatar sin borde cuadrado: se desvanece antes del borde
-   de su caja para que en el arranque no se vea un cuadro sobre la foto */
-.hd .duo .rgl.gw{-webkit-mask-image:radial-gradient(closest-side,#000 52%,transparent 98%);mask-image:radial-gradient(closest-side,#000 52%,transparent 98%)}
 .hd .fpanel{position:absolute;inset-inline-end:0;top:calc(100% + 8px);width:min(330px,calc(100vw - 32px));max-height:calc(var(--fullh,100dvh) - 190px);overflow-y:auto;overscroll-behavior:contain;z-index:33;margin:0;background:var(--g2);box-shadow:0 22px 44px -16px rgba(0,0,0,.8);transform-origin:top right;animation:none}
 
 /* Herramientas de audio */
@@ -886,7 +883,7 @@ html.stda body.edlock:not(.kbo) #app{height:100vh;height:100lvh;height:var(--ful
 .shelf .mut{margin-inline-start:auto}
 .shbody{display:grid;grid-template-rows:1fr;transition:grid-template-rows var(--t2) var(--ease)}
 .shsec.off .shbody{grid-template-rows:0fr}
-.shbin{overflow:hidden;min-height:0}
+.shbin{overflow:hidden;min-height:0;padding-inline:16px;margin-inline:-16px}
 .shelf .chv{display:inline-flex;flex:none;padding:0;background:none;box-shadow:none;transition:transform var(--t2) var(--sp)}
 .shelf .chv.on{transform:rotate(90deg)}
 [data-a="banktog"] .chv{padding:0;background:none;box-shadow:none}
@@ -3210,23 +3207,15 @@ button:active:not(#bar .plus):not(.lkb button):not(#lkb button),
 .bb .lcd.off::before{opacity:.4}
 .bb .lcd.off .lcdt{color:var(--lqM);font-weight:600;text-shadow:none}
 .bb.on .lcdt{color:#fff;text-shadow:0 0 10px rgba(255,190,110,.9),0 1px 4px rgba(70,32,4,.5)}
-/* piloto: disco luminoso como el botón de reproducir */
-.bb:not(.tkb) .led{width:20px;height:20px;color:#ffe9c9;
- background:radial-gradient(circle at 50% 112%,rgba(255,190,120,.85),transparent 54%),
-  radial-gradient(circle at 34% 12%,rgba(255,240,220,.7),transparent 48%),
-  rgba(190,120,68,.55);
- box-shadow:inset 0 0 0 1px rgba(255,214,170,.55),inset 0 1px 1px rgba(255,248,236,.8),
-  0 3px 8px -3px rgba(40,16,2,.7)}
-.bb.e1 .led{color:var(--lqM);opacity:.9}
-.bb.e1 .led .i{opacity:.9}
-.bb:not(.e1):not(.on) .led::before{display:none}
-.bb.on .led{color:#4a2408;
- background:radial-gradient(circle at 50% 112%,rgba(255,214,150,.95),transparent 58%),
-  radial-gradient(circle at 34% 12%,rgba(255,248,232,.95),transparent 50%),
-  linear-gradient(180deg,#ffc27d,#f58d3f);
- box-shadow:inset 0 0 0 1.5px rgba(255,240,214,.95),inset 0 1px 1px rgba(255,252,244,.9),
-  0 0 0 2px rgba(255,176,96,.45),0 0 16px 1px rgba(255,160,70,.75)!important}
-.bb.on .led::before{opacity:calc(.35 + var(--lv,0)*.65)}
+/* piloto: un eclipse en pequeño. Vacío, solo el aro; con beat, la luna; sonando, corona y punto de diamante */
+.bb:not(.tkb) .led{width:20px;height:20px;color:#ffe9c9;background:radial-gradient(circle at 42% 34%,#2c1a10,#0b0503 74%);
+ box-shadow:0 0 0 1.5px rgba(255,217,166,.8),0 0 9px 0 color-mix(in srgb,var(--sc) 34%,transparent)}
+.bb.e1:not(.tkb) .led{color:var(--lqM);background:rgba(24,11,4,.26);box-shadow:0 0 0 1.5px rgba(255,217,166,.38);opacity:.95}
+.bb.on:not(.tkb) .led{background:radial-gradient(circle at 42% 34%,#1c0f08,#070302 74%);box-shadow:0 0 0 1.75px #ffe9c6}
+.bb.on .led::after{content:"";position:absolute;top:-13px;right:-13px;bottom:-13px;left:-13px;border-radius:50%;pointer-events:none;
+ background:radial-gradient(closest-side,transparent calc(100% - 13.5px),#fff0d2 calc(100% - 12.5px),var(--sc) calc(100% - 11px),color-mix(in srgb,var(--sc) 42%,transparent) calc(100% - 7px),color-mix(in srgb,var(--sc) 12%,transparent) calc(100% - 3px),transparent);opacity:calc(.3 + var(--lv,0)*.7)}
+.bb.on .led::before{content:"";position:absolute;top:-6px;right:-6px;width:15px;height:15px;border-radius:50%;pointer-events:none;z-index:1;
+ background:radial-gradient(closest-side,#fff 16%,#fff1cf 30%,#ffc97a80 52%,transparent);opacity:calc(.55 + var(--lv,0)*.45)}
 .bb.on{box-shadow:inset 0 0 0 1.5px rgba(255,240,214,.9),inset 0 0 0 3px var(--texframe2),
   inset 0 1px 0 rgba(255,246,230,.7),inset 0 -12px 16px -12px rgba(0,0,0,.5),
   inset 0 -1.5px 1px rgba(255,190,104,.8),
@@ -3968,3 +3957,48 @@ html:root[data-theme="light"] body:not(#_a):not(#_b) .lcd:not(.off) .lcdt{color:
 body.dfrom .xov .pubtop>button:first-child{visibility:visible!important}
 .xov .pubtop .xovx{width:44px;height:44px;padding:0;display:grid;place-items:center;flex:none;background:var(--g2);border:1px solid var(--line);color:var(--fg)}
 .xov .pubtop .ext{flex:1;text-align:center;min-width:0;overflow-wrap:anywhere}
+
+/* ==== La luz de Lyricist ====
+   Toda luz de la app es un trozo del eclipse: borde fino encendido, punto de diamante y corona que
+   se difumina. Está dibujada de una vez; con la música solo cambian opacidad y escala. Sin filtros
+   de desenfoque. --sc: color de la canción o carpeta. --gy: altura de la que nace la luz. */
+.slot{--sc:#f0b46a;position:absolute;inset-inline-start:0;top:var(--gy,50%);width:10px;height:108px;margin-top:-54px;pointer-events:none;z-index:4}
+/* en reposo: una brasa en el borde dorado */
+.slot::before{content:"";position:absolute;top:0;bottom:0;left:0;width:3px;background:radial-gradient(100% 50% at 0 50%,color-mix(in srgb,var(--sc) 62%,#fff0d6),color-mix(in srgb,var(--sc) 70%,transparent) 55%,transparent);opacity:.8}
+.slot.off::before{opacity:.18}
+/* encendida: filo blanco cálido, halo por fuera del borde y punto de diamante */
+.slot i{position:absolute;top:0;right:0;bottom:0;left:0;opacity:0;
+ background:radial-gradient(3.5px 40% at 0 50%,#fffaf0 34%,#fff0d200),radial-gradient(10px 50% at 0 50%,color-mix(in srgb,var(--sc) 78%,#ffe2b0),color-mix(in srgb,var(--sc) 36%,transparent) 48%,transparent)}
+.slot i::before{content:"";position:absolute;top:-4px;bottom:-4px;left:-14px;width:14px;background:radial-gradient(100% 50% at 100% 50%,color-mix(in srgb,var(--sc) 72%,transparent),color-mix(in srgb,var(--sc) 26%,transparent) 42%,transparent)}
+.slot i::after{content:"";position:absolute;top:50%;left:-13px;width:28px;height:28px;margin-top:-14px;background:radial-gradient(closest-side,#fff 12%,#fff2d0 24%,color-mix(in srgb,var(--sc) 55%,transparent) 48%,transparent)}
+/* el haz: corona ancha, rayos finos y destello central */
+.cgl{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:0}
+.cgl i{position:absolute;left:0;top:var(--gy,50%);width:64%;height:190px;margin-top:-95px;opacity:0;transform-origin:0 50%}
+.cgl i.live,.slot.live i{will-change:opacity,transform}
+.cgl i::before,.cgl i::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;
+ --m:radial-gradient(100% 50% at 0 50%,#000,rgba(0,0,0,.78) 10%,rgba(0,0,0,.5) 24%,rgba(0,0,0,.28) 40%,rgba(0,0,0,.13) 57%,rgba(0,0,0,.045) 75%,transparent);-webkit-mask-image:var(--m);mask-image:var(--m)}
+.cgl i::before{background:linear-gradient(90deg,color-mix(in srgb,var(--sc) 70%,#ffe6bd),var(--sc) 30%);opacity:.72}
+.cgl i::after{background:radial-gradient(100% 2.5px at 0 50%,#fff4dc,color-mix(in srgb,var(--sc) 60%,#ffe0ae) 45%,transparent),
+ conic-gradient(from 0deg at 0 50%,transparent 38deg,rgba(255,226,178,.3) 47deg,transparent 55deg 62deg,rgba(255,226,178,.42) 70deg,transparent 77deg 82deg,rgba(255,232,192,.5) 90deg,transparent 97deg 105deg,rgba(255,226,178,.36) 111deg,transparent 119deg 126deg,rgba(255,226,178,.24) 134deg,transparent 143deg);opacity:.8}
+html[dir=rtl] .cgl,html[dir=rtl] .slot{transform:scaleX(-1)}
+/* carpetas: la misma luz, a la medida de la solapa */
+.fld .slot{--gy:50%;height:50px;margin-top:-25px}.fld .slot i::after{width:22px;height:22px;left:-10px;margin-top:-11px}
+.fld .cgl{--gy:50%}.fld .cgl i{height:130px;margin-top:-65px;width:72%}
+.fld .ffr>:not(.cgl):not(.slot){position:relative;z-index:1}
+/* avatar: corona alrededor del aro, sin desenfoque */
+.duo .rgl.gw b{background:radial-gradient(closest-side,var(--rc,var(--ac)) calc(100% - 15px),color-mix(in srgb,var(--rc,var(--ac)) 52%,transparent) calc(100% - 11px),color-mix(in srgb,var(--rc,var(--ac)) 18%,transparent) calc(100% - 5px),transparent)}
+.duo .rgl.gw .ra{top:calc(-15px - var(--rw));right:calc(-15px - var(--rw));bottom:calc(-15px - var(--rw));left:calc(-15px - var(--rw))}
+.duo .rgl.gw .rb{margin:-15px;padding:15px;box-sizing:content-box}
+.hd .duo .rgl.gw{opacity:.62}
+/* centro de la luz: casi blanco sobre oscuro, ámbar sobre claro para que no parezca un hueco */
+:root{--luz:#ffefd2}
+:root[data-theme="light"]{--luz:#ffad52}
+/* puntos encendidos: centro claro y halo de su color */
+.artdot,.cmdot,.ixnt.new i,.ixnt.new .ixmain i,.pbd.on i{--lc:var(--ac);background:radial-gradient(circle,var(--luz) 0 20%,var(--lc) 62%);box-shadow:0 0 9px color-mix(in srgb,var(--lc) 75%,transparent)}
+.pbd.on i{--lc:var(--rc,var(--ac))}
+/* barras: la punta es la parte más encendida */
+.stbarx i,.atprog i,.cxbar i{background:linear-gradient(90deg,var(--ac2),var(--ac) 68%,var(--luz))}
+.fld .fprog i{background:linear-gradient(90deg,var(--fa),var(--fc) 68%,var(--luz))}
+[dir=rtl] :is(.stbarx,.atprog,.cxbar) i{background:linear-gradient(270deg,var(--ac2),var(--ac) 68%,var(--luz))}
+[dir=rtl] .fld .fprog i{background:linear-gradient(270deg,var(--fa),var(--fc) 68%,var(--luz))}
+@media (prefers-reduced-motion:reduce){.recb.on::after,.duo .rgl.gw{animation:none}}
