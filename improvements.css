@@ -4105,3 +4105,36 @@ html.pgs body:not(.edlock):not(.kbo):not(.lkb-on) #pg{height:100vh;height:100lvh
 html.pgs:not(.stda) body:not(.edlock):not(.kbo):not(.lkb-on) #pg::after{content:"";display:block;height:calc(100lvh - 100dvh)}
 html.pgs:is(.slock,.tlock,.dlock,.pubopen) body:not(.edlock):not(.kbo):not(.lkb-on) #pg,
 html.pgs body:is(.mlock,.drwo):not(.edlock):not(.kbo):not(.lkb-on) #pg{overflow-y:hidden}
+/* ocultar el reproductor: icono suelto junto al tiempo */
+#player.lqd #lqhide{all:unset;position:relative;z-index:2;flex:none;align-self:center;display:grid;place-items:center;width:24px;height:20px;margin-inline-start:-2px;cursor:pointer;color:var(--lqT);opacity:.82;-webkit-tap-highlight-color:transparent}
+#player.lqd #lqhide::after{content:"";position:absolute;inset:-13px -14px -11px -6px}
+#player.lqd #lqhide:active{opacity:1;scale:.88}
+#player.lqd #lqhide:focus-visible{outline:2px solid #ffe2b8;outline-offset:2px;border-radius:8px}
+body.nonav #lqhide{display:none!important}
+body.lqmv #player.lqd,body.lqmv #lqtab{pointer-events:none!important}
+/* sombra y base se apagan mientras se levanta y vuelven al posarse: en la ranura no queda nada que cortar */
+#player.lqd:not(.bub){transition:opacity .22s var(--ease),box-shadow .2s ease!important}
+.lqp::before{transition:box-shadow .2s ease}
+body.lqmv #player.lqd:not(.bub){transition:box-shadow .15s ease!important;box-shadow:0 0 0 transparent,0 0 26px -14px transparent!important}
+body.lqmv .lqp::before{transition-duration:.15s;box-shadow:0 14px 24px -10px rgba(30,10,0,0)}
+/* detrás de la barra */
+body.lqslot #player.lqd:not(.bub){z-index:20!important}
+body.lqslot.exon #player.lqd:not(.bub){z-index:10001!important}
+body.lqhid:not(.nonav) #player.lqd:not(.bub){visibility:hidden!important;opacity:0!important;pointer-events:none!important;transition:none!important}
+/* el fondo sigue la curva de la barra: las tarjetas llegan hasta su canto, sin hueco en las esquinas */
+body.lqon:is(.lqhid,.lqslot):not(.nonav) #bar::before{-webkit-clip-path:inset(calc(100% - var(--nv,84px)) 0 0 0 round 44px 44px 0 0);clip-path:inset(calc(100% - var(--nv,84px)) 0 0 0 round 44px 44px 0 0)}
+/* sacarlo: pestaña en la franja de la barra donde se apoya el reproductor */
+html:root[data-theme] #bar #lqtab{all:unset;position:absolute;z-index:2;top:0;left:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;
+ width:min(100vw - 72px,420px);height:33px;padding-inline:12px;color:#ffe9cf;font-size:.76rem;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:none;
+ opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,8px);transition:opacity .16s ease,transform .16s ease,visibility 0s .16s}
+#bar #lqtab::before{content:"";position:absolute;inset:-11px 0 0}
+#bar #lqtab span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#bar #lqtab svg{flex:none;opacity:.85;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#bar #lqtab i{position:relative;flex:none;width:12px;height:12px;border-radius:50%;background:#0c0604;box-shadow:0 0 0 1px rgba(255,214,164,.75),1.5px -1px 0 0 #ffdca8}
+#bar #lqtab i::after{content:"";position:absolute;inset:-5px;border-radius:50%;background:radial-gradient(circle,transparent 48%,rgba(255,184,104,.75) 52%,transparent 72%);opacity:0;transition:opacity .4s ease}
+#bar #lqtab.on i::after{opacity:1;animation:lqtp 2.4s ease-in-out infinite alternate}
+@keyframes lqtp{from{opacity:.45}to{opacity:1}}
+html:root[data-theme] body.lqtabon:not(.nonav) #bar #lqtab{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0);transition:opacity .28s ease .16s,transform .36s cubic-bezier(.22,.7,.2,1) .16s,visibility 0s}
+html:root[data-theme] body.lqtabon:not(.nonav) #bar #lqtab:active{opacity:.75}
+#bar #lqtab:focus-visible{outline:2px solid #ffe2b8;outline-offset:-3px;border-radius:14px}
+@media (prefers-reduced-motion:reduce){#bar #lqtab.on i::after{animation:none}}
