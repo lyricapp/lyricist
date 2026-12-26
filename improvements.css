@@ -3730,6 +3730,10 @@ html:root[data-theme] body:not(#_a):not(#_b) :is(.pfh.pubhd,.card:not(.glass):no
 html:root[data-theme] body:not(#_a):not(#_b) #modal>.sheet:not(.moodsh){width:var(--lqW,calc(100vw - 16px));max-width:none;box-sizing:border-box;margin:0 auto calc(var(--sbot,0px) + 8px);padding:18px 18px 20px}
 
 html:root[data-theme]:not(.stda) body:not(#_a):not(#_b) #modal>.sheet:not(.moodsh){margin-bottom:calc(var(--fullh,100lvh) - 100dvh + var(--sbot,0px) + 8px)}
+/* con un teclado abierto se posa sobre él (--kbo y --kbv las mide shKb en index.html) */
+#modal>.sheet{transition:margin-bottom .28s var(--sp)}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c) #modal.kbon>.sheet{margin-bottom:calc(var(--kbo) + 8px);max-height:calc(var(--kbv) - 16px - env(safe-area-inset-top,0px))}
+@media (prefers-reduced-motion:reduce){#modal>.sheet{transition:none}}
 
 /* --- textos --- */
 html:root[data-theme] body:not(#_a):not(#_b) :is(.pfh.pubhd,.card:not(.glass):not(.stcard):not(.pfh):not(.gstcard):not(.pfg>*):not(.pdg .acc),.card.stcard:not(.hsg>*),.hsg,.sgrp:not(.pfg>*),.shero,#drw .dft,.sheet:not(.moodsh),.exhero,.exstart,.exg,.extl,.evrow,.evk,.publh,.pubsc,button.exk,.adwa,.legal,.tipc,.apstart,.texsec,.pnl,.fpanel,.qftab,.shelf,#toast,.hnt,#tour .tb,#nbp .nbc,.ovc,.wlk,.apgrp,.stt:not(.card .stt),.colab-x) .mut{color:var(--mut)}

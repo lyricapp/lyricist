@@ -3240,7 +3240,7 @@ const libList=m=>S.lib.length?S.lib.map(l=>`<div class="li"><span class="tile" s
 function modal(){
   const m=$("#modal"),shut=m.hidden||m.inert;document.body.classList.toggle("mlock",!!V.modal);
   if(!V.modal){if(!shut)shMove(m,false);try{slSync()}catch(e){}return}
-  if(shut){shReset(m);m.hidden=false;shT=performance.now()}queueMicrotask(()=>{if(V.modal)shMove(m,true)});try{slSync()}catch(e){}if(V.modal==="ver"){verModal(m);return}if(V.modal==="takes"){takesModal(m);return}if(V.modal==="maq"&&window.maqModal){maqModal(m);return}if(V.modal==="photo"){photoModal(m);return}if(V.modal==="mood"){moodModal(m);return}if(V.modal==="labels"){labelsModal(m);return}if(V.modal==="ctx"){ctxModal(m);return}if(V.modal==="fadd"){faddModal(m);return}if(V.modal==="te"){teModal(m);return}if(V.modal==="snaps"){snapsModal(m);return}if(V.modal==="file"){fileModal(m);return}if(V.modal==="pcx"&&window.pcxModal){pcxModal(m);return}
+  if(shut){shReset(m);m.classList.remove("kbon");m.hidden=false;shT=performance.now()}queueMicrotask(()=>{if(V.modal){shMove(m,true);shKb()}});try{slSync()}catch(e){}if(V.modal==="ver"){verModal(m);return}if(V.modal==="takes"){takesModal(m);return}if(V.modal==="maq"&&window.maqModal){maqModal(m);return}if(V.modal==="photo"){photoModal(m);return}if(V.modal==="mood"){moodModal(m);return}if(V.modal==="labels"){labelsModal(m);return}if(V.modal==="ctx"){ctxModal(m);return}if(V.modal==="fadd"){faddModal(m);return}if(V.modal==="te"){teModal(m);return}if(V.modal==="snaps"){snapsModal(m);return}if(V.modal==="file"){fileModal(m);return}if(V.modal==="pcx"&&window.pcxModal){pcxModal(m);return}
   m.innerHTML=`<div class="sheet"><div class="row" style="justify-content:space-between"><b>${V.modal==="slot"?t("beat")+" "+(mslot+1):t("audios")}</b><button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div>
   <label class="pri up">${ic("plus")}${t("upload")}<input id="file" type="file" accept="${ACCEPT}" hidden></label>${libList(true)}</div>`;
   $("#file").onchange=upload;
@@ -6264,6 +6264,16 @@ document.addEventListener("scroll",e=>{if(!TG.on||e.target!==TG.sc)return;if(Dat
 /* dónde empieza el teclado que haya, el de Lyricist (aunque aún esté subiendo) o el del teléfono */
 function kbTop(){const v=window.visualViewport,k=$("#lkb");let y=v?v.offsetTop+v.height:innerHeight;
   if(k&&!k.hidden){const r=k.getBoundingClientRect(),m=getComputedStyle(k).transform;y=Math.min(y,r.top-(m&&m!=="none"?new DOMMatrix(m).m42:0))}return y}
+/* las ventanas que suben desde abajo se posan sobre el teclado que haya. Se mide dónde acaba la capa y
+   dónde empieza el teclado, así vale igual en Safari, instalada y con cualquiera de los dos */
+function shKb(){const top=kbTop(),v=window.visualViewport,m=$("#modal"),fit=(el,bot,s)=>{
+    const k=Math.round(bot-top),on=k>150;
+    if(on){el.style.setProperty("--kbo",k+"px");el.style.setProperty("--kbv",Math.round(top-(v?v.offsetTop:0))+"px")}
+    if(el.classList.contains("kbon")!==on)el.classList.toggle("kbon",on);
+    const a=document.activeElement;if(on&&s.contains(a)&&s.scrollHeight>s.clientHeight+1){const r=a.getBoundingClientRect(),b=s.getBoundingClientRect(),d=r.bottom-b.bottom+16,u=r.top-b.top-16;if(d>0)s.scrollTop+=d;else if(u<0)s.scrollTop+=u}};
+  const s=m&&!m.hidden&&!m.inert&&m.querySelector(":scope>.sheet");if(s)fit(m,m.getBoundingClientRect().bottom,s);
+  document.querySelectorAll(".ovc.in").forEach(o=>fit(o,o.offsetTop+o.offsetHeight+(parseFloat(getComputedStyle(o).bottom)||0),o))}
+if(window.visualViewport){visualViewport.addEventListener("resize",shKb);visualViewport.addEventListener("scroll",shKb)}
 /* una sola regla para los dos teclados. soft: deslizando, cuando lo provoca un toque y no la escritura */
 function caretKeep(y0,soft){const ta=$("#ta"),bc=document.body.classList;if(!ta||!(bc.contains("kbo")||bc.contains("lkb-on"))||performance.now()<KB.go)return;
   if(TG.down){TG.late=true;return}if(!getSelection().isCollapsed)return;
