@@ -2591,7 +2591,7 @@ const decAudio=ab=>new Promise((ok,no)=>{const p=new(window.OfflineAudioContext|
 /* El motor en directo existe solo mientras hace falta (tomas con beat, volumen o ecualizador
    en movimiento). Si se queda encendido, iOS lo toma por la pieza que manda y, como un motor
    no admite avanzar ni retroceder, desactiva la línea de tiempo fuera de la app. */
-function ctxFree(){if(!ctx||stud||src||live||(warm&&!document.hidden))return;const c=ctx;ctx=lo=mi=hi=bgn=vgn=null;c.close().then(mediaPos).catch(()=>{})}
+function ctxFree(){if(!ctx||stud||src||live||(warm&&!document.hidden))return;const c=ctx;ctx=lo=mi=hi=bgn=vgn=null;c.close().then(()=>{mediaPos();mArm()}).catch(()=>{})}
 /* iOS solo deja encender el motor con un toque claro, no al arrastrar: se prepara al abrir
    el panel del volumen y se apaga al cerrarlo, al salir de la app o a los 30 s sin usarlo */
 let warm=0;
@@ -2715,7 +2715,7 @@ function start(){
     stopSrc();trSync();const p=pos%buf.duration;if(Math.abs((bel.currentTime||0)-p)>.03)bel.currentTime=p;
     /* música de verdad: suena bloqueado y con el interruptor de silencio. Grabando no se toca, cortaría el micro */
     if(!TK.rec&&!TK.stream&&!TK.ask)audSes("playback");
-    playing=true;if(warm)engWarm(true);else ctxFree();natPlay();mediaTake(bel);
+    playing=true;if(warm)engWarm(true);else ctxFree();natPlay();mediaTake(bel);mArm();
   }
   mediaMeta();
   if(!vid.hidden){vsync();vid.play().catch(()=>{})}
@@ -2794,7 +2794,7 @@ async function loadTrack(id,quiet,go){
 const mSes="mediaSession"in navigator?navigator.mediaSession:null;let mOwn=null,mSig="";
 function mediaTake(el){if(mOwn&&mOwn!==el&&!mOwn.paused)mOwn.pause();mOwn=el}
 function mediaOwn(el,name){el._nm=name||"";
-  el.addEventListener("play",()=>{if(playing&&!stud)pause();mediaTake(el);mediaMeta()});
+  el.addEventListener("play",()=>{if(playing&&!stud)pause();mediaTake(el);mediaMeta();mArm()});
   ["pause","ended","seeked","loadedmetadata"].forEach(k=>el.addEventListener(k,()=>{if(mOwn===el)mediaMeta()}))}
 const mBeat=()=>!mOwn||mOwn===bel;
 /* pistas entre las que saltar: los beats de la canción o, si solo hay uno, la biblioteca */
@@ -2813,7 +2813,19 @@ const M_ACT={
 
 const mSkip=s=>d=>{const n=s*(d.seekOffset||10);mBeat()?seekTo(now()+n):mOwn.currentTime=Math.max(0,mOwn.currentTime+n)};
 const mSet=(k,f)=>{try{mSes.setActionHandler(k,f)}catch(e){}};
-if(mSes)for(const k in M_ACT)mSet(k,M_ACT[k]);
+/* iOS decide si activa la línea de tiempo en el momento en que se registran los mandos, y no
+   lo revisa mientras la lista de mandos sea la misma. Si se registra al arrancar, aún no hay
+   música y queda desactivada para siempre. Por eso se quita y se pone con la música sonando. */
+if(mSes)for(const k in M_ACT)if(k!=="seekto")mSet(k,M_ACT[k]);
+let mArmT=0,mArmN=0;
+function mArm(){
+  if(!mSes)return;clearTimeout(mArmT);mArmN=0;
+  const go=()=>{const el=mOwn;
+    if(!el||el.paused||el.readyState<3||ctx){if(++mArmN<20)mArmT=setTimeout(go,500);return}
+    mSet("seekto",null);mArmT=setTimeout(()=>{mSet("seekto",M_ACT.seekto);mediaPos()},300)};
+  mArmT=setTimeout(go,500);
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&mOwn&&!mOwn.paused)mArm()});
 function mediaMeta(){
   if(!mSes||!mOwn)return;
   const b=mBeat(),l=cur(),sg=curSong2(),cv=b&&sg?cov(sg):"",ti=b?(sg&&sg.title)||(l&&l.name)||"Lyricist":mOwn._nm||"Lyricist",ar=(S.artist&&S.artist.name)||"Lyricist",al=b&&sg&&l?l.name:"Lyricist",many=b&&trackList().length>1,sig=[ti,ar,al,cv,many].join("|");
@@ -2825,7 +2837,7 @@ function mediaMeta(){
       /* iOS enseña o saltos de pista o de 10 s: con varias pistas, anterior y siguiente */
       mSet("previoustrack",many?()=>stepTrack(-1):null);mSet("nexttrack",many?()=>stepTrack(1):null);
       mSet("seekbackward",many?null:mSkip(-1));mSet("seekforward",many?null:mSkip(1))}
-    mSes.playbackState=(b?playing:!mOwn.paused)?"playing":"paused";
+    if(!/Apple/.test(navigator.vendor))mSes.playbackState=(b?playing:!mOwn.paused)?"playing":"paused";
   }catch(e){}
   mediaPos();
 }
@@ -3079,9 +3091,9 @@ function kbScroll(){}
 let kbtrT=0;
 function kbMode(){
   const v=window.visualViewport;if(!v)return;const ae=document.activeElement,b=document.body;
-  const on=!!(ae&&ae.id==="ta")&&V.name==="song"&&VH0-v.height>90,was=b.classList.contains("kbo");
+  const on=!!(ae&&ae.id==="ta")&&V.name==="song"&&!b.classList.contains("lkb-on")&&VH0-v.height>90,was=b.classList.contains("kbo");
   if(on!==was){b.classList.add("kbtr");clearTimeout(kbtrT);kbtrT=setTimeout(()=>b.classList.remove("kbtr"),280)}
-  if(on){const cy=was?null:(KB.y!=null?KB.y:(caretR()||{}).top);if(!was){b.classList.add("kbo");if(scrollY>0)scrollTo(0,0);kbLayer(true);const sl=getSelection();KB.cy=(cy!=null&&sl.rangeCount)?{y:cy,n:sl.anchorNode,o:sl.anchorOffset}:null;clearTimeout(KB.ct);KB.ct=setTimeout(()=>{const s2=getSelection();if(KB.cy&&s2.rangeCount&&s2.anchorNode===KB.cy.n&&s2.anchorOffset===KB.cy.o)caretKeep(KB.cy.y);KB.cy=null},340)}else kbFit();requestAnimationFrame(()=>{kbFit();if(!was)kbLayer(true);mirror();if(!was||Math.abs(v.height-(KB.vh||0))>40)caretKeep(null);KB.vh=v.height;KB.y=null})}
+  if(on){const cy=was?null:(KB.y!=null?KB.y:twOrg());if(!was){b.classList.add("kbo");if(scrollY>0)scrollTo(0,0);kbLayer(true);const sl=getSelection();KB.cy=(cy!=null&&sl.rangeCount)?{y:cy,n:sl.anchorNode,o:sl.anchorOffset}:null;clearTimeout(KB.ct);KB.ct=setTimeout(()=>{const s2=getSelection();if(KB.cy&&s2.rangeCount&&s2.anchorNode===KB.cy.n&&s2.anchorOffset===KB.cy.o)caretKeep(KB.cy.y);KB.cy=null},340)}else kbFit();requestAnimationFrame(()=>{kbFit();if(!was)kbLayer(true);mirror();if(!was||Math.abs(v.height-(KB.vh||0))>40)caretKeep(!was&&KB.cy?KB.cy.y:null);KB.vh=v.height;KB.y=null})}
   else if(was){b.classList.remove("kbo");kbLayer(false);const ta=$("#ta");if(ta){ta.style.overflowY="";grow(true)}}
 }
 document.addEventListener("focusin",()=>setTimeout(kbMode,80));
@@ -6173,7 +6185,18 @@ function caretR(){const ta=$("#ta"),sl=getSelection();if(!ta||!sl.rangeCount||!t
     const e=n.nodeType===1?(n.childNodes[o]||n.childNodes[o-1]||n):n.parentElement;if(e&&e.getClientRects){const c=e.getClientRects();return ok(c[c.length-1])}
   }catch(e){}
   return null}
+/* El dedo manda: mientras toca el texto, o hay algo seleccionado, la app no mueve la hoja.
+   Si la mueve, bajo el dedo queda otra palabra, iOS la selecciona, la hoja se vuelve a mover
+   y el texto se desliza sin fin. */
+const twOrg=()=>{const x=$("#ta"),p=x&&x.parentElement;return p?p.getBoundingClientRect().top-p.scrollTop:null};
+const TG={on:false,down:false,late:false,x:0,y:0,st:0,sc:null,t0:0,tm:0};
+document.addEventListener("touchstart",e=>{clearTimeout(TG.tm);const x=e.target.closest&&e.target.closest("#ta");TG.on=TG.down=!!x&&e.touches.length===1;if(!TG.on)return;TG.sc=x.parentElement;TG.st=TG.sc.scrollTop;TG.x=e.touches[0].clientX;TG.y=e.touches[0].clientY;TG.t0=Date.now()},{capture:true,passive:true});
+document.addEventListener("touchmove",e=>{if(TG.on&&Math.hypot(e.touches[0].clientX-TG.x,e.touches[0].clientY-TG.y)>6)TG.on=false},{capture:true,passive:true});
+["touchend","touchcancel"].forEach(k=>document.addEventListener(k,()=>{if(!TG.down)return;clearTimeout(TG.tm);TG.tm=setTimeout(()=>{TG.on=TG.down=false;if(TG.late){TG.late=false;caretKeep(null)}},350)},{capture:true,passive:true}));
+/* con el dedo quieto la hoja no se desplaza, lo pida quien lo pida */
+document.addEventListener("scroll",e=>{if(!TG.on||e.target!==TG.sc)return;if(Date.now()-TG.t0<60){TG.st=TG.sc.scrollTop;return}requestAnimationFrame(()=>{if(TG.on&&Math.abs(TG.sc.scrollTop-TG.st)>1)TG.sc.scrollTop=TG.st})},{capture:true,passive:true});
 function caretKeep(y0){const ta=$("#ta"),v=window.visualViewport;if(!ta||!document.body.classList.contains("kbo"))return;
+  if(TG.down){TG.late=true;return}if(!getSelection().isCollapsed)return;
   /* Rect y scroll frescos: la cabecera puede cambiar de alto sin evento de
      viewport y el scroll puede topar con el máximo; con valores cacheados la
      estimación se desviaba cientos de px en textos muy largos y el cursor
@@ -6182,12 +6205,12 @@ function caretKeep(y0){const ta=$("#ta"),v=window.visualViewport;if(!ta||!docume
   const c=caretR();if(!c)return;
   const tr=KB.taR,vb=v?v.offsetTop+v.height:innerHeight,lo=Math.max(tr.top+10,0),hi=Math.min(tr.bottom,vb)-76;
   let d=0;if(c.bottom>hi)d=c.bottom-hi;else if(c.top<lo)d=c.top-lo;
-  if(y0!=null){const want=Math.min(Math.max(y0,lo),Math.max(lo,hi-c.height));d=c.top-want}
+  if(y0!=null){const w=c.top-(tr.top-sc.scrollTop-y0),want=Math.min(Math.max(w,lo),Math.max(lo,hi-c.height));d=c.top-want}
   if(Math.abs(d)>8){sc.scrollTop+=d;KB.taST=sc.scrollTop}
   /* Cerca de los bordes, verifica con el caret real y corrige si la
      estimación se quedó corta o el scroll topó con el límite */
   if(c.bottom>hi-48||c.top<lo+48){const cr=caretR();if(cr){let d2=0;if(cr.bottom>hi)d2=cr.bottom-hi;else if(cr.top<lo)d2=cr.top-lo;if(Math.abs(d2)>8){sc.scrollTop+=d2;KB.taST=sc.scrollTop}}}}
-document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("#ta")&&document.activeElement&&document.activeElement.id!=="ta")KB.y=e.clientY},true);
+document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("#ta")&&document.activeElement&&document.activeElement.id!=="ta")KB.y=twOrg()},true);
 let ckT=0;document.addEventListener("selectionchange",()=>{if(!document.body.classList.contains("kbo"))return;cancelAnimationFrame(ckT);ckT=requestAnimationFrame(()=>caretKeep(null))});
 /* red de seguridad: si un gesto deja la pantalla bloqueada, se libera sola */
 const ACT=new Set();let actT=0;

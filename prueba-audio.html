@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Prueba de audio</title>
+<style>body{margin:0;padding:24px 20px;background:#111;color:#fff;font:18px/1.45 -apple-system,system-ui,sans-serif}h1{font-size:24px;margin:0 0 8px}a,button{display:block;width:100%;box-sizing:border-box;margin:12px 0;padding:18px;border:0;border-radius:14px;background:#2a2a2e;color:#fff;font:600 19px system-ui;text-align:center;text-decoration:none}button{background:#fff;color:#111}small{display:block;color:#aaa;font-size:14px;overflow-wrap:anywhere}b.t{font-size:34px;font-variant-numeric:tabular-nums}</style></head>
+<body><div id="r"></div><audio id="a" playsinline loop></audio><video id="v" playsinline loop style="width:1px;height:1px;opacity:0"></video>
+<script>
+const m=new URLSearchParams(location.search).get("p"),r=document.getElementById("r"),a=document.getElementById(m==="6"?"v":"a"),S=navigator.mediaSession;
+if(!["1","2","3","4","5","6"].includes(m))r.innerHTML='<h1>Prueba de audio</h1><p>Haz las seis. En cada una: toca Reproducir, espera 3 segundos, sal de la app y arrastra la línea de tiempo.</p>'+[1,2,3,4,5,6].map(n=>'<a href="?p='+n+'">Prueba '+n+'</a>').join("")+'<small>'+navigator.userAgent+'</small>';
+else{
+  r.innerHTML='<h1>Prueba '+m+'</h1><button id="b">Reproducir</button><p><b class="t" id="t">0 s</b></p><p>Saltos recibidos desde fuera: <b id="s">0</b></p><a href="?">Volver</a>';
+  /* 120 s de tono suave que cambia de nota cada 10 s, para oír si salta */
+  const sr=8000,n=sr*120,h=new DataView(new ArrayBuffer(44+n*2)),w=(o,s)=>[...s].forEach((c,i)=>h.setUint8(o+i,c.charCodeAt(0)));
+  w(0,"RIFF");h.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);h.setUint32(24,sr,true);h.setUint32(28,sr*2,true);h.setUint16(32,2,true);h.setUint16(34,16,true);w(36,"data");h.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){const k=Math.floor(i/sr/10),x=i/sr%1;h.setInt16(44+i*2,Math.sin(2*Math.PI*(220+40*k)*i/sr)*5000*Math.min(1,x*20,(1-x)*3),true)}
+  a.src=URL.createObjectURL(new Blob([h.buffer],{type:"audio/wav"}));
+  let c=0;const T=document.getElementById("t"),B=document.getElementById("b"),
+    set=(k,f)=>{try{S.setActionHandler(k,f)}catch(e){}},
+    seek=d=>{a.currentTime=d.seekTime;document.getElementById("s").textContent=++c;pos()},
+    pos=()=>{if(S&&m!=="1"&&a.duration)try{S.setPositionState({duration:a.duration,playbackRate:1,position:a.currentTime})}catch(e){}},
+    base=()=>{set("play",()=>a.play());set("pause",()=>a.pause())};
+  if(S)S.metadata=new MediaMetadata({title:"Prueba "+m,artist:"Lyricist"});
+  /* 1: sin mandos propios · 2: todos al abrir · 3: línea de tiempo con el audio ya sonando · 4: como la 3, con anterior y siguiente
+     5: como la 3, repitiendo el registro al salir de la app · 6: como la 3, con un elemento de vídeo */
+  if(S&&m!=="1"){base();if(m==="2")set("seekto",seek);if(m==="4"){set("previoustrack",()=>{a.currentTime=0});set("nexttrack",()=>{a.currentTime=60})}}
+  const arm=()=>{if(S&&m>"2")setTimeout(()=>{set("seekto",null);setTimeout(()=>{set("seekto",seek);pos()},300)},500)};
+  a.addEventListener("playing",()=>{pos();arm()});
+  if(m==="5")document.addEventListener("visibilitychange",()=>{if(document.hidden&&!a.paused)arm()});
+  a.addEventListener("seeked",pos);
+  B.onclick=()=>a.paused?a.play():a.pause();
+  a.onplay=a.onpause=()=>{B.textContent=a.paused?"Reproducir":"Pausa"};
+  a.ontimeupdate=()=>{T.textContent=Math.floor(a.currentTime)+" s"};
+}
+</script></body></html>
