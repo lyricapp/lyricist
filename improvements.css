@@ -627,7 +627,6 @@ body{overflow-wrap:break-word}
 .chip .lk{white-space:normal;text-align:start;min-width:0}
 .artwrap .hkd{white-space:nowrap;flex:none}
 .et input.ti:not(:focus){text-overflow:ellipsis}
-.bb .bglw{max-width:100%}
 body:has(#gate:not(.gone))::after,body:has(#splash:not([hidden]))::after{display:none!important}
 
 /* ===================================================================   0.3.7 · Fondo con profundidad: luz arriba, sombras suaves en capas,
@@ -1054,7 +1053,6 @@ html[dir=rtl] .shelf .chv.on{transform:rotate(90deg)}
 .pcsec{border:1px solid var(--line);background:var(--surf2);border-radius:14px;padding:12px;margin:0 0 12px}
 .pcsec .cap{margin-bottom:4px}
 .pcrow2{justify-content:flex-start;margin:8px 0}
-.bt>.pcbar{grid-column:1/-1}
 .pcbar{display:flex;align-items:center;gap:10px;background:var(--surf2);border:1px solid var(--line);border-radius:14px;padding:8px 10px;min-width:0}
 .pcbar .sm1 b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pcbar .sm1 .mut{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.78rem}
@@ -3150,85 +3148,6 @@ button:active:not(#bar .plus):not(.lkb button):not(#lkb button),
 #p-rhyme .rtop .pill.lb.on small.t{color:#4a2408}
 .mir,.gut{will-change:transform}
 
-/* Botones donde se insertan los beats, modernos como el reproductor de
-   cristal: la ranura con beat ya insertado es una pieza ámbar con el
-   marco dorado de «Mis trofeos», luz cálida arriba y resplandor abajo,
-   cada modo con su tono (las variables --q* ya cambian por tema); la
-   ventana del nombre deja la pantalla retro y pasa a ser la ventana de
-   cristal de la onda (--w*), con el nombre en la letra de la casa; el
-   piloto es el disco luminoso de reproducir. La ranura vacía queda en
-   la misma familia, hundida y tenue, con su + en disco de cristal.
-   Solo luz y borde: ni tamaños ni posiciones cambian. */
-.bb:not(.tkb){border-radius:19px;border:0;color:var(--lqT)}
-.bb:not(.tkb):not(.e1){
- background:
-  radial-gradient(90px 38px at 8% -8%,rgba(255,226,190,.42),transparent 72%),
-  radial-gradient(90px 40px at 96% 106%,rgba(247,186,92,.55),transparent 72%),
-  radial-gradient(70px 30px at 10% 108%,rgba(238,160,70,.38),transparent 74%),
-  linear-gradient(102deg,var(--q1),var(--q2) 38%,var(--q4) 76%,var(--q5));
- box-shadow:inset 0 0 0 1px var(--texframe),inset 0 0 0 2px var(--texframe2),
-  inset 0 1px 0 rgba(255,240,210,.6),inset 0 -12px 16px -12px rgba(0,0,0,.55),
-  inset 0 -1.5px 1px rgba(255,190,104,.65),
-  0 3px 0 color-mix(in srgb,var(--texframe) 50%,rgba(0,0,0,.5)),
-  0 14px 26px -16px rgba(40,16,2,.8),0 0 24px -12px var(--texglow)}
-.bb:not(.tkb).e1{color:var(--lqM);
- background:
-  radial-gradient(90px 38px at 8% -8%,rgba(255,226,190,.14),transparent 72%),
-  linear-gradient(180deg,rgba(255,226,192,.07),rgba(255,226,192,.02)),linear-gradient(102deg,var(--q2),var(--q5));
- opacity:.82;
- box-shadow:inset 0 0 0 1px var(--texframe2),inset 0 3px 9px rgba(0,0,0,.45),
-  inset 0 -1px 1px rgba(255,214,164,.35)}
-.bb .bh small{color:var(--lqM);font-weight:650}
-.bb:not(.e1) .bh small{color:#ffe9c9}
-/* ventana del nombre: cristal de la onda, sin rejilla retro */
-.bb .lcd{height:28px;border-radius:11px;
- background:linear-gradient(90deg,rgba(214,150,96,.45),transparent 10%,transparent 90%,rgba(140,84,42,.5)),
-  linear-gradient(168deg,var(--w1),var(--w2) 46%,var(--w3));
- box-shadow:0 0 0 1px rgba(255,220,180,.4),0 0 0 3px rgba(255,214,170,.12),
-  inset 0 1.5px 2px rgba(255,250,242,.8),inset 0 -1.5px 2px rgba(255,226,196,.65),
-  inset 0 -8px 10px -8px rgba(255,214,176,.55),0 4px 10px -4px rgba(60,24,4,.55)}
-.bb .lcd::before{background:linear-gradient(158deg,rgba(255,246,236,.34) 0 34%,transparent 34.6%);
- -webkit-mask-image:linear-gradient(180deg,#000,transparent 72%);mask-image:linear-gradient(180deg,#000,transparent 72%)}
-.bb .lcd::after{background:none}
-.bb .lcdt{inset-inline-start:10px;font:inherit;font-size:.74rem;font-weight:650;
- letter-spacing:-.01em;text-transform:none;color:#fff6e8;
- text-shadow:0 1px 4px rgba(70,32,4,.55)}
-.bb .lcd.off{background:linear-gradient(168deg,rgba(255,226,192,.14),rgba(255,226,192,.05));
- box-shadow:inset 0 0 0 1px rgba(255,220,180,.22),inset 0 2px 6px rgba(0,0,0,.35)}
-.bb .lcd.off::before{opacity:.4}
-.bb .lcd.off .lcdt{color:var(--lqM);font-weight:600;text-shadow:none}
-.bb.on .lcdt{color:#fff;text-shadow:0 0 10px rgba(255,190,110,.9),0 1px 4px rgba(70,32,4,.5)}
-/* piloto: un eclipse en pequeño. Vacío, solo el aro; con beat, la luna; sonando, corona y punto de diamante */
-.bb:not(.tkb) .led{width:20px;height:20px;color:#ffe9c9;background:radial-gradient(circle at 42% 34%,#2c1a10,#0b0503 74%);
- box-shadow:0 0 0 1.5px rgba(255,217,166,.8),0 0 9px 0 color-mix(in srgb,var(--sc) 34%,transparent)}
-.bb.e1:not(.tkb) .led{color:var(--lqM);background:rgba(24,11,4,.26);box-shadow:0 0 0 1.5px rgba(255,217,166,.38);opacity:.95}
-.bb.on:not(.tkb) .led{background:radial-gradient(circle at 42% 34%,#1c0f08,#070302 74%);box-shadow:0 0 0 1.75px #ffe9c6}
-.bb.on .led::after{content:"";position:absolute;top:-13px;right:-13px;bottom:-13px;left:-13px;border-radius:50%;pointer-events:none;
- background:radial-gradient(closest-side,transparent calc(100% - 13.5px),#fff0d2 calc(100% - 12.5px),var(--sc) calc(100% - 11px),color-mix(in srgb,var(--sc) 42%,transparent) calc(100% - 7px),color-mix(in srgb,var(--sc) 12%,transparent) calc(100% - 3px),transparent);opacity:calc(.3 + var(--lv,0)*.7)}
-.bb.on .led::before{content:"";position:absolute;top:-6px;right:-6px;width:15px;height:15px;border-radius:50%;pointer-events:none;z-index:1;
- background:radial-gradient(closest-side,#fff 16%,#fff1cf 30%,#ffc97a80 52%,transparent);opacity:calc(.55 + var(--lv,0)*.45)}
-.bb.on{box-shadow:inset 0 0 0 1.5px rgba(255,240,214,.9),inset 0 0 0 3px var(--texframe2),
-  inset 0 1px 0 rgba(255,246,230,.7),inset 0 -12px 16px -12px rgba(0,0,0,.5),
-  inset 0 -1.5px 1px rgba(255,190,104,.8),
-  0 3px 0 color-mix(in srgb,var(--texframe) 55%,rgba(0,0,0,.5)),
-  0 0 0 2px rgba(255,176,96,.35),0 0 28px -8px rgba(255,160,70,.8)}
-/* la pestaña inferior, en el mismo marco */
-.bb:not(.tkb):not(.e1)::after{background:linear-gradient(90deg,transparent,var(--texframe),transparent);
- width:22px;margin-inline-start:-11px;opacity:.85}
-.bb:not(.tkb).e1::after{background:linear-gradient(90deg,transparent,var(--texframe2),transparent);
- width:22px;margin-inline-start:-11px}
-@media (prefers-reduced-transparency:reduce){.bb:not(.tkb):not(.e1){background:#7a451f}.bb .lcd{background:#a07b62}}
-/* y el botón de tomas, en la misma fila, en la misma familia */
-.bb.tkb{border-radius:19px;border:0;color:var(--lqT);
- background:radial-gradient(130px 44px at 6% -10%,rgba(255,226,190,.34),transparent 72%),
-  radial-gradient(130px 44px at 97% 110%,rgba(247,186,92,.45),transparent 72%),
-  linear-gradient(102deg,var(--q1),var(--q2) 38%,var(--q4) 76%,var(--q5));
- box-shadow:inset 0 0 0 1px var(--texframe),inset 0 0 0 2px var(--texframe2),
-  inset 0 1px 0 rgba(255,240,210,.55),inset 0 -12px 16px -12px rgba(0,0,0,.5),
-  inset 0 -1.5px 1px rgba(255,190,104,.6),
-  0 3px 0 color-mix(in srgb,var(--texframe) 50%,rgba(0,0,0,.5)),0 0 24px -14px var(--texglow)}
-.bb.tkb small{color:var(--lqM)}
-.bb.tkb .i{color:#ffe9c9;filter:drop-shadow(0 0 6px rgba(255,176,96,.7))}
 
 /* ==== Marcas de rimas y sílabas equilibradas en toda fuente, tamaño y modo ====
    La marca ya no hereda la caja de la fuente (cada una trae su ascenso y su
@@ -3268,15 +3187,13 @@ body.edlock .gut i{top:0}
 body:is(.edlock,.kbo,.lkb-on) .paper .tw{overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;scroll-padding-block:12px 76px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 body:is(.edlock,.kbo,.lkb-on) .paper .tw #ta{position:relative!important;top:auto;right:auto;bottom:auto;left:auto;height:auto!important;min-height:100%!important;overflow:visible!important}
 /* Modo claro: estos rótulos quedaban en crema sobre botón blanco y no se leían */
-:root[data-theme="light"] [data-a="pn"] :is(.i,.t,small),:root[data-theme="light"] .stk .pr>.pill.lb:not(.on) :is(.i,.t,small),
-:root[data-theme="light"] .bb .bh small,:root[data-theme="light"] .bb.tkb small,:root[data-theme="light"] .bb.tkb .i,:root[data-theme="light"] .bb .lcd.off .lcdt{color:#6b4326!important;filter:none;text-shadow:none}
+:root[data-theme="light"] [data-a="pn"] :is(.i,.t,small),:root[data-theme="light"] .stk .pr>.pill.lb:not(.on) :is(.i,.t,small){color:#6b4326!important;filter:none;text-shadow:none}
 
 /* El scroll del texto no debe hacer parpadear el botón de tomas de voz:
    la fila de beats/tomas va en su propia capa del compositor, aislada del
    scroll de .tw, y el icono deja el drop-shadow (filtro que obligaba a
    repintar la pieza en cada frame del desplazamiento). */
 .bt{transform:translateZ(0);backface-visibility:hidden;isolation:isolate}
-.bb.tkb .i{filter:none}
 .paper .tw{transform:translateZ(0)}
 /* Teclado: deslizar hacia abajo lo oculta, siguiendo el dedo. */
 #lkb{will-change:transform}
@@ -3890,8 +3807,7 @@ html:root[data-theme] body:not(#_a):not(#_b) :is(.card.glass,:is(.pfh.pubhd,.car
 /* hoja de escribir y sus herramientas: luz de lámpara, no de noche */
 html:root[data-theme="dark"] body:not(#_a):not(#_b) .paper{background:var(--hecl),radial-gradient(120% 60% at 50% 0%,rgba(255,196,130,.13),transparent 70%),linear-gradient(180deg,#4a2a18,#372013)!important}
 html:root[data-theme="gray"] body:not(#_a):not(#_b) .paper{background:var(--hecl),radial-gradient(120% 60% at 50% 0%,rgba(255,226,196,.1),transparent 70%),linear-gradient(180deg,#4c4f5c,#41444f)!important}
-html:root:not([data-theme="light"]) body:not(#_a):not(#_b) .stk .pr .pill.lb:not(.on),
-html:root:not([data-theme="light"]) body:not(#_a):not(#_b) :is(.bt .bb,.tkb){background:linear-gradient(180deg,color-mix(in srgb,#ffe2c0 8%,var(--pf1)),var(--pf2))!important;border:0!important;box-shadow:inset 0 0 0 1px var(--texframe2),inset 0 1px 1px rgba(255,240,220,.22),0 6px 14px -10px rgba(0,0,0,.6)!important}
+html:root:not([data-theme="light"]) body:not(#_a):not(#_b) .stk .pr .pill.lb:not(.on){background:linear-gradient(180deg,color-mix(in srgb,#ffe2c0 8%,var(--pf1)),var(--pf2))!important;border:0!important;box-shadow:inset 0 0 0 1px var(--texframe2),inset 0 1px 1px rgba(255,240,220,.22),0 6px 14px -10px rgba(0,0,0,.6)!important}
 html:root:not([data-theme="light"]) body:not(#_a):not(#_b) :is(.sbx .q,.apsearch,.exq .q,#mkq){background-color:rgba(255,214,168,.1)!important;color:var(--fg)}
 /* tema claro: contraste y botones que se vean sobre crema */
 html:root[data-theme="light"] body:not(#_a):not(#_b) :is(.pfh.pubhd,.card:not(.glass):not(.stcard):not(.pfh):not(.gstcard):not(.pfg>*):not(.pdg .acc),.card.stcard:not(.hsg>*),.hsg,.sgrp:not(.pfg>*),.shero,#drw .dft,.sheet:not(.moodsh),.exhero,.exstart,.exg,.extl,.evrow,.evk,.publh,.pubsc,button.exk,.adwa,.legal,.tipc,.apstart,.texsec,.pnl,.fpanel,.qftab,.shelf,#toast,.hnt,#tour .tb,#nbp .nbc,.ovc,.wlk,.apgrp,.stt:not(.card .stt),.colab-x){--mut:#fae8d5}
@@ -3933,7 +3849,6 @@ html:root[data-theme] body:not(#_a):not(#_b):has(#tour)::after,html:root[data-th
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) :is(.ovc .pill[aria-pressed="true"],.seg2 button.on,.rmode button.on,.fsb.on,.pnl [role="tab"].on,.pnl .tsc button.on){color:#3a1c08!important;background:linear-gradient(180deg,#efc48f,#d69454)!important;box-shadow:inset 0 0 0 1px rgba(255,238,212,.7)!important;opacity:1!important}
 html:root[data-theme] body:not(#_a):not(#_b) .shav .avin{color:#3a1c08!important}
 html:root[data-theme] body:not(#_a):not(#_b) .tipc .cap{color:#ffd9a6!important;opacity:1}
-html:root[data-theme="light"] body:not(#_a):not(#_b) .lcd:not(.off) .lcdt{color:#fffaf0;text-shadow:0 1px 3px rgba(60,26,4,.9)}
 
 /* Mercado y capas .xov: volver siempre visible y alcanzable al desplazar;
    el scroll propio de la capa responde siempre (nunca congelado). */
@@ -4018,29 +3933,87 @@ body:is(.edlock,.kbo,.lkb-on) .paper{margin:8px 0}
 body:is(.edlock,.kbo,.lkb-on) .paper .phd{padding:0}
 body:is(.edlock,.kbo,.lkb-on) .paper .tw #ta{padding-block:6px 64px}
 /* sonido: una sola fila con los beats, el hueco para otro y la voz */
-.bt{display:flex;flex-wrap:wrap;gap:8px}
-.bt>.pcbar{flex:1 0 100%}
-.bt>.bb,.bt>.bb:not(.tkb){display:flex;align-items:center;flex:1 1 0;min-width:0;height:44px;box-sizing:border-box;padding:0 8px}
-.bt .bb:not(.tkb) .bm{flex-direction:row;align-items:center;gap:8px}
-.bt .bb .lcd{flex:1 1 0;min-width:0;height:26px;border-radius:0;background:none;box-shadow:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 8px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 8px),transparent)}
-html[dir=rtl] .bt .bb .lcd{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 8px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 8px),transparent)}
-.bt .bb .lcd::before,.bt .bb .lcd::after{content:none}
-.bt .bb .lcdt{inset-inline-start:0;font-size:.76rem}
-.bt .bb:not(.tkb)::after{content:none}
-.bt>.bb.nx{flex:0 0 44px;padding:0;justify-content:center;opacity:1}
-.bt>.bb.nx .bm{width:auto}
-.bt>.bb.e1:not(.nx),.bt>.bb.tkb.e1{justify-content:center;opacity:1}
-.bt>.bb.e1:not(.nx) .bm{width:auto}
-.bt>.bb.tkb{flex:0 0 auto;min-width:48px;justify-content:center;gap:7px}
-.bt>.bb.tkb.e1{flex:1 1 0}
-.bt .bb b{font-size:.86rem;font-weight:650;font-variant-numeric:tabular-nums}
+/* ---- Unidad de rack ----
+   La fila de sonido es un solo equipo atornillado a la mesa: placa de metal cepillado y, separados
+   por una junta, el módulo de cada beat (mando, pantalla y medidor), el hueco libre y la entrada de
+   micro. El mando marca por dónde va el beat; el medidor sigue su volumen. Todo está dibujado una vez:
+   con la música solo se desplaza la tapa del medidor. */
+.bt{--rk1:#7d5230;--rk2:#4f2e18;--rk3:#331b0d;--rkh:rgba(255,232,200,.34);--rkd:rgba(18,7,2,.62);--rkt:#ffe6c6;--rkg:#0d0603;--rkl:#ffc37a;
+ position:relative;display:flex;flex-wrap:wrap;gap:0;margin:6px 0;padding:6px 14px;border-radius:14px;
+ background:repeating-linear-gradient(180deg,rgba(255,240,220,.045) 0 .5px,transparent .5px 1.5px,rgba(0,0,0,.05) 1.5px 2px,transparent 2px 3px),
+  linear-gradient(104deg,transparent 8%,rgba(255,236,208,.16) 24%,transparent 40%,rgba(0,0,0,.08) 56%,rgba(255,236,208,.11) 76%,transparent 92%),
+  linear-gradient(180deg,var(--rk1),var(--rk2) 46%,var(--rk3));
+ box-shadow:inset 0 1px 0 var(--rkh),inset 0 0 0 1px rgba(255,214,164,.2),inset 0 -2px 3px var(--rkd),0 2px 0 var(--rk3),0 10px 18px -10px rgba(0,0,0,.7)}
+:root[data-theme="gray"] .bt{--rk1:#6d6a6c;--rk2:#47464d;--rk3:#2f2f37;--rkt:#f7ecdf;--rkg:#0b0a0c}
+:root[data-theme="light"] .bt{--rk1:#fbeedd;--rk2:#ecd3b4;--rk3:#cfa97f;--rkh:#fffaf2;--rkd:rgba(120,72,30,.34);--rkt:#4a2a14;--rkg:#1b0d06}
+/* tornillos */
+.bt::before,.bt::after{content:"";position:absolute;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;rotate:28deg;pointer-events:none;
+ background:linear-gradient(90deg,transparent 41%,rgba(10,4,1,.85) 41% 59%,transparent 59%),radial-gradient(circle at 38% 30%,#ffeccf,#b98754 52%,#5d3719);
+ box-shadow:0 0 0 1px rgba(14,5,1,.5),0 1px 0 1px var(--rkh)}
+.bt::before{left:4px}.bt::after{right:4px;rotate:-52deg}
+.bt>.pcbar{flex:1 0 100%;margin-bottom:6px;box-sizing:border-box}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c) .bt .rkm{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;gap:9px;flex:1 1 0;min-width:0;height:44px;padding:0 8px;cursor:pointer;color:var(--rkt);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+/* junta entre módulos: una ranura fresada */
+.bt .rkm+.rkm::before{content:"";position:absolute;inset-inline-start:-1px;top:1px;bottom:1px;width:2px;background:linear-gradient(90deg,var(--rkd) 50%,var(--rkh) 50%);opacity:.75}
+.bt .rkm b{font-size:.86rem;font-weight:650;font-variant-numeric:tabular-nums}
+/* mando: escala grabada, tapa torneada y aguja encendida */
+.bt .knb{position:relative;flex:none;width:36px;height:36px;border-radius:50%;
+ background:conic-gradient(from 225deg,var(--rkl) calc(var(--ps,0)*270deg),color-mix(in srgb,var(--rkt) 24%,transparent) 0 270deg,transparent 0);
+ -webkit-mask-image:radial-gradient(closest-side,#000 calc(100% - 4.5px),transparent calc(100% - 4px) calc(100% - 3px),#000 calc(100% - 2.5px) calc(100% - .5px),transparent);
+ mask-image:radial-gradient(closest-side,#000 calc(100% - 4.5px),transparent calc(100% - 4px) calc(100% - 3px),#000 calc(100% - 2.5px) calc(100% - .5px),transparent)}
+.bt .knb::before{content:"";position:absolute;inset:4.5px;border-radius:50%;
+ background:radial-gradient(circle at 50% 50%,#241207 0 52%,transparent 54%),repeating-conic-gradient(#160a04 0 10deg,#5b3a22 10deg 20deg);
+ box-shadow:inset 0 0 0 1px #0c0502}
+.bt .knb::after{content:"";position:absolute;inset:8px;border-radius:50%;
+ background:conic-gradient(from 20deg,#3a2415,#8a6040,#3a2415,#1c0e06,#3a2415,#7a5335,#3a2415,#1c0e06,#3a2415);box-shadow:0 0 0 .5px #0c0502}
+.bt .knb>i{position:absolute;inset:4.5px;z-index:1;rotate:calc(-135deg + var(--ps,0)*270deg);transition:rotate .3s linear}
+.bt .knb>i::before{content:"";position:absolute;left:50%;top:1px;width:2.5px;height:9px;margin-left:-1.25px;border-radius:2px;background:#fff0d8}
+.bt .rkb.on .knb>i::before{background:#fff6e6;box-shadow:0 0 5px 1px var(--rkl)}
+/* pantalla: cristal negro hundido en la placa */
+.bt .scr{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;height:36px;padding:5px 7px 6px;border-radius:7px;overflow:hidden;
+ background:linear-gradient(180deg,rgba(255,232,204,.1),transparent 46%),radial-gradient(120% 130% at 50% 120%,color-mix(in srgb,var(--rkl) 13%,transparent),transparent 70%),var(--rkg);
+ box-shadow:inset 0 2px 5px #000,inset 0 0 0 1px rgba(0,0,0,.8),0 1px 0 var(--rkh),0 -1px 0 var(--rkd)}
+.bt .lcd{position:relative;display:block;height:16px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 8px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 8px),transparent)}
+html[dir=rtl] .bt .lcd{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 8px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 8px),transparent)}
+.bt .lcdt{position:absolute;inset-block:0;inset-inline-start:0;display:flex;align-items:center;white-space:nowrap;font-size:.76rem;font-weight:620;color:#e9b98a;transition:color .3s var(--ease)}
+.bt .rkb.on .lcdt{color:#ffe3bd;text-shadow:0 0 8px color-mix(in srgb,var(--rkl) 70%,transparent)}
+.bt .scr.off .lcdt{color:color-mix(in srgb,var(--rkl) 62%,transparent)}
+.bt .lcd.mq .lcdt{animation:lcdm var(--md,6s) linear infinite alternate}
+@keyframes lcdm{0%,18%{transform:translateX(0)}82%,100%{transform:translateX(var(--mq))}}
+.bt .scr.pw{animation:scrpw .5s var(--ease) both}
+@keyframes scrpw{0%{filter:brightness(.3)}45%{filter:brightness(1.9)}100%{filter:none}}
+/* medidor: LED ámbar y, arriba del todo, los de aviso */
+.bt .vu{position:relative;display:block;height:5px;overflow:hidden;border-radius:1px;
+ background:linear-gradient(90deg,#d98a3a,#ffc37a 58%,#ffe2a6 74%,#ff6a4d 80%);
+ -webkit-mask-image:repeating-linear-gradient(90deg,#000 0 3px,transparent 3px 5px);mask-image:repeating-linear-gradient(90deg,#000 0 3px,transparent 3px 5px)}
+.bt .vu>i{position:absolute;inset:0;background:color-mix(in srgb,var(--rkg) 78%,transparent)}
+html[dir=rtl] .bt .vu{transform:scaleX(-1)}
+/* hueco libre y entrada de micro: zócalo hundido */
+.bt .sok{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;color:var(--rkl);
+ background:radial-gradient(circle at 50% 38%,#080301,#1d0e06 72%);
+ box-shadow:inset 0 2px 5px #000,0 0 0 2px color-mix(in srgb,var(--rk2) 60%,#1a0a03),0 0 0 3px var(--rkh)}
+.bt .sok .i{width:16px;height:16px}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c) .bt .rkm.nx{flex:0 0 52px;padding:0;justify-content:center}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c) .bt .rkm.rkt{flex:0 0 auto;justify-content:center}
+/* con dos o tres beats todo se estrecha a la vez, para que quepan los nombres */
+.bt:is(.n2,.n3) .knb{width:30px;height:30px}
+.bt:is(.n2,.n3) .knb::after{inset:7px}
+.bt:is(.n2,.n3) .sok{width:28px;height:28px}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c) .bt:is(.n2,.n3) .rkm{gap:6px;padding:0 6px}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c) .bt.n2 .rkm.nx{flex-basis:42px;padding:0}
+.bt:is(.n2,.n3) .scr{padding-inline:5px}
+.bt.n3 .knb{width:26px;height:26px}
+.bt.n3 .knb::after{inset:6.5px}
+.bt.n3 .knb>i::before{height:7px}
+/* pulsar hunde la pieza, no la mueve */
+.bt .rkm:active :is(.knb,.sok){scale:.94}
+.bt .rkm :is(.knb,.sok){transition:scale .18s var(--sp)}
+.bt .rkm:focus-visible{outline:2px solid var(--rkl);outline-offset:-2px;border-radius:9px}
+@media (max-width:359px){.bt:is(.n2,.n3) .knb{display:none}}
+@media (prefers-reduced-motion:reduce){.bt .lcd.mq .lcdt,.bt .scr.pw{animation:none}.bt .knb>i{transition:none}}
 /* herramientas: menos botones, así caben más grandes */
 body .stk>.pr .pill.lb{min-height:44px}
 body .stk>.pr .pill.lb small.t{font-size:.66rem}
-html:root[data-theme] body:not(#_a):not(#_b):not(#_c) .bt .bb .led{color:inherit}
-html:root[data-theme] body:not(#_a):not(#_b):not(#_c) .bt .bb.e1 .led{opacity:1}
-html:root[data-theme="light"] body:not(#_a):not(#_b):not(#_c) .bt .bb :is(.lcdt,b),html:root[data-theme="light"] body:not(#_a):not(#_b):not(#_c) .bt .bb.e1 .led{color:#4a2a14!important;text-shadow:none}
-html:root[data-theme="light"] body:not(#_a):not(#_b):not(#_c) .bt .bb.e1 .led{background:none;box-shadow:0 0 0 1.5px rgba(120,66,24,.4)}
 .stk .et .mut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* secciones: el índice de la canción, dentro de su hoja */
 .phd{display:block}
