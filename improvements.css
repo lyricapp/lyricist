@@ -2781,13 +2781,16 @@ html.stda body.nonav #player.lqd:not(.bub){top:calc(var(--fullh,100lvh) - var(--
 #player.lqd .lqp #lqup::after{content:"";position:absolute;inset:-2px -20px -10px}
 #lqup i{width:38px;height:4px;border-radius:4px;margin-bottom:4px;background:rgba(255,244,228,.72)}
 body.nonav #player.lqd .lqp #lqup{pointer-events:none}
-/* cajón: otra lámina que sale de detrás de la tapa */
-#player.lqd .pb{display:block;position:absolute;z-index:-1;inset-inline:10px;bottom:calc(100% - 26px);padding:10px 8px 36px;border-radius:24px 24px 0 0;color:var(--lqT);
+/* cajón: otra lámina que sale por una ranura en el canto de la tapa. La ranura recorta:
+   lo que ya ha entrado deja de pintarse, así nunca se ve por detrás ni por debajo,
+   mida lo que mida el cajón y esté donde esté la pieza. */
+.lqdw{position:absolute;z-index:-1;inset-inline:0;bottom:calc(100% - 8px);padding:40px 10px 0;overflow:hidden;pointer-events:none}
+#player.lqd .pb{display:block;position:relative;pointer-events:auto;padding:10px 8px 18px;border-radius:24px 24px 0 0;color:var(--lqT);
  background:radial-gradient(180px 60px at 14% -6%,rgba(255,232,202,.42),transparent 72%),linear-gradient(104deg,var(--q4),var(--q5) 60%,var(--q4));
  -webkit-backdrop-filter:var(--lqBlur);backdrop-filter:var(--lqBlur);
  box-shadow:inset 0 0 0 1px var(--texframe2),inset 0 1.5px 1px rgba(255,246,230,.7),0 -14px 34px -14px rgba(30,10,0,.6);
  transition:transform .36s cubic-bezier(.33,0,.18,1),visibility 0s}
-#player.lqd:not(.open) .pb{visibility:hidden;transform:translateY(calc(100% - 26px));pointer-events:none;transition:transform .28s cubic-bezier(.33,0,.18,1),visibility 0s .28s}
+#player.lqd:not(.open) .pb{visibility:hidden;transform:translateY(100%);pointer-events:none;transition:transform .28s cubic-bezier(.33,0,.18,1),visibility 0s .28s}
 #player.lqd .pb :is(.tm,.ctl){display:none!important}
 .lqk2{grid-template-columns:repeat(7,1fr)}
 .abk{display:flex;align-items:center;gap:3px;font-size:.92rem;font-weight:750;line-height:1}
@@ -4092,3 +4095,13 @@ body.kbslim :is(.hl,.stk>.pr,.phd,.gstbn){display:none!important}
 /* escribiendo con el teclado del teléfono, el aviso de invitado (debajo de la hoja) le cede el sitio */
 body.kbo .gstbned{display:none}
 html:root[data-theme="light"] body:not(#_a):not(#_b) .paper{background:var(--hecl),linear-gradient(180deg,var(--pp1),var(--pp2))}
+/* iOS: la página queda fija y la lista se desliza dentro de #pg (ver el adaptador en index.html).
+   No lleva position ni z-index a propósito: no crea una capa propia, así que menús y
+   cabeceras conservan su orden con la barra y el reproductor. */
+html.pgs:not(:has(body:is(.edlock,.kbo,.lkb-on))),html.pgs body:not(.edlock):not(.kbo):not(.lkb-on){overflow:hidden}
+html.pgs body:not(.edlock):not(.kbo):not(.lkb-on) #pg{height:100vh;height:100lvh;height:var(--fullh,100lvh);
+ overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;overflow-anchor:none;scrollbar-width:none}
+#pg::-webkit-scrollbar{display:none}
+html.pgs:not(.stda) body:not(.edlock):not(.kbo):not(.lkb-on) #pg::after{content:"";display:block;height:calc(100lvh - 100dvh)}
+html.pgs:is(.slock,.tlock,.dlock,.pubopen) body:not(.edlock):not(.kbo):not(.lkb-on) #pg,
+html.pgs body:is(.mlock,.drwo):not(.edlock):not(.kbo):not(.lkb-on) #pg{overflow-y:hidden}
