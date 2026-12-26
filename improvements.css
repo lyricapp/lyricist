@@ -186,21 +186,9 @@ body.exon #expv .ext{font-size:1.6rem;font-weight:700;letter-spacing:-.02em;marg
 .exstart{margin:16px 0 0;padding:22px 18px;border-radius:24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
 .exstart b{font-size:1.05rem}
 .exstart p{margin:0 0 6px;font-size:.84rem;color:var(--mut);line-height:1.45}
-.exorb{position:relative;width:120px;height:96px;margin-bottom:4px}
-.exorb span{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;display:grid;place-items:center;color:var(--ac);background:var(--g2);box-shadow:0 0 0 1px var(--line),0 0 24px -4px color-mix(in srgb,var(--ac) 60%,transparent)}
-.exorb i{position:absolute;width:30px;height:30px;border-radius:50%;background:var(--surf2);box-shadow:0 0 0 1px var(--line);animation:exfl 4.4s var(--ease,ease-in-out) infinite}
-.exorb i:nth-child(1){left:4px;top:10px;background:color-mix(in srgb,#e2896a 45%,var(--surf2))}
-.exorb i:nth-child(2){right:2px;top:4px;width:24px;height:24px;background:color-mix(in srgb,#7fd6a5 40%,var(--surf2));animation-delay:-1.4s}
-.exorb i:nth-child(3){right:14px;bottom:0;width:26px;height:26px;background:color-mix(in srgb,#8aa8ff 40%,var(--surf2));animation-delay:-2.8s}
-@keyframes exfl{50%{transform:translateY(-5px)}}
-@media (prefers-reduced-motion:reduce){.exorb i{animation:none}}
-
 /* Secciones vacías */
 .exg{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.03);border:1px dashed var(--line)}
 .exg p{margin:0;flex:1;font-size:.8rem;color:var(--mut);line-height:1.4}
-.exgc{display:flex;flex:none}
-.exgc i{width:26px;height:26px;border-radius:50%;background:var(--surf2);box-shadow:0 0 0 2px var(--g2);margin-inline-start:-8px}
-.exgc i:first-child{margin:0}
 .exg .pill{flex:none}
 
 /* Afina lo que ves */
@@ -1148,7 +1136,7 @@ html.stda #bar{padding-bottom:calc(10px + max(var(--sbot,0px),env(safe-area-inse
 #res.grp .shsec .shbody{flex:1}
 #res.grp .shsec .shbin>.lwrap{height:100%;box-sizing:border-box}
 /* Tarjetas con content-visibility: la altura reservada escala con la letra */
-.card.glass[data-a="tog"]{contain-intrinsic-size:auto calc(210px*var(--fs))}
+.card.glass[data-a="tog"]{contain-intrinsic-size:auto calc(172px*var(--fs))}
 
 /* ===== Cabeceras sueltas (2026-12-21): iconos libres sin círculo ni caja,
    logo protagonista y aire. Solo cabeceras principales; subvistas intactas.
@@ -3933,7 +3921,6 @@ html:root[data-theme] body:not(#_a):not(#_b) .stk .pr .pill.lb.on :is(.i,.aa,.sn
 html:root[data-theme] body:not(#_a):not(#_b) :is(:is(.pfh.pubhd,.card:not(.glass):not(.stcard):not(.pfh):not(.gstcard):not(.pfg>*):not(.pdg .acc),.card.stcard:not(.hsg>*),.hsg,.sgrp:not(.pfg>*),.shero,#drw .dft,.sheet:not(.moodsh),.exhero,.exstart,.exg,.extl,.evrow,.evk,.publh,.pubsc,button.exk,.adwa,.legal,.tipc,.apstart,.texsec,.pnl,.fpanel,.qftab,.shelf,#toast,.hnt,#tour .tb,#nbp .nbc,.ovc,.wlk,.apgrp,.stt:not(.card .stt),.colab-x)) .pill[aria-pressed="true"]:not(.qftab *):not(.lb){border:0!important;color:#3a1c08!important;background:radial-gradient(circle at 26% -10%,rgba(255,248,232,.55),transparent 56%),linear-gradient(180deg,#efc48f,#d69454)!important;box-shadow:inset 0 0 0 1px rgba(255,238,212,.7)!important}
 html:root[data-theme] body:not(#_a):not(#_b) .pnl .sht{border:0!important;color:var(--fg)!important;background:rgba(255,226,192,.09)!important;box-shadow:inset 0 0 0 1px rgba(255,220,180,.16)!important}
 html:root[data-theme] body:not(#_a):not(#_b) .pnl .sht.on{color:#3a1c08!important;background:linear-gradient(180deg,#efc48f,#d69454)!important;box-shadow:inset 0 0 0 1px rgba(255,238,212,.7)!important}
-html:root[data-theme] body:not(#_a):not(#_b) .exgc i{background:rgba(255,226,192,.12)!important;border-color:rgba(255,226,192,.45)!important}
 /* la guía ilumina, no apaga: penumbra cálida y suave */
 html:root[data-theme] body:not(#_a):not(#_b) #tour .th{box-shadow:0 0 30px 9999px rgba(74,36,14,.56)!important}
 html:root[data-theme="gray"] body:not(#_a):not(#_b) #tour .th{box-shadow:0 0 30px 9999px rgba(38,34,40,.56)!important}
@@ -3968,6 +3955,8 @@ body.dfrom .xov .pubtop>button:first-child{visibility:visible!important}
 html[dir=rtl] .slot{transform:scaleX(-1)}
 /* modo lista: una marca por fila, sobre el borde de la tarjeta */
 .lrow{position:relative}
+.card.glass .slot{--gy:min(50%,92px)}
+.card.glass :is(.lyr:not(.big),.scx){margin-top:10px}
 .lrow .slot{--gy:50%;inset-inline-start:-14px;height:46px;margin-top:-23px}
 .lwrap,.fld .ffr{overflow:hidden} /* la luz sigue la curva de las esquinas */
 /* carpetas: la misma luz, a la medida de la solapa */
@@ -4008,10 +3997,8 @@ html:root[data-theme] body:not(#_a):not(#_b) :is(.pfh.pubhd,.card:not(.glass):no
   radial-gradient(circle 99px at var(--lnx) calc(100% + 49.8px),rgba(255,230,192,var(--lnb)) calc(100% - 2px),transparent),
   var(--cor)}
 /* piezas bajas y listas con texto hasta la esquina: solo la corona, sin luna */
-html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) :is(.shelf,.qftab,.nbcard,.tipc,.sgrp,.hsg,.pfg,.adwa,.shero,.stt,.gstbn,.card.stcard,#toast,.hnt,.fpanel,.fld .ffr,.evrow,.evk){--lnc:13%;--mat:var(--cor)}
-html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) .card.glass{--luc:color-mix(in srgb,var(--tc,var(--texframe)) 58%,#ffc98c);--lnb:.2}
-/* tus canciones en Componer: la letra llega hasta la esquina, así que solo la corona, sin luna */
-html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) .card.glass[data-a="tog"]{--lnc:18%;--mat:var(--cor)}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) :is(.shelf,.qftab,.nbcard,.tipc,.sgrp,.hsg,.pfg,.adwa,.shero,.stt,.gstbn,.card.stcard,#toast,.hnt,.fpanel,.fld .ffr,.evrow,.evk,.card.glass,.lwrap,.exhero,.exstart,.exg,.extl,.exk,.publh){--lnc:13%;--mat:var(--cor)}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) .card.glass{--luc:color-mix(in srgb,var(--tc,var(--texframe)) 58%,#ffc98c);--lnc:18%}
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) .fld .ffr{--luc:color-mix(in srgb,var(--fc) 62%,#ffc98c)}
 /* en claro y gris el texto secundario gana la luz que ya tenía en oscuro */
 html:root:not([data-theme="dark"]) body:not(#_a):not(#_b):not(#_c):not(#_d) :is(.card,.hsg,.sgrp,.pfh,.pfg,.gstcard,.gstbn,.shelf,.adwa,.tipc,.shero,.fld .ffr,.sheet,.legal,.stt){--mut:#f9ead7}

@@ -4916,7 +4916,7 @@ function scard(s){
   const o=V.open===s.id,l=S.lib.find(x=>x.id===s.beats.find(Boolean)),c=s.color||"#f0b46a",stt=+((s.info||{}).status)||0;
   const meta=[s.folder?fname(s.folder):"",l&&l.key,l&&l.bpm?l.bpm+" BPM":"",l&&l.dur?fmt(l.dur):""].filter(Boolean).join(" · ")||`${s.sheets.length} ${t("sheet")}`;
   return `<div class="card glass${o?" on":""} hc" data-a="tog" data-id="${s.id}" data-ro="s:${s.id}" style="--tc:${c}">${s.cover?`<span class="cbw"><i class="${cvc(s)}"></i></span>`:""}<span class="slot" style="--sc:${c}"><i></i></span><div class="sh"><span class="tile cvi ${cvc(s)}"></span><span class="sm1"><span class="sttl">${esc(s.title||t("untitled"))}</span><span class="mut">${esc(meta)}</span>${smeta(s)}${sigRow(s)}</span><span class="badge" style="color:${STC[stt]};background:${STC[stt]}24">${fase(stt)}${t("st"+stt)}</span></div>
-  ${mw(l)}${!o?lyricPreview(s):""}
+  ${!o?lyricPreview(s):""}
   ${o?`<div class="scx${V.jo===s.id?" jo":""}">${missBlock(s)}<div class="row cdots">${dots2("scol",s.id,s.color,"s")}${s.color&&lbl(s.color)?`<span class="mut">${esc(lbl(s.color))}</span>`:""}</div><div class="row"><select data-c="smove" data-id="${s.id}" aria-label="${t("folders")}"><option value="">${t("none")}</option>${S.folders.map(x=>`<option value="${x.id}"${x.id===s.folder?" selected":""}>${esc(x.name)}</option>`).join("")}</select><button class="ib sm" data-a="sdup" data-id="${s.id}" aria-label="${t("duplicate")}">${ic("copy")}</button><button class="ib sm" data-a="scopy" data-id="${s.id}" aria-label="${t("copyAct")}">${ic("layers")}</button><button class="ib sm${V.clip&&V.clip.id===s.id&&V.clip.mode==="cut"?" on":""}" data-a="scut" data-id="${s.id}" aria-label="${t("cutAct")}">${ic("scissors")}</button><button class="ib" data-lp="del:song:${s.id}" aria-label="${t("holdToDelete")}">${ic("trash")}</button></div><div class="row scxa">${window.pcInviteBtn?pcInviteBtn(s):""}<button class="pri" data-a="open" data-id="${s.id}">${t("open")}</button></div></div>`:""}</div>`;
 }
 /* ---------- v27: grabación de voz (solo micrófono) y filtro de escucha ---------- */
@@ -7198,7 +7198,7 @@ const chip=x=>`<button class="exch" data-h="${E(x.handle)}"><i>${avIn(okPh(x.pho
 const mcol=m=>{try{const x=MOODS.find(z=>z[0]===m);return x?x[1]:"#f0b46a"}catch(e){return "#f0b46a"}};
 const card=x=>{const ph=okPh(x.photo)?x.photo:"",tag=x.open_collab?`<em class="exkt on"><i></i>${E(ex("tagCol"))}</em>`:(x.near_ok&&x.city)?`<em class="exkt">${icn("pin")}${E(x.city)}</em>`:"";
   return `<button class="exk" data-h="${E(x.handle)}" style="--rc:${mcol(x.mood)}"><span class="exkb"${ph?` style="background-image:url(${ph})"`:""}></span><i class="exka">${avIn(ph,x.name||x.handle,icn("user"))}</i><b>${E(x.name||x.handle)}</b><small>${E(x.genre||("@"+x.handle))}</small>${tag}</button>`};
-const ghost=(msg,act)=>`<div class="exg"><div class="exgc"><i></i><i></i><i></i></div><p>${E(msg)}</p>${act||""}</div>`;
+const ghost=(msg,act)=>`<div class="exg"><p>${E(msg)}</p>${act||""}</div>`;
 const exRow=(k,list,empty,extra,act)=>{const n=list&&list.length||0;return `<section class="exs" data-k="${k}"><div class="exh"><h3>${ex(k)}</h3>${n?`<span class="pcnt">${n}</span>`:""}</div>${extra||""}${n?`<div class="exr">${list.slice(0,16).map(card).join("")}</div>`:empty?ghost(empty,act):""}</section>`};
 const myInfl=()=>String((S.artist||{}).infl||"").split(",").map(nrm).filter(Boolean);
 function simScore(a,b){let s=0;if(a.genre&&b.genre&&nrm(a.genre)===nrm(b.genre))s+=2;const ia=(Array.isArray(a.influences)?a.influences:a.inflArr||[]).map(nrm),ib=(Array.isArray(b.influences)?b.influences:[]).map(nrm);ia.forEach(x=>{if(x&&ib.includes(x))s+=3});return s}
@@ -7254,7 +7254,7 @@ function expBuild(box,all,colIds,rtIds){
     <div class="extr nr"><span class="sm1"><b>${ex("near")}</b><small>${ex("nearOff")}</small></span><button class="exsw${A0.nearok?" on":""}" data-a="nearok" role="switch" aria-checked="${A0.nearok?"true":"false"}" aria-label="${E(ex("nearOn"))}"><i></i></button></div>
   </div></section>`;
   if(!all.length){
-    box.innerHTML=hero+(window.evBlockHTML?window.evBlockHTML():"")+`<div class="exstart"><div class="exorb"><i></i><i></i><i></i><span>${icn("compass")}</span></div><b>${ex("stT")}</b><p>${ex("stD")}</p><button class="pill on" data-a="exinvite">${icn("share")}${ex("inv")}</button></div>`+tune;
+    box.innerHTML=hero+(window.evBlockHTML?window.evBlockHTML():"")+`<div class="exstart"><div class="exhs">${icn("compass")}</div><b>${ex("stT")}</b><p>${ex("stD")}</p><button class="pill on" data-a="exinvite">${icn("share")}${ex("inv")}</button></div>`+tune;
   }else{
     const S2=[["collab",collab,ex("none")],["reto",reto||[],rtIds?ex("none"):ex("noRt")],["near",nearList,A0.nearok&&myC?ex("none"):""],["style",style||[],style?ex("none"):ex("needG"),goPb],["infl",infl||[],infl?ex("none"):ex("needI"),goPb],["fresh",fresh,ex("none")]];
     if(window.ix2Mentors)S2.push(["ment",ment,ex("none")]);
