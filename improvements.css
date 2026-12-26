@@ -4161,6 +4161,17 @@ html:root[data-theme] body:not(#_a):not(#_b) .card.glass[data-a="tog"] .badge{ba
 .bkx{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 12px}
 .bkx .sm1{grid-column:2}
 .bkx .bkact{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:8px}
+.bkcv{position:relative;width:78px;height:78px;flex:none;display:grid;place-items:center;border-radius:18px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,232,200,.35)}
+.bkcv>*{grid-area:1/1}
+.bkcv img{width:100%;height:100%;object-fit:cover;display:block}
+/* el logo se ve entero: se aparta del play y su borde se funde con el fondo */
+.bkcv{background:#140b07}
+.bkcv:has(.xplay) img[src$="icon-192.PNG"]{transform:translate(-9px,-9px) scale(.84);-webkit-mask:radial-gradient(circle,#000 52%,transparent 70%);mask:radial-gradient(circle,#000 52%,transparent 70%)}
+/* play en la esquina, para que se vea la portada; se puede tocar toda ella */
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) .bkcv .xplay{position:absolute;right:5px;bottom:5px;width:34px!important;height:34px!important;min-width:34px;min-height:0!important;overflow:visible}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) .bkcv .xplay .i{width:15px;height:15px}
+.bkcv .xplay::after{content:""!important;display:block!important;position:absolute!important;inset:-39px -5px -5px -39px!important;background:none!important;border:0!important;box-shadow:none!important;opacity:0}
+.bkcp{display:flex;align-items:center;gap:14px}.bkcp .sm1{display:grid;gap:8px;min-width:0}.bkcp .row{flex-wrap:wrap;gap:8px}
 .bktags{display:block}
 .bkfav{width:44px;height:44px;opacity:.55}.bkfav.on{opacity:1;color:#ffc772!important}.bkfav.on .i{fill:currentColor}
 .bkst{align-self:start;font-size:.72rem;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(24,12,6,.62);color:#ffe6c4}
