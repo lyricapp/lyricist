@@ -4631,14 +4631,24 @@ html:root:root[data-theme] body:not(#_a) :is(.xov,#pcxv) .pvin>.pubtop::before{c
  -webkit-mask-image:linear-gradient(to top,rgba(0,0,0,0) calc(var(--fl)*0),rgba(0,0,0,0.04) calc(var(--fl)*0.16),rgba(0,0,0,0.16) calc(var(--fl)*0.34),rgba(0,0,0,0.4) calc(var(--fl)*0.54),rgba(0,0,0,0.7) calc(var(--fl)*0.74),rgba(0,0,0,0.92) calc(var(--fl)*0.9),rgba(0,0,0,1) calc(var(--fl)*1));mask-image:linear-gradient(to top,rgba(0,0,0,0) calc(var(--fl)*0),rgba(0,0,0,0.04) calc(var(--fl)*0.16),rgba(0,0,0,0.16) calc(var(--fl)*0.34),rgba(0,0,0,0.4) calc(var(--fl)*0.54),rgba(0,0,0,0.7) calc(var(--fl)*0.74),rgba(0,0,0,0.92) calc(var(--fl)*0.9),rgba(0,0,0,1) calc(var(--fl)*1))}
 /* fin fundidos */
 
-/* === Chapa del rol === una placa del mismo metal satinado que el marco del perfil, con el rol grabado y un remache a cada
-   lado. Se toca para elegir. */
+/* === Chapa del rol === una placa de metal satinado, con el rol grabado y un remache a cada lado. Se toca para elegir.
+   El metal es el mismo en los tres modos y solo cambia cuando la persona lo gana (data-m: acero, cobre, bronce, plata, oro,
+   titanio negro). */
+html:root body :is(.rolch,.chsc i){--mk1:#33383d;--mk2:#6d757d;--mk3:#98a0a7;--mk4:#e6ebef;--mkt:#15191d;--mks:rgba(255,255,255,.4)}
+html:root body :is(.rolch,.chsc i)[data-m="1"]{--mk1:#451c0e;--mk2:#9c4f34;--mk3:#cb7a56;--mk4:#ffd6bf;--mkt:#2a0d04;--mks:rgba(255,226,208,.45)}
+html:root body :is(.rolch,.chsc i)[data-m="2"]{--mk1:#33200b;--mk2:#7b5829;--mk3:#a98346;--mk4:#ecd3a0;--mkt:#221302;--mks:rgba(255,240,205,.42)}
+html:root body :is(.rolch,.chsc i)[data-m="3"]{--mk1:#484c50;--mk2:#adb2b7;--mk3:#dadde0;--mk4:#ffffff;--mkt:#23272b;--mks:rgba(255,255,255,.7)}
+html:root body :is(.rolch,.chsc i)[data-m="4"]{--mk1:#553605;--mk2:#c08a26;--mk3:#e9bd52;--mk4:#fff3c6;--mkt:#2f1c02;--mks:rgba(255,248,215,.6)}
+html:root body :is(.rolch,.chsc i)[data-m="5"]{--mk1:#6b4a14;--mk2:#1c1e22;--mk3:#34373d;--mk4:#7d828b;--mkt:#f1d79b;--mks:rgba(0,0,0,.7)}
+html:root body .rolch[data-m="5"] i{--mk4:#fff0c4;--mk2:#c99a3e}
+.rolsh .chin{margin:12px 0 0;text-align:center}.rolsh .chin p{margin:7px auto 0;max-width:330px;font-size:.8rem;line-height:1.4;text-wrap:balance}.rolsh .chin p.mut{margin-top:3px;font-size:.74rem}
+.chsc{display:flex;justify-content:center;gap:5px}.chsc i{width:30px;height:8px;border-radius:2.5px;opacity:.26;background:linear-gradient(100deg,var(--mk3),color-mix(in srgb,var(--mk4) 62%,var(--mk3)) 30%,var(--mk3) 58%,var(--mk2));box-shadow:inset 0 .5px 0 rgba(255,250,234,.5),0 0 0 .75px rgba(18,7,2,.45)}.chsc i.on{opacity:1}
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) .rolch{all:unset;position:relative;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:7px;max-width:min(100%,260px);min-height:22px;margin:3px auto 5px;padding:3px 7px;
- border-radius:4px;cursor:pointer;-webkit-tap-highlight-color:transparent;color:#2b1407;
+ border-radius:4px;cursor:pointer;-webkit-tap-highlight-color:transparent;color:var(--mkt);
  background:var(--cepillo),linear-gradient(100deg,var(--mk3),color-mix(in srgb,var(--mk4) 62%,var(--mk3)) 30%,var(--mk3) 58%,color-mix(in srgb,var(--mk2) 45%,var(--mk3)))!important;background-blend-mode:overlay,normal!important;
  box-shadow:inset 0 .75px .5px rgba(255,250,234,.6),inset 0 -.75px .75px rgba(40,16,2,.4),0 0 0 .75px rgba(18,7,2,.5),0 1px 2px rgba(14,5,1,.4)!important}
 html:root body .rolch::after{content:"";position:absolute;inset:-11px -8px}
-html:root body .rolch span{min-width:0;font-size:.625rem;font-weight:650;line-height:1.3;letter-spacing:.1em;text-transform:uppercase;text-align:center;text-shadow:0 1px 0 rgba(255,246,222,.55);overflow-wrap:anywhere}
+html:root body .rolch span{min-width:0;font-size:.625rem;font-weight:650;line-height:1.3;letter-spacing:.1em;text-transform:uppercase;text-align:center;text-shadow:0 1px 0 var(--mks);overflow-wrap:anywhere}
 html:root body:is([dir="rtl"],:lang(ar)) .rolch span,html:lang(ar) .rolch span{letter-spacing:0;font-size:.74rem}
 html:root body .rolch i{flex:none;width:3.5px;height:3.5px;border-radius:50%;background:radial-gradient(circle at 35% 28%,var(--mk4),var(--mk2) 62%,var(--mk1));box-shadow:0 0 0 .5px rgba(30,12,2,.5)}
 html:root body .rolch.vac span{opacity:.78}

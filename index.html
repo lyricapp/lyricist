@@ -3670,16 +3670,32 @@ const rolTx=x=>{const i=rolI(x);return i<0?x:ROLES[i][rolL()]};
    antes de que el rol fuera público solo sale cuando la persona vuelve a pasar por «Elige tu rol», que lo avisa. */
 const rolPub=()=>typeof LST==="function"&&LST()?[]:rolGet().map(x=>{const i=rolI(x);return i>=0?ROLES[i][0]:(S.artist||{}).rolok?x.slice(0,24).trim():""}).filter(Boolean);
 const rolVer=p=>(Array.isArray(p&&p.roles)?p.roles:[]).slice(0,3).map(x=>rolTx(String(x).slice(0,40).trim())).filter(Boolean);
-const rolFija=p=>{const r=rolVer(p);return r.length?`<span class="rolch fijo"><i></i><span>${esc(r.join(" · "))}</span><i></i></span>`:""};
+/* El metal de la chapa: lo da lo que la persona hace, no el modo claro u oscuro. Un mérito por cada día que escribe, tres por
+   canción terminada y cinco más si la publica (con letra de verdad: 20 palabras). El metal más alto alcanzado queda en
+   S.st.ch y no se pierde aunque después se borre algo. */
+const CHM=[["Acero","Steel","钢","فولاذ","Baja","Acier"],["Cobre","Copper","铜","نحاس","Tembaga","Cuivre"],["Bronce","Bronze","青铜","برونز","Perunggu","Bronze"],["Plata","Silver","银","فضة","Perak","Argent"],["Oro","Gold","金","ذهب","Emas","Or"],["Titanio negro","Black titanium","黑钛","تيتانيوم أسود","Titanium hitam","Titane noir"]],CHP=[0,5,15,40,100,250];
+const CHX={f:["{a} de {b} para {m}","{a} of {b} to {m}","{a}/{b}，下一级：{m}","{a} من {b} للوصول إلى {m}","{a} dari {b} menuju {m}","{a} sur {b} pour {m}"],
+ h:["El metal lo ganas tú: cada día que escribes suma 1, terminar una canción suma 3 y publicarla, 5 más. No se pierde.","You earn the metal: each day you write adds 1, finishing a song adds 3 and publishing it 5 more. You never lose it.","金属由你赢得：每写作一天加 1，完成一首歌加 3，发布再加 5。永不丢失。","المعدن تكسبه أنت: كل يوم تكتب فيه يضيف 1، وإنهاء أغنية يضيف 3، ونشرها 5 أخرى. ولا تفقده أبدًا.","Logamnya kamu raih sendiri: tiap hari menulis menambah 1, menyelesaikan lagu 3, dan menerbitkannya 5 lagi. Tidak akan hilang.","Le métal se gagne : chaque jour d’écriture ajoute 1, terminer une chanson 3 et la publier 5 de plus. Il ne se perd pas."],
+ v:["Si tu perfil es público, el metal también se ve ahí.","If your profile is public, the metal shows there too.","如果你的主页是公开的，金属也会显示在那里。","إذا كان ملفك عامًا فسيظهر المعدن فيه أيضًا.","Jika profilmu publik, logamnya juga tampil di sana.","Si ton profil est public, le métal s’y voit aussi."],
+ u:["Tu chapa sube a {m}","Your plate is now {m}","你的铭牌升级为{m}","ارتقت لوحتك إلى {m}","Pelatmu naik ke {m}","Ta plaque passe à {m}"]};
+const chPt=()=>{stInit();let n=Object.values(S.st.d).filter(v=>v>0).length;S.songs.forEach(x=>{const k=+((x.info||{}).status)||0,pu=!!x.pub||k===3;if(k<2&&!pu)return;const w=(x.sheets||[]).reduce((q,h)=>q+((h.type||"lyric")==="score"||!h.text?0:stSheet(h.text).w),0);if(w>=20)n+=pu?8:3});return n};
+const chDe=n=>{let k=0;CHP.forEach((v,i)=>{if(n>=v)k=i});return k},chOk=v=>Number.isInteger(v)&&v>=0&&v<=5?v:0;
+const chMet=()=>Math.max(chOk((S.st||{}).ch),chDe(chPt()));
+/* al subir de metal: se guarda y se avisa; la primera vez, en silencio */
+function chChk(){const k=chMet(),a=S.st.ch;if(a===k)return;S.st.ch=k;S._mt=Date.now();if(!GUEST){try{localStorage.setItem(K2,JSON.stringify(S))}catch(e){}abDirty=true;try{window.lyricPush&&window.lyricPush()}catch(e){}}
+  if(a!=null&&k>a){const L=rolL();msg(CHX.u[L].replace("{m}",CHM[k][L].toLowerCase()))}
+  document.querySelectorAll(".rolch:not(.fijo)").forEach(c=>{c.dataset.m=k})}
+const chInfo=()=>{const L=rolL(),k=chMet(),n=chPt(),low=x=>L===5||L===1||L===4||L===0?x.toLowerCase():x;return `<div class="chin"><div class="chsc" aria-hidden="true">${CHM.map((x,i)=>`<i data-m="${i}"${i<=k?' class="on"':""}></i>`).join("")}</div><p><b>${esc(CHM[k][L])}</b>${k<5?` · ${esc(CHX.f[L].replace("{a}",Math.min(n,CHP[k+1]-1)).replace("{b}",CHP[k+1]).replace("{m}",low(CHM[k+1][L])))}`:""}</p><p class="mut">${esc(CHX.h[L])} ${esc(CHX.v[L])}</p></div>`};
+const rolFija=p=>{const r=rolVer(p);return r.length?`<span class="rolch fijo" data-m="${chOk(((p||{}).trophies||{}).mt)}"><i></i><span>${esc(r.join(" · "))}</span><i></i></span>`:""};
 const rolCon=(p,resto)=>[rolVer(p)[0],p.genre].filter(Boolean).join(" · ")||resto;
 /* ¿alguno de sus roles contiene lo buscado, en cualquiera de los seis idiomas? */
 const rolHay=(p,q)=>(Array.isArray(p&&p.roles)?p.roles:[]).some(x=>{x=String(x);const i=rolI(x);return (i>=0?ROLES[i].slice(0,6):[x]).some(y=>q(y))});
-const rolChapa=()=>{const r=rolGet();return `<button type="button" class="rolch${r.length?"":" vac"}" data-a="rolopen" aria-haspopup="dialog" aria-label="${esc(ROLX.t[rolL()]+(r.length?": "+r.map(rolTx).join(", "):""))}"><i></i><span>${esc(r.length?r.map(rolTx).join(" · "):ROLX.t[rolL()])}</span><i></i></button>`};
+const rolChapa=()=>{const r=rolGet();return `<button type="button" class="rolch${r.length?"":" vac"}" data-m="${chMet()}" data-a="rolopen" aria-haspopup="dialog" aria-label="${esc(ROLX.t[rolL()]+(r.length?": "+r.map(rolTx).join(", "):""))}"><i></i><span>${esc(r.length?r.map(rolTx).join(" · "):ROLX.t[rolL()])}</span><i></i></button>`};
 function rolSave(r){S.artist.role=r.slice(0,3).join(" · ");save();document.querySelectorAll(".rolch:not(.fijo)").forEach(c=>{const d=document.createElement("div");d.innerHTML=rolChapa();const n=d.firstChild;if(c.closest("#modal")){n.removeAttribute("data-a");n.tabIndex=-1}c.replaceWith(n)});
   const m=document.querySelector(".rolsh");if(!m)return;const g=rolGet(),on=g.map(rolI),full=g.length>=3;m.querySelectorAll("[data-a=roltog]").forEach(b=>{const y=on.includes(+b.dataset.v);b.classList.toggle("on",y);b.setAttribute("aria-pressed",y);b.disabled=full&&!y});
   const q=m.querySelector("#rolot");q.disabled=full&&!g.some(x=>rolI(x)<0)}
 function rolModal(m){const L=rolL(),ot=rolGet().find(x=>rolI(x)<0)||"";
-  m.innerHTML=`<div class="sheet rolsh"><div class="row" style="justify-content:space-between"><b>${ROLX.t[L]}</b><button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div><p class="mut">${ROLX.n[L]}</p><div class="rolpv">${rolChapa()}</div>
+  m.innerHTML=`<div class="sheet rolsh"><div class="row" style="justify-content:space-between"><b>${ROLX.t[L]}</b><button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div><p class="mut">${ROLX.n[L]}</p><div class="rolpv">${rolChapa()}</div>${chInfo()}
   <div class="rolg">${ROLG.map((g,n)=>`<h4>${esc(g[L])}</h4><div>${ROLES.map((x,i)=>x[6]===n?`<button type="button" class="pill" data-a="roltog" data-v="${i}">${esc(x[L])}</button>`:"").join("")}</div>`).join("")}
   <label class="fl">${ROLX.o[L]}<input id="rolot" maxlength="24" value="${esc(ot)}"></label></div><button class="pri" data-a="rolok">${ROLX.ok[L]}</button></div>`;
   const q=m.querySelector("#rolot");q.addEventListener("input",()=>{const v=q.value.replace(/·/g," ").trim(),b=rolGet().filter(x=>rolI(x)>=0);S.artist.rolok=1;rolSave(v&&b.length<3?b.concat(v):b)});rolSave(rolGet())}
@@ -4552,7 +4568,7 @@ function trChk(){
   if(nw.length&&!silent){rxPop(TXP*nw.length,false);setTimeout(()=>msg(t("trNew")+" · "+nw.map(x=>t("tr_"+x)).join(", ")),450)}
   return R;
 }
-function trQ(){clearTimeout(window._trT);window._trT=setTimeout(()=>{try{trChk()}catch(e){}},2200)}
+function trQ(){clearTimeout(window._trT);window._trT=setTimeout(()=>{try{trChk()}catch(e){}try{chChk()}catch(e){}},2200)}
 /* Si la sincronización termina sin que nadie escriba, cerrar igual:
    se espera a que esté lista y se hace la última comprobación. */
 (()=>{let n=0;const iv=setInterval(()=>{n++;try{stInit();
@@ -7325,7 +7341,7 @@ async function publish(show){
        trophies: republicar perfil y todas las canciones por un cambio
        de textura era la raíz de la lentitud de sincronización. */
     if(lastPayload&&a.pub){
-      const strip=x=>{const y=JSON.parse(JSON.stringify(x));if(y.prof&&y.prof.trophies)delete y.prof.trophies.tex;return JSON.stringify(y)};
+      const strip=x=>{const y=JSON.parse(JSON.stringify(x));if(y.prof&&y.prof.trophies){delete y.prof.trophies.tex;delete y.prof.trophies.mt}return JSON.stringify(y)};
       if(strip(P0)===strip(lastPayload)){
         const rT=await c.from("profiles").update({trophies:P0.prof.trophies,updated_at:new Date().toISOString()}).eq("user_id",UID);
         if(rT.error)throw rT.error;
@@ -8105,7 +8121,7 @@ function pubTrPayload(){const ok=new Set(trList().map(x=>x[0])),T=trSel();
   const relKnown=new Set((window.LZREL||[]).map(r=>r[0]));
   const feat=[...new Set(T.feat.filter(x=>ok.has(x)||relKnown.has(x)))].slice(0,5);
   const shown=[...new Set(T.shown.filter(x=>ok.has(x)).concat(feat.filter(x=>ok.has(x))))].slice(0,40);
-  const at={};shown.forEach(id=>{at[id]=S.st.tr[id]||0});return {shown,feat,at,tex:texPayload()}}
+  const at={};shown.forEach(id=>{at[id]=S.st.tr[id]||0});return {shown,feat,at,tex:texPayload(),mt:chMet()}}
 function pubExtraHTML(p,ents,ctr,col,relt){
   const T=(p.trophies&&typeof p.trophies==="object")?p.trophies:{},known=id=>!!trMeta(id);
   const shown=(Array.isArray(T.shown)?T.shown:[]).filter(known);
