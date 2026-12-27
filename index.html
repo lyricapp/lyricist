@@ -7036,6 +7036,7 @@ fMus:["Un enlace por línea, hasta 12","One link per line, up to 12","每行一�
 fSoc:["Opcional · se publican como máximo 6","Optional · up to 6 are published","选填 · 最多公开 6 个","اختياري · يُنشر 6 كحد أقصى","Opsional · maksimal 6 yang dipublikasikan","Facultatif · 6 publiés au maximum"],
 listenLs:["Enlaces para escucharla, uno por línea (opcional)","Links to listen, one per line (optional)","收听链接，每行一个（可选）","روابط للاستماع، رابط في كل سطر (اختياري)","Tautan untuk mendengarkan, satu per baris (opsional)","Liens pour l’écouter, un par ligne (facultatif)"],
 plT:["Escuchar en…","Listen on…","收听平台…","استمع على…","Dengarkan di…","Écouter sur…"],
+dkMin:["Minimizar","Minimize","最小化","تصغير","Kecilkan","Réduire"],dkFix:["Fijar arriba","Keep on top","固定在顶部","تثبيت في الأعلى","Sematkan di atas","Garder en haut"],
 plHere:["Suena aquí","Plays here","在此播放","يعمل هنا","Diputar di sini","S’écoute ici"],
 plAcct:["Suena aquí · entera con tu cuenta","Plays here · in full with your account","在此播放 · 登录后可听完整版","يعمل هنا · كاملة بحسابك","Diputar di sini · lengkap dengan akunmu","S’écoute ici · en entier avec ton compte"],
 plOut:["Se abre en su app o web","Opens in its app or site","在其应用或网站中打开","يفتح في تطبيقه أو موقعه","Terbuka di aplikasi atau situsnya","S’ouvre dans son appli ou site"],
@@ -7651,7 +7652,7 @@ function listenHTML(s){
   const L=(Array.isArray(s.links)&&s.links.length?s.links:[s.link]).map(safeUrl).filter(Boolean).slice(0,12);
   const own=s.audio&&s.audio.path?`<div class="plw"><button class="plr" type="button" data-own="1"><span class="pli">${icn("note")}</span><span class="sm1"><b>Lyricist</b><span class="mut">${E(px("saHere"))} · ${saMin(s.audio.dur)}</span></span><i class="plb bplay" data-bp="song-${E(s.song_id)}">${icn("play")}</i></button></div>`:"";
   if(own&&!L.length)return `<div class="card plst sol">${own}</div>`;
-  if(!L.length)return "";if(L.length===1&&!own){const e=embedOf(L[0]);return e?`<div class="pldk"><div class="card pubm">${frame(e)}</div></div>${e.open?spFoot(e):""}`:playerHTML(L[0])}
+  if(!L.length)return "";if(L.length===1&&!own){const e=embedOf(L[0]);return e?`<div class="pldk">${dkHTML(e)}</div>${e.open?spFoot(e):""}`:playerHTML(L[0])}
   const R=L.map(u=>({u,p:plOf(u),e:embedOf(u)})).sort((a,b)=>(!!b.e-!!a.e)||a.p.i-b.p.i);
   const row=({u,p,e})=>{const acct=e&&(p.k==="sp"||p.k==="am"),in_=`<span class="pli">${p.k?socSvg(p.k):icn("wave")}</span><span class="sm1"><b>${E(p.n)}</b><span class="mut">${E(px(!e?"plOut":acct?"plAcct":"plHere"))}</span></span>`;
     return e?`<div class="plw"><button class="plr" type="button" aria-expanded="false" data-pl="${E(u)}">${in_}<i class="plb">${icn("play")}</i></button></div>`
@@ -7659,16 +7660,59 @@ function listenHTML(s){
   const nm=[...new Set((own?["Lyricist"]:[]).concat(R.map(x=>x.p.n)))];
   return `<div class="pldk fijo" hidden></div><div class="plft"></div><details class="card plst" data-nm="${E(nm.slice(0,3).join(" · "))}${nm.length>3?" +"+(nm.length-3):""}"><summary><span class="pli">${icn("wave")}</span><span class="sm1"><b>${E(px("plT"))}</b><span class="mut">${E(nm.slice(0,3).join(" · "))}${nm.length>3?" +"+(nm.length-3):""}</span></span>${icn("next","plc")}</summary><div class="pls">${own}${R.map(row).join("")}</div></details>`;
 }
-const plShut=root=>{const d=root.closest(".pvin")||root,k=d.querySelector(".pldk[hidden],.pldk.fijo"),f=d.querySelector(".plft");if(!f)return;k.hidden=true;k.innerHTML=f.innerHTML="";
+/* Puente con el reproductor de la plataforma: suena en su recuadro, siempre a la
+   vista, pero nuestro reproductor lo maneja con los mandos que cada una publica
+   (mensajes al iframe, sin cargar código suyo en la app). Se porta como un <audio>
+   para mediaOwn. Si la plataforma no contesta, queda solo su recuadro.
+   YouTube no permite ocultar el vídeo ni quedarse solo con el sonido. */
+const EMB={
+  YouTube:{o:/^https:\/\/www\.youtube(-nocookie)?\.com$/,src:u=>u+(u.includes("?")?"&":"?")+"enablejsapi=1&playsinline=1&origin="+encodeURIComponent(location.origin),
+    hi:w=>w({event:"listening",id:1,channel:"widget"}),cmd:(w,f,...a)=>w({event:"command",func:f,args:a}),
+    on(d,m){const i=d.info;if(!i||typeof i!=="object")return;const st=i.playerState;m._up({p:st===1?false:st===2||st===0?true:undefined,t:i.currentTime,d:i.duration,end:st===0})},
+    play(w){this.cmd(w,"playVideo")},pause(w){this.cmd(w,"pauseVideo")},seek(w,t){this.cmd(w,"seekTo",t,true)},vol(w,v){this.cmd(w,"setVolume",Math.round(v*100))},rate(w,r){this.cmd(w,"setPlaybackRate",r)}},
+  SoundCloud:{o:/^https:\/\/w\.soundcloud\.com$/,
+    hi:w=>["ready","play","pause","finish","playProgress","seek"].forEach(v=>w({method:"addEventListener",value:v})),
+    on(d,m,w){const v=d.value||{},t=v.currentPosition!=null?v.currentPosition/1000:undefined;
+      if(d.method==="ready"){this.hi(w);w({method:"getDuration"})}else if(d.method==="getDuration")m._up({d:d.value/1000});
+      else if(d.method==="play"||d.method==="playProgress"){if(!(m.duration>0))w({method:"getDuration"});m._up({p:false,t})}
+      else if(d.method==="pause")m._up({p:true,t});else if(d.method==="seek")m._up({t});else if(d.method==="finish")m._up({p:true,end:true})},
+    play:w=>w({method:"play"}),pause:w=>w({method:"pause"}),seek:(w,t)=>w({method:"seekTo",value:Math.round(t*1000)}),vol:(w,v)=>w({method:"setVolume",value:Math.round(v*100)})}};
+let emb=null;
+function emEnd(){const m=emb;if(!m)return;emb=null;m._off();m.paused=true;if(XT===m)xEnd();if(mOwn===m)mOwn=null}
+function emOwn(f,e,s,go){
+  emEnd();const D=EMB[e.k];if(!D)return;
+  const m=new EventTarget(),k=f.closest(".pldk"),w=o=>{try{f.contentWindow.postMessage(D.raw?o:JSON.stringify(o),"*")}catch(x){}};
+  let cur=0,at=0,vo=1,mu=false,ra=1,live=false,n=0;const fire=x=>m.dispatchEvent(new Event(x));
+  Object.assign(m,{paused:true,duration:NaN,loop:false,readyState:4,_xt:{name:s.title||e.k,cover:s.cover||"",genre:s.genre||""},
+    play(){D.play(w,m);return Promise.resolve()},pause(){D.pause(w,m)},
+    _up(x){live=true;if(x.d>0&&x.d!==m.duration){m.duration=x.d;fire("loadedmetadata")}
+      if(x.t>=0){cur=x.t;at=performance.now()}
+      if(x.end){if(!m.paused){cur=0;m.paused=true;fire("ended");if(m.loop){D.seek(w,0,m);m.play()}}return}
+      if(x.p===undefined||x.p===m.paused)return;
+      if(x.p){if(!(x.t>=0))cur=m.currentTime;m.paused=true;fire("pause")}else{at=performance.now();m.paused=false;if(e.k!=="YouTube")k.classList.remove("fijo");fire("play")}}});
+  Object.defineProperties(m,{currentTime:{get:()=>m.paused?cur:Math.min(m.duration||1e9,cur+(performance.now()-at)/1000*ra),set:v=>{cur=v;at=performance.now();D.seek(w,v,m);fire("seeked")}},
+    playbackRate:{get:()=>ra,set:v=>{if(D.rate){cur=m.currentTime;at=performance.now();ra=v;D.rate(w,v)}}},
+    volume:{get:()=>vo,set:v=>{if(v===vo)return;vo=v;D.vol&&D.vol(w,mu?0:v)}},muted:{get:()=>mu,set:v=>{v=!!v;if(v===mu)return;mu=v;D.vol&&D.vol(w,v?0:vo)}}});
+  const on=ev=>{if(ev.source!==f.contentWindow||!D.o.test(ev.origin))return;let d=ev.data;if(typeof d==="string")try{d=JSON.parse(d)}catch(x){return}if(!d||typeof d!=="object")return;
+    if(!live){live=true;clearInterval(iv);if(go)m.play()}D.on(d,m,w)};
+  /* saluda hasta que conteste */
+  const iv=setInterval(()=>{if(++n>40||!f.isConnected){clearInterval(iv);return}D.hi(w)},300);
+  const mo=new MutationObserver(()=>{if(!f.isConnected&&emb===m)emEnd()});mo.observe(document.body,{childList:true});
+  addEventListener("message",on);m._off=()=>{clearInterval(iv);mo.disconnect();removeEventListener("message",on)};
+  mediaOwn(m,m._xt.name);emb=m}
+const dkHTML=e=>{const D=EMB[e.k];return `<div class="card pubm">${frame(D&&D.src?Object.assign({},e,{src:D.src(e.src)}):e)}</div><button class="dkm" type="button" aria-label="${E(px("dkMin"))}"><span>${icn("down")}</span></button>`};
+document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest(".dkm");if(!b)return;const l=b.parentNode.classList.toggle("libre");b.setAttribute("aria-label",px(l?"dkFix":"dkMin"))});
+const plShut=root=>{const d=root.closest(".pvin")||root,k=d.querySelector(".pldk"),f=d.querySelector(".plft");if(!f)return;emEnd();k.hidden=true;k.className="pldk fijo";k.innerHTML=f.innerHTML="";
   root.querySelectorAll('.plr[aria-expanded="true"]').forEach(b=>b.setAttribute("aria-expanded","false"));const m=root.querySelector("summary .mut");if(m)m.textContent=root.dataset.nm};
 document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest(".plr[data-pl]");if(!b)return;
   const L=b.closest(".plst"),was=b.getAttribute("aria-expanded")==="true";plShut(L);if(was)return;
   try{if(playing)pause();lyricAuPause()}catch(e){}
   const e=embedOf(b.dataset.pl),d=L.closest(".pvin"),k=d.querySelector(".pldk");
-  b.setAttribute("aria-expanded","true");k.innerHTML=`<div class="card pubm">${frame(e)}</div>`;k.hidden=false;if(e.open)d.querySelector(".plft").innerHTML=spFoot(e);
+  b.setAttribute("aria-expanded","true");k.innerHTML=dkHTML(e);k.hidden=false;if(e.open)d.querySelector(".plft").innerHTML=spFoot(e);
+  emOwn(k.querySelector("iframe"),e,L.closest("#publ")._s||{},true);
   L.querySelector("summary .mut").textContent=b.querySelector("b").textContent;L.open=false});
 /* un solo enlace: se fija al tocar su reproductor, no antes */
-addEventListener("blur",()=>setTimeout(()=>{const f=document.activeElement,k=f&&f.tagName==="IFRAME"&&f.closest(".pldk");if(!k)return;k.classList.add("fijo");try{if(playing)pause();lyricAuPause()}catch(e){}},0));
+addEventListener("blur",()=>setTimeout(()=>{const f=document.activeElement,k=f&&f.tagName==="IFRAME"&&f.closest(".pldk");if(!k||k.dataset.t)return;k.dataset.t=1;if(!emb||emb.paused)k.classList.add("fijo");try{if(playing)pause();lyricAuPause()}catch(e){}},0));
 const HEX="#f0b46a";
 function lyricHTML(tx,rx){
   return String(tx||"").replace(/\r/g,"").split("\n").map((ln,i)=>{
@@ -7691,7 +7735,7 @@ function bindRx(root,ctx){
 }
 function openLyric(s,col,dir,ctx){
   const old=document.getElementById("publ");if(old)old.remove();
-  const el=document.createElement("div");el.id="publ";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");if(dir)el.dir=dir;
+  const el=document.createElement("div");el.id="publ";el._s={title:s.title,genre:s.genre,cover:cov(s)};el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");if(dir)el.dir=dir;
   const meta=[s.coauthor_handle&&window.pcWith?pcWith(s.coauthor_handle):"",s.genre,s.music_key,s.bpm?s.bpm+" BPM":""].filter(Boolean);
   el.innerHTML=`<div class="pvin"><div class="pubtop"><button class="ib" id="publx" aria-label="${px("back")}">${icn("back","flip")}</button>${ctx&&!(typeof UID!=="undefined"&&UID===ctx.owner)?`<button class="ib favb${window.favHas&&favHas(ctx)?" on":""}" id="publfav" aria-label="${t("favSave")}" aria-pressed="${window.favHas&&favHas(ctx)?"true":"false"}">${icn("star")}</button>`:"<span></span>"}</div>
   <div class="card hc publh" style="--sc:${col}"><span class="cbw"><i style="background-image:url(${cov(s)})"></i></span><span class="tile big" style="background:center/cover url(${cov(s)})"></span><h2>${E(s.title||t("untitled"))}</h2>${meta.length?`<div class="pfm">${meta.map(x=>`<span>${E(x)}</span>`).join("")}</div>`:""}</div>
@@ -7702,6 +7746,7 @@ function openLyric(s,col,dir,ctx){
   document.body.appendChild(el);try{window.ix2LyricHook&&window.ix2LyricHook(el,s,ctx)}catch(e){}el.classList.add("in");
   const close=()=>scrOut(el);
   el.querySelector("#publx").onclick=close;
+  {const f=el.querySelector(".pldk:not([hidden]) iframe"),e=f&&embedOf((Array.isArray(s.links)&&s.links[0])||s.link);if(e)emOwn(f,e,el._s,false)}
   const fv=el.querySelector("#publfav");if(fv&&window.favBind)favBind(fv,ctx);
   if(ctx)bindRx(el,ctx);
   const ow=el.querySelector("[data-own]");if(ow){ow.onclick=()=>saPlay(s.song_id,s.audio.path,s.title,(ctx&&ctx.name)||s.by||"",s.cover);try{lyricAuSync()}catch(e){}}

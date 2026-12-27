@@ -4445,7 +4445,12 @@ html:root[data-theme] body[data-view="settings"]:not(#_a):not(#_b):not(#_c) #app
 .plst .plb .i{width:16px;height:16px}
 .plr[aria-expanded="true"] .plb{box-shadow:0 0 0 3px rgba(255,199,122,.3),0 0 14px rgba(255,178,92,.5)}
 .pldk{margin:0 0 12px}.pldk[hidden]{display:none}#publ .pldk .pubm{margin:0!important}
-.pldk.fijo{position:sticky;top:-12px;z-index:5}
+.pldk{position:relative}.pldk.fijo:not(.libre){position:sticky;top:-12px;z-index:5}
+/* minimizar: deja de seguirte; nunca encima del reproductor ajeno */
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #publ .dkm{display:none;position:absolute;inset-inline-end:14px;top:100%;width:52px;height:44px;padding:0;margin:0;place-items:start center;border:0!important;background:none!important;box-shadow:none!important;color:#ffe6c4!important}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #publ .pldk.fijo .dkm{display:grid}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #publ .dkm::before,html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #publ .dkm::after{content:none!important}
+.dkm span{display:grid;place-items:center;width:46px;height:24px;border-radius:0 0 14px 14px;background:#3a1c08}.dkm .i{width:18px;height:18px;transform:rotate(180deg)}.libre .dkm .i{transform:none}
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #publ .pldk .pubm{border:0!important;box-shadow:none!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:20px!important}
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #publ .pldk .pubm::before,html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #publ .pldk .pubm::after{content:none!important}
 /* apaisado: taparía la letra */
