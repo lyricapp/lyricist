@@ -2397,9 +2397,6 @@ async function audSync(){
   if(!sb){if(_audSyncWait<10){_audSyncWait++;setTimeout(()=>audSync(),3000)}return}
   if(!navigator.onLine){addEventListener("online",()=>audSync(),{once:true});return}
   _audSyncDone=true;
-  /* Una sola vez por dispositivo, la cuenta fundadora fija el CORS del
-     contenedor de beats para los orígenes de Lyricist y su preview. */
-  try{if(window.lgFounder&&lgFounder()&&!localStorage.getItem("lyricist-r2-cors")){r2Call({action:"cors"}).then(()=>localStorage.setItem("lyricist-r2-cors","1")).catch(()=>{})}}catch(e){}
   let shown=false,showT=null;
   try{
     await idbMigrate();
