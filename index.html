@@ -7657,9 +7657,9 @@ function listenHTML(s){
     return e?`<div class="plw"><button class="plr" type="button" aria-expanded="false" data-pl="${E(u)}">${in_}<i class="plb">${icn("play")}</i></button></div>`
       :`<div class="plw"><a class="plr" href="${E(u)}" target="_blank" rel="noopener noreferrer nofollow">${in_}${icn("next","flip")}</a></div>`};
   const nm=[...new Set((own?["Lyricist"]:[]).concat(R.map(x=>x.p.n)))];
-  return `<div class="pldk on" hidden></div><div class="plft"></div><details class="card plst" data-nm="${E(nm.slice(0,3).join(" · "))}${nm.length>3?" +"+(nm.length-3):""}"><summary><span class="pli">${icn("wave")}</span><span class="sm1"><b>${E(px("plT"))}</b><span class="mut">${E(nm.slice(0,3).join(" · "))}${nm.length>3?" +"+(nm.length-3):""}</span></span>${icn("next","plc")}</summary><div class="pls">${own}${R.map(row).join("")}</div></details>`;
+  return `<div class="pldk fijo" hidden></div><div class="plft"></div><details class="card plst" data-nm="${E(nm.slice(0,3).join(" · "))}${nm.length>3?" +"+(nm.length-3):""}"><summary><span class="pli">${icn("wave")}</span><span class="sm1"><b>${E(px("plT"))}</b><span class="mut">${E(nm.slice(0,3).join(" · "))}${nm.length>3?" +"+(nm.length-3):""}</span></span>${icn("next","plc")}</summary><div class="pls">${own}${R.map(row).join("")}</div></details>`;
 }
-const plShut=root=>{const d=root.closest(".pvin")||root,k=d.querySelector(".pldk[hidden],.pldk.on"),f=d.querySelector(".plft");if(!f)return;k.hidden=true;k.innerHTML=f.innerHTML="";
+const plShut=root=>{const d=root.closest(".pvin")||root,k=d.querySelector(".pldk[hidden],.pldk.fijo"),f=d.querySelector(".plft");if(!f)return;k.hidden=true;k.innerHTML=f.innerHTML="";
   root.querySelectorAll('.plr[aria-expanded="true"]').forEach(b=>b.setAttribute("aria-expanded","false"));const m=root.querySelector("summary .mut");if(m)m.textContent=root.dataset.nm};
 document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest(".plr[data-pl]");if(!b)return;
   const L=b.closest(".plst"),was=b.getAttribute("aria-expanded")==="true";plShut(L);if(was)return;
@@ -7668,7 +7668,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.clos
   b.setAttribute("aria-expanded","true");k.innerHTML=`<div class="card pubm">${frame(e)}</div>`;k.hidden=false;if(e.open)d.querySelector(".plft").innerHTML=spFoot(e);
   L.querySelector("summary .mut").textContent=b.querySelector("b").textContent;L.open=false});
 /* un solo enlace: se fija al tocar su reproductor, no antes */
-addEventListener("blur",()=>setTimeout(()=>{const f=document.activeElement,k=f&&f.tagName==="IFRAME"&&f.closest(".pldk");if(!k)return;k.classList.add("on");try{if(playing)pause();lyricAuPause()}catch(e){}},0));
+addEventListener("blur",()=>setTimeout(()=>{const f=document.activeElement,k=f&&f.tagName==="IFRAME"&&f.closest(".pldk");if(!k)return;k.classList.add("fijo");try{if(playing)pause();lyricAuPause()}catch(e){}},0));
 const HEX="#f0b46a";
 function lyricHTML(tx,rx){
   return String(tx||"").replace(/\r/g,"").split("\n").map((ln,i)=>{
