@@ -2028,7 +2028,18 @@ if(S.sord)V.ord=S.sord;if(S.alfOrd)V.alfOrd=S.alfOrd;if(S.filt){V.color=S.filt.c
 const song=()=>S.songs.find(s=>s.id===V.id)||(window.PC?PC.get(V.id):null);
 const sheet=()=>{const s=song();return s.sheets[V.sheet]||s.sheets[0]};
 const newSheet=(ty)=>({id:uid(),type:ty||"lyric",text:"",style:{font:ty==="score"?"Mono":"Sans",size:20,color:"",bold:false}});
-const touch=()=>{const s=song();if(!s)return;s.updated=Date.now();if(s._pc){window.PC&&PC.saveSoon(s);window.pcSaveLocal&&pcSaveLocal(s)}else save()};
+/* Fecha de creación: las canciones nuevas guardan la suya (created) y no cambia. De las que ya estaban no se sabe; se guarda
+   una vez (cb) la huella más antigua que tengan: última edición conocida, tomas o versiones. */
+const nacE=s=>Math.min(...[s.updated,...(s.takes||[]).map(x=>x&&x.created),...(s.sheets||[]).flatMap(h=>((h&&h.ver)||[]).map(v=>v.t))].filter(x=>+x>1.5e12),Date.now());
+/* La fecha que vale es la del servidor (tabla song_births): la pone él al recibir la canción y desde la app solo se lee. La
+   de aquí se enseña mientras aún no ha llegado. previa: ya existía antes de haber fechas protegidas. */
+const NACS={u:"",t:0,m:new Map()},nacS=id=>typeof UID!=="undefined"&&NACS.u===UID?NACS.m.get(id):null;
+async function nacLoad(id){if(GUEST||typeof UID==="undefined"||!UID||!window.lyricSB||nacS(id)||(NACS.u===UID&&Date.now()-NACS.t<15000))return;const u=UID;if(NACS.u!==u)NACS.m=new Map();NACS.u=u;NACS.t=Date.now();
+  try{let q=window.lyricSB.from("song_births").select("song_id,born_at,previa").eq("user_id",u);if(id)q=q.eq("song_id",String(id));else q=q.order("born_at",{ascending:false}).limit(1000);const {data,error}=await q;if(error||!Array.isArray(data)||UID!==u)return;
+    data.forEach(r=>{const t=Date.parse(r.born_at);if(t)NACS.m.set(r.song_id,{t,p:!!r.previa})});const e=document.querySelector(".nac"),x=song();if(e&&x)e.textContent=nacTx(x)}catch(e){}}
+const nacTx=s=>{const sv=nacS(s.id),a=sv?(sv.p?0:sv.t):+s.created||0,L6=(S.lang|0)>=0&&(S.lang|0)<6?S.lang|0:0,d=new Date(a||(sv?sv.t:0)||+s.cb||nacE(s));let x;try{x=d.toLocaleString(["es","en","zh","ar","id","fr"][L6],a?{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"}:{day:"numeric",month:"long",year:"numeric"})}catch(e){x=d.toLocaleString()}
+  return (a?["Creada el {d}","Created {d}","创建于 {d}","أُنشئت في {d}","Dibuat {d}","Créée le {d}"]:["Creada antes del {d}","Created before {d}","创建于 {d} 之前","أُنشئت قبل {d}","Dibuat sebelum {d}","Créée avant le {d}"])[L6].replace("{d}",x)+(sv?[" · fecha protegida"," · protected date"," · 日期受保护"," · تاريخ محمي"," · tanggal terlindungi"," · date protégée"][L6]:"")};
+const touch=()=>{const s=song();if(!s)return;if(!s.created&&!s.cb&&!s._pc)s.cb=nacE(s)+1;s.updated=Date.now();if(s._pc){window.PC&&PC.saveSoon(s);window.pcSaveLocal&&pcSaveLocal(s)}else save()};
 const fname=id=>{const f=S.folders.find(x=>x.id===id);return f?f.name:""};
 const info=()=>{const s=song();s.info=s.info||{};return s.info};
 const dots2=(a,id,cur,k)=>{const c=cur&&PAL().includes(cur)?cur:"";return `<button class="pill xs tgb${c?" set":""}" data-a="labbub" data-v="${k}" data-id="${id}" style="--tc:${c||"var(--ac)"}">${c?`<i class="tgd"></i>`:ic("tag")}<span>${c&&lbl(c)?esc(lbl(c)):t("tagOne")}</span></button>`};
@@ -3681,7 +3692,7 @@ const CHX={f:["{a} de {b} para {m}","{a} of {b} to {m}","{a}/{b}，下一级：{
  v:["Si tu perfil es público, el metal también se ve ahí.","If your profile is public, the metal shows there too.","如果你的主页是公开的，金属也会显示在那里。","إذا كان ملفك عامًا فسيظهر المعدن فيه أيضًا.","Jika profilmu publik, logamnya juga tampil di sana.","Si ton profil est public, le métal s’y voit aussi."],
  u:["Tu chapa sube a {m}","Your plate is now {m}","你的铭牌升级为{m}","ارتقت لوحتك إلى {m}","Pelatmu naik ke {m}","Ta plaque passe à {m}"]};
 const chPt=()=>{stInit();hmBase();const D=S.st.d,H=S.st.h||{};let d=0,n=0;Object.keys(D).forEach(k=>{if(k<HMD&&D[k]>=10)d++});Object.keys(H).forEach(k=>{if(k>=HMD&&H[k]>=10)d++});
-  const vis=new Set();S.songs.forEach(x=>{const k=+((x.info||{}).status)||0,pu=!!x.pub||k===3;if(k<2&&!pu)return;const tx=(x.sheets||[]).filter(h=>(h.type||"lyric")!=="score"&&h.text).map(h=>h.text).join("\n"),w=hmW(tx),f=[...new Set(w)].sort().join(" ");if(new Set(w).size<20||vis.has(f)||!hmSong(x))return;vis.add(f);n+=pu?8:3});return d+Math.min(n,2*d)};
+  const vis=new Set();S.songs.forEach(x=>{const k=+((x.info||{}).status)||0,pu=!!x.pub||k===3;if(k<2&&!pu||Date.now()-((nacS(x.id)||{}).t&&!nacS(x.id).p?nacS(x.id).t:+x.created||0)<72e6)return;const tx=(x.sheets||[]).filter(h=>(h.type||"lyric")!=="score"&&h.text).map(h=>h.text).join("\n"),w=hmW(tx),f=[...new Set(w)].sort().join(" ");if(new Set(w).size<20||vis.has(f)||!hmSong(x))return;vis.add(f);n+=pu?8:3});return d+Math.min(n,2*d)};
 const chDe=n=>{let k=0;CHP.forEach((v,i)=>{if(n>=v)k=i});return k},chOk=v=>Number.isInteger(v)&&v>=0&&v<=5?v:0;
 const chMet=()=>Math.max(chOk((S.st||{}).ch),chDe(chPt()));
 /* al subir de metal: se guarda y se avisa; la primera vez, en silencio */
@@ -3810,7 +3821,7 @@ function infoCard(){
   ${song()._pc?"":`<label class="fl">${t("status")}<select data-c="status">${[0,1,2,3].map(i=>`<option value="${i}"${i===(+I.status||0)?" selected":""}>${t("st"+i)}</option>`).join("")}</select></label>
   ${+I.status===3?`<div class="pubg"><div class="cap">${ic("send")}${t("pubT")} <span class="mut">· ${t("pubHint")}</span></div>${f("isrc","isrc")}${f("upc","upc")}</div>`:""}`}
   ${song()._pc?"":`<label class="fl">${t("folders")}<select data-c="smove" data-id="${song().id}"><option value="">${t("none")}</option>${S.folders.map(x=>`<option value="${x.id}"${x.id===song().folder?" selected":""}>${esc(x.name)}</option>`).join("")}</select></label>`}
-  <label class="fl">${t("notes")}<textarea class="nt" data-i="info:notes">${esc(I.notes||"")}</textarea></label>
+  <label class="fl">${t("notes")}<textarea class="nt" data-i="info:notes">${esc(I.notes||"")}</textarea></label>${song()._pc?"":`<p class="mut nac">${(setTimeout(()=>{const x=song();x&&V.pn==="info"&&nacLoad(x.id)},0),esc(nacTx(song())))}</p>`}
   ${l?`<p class="mut">${l.bpm||"–"} BPM · ${esc(l.key||"–")}</p>`:""}
   </div>`;
 }
@@ -4599,7 +4610,7 @@ function trChk(){
   if(nw.length&&!silent){rxPop(TXP*nw.length,false);setTimeout(()=>msg(t("trNew")+" · "+nw.map(x=>t("tr_"+x)).join(", ")),450)}
   return R;
 }
-function trQ(){clearTimeout(window._trT);window._trT=setTimeout(()=>{try{trChk()}catch(e){}try{chChk()}catch(e){}},2200)}
+function trQ(){clearTimeout(window._trT);window._trT=setTimeout(()=>{try{trChk()}catch(e){}try{nacLoad().then(chChk,chChk)}catch(e){}},2200)}
 /* Si la sincronización termina sin que nadie escriba, cerrar igual:
    se espera a que esté lista y se hace la última comprobación. */
 (()=>{let n=0;const iv=setInterval(()=>{n++;try{stInit();
@@ -5764,14 +5775,14 @@ const EDC={
   afdel:id=>{const f=S.libFolders.find(x=>x.id===id);if(!f)return;S.libFolders=S.libFolders.filter(x=>x.id!==id);S.lib.forEach(l=>{if(l.folder===id)l.folder=""});save();V.alf=null;render()},
   afnew:id=>{const f={id:uid(),name:t("newAudioFolder"),color:AFPAL[S.libFolders.length%AFPAL.length]};S.libFolders.push(f);const l=S.lib.find(x=>x.id===id);if(l)l.folder=f.id;V.afOpen=null;save();render();msg(t("added"))},
   afmove:(id,v)=>{const l=S.lib.find(x=>x.id===id);if(!l)return;l.folder=v||"";V.afOpen=null;save();render()},
-sdup:id=>{const s=S.songs.find(x=>x.id===id);if(!s)return;const d=JSON.parse(JSON.stringify(s));d.id=uid();d.title=(s.title||t("untitled"))+" "+t("copySuffix");d.updated=Date.now();S.songs.unshift(d);save();render();msg(t("duplicate"))},
+sdup:id=>{const s=S.songs.find(x=>x.id===id);if(!s)return;const d=JSON.parse(JSON.stringify(s));d.id=uid();d.title=(s.title||t("untitled"))+" "+t("copySuffix");d.created=d.updated=Date.now();delete d.cb;S.songs.unshift(d);save();render();msg(t("duplicate"))},
 scopy:id=>{V.clip={type:"song",id,mode:"copy"};render();msg(t("copyAct"))},
 scut:id=>{V.clip={type:"song",id,mode:"cut"};render();msg(t("cutAct"))},
 spaste:()=>{if(!V.clip)return;const s=S.songs.find(x=>x.id===V.clip.id);if(!s){V.clip=null;render();return}const tgt=(V.lf&&V.lf!=="none")?V.lf:"";
   if(V.clip.mode==="cut"){s.folder=tgt;s.updated=Date.now()}
-  else{const d=JSON.parse(JSON.stringify(s));d.id=uid();d.title=(s.title||t("untitled"))+" "+t("copySuffix");d.folder=tgt;d.updated=Date.now();S.songs.unshift(d)}
+  else{const d=JSON.parse(JSON.stringify(s));d.id=uid();d.title=(s.title||t("untitled"))+" "+t("copySuffix");d.folder=tgt;d.created=d.updated=Date.now();delete d.cb;S.songs.unshift(d)}
   V.clip=null;save();render();msg(t("pasted"))},
-fdup:id=>{const f=S.folders.find(x=>x.id===id);if(!f)return;const nf={id:uid(),name:f.name+" "+t("copySuffix"),color:f.color,tag:f.tag};S.folders.push(nf);S.songs.filter(x=>x.folder===id).forEach(s=>{const d=JSON.parse(JSON.stringify(s));d.id=uid();d.folder=nf.id;d.updated=Date.now();S.songs.unshift(d)});save();V.lf=nf.id;render();msg(t("duplicate"))},
+fdup:id=>{const f=S.folders.find(x=>x.id===id);if(!f)return;const nf={id:uid(),name:f.name+" "+t("copySuffix"),color:f.color,tag:f.tag};S.folders.push(nf);S.songs.filter(x=>x.folder===id).forEach(s=>{const d=JSON.parse(JSON.stringify(s));d.id=uid();d.folder=nf.id;d.created=d.updated=Date.now();delete d.cb;S.songs.unshift(d)});save();V.lf=nf.id;render();msg(t("duplicate"))},
   aftoggle:(id,v)=>{V.afOpen=V.afOpen===v?null:v;render()},
   alffp:()=>{V.alfFp=!V.alfFp;render()},
   alftype:(id,v)=>{V.alfType=v;render()},
@@ -6152,12 +6163,12 @@ function restoreTrash(id){
   else if(it.kind==="audio"){S.lib.push(d);(it.links||[]).forEach(([sid,sl])=>{const s=S.songs.find(x=>x.id===sid);if(s&&!s.beats[sl])s.beats[sl]=d.id})}
   else if(it.kind==="take"){
     let s=S.songs.find(x=>x.id===it.songId);
-    if(!s){s={id:uid(),title:t("restored"),folder:"",color:"",beats:[null,null,null],sheets:[newSheet()],updated:Date.now()};S.songs.push(s)}
+    if(!s){s={id:uid(),title:t("restored"),folder:"",color:"",beats:[null,null,null],sheets:[newSheet()],created:Date.now(),updated:Date.now()};S.songs.push(s)}
     s.takes=s.takes||[];s.takes.splice(Math.min(it.idx||0,s.takes.length),0,d);s.updated=Date.now();
   }
   else if(it.kind==="sheet"){
     let s=S.songs.find(x=>x.id===it.songId);
-    if(!s){s={id:uid(),title:t("restored"),folder:"",color:"",beats:[null,null,null],sheets:[],updated:Date.now()};S.songs.push(s)}
+    if(!s){s={id:uid(),title:t("restored"),folder:"",color:"",beats:[null,null,null],sheets:[],created:Date.now(),updated:Date.now()};S.songs.push(s)}
     const at=Math.min(it.idx,s.sheets.length);s.sheets.splice(at,0,d);s.updated=Date.now();if(V.name==="song"&&V.id===s.id)V.sheet=at;
   }
   save();render();
@@ -6294,7 +6305,7 @@ location.reload()},
   scat:(id,v)=>{V.sset=v;V.sdir="in";render();scrollTo(0,0)},
   sback:()=>{V.sset=null;V.sdir="back";render();scrollTo(0,0)},
   menu:()=>{V.menu=!V.menu;document.body.classList.toggle("mnu",!!V.menu);bar()},
-  newsong:()=>{const s={id:uid(),title:t("newsong"),folder:V.name==="web"&&S.folders.some(f=>f.id===V.lf)?V.lf:"",color:"",beats:[null,null,null],sheets:[newSheet()],updated:Date.now()};S.songs.push(s);save();openSong(s.id)},
+  newsong:()=>{const s={id:uid(),title:t("newsong"),folder:V.name==="web"&&S.folders.some(f=>f.id===V.lf)?V.lf:"",color:"",beats:[null,null,null],sheets:[newSheet()],created:Date.now(),updated:Date.now()};S.songs.push(s);save();openSong(s.id)},
   newfolder:()=>{const f={id:uid(),name:t("newfolder"),color:PAL()[S.folders.length%(PAL().length||1)]||"#f0b46a"};S.folders.push(f);save();V.name="web";V.q="";V.lf=f.id;V.menu=false;render();scrollTo(0,0)},
   tog:id=>{
     const ids=[V.open,id].filter((x,i,a)=>x&&a.indexOf(x)===i&&S.songs.some(q=>q.id===x)&&document.querySelector(`.card[data-id="${x}"]`)),H={};
@@ -6329,7 +6340,7 @@ location.reload()},
   fsm:()=>{const st=sheet().style;st.size=Math.max(16,st.size-2);touch();styleTA()},
   fsp:()=>{const st=sheet().style;st.size=Math.min(36,st.size+2);touch();styleTA()},
   info:()=>{A.pn(null,"info")},
-  pn:(id,v)=>{V.pn=V.pn===v?"":v;document.querySelectorAll(".pnl").forEach(x=>x.hidden=x.id!=="p-"+V.pn);{const p=V.pn&&!RMQ.matches&&document.getElementById("p-"+V.pn);if(p)p.animate([{opacity:0,transform:"translateY(-6px)"},{opacity:1,transform:"none"}],{duration:MO.f,easing:MO.ease})}fondo();document.querySelectorAll('[data-a="pn"]').forEach(x=>x.classList.toggle("on",x.dataset.v===V.pn));if(V.pn==="rhyme"){rhUpd();rxUI()}},
+  pn:(id,v)=>{V.pn=V.pn===v?"":v;if(V.pn==="info"){const x=song();x&&!x._pc&&nacLoad(x.id)}document.querySelectorAll(".pnl").forEach(x=>x.hidden=x.id!=="p-"+V.pn);{const p=V.pn&&!RMQ.matches&&document.getElementById("p-"+V.pn);if(p)p.animate([{opacity:0,transform:"translateY(-6px)"},{opacity:1,transform:"none"}],{duration:MO.f,easing:MO.ease})}fondo();document.querySelectorAll('[data-a="pn"]').forEach(x=>x.classList.toggle("on",x.dataset.v===V.pn));if(V.pn==="rhyme"){rhUpd();rxUI()}},
   ins:(id,v)=>{const ta=$("#ta"),x=ta.value;if(!ED.sel)edSet(x.length,x.length);const i=ta.selectionStart,tag=(i&&x[i-1]!=="\n"?"\n":"")+"["+t(v)+(buf?" "+fmt(now()):"")+"]\n";
     ta.value=x.slice(0,i)+tag+x.slice(ta.selectionEnd);ta.selectionStart=ta.selectionEnd=i+tag.length;uh().t=0;textChanged(ta.value);lm();grow();if(V.pn)A.pn(0,V.pn);ta.focus()},
   tgo:(id,v)=>{const g=tags()[+v];if(!g)return;const ta=$("#ta");KB.go=performance.now()+700;const wr=document.activeElement===ta||document.body.classList.contains("lkb-on")||document.body.classList.contains("kbo");if(wr){if(document.activeElement!==ta)ta.focus({preventScroll:true});const z=sheet().text.indexOf("\n",g.off);edSet(z<0?sheet().text.length:z,z<0?sheet().text.length:z)}
@@ -6997,7 +7008,9 @@ const snap=x=>{const b={top:{},it:{},ord:{},art:J(x.artist||{})};Object.keys(x).
    sobre la unión; en lo demás gana quien haya cambiado algo. */
 function merge(R,L,B){const o=Object.assign({},R);
   LS1.forEach(k=>{const r=(R[k]||[]).filter(Boolean),l=(L[k]||[]).filter(Boolean),lm=new Map(l.map(x=>[x.id,x])),rm=new Map(r.map(x=>[x.id,x]));
-    const pick=id=>{const a=rm.get(id),b=lm.get(id);if(!a||!b)return a||b;const jb=J(b);if(J(a)===jb)return b;
+    const pick=id=>{const a=rm.get(id),b=lm.get(id),w=pick0(id);if(k!=="songs"||!a||!b)return w;const c=Math.min(+a.created||1/0,+b.created||1/0),z=Math.min(+a.cb||1/0,+b.cb||1/0),x={};
+      if(c<1/0&&w.created!==c)x.created=c;if(c===1/0&&z<1/0&&w.cb!==z)x.cb=z;return Object.keys(x).length?Object.assign({},w,x):w};
+    const pick0=id=>{const a=rm.get(id),b=lm.get(id);if(!a||!b)return a||b;const jb=J(b);if(J(a)===jb)return b;
       if(k==="songs"&&(a.updated||0)!==(b.updated||0))return (b.updated||0)>(a.updated||0)?b:a;
       return B&&B.it[k+id]!==jb?b:a};
     const first=B&&B.ord[k]!==l.map(x=>x.id).join()?[l,r]:[r,l];
@@ -11883,7 +11896,7 @@ window.PC=PC;
 function pcSaveCopy(s){
   const cp={id:uid(),title:(s.title||t("untitled"))+pct("copySuf"),color:s.color||"",folder:"",beats:[null,null,null],
     sheets:pcStrip(s.sheets).map(sh=>Object.assign(sh,{id:uid(),ver:[]})),
-    info:Object.assign({},s.info,{status:1}),takes:[],updated:Date.now()};
+    info:Object.assign({},s.info,{status:1}),takes:[],created:Date.now(),updated:Date.now()};
   S.songs.unshift(cp);save();return cp;
 }
 function pcPubActs(s,small){
