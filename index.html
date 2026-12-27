@@ -1825,7 +1825,9 @@ burger:'<path d="M4 7h16M4 12h16M4 17h11"/>',
 star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'};
 Object.assign(P,{scales:'<path d="M12 4v16M8 20h8M5 7h14"/><path d="M7 7l-3 6a3 3 0 0 0 6 0z"/><path d="M17 7l-3 6a3 3 0 0 0 6 0z"/>',book:'<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"/>',bulb:'<path d="M9 17h6M10 20h4"/><path d="M12 3.5a5.5 5.5 0 0 0-3.2 10c.7.5 1.2 1.3 1.2 2.1V17h4v-1.4c0-.8.5-1.6 1.2-2.1A5.5 5.5 0 0 0 12 3.5z"/>',help:'<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"/><path d="M12 16.6v.1"/>',tag:'<path d="M4 12.5V5a1 1 0 0 1 1-1h7.5l7.5 7.5-8.5 8.5z"/><circle cx="8.5" cy="8.5" r="1.3"/>',disc:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.2"/><path d="M12 6.5a5.5 5.5 0 0 1 5.5 5.5"/>',barcode:'<path d="M4 6v12M7 6v12M10.5 6v12M13 6v12M16.5 6v12M20 6v12"/>',send:'<path d="M4 12l16-7-6 16-3-6.5z"/><path d="M11 14.5L20 5"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5h4"/>',screen:'<rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M10.5 18h3"/>',globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 2.6 14.4 0 17M12 3.5c-2.6 2.6-2.6 14.4 0 17"/>',disk:'<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>'});
 const FILLED=new Set(["play","pause","grip","more"]);
-const ic=(n,c)=>`<svg class="i${FILLED.has(n)?" f":""}${c?" "+c:""}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+/* icono tallado: pared en sombra, filo de luz y el surco en dos pasadas, que juntas hacen el trazo de una plumilla */
+const tal=(d,f)=>`<g class="ts">${d}</g><g class="tl">${d}</g><g class="tc">${d}</g>`+(f?"":`<g class="td">${d}</g>`);
+const ic=(n,c)=>`<svg class="i${FILLED.has(n)?" f":""}${c?" "+c:""}" viewBox="0 0 24 24" aria-hidden="true">${tal(P[n],FILLED.has(n))}</svg>`;
 
 const HL=LWM.L+LWM.Y;
 let introState=matchMedia("(prefers-reduced-motion:reduce)").matches?"done":"pre";
@@ -2043,7 +2045,7 @@ function tqArm(){if(TQIV||!TQ.length)return;TQIV=setInterval(()=>{if(!TQ.length)
 function tPaint(it){const e=$("#toast");if(!e)return;e._swClick=0;
   if(TCUR===it&&it.kind==="prog"){const tx=e.querySelector(".ttx");if(tx){tx.textContent=it.x;return}}
   e.className=it.kind||"";e.innerHTML="";
-  const icn=document.createElement("span");icn.className="tic";icn.innerHTML='<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+(TIC[it.kind]||TIC.info)+"</svg>";e.appendChild(icn);
+  const icn=document.createElement("span");icn.className="tic";icn.innerHTML='<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+tal(TIC[it.kind]||TIC.info)+"</svg>";e.appendChild(icn);
   const bd=document.createElement("div");bd.className="tbd";
   const tx=document.createElement("div");tx.className="ttx";tx.textContent=it.x;bd.appendChild(tx);
   if(it.o.hint){const h=document.createElement("div");h.className="thint";h.textContent=it.o.hint;bd.appendChild(h)}
@@ -2051,7 +2053,7 @@ function tPaint(it){const e=$("#toast");if(!e)return;e._swClick=0;
   const gr=document.createElement("span");gr.className="tgrab";gr.setAttribute("aria-hidden","true");bd.appendChild(gr);
   e.appendChild(bd);
   if(it.o.act){const b=document.createElement("button");b.className="pill pri tact";b.textContent=it.o.lb||t("undo");b.onclick=()=>{tDismiss(false);it.o.act()};e.appendChild(b)}
-  const xb=document.createElement("button");xb.className="tx";xb.setAttribute("aria-label",t("clsT"));xb.innerHTML='<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+TIC.x+"</svg>";xb.onclick=()=>tDismiss(true);e.appendChild(xb)}
+  const xb=document.createElement("button");xb.className="tx";xb.setAttribute("aria-label",t("clsT"));xb.innerHTML='<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+tal(TIC.x)+"</svg>";xb.onclick=()=>tDismiss(true);e.appendChild(xb)}
 function tqPump(){if(TCUR||THIDING||!TQ.length)return;
   if(tBlocked()){tqArm();return}
   try{sqClearMinor()}catch(e){}

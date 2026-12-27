@@ -4289,3 +4289,17 @@ body #cved .xovb{padding:0!important}
 /* sin sitio (teclado abierto, móvil bajo o tumbado) la maqueta se queda en lo esencial: la portada */
 .cmk.mini :is(.cmcap,.pvrow,.cmhd,.covl){display:none}.cmk.mini.disc{padding:6px;border-radius:18px}.cmk.mini.phone{border-width:4px;border-radius:18px}.cmk.mini.phone .cart,.cmk.mini.phone .pvrow~.cart{border-radius:14px}
 @media (orientation:portrait) and (max-height:700px){.cpan{height:138px}#cved.kbon .cpan{height:68px}}
+
+/* === Iconos tallados === grabado a máquina con plumilla biselada: los trazos verticales salen llenos y los
+   horizontales finos. ts: pared del surco en sombra; tl: filo que coge la luz; tc y td: el surco, en el color
+   del icono. Pura geometría, sin filtros: no pesa al deslizar y se ve nítido a cualquier tamaño. */
+:root{--tls:rgba(12,5,1,.85);--tlh:rgba(255,234,204,.34)}
+:root[data-theme="light"]{--tls:rgba(48,20,5,.62);--tlh:rgba(255,246,230,.4)}
+.i{overflow:visible}
+.i:not(.f)>g{stroke-width:1.15;stroke-linecap:square;stroke-linejoin:miter;stroke-miterlimit:3}
+.i:not(.f)>:is(.ts,.tl){stroke-width:1.4}
+.i>.tc{transform:translate(-.34px,.18px)}.i>.td{transform:translate(.34px,-.18px)}
+.i>.ts{stroke:var(--tls);transform:translate(-.25px,-.85px)}.i>.tl{stroke:var(--tlh);transform:translate(.25px,.8px)}
+.i.f>.ts{stroke:none;fill:var(--tls)}.i.f>.tl{stroke:none;fill:var(--tlh)}.i.f>.tc{transform:none}
+/* piezas macizas dentro de un icono: su sombra y su filo, y una sola pasada */
+.i>.ts>[fill="currentColor"]{fill:var(--tls)}.i>.tl>[fill="currentColor"]{fill:var(--tlh)}.i>.td>[fill="currentColor"]{display:none}
