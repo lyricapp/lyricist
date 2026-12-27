@@ -1,6 +1,7 @@
 -- Regla de perfil privado y público. Aplicar DESPUÉS de migracion-servidor-manda.sql.
 -- 1) Pasar a privado (u ocultar borrando el perfil público) es inmediato, siempre. Volver a público exige 7 días.
--- 2) Con el perfil en privado no se puede seguir, reaccionar ni empezar o aceptar una colaboración privada nueva.
+-- 2) Quien es artista y tiene el perfil en privado no puede seguir, reaccionar ni empezar o aceptar una colaboración privada nueva.
+--    Los oyentes sí siguen y reaccionan sin perfil público (cambiar de tipo de cuenta ya exige 30 días).
 --    Apuntarse a colaboraciones, opinar, retar y participar en cadenas o retos ya lo exigía. Lo empezado se conserva.
 -- No cambia el estado de nadie: quien es público sigue público y quien es privado puede publicarse hoy por primera vez.
 begin;
@@ -43,8 +44,10 @@ create trigger b_visibilidad before insert or update or delete on public.profile
 
 create function public.mi_perfil_publico() returns boolean language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.profiles p where p.user_id = (select auth.uid()) and p.is_public) $$;
-create policy follows_perfil_publico on public.follows as restrictive for insert to authenticated with check (public.mi_perfil_publico());
-create policy reactions_perfil_publico on public.reactions as restrictive for insert to authenticated with check (public.mi_perfil_publico());
+create function public.puede_relacionarse() returns boolean language sql stable security definer set search_path = '' as $$
+  select public.mi_perfil_publico() or exists (select 1 from public.account_roles r where r.user_id = (select auth.uid()) and r.account_type = 'listener') $$;
+create policy follows_perfil_publico on public.follows as restrictive for insert to authenticated with check (public.puede_relacionarse());
+create policy reactions_perfil_publico on public.reactions as restrictive for insert to authenticated with check (public.puede_relacionarse());
 
 create function public.pc_perfil_publico() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
@@ -56,7 +59,7 @@ begin
 end $$;
 create trigger pc_perfil_publico before insert or update of status on public.private_collabs for each row execute function public.pc_perfil_publico();
 
-revoke all on function public.perfil_visibilidad_regla(), public.mi_perfil_publico(), public.pc_perfil_publico() from public, anon, authenticated;
-grant execute on function public.mi_perfil_publico() to authenticated;
+revoke all on function public.perfil_visibilidad_regla(), public.mi_perfil_publico(), public.puede_relacionarse(), public.pc_perfil_publico() from public, anon, authenticated;
+grant execute on function public.puede_relacionarse() to authenticated;
 commit;
 notify pgrst,'reload schema';
