@@ -5827,7 +5827,7 @@ function caBind(){
   queue();
 }
 /* ---- imagen ---- */
-function cdec(blob,max){return new Promise((ok,no)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{try{const m=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.naturalWidth*m));c.height=Math.max(1,Math.round(im.naturalHeight*m));const g=c.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(im,0,0,c.width,c.height);ok(c)}catch(e){no(e)}finally{URL.revokeObjectURL(u)}};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("img"))};im.src=u})}
+function cdec(blob,max){return new Promise((ok,no)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=async()=>{try{if(im.decode)await im.decode().catch(()=>{});const m=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.naturalWidth*m));c.height=Math.max(1,Math.round(im.naturalHeight*m));const g=c.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(im,0,0,c.width,c.height);ok(c)}catch(e){no(e)}finally{URL.revokeObjectURL(u)}};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("img"))};im.src=u})}
 async function csetImg(blob){cimg=await cdec(blob,1600);cpal=null}
 const creframe=()=>PRE.forEach(p=>{const f=cfr(p.id);f.z=1;f.x=f.y=f.rot=0});
 const cblob=o=>new Blob([o.ab],{type:o.type});
@@ -5934,13 +5934,20 @@ function copen(id){
   const ro=new ResizeObserver(()=>{if(!done)size()});ro.observe(stg);
   /* transición: la misma lámina va de la tarjeta al editor y vuelve */
   const fly=(r,back)=>{if(RMQ.matches||!mk.animate||!r.width)return Promise.resolve();const a=art.getBoundingClientRect(),m=mk.getBoundingClientRect(),k=r.width/a.width,ty=r.top-m.top-(a.top-m.top)*k,tx=r.left-m.left-(a.left-m.left)*k,o={transform:`translate(${tx}px,${ty}px) scale(${k})`},z={transform:"none"};mk.style.transformOrigin="0 0";
-    return mk.animate(back?[z,o]:[o,z],{duration:back?300:400,easing:"cubic-bezier(.22,.9,.28,1)",fill:back?"forwards":"none"}).finished.catch(()=>{})};
+    /* iOS puede no avisar de que la animación acabó: el tope de tiempo garantiza que nada se quede esperando */
+    const ms=back?300:400;return new Promise(ok=>{setTimeout(ok,ms+80);try{const an=mk.animate(back?[z,o]:[o,z],{duration:ms,easing:"cubic-bezier(.22,.9,.28,1)",fill:back?"forwards":"none"});an.onfinish=an.oncancel=ok}catch(e){ok()}})};
   fly(from,false).then(()=>{if(!done){el.classList.remove("cvmove");root.classList.remove("cvsee")}});
-  x.onclick=()=>{if(done)return;done=true;me.commit();if(csT)csave(true);const a=document.activeElement;if(a&&el.contains(a))a.blur();ro.disconnect();kmo.disconnect();if(window.visualViewport)visualViewport.removeEventListener("resize",kb);CE=null;cancelAnimationFrame(raf);CVV++;
-    root.classList.add("cvsee");el.classList.add("cvmove","cvout");let c=null;
-    if(CA&&CA.ca.isConnected){const j=PRE.findIndex(q=>q.id===pr.id);CA.go(j,false);CA.fill(j);c=CA.cards[j]}
-    card.style.visibility=c===card?"hidden":"";
-    (c?fly(c.querySelector(".cart").getBoundingClientRect(),true):Promise.resolve()).then(()=>{card.style.visibility="";root.classList.remove("cvsee");el.style.animation="none";O.close();el.remove();if(CA){CA.queue();if(c)c.focus({preventScroll:true})}})};
+  x.onclick=()=>{if(done)return;done=true;let c=null,end=false;
+    /* pase lo que pase, la página queda libre y sin restos del editor */
+    const fin=()=>{if(end)return;end=true;card.style.visibility="";root.classList.remove("cvsee");el.style.animation="none";try{O.close()}catch(e){}el.remove();if(!document.querySelector("#pubv,#publ,#cxed,#rted,#chv:not([hidden]),#expv:not([hidden]),.xov"))root.classList.remove("pubopen");if(CA&&CA.ca.isConnected){CA.queue();if(c)c.focus({preventScroll:true})}csave()};
+    setTimeout(fin,700);
+    try{
+      me.commit();clearTimeout(csT);csT=0;const a=document.activeElement;if(a&&el.contains(a))a.blur();if(window.lyricKb&&lyricKb.hide)lyricKb.hide();ro.disconnect();kmo.disconnect();if(window.visualViewport)visualViewport.removeEventListener("resize",kb);CE=null;cancelAnimationFrame(raf);CVV++;
+      root.classList.add("cvsee");el.classList.add("cvmove","cvout");el.style.pointerEvents="none";
+      if(CA&&CA.ca.isConnected){const j=PRE.findIndex(q=>q.id===pr.id);CA.go(j,false);CA.fill(j);c=CA.cards[j]}
+      card.style.visibility=c===card?"hidden":"";
+      (c?fly(c.querySelector(".cart").getBoundingClientRect(),true):Promise.resolve()).then(fin,fin);
+    }catch(e){CE=null;fin()}};
 }
 function cin(x){const k=x.dataset.i.slice(2);
   if(k==="z"){if(CE){let z=cvz(+x.value);if(Math.abs(z-1)<.03)z=1;const f=cfr(C.pre),v=x.value;CE.zoom(z);x.value=v}return}

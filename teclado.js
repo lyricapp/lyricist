@@ -632,7 +632,7 @@ function setOpt(k){
   kbSet[k]=!kbSet[k];saveKbSet();return kbSet[k];
 }
 function setLang(v){lang=v;saveKbSet();if(mode==="solfeo")mode="letras";probCache={}}
-window.lyricKb={panel:setPanel,name:function(){return kt(kbSet.sys?"phone":"ours")},sys:function(){return kbSet.sys},set:setSys};
+window.lyricKb={panel:setPanel,name:function(){return kt(kbSet.sys?"phone":"ours")},sys:function(){return kbSet.sys},set:setSys,hide:function(){if(dock&&!dock.hidden)hideDockSuave()}};
 try{
   Object.assign(A,{kbsel:function(id,v){setSys(v==="1");render()},
     kbopt:function(id,v,b){var on=setOpt(v);if(b){b.classList.toggle("on",on);b.setAttribute("aria-checked",on)}},
