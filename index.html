@@ -3629,7 +3629,7 @@ function trophiesV(){
 /* Perfil: tres piezas con el material del reproductor en lugar de doce tarjetas sueltas */
 const pfL=a=>a[S.lang|0]||a[1];
 function artistV(){
-  const a=S.artist,f=(k,l,ty,ac)=>`<label class="fl">${t(l)}<input data-i="art:${k}" type="${ty||"text"}"${ac?` autocomplete="${ac}"`:""} value="${esc(a[k]||"")}"></label>`;
+  const a=S.artist,f=(k,l,ty,ac)=>`<label class="fl">${t(l)}<input data-i="art:${k}" type="${ty||"text"}"${ac?` autocomplete="${ac}"`:""} value="${esc(a[k]||"")}">${window.pfHint?pfHint(k):""}</label>`;
   const pro=(S.plan||{}).tier==="pro",mo=moodOf(),nS=S.songs.length,nD=S.songs.filter(x=>(+((x.info||{}).status)||0)>=2).length,nP=S.songs.filter(x=>+((x.info||{}).status)===3).length;
   const acc=(k,icn,l,body,sub)=>`<details class="card acc" data-k="${k}"${V.aacc===k?" open":""}><summary><span class="accic">${ic(icn)}</span><span class="sm1"><b>${t(l)}</b>${sub?`<span class="mut">${esc(sub)}</span>`:""}</span>${ic("next","acv")}</summary><div class="accb">${body}</div></details>`;
   $("#app").innerHTML=`<div class="eh">${hmb()}<div class="et"><h2>${t("profile")}</h2></div><button class="ib exb" data-a="explore" aria-label="${typeof dxl==="function"?dxl("explore"):"Explorar"}">${ic("compass")}</button></div>
@@ -3648,7 +3648,7 @@ function artistV(){
   ${window.favAcc?window.favAcc():""}</div>
   <p class="pfcap">${pfL(["Tu perfil","Your profile","你的主页","ملفك","Profilmu","Ton profil"])}</p>
   <div class="pfg">${window.pubAcc?window.pubAcc():""}
-  ${acc("me","user","personal",`${f("name","aname","text","name")}${f("handle","handle","text","username")}${f("country","country","text","country-name")}<label class="fl">${t("bio")}<textarea class="nt" data-i="art:bio">${esc(a.bio||"")}</textarea></label>`,[a.name,a.country].filter(Boolean).join(" · "))}
+  ${acc("me","user","personal",`${window.idFields?idFields():""}${f("country","country","text","country-name")}<label class="fl">${t("bio")}<textarea class="nt" data-i="art:bio">${esc(a.bio||"")}</textarea>${window.pfHint?pfHint("bio"):""}</label>`,[a.name,a.country].filter(Boolean).join(" · "))}
   ${acc("ct","send","aContact",`${f("email","email","email","email")}${f("phone","phone","tel","tel")}${f("contact","contact")}${f("social","social")}`,a.email||"")}</div>
   <p class="pfcap">${pfL(["Tu cuenta","Your account","你的账户","حسابك","Akunmu","Ton compte"])}</p>
   <div class="pfg">${acc("pl","star","plan",`<p class="mut">${t("planFreeTxt")}</p><div class="row"><button class="pri" data-a="upsell">${t("upsell")}</button><button class="pill" data-a="managesub">${t("manageSub")}</button><button class="pill" data-a="restorebuy">${t("restoreBuy")}</button></div><p class="mut">${t("payNote")}</p>`,t(pro?"planPro":"planFree"))}
@@ -6977,6 +6977,24 @@ songsNote:["Solo puedes mostrar canciones con estado Publicada. Toca las que qui
 tabL:["Letras","Lyrics","歌词","الكلمات","Lirik","Paroles"],tabM:["Música","Music","音乐","الموسيقى","Musik","Musique"],
 music:["Tu música: enlaces a tus lanzamientos (Spotify, YouTube, Apple Music, SoundCloud…), uno por línea","Your music: links to your releases (Spotify, YouTube, Apple Music, SoundCloud…), one per line","你的音乐：发行作品链接（Spotify、YouTube、Apple Music、SoundCloud…），每行一个","موسيقاك: روابط إصداراتك (Spotify وYouTube وApple Music وSoundCloud…)، رابط في كل سطر","Musikmu: tautan rilisanmu (Spotify, YouTube, Apple Music, SoundCloud…), satu per baris","Ta musique : liens vers tes sorties (Spotify, YouTube, Apple Music, SoundCloud…), un par ligne"],
 listenL:["Enlace para escucharla (opcional)","Link to listen (optional)","收听链接（可选）","رابط للاستماع (اختياري)","Tautan untuk mendengarkan (opsional)","Lien pour l’écouter (facultatif)"],
+/* campos: qué es cada uno, si es obligatorio y con qué formato */
+fRq:["Obligatorio","Required","必填","إلزامي","Wajib","Obligatoire"],
+fOp:["Opcional","Optional","选填","اختياري","Opsional","Facultatif"],
+fPv:["No se publica","Not published","不会公开","لا يُنشر","Tidak dipublikasikan","Non publié"],
+fMax:["Hasta {n} caracteres","Up to {n} characters","最多 {n} 个字符","حتى {n} حرفًا","Hingga {n} karakter","Jusqu’à {n} caractères"],
+fTwo:["Son dos cosas distintas: el nombre es cómo te llamas; el usuario (@) es cómo te encuentran.","These are two different things: your name is what you’re called; your username (@) is how people find you.","这是两样不同的东西：名称是你的称呼；用户名 (@) 是别人找到你的方式。","هما شيئان مختلفان: الاسم هو ما تُدعى به، واسم المستخدم (@) هو كيف يجدونك.","Ini dua hal berbeda: nama adalah sebutanmu; username (@) adalah cara orang menemukanmu.","Ce sont deux choses différentes : le nom, c’est comment tu t’appelles ; l’identifiant (@), c’est comment on te trouve."],
+fNmL:["Nombre visible","Display name","显示名称","الاسم الظاهر","Nama tampilan","Nom affiché"],
+fNmH:["El que lee la gente. Puede llevar espacios, mayúsculas y acentos.","The one people read. Spaces, capitals and accents are fine.","大家看到的名称。可包含空格、大写字母和重音符号。","الاسم الذي يقرؤه الناس. يمكن أن يحتوي على مسافات وأحرف كبيرة.","Yang dibaca orang. Boleh memakai spasi, huruf besar, dan aksen.","Celui que les gens lisent. Espaces, majuscules et accents autorisés."],
+fNmX:["Ej.: Luna Norte","E.g. Luna Norte","例如：Luna Norte","مثال: Luna Norte","Mis.: Luna Norte","Ex. : Luna Norte"],
+fHdL:["Usuario","Username","用户名","اسم المستخدم","Username","Identifiant"],
+fHdH:["Tu @ único, el de tu enlace. De 3 a 30 caracteres, sin espacios ni acentos: letras, números, punto, guion o guion bajo.","Your unique @, used in your link. 3–30 characters, no spaces or accents: letters, numbers, dot, hyphen or underscore.","你独有的 @，用于你的链接。3–30 个字符，不含空格和重音符号：字母、数字、点、连字符或下划线。","‏@ الخاص بك وحدك، ويظهر في رابطك. من 3 إلى 30 حرفًا لاتينيًا دون مسافات: أحرف وأرقام ونقطة وشرطة أو شرطة سفلية.","@ unikmu, dipakai di tautanmu. 3–30 karakter, tanpa spasi atau aksen: huruf, angka, titik, tanda hubung, atau garis bawah.","Ton @ unique, celui de ton lien. 3 à 30 caractères, sans espace ni accent : lettres, chiffres, point, tiret ou tiret bas."],
+fHdC:["Si lo cambias, el enlace que ya compartiste dejará de funcionar.","If you change it, the link you already shared will stop working.","更改后，你已分享的链接将失效。","إذا غيّرته، سيتوقف الرابط الذي شاركته عن العمل.","Jika diubah, tautan yang sudah kamu bagikan tidak akan berfungsi.","Si tu le changes, le lien déjà partagé ne marchera plus."],
+fHdS:["Muy corto: mínimo 3 caracteres","Too short: at least 3 characters","太短：至少 3 个字符","قصير جدًا: 3 أحرف على الأقل","Terlalu pendek: minimal 3 karakter","Trop court : 3 caractères minimum"],
+fHdB:["No vale: quita espacios, acentos, ñ o símbolos","Not valid: remove spaces, accents or symbols","无效：请去掉空格、重音符号或特殊符号","غير صالح: احذف المسافات والرموز والأحرف غير اللاتينية","Tidak valid: hapus spasi, aksen, atau simbol","Non valide : retire les espaces, accents ou symboles"],
+fMail:["Formato: nombre@correo.com","Format: name@email.com","格式：name@email.com","الصيغة: name@email.com","Format: nama@email.com","Format : nom@email.com"],
+fTel:["Con prefijo del país. Ej.: +34 600 000 000","With country code. E.g. +34 600 000 000","包含国家/地区代码。例如：+34 600 000 000","مع رمز البلد. مثال: ‎+34 600 000 000","Dengan kode negara. Mis.: +34 600 000 000","Avec l’indicatif du pays. Ex. : +34 600 000 000"],
+fMus:["Un enlace por línea, hasta 12","One link per line, up to 12","每行一个链接，最多 12 个","رابط في كل سطر، حتى 12","Satu tautan per baris, hingga 12","Un lien par ligne, 12 maximum"],
+fSoc:["Opcional · se publican como máximo 6","Optional · up to 6 are published","选填 · 最多公开 6 个","اختياري · يُنشر 6 كحد أقصى","Opsional · maksimal 6 yang dipublikasikan","Facultatif · 6 publiés au maximum"],
 listenLs:["Enlaces para escucharla, uno por línea (opcional)","Links to listen, one per line (optional)","收听链接，每行一个（可选）","روابط للاستماع، رابط في كل سطر (اختياري)","Tautan untuk mendengarkan, satu per baris (opsional)","Liens pour l’écouter, un par ligne (facultatif)"],
 plT:["Escuchar en…","Listen on…","收听平台…","استمع على…","Dengarkan di…","Écouter sur…"],
 plHere:["Suena aquí","Plays here","在此播放","يعمل هنا","Diputar di sini","S’écoute ici"],
@@ -7051,8 +7069,8 @@ const socUrl=(k,v)=>{v=String(v||"").trim();if(!v)return "";const d=SOC.find(x=>
   if(/^https?:\/\//i.test(v)||/\.[a-z]{2,}\//i.test(v)||(k==="web"&&/\./.test(v)))return safeUrl(v);
   const h=v.replace(/^@/,"").replace(/[^\w.\-]/g,"");return d&&d[3]&&h?d[3](h):""};
 const socInit=a=>{if(a.socInit)return;a.socInit=1;String(a.links||"").split(/\s*\n\s*/).map(safeUrl).filter(Boolean).forEach(u=>{const k=socOf(u);if(!a["soc_"+k])a["soc_"+k]=u})};
-const linksOf=a=>{if(!a.socInit)return String(a.links||"").split(/\s*\n\s*/).map(safeUrl).filter(Boolean).slice(0,9);
-  return SOC.map(([k])=>a["socon_"+k]===false?"":socUrl(k,a["soc_"+k])).filter(Boolean).slice(0,9)};
+const linksOf=a=>{if(!a.socInit)return String(a.links||"").split(/\s*\n\s*/).map(safeUrl).filter(Boolean).slice(0,6);
+  return SOC.map(([k])=>a["socon_"+k]===false?"":socUrl(k,a["soc_"+k])).filter(Boolean).slice(0,6)};
 const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return u}};
 const icn=(n,c)=>{try{return ic(n,c)}catch(e){return ""}};
 const toast=x=>{try{msg(x)}catch(e){}};
@@ -7113,6 +7131,7 @@ async function publish(show){
   const a=S.artist||{};const last=hget();
   if(!a.pub&&last==null)return;
   if(a.pub&&!okH(slug(a.handle))){setSt(px("needH"),show);return}
+  if(a.pub&&!String(a.name||"").trim()){setSt(px("needN"),show);return}
   if(pbusy){pagain=true;return}
   /* Primero el hash local: si nada cambió no se espera a texRestore ni
      al tipo de cuenta (antes cada guardado esperaba dos viajes de red
@@ -7181,43 +7200,60 @@ window.lyricPublish=show=>{clearTimeout(ptm);return publish(!!show)};
 window.addEventListener("online",()=>{if(S&&S.artist&&(S.artist.pub||hget()!=null))publish(false)});
 setTimeout(()=>{try{if(S&&S.artist&&(S.artist.pub||hget()!=null))publish(false)}catch(e){}},6000);
 
+/* ---------- campos claros ---------- */
+/* línea bajo cada campo: obligatorio u opcional, y su formato */
+const fhint=(rq,...x)=>`<span class="fh"><b class="${rq?"rq":"op"}">${px(rq?"fRq":"fOp")}</b>${x.filter(Boolean).map(y=>" · "+E(y)).join("")}</span>`;
+const fmax=n=>px("fMax").replace("{n}",n);
+window.pfHint=(k)=>k==="email"?fhint(0,px("fPv"),px("fMail")):k==="phone"?fhint(0,px("fPv"),px("fTel")):fhint(0,px("fPv"));
+const hdState=v=>{const h=slug(v);if(!h)return "";if(h.length<3&&/^[a-z0-9._-]*$/.test(h))return `<span class="bad">${icn("x")}${px("fHdS")}</span>`;
+  return okH(h)?`<span class="ok">${icn("check")}<bdi>${E(linkOf(h).replace(/^https?:\/\/(www\.)?/,""))}</bdi></span>`:`<span class="bad">${icn("x")}${px("fHdB")}</span>`};
+/* nombre y usuario, siempre juntos y distinguidos */
+window.idFields=()=>{const a=S.artist||{};return `<div class="idf"><p class="mut">${px("fTwo")}</p>
+  <label class="fl"><span class="idl">${icn("user")}${px(LST()?"fNmL":"name")}</span><input data-i="art:name" value="${E(a.name||"")}" maxlength="60" autocomplete="name" aria-required="true" placeholder="${E(px("fNmX"))}">${fhint(1,px("fNmH"))}</label>
+  <label class="fl"><span class="idl"><i class="ida">@</i>${px("fHdL")}</span><span class="idh" dir="ltr"><i>@</i><input data-i="art:handle" value="${E(String(a.handle||"").replace(/^@+/,""))}" maxlength="31" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" aria-required="true" placeholder="lunanorte"></span><span class="hds" aria-live="polite">${hdState(a.handle)}</span>${fhint(1,px("fHdH")+(a.pub?" "+px("fHdC"):""))}</label></div>`};
+document.addEventListener("input",ev=>{const x=ev.target,k=x&&x.dataset&&x.dataset.i;if(k!=="art:name"&&k!=="art:handle")return;
+  x.removeAttribute("aria-invalid");document.querySelectorAll(`[data-i="${k}"]`).forEach(y=>{if(y!==x)y.value=x.value});
+  if(k==="art:handle")document.querySelectorAll(".hds").forEach(y=>y.innerHTML=hdState(x.value))});
+/* la @ ya está puesta: si se escribe, no se repite */
+document.addEventListener("focusout",ev=>{const x=ev.target;if(x&&x.dataset&&x.dataset.i==="art:handle"&&/^\s*@/.test(x.value))document.querySelectorAll('[data-i="art:handle"]').forEach(y=>y.value=y.value.trim().replace(/^@+/,""))});
+/* falta un campo obligatorio: se lleva hasta él y se marca */
+const needF=(k,m)=>{toast(px(m));const x=document.querySelector(`details[data-k="pb"] [data-i="art:${k}"]`);if(!x)return;x.setAttribute("aria-invalid","true");try{x.focus({preventScroll:true});x.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}};
+
 /* ---------- apartado en el perfil ---------- */
 window.pubAcc=()=>{
   if(GUEST)return"";
   const a=S.artist||{},h=slug(a.handle),ready=a.pub&&okH(h);
   if(LST()){
-    const inp2=(k,l,extra)=>`<label class="fl">${px(l)}<input data-i="art:${k}" value="${E(a[k]||"")}"${extra||""}></label>`;
+    const inp2=(k,l,extra,h)=>`<label class="fl">${px(l)}<input data-i="art:${k}" value="${E(a[k]||"")}"${extra||""}>${h||""}</label>`;
     const body2=`<div class="row"><button class="pill${a.pub?" on":""}" data-a="pubtog" aria-pressed="${a.pub?"true":"false"}">${icn(a.pub?"check":"globe")}${px("tog")}</button></div>
   <p class="mut">${t("lstPubNote")}</p>
-  ${inp2("name","name",' maxlength="60" autocomplete="name"')}
-  <label class="fl">${px("handle")}<input data-i="art:handle" value="${E(a.handle||"")}" maxlength="31" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username"><span class="mut pubhint">${px("hint")}</span></label>
-  ${inp2("tagline","tag",' maxlength="140"')}${inp2("genre","genre",' maxlength="40"')}
+  ${idFields()}
+  ${inp2("tagline","tag",' maxlength="140"',fhint(0,fmax(140)))}${inp2("genre","genre",' maxlength="40"',fhint(0,fmax(40)))}
   <div class="row"><button class="pill${a.showfol?" on":""}" data-a="pubshowfol" aria-pressed="${a.showfol?"true":"false"}">${icn(a.showfol?"check":"user")}${px2("showfol")}</button></div><p class="mut" style="margin:-2px 0 6px">${px2("showfolN")}</p>
-  <label class="fl">${px2("infl")}<input data-i="art:infl" value="${E(a.infl||"")}" maxlength="170" placeholder="${E(px2("inflPh"))}"></label>
-  <label class="fl">${px2("city")}<input data-i="art:city" value="${E(a.city||"")}" maxlength="60" autocomplete="address-level2"></label>${window.evCountryRow?window.evCountryRow():""}
-  <label class="fl">${px2("wlang")}<input data-i="art:wlang" value="${E(a.wlang||"")}" maxlength="40"></label>
+  <label class="fl">${px2("infl")}<input data-i="art:infl" value="${E(a.infl||"")}" maxlength="170" placeholder="${E(px2("inflPh"))}">${fhint(0,px2("inflPh"))}</label>
+  <label class="fl">${px2("city").replace(/\s*[(（].*$/,"")}<input data-i="art:city" value="${E(a.city||"")}" maxlength="60" autocomplete="address-level2">${fhint(0)}</label>${window.evCountryRow?window.evCountryRow():""}
+  <label class="fl">${px2("wlang").replace(/\s*[(（].*$/,"")}<input data-i="art:wlang" value="${E(a.wlang||"")}" maxlength="40">${fhint(0)}</label>
   ${ready?`<div class="publink"><span class="mut">${px("link")}</span><code>${E(linkOf(h))}</code><div class="row"><button class="pill" data-a="pubcopy">${icn("copy")}${px("copy")}</button><button class="pill" data-a="pubshare">${icn("share")}${px("share")}</button><button class="pill" data-a="pubqr">${icn("qr")}${px("qr")}</button><button class="pill" data-a="pubview">${icn("eye")}${px("view")}</button></div><div id="pubqr"></div></div>`:""}
   <div class="row"><button class="pill" data-a="pubfind">${icn("search")}${px("find")}</button>${(a.pub||hget()!=null)?`<button class="pill dgr${V.cf==="pubdel"?" on":""}" data-a="pubdel">${icn("trash")}${V.cf==="pubdel"?px("delSure"):px("del")}</button>`:""}</div>
   ${V.cf==="pubdel"?`<p class="mut">${px2("keepTr")}</p>`:""}<p class="mut" id="pubst" aria-live="polite">${E(PST)}</p>`;
     return `<details class="card acc glassedge" data-k="pb"${V.aacc==="pb"?" open":""}><summary>${icn("globe")}<span class="sm1"><b>${px("pubT")}</b><span class="mut">${px(ready?"on":"off")}${ready?" · @"+E(h):""}</span></span>${icn("next","acv")}</summary><div class="accb">${body2}</div></details>`;
   }
-  const inp=(k,l,extra)=>`<label class="fl">${px(l)}<input data-i="art:${k}" value="${E(a[k]||"")}"${extra||""}></label>`;
+  const inp=(k,l,extra,h)=>`<label class="fl">${px(l)}<input data-i="art:${k}" value="${E(a[k]||"")}"${extra||""}>${h||""}</label>`;
   const rel=S.songs.filter(isRel);
   const songs=rel.length?`<div class="pubsongs">${rel.map(s=>`<button class="pill${s.pub?" on":""}" data-a="pubsong" data-v="${E(s.id)}" aria-pressed="${s.pub?"true":"false"}">${s.pub?icn("check"):""}${E(s.title||t("untitled"))}</button>`).join("")}</div>${rel.filter(s=>s.pub).map(s=>`<label class="fl">${E(s.title||t("untitled"))} · ${px("listenLs")}<textarea class="nt" data-i="art:pl_${E(s.id)}" rows="3" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="https://…">${E(a["pl_"+s.id]||"")}</textarea></label><label class="fl">${E(s.title||t("untitled"))} · ${typeof IXDED!=="undefined"?IXDED():"@"}<input data-i="art:dd_${E(s.id)}" value="${E(a["dd_"+s.id]||"")}" maxlength="31" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@"></label>`).join("")}`:`<p class="mut">${px("noSongs")}</p>`;
   const body=`<div class="row"><button class="pill${a.pub?" on":""}" data-a="pubtog" aria-pressed="${a.pub?"true":"false"}">${icn(a.pub?"check":"globe")}${px("tog")}</button></div>
   <p class="mut">${px("note")}</p>
-  ${inp("name","name",' maxlength="60" autocomplete="name"')}
-  <label class="fl">${px("handle")}<input data-i="art:handle" value="${E(a.handle||"")}" maxlength="31" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username"><span class="mut pubhint">${px("hint")}</span></label>
-  ${inp("tagline","tag",' maxlength="140"')}${inp("genre","genre",' maxlength="40"')}
+  ${idFields()}
+  ${inp("tagline","tag",' maxlength="140"',fhint(0,fmax(140)))}${inp("genre","genre",' maxlength="40"',fhint(0,fmax(40)))}
   <div class="row"><button class="pill${a.opencol?" on":""}" data-a="pubopencol" aria-pressed="${a.opencol?"true":"false"}">${icn(a.opencol?"check":"wave")}${px2("opencol")}</button></div>
   <div class="row"><button class="pill${a.showfol?" on":""}" data-a="pubshowfol" aria-pressed="${a.showfol?"true":"false"}">${icn(a.showfol?"check":"user")}${px2("showfol")}</button></div><p class="mut" style="margin:-2px 0 6px">${px2("showfolN")}</p>
-  <label class="fl">${px2("writing")}<input data-i="art:writing" value="${E(a.writing||"")}" maxlength="80" placeholder="${E(px2("writingPh"))}"></label>
-  <label class="fl">${px2("infl")}<input data-i="art:infl" value="${E(a.infl||"")}" maxlength="170" placeholder="${E(px2("inflPh"))}"></label>
-  <label class="fl">${px2("city")}<input data-i="art:city" value="${E(a.city||"")}" maxlength="60" autocomplete="address-level2"></label>${window.evCountryRow?window.evCountryRow():""}
-  <label class="fl">${px2("wlang")}<input data-i="art:wlang" value="${E(a.wlang||"")}" maxlength="40"></label>
+  <label class="fl">${px2("writing")}<input data-i="art:writing" value="${E(a.writing||"")}" maxlength="80" placeholder="${E(px2("writingPh"))}">${fhint(0,fmax(80))}</label>
+  <label class="fl">${px2("infl")}<input data-i="art:infl" value="${E(a.infl||"")}" maxlength="170" placeholder="${E(px2("inflPh"))}">${fhint(0,px2("inflPh"))}</label>
+  <label class="fl">${px2("city").replace(/\s*[(（].*$/,"")}<input data-i="art:city" value="${E(a.city||"")}" maxlength="60" autocomplete="address-level2">${fhint(0)}</label>${window.evCountryRow?window.evCountryRow():""}
+  <label class="fl">${px2("wlang").replace(/\s*[(（].*$/,"")}<input data-i="art:wlang" value="${E(a.wlang||"")}" maxlength="40">${fhint(0)}</label>
   ${pubTrEditor()}
-  ${(socInit(a),"")}<div class="soced"><b>${px("links")}</b><p class="mut">${px2("socN")}</p>${SOC.map(([k,n])=>{const v=a["soc_"+k]||"",on=a["socon_"+k]!==false;return `<div class="socr${v?"":" emp"}${on?"":" off"}"><span class="soci">${socSvg(k)}</span><input data-i="art:soc_${k}" value="${E(v)}" placeholder="${E(n)}${k==="sp"||k==="am"?" · "+px2("socLink"):k==="web"?" · https://…":" · @"+px2("socUser")}" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="url" aria-label="${E(n)}"><button class="socsw${on?" on":""}" data-a="socon" data-v="${k}" role="switch" aria-checked="${on}" aria-label="${E(px2("socShow"))} ${E(n)}"><i></i></button></div>`}).join("")}</div>
-  <label class="fl">${px("music")}<textarea class="nt" data-i="art:music" rows="3" autocapitalize="none" spellcheck="false">${E(a.music||"")}</textarea></label>
+  ${(socInit(a),"")}<div class="soced"><b>${px("links")}</b><p class="mut">${px2("socN")} ${px("fSoc")}.</p>${SOC.map(([k,n])=>{const v=a["soc_"+k]||"",on=a["socon_"+k]!==false;return `<div class="socr${v?"":" emp"}${on?"":" off"}"><span class="soci">${socSvg(k)}</span><input data-i="art:soc_${k}" value="${E(v)}" placeholder="${E(n)}${k==="sp"||k==="am"?" · "+px2("socLink"):k==="web"?" · https://…":" · @"+px2("socUser")}" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="url" aria-label="${E(n)}"><button class="socsw${on?" on":""}" data-a="socon" data-v="${k}" role="switch" aria-checked="${on}" aria-label="${E(px2("socShow"))} ${E(n)}"><i></i></button></div>`}).join("")}</div>
+  <label class="fl">${px("music")}<textarea class="nt" data-i="art:music" rows="3" autocapitalize="none" spellcheck="false">${E(a.music||"")}</textarea>${fhint(0,px("fMus"))}</label>
   <b>${px("songs")}</b><p class="mut" style="margin:2px 0 0">${px("songsNote")}</p>${songs}
   ${ready?`<div class="publink"><span class="mut">${px("link")}</span><code>${E(linkOf(h))}</code><div class="row"><button class="pill" data-a="pubcopy">${icn("copy")}${px("copy")}</button><button class="pill" data-a="pubshare">${icn("share")}${px("share")}</button><button class="pill" data-a="pubqr">${icn("qr")}${px("qr")}</button><button class="pill" data-a="pubview">${icn("eye")}${px("view")}</button></div><div id="pubqr"></div></div>`:""}
   <div class="row"><button class="pill" data-a="pubfind">${icn("search")}${px("find")}</button>${(a.pub||hget()!=null)?`<button class="pill dgr${V.cf==="pubdel"?" on":""}" data-a="pubdel">${icn("trash")}${V.cf==="pubdel"?px("delSure"):px("del")}</button>`:""}</div>
@@ -7236,7 +7272,7 @@ async function shareBlob(blob,name){
   const u=URL.createObjectURL(blob),el=document.createElement("a");el.href=u;el.download=name;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
 }
 Object.assign(A,{
-  pubtog:()=>{const a=S.artist;if(!a.pub){if(!okH(slug(a.handle))){toast(px("needH"));return}if(!String(a.name||"").trim()){toast(px("needN"));return}a.handle=slug(a.handle)}
+  pubtog:()=>{const a=S.artist;if(!a.pub){if(!String(a.name||"").trim()){needF("name","needN");return}if(!okH(slug(a.handle))){needF("handle","needH");return}a.handle=slug(a.handle)}
     a.pub=!a.pub;save();render();publish(true);setTimeout(syncShowFol,2500)},
   pubopencol:()=>{S.artist.opencol=!S.artist.opencol;save();render()},
   socon:(id,v)=>{const a=S.artist;a["socon_"+v]=a["socon_"+v]===false;save();render();try{window.lyricPubQ&&window.lyricPubQ()}catch(e){}},
@@ -8909,6 +8945,7 @@ b3:["Eso huele a trap o afro","Smells like trap or afro","有 trap 或 afro 的�
 b4:["Drill a toda máquina","Full-speed drill","全速 drill","دريل بأقصى سرعة","Drill kecepatan penuh","Drill à fond"],
 h4:["Y luego, enséñalo","Then show it off","然后,展示出来","ثم اعرضه","Lalu, pamerkan","Et ensuite, montre-le"],
 p4:["Tu perfil público, retos semanales y colaboraciones con otros artistas. Todo privado hasta que tú digas. ¿Cómo te llamas como artista?","Your public profile, weekly challenges and collabs with other artists. All private until you say so. What’s your artist name?","公开主页、每周挑战和与其他艺术家合作。在你决定之前一切都是私密的。你的艺名是?","ملفك العام، تحديات أسبوعية، وتعاون مع فنانين آخرين. كل شيء خاص حتى تقرر. ما اسمك الفني؟","Profil publik, tantangan mingguan, dan kolaborasi dengan artis lain. Semua privat sampai kamu bilang. Siapa nama artismu?","Ton profil public, des défis chaque semaine et des collabs avec d’autres artistes. Tout reste privé tant que tu ne décides pas. C’est quoi ton nom d’artiste ?"],
+nmH:["El que leerá la gente: puede llevar espacios y acentos. Tu usuario (@) lo eliges después, en Perfil.","The one people will read: spaces and accents are fine. You’ll pick your username (@) later, in Profile.","大家会看到的名称：可含空格和重音符号。用户名 (@) 稍后在主页中选择。","الاسم الذي سيقرؤه الناس: يمكن أن يحتوي على مسافات. تختار اسم المستخدم (@) لاحقًا في ملفك.","Yang akan dibaca orang: boleh spasi dan aksen. Username (@) dipilih nanti, di Profil.","Celui que les gens liront : espaces et accents autorisés. Tu choisiras ton identifiant (@) plus tard, dans Profil."],
 nm:["Tu nombre artístico","Your artist name","你的艺名","اسمك الفني","Nama artismu","Ton nom d’artiste"],
 sec:["Intro|Verso|Estribillo|Puente","Intro|Verse|Chorus|Bridge","前奏|主歌|副歌|桥段","مقدمة|مقطع|لازمة|جسر","Intro|Bait|Reff|Bridge","Intro|Couplet|Refrain|Pont"]};
 const wlx=k=>{const i=S.lang|0;const a=WLX[k];return a?(a[i>=0&&i<6?i:0]||a[0]):k};
@@ -8931,7 +8968,7 @@ function welDraw(){
   if(i===0)fx=`<button class="ecl" id="wecl" aria-label="Lyricist"></button><span class="whi" id="whi" aria-live="polite"></span>`;
   if(i===1)fx=`<div class="wchips">${secs.map((n,j)=>`<button class="pill" data-ws="${j}">${esc(n)}</button>`).join("")}</div><div class="wsheet" id="wsh"><span class="mut">${wlx("e2")}</span></div>`;
   if(i===2)fx=`<button class="wbpm" id="wbpm"><b id="wbn">--</b><small>BPM · ${wlx("tp")}</small></button><span class="whi" id="whi" aria-live="polite"></span>`;
-  if(i===3)fx=`<input class="wnm" id="wnm" maxlength="60" autocomplete="nickname" placeholder="${esc(wlx("nm"))}" value="${esc((S.artist||{}).name||"")}">`;
+  if(i===3)fx=`<input class="wnm" id="wnm" maxlength="60" autocomplete="nickname" placeholder="${esc(wlx("nm"))}" value="${esc((S.artist||{}).name||"")}"><span class="wnh">${wlx("nmH")}</span>`;
   const who=String((S.artist||{}).name||welFirst()||"").trim();
   if(i===4)fx=`<div class="wvin" aria-hidden="true"><i class="wvr"><b>${esc((who[0]||"L").toUpperCase())}</b></i><span class="wn1">♪</span><span class="wn2">♫</span><span class="wn3">♪</span></div>`;
   const ttl=i===4?(who?wlx("h5").replace("{n}",`<em>${esc(who)}</em>`):wlx("h5").replace(/[,،]?\s*\{n\}[,،]?\s*/,"")):wlx("h"+(i+1));
