@@ -5426,7 +5426,34 @@ function slAnyOpen(){
   if(document.body.classList.contains("kbo"))return true; /* escribiendo: el fondo no se desplaza ni panea */
   return slCardOpen();
 }
+/* Una sola regla para toda la app: con algo desplegado, lo de detrás no existe para el dedo,
+   el cursor ni el teclado. En el editor se desactiva lo mismo que se desenfoca (con Rimas,
+   Estructura y Texto la letra sigue viva, porque esos paneles trabajan sobre ella). Las hojas
+   .ovc llevan su velo, siempre justo por debajo de ellas. */
+const FON=new Set();
+const hojaTop=()=>[...document.querySelectorAll(".ovc.in")].filter(e=>!e.inert).pop();
+function fondo(){
+  const app=document.getElementById("app"),k=app&&app.querySelector(":scope>.stk>.pnl:not([hidden])"),want=new Set(),a=document.activeElement;
+  if(k)for(const e of app.children)if(!e.matches(".stk")&&(!e.matches(".paper")||/^p-(info|sheets)$/.test(k.id)))want.add(e);
+  const h=hojaTop(),fuera=a&&a!==document.body&&([...want].some(e=>e.contains(a))||(h&&!h.contains(a)&&a.matches("input,textarea,select,[contenteditable]")&&!a.closest("#modal")));
+  /* al desplegar algo se suelta el campo de detrás y baja su teclado, salvo que ya se escriba en lo desplegado */
+  const nuevo=[...want].some(e=>!FON.has(e)&&e.matches(".paper")),dentro=a&&k&&k.contains(a)&&a.matches("input,textarea,select");
+  const hn=h&&h!==fondo.h&&!h.contains(a);fondo.h=h;
+  if(fuera||hn||(nuevo&&!dentro)){if(fuera)a.blur();try{if(window.lyricKb&&lyricKb.hide)lyricKb.hide()}catch(e){}}
+  FON.forEach(e=>{if(!want.has(e)){e.inert=false;FON.delete(e)}});want.forEach(e=>{if(!FON.has(e)){e.inert=true;FON.add(e)}});
+  if(h){const z=(+getComputedStyle(h).zIndex||90)-1;if(fondo.z!==z){fondo.z=z;document.documentElement.style.setProperty("--vz",z)}
+    if(!h.hasAttribute("role"))h.setAttribute("role","dialog");if(!h.hasAttribute("aria-modal"))h.setAttribute("aria-modal","true")}
+}
+/* tocar fuera cierra lo desplegado y nada más; una hoja con algo ya escrito no se cierra sola */
+let velT=null;
+addEventListener("pointerdown",e=>{velT=e.target},true);
+addEventListener("click",e=>{const t=e.target;if(t!==velT||!t.matches||!t.matches("html,body,#app"))return;
+  const h=hojaTop();
+  if(h){if(t!==document.documentElement||[...h.querySelectorAll("textarea,input:not([type=checkbox]):not([type=radio]):not([type=hidden])")].some(x=>x.value))return;
+    e.stopPropagation();const x=h.querySelector(".ovh .ib,#vupl");if(x)x.click();return}
+  if(typeof V!=="undefined"&&V.name==="song"&&V.pn&&!V.modal){const k=document.querySelector("#app>.stk");if(k&&e.clientY>k.getBoundingClientRect().top){e.stopPropagation();A.pn(0,V.pn)}}},true);
 function slSync(){
+  fondo();
   const open=slAnyOpen();
   if(open===SLK.on)return;
   if(open){SLK.y=window.scrollY||document.documentElement.scrollTop||0;SLK.view=(typeof V!=="undefined"&&V)?V.name:"";SLK.on=true;
@@ -6223,7 +6250,7 @@ location.reload()},
   fsm:()=>{const st=sheet().style;st.size=Math.max(16,st.size-2);touch();styleTA()},
   fsp:()=>{const st=sheet().style;st.size=Math.min(36,st.size+2);touch();styleTA()},
   info:()=>{A.pn(null,"info")},
-  pn:(id,v)=>{V.pn=V.pn===v?"":v;document.querySelectorAll(".pnl").forEach(x=>x.hidden=x.id!=="p-"+V.pn);{const p=V.pn&&!RMQ.matches&&document.getElementById("p-"+V.pn);if(p)p.animate([{opacity:0,transform:"translateY(-6px)"},{opacity:1,transform:"none"}],{duration:MO.f,easing:MO.ease})}document.querySelectorAll('[data-a="pn"]').forEach(x=>x.classList.toggle("on",x.dataset.v===V.pn));if(V.pn==="rhyme"){rhUpd();rxUI()}},
+  pn:(id,v)=>{V.pn=V.pn===v?"":v;document.querySelectorAll(".pnl").forEach(x=>x.hidden=x.id!=="p-"+V.pn);{const p=V.pn&&!RMQ.matches&&document.getElementById("p-"+V.pn);if(p)p.animate([{opacity:0,transform:"translateY(-6px)"},{opacity:1,transform:"none"}],{duration:MO.f,easing:MO.ease})}fondo();document.querySelectorAll('[data-a="pn"]').forEach(x=>x.classList.toggle("on",x.dataset.v===V.pn));if(V.pn==="rhyme"){rhUpd();rxUI()}},
   ins:(id,v)=>{const ta=$("#ta"),x=ta.value;if(!ED.sel)edSet(x.length,x.length);const i=ta.selectionStart,tag=(i&&x[i-1]!=="\n"?"\n":"")+"["+t(v)+(buf?" "+fmt(now()):"")+"]\n";
     ta.value=x.slice(0,i)+tag+x.slice(ta.selectionEnd);ta.selectionStart=ta.selectionEnd=i+tag.length;uh().t=0;textChanged(ta.value);lm();grow();if(V.pn)A.pn(0,V.pn);ta.focus()},
   tgo:(id,v)=>{const g=tags()[+v];if(!g)return;const ta=$("#ta");KB.go=performance.now()+700;const wr=document.activeElement===ta||document.body.classList.contains("lkb-on")||document.body.classList.contains("kbo");if(wr){if(document.activeElement!==ta)ta.focus({preventScroll:true});const z=sheet().text.indexOf("\n",g.off);edSet(z<0?sheet().text.length:z,z<0?sheet().text.length:z)}
@@ -6486,7 +6513,9 @@ function tbub(first){
 }
 function tbClose(changed){const b=$("#tbub"),T=TB;TB=null;if(b){if(RMQ.matches)b.remove();else{const an=b.animate([{opacity:1,transform:"none"},{opacity:0,transform:"scale(.7)"}],{duration:200,easing:"ease-in"});an.onfinish=()=>b.remove()}}
   if(T){if(T.k==="s"){const e=document.querySelector(`.card[data-id="${T.id}"]`),sg=S.songs.find(q=>q.id===T.id);if(e&&sg){swapCard(e,sg);DV++;gas(0);gKick()}else render()}else{const f=S.folders.find(q=>q.id===T.id);if(f&&document.querySelector('[data-a="labbub"][data-v="f"]'))tagUI(f);else render()}}}
-document.addEventListener("pointerdown",e=>{if(!TB)return;if(e.target.closest&&(e.target.closest("#tbub")||e.target.closest(".tgb")))return;tbClose()},true);
+let tbEat=false;
+document.addEventListener("pointerdown",e=>{tbEat=false;if(!TB)return;if(e.target.closest&&(e.target.closest("#tbub")||e.target.closest(".tgb")))return;tbEat=true;tbClose()},true);
+["mousedown","click"].forEach(k=>addEventListener(k,e=>{if(tbEat&&e.isTrusted){e.preventDefault();e.stopImmediatePropagation()}},true));
 addEventListener("scroll",()=>{if(TB&&!TB.ed)tbClose()},{passive:true});
 /* pistas de una sola vez */
 const HINTS=[["hold","h_hold","grip"],["khalf","kHalf","note"],["lab","h_lab","tag"],["tags","h_tags","structure"]];
