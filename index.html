@@ -7631,9 +7631,11 @@ function embedOf(u){
   if(/^(m\.|music\.)?youtube\.com$/.test(h)){const id=x.searchParams.get("v")||((P.match(/^\/(?:shorts|embed|live)\/([A-Za-z0-9_-]{6,20})/)||[])[1]);if(id&&/^[A-Za-z0-9_-]{6,20}$/.test(id))return {src:`https://www.youtube-nocookie.com/embed/${id}`,r:"16/9",k:"YouTube"}}
   if(h==="music.apple.com"&&/^\/[a-z]{2}\/(album|song|playlist|artist|music-video)\/[\w%.\-]+\/[\w.\-]+$/i.test(P)){const i=x.searchParams.get("i");return {src:`https://embed.music.apple.com${P}${i&&/^\d+$/.test(i)?"?i="+i:""}`,h:(i||/\/song\//.test(P))?175:450,k:"Apple Music"}}
   if(h==="soundcloud.com"||h==="m.soundcloud.com"){if(/^\/[\w-]+\/[\w-]+(\/sets\/[\w-]+|\/[\w-]+)?\/?$/.test(P)||/^\/[\w-]+\/[\w-]+\/?$/.test(P))return {src:`https://w.soundcloud.com/player/?url=${encodeURIComponent("https://soundcloud.com"+P)}&color=%23f0b46a&auto_play=false&visual=false&show_comments=false`,h:166,k:"SoundCloud"}}
+  if(h==="deezer.com"&&(m=P.match(/^\/(?:[a-z]{2}\/)?track\/(\d{1,15})\/?$/)))return {src:`https://widget.deezer.com/widget/dark/track/${m[1]}`,h:150,k:"Deezer",l:1};
+  if((h==="tidal.com"||h==="listen.tidal.com")&&(m=P.match(/^\/(?:browse\/)?(?:album\/\d+\/)?track\/(\d{1,15})(?:\/u)?\/?$/)))return {src:`https://embed.tidal.com/tracks/${m[1]}`,h:120,k:"TIDAL",l:1};
   return null;
 }
-const frame=e=>`<iframe src="${E(e.src)}" title="${E(e.k)}" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox${e.open?" allow-forms allow-storage-access-by-user-activation":""}" style="${e.r?`aspect-ratio:${e.r};height:auto`:`height:${e.h}px`}"></iframe>`;
+const frame=e=>`<iframe src="${E(e.src)}" title="${E(e.k)}" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox${e.open||e.l?" allow-forms allow-storage-access-by-user-activation":""}" style="${e.r?`aspect-ratio:${e.r};height:auto`:`height:${e.h}px`}"></iframe>`;
 /* Spotify decide si su reproductor suena entero: solo con sesión iniciada y
    donde el navegador le deja verla (en iPhone casi nunca). El botón lleva a la
    canción en Spotify, y al volver se recarga el recuadro por si ya hay sesión. */
@@ -7654,7 +7656,7 @@ function listenHTML(s){
   if(own&&!L.length)return `<div class="card plst sol">${own}</div>`;
   if(!L.length)return "";if(L.length===1&&!own){const e=embedOf(L[0]);return e?`<div class="pldk">${dkHTML(e)}</div>${e.open?spFoot(e):""}`:playerHTML(L[0])}
   const R=L.map(u=>({u,p:plOf(u),e:embedOf(u)})).sort((a,b)=>(!!b.e-!!a.e)||a.p.i-b.p.i);
-  const row=({u,p,e})=>{const acct=e&&(p.k==="sp"||p.k==="am"),in_=`<span class="pli">${p.k?socSvg(p.k):icn("wave")}</span><span class="sm1"><b>${E(p.n)}</b><span class="mut">${E(px(!e?"plOut":acct?"plAcct":"plHere"))}</span></span>`;
+  const row=({u,p,e})=>{const acct=e&&(p.k==="sp"||p.k==="am"||e.l),in_=`<span class="pli">${p.k?socSvg(p.k):icn("wave")}</span><span class="sm1"><b>${E(p.n)}</b><span class="mut">${E(px(!e?"plOut":acct?"plAcct":"plHere"))}</span></span>`;
     return e?`<div class="plw"><button class="plr" type="button" aria-expanded="false" data-pl="${E(u)}">${in_}<i class="plb">${icn("play")}</i></button></div>`
       :`<div class="plw"><a class="plr" href="${E(u)}" target="_blank" rel="noopener noreferrer nofollow">${in_}${icn("next","flip")}</a></div>`};
   const nm=[...new Set((own?["Lyricist"]:[]).concat(R.map(x=>x.p.n)))];
