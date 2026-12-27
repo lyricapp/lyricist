@@ -2798,13 +2798,13 @@ let mArmT=0,mArmN=0;
 function mArm(){
   if(!mSes)return;clearTimeout(mArmT);mArmN=0;
   const go=()=>{const el=mOwn;
-    if(!el||el.paused||el.readyState<3||ctx){if(++mArmN<20)mArmT=setTimeout(go,500);return}
+    if(el&&el._ext)return;if(!el||el.paused||el.readyState<3||ctx){if(++mArmN<20)mArmT=setTimeout(go,500);return}
     mSet("seekto",null);mArmT=setTimeout(()=>{mSet("seekto",M_ACT.seekto);mediaPos()},300)};
   mArmT=setTimeout(go,500);
 }
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&mOwn&&!mOwn.paused)mArm()});
 function mediaMeta(){
-  if(!mSes||!mOwn)return;
+  if(!mSes||!mOwn||mOwn._ext)return;
   const b=mBeat(),l=cur(),sg=curSong2(),cv=b?(sg?cov(sg):""):(mOwn._xt&&mOwn._xt.cover)||"",ti=b?(sg&&sg.title)||(l&&l.name)||"Lyricist":mOwn._nm||"Lyricist",ar=(S.artist&&S.artist.name)||"Lyricist",al=b&&sg&&l?l.name:"Lyricist",many=b&&trackList().length>1,sig=[ti,ar,al,cv,many].join("|");
   try{
     if(sig!==mSig){mSig=sig;const art=[];
@@ -2819,7 +2819,7 @@ function mediaMeta(){
   mediaPos();
 }
 function mediaPos(){
-  if(!mSes||!mSes.setPositionState||!mOwn)return;const b=mBeat(),d=b?dur():mOwn.duration;
+  if(!mSes||!mSes.setPositionState||!mOwn||mOwn._ext)return;const b=mBeat(),d=b?dur():mOwn.duration;
   if(d>0&&isFinite(d))try{mSes.setPositionState({duration:d,playbackRate:b?rate:mOwn.playbackRate||1,position:Math.min(Math.max(0,b?now():mOwn.currentTime),d)})}catch(e){}
 }
 document.addEventListener("visibilitychange",()=>{if(document.hidden||!playing)return;if(src&&ctx.state!=="running")ctx.resume().catch(()=>{});if(!vid.hidden){vid.currentTime=now();vid.play().catch(()=>{})}});
@@ -7668,7 +7668,7 @@ function listenHTML(s){
 const EMB={
   YouTube:{o:/^https:\/\/www\.youtube(-nocookie)?\.com$/,src:u=>u+(u.includes("?")?"&":"?")+"enablejsapi=1&playsinline=1&origin="+encodeURIComponent(location.origin),
     hi:w=>w({event:"listening",id:1,channel:"widget"}),cmd:(w,f,...a)=>w({event:"command",func:f,args:a}),
-    on(d,m){const i=d.info;if(!i||typeof i!=="object")return;const st=i.playerState;m._up({p:st===1?false:st===2||st===0?true:undefined,t:i.currentTime,d:i.duration,end:st===0})},
+    on(d,m){const i=d.info;if(!i||typeof i!=="object")return;const st=i.playerState;m._up({p:st===1?false:st===3||st==null?undefined:true,t:i.currentTime,d:i.duration,end:st===0})},
     play(w){this.cmd(w,"playVideo")},pause(w){this.cmd(w,"pauseVideo")},seek(w,t){this.cmd(w,"seekTo",t,true)},vol(w,v){this.cmd(w,"setVolume",Math.round(v*100))},rate(w,r){this.cmd(w,"setPlaybackRate",r)}},
   SoundCloud:{o:/^https:\/\/w\.soundcloud\.com$/,
     hi:w=>["ready","play","pause","finish","playProgress","seek"].forEach(v=>w({method:"addEventListener",value:v})),
@@ -7686,23 +7686,26 @@ function emEnd(){const m=emb;if(!m)return;emb=null;m._off();m.paused=true;if(XT=
 function emOwn(f,e,s,go){
   emEnd();const D=EMB[e.k];if(!D)return;
   const m=new EventTarget(),k=f.closest(".pldk"),w=o=>{try{f.contentWindow.postMessage(D.raw?o:JSON.stringify(o),"*")}catch(x){}};
-  let cur=0,at=0,vo=1,mu=false,ra=1,live=false,n=0;const fire=x=>m.dispatchEvent(new Event(x));
-  Object.assign(m,{paused:true,duration:NaN,loop:false,readyState:4,_xt:{name:s.title||e.k,cover:s.cover||"",genre:s.genre||""},
-    play(){D.play(w,m);return Promise.resolve()},pause(){D.pause(w,m)},
-    _up(x){live=true;if(x.d>0&&x.d!==m.duration){m.duration=x.d;fire("loadedmetadata")}
+  let cur=0,at=0,vo=1,mu=false,ra=1,live=false,n=0,pt=0;const fire=x=>m.dispatchEvent(new Event(x));
+  Object.assign(m,{_ext:1,paused:true,duration:NaN,loop:false,readyState:4,_xt:{name:s.title||e.k,cover:s.cover||"",genre:s.genre||""},
+    play(){D.play(w,m);clearTimeout(pt);
+      /* si no arranca, el navegador pide el toque en su recuadro: se trae a la vista */
+      pt=setTimeout(()=>{if(m.paused&&emb===m&&f.isConnected){k.className="pldk fijo";k.scrollIntoView({block:"nearest",behavior:"smooth"})}},1800);return Promise.resolve()},pause(){clearTimeout(pt);D.pause(w,m)},
+    _up(x){if(x.d>0&&x.d!==m.duration){m.duration=x.d;fire("loadedmetadata")}
       if(x.t>=0){cur=x.t;at=performance.now()}
       if(x.end){if(!m.paused){cur=0;m.paused=true;fire("ended");if(m.loop){D.seek(w,0,m);m.play()}}return}
       if(x.p===undefined||x.p===m.paused)return;
       if(x.p){if(!(x.t>=0))cur=m.currentTime;m.paused=true;fire("pause")}else{at=performance.now();m.paused=false;m._go=1;if(e.k!=="YouTube")k.classList.remove("fijo");fire("play")}}});
   Object.defineProperties(m,{currentTime:{get:()=>m.paused?cur:Math.min(m.duration||1e9,cur+(performance.now()-at)/1000*ra),set:v=>{cur=v;at=performance.now();D.seek(w,v,m);fire("seeked")}},
     playbackRate:{get:()=>ra,set:v=>{if(D.rate){cur=m.currentTime;at=performance.now();ra=v;D.rate(w,v)}}},
-    volume:{get:()=>vo,set:v=>{if(v===vo)return;vo=v;D.vol&&D.vol(w,mu?0:v)}},muted:{get:()=>mu,set:v=>{v=!!v;if(v===mu)return;mu=v;D.vol&&D.vol(w,v?0:vo)}}});
+    volume:{get:()=>vo,set:v=>{if(v===vo)return;vo=v;D.vol&&VOLOK&&D.vol(w,mu?0:v)}},muted:{get:()=>mu,set:v=>{v=!!v;if(v===mu)return;mu=v;D.vol&&VOLOK&&D.vol(w,v?0:vo)}}});
   const on=ev=>{if(ev.source!==f.contentWindow||!D.o.test(ev.origin))return;let d=ev.data;if(typeof d==="string")try{d=JSON.parse(d)}catch(x){return}if(!d||typeof d!=="object")return;
-    if(!live){live=true;clearInterval(iv);if(go)m.play()}D.on(d,m,w)};
-  /* saluda hasta que conteste */
+    if(!live&&(e.k!=="YouTube"||d.event==="initialDelivery"||d.event==="onReady"||d.event==="infoDelivery")){live=true;clearInterval(iv);if(go&&!TOUCHOS)m.play()}D.on(d,m,w)};
+  /* saluda hasta que conteste. En iPhone y iPad no se le ordena arrancar: el primer
+     play tiene que ser un toque en su recuadro; si llega de fuera, se queda a medias */
   const iv=setInterval(()=>{if(++n>40||!f.isConnected){clearInterval(iv);return}D.hi(w)},300);
   const mo=new MutationObserver(()=>{if(!f.isConnected&&emb===m)emEnd()});mo.observe(document.body,{childList:true});
-  addEventListener("message",on);m._off=()=>{clearInterval(iv);mo.disconnect();removeEventListener("message",on)};
+  addEventListener("message",on);m._off=()=>{clearInterval(iv);clearTimeout(pt);mo.disconnect();removeEventListener("message",on)};
   mediaOwn(m,m._xt.name);emb=m}
 const dkHTML=e=>{const D=EMB[e.k];return `<div class="card pubm">${frame(D&&D.src?Object.assign({},e,{src:D.src(e.src)}):e)}</div><button class="dkm" type="button" aria-label="${E(px("dkMin"))}"><span>${icn("down")}</span></button>`};
 document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest(".dkm");if(!b)return;const l=b.parentNode.classList.toggle("libre");b.setAttribute("aria-label",px(l?"dkFix":"dkMin"))});
