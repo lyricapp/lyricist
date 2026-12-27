@@ -1661,7 +1661,7 @@ details.acc[open] .acv{transform:rotate(90deg)}
 .clsave #clsn{flex:1;min-width:0;padding:8px 12px;border-radius:12px;background:var(--surf);border:1px solid var(--line);color:var(--fg)}
 </style>
 
-<link rel="stylesheet" href="./improvements.css"><link rel="stylesheet" href="./teclado.css"><link rel="stylesheet" href="./productor.css"><link rel="stylesheet" href="./strikes.css"></head>
+<link rel="stylesheet" href="./improvements.css"><link rel="stylesheet" href="./teclado.css"><link rel="stylesheet" href="./productor.css"><link rel="stylesheet" href="./strikes.css"><link rel="stylesheet" href="./guia.css"></head>
 <body>
 <noscript><main style="max-width:640px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;color:#f5efe6;background:#14100c"><h1>Lyricist — tu cuaderno para componer</h1><p>Lyricist es una aplicación web gratuita y sin anuncios para escribir canciones: escribe tus letras con rimas y estructura, guarda tus notas de audio e ideas junto a cada letra para que no se pierdan entre notas genéricas del móvil, trabaja con beats y colabora con otros artistas. También puedes publicar una canción ya terminada con calidad junto a su letra.</p><p>Entra con Google o con un código enviado a tu correo, o explora como invitado. <a href="./que-es-lyricist.html" style="color:#f0b46a">Qué es Lyricist</a> · <a href="./privacidad.html" style="color:#f0b46a">Política de privacidad</a></p><p>Lyricist necesita JavaScript para funcionar: actívalo en tu navegador para componer.</p></main></noscript>
 <div id="pg"><div id="app"></div></div>
@@ -4789,7 +4789,7 @@ function whatsNew(){
 }
 /* ---------- orden de arranque: una sola cola y un solo aviso en escena ---------- */
 const SQ=[];let sqOn=false,sqShown=0,sqBooted=false,sqPoll=0,sqCur=null,sqTourOn=false,sqWnPrev=null,sqTipPrev,sqObs=null,sqLastFree=0,sqHadNotice=false;
-const SQN=[["tour","#tour",0],["wel","#wel",1],["wn","#wn",2],["inst","#inst",3],["ver","#vup",4],["svf","#svf",4],["tip",".tipf",5],["hint",".hnt",6]];
+const SQN=[["tour","#tour",0],["wel","#wel",1],["wn","#wn",2],["inst","#inst",3],["ver","#vup",4],["svf","#svf",4],["guia","#guia",4.5],["tip",".tipf",5],["hint",".hnt",6]];
 function sqLeaving(key,el){if(key==="hint"||key==="tip")return el.classList.contains("out");if(key==="tour")return false;return !el.classList.contains("in")}
 function sqNotices(){const out=[];for(const [key,sel,p] of SQN){const el=document.querySelector(sel);if(el)out.push({key,p,el,leaving:sqLeaving(key,el)})}return out}
 function sqBusy(){return sqOn||SQ.length>0||sqTourOn||sqNotices().length>0||(typeof tBusy==="function"&&tBusy())||!!document.querySelector(".ovc.in")}
@@ -6640,7 +6640,7 @@ addEventListener("scroll",()=>{if(TB&&!TB.ed)tbClose()},{passive:true});
 const HINTS=[["hold","h_hold","grip"],["khalf","kHalf","note"],["lab","h_lab","tag"],["tags","h_tags","structure"]];
 let hT=0;function hintSoon(){clearTimeout(hT);hT=setTimeout(hintCheck,1400)}
 function hintOff(){const h=document.querySelector(".hnt");if(h){h.classList.add("out");setTimeout(()=>h.remove(),300)}}
-function hint(k,el){S.hints=S.hints||{};if(S.hints[k]||document.querySelector(".hnt")||V.modal||TB||!el||document.getElementById("tour")||document.querySelector(".ovc.in")||(typeof tBusy==="function"&&tBusy()))return false;const r=el.getBoundingClientRect();if(!r.width||r.bottom<60||r.top>innerHeight-140)return false;
+function hint(k,el){S.hints=S.hints||{};if(S.hints[k]||document.querySelector(".hnt,#guia")||V.modal||TB||!el||document.getElementById("tour")||document.querySelector(".ovc.in")||(typeof tBusy==="function"&&tBusy()))return false;const r=el.getBoundingClientRect();if(!r.width||r.bottom<60||r.top>innerHeight-140)return false;
   S.hints[k]=1;save();const H=HINTS.find(x=>x[0]===k),h=document.createElement("div");h.className="hnt";h.dataset.hk=k;h.innerHTML=`<span>${ic("bulb")}</span><p>${t(H[1])}</p><button data-a="hntx">${t("gotIt")}</button>`;document.body.appendChild(h);
   const hh=h.offsetHeight,w=h.offsetWidth,below=r.bottom+hh+14<innerHeight-(($("#bar")||{}).offsetHeight||0);h.style.left=Math.min(Math.max(12,r.left+r.width/2-w/2),innerWidth-w-12)+"px";h.style.top=(below?r.bottom+10:Math.max(12,r.top-hh-10))+"px";
   setTimeout(hintOff,8000);return true}
@@ -9408,24 +9408,22 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.getElem
    acciones que los botones «atrás» de cada vista. En la pantalla
    principal sin nada abierto, el mismo gesto abre el menú lateral
    (equivale a «volver al menú»). El borde final no tiene gesto.
-   No bloquea el scroll: listeners pasivos, sin preventDefault; solo actúa
-   si el toque nace en la franja del borde (24px) y el movimiento es
-   claramente horizontal (>60px y más horizontal que vertical). Respeta
-   los gestos existentes: no actúa sobre lienzos, campos de formulario, el
-   carrusel de bienvenida (#wel tiene su propio deslizamiento), la letra en
-   modo karaoke (.lyr.big), el asa del reproductor (#ph) ni dentro de
-   zonas con scroll horizontal propio (filas de botones, chips). */
+   El toque nace en la franja del borde y, en cuanto va hacia dentro, el gesto
+   es suyo: se queda el toque (si no, Safari lo toma como scroll y lo cancela)
+   y suelta lo que hubiera debajo. Vale por recorrido o por rapidez.
+   Respeta el teclado propio, la bienvenida y los deslizadores. */
 (function(){
-  const EDGE=24,DIST=60;
-  let g=null;
+  const EDGE=32,DIST=44;
+  let g=null,pid=null,last=0;
   const hscroll=el=>{for(let n=el;n&&n!==document.body&&n.nodeType===1;n=n.parentElement){const cs=getComputedStyle(n);if(/(auto|scroll)/.test(cs.overflowX)&&n.scrollWidth>n.clientWidth+1&&Math.abs(n.scrollLeft)>1)return true}return false};
   const clk=(sels,f)=>{for(const s of sels){const b=document.querySelector(s);if(b){b.click();return true}}return f?f():false};
-  function ebBack(){
+  /* sys: el botón o gesto «atrás» del propio teléfono. En la pantalla principal no abre el menú: deja salir. */
+  function ebBack(sys){
     const gt=document.getElementById("gate");if(gt&&!gt.classList.contains("gone"))return false;
     if(document.getElementById("tour")){tourEnd();return true}
     if(document.getElementById("tch"))return false;
     /* La capa más alta recibe el gesto; nunca lo que queda detrás */
-    const top=[...document.querySelectorAll("#modal:not([hidden]),#drw.in,#tbub,.fpanel,#nbp,.ovc.in,.xov.in,#expv,#pubv,#publ,#cxed,#rted,#chv")].filter(o=>!o.inert)
+    const top=[...document.querySelectorAll("#modal:not([hidden]),#drw.in,#tbub,.fpanel,#nbp,.ovc.in,.xov.in,#expv,#pubv,#publ,#cxed,#rted,#chv")].filter(o=>!o.inert&&o.getClientRects().length) /* Explorar sigue en memoria al salir: oculta no cuenta */
       .map(o=>[o,parseInt(getComputedStyle(o.closest(".gfix")||o).zIndex)||0]).reduce((a,b)=>a&&a[1]>b[1]?a:b,null);
     if(top){const o=top[0];
       if(o.id==="modal"){if(V.modal==="maq")A.maqback();else if(!TK.rec)A.mclose()}
@@ -9454,35 +9452,56 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.getElem
     if(V.dfrom){A.dback();return true}
     if(V.name==="artist"){A.pback();return true}
     if(V.name==="settings"||V.name==="trash"||V.name==="trophies"||V.name==="web"||V.name==="covers"){A.tab(null,"home");return true}
+    if(sys)return false;
     V.drawer=true;drawerUI();return true;
   }
-  document.addEventListener("touchstart",e=>{
+  const fire=()=>{g=null;last=Date.now();try{if(ebBack())dispatchEvent(new Event("lyatras"))}catch(err){}};
+  addEventListener("pointerdown",e=>{if(e.isPrimary)pid=e.pointerId},true);
+  addEventListener("touchstart",e=>{
     g=null;
     if(e.touches.length!==1)return;
-    const t=e.touches[0],x=t.clientX;
-    const rtl=document.documentElement.dir==="rtl";
-    if(rtl?x<innerWidth-EDGE:x>EDGE)return;
-    const el=e.target;
-    if(!el||!el.closest)return;
-    if(el.closest("canvas,input,textarea,select,#wel,.lyr.big,#ph"))return;
-    if(hscroll(el))return;
-    g={id:t.identifier,x0:x,y0:t.clientY,rtl,fired:false};
-  },{passive:true});
-  document.addEventListener("touchmove",e=>{
-    if(!g||g.fired)return;
+    const t=e.touches[0],el=e.target,rtl=document.documentElement.dir==="rtl",d=rtl?innerWidth-t.clientX:t.clientX;
+    if(d>EDGE||!el||!el.closest||el.closest("#lkb,#wel"))return;
+    if(d>16&&(el.closest("canvas,input[type=range],[role=slider]")||hscroll(el)))return;
+    g={id:t.identifier,x0:t.clientX,y0:t.clientY,rtl,on:false,el,s:[{x:0,t:e.timeStamp}]};
+  },{capture:true,passive:true});
+  addEventListener("touchmove",e=>{
+    if(!g)return;
     const t=[...e.touches].find(q=>q.identifier===g.id);
-    if(!t){g=null;return}
-    const dx=t.clientX-g.x0,dy=t.clientY-g.y0;
-    const inw=g.rtl?-dx:dx;
-    if(Math.abs(dy)>12&&Math.abs(dy)>=Math.abs(dx)){g=null;return}
-    if(inw>DIST&&inw>Math.abs(dy)*1.5){
-      g.fired=true;
-      try{ebBack()}catch(err){}
+    if(!t||e.touches.length>1||TL.on){g=null;return}
+    const dy=Math.abs(t.clientY-g.y0),x=(t.clientX-g.x0)*(g.rtl?-1:1);
+    if(!g.on){
+      if(x<-6||(dy>12&&dy>x*1.25)){g=null;return}
+      if(x<6||x<dy*.8)return;
+      const sl=getSelection();if(g.el.id==="ta"&&g.el.selectionStart!==g.el.selectionEnd||sl&&!sl.isCollapsed){g=null;return}
+      g.on=true;
+      /* lo que hubiera empezado debajo (una fila, un botón, el reproductor) se suelta */
+      if(pid!==null)try{g.el.dispatchEvent(new PointerEvent("pointercancel",{bubbles:true,pointerId:pid,isPrimary:true}))}catch(_){}
     }
-  },{passive:true});
-  const ebEnd=e=>{if(g&&![...e.touches].some(q=>q.identifier===g.id))g=null};
-  document.addEventListener("touchend",ebEnd,{passive:true});
-  document.addEventListener("touchcancel",ebEnd,{passive:true});
+    if(e.cancelable)e.preventDefault();
+    e.stopImmediatePropagation();
+    g.s.push({x,t:e.timeStamp});while(g.s.length>2&&e.timeStamp-g.s[0].t>100)g.s.shift();
+    if(x>DIST&&x>dy)fire();else if(x>DIST)g=null;
+  },{capture:true,passive:false});
+  addEventListener("touchend",e=>{
+    if(!g||[...e.touches].some(q=>q.identifier===g.id))return;
+    const k=g;g=null;if(!k.on)return;
+    const a=k.s[0],b=k.s[k.s.length-1],v=(b.x-a.x)/Math.max(1,b.t-a.t);
+    if(e.cancelable)e.preventDefault();
+    if(b.x>18&&v>.3&&e.timeStamp-b.t<90)fire();
+  },{capture:true,passive:false});
+  addEventListener("touchcancel",()=>{g=null},{capture:true,passive:true});
+  /* Android y el navegador tienen su propio gesto de «atrás», que saldría de Lyricist. Una entrada de más en el historial lo
+     recoge y retrocede dentro de la app. En el iPhone con la app instalada no hace falta: allí manda el gesto de arriba. */
+  const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  if(navigator.maxTouchPoints&&!(ios&&(navigator.standalone||matchMedia("(display-mode:standalone)").matches))){
+    let put=false;const add=()=>{if(put)return;try{history.pushState({lyb:1},"");put=true}catch(e){}};
+    addEventListener("pointerup",add,true);
+    addEventListener("popstate",()=>{if(!put)return;put=false;
+      if(Date.now()-last<800){add();return}
+      let ok=false;try{ok=ebBack(true)}catch(e){}
+      if(ok){dispatchEvent(new Event("lyatras"));add()}else history.back()});
+  }
 })();
 
 /* Guía interactiva: se muestra una vez por cada compilación nueva (cambia TOUR_ID en cada entrega) */
@@ -14795,6 +14814,7 @@ const s0=grpSpacer;grpSpacer=function(){if(!open)s0.apply(this,arguments)};
 </script>
 <script src="./productor.js"></script>
 <script src="./strikes.js"></script>
+<script src="./guia.js"></script>
 <script defer src="./teclado.js"></script>
 <script defer src="./umami-loader.js"></script>
 </body>
