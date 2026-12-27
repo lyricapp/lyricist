@@ -7622,7 +7622,10 @@ Object.assign(A,{exgopb:()=>{const v=document.getElementById("expv");if(v&&!v.hi
 
 /* ---------- página del perfil ---------- */
 /* reproductores incrustados: solo hosts conocidos, URL construida aquí */
+/* vídeos cuyo dueño no deja reproducirlos fuera de YouTube (se sabe al cargarlos) */
+const NOEMB=new Set();
 function embedOf(u){
+  if(NOEMB.has(u))return null;
   let x;try{x=new URL(u)}catch(e){return null}
   const h=x.hostname.replace(/^www\./,""),P=x.pathname;let m;
   if(h==="open.spotify.com"&&(m=P.match(/^\/(?:intl-[a-z-]+\/)?(track|album|playlist|artist|episode|show)\/([A-Za-z0-9]{10,40})/)))
@@ -7641,7 +7644,7 @@ const spFoot=e=>`<div class="spfoot"><a class="pill" data-sp="1" href="${E(e.ope
 let spBack=false;
 document.addEventListener("click",ev=>{if(ev.target.closest&&ev.target.closest("[data-sp]"))spBack=true},true);
 document.addEventListener("visibilitychange",()=>{if(document.hidden||!spBack)return;spBack=false;document.querySelectorAll('.pubm iframe[src^="https://open.spotify.com/embed/"]').forEach(f=>{f.src=f.src})});
-const playerHTML=u=>{const e=embedOf(u);return e?`<div class="card pubm">${frame(e)}</div>${e.open?spFoot(e):""}`:`<a class="card pubml" href="${E(u)}" target="_blank" rel="noopener noreferrer nofollow">${icn("globe")}<span class="sm1"><b>${E(hostOf(u))}</b><span class="mut">${E(px("listen"))} ${E(hostOf(u))}</span></span>${icn("next","flip")}</a>`};
+const playerHTML=u=>{const e=embedOf(u);return e?`<div class="card pubm">${frame(e)}</div>${e.open?spFoot(e):""}`:`<a class="card pubml" href="${E(u)}" target="_blank" rel="noopener noreferrer nofollow">${plOf(u).k!=="web"&&plOf(u).k?`<span class="pli">${socSvg(plOf(u).k)}</span>`:icn("globe")}<span class="sm1"><b>${E(plOf(u).n)}</b><span class="mut">${E(px("listen"))} ${E(plOf(u).n)}</span></span>${icn("next","flip")}</a>`};
 /* Escuchar en…: todas las plataformas de la canción en un desplegable. La que
    tiene reproductor propio suena ahí mismo (uno cada vez, y se carga al
    tocarla); las demás se abren en su app. El reproductor va en .pldk, fuera del
@@ -7667,8 +7670,8 @@ function listenHTML(s){
    YouTube no permite ocultar el vídeo ni quedarse solo con el sonido. */
 const EMB={
   YouTube:{o:/^https:\/\/www\.youtube(-nocookie)?\.com$/,src:u=>u+(u.includes("?")?"&":"?")+"enablejsapi=1&playsinline=1&origin="+encodeURIComponent(location.origin),
-    hi:w=>w({event:"listening",id:1,channel:"widget"}),cmd:(w,f,...a)=>w({event:"command",func:f,args:a}),
-    on(d,m){const i=d.info;if(!i||typeof i!=="object")return;const st=i.playerState;m._up({p:st===1?false:st===3||st==null?undefined:true,t:i.currentTime,d:i.duration,end:st===0})},
+    hi(w){w({event:"listening",id:1,channel:"widget"});this.cmd(w,"addEventListener","onError")},cmd:(w,f,...a)=>w({event:"command",func:f,args:a}),
+    on(d,m){const i=d.info;if((d.event==="onError"&&[100,101,150].includes(+i))||(i&&i.videoData&&i.videoData.isPlayable===false&&i.videoData.errorCode)){m._no();return}if(!i||typeof i!=="object")return;const st=i.playerState;m._up({p:st===1?false:st===3||st==null?undefined:true,t:i.currentTime,d:i.duration,end:st===0})},
     play(w){this.cmd(w,"playVideo")},pause(w){this.cmd(w,"pauseVideo")},seek(w,t){this.cmd(w,"seekTo",t,true)},vol(w,v){this.cmd(w,"setVolume",Math.round(v*100))},rate(w,r){this.cmd(w,"setPlaybackRate",r)}},
   SoundCloud:{o:/^https:\/\/w\.soundcloud\.com$/,
     hi:w=>["ready","play","pause","finish","playProgress","seek"].forEach(v=>w({method:"addEventListener",value:v})),
@@ -7683,11 +7686,14 @@ const EMB={
     play(w,m){w({command:m._go?"resume":"play"});m._go=1},pause:w=>w({command:"pause"}),seek:(w,t)=>w({command:"seek",timestamp:Math.floor(t)})}};
 let emb=null;
 function emEnd(){const m=emb;if(!m)return;emb=null;m._off();m.paused=true;if(XT===m)xEnd();if(mOwn===m)mOwn=null}
-function emOwn(f,e,s,go){
+/* no se puede reproducir aquí: en vez de una caja muerta, el enlace a la plataforma */
+function emNo(k,u){NOEMB.add(u);emEnd();const d=k.closest(".pvin"),L=d.querySelector(".plst");if(!L){k.outerHTML=playerHTML(u);return}
+  plShut(L);L.querySelectorAll(".plr[data-pl]").forEach(b=>{if(b.dataset.pl!==u)return;const a=document.createElement("a");a.className="plr";a.href=u;a.target="_blank";a.rel="noopener noreferrer nofollow";a.innerHTML=b.innerHTML;a.querySelector(".mut").textContent=px("plOut");a.querySelector(".plb").outerHTML=icn("next","flip");b.replaceWith(a)});L.open=true}
+function emOwn(f,e,s,go,u){
   emEnd();const D=EMB[e.k];if(!D)return;
   const m=new EventTarget(),k=f.closest(".pldk"),w=o=>{try{f.contentWindow.postMessage(D.raw?o:JSON.stringify(o),"*")}catch(x){}};
   let cur=0,at=0,vo=1,mu=false,ra=1,live=false,n=0,pt=0;const fire=x=>m.dispatchEvent(new Event(x));
-  Object.assign(m,{_ext:1,paused:true,duration:NaN,loop:false,readyState:4,_xt:{name:s.title||e.k,cover:s.cover||"",genre:s.genre||""},
+  Object.assign(m,{_ext:1,_no(){if(emb===m)emNo(k,u)},paused:true,duration:NaN,loop:false,readyState:4,_xt:{name:s.title||e.k,cover:s.cover||"",genre:s.genre||""},
     play(){D.play(w,m);clearTimeout(pt);
       /* si no arranca, el navegador pide el toque en su recuadro: se trae a la vista */
       pt=setTimeout(()=>{if(m.paused&&emb===m&&f.isConnected){k.className="pldk fijo";k.scrollIntoView({block:"nearest",behavior:"smooth"})}},1800);return Promise.resolve()},pause(){clearTimeout(pt);D.pause(w,m)},
@@ -7700,7 +7706,7 @@ function emOwn(f,e,s,go){
     playbackRate:{get:()=>ra,set:v=>{if(D.rate){cur=m.currentTime;at=performance.now();ra=v;D.rate(w,v)}}},
     volume:{get:()=>vo,set:v=>{if(v===vo)return;vo=v;D.vol&&VOLOK&&D.vol(w,mu?0:v)}},muted:{get:()=>mu,set:v=>{v=!!v;if(v===mu)return;mu=v;D.vol&&VOLOK&&D.vol(w,v?0:vo)}}});
   const on=ev=>{if(ev.source!==f.contentWindow||!D.o.test(ev.origin))return;let d=ev.data;if(typeof d==="string")try{d=JSON.parse(d)}catch(x){return}if(!d||typeof d!=="object")return;
-    if(!live&&(e.k!=="YouTube"||d.event==="initialDelivery"||d.event==="onReady"||d.event==="infoDelivery")){live=true;clearInterval(iv);if(go&&!TOUCHOS)m.play()}D.on(d,m,w)};
+    if(!live&&(e.k!=="YouTube"||d.event==="initialDelivery"||d.event==="onReady"||d.event==="infoDelivery")){live=true;clearInterval(iv);if(go&&!TOUCHOS&&!(d.info&&d.info.videoData&&d.info.videoData.isPlayable===false))m.play()}D.on(d,m,w)};
   /* saluda hasta que conteste. En iPhone y iPad no se le ordena arrancar: el primer
      play tiene que ser un toque en su recuadro; si llega de fuera, se queda a medias */
   const iv=setInterval(()=>{if(++n>40||!f.isConnected){clearInterval(iv);return}D.hi(w)},300);
@@ -7716,7 +7722,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.clos
   try{if(playing)pause();lyricAuPause()}catch(e){}
   const e=embedOf(b.dataset.pl),d=L.closest(".pvin"),k=d.querySelector(".pldk");
   b.setAttribute("aria-expanded","true");k.innerHTML=dkHTML(e);k.hidden=false;if(e.open)d.querySelector(".plft").innerHTML=spFoot(e);
-  emOwn(k.querySelector("iframe"),e,L.closest("#publ")._s||{},true);
+  emOwn(k.querySelector("iframe"),e,L.closest("#publ")._s||{},true,b.dataset.pl);
   L.querySelector("summary .mut").textContent=b.querySelector("b").textContent;L.open=false});
 /* un solo enlace: se fija al tocar su reproductor, no antes */
 addEventListener("blur",()=>setTimeout(()=>{const f=document.activeElement,k=f&&f.tagName==="IFRAME"&&f.closest(".pldk");if(!k||k.dataset.t)return;k.dataset.t=1;if(!emb||emb.paused)k.classList.add("fijo");try{if(playing)pause();lyricAuPause()}catch(e){}},0));
@@ -7753,7 +7759,7 @@ function openLyric(s,col,dir,ctx){
   document.body.appendChild(el);try{window.ix2LyricHook&&window.ix2LyricHook(el,s,ctx)}catch(e){}el.classList.add("in");
   const close=()=>scrOut(el);
   el.querySelector("#publx").onclick=close;
-  {const f=el.querySelector(".pldk:not([hidden]) iframe"),e=f&&embedOf((Array.isArray(s.links)&&s.links[0])||s.link);if(e)emOwn(f,e,el._s,false)}
+  {const f=el.querySelector(".pldk:not([hidden]) iframe"),u=(Array.isArray(s.links)&&s.links.length?s.links:[s.link]).map(safeUrl).filter(Boolean)[0],e=f&&embedOf(u);if(e)emOwn(f,e,el._s,false,u)}
   const fv=el.querySelector("#publfav");if(fv&&window.favBind)favBind(fv,ctx);
   if(ctx)bindRx(el,ctx);
   const ow=el.querySelector("[data-own]");if(ow){ow.onclick=()=>saPlay(s.song_id,s.audio.path,s.title,(ctx&&ctx.name)||s.by||"",s.cover);try{lyricAuSync()}catch(e){}}
