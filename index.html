@@ -7685,6 +7685,8 @@ let emb=null;
 function emEnd(){const m=emb;if(!m)return;emb=null;m._off();m.paused=true;if(XT===m)xEnd();if(mOwn===m)mOwn=null}
 function emOwn(f,e,s,go){
   emEnd();const D=EMB[e.k];if(!D)return;
+  /* fijo desde el principio: al tocarlo no se mueve nada a su alrededor */
+  if(ytPuro(e)){f.closest(".pldk").classList.add("fijo");if(go&&XT)xEnd(true);return}
   const m=new EventTarget(),k=f.closest(".pldk"),w=o=>{try{f.contentWindow.postMessage(D.raw?o:JSON.stringify(o),"*")}catch(x){}};
   let cur=0,at=0,vo=1,mu=false,ra=1,live=false,n=0,pt=0;const fire=x=>m.dispatchEvent(new Event(x));
   Object.assign(m,{_ext:1,paused:true,duration:NaN,loop:false,readyState:4,_xt:{name:s.title||e.k,cover:s.cover||"",genre:s.genre||""},
@@ -7707,7 +7709,11 @@ function emOwn(f,e,s,go){
   const mo=new MutationObserver(()=>{if(!f.isConnected&&emb===m)emEnd()});mo.observe(document.body,{childList:true});
   addEventListener("message",on);m._off=()=>{clearInterval(iv);clearTimeout(pt);mo.disconnect();removeEventListener("message",on)};
   mediaOwn(m,m._xt.name);emb=m}
-const dkHTML=e=>{const D=EMB[e.k];return `<div class="card pubm">${frame(D&&D.src?Object.assign({},e,{src:D.src(e.src)}):e)}</div><button class="dkm" type="button" aria-label="${E(px("dkMin"))}"><span>${icn("down")}</span></button>`};
+/* YouTube en iPhone y iPad: su recuadro tal cual lo publica, sin mandos nuestros ni
+   mensajes. Enganchado a nuestro reproductor se atascaba entre la pausa y el play. */
+const ytPuro=e=>TOUCHOS&&e.k==="YouTube";
+const ytFrame=e=>`<iframe src="${E(e.src)}?playsinline=1" title="YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="aspect-ratio:${e.r};height:auto"></iframe>`;
+const dkHTML=e=>{const D=EMB[e.k];return `<div class="card pubm">${ytPuro(e)?ytFrame(e):frame(D&&D.src?Object.assign({},e,{src:D.src(e.src)}):e)}</div><button class="dkm" type="button" aria-label="${E(px("dkMin"))}"><span>${icn("down")}</span></button>`};
 document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest(".dkm");if(!b)return;const l=b.parentNode.classList.toggle("libre");b.setAttribute("aria-label",px(l?"dkFix":"dkMin"))});
 const plShut=root=>{const d=root.closest(".pvin")||root,k=d.querySelector(".pldk"),f=d.querySelector(".plft");if(!f)return;emEnd();k.hidden=true;k.className="pldk fijo";k.innerHTML=f.innerHTML="";
   root.querySelectorAll('.plr[aria-expanded="true"]').forEach(b=>b.setAttribute("aria-expanded","false"));const m=root.querySelector("summary .mut");if(m)m.textContent=root.dataset.nm};
