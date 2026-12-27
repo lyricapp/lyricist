@@ -4069,14 +4069,14 @@ html.pgs body:is(.mlock,.drwo):not(.edlock):not(.kbo):not(.lkb-on) #pg{overflow-
 #player.lqd #lqhide:focus-visible{outline:2px solid #ffe2b8;outline-offset:2px;border-radius:8px}
 body.nonav #lqhide{display:none!important}
 body.lqmv #player.lqd,body.lqmv #lqtab{pointer-events:none!important}
-/* sombra y base se apagan mientras se levanta y vuelven al posarse: en la ranura no queda nada que cortar */
+/* sombra y base se apagan mientras se mueve y vuelven al posarse: en la ranura no queda nada que cortar */
 #player.lqd:not(.bub){transition:opacity .22s var(--ease),box-shadow .2s ease!important}
 .lqp::before{transition:box-shadow .2s ease}
 body.lqmv #player.lqd:not(.bub){transition:box-shadow .15s ease!important;box-shadow:0 0 0 transparent,0 0 26px -14px transparent!important}
 body.lqmv .lqp::before{transition-duration:.15s;box-shadow:0 14px 24px -10px rgba(30,10,0,0)}
-/* detrás de la barra */
-body.lqslot #player.lqd:not(.bub){z-index:20!important}
-body.lqslot.exon #player.lqd:not(.bub){z-index:10001!important}
+/* el nombre de la pestaña espera quieto debajo: la pieza lo descubre al hundirse y lo tapa al salir */
+html:root[data-theme] body.lqmv:not(.nonav) #bar #lqtab{transform:translate(-50%,0);transition:opacity .08s linear,visibility 0s .08s}
+html:root[data-theme] body.lqmv.lqtabon:not(.nonav) #bar #lqtab{transition:opacity .14s ease .17s,visibility 0s}
 body.lqhid:not(.nonav) #player.lqd:not(.bub){visibility:hidden!important;opacity:0!important;pointer-events:none!important;transition:none!important}
 /* el fondo sigue la curva de la barra: las tarjetas llegan hasta su canto, sin hueco en las esquinas */
 body.lqon:is(.lqhid,.lqslot):not(.nonav) #bar::before{-webkit-clip-path:inset(calc(100% - var(--nv,84px)) 0 0 0 round 44px 44px 0 0);clip-path:inset(calc(100% - var(--nv,84px)) 0 0 0 round 44px 44px 0 0)}
@@ -4579,8 +4579,6 @@ body{--fh:var(--nv,84px)}
 body.lqon{--fh:calc(var(--nv,84px) + var(--ph,122px) / 2 - var(--lqOv,24px))}
 body.lqon.lqrest:not(.nonav){--fh:calc(var(--lqb,8px) + var(--ph,122px) / 2)}
 body.lqon:is(.lqhid,.lqslot):not(.nonav){--fh:var(--nv,84px)}
-/* mientras el reproductor entra o sale por detrás de la barra, el fundido se recoge en ella para no lavarlo */
-body.lqon.lqslot:not(.nonav){--fh:calc(var(--nv,84px) - 34px)}
 body.nonav.lqon{--fh:calc(8px + var(--sbot,0px) + var(--ph,122px) / 2)}
 html.stda body.nonav.lqon{--fh:calc(var(--lqgap) + var(--ph,122px) / 2)}
 html:root:root body:not(#_a) #bar::before{top:calc(var(--fullh,100lvh)*-.14)!important;bottom:auto!important;height:calc(var(--fullh,100lvh)*1.14)!important;
