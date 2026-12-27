@@ -2003,6 +2003,7 @@ function dlKeep(X,alive){const old=S.dl||{};
   X.dl={};dlClean(X);const n=Date.now();dlIds(X).forEach(id=>{X.dl[id]=-n});X.dl=dlJoin(old,X.dl)}
 var abDirty=false;const save=()=>{S._mt=Date.now();if(GUEST)return;try{dlTrack()}catch(e){}try{localStorage.setItem(K2,JSON.stringify(S))}catch(e){try{saveFail()}catch(x){}}abDirty=true;trQ();try{window.lyricPush&&window.lyricPush()}catch(e){}try{window.lyricPubQ&&window.lyricPubQ()}catch(e){}};
 var FR={
+acctDel:"Supprimer mon compte et toutes mes données",acctDelSure:"Touche encore : tout sera supprimé, sans retour possible",acctDelNote:"Supprime tes chansons synchronisées, ton profil, tes beats, tes collabs, tes fichiers et les autres données de ton compte sur le serveur, ainsi que celles de cet appareil.",
 songs:"Chansons",audios:"Audios",artist:"Artiste",settings:"Réglages",search:"Chercher chansons, dossiers, réglages",filters:"Filtres",color:"Couleur",order:"Ordre",recent:"Plus récentes",old:"Plus anciennes",az:"A–Z",status:"État",any:"Tous",all:"Toutes",none:"Sans dossier",clear:"Effacer",folders:"Dossiers",newsong:"Nouvelle chanson",newfolder:"Nouveau dossier",empty:"Aucune chanson pour l’instant. Touche + pour créer la première.",nomatch:"Rien ne correspond à ta recherche.",open:"Ouvrir",del:"Supprimer",beat:"Beat",add:"Ajouter",sheet:"Feuille",delsheet:"Supprimer la feuille",untitled:"Sans titre",lyric:"Écris tes paroles ici…",tagsHint:"Les sections que tu insères apparaîtront ici.",
 tIntro:"Intro",tVerse:"Couplet",tChorus:"Refrain",tBridge:"Pont",tOutro:"Outro",info:"Infos de la chanson",genre:"Genre",producer:"Producteur du beat",key:"Tonalité",date:"Date",notes:"Notes",st0:"Brouillon",st1:"En cours",st2:"Terminée",aname:"Nom d’artiste",contact:"Contact",social:"Réseaux sociaux",bio:"Bio",local:"Enregistré sur cet appareil.",
 repeat:"Répéter",mark:"Marque",fix:"Fixe",float:"Flottant",flat:"Neutre",low:"Graves",mid:"Médiums",high:"Aigus",pick:"Choisir un audio",nomarks:"Aucune marque",upload:"Importer audio ou vidéo",libempty:"Ta bibliothèque est vide.",use:"Utiliser",mylib:"Ma bibliothèque",find:"Trouver de l’audio",findtxt:"Ouvre un site, télécharge le fichier et importe-le ici. Vérifie la licence de chaque audio.",what:"Que cherches-tu",language:"Langue",theme:"Thème",light:"Clair",dark:"Sombre",gray:"Gris",textsize:"Taille du texte",playermode:"Lecteur",analyzing:"Analyse…",badfmt:"Format non pris en charge par ton navigateur.",added:"Ajouté à la bibliothèque",notsaved:"Audio non enregistré. Importe-le à nouveau.",gone:"Cet audio n’est pas sur cet appareil. Importe-le à nouveau pour l’écouter.",reup:"Importer à nouveau",reupOk:"Audio récupéré",takeGone:"Cette prise n’est pas sur cet appareil.",upSaving:"Enregistrement de ton audio…",upCloud:"Enregistrement d’une copie dans le cloud…",upCloudOk:"Copie enregistrée",audUpd:"Audios mis à jour",audRec:"Récupération de tes audios…",upCloudErr:"La copie cloud n’a pas pu être enregistrée. Ton audio reste sur cet appareil.",quotaFull:"Tu as atteint tes 500 Mo dans le cloud. Cet audio reste enregistré sur cet appareil.",retry:"Réessayer",badfmtHint:"Essaie un fichier MP3, WAV ou M4A.",popup:"Impossible d’ouvrir le navigateur.",holdSlot:"Maintiens pour changer le beat",
@@ -7642,27 +7643,32 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden||!spBack)re
 const playerHTML=u=>{const e=embedOf(u);return e?`<div class="card pubm">${frame(e)}</div>${e.open?spFoot(e):""}`:`<a class="card pubml" href="${E(u)}" target="_blank" rel="noopener noreferrer nofollow">${icn("globe")}<span class="sm1"><b>${E(hostOf(u))}</b><span class="mut">${E(px("listen"))} ${E(hostOf(u))}</span></span>${icn("next","flip")}</a>`};
 /* Escuchar en…: todas las plataformas de la canción en un desplegable. La que
    tiene reproductor propio suena ahí mismo (uno cada vez, y se carga al
-   tocarla); las demás se abren en su app. */
+   tocarla); las demás se abren en su app. El reproductor va en .pldk, fuera del
+   desplegable, y se queda fijo arriba mientras se baja por la letra. */
 const PLN=[["youtube|youtu\\.be","YouTube","yt"],["soundcloud","SoundCloud","sc"],["spotify","Spotify","sp"],["music\\.apple","Apple Music","am"],["deezer","Deezer"],["tidal","Tidal"],["amazon","Amazon Music"],["audiomack","Audiomack"],["bandcamp","Bandcamp"],["audius","Audius"],["boomplay","Boomplay"],["tiktok","TikTok","tt"],["instagram","Instagram","ig"]].map(([q,n,k],i)=>({q:new RegExp("(^|\\.)("+q+")\\."+"|(^|\\.)("+q+")$"),n,k,i}));
 const plOf=u=>{const h=hostOf(u);return PLN.find(x=>x.q.test(h))||{n:h,k:"web",i:99}};
 function listenHTML(s){
   const L=(Array.isArray(s.links)&&s.links.length?s.links:[s.link]).map(safeUrl).filter(Boolean).slice(0,12);
   const own=s.audio&&s.audio.path?`<div class="plw"><button class="plr" type="button" data-own="1"><span class="pli">${icn("note")}</span><span class="sm1"><b>Lyricist</b><span class="mut">${E(px("saHere"))} · ${saMin(s.audio.dur)}</span></span><i class="plb bplay" data-bp="song-${E(s.song_id)}">${icn("play")}</i></button></div>`:"";
   if(own&&!L.length)return `<div class="card plst sol">${own}</div>`;
-  if(!L.length)return "";if(L.length===1&&!own)return playerHTML(L[0]);
+  if(!L.length)return "";if(L.length===1&&!own){const e=embedOf(L[0]);return e?`<div class="pldk"><div class="card pubm">${frame(e)}</div></div>${e.open?spFoot(e):""}`:playerHTML(L[0])}
   const R=L.map(u=>({u,p:plOf(u),e:embedOf(u)})).sort((a,b)=>(!!b.e-!!a.e)||a.p.i-b.p.i);
   const row=({u,p,e})=>{const acct=e&&(p.k==="sp"||p.k==="am"),in_=`<span class="pli">${p.k?socSvg(p.k):icn("wave")}</span><span class="sm1"><b>${E(p.n)}</b><span class="mut">${E(px(!e?"plOut":acct?"plAcct":"plHere"))}</span></span>`;
-    return e?`<div class="plw"><button class="plr" type="button" aria-expanded="false" data-pl="${E(u)}">${in_}<i class="plb">${icn("play")}</i></button><div class="plx"></div></div>`
+    return e?`<div class="plw"><button class="plr" type="button" aria-expanded="false" data-pl="${E(u)}">${in_}<i class="plb">${icn("play")}</i></button></div>`
       :`<div class="plw"><a class="plr" href="${E(u)}" target="_blank" rel="noopener noreferrer nofollow">${in_}${icn("next","flip")}</a></div>`};
   const nm=[...new Set((own?["Lyricist"]:[]).concat(R.map(x=>x.p.n)))];
-  return `<details class="card plst"><summary><span class="pli">${icn("wave")}</span><span class="sm1"><b>${E(px("plT"))}</b><span class="mut">${E(nm.slice(0,3).join(" · "))}${nm.length>3?" +"+(nm.length-3):""}</span></span>${icn("next","plc")}</summary><div class="pls">${own}${R.map(row).join("")}</div></details>`;
+  return `<div class="pldk on" hidden></div><div class="plft"></div><details class="card plst" data-nm="${E(nm.slice(0,3).join(" · "))}${nm.length>3?" +"+(nm.length-3):""}"><summary><span class="pli">${icn("wave")}</span><span class="sm1"><b>${E(px("plT"))}</b><span class="mut">${E(nm.slice(0,3).join(" · "))}${nm.length>3?" +"+(nm.length-3):""}</span></span>${icn("next","plc")}</summary><div class="pls">${own}${R.map(row).join("")}</div></details>`;
 }
-const plShut=root=>root.querySelectorAll('.plr[aria-expanded="true"]').forEach(b=>{b.setAttribute("aria-expanded","false");b.nextElementSibling.innerHTML=""});
+const plShut=root=>{const d=root.closest(".pvin")||root,k=d.querySelector(".pldk[hidden],.pldk.on"),f=d.querySelector(".plft");if(!f)return;k.hidden=true;k.innerHTML=f.innerHTML="";
+  root.querySelectorAll('.plr[aria-expanded="true"]').forEach(b=>b.setAttribute("aria-expanded","false"));const m=root.querySelector("summary .mut");if(m)m.textContent=root.dataset.nm};
 document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest(".plr[data-pl]");if(!b)return;
-  const was=b.getAttribute("aria-expanded")==="true";plShut(b.closest(".plst"));if(was)return;
+  const L=b.closest(".plst"),was=b.getAttribute("aria-expanded")==="true";plShut(L);if(was)return;
   try{if(playing)pause();lyricAuPause()}catch(e){}
-  b.setAttribute("aria-expanded","true");b.nextElementSibling.innerHTML=playerHTML(b.dataset.pl)});
-document.addEventListener("toggle",ev=>{const d=ev.target;if(d.matches&&d.matches(".plst")&&!d.open)plShut(d)},true);
+  const e=embedOf(b.dataset.pl),d=L.closest(".pvin"),k=d.querySelector(".pldk");
+  b.setAttribute("aria-expanded","true");k.innerHTML=`<div class="card pubm">${frame(e)}</div>`;k.hidden=false;if(e.open)d.querySelector(".plft").innerHTML=spFoot(e);
+  L.querySelector("summary .mut").textContent=b.querySelector("b").textContent;L.open=false});
+/* un solo enlace: se fija al tocar su reproductor, no antes */
+addEventListener("blur",()=>setTimeout(()=>{const f=document.activeElement,k=f&&f.tagName==="IFRAME"&&f.closest(".pldk");if(!k)return;k.classList.add("on");try{if(playing)pause();lyricAuPause()}catch(e){}},0));
 const HEX="#f0b46a";
 function lyricHTML(tx,rx){
   return String(tx||"").replace(/\r/g,"").split("\n").map((ln,i)=>{
