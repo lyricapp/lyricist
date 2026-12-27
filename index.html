@@ -14470,6 +14470,16 @@ function ui(force){
 {const p0=pUI;pUI=function(){S.mini=false;const r=p0.apply(this,arguments);pl.classList.remove("mini","fold");ui();return r}}
 {const e0=A.eq;A.eq=function(){const r=e0.apply(this,arguments);ui(true);return r}}
 let hmv=false; /* ocultándose o saliendo */
+/* al entrar en una canción (o salir) la barra se va (o vuelve) y la pieza cambia de sitio: se desliza hasta él, no aparece allí.
+   Si estaba oculta, al volver se hunde en la barra. */
+let sink=null,rise=null;const PS={nn:null,top:0,vis:false},glide=()=>{const nn=document.body.classList.contains("nonav"),was=PS.nn,on0=PS.on,on=document.body.classList.contains("lqon");PS.nn=nn;PS.on=on;
+  if(on&&on0===false&&!RMQ.matches&&!hmv&&!document.hidden&&performance.now()>2500&&rise)rise(nn);
+  if(hmv||pl.getAnimations().some(a=>a.effect.getTiming().fill==="forwards"))return;
+  const kb=document.documentElement.classList.contains("kbup")||["kbo","lkb-on","lkb-field"].some(c=>document.body.classList.contains(c)),vis=!pl.hidden&&getComputedStyle(pl).visibility!=="hidden"&&!kb,a0=PS.top,v0=PS.vis;
+  const top=()=>{const m=pl.getAnimations();let r=pl.getBoundingClientRect().top;if(m.length){const t=getComputedStyle(pl).transform;if(t&&t!=="none")r-=new DOMMatrixReadOnly(t).m42}return r};
+  if(was!==null&&was!==nn&&v0&&!kb&&!RMQ.matches){if(!vis&&!nn&&sink){sink(a0);return}
+    const d=a0-top();if(vis&&Math.abs(d)>1)pl.animate([{transform:`translateY(${d}px)`},{transform:"none"}],{duration:420,easing:"cubic-bezier(.33,0,.18,1)"})}
+  PS.vis=vis;if(vis)PS.top=top()};
 /* espacio que ocupa la pieza: la app lo lee en --pd para no tapar nada */
 {const f0=fit;fit=function(){f0.apply(this,arguments);const kb=document.documentElement.classList.contains("kbup")||document.body.classList.contains("kbo")||document.body.classList.contains("lkb-on")||document.body.classList.contains("lkb-field");const shown=!pl.hidden&&pl.getClientRects().length>0&&(kb||document.body.classList.contains("lqhid")||getComputedStyle(pl).visibility!=="hidden");document.body.classList.toggle("lqon",shown);if(!shown){document.body.classList.remove("lqrest","lqhid","lqtabon");return}
   const rt=document.documentElement.style,bar=$("#bar"),nv=bar.offsetHeight,ph=box.offsetHeight||140,nav=bar.querySelector(".nav"),free=document.body.classList.contains("nonav")||!nav||nv<30;
@@ -14477,7 +14487,8 @@ let hmv=false; /* ocultándose o saliendo */
   const hid=!!S.phid&&!free;if(!hmv||free){document.body.classList.toggle("lqhid",hid);document.body.classList.toggle("lqtabon",hid)}
   document.body.classList.toggle("lqrest",!!S.prest&&!free&&!hid);rt.setProperty("--ph",ph+"px");if(free){rt.setProperty("--pd",ph+"px");return}
   const pb=parseFloat(getComputedStyle(bar).paddingBottom)||0;rt.setProperty("--lqb",pb+"px");
-  const occ=hid?nv:nv+ph-24;rt.setProperty("--pd",Math.max(0,occ-nv)+"px");$("#app").style.paddingBottom=(occ+14)+"px"}}
+  const occ=hid?nv:nv+ph-24;rt.setProperty("--pd",Math.max(0,occ-nv)+"px");$("#app").style.paddingBottom=(occ+14)+"px"};
+ const f1=fit;fit=function(){f1.apply(this,arguments);try{glide()}catch(e){}}}
 /* deslizar: abajo la tapa cierra sobre la barra, arriba la descubre.
    Al soltar corre hasta el tope más cercano, sin rebote;
    --sl (0 cerrado, 1 abierto) enciende la luz de la barra a la vez. */
@@ -14496,6 +14507,13 @@ const rest=(v,vy=0,op=false)=>{const a=pl.getBoundingClientRect().top;pl.style.t
    S.prest=false;open(false);fit();light(1);ui(true);const out=()=>{S.phid=true;save();end()};if(RMQ.matches){out();return}
    const d=a0-pl.getBoundingClientRect().top,h=H(),m=pgMax()-h+24;hmv=true;B.classList.add("lqmv","lqslot","lqtabon");
    an=run(k(d,0),k(h+CB,h+CB),440,"cubic-bezier(.45,0,.2,1)");then(an,()=>{if(free()){end();return}out();if(scrollY>m)scrollTo({top:Math.max(0,m),behavior:"smooth"})})};
+  sink=a0=>{hmv=true;B.classList.add("lqmv","lqslot","lqtabon");B.classList.remove("lqhid");const h=H(),d=a0-pl.getBoundingClientRect().top;PS.vis=false;
+   an=run(k(d,0),k(h+CB,h+CB),460,"cubic-bezier(.45,0,.2,1)");then(an,end)};
+  /* la primera vez que suena algo: la barra abre su franja y la pieza sale de ella; dentro de una canción sube desde el borde */
+  rise=nn=>{const nav=bar.querySelector(".nav"),hid=B.classList.contains("lqhid");if(getComputedStyle(pl).visibility==="hidden"&&!hid)return;
+   if(!nn&&nav)nav.animate([{clipPath:"inset(25px -40px -60px -40px round 26px)"},{clipPath:"inset(0 -40px -60px -40px round 26px)"}],{duration:hid?300:120,easing:"cubic-bezier(.22,.7,.2,1)"});
+   if(hid)return;const h=H();if(nn){pl.animate([{transform:`translateY(${innerHeight-pl.getBoundingClientRect().top+12}px)`},{transform:"none"}],{duration:460,easing:"cubic-bezier(.22,.7,.2,1)"});return}
+   if(B.classList.contains("lqrest"))return;hmv=true;B.classList.add("lqmv","lqslot");an=run(k(h+CB,h+CB),k(0,0),460,"cubic-bezier(.22,.7,.2,1)");then(an,end)};
   const show=()=>{if(hmv||!S.phid||free())return;buzz();S.phid=S.prest=false;save();if(RMQ.matches){end();return}
    hmv=true;B.classList.add("lqmv","lqslot");B.classList.remove("lqhid","lqtabon");fit();light(1);ui(true);const h=H();
    an=run(k(h+CB,h+CB),k(0,0),460,"cubic-bezier(.22,.7,.2,1)");then(an,end)};

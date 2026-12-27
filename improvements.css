@@ -4076,6 +4076,9 @@ body.lqmv #player.lqd:not(.bub){transition:box-shadow .15s ease!important;box-sh
 body.lqmv .lqp::before{transition-duration:.15s;box-shadow:0 14px 24px -10px rgba(30,10,0,0)}
 /* el nombre de la pestaña espera quieto debajo: la pieza lo descubre al hundirse y lo tapa al salir */
 html:root[data-theme] body.lqmv:not(.nonav) #bar #lqtab{transform:translate(-50%,0);transition:opacity .08s linear,visibility 0s .08s}
+/* al entrar en una canción la barra se va: el nombre se va con ella */
+html:root[data-theme] body.nonav #bar #lqtab{transition:none}
+html:root[data-theme] body.lqmv #bar #lqtab.on i::after,body.lqmv #bar #lqtab i::after{opacity:0;animation:none;transition:none}
 html:root[data-theme] body.lqmv.lqtabon:not(.nonav) #bar #lqtab{transition:opacity .14s ease .17s,visibility 0s}
 body.lqhid:not(.nonav) #player.lqd:not(.bub){visibility:hidden!important;opacity:0!important;pointer-events:none!important;transition:none!important}
 /* el fondo sigue la curva de la barra: las tarjetas llegan hasta su canto, sin hueco en las esquinas */
@@ -4089,7 +4092,9 @@ html:root[data-theme] #bar #lqtab{all:unset;position:absolute;z-index:2;top:0;le
 #bar #lqtab svg{flex:none;opacity:.85;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #bar #lqtab i{position:relative;flex:none;width:12px;height:12px;border-radius:50%;background:#0c0604;box-shadow:0 0 0 1px rgba(255,214,164,.75),1.5px -1px 0 0 #ffdca8}
 #bar #lqtab i::after{content:"";position:absolute;inset:-5px;border-radius:50%;background:radial-gradient(circle,transparent 48%,rgba(255,184,104,.75) 52%,transparent 72%);opacity:0;transition:opacity .4s ease}
-#bar #lqtab.on i::after{opacity:1;animation:lqtp 2.4s ease-in-out infinite alternate}
+/* el brillo del punto entra despacio y luego respira: nunca aparece de golpe */
+@keyframes lqti{from{opacity:0}to{opacity:.45}}
+#bar #lqtab.on i::after{opacity:1;animation:lqti .7s ease-out both,lqtp 2.4s ease-in-out .7s infinite alternate}
 @keyframes lqtp{from{opacity:.45}to{opacity:1}}
 html:root[data-theme] body.lqtabon:not(.nonav) #bar #lqtab{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0);transition:opacity .28s ease .16s,transform .36s cubic-bezier(.22,.7,.2,1) .16s,visibility 0s}
 html:root[data-theme] body.lqtabon:not(.nonav) #bar #lqtab:active{opacity:.75}
