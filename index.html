@@ -7375,6 +7375,23 @@ async function payload(){
   }));
   return {prof,songs};
 }
+/* Perfil privado o público. Ocultarse es inmediato; volver a publicarse exige siete días (lo impone el servidor, tabla
+   perfil_visibilidad; aquí solo se explica). En privado se ve Explorar, pero no se abren perfiles ni se sigue, comenta o colabora. */
+const PVX={need:["Para abrir perfiles, seguir, comentar o colaborar, tu perfil también tiene que ser público.","To open profiles, follow, comment or collaborate, your profile has to be public too.","要打开主页、关注、评论或合作，你的主页也必须公开。","لفتح الملفات أو المتابعة أو التعليق أو التعاون، يجب أن يكون ملفك عامًا أيضًا.","Untuk membuka profil, mengikuti, berkomentar, atau berkolaborasi, profilmu juga harus publik.","Pour ouvrir des profils, suivre, commenter ou collaborer, ton profil doit aussi être public."],
+ go:["Activar mi perfil público","Turn on my public profile","开启我的公开主页","تفعيل ملفي العام","Aktifkan profil publikku","Activer mon profil public"],
+ ask:["Pasar a privado","Go private","设为私密","التحويل إلى خاص","Jadikan privat","Passer en privé"],
+ warn:["Se ocultará al momento. No podrás volver a publicarlo hasta dentro de 7 días y, mientras, no podrás abrir otros perfiles, seguir, comentar ni empezar colaboraciones. Tus canciones y tus seguidores se conservan.","It will be hidden right away. You won’t be able to make it public again for 7 days and, meanwhile, you can’t open other profiles, follow, comment or start collaborations. Your songs and followers are kept.","主页会立即隐藏。7 天内无法再次公开，期间也不能打开他人主页、关注、评论或发起合作。你的歌曲和关注者会保留。","سيُخفى فورًا. لن تتمكن من نشره مجددًا قبل 7 أيام، وخلالها لن تتمكن من فتح ملفات أخرى أو المتابعة أو التعليق أو بدء تعاون. تبقى أغانيك ومتابعوك محفوظين.","Profil langsung disembunyikan. Kamu baru bisa memublikasikannya lagi setelah 7 hari dan, selama itu, tidak bisa membuka profil lain, mengikuti, berkomentar, atau memulai kolaborasi. Lagu dan pengikutmu tetap tersimpan.","Il sera masqué tout de suite. Tu ne pourras pas le republier avant 7 jours et, d’ici là, tu ne pourras ni ouvrir d’autres profils, ni suivre, commenter ou lancer des collaborations. Tes chansons et tes abonnés sont conservés."],
+ wait:["Podrás volver a hacerlo público el {d}.","You can make it public again on {d}.","你可以在 {d} 再次公开。","يمكنك جعله عامًا مجددًا في {d}.","Kamu bisa memublikasikannya lagi pada {d}.","Tu pourras le rendre public à nouveau le {d}."]};
+const pvx=k=>PVX[k][(S.lang|0)>=0&&(S.lang|0)<6?S.lang|0:0],PVW={u:"",at:0,t:0};
+const pvOn=()=>!!(S&&S.artist&&S.artist.pub)&&!GUEST;
+const pvEnd=()=>typeof UID!=="undefined"&&UID&&PVW.u===UID&&PVW.at+6048e5>Date.now()?PVW.at+6048e5:0;
+const pvMsg=()=>{const e=pvEnd();return e?pvx("wait").replace("{d}",(()=>{try{return new Date(e).toLocaleString(["es","en","zh","ar","id","fr"][S.lang|0]||"es",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})}catch(x){return new Date(e).toLocaleString()}})()):""};
+async function pvLoad(f){if(GUEST||typeof UID==="undefined"||!UID||!cli()||(!f&&PVW.u===UID&&Date.now()-PVW.t<60000))return;const u=UID;if(PVW.u!==u){PVW.u=u;PVW.at=0}PVW.t=Date.now();
+  try{const {data,error}=await cli().from("perfil_visibilidad").select("privado_at").eq("user_id",u).maybeSingle();if(error||UID!==u)return;const was=pvEnd();PVW.at=data?Date.parse(data.privado_at)||0:0;if(was!==pvEnd())document.querySelectorAll(".pvwt").forEach(e=>{e.textContent=pvMsg();e.hidden=!pvEnd()})}catch(e){}}
+/* aviso para quien está en privado; true = no puede seguir adelante */
+window.pvNeed=()=>pvx("need");
+window.pvStop=()=>{if(pvOn())return false;toast(pvx("need"));return true};
+const pvTog=()=>`<div class="row"><button class="pill${S.artist.pub?" on":""}" data-a="pubtog" aria-pressed="${S.artist.pub?"true":"false"}">${icn(S.artist.pub?"check":"globe")}${px("tog")}</button></div>${S.artist.pub?(V.cf==="pubpriv"?`<p class="mut">${pvx("warn")}</p><div class="row"><button class="pill dgr" data-a="pubpriv">${pvx("ask")}</button></div>`:""):(setTimeout(pvLoad,0),`<p class="mut pvwt"${pvEnd()?"":" hidden"}>${E(pvMsg())}</p>`)}`;
 async function publish(show){
   if(typeof UID==="undefined"||!UID||!cli()||typeof NSX==="undefined"||NSX===":guest")return;
   const a=S.artist||{};const last=hget();
@@ -7429,7 +7446,7 @@ async function publish(show){
     }
     const upP=x=>c.from("profiles").upsert(Object.assign({},x,{updated_at:new Date().toISOString()}),{onConflict:"user_id"});
     let r1=await upP(P0.prof);if(r1.error&&(r1.error.code==="PGRST204"||r1.error.code==="42703")){const {roles,...z}=P0.prof;r1=await upP(z)}
-    if(r1.error){if(r1.error.code==="23505"){HDC.set(P0.prof.handle,false);if(HDE.prev){a.handle=HDE.prev;HDE.prev="";save();render()}hdDraw();setSt(px("taken"),true);pbusy=false;return}throw r1.error}
+    if(r1.error){if(/espera_perfil/.test(r1.error.message||"")){a.pub=false;save();pbusy=false;pagain=false;await pvLoad(1);render();setSt("");toast(pvMsg()||px("fail"));return}if(r1.error.code==="23505"){HDC.set(P0.prof.handle,false);if(HDE.prev){a.handle=HDE.prev;HDE.prev="";save();render()}hdDraw();setSt(px("taken"),true);pbusy=false;return}throw r1.error}
     /* Oyente: sus canciones quedan ocultas en el servidor, nunca borradas.
        No se sube la lista (vacía) ni se borra ninguna fila; al volver a
        artista vuelven a verse tal cual, sin republicar a mano. */
@@ -7648,7 +7665,7 @@ window.pubAcc=()=>{
   const a=S.artist||{},h=slug(a.handle),ready=a.pub&&okH(h);setTimeout(saLoad,0);
   if(LST()){
     const inp2=(k,l,extra,h)=>`<label class="fl">${px(l)}<input data-i="art:${k}" value="${E(a[k]||"")}"${extra||""}>${h||""}</label>`;
-    const body2=`<div class="row"><button class="pill${a.pub?" on":""}" data-a="pubtog" aria-pressed="${a.pub?"true":"false"}">${icn(a.pub?"check":"globe")}${px("tog")}</button></div>
+    const body2=`${pvTog()}
   <p class="mut">${t("lstPubNote")}</p>
   ${idFields()}
   ${inp2("tagline","tag",' maxlength="140"',fhint(0,fmax(140)))}${inp2("genre","genre",' maxlength="40"',fhint(0,fmax(40)))}
@@ -7658,13 +7675,13 @@ window.pubAcc=()=>{
   <label class="fl">${px2("wlang").replace(/\s*[(（].*$/,"")}<input data-i="art:wlang" value="${E(a.wlang||"")}" maxlength="40">${fhint(0)}</label>
   ${ready?`<div class="publink"><span class="mut">${px("link")}</span><code>${E(linkOf(h))}</code><div class="row"><button class="pill" data-a="pubcopy">${icn("copy")}${px("copy")}</button><button class="pill" data-a="pubshare">${icn("share")}${px("share")}</button><button class="pill" data-a="pubqr">${icn("qr")}${px("qr")}</button><button class="pill" data-a="pubview">${icn("eye")}${px("view")}</button></div><div id="pubqr"></div></div>`:""}
   <div class="row"><button class="pill" data-a="pubfind">${icn("search")}${px("find")}</button>${(a.pub||hget()!=null)?`<button class="pill dgr${V.cf==="pubdel"?" on":""}" data-a="pubdel">${icn("trash")}${V.cf==="pubdel"?px("delSure"):px("del")}</button>`:""}</div>
-  ${V.cf==="pubdel"?`<p class="mut">${px2("keepTr")}</p>`:""}<p class="mut" id="pubst" aria-live="polite">${E(PST)}</p>`;
+  ${V.cf==="pubdel"?`<p class="mut">${px2("keepTr")}${S.artist.pub?" "+pvx("warn"):""}</p>`:""}<p class="mut" id="pubst" aria-live="polite">${E(PST)}</p>`;
     return `<details class="card acc glassedge" data-k="pb"${V.aacc==="pb"?" open":""}><summary>${icn("globe")}<span class="sm1"><b>${px("pubT")}</b><span class="mut">${px(ready?"on":"off")}${ready?" · @"+E(h):""}</span></span>${icn("next","acv")}</summary><div class="accb">${body2}</div></details>`;
   }
   const inp=(k,l,extra,h)=>`<label class="fl">${px(l)}<input data-i="art:${k}" value="${E(a[k]||"")}"${extra||""}>${h||""}</label>`;
   const rel=S.songs.filter(isRel);
   const songs=rel.length?`<div class="pubsongs">${rel.map(s=>`<button class="pill${s.pub?" on":""}" data-a="pubsong" data-v="${E(s.id)}" aria-pressed="${s.pub?"true":"false"}">${s.pub?icn("check"):""}${E(s.title||t("untitled"))}</button>`).join("")}</div>${rel.filter(s=>s.pub).map(s=>`${saHTML(String(s.id),s.title||t("untitled"))}${krHTML(String(s.id),s.title||t("untitled"))}<label class="fl">${E(s.title||t("untitled"))} · ${px("listenLs")}<textarea class="nt" data-i="art:pl_${E(s.id)}" rows="3" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="https://…">${E(a["pl_"+s.id]||"")}</textarea></label><p class="mut nac2" data-nl="${E(s.id)}">${E(nacLn(s.id))}</p><label class="fl">${E(s.title||t("untitled"))} · ${typeof IXDED!=="undefined"?IXDED():"@"}<input data-i="art:dd_${E(s.id)}" value="${E(a["dd_"+s.id]||"")}" maxlength="31" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@"></label>`).join("")}`:`<p class="mut">${px("noSongs")}</p>`;
-  const body=`<div class="row"><button class="pill${a.pub?" on":""}" data-a="pubtog" aria-pressed="${a.pub?"true":"false"}">${icn(a.pub?"check":"globe")}${px("tog")}</button></div>
+  const body=`${pvTog()}
   <p class="mut">${px("note")}</p>
   ${idFields()}
   ${inp("tagline","tag",' maxlength="140"',fhint(0,fmax(140)))}${inp("genre","genre",' maxlength="40"',fhint(0,fmax(40)))}
@@ -7680,7 +7697,7 @@ window.pubAcc=()=>{
   <b>${px("songs")}</b><p class="mut" style="margin:2px 0 0">${px("songsNote")}</p>${songs}<div class="sarest">${saRest()}</div>
   ${ready?`<div class="publink"><span class="mut">${px("link")}</span><code>${E(linkOf(h))}</code><div class="row"><button class="pill" data-a="pubcopy">${icn("copy")}${px("copy")}</button><button class="pill" data-a="pubshare">${icn("share")}${px("share")}</button><button class="pill" data-a="pubqr">${icn("qr")}${px("qr")}</button><button class="pill" data-a="pubview">${icn("eye")}${px("view")}</button></div><div id="pubqr"></div></div>`:""}
   <div class="row"><button class="pill" data-a="pubfind">${icn("search")}${px("find")}</button>${(a.pub||hget()!=null)?`<button class="pill dgr${V.cf==="pubdel"?" on":""}" data-a="pubdel">${icn("trash")}${V.cf==="pubdel"?px("delSure"):px("del")}</button>`:""}</div>
-  ${V.cf==="pubdel"?`<p class="mut">${px2("keepTr")}</p>`:""}<p class="mut" id="pubst" aria-live="polite">${E(PST)}</p>`;
+  ${V.cf==="pubdel"?`<p class="mut">${px2("keepTr")}${S.artist.pub?" "+pvx("warn"):""}</p>`:""}<p class="mut" id="pubst" aria-live="polite">${E(PST)}</p>`;
   return `<details class="card acc glassedge" data-k="pb"${V.aacc==="pb"?" open":""}><summary>${icn("globe")}<span class="sm1"><b>${px("pubT")}</b><span class="mut">${px(ready?"on":"off")}${ready?" · @"+E(h):""}</span></span>${icn("next","acv")}</summary><div class="accb">${body}</div></details>`;
 };
 async function syncShowFol(){try{if(!cli()||typeof UID==="undefined"||!UID)return;await cli().from("profiles").update({show_followers:!!S.artist.showfol}).eq("user_id",UID)}catch(e){}}
@@ -7702,7 +7719,10 @@ Object.assign(A,{
     if(f!==true){hdDraw();toast(px(f===false?"taken":"hdOff"));return}
     HDE.prev=slug(S.artist.handle);S.artist.handle=h;HDE.on=false;HDE.v="";save();render();publish(true)},
   pubtog:()=>{const a=S.artist;if(!a.pub){if(!String(a.name||"").trim()){needF("name","needN");return}if(!okH(slug(a.handle))){needF("handle","needH");return}if(HDC.get(slug(a.handle))===false){needF("handle","taken");return}a.handle=slug(a.handle)}
-    a.pub=!a.pub;save();render();publish(true);setTimeout(syncShowFol,2500)},
+    if(a.pub){V.cf=V.cf==="pubpriv"?null:"pubpriv";render();return}
+    if(pvEnd()){toast(pvMsg());return}
+    a.pub=true;save();render();publish(true);setTimeout(syncShowFol,2500)},
+  pubpriv:()=>{if(V.cf!=="pubpriv")return;V.cf=null;S.artist.pub=false;save();if(typeof UID!=="undefined"&&UID){PVW.u=UID;PVW.at=PVW.t=Date.now()}render();publish(true)},
   pubopencol:()=>{S.artist.opencol=!S.artist.opencol;save();render()},
   socon:(id,v)=>{const a=S.artist;a["socon_"+v]=a["socon_"+v]===false;save();render();try{window.lyricPubQ&&window.lyricPubQ()}catch(e){}},
   pubshowfol:()=>{S.artist.showfol=!S.artist.showfol;save();render();syncShowFol()},
@@ -7721,7 +7741,7 @@ Object.assign(A,{
     if(V.cf!=="pubdel"){V.cf="pubdel";render();clearTimeout(A.pubdel.t);A.pubdel.t=setTimeout(()=>{if(V.cf==="pubdel"){V.cf=null;if(V.name==="artist")render()}},4000);return}
     V.cf=null;if(!navigator.onLine||!cli()){msg(t("needConn"));render();return}
     try{const c=cli();const r1=await c.from("public_songs").delete().eq("user_id",UID);if(r1.error)throw r1.error;const r2=await c.from("profiles").delete().eq("user_id",UID);if(r2.error)throw r2.error;
-      S.artist.pub=false;hset(null);save();setSt("");toast(px("deleted"))}catch(e){toast(px("fail"))}render()}
+      S.artist.pub=false;hset(null);save();pvLoad(1);setSt("");toast(px("deleted"))}catch(e){toast(px("fail"))}render()}
 });
 
 /* ---------- buscador ---------- */
@@ -8098,7 +8118,7 @@ function bindRx(root,ctx){
     bar.innerHTML=RXK.map(([k,m,l])=>`<button class="rxb" data-k="${k}"><span class="rxi">${(()=>{try{return mji(m)}catch(e){return ""}})()}</span><small>${px(l)}</small></button>`).join("")+`<span class="rxm mut" aria-live="polite"></span>`;
     p.after(bar);requestAnimationFrame(()=>bar.classList.add("in"));
     bar.querySelectorAll(".rxb").forEach(b=>b.onclick=async ev=>{ev.stopPropagation();const out=bar.querySelector(".rxm"),c=cli();
-      let ses=null;try{ses=c&&(await c.auth.getSession()).data.session}catch(e){}if(!ses){out.textContent=px("rxLogin");return}
+      let ses=null;try{ses=c&&(await c.auth.getSession()).data.session}catch(e){}if(!ses){out.textContent=px("rxLogin");return}if(!pvOn()){out.textContent=pvx("need");return}
       bar.querySelectorAll(".rxb").forEach(x=>x.disabled=true);b.classList.add("on");
       try{const {error}=await c.from("reactions").insert({target_user:ctx.owner,song_id:String(ctx.sid).slice(0,80),song_title:String(ctx.title||"").slice(0,120),line_idx:+p.dataset.li,line_text:p.textContent.slice(0,300),kind:b.dataset.k});
         if(error&&error.code!=="23505")throw error;if(!error)try{window.pushPing&&pushPing(ctx.owner,"like",ctx.title,ctx.sid,"./#n=prof:"+encodeURIComponent(window.pushMe?pushMe():""))}catch(e){}out.textContent=px("rxSent");p.classList.add("rxd");setTimeout(()=>{bar.classList.remove("in");setTimeout(()=>{bar.remove();p.classList.remove("sel")},220)},1300)}
@@ -8215,8 +8235,8 @@ const PUBC=new Map();
    los datos locales; (3) tras el perfil, todo lo demás viaja en
    paralelo en un solo viaje de ida y vuelta. */
 async function openPub(h,linkMode){
-  h=slug(h);const old=document.getElementById("pubv");if(old)old.remove();
-  const cc=PUBC.get(h),hasCC=!!(cc&&Date.now()-cc.t<300000);
+  h=slug(h);const stop=!linkMode&&!pvOn()&&!(S.artist&&slug(S.artist.handle)===h);if(stop)pvLoad();const old=document.getElementById("pubv");if(old)old.remove();
+  const cc=stop?null:PUBC.get(h),hasCC=!!(cc&&Date.now()-cc.t<300000);
   const el=document.createElement("div");el.id="pubv";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");
   const dir=lng()===3?"rtl":"";if(dir)el.dir=dir;
   const top=`<div class="pubtop">${linkMode?`<span class="pubbrand">Lyricist</span><button class="pri" id="pubgo">${px("open")}</button>`:`<button class="ib" id="pubx" aria-label="${px("close")}">${icn("x")}</button><span></span>`}</div>`;
@@ -8226,6 +8246,7 @@ async function openPub(h,linkMode){
   const x=el.querySelector("#pubx");if(x)x.onclick=close;
   const go=el.querySelector("#pubgo");if(go)go.onclick=()=>{try{history.replaceState(null,"",BASE)}catch(e){}close()};
   const body=el.querySelector("#pubbody"),nf=()=>{if(el.isConnected)body.innerHTML=`<p class="mut pubmsg">${px("notFound")}</p>`};
+  if(stop){body.innerHTML=`${knH}<div class="card pvneed"><span class="i0">${icn("globe")}</span><p>${pvx("need")}</p>${pvEnd()?`<p class="mut">${E(pvMsg())}</p>`:`<button class="pri" data-a="exgopb">${pvx("go")}</button>`}</div>`;const g=body.querySelector("[data-a=exgopb]");if(g)g.addEventListener("click",()=>setTimeout(close,0));return}
   if(!okH(h)||!cli()){nf();return}
   const c=cli();let p,songs,ENTS,CTR,CO,RELT=[],painted=false,sig="";
   const sigOf=()=>{try{return [p&&p.updated_at,p&&p.trophies&&p.trophies.tex,(songs||[]).length,(songs||[]).map(z=>z.song_id+":"+(z.updated_at||"")).join(","),(ENTS||[]).length,(CTR||[]).length,CO?CO.n:0,(RELT||[]).map(z=>z.trofeo).join(",")].join("|")}catch(e){return ""}};
@@ -8268,7 +8289,7 @@ const fb=body.querySelector("#pubfol");
 if(fb){let on=false;const paint=()=>{fb.classList.toggle("on",on);fb.setAttribute("aria-pressed",on?"true":"false");fb.innerHTML=icn(on?"check":"plus")+px(on?"following":"follow")};paint();
   (async()=>{try{const ses=(await c.auth.getSession()).data.session;if(!ses)return;const r=await c.from("follows").select("followee").eq("follower",ses.user.id).eq("followee",p.user_id).maybeSingle();on=!!(r&&r.data);paint()}catch(e){}})();
   fb.onclick=async()=>{let ses=null;try{ses=(await c.auth.getSession()).data.session}catch(e){}if(!ses){toast(px("followLogin"));const m=body.querySelector("#pubfolm");if(m)m.textContent=px("followLogin");return}
-    fb.disabled=true;try{if(on){const r=await c.from("follows").delete().eq("follower",ses.user.id).eq("followee",p.user_id);if(r.error)throw r.error;on=false}else{const r=await c.from("follows").insert({followee:p.user_id});if(r.error&&r.error.code!=="23505")throw r.error;on=true;if(!r.error)try{window.pushPing&&pushPing(p.user_id,"follow",null,null,"./#n=prof:"+encodeURIComponent(window.pushMe?pushMe():""))}catch(e){}}paint();try{window.socialRefresh&&window.socialRefresh()}catch(e){}}catch(e){toast(px("fail"))}fb.disabled=false}}
+    if(!on&&pvStop())return;fb.disabled=true;try{if(on){const r=await c.from("follows").delete().eq("follower",ses.user.id).eq("followee",p.user_id);if(r.error)throw r.error;on=false}else{const r=await c.from("follows").insert({followee:p.user_id});if(r.error&&r.error.code!=="23505")throw r.error;on=true;if(!r.error)try{window.pushPing&&pushPing(p.user_id,"follow",null,null,"./#n=prof:"+encodeURIComponent(window.pushMe?pushMe():""))}catch(e){}}paint();try{window.socialRefresh&&window.socialRefresh()}catch(e){}}catch(e){toast(px("fail"))}fb.disabled=false}}
 if(CO)CO.bind(body);
 const rbn=body.querySelector("#pubrpb");
 if(rbn){const f=body.querySelector("#pubrpf"),m=body.querySelector("#pubrpm");
@@ -8778,7 +8799,7 @@ function paintCM(){
   set("#cmN",feedHTML());set("#cmF",fersHTML());set("#cmS",folHTML());paintFolStat();
   const sub=document.getElementById("cmsub");if(sub)sub.textContent=CM.newA?CM.newA+" "+sx("nNew"):"";
   box.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>openPub(b.dataset.h));
-  box.querySelectorAll("[data-fb]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await cli().from("follows").insert({followee:b.dataset.fb});if(r.error)throw r.error;try{window.pushPing&&pushPing(b.dataset.fb,"follow",null,null,"./#n=prof:"+encodeURIComponent(window.pushMe?pushMe():""))}catch(e){}CM.feed=null;CM.fol=null;const f=(CM.fers||[]).find(x=>x.id===b.dataset.fb);if(f)f.me=true;CM.nFing=(CM.nFing||0)+1;paintCM();setTimeout(loadCM,400)}catch(e){b.disabled=false;toast(sx("fail"))}});
+  box.querySelectorAll("[data-fb]").forEach(b=>b.onclick=async()=>{if(window.pvStop&&pvStop())return;b.disabled=true;try{const r=await cli().from("follows").insert({followee:b.dataset.fb});if(r.error)throw r.error;try{window.pushPing&&pushPing(b.dataset.fb,"follow",null,null,"./#n=prof:"+encodeURIComponent(window.pushMe?pushMe():""))}catch(e){}CM.feed=null;CM.fol=null;const f=(CM.fers||[]).find(x=>x.id===b.dataset.fb);if(f)f.me=true;CM.nFing=(CM.nFing||0)+1;paintCM();setTimeout(loadCM,400)}catch(e){b.disabled=false;toast(sx("fail"))}});
   box.querySelectorAll("[data-unf]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await cli().from("follows").delete().eq("follower",UID).eq("followee",b.dataset.unf);if(r.error)throw r.error;CM.fol=CM.fol.filter(p=>p.user_id!==b.dataset.unf);CM.nFing=Math.max(0,(CM.nFing||1)-1);(CM.fers||[]).forEach(x=>{if(x.id===b.dataset.unf)x.me=false});CM.feed=(CM.feed||[]).filter(x=>x.u!==b.dataset.unf);paintCM()}catch(e){b.disabled=false;toast(sx("fail"))}});
   box.querySelectorAll("[data-nx]").forEach(b=>b.onclick=e=>{e.stopPropagation();actHideKeys([b.dataset.nx])});
   box.querySelectorAll("[data-nbulk]").forEach(b=>b.onclick=()=>{if(!CM.cfBulk){CM.cfBulk=true;paintCM();setTimeout(()=>{if(CM.cfBulk){CM.cfBulk=false;paintCM()}},4000);return}CM.cfBulk=false;actHideRead()});
@@ -11800,7 +11821,7 @@ function pcMap(r,p){
     sheets:lyr.map(sh=>({id:sh.id||uid(),type:sh.type||"lyric",text:sh.text||"",style:sh.style||{font:"Sans",size:20},fmt:sh.fmt||null,ver:[]})),
     info:Object.assign({status:1},r.info||{}),updated:Date.parse(r.updated_at)||Date.now()};
 }
-function pcErr(e){if(window.lyricQuota&&lyricQuota.is(e)){lyricQuota.hit(false);return t("quotaFull")}const m=String((e&&e.message)||e||"");const map={pc_listener:"errListener",pc_blocked:"errBlocked",pc_bad_guest:"errArtist",pc_not_guest:"errArtist",pc_too_many:"errMany",pc_too_big:"errBig",pc_dup:"errDup",pc_no_lyrics:"errEmpty",pc_not_found:"gone",pc_agree_required:"agreeNeed",pc_bad_track:"trackFail",pc_not_party:"gone",pc_not_active:"gone",pc_not_pending:"gone",pc_no_request:"gone",pc_not_published:"gone",pc_already_requested:"gone",pc_gone:"gone"};for(const k in map)if(m.includes(k))return pct(map[k]);return pct("errGen")}
+function pcErr(e){if(window.lyricQuota&&lyricQuota.is(e)){lyricQuota.hit(false);return t("quotaFull")}const m=String((e&&e.message)||e||"");if(m.includes("pc_need_public")&&window.pvNeed)return pvNeed();const map={pc_listener:"errListener",pc_blocked:"errBlocked",pc_bad_guest:"errArtist",pc_not_guest:"errArtist",pc_too_many:"errMany",pc_too_big:"errBig",pc_dup:"errDup",pc_no_lyrics:"errEmpty",pc_not_found:"gone",pc_agree_required:"agreeNeed",pc_bad_track:"trackFail",pc_not_party:"gone",pc_not_active:"gone",pc_not_pending:"gone",pc_no_request:"gone",pc_not_published:"gone",pc_already_requested:"gone",pc_gone:"gone"};for(const k in map)if(m.includes(k))return pct(map[k]);return pct("errGen")}
 async function pcRpc(name,args){const c=pcCli();if(!c)throw new Error("pc_gone");const r=await c.rpc(name,args||{});if(r.error)throw r.error;return r.data}
 const pcOther=s=>(s._pc&&s._pc.other)||{handle:"",name:"",photo:""};
 const pcIsOwner=s=>s._pc&&s._pc.owner_id===UID;
