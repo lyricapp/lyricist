@@ -43,8 +43,13 @@ const UUID_RE = /^[0-9a-f-]{36}$/;
 // Cuenta fundadora, por id de usuario: el handle puede cambiar de manos.
 const FOUNDER_ID = "3bc4c63b-08a4-4867-b89d-1e4f5282556e";
 
+// Solo Lyricist puede pedir enlaces: un navegador siempre dice desde qué web
+// llama, y las demás reciben 403. No frena a un programa que mienta sobre su
+// origen; para eso están el archivo privado y los enlaces que caducan.
+const ORIGINS = new Set(["https://lyricist.es", "https://www.lyricist.es", "https://lyricist-go74.vercel.app"]);
+// El enlace de una canción entera caduca antes que el de un beat.
+const TTL = 3600, TTL_SONG = 1200;
 const CORS = {
-  "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
@@ -411,6 +416,15 @@ function pcPathAllowed(
 }
 
 Deno.serve(async (req) => {
+  const origin = req.headers.get("Origin") ?? "", ok = ORIGINS.has(origin);
+  const r = ok ? await handle(req) : json({ error: "origin" }, 403);
+  if (ok) r.headers.set("Access-Control-Allow-Origin", origin);
+  r.headers.set("Vary", "Origin");
+  r.headers.set("Cache-Control", "no-store");
+  return r;
+});
+
+async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "method" }, 405);
   if (!R2_BUCKET || !R2_ENDPOINT || !R2_KEY || !R2_SECRET) return json({ error: "not_configured" }, 503);
@@ -694,11 +708,11 @@ Deno.serve(async (req) => {
       : [key];
     for (const candidate of candidates) {
       if (await exists(candidate)) {
-        return json({ ok: true, url: await presign("GET", candidate, 3600), play: candidate.endsWith(".play.mp3") });
+        return json({ ok: true, url: await presign("GET", candidate, path.split("/")[1]?.startsWith("song-") ? TTL_SONG : TTL), play: candidate.endsWith(".play.mp3") });
       }
     }
     return json({ error: "not_found" }, 404);
   }
 
   return json({ error: "bad_action" }, 400);
-});
+}

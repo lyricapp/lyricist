@@ -5351,6 +5351,22 @@ function slotLoop(){
 }
 /* karaoke de la tarjeta: avanza solo mientras suena su beat; al retroceder se reinicia */
 const KAR={};let karT=0;
+/* Franja de la barra y del reproductor: por ahí se puede desplazar, pero un toque
+   no abre lo que pasa por detrás, ni en los huecos que dejan a los lados y debajo.
+   Lo que esté por encima de ellos (menús, avisos) sigue respondiendo. */
+{const Z=e=>{for(let n=e;n&&n.nodeType===1;n=n.parentElement){const c=getComputedStyle(n);if(c.position==="fixed")return+c.zIndex||0}return 0};
+const seen=e=>{if(!e||e.hidden)return null;const c=getComputedStyle(e),r=e.getBoundingClientRect();return c.visibility!=="hidden"&&+c.opacity>.1&&r.height>8&&r.top<innerHeight-8&&r.bottom>0&&(document.elementFromPoint(r.left+r.width/2,r.top+Math.min(r.height,innerHeight-r.top)/2)||e).closest("#player,#bar")?r:null};
+let bajo=null;
+const tapa=(x,y,t)=>{const pl=document.getElementById("player"),nv=document.querySelector("#bar .nav");
+  if(!t||!t.closest||t.closest("#player,#bar"))return false;const n=seen(nv),r=seen(pl);
+  if(n&&y>=n.top&&Z(t)<=Z(nv))return true;
+  if(r&&Z(t)<=Z(pl)){const pie=r.bottom>(n?n.top:innerHeight)-40;if(y>=r.top-4&&(pie||(y<=r.bottom+4&&x>=r.left-8&&x<=r.right+8)))return true}
+  return false};
+addEventListener("pointerdown",e=>{bajo=e.target.closest&&e.target.closest("#player,#bar")||(tapa(e.clientX,e.clientY,e.target)?1:null)},true);
+["mousedown","click"].forEach(k=>addEventListener(k,e=>{if(!e.isTrusted||!e.detail)return;const t=e.target;
+  /* empezó en la barra o en el reproductor y acaba detrás porque se han movido */
+  const cae=bajo&&bajo!==1&&t.closest&&!t.closest("#player,#bar")&&Z(t)<=Z(bajo);
+  if(cae||tapa(e.clientX,e.clientY,t)){e.preventDefault();e.stopImmediatePropagation()}},true))}
 /* bloqueo táctil por capas */
 const TL={on:false};
 const canScroll=(t,stop)=>{for(let n=t;n&&n!==stop&&n.nodeType===1;n=n.parentElement){const cs=getComputedStyle(n);
@@ -7010,6 +7026,25 @@ saEb:["Pesa más de 50 MB","It’s over 50 MB","超过 50 MB","أكبر من 50 
 saEn:["Ya tienes 10 canciones. Quita una para subir otra.","You already have 10 songs. Remove one to add another.","你已有 10 首歌。移除一首后再上传。","لديك 10 أغانٍ. أزل واحدة لرفع أخرى.","Kamu sudah punya 10 lagu. Hapus satu untuk menambah.","Tu as déjà 10 chansons. Retires-en une pour en ajouter."],
 saEq:["No te queda sitio en la nube (500 MB)","You’re out of cloud space (500 MB)","云端空间已满（500 MB）","لا مساحة متبقية في السحابة (500 MB)","Ruang cloud habis (500 MB)","Plus de place dans le cloud (500 Mo)"],
 saE:["No se pudo subir. Prueba otra vez.","Couldn’t upload. Try again.","上传失败，请重试。","تعذّر الرفع. حاول مجددًا.","Gagal mengunggah. Coba lagi.","Envoi impossible. Réessaie."],
+krT:["Cómo se ve la letra","How the lyrics look","歌词显示方式","كيف تظهر الكلمات","Tampilan lirik","Affichage des paroles"],
+krP:["Letra normal","Plain lyrics","普通歌词","كلمات عادية","Lirik biasa","Paroles simples"],krK:["Karaoke","Karaoke","卡拉OK","كاريوكي","Karaoke","Karaoké"],krL:["Letra","Lyrics","歌词","الكلمات","Lirik","Paroles"],
+krE:["Editar karaoke","Edit karaoke","编辑卡拉OK","عدّل الكاريوكي","Edit karaoke","Modifier le karaoké"],
+krN:["Se ve igual en Explorar y en tu perfil público.","It looks the same in Explore and on your public profile.","在探索和你的公开主页中显示一致。","يظهر بالشكل نفسه في الاستكشاف وفي ملفك العام.","Tampil sama di Jelajahi dan di profil publikmu.","Il s’affiche pareil dans Explorer et sur ton profil public."],
+krFo:["Fuente","Font","字体","الخط","Font","Police"],krZ:["Tamaño","Size","大小","الحجم","Ukuran","Taille"],krZ1:["Pequeño","Small","小","صغير","Kecil","Petit"],krZ2:["Medio","Medium","中","متوسط","Sedang","Moyen"],krZ3:["Grande","Large","大","كبير","Besar","Grand"],
+krM:["Efecto del verso","Line effect","歌词效果","تأثير البيت","Efek baris","Effet du vers"],krM0:["Suave","Smooth","柔和","ناعم","Halus","Doux"],krM1:["Se rellena","Fill","填充","يمتلئ","Terisi","Remplissage"],krM2:["Crece","Grow","放大","يكبر","Membesar","Grandit"],
+krB:["Fondo","Background","背景","الخلفية","Latar","Fond"],krB0:["Portada","Cover","封面","الغلاف","Sampul","Pochette"],krB1:["Desenfocada","Blurred","模糊","ضبابي","Buram","Floue"],krB2:["Color","Colour","纯色","لون","Warna","Couleur"],
+krA:["Posición","Position","位置","الموضع","Posisi","Position"],krA0:["Centro","Centre","居中","وسط","Tengah","Centre"],krA1:["Al lado","Side","靠边","جانب","Samping","Côté"],
+krU:["Letras","Letters","字母","الأحرف","Huruf","Lettres"],krC:["Colores","Colours","颜色","الألوان","Warna","Couleurs"],krC1:["Verso que suena","Current line","当前句","البيت الحالي","Baris aktif","Vers en cours"],krC2:["Los demás","Other lines","其他句","بقية الأبيات","Baris lain","Les autres"],krC3:["Fondo","Background","背景","الخلفية","Latar","Fond"],
+krH:["A tiempo con tu canción","In time with your song","与歌曲同步","متزامن مع أغنيتك","Selaras dengan lagumu","En rythme avec ta chanson"],
+krS0:["Para que los versos vayan a tiempo, la canción tiene que estar subida a Lyricist. Con Spotify, YouTube y las demás, la letra se ve con tu estilo y se desplaza a mano.","For lines to follow the music, the song must be uploaded to Lyricist. With Spotify, YouTube and the others, the lyrics keep your style and scroll by hand.","要让歌词跟随音乐，歌曲需上传到 Lyricist。使用 Spotify、YouTube 等平台时，歌词保留你的样式，可手动滚动。","لكي تتزامن الأبيات يجب أن تكون الأغنية مرفوعة إلى Lyricist. مع Spotify وYouTube وغيرهما تظهر الكلمات بأسلوبك وتُمرَّر يدويًا.","Agar baris mengikuti musik, lagu harus diunggah ke Lyricist. Dengan Spotify, YouTube, dan lainnya, lirik memakai gayamu dan digulir manual.","Pour que les vers suivent la musique, la chanson doit être sur Lyricist. Avec Spotify, YouTube et les autres, les paroles gardent ton style et défilent à la main."],
+krS1:["Pulsa reproducir y toca «Entra verso» cada vez que empiece uno.","Press play and tap “Line starts” each time one begins.","点击播放，每当一句开始时点按“歌词开始”。","شغّل والمس «بدأ البيت» كلما بدأ بيت.","Putar lalu ketuk “Baris masuk” setiap kali baris dimulai.","Lance la lecture et touche « Vers » à chaque nouveau vers."],
+krF1:["Primer verso","First line","第一句","أول بيت","Baris pertama","Premier vers"],krF2:["Empezar en","Start at","开始于","ابدأ عند","Mulai di","Commencer à"],
+krR:["Reproducir y marcar","Play and mark","播放并标记","شغّل وحدّد","Putar dan tandai","Lire et marquer"],krX:["Entra verso","Line starts","歌词开始","بدأ البيت","Baris masuk","Vers"],krQ:["Parar","Stop","停止","أوقف","Berhenti","Arrêter"],krV:["Ver resultado","Preview","预览","معاينة","Lihat hasil","Aperçu"],
+krD:["Versos marcados: {n}","Lines marked: {n}","已标记：{n} 句","الأبيات المحددة: {n}","Baris ditandai: {n}","Vers marqués : {n}"],
+krO:["La demo de Explorar empieza en","The Explore demo starts at","探索试听开始于","يبدأ مقطع الاستكشاف عند","Demo di Jelajahi mulai di","La démo dans Explorer commence à"],
+krG:["Guardar karaoke","Save karaoke","保存卡拉OK","احفظ الكاريوكي","Simpan karaoke","Enregistrer le karaoké"],krOk:["Karaoke guardado","Karaoke saved","卡拉OK已保存","تم حفظ الكاريوكي","Karaoke disimpan","Karaoké enregistré"],
+krW:["Hay cambios sin guardar. Toca otra vez para salir.","Unsaved changes. Tap again to leave.","有未保存的更改。再点一次退出。","هناك تغييرات غير محفوظة. المس مرة أخرى للخروج.","Ada perubahan belum disimpan. Ketuk lagi untuk keluar.","Modifications non enregistrées. Touche encore pour quitter."],
+dmF:["Toca otra vez para escucharla entera","Tap again to hear it in full","再点一次收听完整版","المس مرة أخرى لسماعها كاملة","Ketuk lagi untuk mendengar lengkap","Touche encore pour l’écouter en entier"],
 saHere:["Suena entera aquí","Plays in full here","在此完整播放","تعمل كاملة هنا","Diputar lengkap di sini","S’écoute en entier ici"],
 saRep:["Denunciar esta canción","Report this song","举报这首歌","الإبلاغ عن هذه الأغنية","Laporkan lagu ini","Signaler cette chanson"],
 saRepPh:["¿Qué ocurre? Si es tuya y se usa sin permiso, dilo aquí.","What’s wrong? If it’s yours and used without permission, say so here.","有什么问题？如果这是你的作品且未经许可使用，请在此说明。","ما المشكلة؟ إن كانت لك واستُخدمت دون إذن فاذكر ذلك هنا.","Ada masalah apa? Jika ini milikmu dan dipakai tanpa izin, tulis di sini.","Quel est le problème ? Si elle est à toi et utilisée sans accord, dis-le ici."],
@@ -7251,7 +7286,7 @@ setTimeout(()=>{try{if(S&&S.artist&&(S.artist.pub||hget()!=null))publish(false)}
 const SA={ok:false,open:false,uid:null,busy:false,m:new Map(),st:{}};
 async function saLoad(){
   if(SA.busy||SA.uid===UID||GUEST||typeof UID==="undefined"||!UID||!cli()||LST())return;SA.busy=true;const me=UID;
-  try{const r=await cli().from("song_audio").select("song_id,path,dur,hidden").eq("user_id",me);SA.uid=me;SA.ok=!r.error;const o=SA.ok?await cli().rpc("puede_subir_cancion"):null;SA.open=!!(o&&!o.error&&o.data===true);SA.m=new Map((r.data||[]).map(x=>[x.song_id,x]))}catch(e){SA.uid=me;SA.ok=false}
+  try{const [r,kr]=await Promise.all([cli().from("song_audio").select("song_id,path,dur,hidden").eq("user_id",me),cli().from("song_karaoke").select(KRC).eq("user_id",me)]);KR.ok=!kr.error;KR.m=new Map((kr.data||[]).map(x=>[x.song_id,x]));krPaint();SA.uid=me;SA.ok=!r.error;const o=SA.ok?await cli().rpc("puede_subir_cancion"):null;SA.open=!!(o&&!o.error&&o.data===true);SA.m=new Map((r.data||[]).map(x=>[x.song_id,x]))}catch(e){SA.uid=me;SA.ok=false}
   SA.busy=false;if(SA.ok)saPaint()}
 const saMin=d=>Math.floor(d/60)+":"+String(Math.round(d%60)).padStart(2,"0");
 const saBtn=(id,cls)=>`<button type="button" class="ib xplay bplay ${cls||""}" data-bp="song-${E(id)}" aria-pressed="false" aria-label="${E(px("saHere"))}">${icn("play")}</button>`;
@@ -7291,6 +7326,101 @@ document.addEventListener("click",async ev=>{const q=x=>ev.target.closest&&ev.ta
     try{const r=await cli().rpc("quitar_audio_cancion",{p_song:id});if(r.error)throw r.error;if(r.data)r2Beat.remove("published",r.data);SA.m.delete(id);SA.st[id]={};PUBC.clear();saPaint()}catch(e){SA.st[id]={msg:"saE",bad:1};saPaint(id)}return}
   if((b=q('.sa .bplay[data-bp^="song-"]'))){const id=b.dataset.bp.slice(5),x=SA.m.get(id),s=S.songs.find(z=>String(z.id)===id)||{};if(x)saPlay(id,x.path,s.title,S.artist.name,s.cover)}
 });
+/* ---------- karaoke ----------
+   Cada canción publicada elige cómo se ve su letra: normal o karaoke, con su estilo.
+   Los versos solo se mueven con el audio subido a Lyricist; nunca con el de una
+   plataforma, que no permite sincronizar nada con su música. */
+const DMS=10;let DM=null;
+function dmStop(){const k=DM;DM=null;if(!k)return;cancelAnimationFrame(k.r);const e=k.el;if(e){e.pause();if(mOwn===e)mOwn=null;e.removeAttribute("src")}if(k.off)k.off()}
+async function dmPlay(path,at,o){
+  dmStop();const k=DM={off:o.off};const u=window.cxSign?await window.cxSign("beats",path):"";if(DM!==k)return;
+  if(!u){dmStop();toast(px("fail"));return}
+  const e=k.el=new Audio(u+"#t="+at);e._noxp=1;mediaOwn(e,o.name||"Lyricist");
+  e.addEventListener("loadedmetadata",()=>{if(e.currentTime<at-.3)e.currentTime=at});
+  const len=o.len||DMS,f=()=>{if(DM!==k)return;const s=e.currentTime-at;if(s>=len||e.ended){k.off=null;dmStop();o.end&&o.end();return}
+    if(e.paused||(o.ok&&!o.ok())){dmStop();return}if(s>=0)o.tick(s);if(VOLOK)e.volume=volG*Math.min(1,Math.max(0,(len-s)/.6));k.r=requestAnimationFrame(f)};
+  try{await e.play();f()}catch(x){if(DM===k){dmStop();toast(px("fail"))}}
+}
+const KR={ok:false,m:new Map()},KRC="song_id,on_,style,path,a,t,x",KRD={f:"Inter",s:2,c:"#ffd9a3",r:"#fff3e4",g:"#1b0d05",b:0,l:0,m:0,u:0};
+const krL=x=>String(x||"").replace(/\r/g,"").split("\n").map(v=>v.trim().slice(0,200)).filter(v=>v&&!/^\[.*\]$/.test(v));
+const krSt=v=>{const o=Object.assign({},KRD);if(v&&typeof v==="object")for(const k in KRD){const z=v[k];if(k==="f"?Object.prototype.hasOwnProperty.call(FONTS,z):"crg".includes(k)?/^#[0-9a-f]{6}$/i.test(z):Number.isInteger(z)&&z>=0&&z<=3)o[k]=z}return o};
+/* tiempos que casan con el audio actual y con la letra actual; si no, sin tiempos */
+const krTm=(k,path)=>k&&path&&k.path===path&&Array.isArray(k.t)&&Array.isArray(k.x)&&k.t.length&&k.t.length===k.x.length?{a:+k.a||0,t:k.t.map(Number),x:k.x.map(String)}:null;
+const krAt=(L,x)=>{for(let i=0;i+x.length<=L.length;i++)if(x.every((v,j)=>v===L[i+j]))return i;return-1};
+function krBox(st,L,cover,cls){const o=krSt(st);
+  return `<em class="krk${cls?" "+cls:""} km${o.m} kb${o.b}${o.l?" kl":""}${o.u?" ku":""}" style="--kc:${o.c};--kr:${o.r};--kg:${o.g};--kz:${[1,.86,1,1.22][o.s]};font-family:${FONTS[o.f]}"><s style="background-image:url(${E(cover)})"></s><i>${L.map((v,i)=>`<b data-n="${i}"><u>${E(v)}</u></b>`).join("")}</i></em>`}
+/* p: cuánto lleva cantado el verso (0–1), para el efecto de relleno */
+function krGo(root,n,p){const i=root&&root.querySelector(".krk>i"),b=i&&i.children[n];if(!i)return;
+  if(i._n!==n){i._n=n;[...i.children].forEach((z,j)=>{z.className=j===n?"lk1":j<n?"lk0":""});const y=b||i.firstElementChild;if(y)i.style.transform=`translateY(${-(y.offsetTop+y.offsetHeight/2)}px)`}
+  if(b)b.style.setProperty("--p",(100*Math.min(1,Math.max(0,p))).toFixed(1)+"%")}
+/* off: posición del primer verso marcado dentro de lo que se ve */
+function krTick(root,t,ms,off){let n=-1;for(let j=0;j<t.length&&t[j]<=ms;j++)n=j;const end=n+1<t.length?Math.min(t[n+1],t[n]+7000):t[n]+3500;krGo(root,n<0?-1:n+(off||0),n<0?0:(ms-t[n])/(end-t[n]))}
+/* los versos que caen en los 10 segundos de la demo */
+function krDemo(k){const a=k.a*1000,b=a+DMS*1000,i=[];k.t.forEach((v,j)=>{const z=j+1<k.t.length?k.t[j+1]:v+7000;if(v<b&&z>a)i.push(j)});return i.length?{a:k.a,t:i.map(j=>k.t[j]-a),x:i.map(j=>k.x[j])}:null}
+/* --- elección y botón, en el perfil --- */
+function krIn(id){const k=KR.m.get(id),on=!!(k&&k.on_);
+  return `<div class="row"><div class="seg2" role="group"><button type="button" class="${on?"":"on"}" aria-pressed="${!on}" data-kr="0">${px("krP")}</button><button type="button" class="${on?"on":""}" aria-pressed="${on}" data-kr="1">${px("krK")}</button></div></div>${on?`<p class="mut">${px("krN")}</p><div class="row"><button type="button" class="pill" data-kr="e">${icn("pencil")}${px("krE")}</button></div>`:""}`}
+const krHTML=(id,ti)=>KR.ok?`<div class="fl kr" data-krs="${E(id)}"><span class="satl">${E(ti)} · ${px("krT")}</span><div class="krb">${krIn(id)}</div></div>`:`<div class="kr" data-krs="${E(id)}" data-t="${E(ti)}"></div>`;
+function krPaint(id){if(KR.ok)document.querySelectorAll(".kr[data-krs]").forEach(e=>{if(id&&e.dataset.krs!==id)return;const b=e.querySelector(".krb");if(b)b.innerHTML=krIn(e.dataset.krs);else e.outerHTML=krHTML(e.dataset.krs,e.dataset.t)})}
+async function krSave(id,k){const r=await cli().rpc("guardar_karaoke",{p_song:id,p_on:k.on_,p_style:krSt(k.style),p_path:k.t.length?k.path:null,p_a:k.a,p_t:k.t,p_x:k.x});
+  if(r.error||!r.data)throw r.error||0;KR.m.set(id,k);LIS.t=0;KRP.clear();krPaint(id)}
+const krNew=id=>Object.assign({song_id:id,on_:true,style:Object.assign({},KRD),path:null,a:0,t:[],x:[]},KR.m.get(id)||{});
+document.addEventListener("click",async ev=>{const b=ev.target.closest&&ev.target.closest(".kr [data-kr]");if(!b||b.disabled)return;const id=b.closest(".kr").dataset.krs,v=b.dataset.kr;
+  if(v==="e"){krOpen(id);return}const k=krNew(id);if(!KR.m.has(id)&&v==="0"||KR.m.has(id)&&k.on_===(v==="1"))return;
+  k.on_=v==="1";b.disabled=true;try{await krSave(id,k);if(k.on_)krOpen(id)}catch(e){b.disabled=false;toast(px("fail"))}});
+/* --- editor --- */
+function krOpen(id){
+  const s=S.songs.find(z=>String(z.id)===id);if(!s||document.getElementById("krv"))return;const L=krL(lyrText(s)),au=SA.m.get(id),k0=krNew(id),tm=krTm(k0,au&&!au.hidden&&au.path);
+  const z={st:krSt(k0.style),a:tm?tm.a:0,t:tm?tm.t:[],x:tm?tm.x:[],l:tm?Math.max(0,krAt(L,tm.x)):0,from:0,run:0,dirty:0,bye:0};
+  const el=document.createElement("div");el.id="krv";el.className="xov";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label",px("krE"));if(lng()===3)el.dir="rtl";
+  const seg=(k,o)=>`<div class="seg2" role="group">${o.map(([v,t])=>`<button type="button" class="${z.st[k]===v?"on":""}" aria-pressed="${z.st[k]===v}" data-ks="${k}" data-v="${v}">${t}</button>`).join("")}</div>`;
+  const fl=(t,h)=>`<div class="krf"><span>${t}</span>${h}</div>`,rng=(k,v,m)=>`<input type="range" min="0" max="${m}" step="1" value="${v}" data-kn="${k}">`;
+  const tim=()=>{if(!au||au.hidden||!L.length)return `<p class="mut">${px("krS0")}</p>`;
+    if(z.run)return `<button type="button" class="pri krx" data-ka="x">${px("krX")}</button><button type="button" class="pill" data-ka="q">${px("krQ")}</button>`;
+    return `<p class="mut">${px("krS1")}</p><label class="krf"><span>${px("krF1")}</span><select data-kl>${L.slice(0,400).map((v,i)=>`<option value="${i}"${i===z.l?" selected":""}>${E(v)}</option>`).join("")}</select></label>
+      <label class="krf"><span>${px("krF2")} <output>${saMin(z.from)}</output></span>${rng("from",z.from,Math.max(0,au.dur-5))}</label>
+      <div class="row"><button type="button" class="pill" data-ka="p">${icn("play")}${px("krR")}</button>${z.t.length?`<button type="button" class="pill" data-ka="v">${icn("eye")}${px("krV")}</button>`:""}</div>
+      ${z.t.length?`<p class="mut">${px("krD").replace("{n}",z.t.length)}</p><label class="krf"><span>${px("krO")} <output>${saMin(z.a)}</output></span>${rng("a",z.a,Math.max(0,au.dur-DMS))}</label>`:""}`};
+  el.innerHTML=`<div class="pvin"><div class="pubtop"><button type="button" class="ib" data-ka="b" aria-label="${px("back")}">${icn("back","flip")}</button><b class="ext">${E(s.title||t("untitled"))}</b><span style="width:40px"></span></div><div class="krp"></div>
+    <div class="card krc">${fl(px("krFo"),`<select data-kf aria-label="${px("krFo")}">${FL.map(f=>`<option value="${f[0]}"${z.st.f===f[0]?" selected":""}>${E(f[1])}</option>`).join("")}</select>`)}<div class="krs"></div></div>
+    <div class="card krc"><b>${px("krH")}</b><div class="krt"></div></div><button type="button" class="pri krg" data-ka="g">${px("krG")}</button></div>`;
+  const q=x=>el.querySelector(x),pv=q(".krp");let demo=0;
+  const show=()=>{pv.innerHTML=krBox(z.st,L.slice(z.l,z.l+400),cov(s),"");krGo(pv,0,.5)};
+  const opts=()=>{q(".krs").innerHTML=fl(px("krZ"),seg("s",[[1,px("krZ1")],[2,px("krZ2")],[3,px("krZ3")]]))+fl(px("krM"),seg("m",[[0,px("krM0")],[1,px("krM1")],[2,px("krM2")]]))+fl(px("krB"),seg("b",[[0,px("krB0")],[1,px("krB1")],[2,px("krB2")]]))+fl(px("krA"),seg("l",[[0,px("krA0")],[1,px("krA1")]]))+fl(px("krU"),seg("u",[[0,"Aa"],[1,"AA"]]))+fl(px("krC"),`<div class="krw">${[["c","krC1"],["r","krC2"],["g","krC3"]].map(([k,t])=>`<label><input type="color" value="${z.st[k]}" data-kc="${k}"><small>${px(t)}</small></label>`).join("")}</div>`)};
+  const time=()=>{q(".krt").innerHTML=tim()},ch=()=>{z.dirty=1;z.bye=0};
+  /* sin música, la muestra pasa sola unos versos para ver el efecto */
+  const show2=()=>{clearInterval(demo);let i=0,t0=performance.now();if(RMQ.matches)return;demo=setInterval(()=>{if(!el.isConnected){clearInterval(demo);return}if(z.run||document.hidden)return;const m=performance.now()-t0,n=Math.floor(m/2200)%Math.max(1,Math.min(6,L.length-z.l));krGo(pv,n,(m%2200)/1900)},50)};
+  const close=()=>{clearInterval(demo);if(z.run)dmStop();scrOut(el);document.documentElement.classList.toggle("pubopen",[...document.querySelectorAll("#publ,#pubv,.xov")].some(e=>e!==el&&!e.inert))};
+  const run=(mode,at,len)=>{z.run=mode;time();show();krGo(pv,mode===1?-1:-1,0);dmPlay(au.path,at,{len,name:s.title||"Lyricist",ok:()=>el.isConnected&&!el.inert,
+    tick:v=>{z.now=Math.round((at+v)*1000);if(mode===2)krTick(pv,z.t,z.now,0);else{const n=z.t.length-1;if(n>=0)krGo(pv,n,(z.now-z.t[n])/3000)}},
+    end:()=>fin(),off:()=>fin()})};
+  const fin=()=>{if(!z.run)return;if(z.run===1){z.x=L.slice(z.l,z.l+z.t.length);if(!z.t.length){z.t=z.old.t;z.x=z.old.x;z.l=z.old.l}else{ch();if(!z.old.t.length||z.a*1000>z.t[z.t.length-1]||z.a*1000+DMS*1000<z.t[0])z.a=Math.min(Math.floor(z.t[0]/1000),Math.max(0,au.dur-DMS))}}z.run=0;if(el.isConnected){time();show()}};
+  el.addEventListener("click",async ev=>{let b=ev.target.closest("[data-ks]");if(b){z.st[b.dataset.ks]=+b.dataset.v;ch();opts();if(!z.run)show();return}
+    b=ev.target.closest("[data-ka]");if(!b||b.disabled)return;const a=b.dataset.ka;
+    if(a==="b"){if(z.dirty&&!z.bye){z.bye=1;toast(px("krW"));return}close()}
+    else if(a==="p"){z.old={t:z.t,x:z.x,l:z.l};const pl=q("[data-kl]");z.l=+pl.value;z.t=[];run(1,z.from,au.dur-z.from)}
+    else if(a==="x"){const n=z.t.length,ms=z.now||0;if(z.run===1&&n<400&&z.l+n<L.length&&(n?ms>z.t[n-1]+150:ms>=0)){z.t.push(ms);krGo(pv,n,0)}}
+    else if(a==="q")dmStop();
+    else if(a==="v")run(2,z.a,DMS);
+    else if(a==="g"){if(z.run)dmStop();b.disabled=true;try{await krSave(id,{song_id:id,on_:true,style:Object.assign({},z.st),path:z.t.length?au.path:null,a:z.a,t:z.t,x:z.x});z.dirty=0;toast(px("krOk"));close()}catch(e){toast(px("fail"))}b.disabled=false}});
+  el.addEventListener("input",ev=>{const r=ev.target,d=r.dataset;if(d.kf!==undefined)z.st.f=r.value;else if(d.kc)z.st[d.kc]=r.value.toLowerCase();else if(d.kn){z[d.kn]=+r.value;r.closest("label").querySelector("output").textContent=saMin(+r.value);if(d.kn==="a")ch();return}else if(d.kl!==undefined)return;else return;ch();if(!z.run)show()});
+  document.body.appendChild(el);document.documentElement.classList.add("pubopen");el.classList.add("in");opts();time();show();show2();
+}
+/* --- en la canción pública: karaoke, y la letra normal a un toque --- */
+const KRP=new Map();
+async function krMount(el,s,ctx){
+  const c=cli(),h=el.querySelector(".publy");if(!c||!ctx||!h)return;const id=ctx.owner+"/"+ctx.sid;let k=KRP.get(id);
+  if(k===undefined){try{const r=await c.from("song_karaoke").select(KRC).eq("user_id",ctx.owner).eq("song_id",ctx.sid).maybeSingle();if(r.error)return;KRP.set(id,k=r.data||null)}catch(e){return}}
+  if(!k||!k.on_||!el.isConnected)return;const L=krL(s.lyrics);if(!L.length)return;
+  const m=krTm(k,s.audio&&s.audio.path),off=m?krAt(L,m.x):-1,live=off>=0;
+  const w=document.createElement("div");w.className="krm";w.innerHTML=`<div class="seg2" role="group"><button type="button" class="on" aria-pressed="true" data-kt="1">${px("krK")}</button><button type="button" aria-pressed="false" data-kt="0">${px("krL")}</button></div>${krBox(k.style,L,cov(s),live?"kfull":"kfull ksta")}`;
+  h.before(w);h.hidden=true;const kb=w.querySelector(".krk");
+  const hint=el.querySelector(".rxhint");if(hint)hint.hidden=true;
+  w.querySelectorAll("[data-kt]").forEach(b=>b.onclick=()=>{const on=b.dataset.kt==="1";kb.hidden=!on;h.hidden=on;if(hint)hint.hidden=on;w.querySelectorAll("[data-kt]").forEach(x=>{const y=x===b;x.classList.toggle("on",y);x.setAttribute("aria-pressed",y)})});
+  if(!live)return;const me="song-"+s.song_id;krGo(w,off>0?0:-1,0);
+  let vis=0;const f=()=>{if(!el.isConnected)return;const a=window.lyricAuNow&&lyricAuNow(me);if(a&&!a.paused&&!vis){vis=1;if(!kb.hidden)w.scrollIntoView({block:"start",behavior:RMQ.matches?"auto":"smooth"})}if(a&&!kb.hidden)krTick(w,m.t,a.currentTime*1000,off);setTimeout(()=>requestAnimationFrame(f),a&&!a.paused?30:250)};f();
+  kb.onclick=ev=>{const b=ev.target.closest("b"),a=lyricAuNow(me),n=b?+b.dataset.n-off:-1;if(!a){saPlay(s.song_id,s.audio.path,s.title,(ctx&&ctx.name)||s.by||"",s.cover);return}if(n>=0&&n<m.t.length)a.currentTime=m.t[n]/1000};
+}
 /* suena en el reproductor de la app; los reproductores de fuera se cierran */
 function saPlay(id,path,title,name,art){document.querySelectorAll(".plst").forEach(plShut);const b={id:"song-"+id,path,title:title||t("untitled"),name:name||"",art:art||""};lyricPlayAu(b,[b])}
 
@@ -7362,7 +7492,7 @@ window.pubAcc=()=>{
   }
   const inp=(k,l,extra,h)=>`<label class="fl">${px(l)}<input data-i="art:${k}" value="${E(a[k]||"")}"${extra||""}>${h||""}</label>`;
   const rel=S.songs.filter(isRel);
-  const songs=rel.length?`<div class="pubsongs">${rel.map(s=>`<button class="pill${s.pub?" on":""}" data-a="pubsong" data-v="${E(s.id)}" aria-pressed="${s.pub?"true":"false"}">${s.pub?icn("check"):""}${E(s.title||t("untitled"))}</button>`).join("")}</div>${rel.filter(s=>s.pub).map(s=>`${saHTML(String(s.id),s.title||t("untitled"))}<label class="fl">${E(s.title||t("untitled"))} · ${px("listenLs")}<textarea class="nt" data-i="art:pl_${E(s.id)}" rows="3" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="https://…">${E(a["pl_"+s.id]||"")}</textarea></label><label class="fl">${E(s.title||t("untitled"))} · ${typeof IXDED!=="undefined"?IXDED():"@"}<input data-i="art:dd_${E(s.id)}" value="${E(a["dd_"+s.id]||"")}" maxlength="31" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@"></label>`).join("")}`:`<p class="mut">${px("noSongs")}</p>`;
+  const songs=rel.length?`<div class="pubsongs">${rel.map(s=>`<button class="pill${s.pub?" on":""}" data-a="pubsong" data-v="${E(s.id)}" aria-pressed="${s.pub?"true":"false"}">${s.pub?icn("check"):""}${E(s.title||t("untitled"))}</button>`).join("")}</div>${rel.filter(s=>s.pub).map(s=>`${saHTML(String(s.id),s.title||t("untitled"))}${krHTML(String(s.id),s.title||t("untitled"))}<label class="fl">${E(s.title||t("untitled"))} · ${px("listenLs")}<textarea class="nt" data-i="art:pl_${E(s.id)}" rows="3" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="https://…">${E(a["pl_"+s.id]||"")}</textarea></label><label class="fl">${E(s.title||t("untitled"))} · ${typeof IXDED!=="undefined"?IXDED():"@"}<input data-i="art:dd_${E(s.id)}" value="${E(a["dd_"+s.id]||"")}" maxlength="31" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@"></label>`).join("")}`:`<p class="mut">${px("noSongs")}</p>`;
   const body=`<div class="row"><button class="pill${a.pub?" on":""}" data-a="pubtog" aria-pressed="${a.pub?"true":"false"}">${icn(a.pub?"check":"globe")}${px("tog")}</button></div>
   <p class="mut">${px("note")}</p>
   ${idFields()}
@@ -7520,13 +7650,19 @@ async function lisLoad(){
   if(Date.now()-LIS.t<300000)return;const c=cli();if(!c||!navigator.onLine)return;
   try{const r=await c.from("public_songs").select("user_id,song_id,title,cover,link,links").neq("link","").neq("lyrics","").order("updated_at",{ascending:false}).limit(24);if(r.error)return;
     const L=(r.data||[]).map(x=>Object.assign(x,{k:[...new Set((Array.isArray(x.links)&&x.links.length?x.links:[x.link]).map(safeUrl).filter(u=>u&&embedOf(u)).map(u=>plOf(u).k))]})).filter(x=>x.k.length);
+    /* las que tienen karaoke a tiempo con su audio en Lyricist: demo, y también si no llevan enlaces */
+    const kq=await c.from("song_karaoke").select("user_id,"+KRC).eq("on_",true).not("path","is",null).order("updated_at",{ascending:false}).limit(24),ks=(!kq.error&&kq.data)||[];
+    const aq=ks.length?await c.from("song_audio").select("path").eq("hidden",false).in("path",ks.map(k=>k.path)):null,ok=new Set((aq&&!aq.error&&aq.data||[]).map(a=>a.path));
+    for(const a of ks){const m=ok.has(a.path)&&krTm(a,a.path),d=m&&krDemo(m);if(!d)continue;let x=L.find(z=>z.user_id===a.user_id&&z.song_id===a.song_id);
+      if(!x){const q=await c.from("public_songs").select("user_id,song_id,title,cover").eq("user_id",a.user_id).eq("song_id",a.song_id).maybeSingle();if(q.error||!q.data)continue;x=Object.assign(q.data,{k:[]});L.unshift(x)}
+      x.k=["ly",...x.k];x.au={path:a.path,demo:d,style:a.style}}
     const m=new Map((EXC.list||[]).map(x=>[x.user_id,x])),no=[...new Set(L.map(x=>x.user_id).filter(u=>!m.has(u)))];
     if(no.length){const q=await c.from("profiles").select("user_id,handle,name").in("user_id",no);(q.data||[]).forEach(x=>m.set(x.user_id,x))}
     LIS.l=L.map(x=>Object.assign(x,{p:m.get(x.user_id)})).filter(x=>x.p&&x.p.handle);LIS.t=Date.now()}catch(e){}
 }
 const lisList=()=>LIS.l.filter(x=>!BLK.has(x.user_id));
-const lisSig=()=>lisList().map(x=>[x.user_id,x.song_id,x.title,x.k,(x.cover||"").length,x.p.name].join(":")).join(",");
-const lisHTML=()=>{const l=lisList();return l.length?`<section class="exs" data-k="lis"><div class="exh"><h3>${ex("lis")}</h3><span class="pcnt">${l.length}</span></div><div class="exr lisr">${l.map((x,i)=>`<button class="lisc" type="button" data-li="${i}"><i style="background-image:url(${okPh(x.cover)?x.cover:DEFCV})"></i><b>${E(x.title||t("untitled"))}</b><small>${E(x.p.name||"@"+x.p.handle)}</small><span aria-label="${E(x.k.map(k=>(PLN.find(z=>z.k===k)||{}).n||"").join(", "))}">${x.k.slice(0,4).map(socSvg).join("")}</span></button>`).join("")}</div></section>`:""};
+const lisSig=()=>lisList().map(x=>[x.user_id,x.song_id,x.title,x.k,x.au?JSON.stringify(x.au):"",(x.cover||"").length,x.p.name].join(":")).join(",");
+const lisHTML=()=>{const l=lisList();return l.length?`<section class="exs" data-k="lis"><div class="exh"><h3>${ex("lis")}</h3><span class="pcnt">${l.length}</span></div><div class="exr lisr">${l.map((x,i)=>`<button class="lisc" type="button" data-li="${i}"><i style="background-image:url(${okPh(x.cover)?x.cover:DEFCV})">${x.au?`<u>${icn("play")}10 s</u>`:""}</i><b>${E(x.title||t("untitled"))}</b><small>${E(x.p.name||"@"+x.p.handle)}</small><span aria-label="${E(x.k.map(k=>k==="ly"?"Lyricist":(PLN.find(z=>z.k===k)||{}).n||"").join(", "))}">${x.k.slice(0,4).map(k=>k==="ly"?icn("note"):socSvg(k)).join("")}</span></button>`).join("")}</div></section>`:""};
 async function lisOpen(b,x){
   if(b.dataset.w)return;b.dataset.w=1;b.setAttribute("aria-busy","true");
   try{const c=cli(),[r,a]=await Promise.all([c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,link,links,dedicated_to,coauthor_handle,coauthor_name").eq("user_id",x.user_id).eq("song_id",x.song_id).maybeSingle(),
@@ -7534,7 +7670,20 @@ async function lisOpen(b,x){
     if(r.error||!r.data)throw 0;const so=r.data;if(a&&a.path&&!a.hidden)so.audio={path:a.path,dur:a.dur};so.by=x.p.name||"@"+x.p.handle;
     const v=document.getElementById("expv");if(v&&!v.hidden)openLyric(so,HEX,lng()===3?"rtl":"",{owner:x.user_id,sid:so.song_id,title:so.title,handle:x.p.handle,name:x.p.name})
   }catch(e){toast(px("fail"))}delete b.dataset.w;b.removeAttribute("aria-busy")}
-function lisBind(box){const l=lisList();box.querySelectorAll(".lisc").forEach(b=>b.onclick=()=>{const x=l[+b.dataset.li];if(x)lisOpen(b,x)})}
+/* Dos toques: el primero, la demo con sus versos; el segundo, la canción entera.
+   Sin audio en Lyricist no hay demo: el primer toque ya abre la canción. */
+const lisMid=(r,b)=>{const a=r.getBoundingClientRect(),z=b.getBoundingClientRect();return Math.abs(a.left+a.width/2-z.left-z.width/2)<z.width/2};
+function lisReset(b){if(!b)return;delete b.dataset.dm;const k=b.querySelector(".krk");if(k)k.remove()}
+function lisDemo(b,x){
+  const d=x.au.demo,c=b.querySelector("i");b.dataset.dm="1";c.insertAdjacentHTML("beforeend",krBox(x.au.style,d.x,okPh(x.cover)?x.cover:DEFCV));krTick(b,d.t,0);
+  dmPlay(x.au.path,d.a,{name:x.title||"Lyricist",tick:s=>krTick(b,d.t,s*1000),
+    ok:()=>{const v=document.getElementById("expv");return b.isConnected&&!document.hidden&&v&&!v.hidden&&!document.querySelector("#publ,#pubv,.xov:not([hidden])")},
+    off:()=>lisReset(b),end:()=>{const k=b.querySelector(".krk");if(k)k.outerHTML=`<em class="krk fin">${E(px("dmF"))}</em>`}})}
+function lisBind(box){const l=lisList(),r=box.querySelector(".lisr");if(!r)return;
+  r.querySelectorAll(".lisc").forEach(b=>b.onclick=()=>{const x=l[+b.dataset.li];if(!x)return;
+    if(!lisMid(r,b)){b.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"});return}
+    if(x.au&&!b.dataset.dm){lisDemo(b,x);return}dmStop();lisReset(b);lisOpen(b,x)});
+  r.addEventListener("scroll",()=>{const b=r.querySelector("[data-dm]");if(b&&!lisMid(r,b)){dmStop();lisReset(b)}},{passive:true})}
 function expFilter(list){const me=typeof UID!=="undefined"?UID:null;return (list||[]).filter(x=>x.user_id!==me&&x.account_type!=="listener"&&!BLK.has(x.user_id))}
 function expSig(all,colIds,rtIds){return all.map(x=>x.user_id+":"+(x.open_collab?1:0)+":"+(x.near_ok?1:0)+":"+(x.city||"")).join(",")+"|"+[...colIds].sort().join(",")+"|"+(rtIds?[...rtIds].sort().join(","):"-")+"|"+(window.evSigPart?window.evSigPart():"")+"|"+lisSig()}
 async function expRender(box){
@@ -7588,7 +7737,7 @@ function expBuild(box,all,colIds,rtIds){
     const full=S2.filter(z=>z[1].length),empty=S2.filter(z=>!z[1].length&&z[3]);
     box.innerHTML=chipsR+hero+lisHTML()+(window.evBlockHTML?window.evBlockHTML():"")+full.map(z=>z[0]==="ment"?`<section class="exs" data-k="ment"><div class="exh"><h3>${E(lab("ment"))}</h3><span class="pcnt">${z[1].length}</span></div><div class="exr">${z[1].slice(0,16).map(card).join("")}</div></section>`:exRow(z[0],z[1],z[2])).join("")+empty.map(z=>exRow(z[0],z[1],z[2],"",`<button class="pill xs" ${z[3]}>${ex("tAdd")}</button>`)).join("")+tune;
     box.querySelectorAll(".exf [data-f]").forEach(b=>b.onclick=()=>{const f=b.dataset.f;if(window.evChipTap&&window.evChipTap(f,box,b))return;box.querySelectorAll(".exf [data-f]").forEach(o=>o.classList.toggle("on",o===b));
-      box.querySelectorAll(".exs").forEach(sc=>sc.classList.toggle("exhide",f!=="all"&&sc.dataset.k!==f));{const l=box.querySelector(".lisr");if(l)l.classList.toggle("todo",f==="lis")}box.querySelector(".exhero")&&box.querySelector(".exhero").classList.toggle("exhide",f!=="all");
+      box.querySelectorAll(".exs").forEach(sc=>sc.classList.toggle("exhide",f!=="all"&&sc.dataset.k!==f));box.querySelector(".exhero")&&box.querySelector(".exhero").classList.toggle("exhide",f!=="all");
       const sc=box.querySelector(`.exs[data-k="${f}"]`)||box;const v=document.getElementById("expv");if(v)v.scrollTo({top:0,behavior:"smooth"})});
   }
   box.querySelectorAll(".exs").forEach(sc=>{const r=sc.querySelector(".exr");if(r&&_sl[sc.dataset.k])r.scrollLeft=_sl[sc.dataset.k]});
@@ -7786,7 +7935,7 @@ function openLyric(s,col,dir,ctx){
   el.querySelector("#publx").onclick=close;
   {const f=el.querySelector(".pldk:not([hidden]) iframe"),e=f&&embedOf((Array.isArray(s.links)&&s.links[0])||s.link);if(e)emOwn(f,e,el._s,false)}
   const fv=el.querySelector("#publfav");if(fv&&window.favBind)favBind(fv,ctx);
-  if(ctx)bindRx(el,ctx);
+  if(ctx){bindRx(el,ctx);krMount(el,s,ctx)}
   const ow=el.querySelector("[data-own]");if(ow){ow.onclick=()=>saPlay(s.song_id,s.audio.path,s.title,(ctx&&ctx.name)||s.by||"",s.cover);try{lyricAuSync()}catch(e){}}
   const rp=el.querySelector(".sarp");if(rp){const q=k=>rp.querySelector(`[data-r="${k}"]`),f=rp.querySelector(".sarf"),m=rp.querySelector("p"),c=cli();
     q("o").onclick=()=>{f.hidden=!f.hidden;if(!f.hidden)f.scrollIntoView({block:"center",behavior:"smooth"})};
@@ -8080,7 +8229,7 @@ async function signUrl(bucket,path){
   if(hit&&hit.exp>Date.now()+60000)return hit.url;
   if((bucket==="beats"||bucket==="collab")&&window.r2Beat){
     try{const url=await window.r2Beat.getUrl(bucket==="beats"?"published":"collab",path,true);
-      SIGNC.set(k,{url,exp:Date.now()+3600000});return url}catch(e){}
+      SIGNC.set(k,{url,exp:Date.now()+(/\/song-/.test(path)?1200000:3600000)});return url}catch(e){}
   }
   try{const {data,error}=await cli().storage.from(bucket).createSignedUrl(path,3600);
     if(error||!data||!data.signedUrl)throw error||0;
@@ -8507,15 +8656,34 @@ gone:["Este contenido ya no está disponible.","This content is no longer availa
 ntVerses:["versos","verses","段","أبيات","bait","couplets"],
 mine2:["Tú","You","你","أنت","Kamu","Toi"]};
 const bx=k=>{const a=BX[k];return a[lng()]||a[0]};
-const bellSVG=()=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="nbGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6a93b"/><stop offset=".52" stop-color="#ec4899"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>${P.bell}</svg>`;
+/* Campana de cristal, con la receta del reproductor: cuerpo ámbar, pared gruesa de
+   botella y reflejos. Es un dibujo vectorial: nítido a cualquier resolución.
+   Con avisos, los colores la llenan y el número queda dentro, detrás del cristal. */
+const bellSVG=()=>{const B="M48 7c4.8 0 8.4 3.4 8.6 7.9C68.8 18.6 76 29 76 43c0 15 3.4 21.4 9.4 28 3 3.4.8 8.6-3.8 8.6H14.4c-4.6 0-6.8-5.2-3.8-8.6C16.600 64.400 20 58 20 43c0-14 7.200-24.400 19.400-28.100C39.600 10.400 43.200 7 48 7z",C="M35.500 78h25v3.500c0 6.800-5.500 11-12.500 11s-12.500-4.200-12.500-11z",
+  g=(id,a,x)=>`<linearGradient id="${id}" ${x||'x1=".1" y1="0" x2=".9" y2="1"'}>${a.map(([o,c,k])=>`<stop offset="${o}" stop-color="${c}"${k==null?"":` stop-opacity="${k}"`}/>`).join("")}</linearGradient>`,f=(id,d)=>`<filter id="${id}" filterUnits="userSpaceOnUse" x="-10" y="-10" width="116" height="116"><feGaussianBlur stdDeviation="${d}"/></filter>`;
+  return `<svg class="nbg" viewBox="0 0 96 96" aria-hidden="true"><defs>${g("nbA",[[0,"#e9b27c"],[.42,"#a4622c"],[1,"#5a2a0c"]])}${g("nbC",[[.1,"#ffb040"],[.58,"#f0489a"],[1,"#8457f5"]])}${g("nbR",[[0,"#fff",.95],[1,"#fff",0]],'x1="0" y1="0" x2="0" y2="1"')}
+  <radialGradient id="nbL" cx=".5" cy="1.02" r=".62"><stop offset="0" stop-color="#ffe0ac" stop-opacity=".95"/><stop offset="1" stop-color="#ffc27a" stop-opacity="0"/></radialGradient>
+  <clipPath id="nbK"><path d="${B}"/><path d="${C}"/></clipPath>${f("nb1",.7)}${f("nb2",2.2)}${f("nb3",4)}</defs>
+  <g clip-path="url(#nbK)"><path d="${C}" fill="#3a1805"/><path class="nba" d="${C}" fill="url(#nbA)"/><path class="nbc" d="${C}" fill="url(#nbC)"/><path d="M38 90.500q10 3 20 0" stroke="#ffe6c4" stroke-width="2.200" fill="none" opacity=".8" filter="url(#nb1)"/>
+  <path class="nba" d="${B}" fill="url(#nbA)"/><path class="nbc" d="${B}" fill="url(#nbC)"/><path d="${B}" fill="url(#nbL)" opacity=".75"/>
+  <text x="48" y="61" text-anchor="middle"></text>
+  <path d="${B}" fill="none" stroke="#2a0c02" stroke-width="13" opacity=".55" filter="url(#nb3)"/>
+  <path d="${B}" transform="translate(6.700 6.500) scale(.86)" fill="none" stroke="#fff1dc" stroke-width="1.500" opacity=".5" filter="url(#nb1)"/>
+  <path d="${B}" transform="translate(9.600 9.500) scale(.8)" fill="none" stroke="#2a0c02" stroke-width="1.800" opacity=".28" filter="url(#nb1)"/>
+  <path d="${B}" fill="none" stroke="#fff4e2" stroke-width="2.600" opacity=".62" filter="url(#nb1)"/>
+  <path d="M29.500 60C31 53 27.500 30 42 20.500c-7 9-6.500 27-8 39.500z" fill="url(#nbR)" filter="url(#nb1)"/>
+  <ellipse cx="48" cy="12" rx="4.600" ry="2.400" fill="#fff" opacity=".85" filter="url(#nb1)"/>
+  <path d="M68 36c2.200 9 1 20 4.500 29" stroke="#fff" stroke-width="2.200" stroke-linecap="round" fill="none" opacity=".55" filter="url(#nb1)"/>
+  <path d="M15 74.500q33 5 66 0" stroke="#fff0d6" stroke-width="2.400" stroke-linecap="round" fill="none" opacity=".85" filter="url(#nb1)"/>
+  <path d="M22 65q26 7 52 0" stroke="#2a0c02" stroke-width="3.500" fill="none" opacity=".3" filter="url(#nb2)"/></g></svg>`};
 function bellUI(pulse){
   const hd=document.querySelector("#app .hdtop");if(!hd)return;
   let b=hd.querySelector(".nbell");
-  if(!b){b=document.createElement("button");b.type="button";b.className="ib nbell";b.innerHTML=bellSVG()+'<i class="nbd" hidden></i>';
+  if(!b){b=document.createElement("button");b.type="button";b.className="ib nbell";b.innerHTML=bellSVG();
     b.addEventListener("click",e=>{e.stopPropagation();e.preventDefault();if(signed())bellOpen();else if(window.lyricShowGate)lyricShowGate()});
     const h1=hd.querySelector("h1");if(h1)h1.after(b);else hd.prepend(b)}
   let nN=0;try{nN=window.ixUnread?window.ixUnread():0}catch(e){}
-  const n=signed()?((CM.newA|0)+nN):0,d=b.querySelector(".nbd");d.hidden=!n;d.textContent=n>9?"9+":String(n);
+  const n=signed()?((CM.newA|0)+nN):0,d=b.querySelector(".nbg text"),tx=!n?"":n>99?"99+":String(n);if(d.textContent!==tx)d.textContent=tx;d.setAttribute("class","nl"+tx.length);
   b.setAttribute("aria-label",bx("t")+(n?" · "+n+" "+bx(n===1?"nw":"nws"):""));b.classList.toggle("has",!!n);
   if(pulse&&n){b.classList.remove("ring");void b.offsetWidth;b.classList.add("ring")}
 }
@@ -9567,7 +9735,7 @@ async function playBeat(b,list){
   mediaOwn(a,a._xt.name);["play","pause","ended"].forEach(k=>a.addEventListener(k,()=>{if(a===AU.a)auSync()}));
   a.play().catch(()=>{if(a===AU.a)auSync()});
 }
-window.lyricPlayAu=playBeat;window.lyricAuSync=()=>auSync();window.lyricAuPause=()=>{if(AU.a&&!AU.a.paused)AU.a.pause()};
+window.lyricPlayAu=playBeat;window.lyricAuNow=id=>AU.a&&AU.id===id?AU.a:null;window.lyricAuSync=()=>auSync();window.lyricAuPause=()=>{if(AU.a&&!AU.a.paused)AU.a.pause()};
 const beatUrl=async path=>{try{if(window.cxSign)return await window.cxSign("beats",path)}catch(e){}return""};
 async function importBeat(b){
   msg(tx("loading"));
