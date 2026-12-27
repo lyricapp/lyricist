@@ -1,0 +1,73 @@
+/* Modo productor */
+.pmtabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:14px 0 4px;border-bottom:1px solid var(--line)}
+.pmtabs button{all:unset;box-sizing:border-box;display:grid;justify-items:center;gap:2px;min-height:54px;padding:6px 2px 10px;cursor:pointer;color:var(--mut);position:relative;-webkit-tap-highlight-color:transparent;transition:color .3s ease}
+.pmtabs b{font-size:1.12rem;font-weight:600;font-variant-numeric:tabular-nums}
+.pmtabs span{font-size:.7rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pmtabs button::after{content:"";position:absolute;inset:auto 18% -1px;height:2px;border-radius:2px;background:var(--ac);opacity:0;transition:opacity .35s ease}
+.pmtabs button.on{color:var(--fg)}
+.pmtabs button.on::after{opacity:1}
+.pmtabs button:focus-visible,.pmm:focus-visible,.pmfc:focus-visible,.pmseg button:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:12px}
+.pmfl{margin:12px 0 0}
+.pmh{display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px}
+.pmfo{display:flex;gap:10px;overflow-x:auto;margin:0 -16px 14px;padding:2px 16px 4px;scrollbar-width:none;scroll-padding-inline:16px}
+.pmfo::-webkit-scrollbar{display:none}
+.pmfc{all:unset;box-sizing:border-box;flex:none;display:flex;align-items:center;gap:9px;max-width:220px;min-height:44px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--fg) 6%,transparent);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pmfc i{width:4px;height:18px;border-radius:2px;background:var(--fc);flex:none}
+.pmfc b{font-weight:600;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pmfc span{color:var(--mut);font-size:.8rem;font-variant-numeric:tabular-nums}
+#pml{display:grid;gap:12px;margin-top:6px}
+.card.pmb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin:0 0 12px;padding:12px!important}
+#pml .card.pmb{margin:0}
+.pmm{all:unset;box-sizing:border-box;display:grid;gap:4px;min-width:0;min-height:78px;align-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pmt{display:flex;align-items:center;gap:10px;min-width:0}
+.pmt b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.pms{flex:none;font-style:normal;font-size:.7rem;font-weight:600;display:flex;align-items:center;gap:6px;opacity:.86}
+.pms::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.45}
+.pms[data-s="ok"]::before{background:#f0b46a;opacity:1}
+.pms[data-s="pub"]::before{background:#8fdc9f;opacity:1}
+.pms[data-s="sold"]::before{background:#ffe6c4;opacity:1}
+.pmd,.pmf{font-size:.8rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pmf{font-size:.74rem}
+.pmw{display:block;height:18px;color:var(--ac);opacity:.6}
+.pmw svg{width:100%;height:100%;display:block;fill:currentColor}
+.pmem .emg .i{width:64px;height:64px;stroke-width:1.2}
+.pmsh{display:grid;gap:14px;align-content:start}
+.pmsh .fl{margin:0;min-width:0}
+.pmc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.pmc .bkcv{width:104px;height:104px}
+.pmc .sm1{display:grid;gap:8px}
+.pmc .row{flex-wrap:wrap;gap:8px;margin:0}
+.pmsh>.cap{margin:0 0 -8px}
+.pmseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.14)}
+.pmseg button{all:unset;box-sizing:border-box;text-align:center;min-height:40px;line-height:40px;border-radius:11px;font-size:.86rem;cursor:pointer;opacity:.72;transition:background-color .3s ease,opacity .3s ease;-webkit-tap-highlight-color:transparent}
+.pmseg button.on{opacity:1;font-weight:600;background:rgba(255,226,192,.18)}
+.pmdel{justify-self:center}
+.pmro{display:flex;align-items:center;gap:12px;margin:10px 0;font-size:.84rem}
+.pmro span{flex:1;min-width:0}
+.pmsw .socsw{margin-inline-start:auto}
+[dir="rtl"] .pmsw .socsw.on i{transform:translateX(18px)}
+/* sin la cápsula general de los botones: aquí mandan las líneas de la tarjeta */
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) :is(.pmm,.pmtabs button,.pmseg button,.pmfc){box-shadow:none!important;border:0!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) :is(.pmm,.pmseg button,.pmfc)::before,
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) :is(.pmm,.pmseg button,.pmfc)::after,
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) .pmtabs button::before{display:none!important}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) :is(.pmm,.pmtabs button){border-radius:0!important}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) .pmtabs button:not(.on){color:var(--mut)!important}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) .pmseg button.on{background:rgba(255,226,192,.17)!important;border-radius:11px!important;box-shadow:inset 0 1px 0 rgba(255,240,220,.22)!important}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #app .pmfc{border:1px solid var(--line)!important;border-radius:13px!important;background:color-mix(in srgb,var(--fg) 6%,transparent)!important}
+.pmsh .pri{justify-content:center;width:100%}
+.pmfl [data-pm="ord"]{flex:1 1 100%}
+/* fila del interruptor: igual que las demás del grupo */
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) .pfg>.pmsw{width:100%;margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;gap:14px}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) .pfg>.pmsw::after{display:none!important}
+.pmsw .socsw{pointer-events:none}
+/* chapa: visible en público o no */
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) .rolvis{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:8px 0;margin:4px 0;cursor:pointer;border-block:1px solid var(--line)!important;-webkit-tap-highlight-color:transparent}
+.rolvis::before,.rolvis::after{display:none!important}
+.rolvis .sm1{flex:1;min-width:0;display:grid;gap:2px}.rolvis b{font-weight:600;font-size:.92rem}.rolvis .mut{font-size:.78rem}
+.rolvis .socsw{pointer-events:none}
+.rolvis:focus-visible{outline:2px solid var(--ac)!important;outline-offset:2px}
+.pmt b{unicode-bidi:plaintext;text-align:start}
+/* interruptor encendido, también legible en claro */
+:root[data-theme="light"] .socsw.on{background:linear-gradient(135deg,var(--ac),var(--ac2))}
+html:root[data-theme="light"] :is(.pmsw,.rolvis) .socsw.on{background:linear-gradient(135deg,#ffd9a8,#e2954c)!important}
