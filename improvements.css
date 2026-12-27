@@ -4415,3 +4415,11 @@ html:root[data-theme] body:not(#_a):not(#_b) .card.glass[data-a="tog"] .tile.cvi
 .bkx .bkcv{box-shadow:var(--bis)}
 .bkx .bkcv::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:var(--bin)}
 /* fin discretos */
+
+/* === Filo de sombra === las listas de Estudio y Ajustes son para usarlas, no para mirarlas: sin aro dorado,
+   solo el grosor de la pieza (un hilo de luz arriba, su canto en sombra abajo). Carpetas y pestañas siguen igual. */
+:root{--filo:inset 0 1px 0 rgba(255,236,208,.20),inset 0 0 0 1px rgba(255,226,186,.055),inset 0 -1px 0 rgba(10,4,1,.34),0 2px 0 rgba(20,8,2,.55),0 16px 24px -20px rgba(0,0,0,.7)}
+:root[data-theme="light"]{--filo:inset 0 1px 0 rgba(255,240,216,.34),inset 0 0 0 1px rgba(60,26,6,.10),inset 0 -1px 0 rgba(50,20,4,.26),0 2px 0 rgba(84,42,14,.72),0 14px 20px -16px rgba(84,42,14,.55)}
+html:root[data-theme] body[data-view="web"]:not(#_a):not(#_b):not(#_c) #app :is(.hsg,.tipc,.ugcard,.card.stcard:not(.hsg>*)),
+html:root[data-theme] body[data-view="settings"]:not(#_a):not(#_b):not(#_c) #app :is(.shero,.sgrp,.legal,.hsg,.card:not(.glass):not(.pfh):not(.hsg>*)){box-shadow:var(--filo)!important}
+/* fin sombra */
