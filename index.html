@@ -5312,7 +5312,7 @@ const EDA={
 
 const emptyCard=(txt,second)=>`<div class="emc"><div class="emg"><svg viewBox="0 0 96 96" width="96" height="96" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M48 24c-8-5-20-6-30-3v47c10-3 22-2 30 3 8-5 20-6 30-3V21c-10-3-22-2-30 3z" opacity=".9"/><path d="M48 24v47" opacity=".5"/><path d="M26 34c5-1 11-1 16 1M26 44c5-1 11-1 16 1M26 54c5-1 11-1 16 1" opacity=".45"/><path d="M62 38v14" /><circle cx="59" cy="53" r="3.4" fill="currentColor" stroke="none"/><path d="M62 38c3 1 5 3 6 6" /></svg></div><p>${txt}</p><div class="emb"><button class="pill pri" data-a="newsong">${ic("plus")}${t("newsong")}</button>${second?`<button class="pill" data-a="newfolder">${ic("folder")}${t("newfolder")}</button>`:""}</div></div>`;
 /* ---------- v27c: la ranura late con la música de la tarjeta ---------- */
-const slD=new Uint8Array(128);let slV=0,slL=0,slR=0,slP=0,slA=0,slK=.08,slId=null;
+const slD=new Uint8Array(128);let slV=0,slL=0,slH=0,slR=0,slP=0,slA=0,slK=.08,slId=null;
 function slKick(){if(slotLoop.run)return;slotLoop.run=1;requestAnimationFrame(slotLoop)}
 function slotLoop(){
   if((typeof playing!=="undefined"&&playing&&curId)||slV>=.002)requestAnimationFrame(slotLoop);else slotLoop.run=0;
@@ -5336,10 +5336,10 @@ function slotLoop(){
   const tg2=id||aid?[...(M.get("s:"+id)||[]),...(M.get("f:"+fid)||[]),...(M.get("a:"+aid)||[])]:[];
   /* Solo opacidad y escala: la luz ya está dibujada y no se vuelve a pintar. slL sube rápido y baja
      despacio, para que cada golpe se vea: i es el calor de todo el contorno y b el filo, que crece
-     con el golpe. Al parar se enfría sola (transición en el CSS). */
-  slL+=(slV-slL)*(slV>slL?.6:.13);
+     con el golpe; u, la brasa entre el óxido, que prende con la fuerza (slH) y se enfría despacio. Al parar se enfría sola (transición en el CSS). */
+  slL+=(slV-slL)*(slV>slL?.6:.13);{const h=Math.max(0,Math.min(1,(slL-.5)/.38));slH+=(h-slH)*(h>slH?.35:.075)}
   const lz=(el,v)=>{if(el._lv===v)return;el._lv=v;const off=v==="0";el._b.style.opacity=off?0:(slR*(.08+.92*Math.pow(slL,1.5))).toFixed(2);
-    if(off&&!el._k)return;if(!el._k)el._k=el.appendChild(document.createElement("b"));el._k.style.opacity=off?0:slR.toFixed(2);if(!off)el._k.style.transform=`scale(${(.5+slL*.5).toFixed(2)},${(.3+slL*.7).toFixed(2)})`},lv=slR.toFixed(2)+slL.toFixed(2);
+    if(off&&!el._k)return;if(!el._k){el._k=el.appendChild(document.createElement("b"));el._q=el.appendChild(document.createElement("u"))}el._q.style.opacity=off?0:(slR*slH).toFixed(2);el._k.style.opacity=off?0:slR.toFixed(2);if(!off)el._k.style.transform=`scale(${(.5+slL*.5).toFixed(2)},${(.3+slL*.7).toFixed(2)})`},lv=slR.toFixed(2)+slL.toFixed(2)+slH.toFixed(2);
   slotLoop.live.forEach(el=>{if(!tg2.includes(el)){el.classList.remove("live");lz(el,"0")}});
   tg2.forEach(el=>{if(!el.classList.contains("live"))el.classList.add("live");lz(el,lv)});
   slotLoop.live=tg2;
