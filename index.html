@@ -6989,6 +6989,11 @@ fNmX:["Ej.: Luna Norte","E.g. Luna Norte","例如：Luna Norte","مثال: Luna 
 fHdL:["Usuario","Username","用户名","اسم المستخدم","Username","Identifiant"],
 fHdH:["Tu @ único, el de tu enlace. De 3 a 30 caracteres, sin espacios ni acentos: letras, números, punto, guion o guion bajo.","Your unique @, used in your link. 3–30 characters, no spaces or accents: letters, numbers, dot, hyphen or underscore.","你独有的 @，用于你的链接。3–30 个字符，不含空格和重音符号：字母、数字、点、连字符或下划线。","‏@ الخاص بك وحدك، ويظهر في رابطك. من 3 إلى 30 حرفًا لاتينيًا دون مسافات: أحرف وأرقام ونقطة وشرطة أو شرطة سفلية.","@ unikmu, dipakai di tautanmu. 3–30 karakter, tanpa spasi atau aksen: huruf, angka, titik, tanda hubung, atau garis bawah.","Ton @ unique, celui de ton lien. 3 à 30 caractères, sans espace ni accent : lettres, chiffres, point, tiret ou tiret bas."],
 fHdC:["Si lo cambias, el enlace que ya compartiste dejará de funcionar.","If you change it, the link you already shared will stop working.","更改后，你已分享的链接将失效。","إذا غيّرته، سيتوقف الرابط الذي شاركته عن العمل.","Jika diubah, tautan yang sudah kamu bagikan tidak akan berfungsi.","Si tu le changes, le lien déjà partagé ne marchera plus."],
+hdCh:["Cambiar usuario","Change username","更改用户名","تغيير اسم المستخدم","Ubah username","Changer d’identifiant"],
+hdSv:["Guardar usuario","Save username","保存用户名","حفظ اسم المستخدم","Simpan username","Enregistrer"],
+hdCa:["Cancelar","Cancel","取消","إلغاء","Batal","Annuler"],
+hdNo:["No se guarda hasta que lo confirmes.","Nothing is saved until you confirm.","确认后才会保存。","لا يُحفظ شيء حتى تؤكد.","Tidak disimpan sampai kamu konfirmasi.","Rien n’est enregistré avant ta confirmation."],
+hdOff:["No se ha podido comprobar. Revisa tu conexión y prueba otra vez.","Couldn’t check it. Check your connection and try again.","无法检查。请检查网络后重试。","تعذّر التحقق. تحقق من اتصالك وحاول مجددًا.","Tidak bisa diperiksa. Cek koneksimu lalu coba lagi.","Vérification impossible. Vérifie ta connexion et réessaie."],
 fHdF:["Libre","Available","可用","متاح","Tersedia","Libre"],
 fHdT:["Ya está en uso. Prueba otro.","Already taken. Try another.","已被使用，请换一个。","مستخدم بالفعل. جرّب آخر.","Sudah dipakai. Coba yang lain.","Déjà pris. Essaies-en un autre."],
 fHdW:["Comprobando…","Checking…","正在检查…","جارٍ التحقق…","Memeriksa…","Vérification…"],
@@ -7164,7 +7169,7 @@ async function publish(show){
       if(strip(P0)===strip(lastPayload)){
         const rT=await c.from("profiles").update({trophies:P0.prof.trophies,updated_at:new Date().toISOString()}).eq("user_id",UID);
         if(rT.error)throw rT.error;
-        hset(hv);lastPayload=P0;setSt(px("saved"),show);
+        HDE.prev="";hset(hv);lastPayload=P0;setSt(px("saved"),show);
         pbusy=false;if(pagain){pagain=false;publish(false)}return;
       }
     }
@@ -7182,7 +7187,7 @@ async function publish(show){
       }
     }
     const r1=await c.from("profiles").upsert(Object.assign({},P0.prof,{updated_at:new Date().toISOString()}),{onConflict:"user_id"});
-    if(r1.error){if(r1.error.code==="23505"){HDC.set(P0.prof.handle,false);hdDraw();setSt(px("taken"),true);pbusy=false;return}throw r1.error}
+    if(r1.error){if(r1.error.code==="23505"){HDC.set(P0.prof.handle,false);if(HDE.prev){a.handle=HDE.prev;HDE.prev="";save();render()}hdDraw();setSt(px("taken"),true);pbusy=false;return}throw r1.error}
     /* Oyente: sus canciones quedan ocultas en el servidor, nunca borradas.
        No se sube la lista (vacía) ni se borra ninguna fila; al volver a
        artista vuelven a verse tal cual, sin republicar a mano. */
@@ -7194,7 +7199,7 @@ async function publish(show){
       if(ids.length)q=q.not("song_id","in","("+ids.map(i=>'"'+i.replace(/"/g,"")+'"').join(",")+")");
       const r3=await q;if(r3.error)throw r3.error;
     }
-    hset(hv);lastPayload=P0;try{window.pushPubDiff&&pushPubDiff(P0)}catch(e){}setSt(a.pub?px("saved"):"",show);
+    HDE.prev="";hset(hv);lastPayload=P0;try{window.pushPubDiff&&pushPubDiff(P0)}catch(e){}setSt(a.pub?px("saved"):"",show);
   }catch(e){setSt(px("fail"),show);clearTimeout(ptm);ptm=setTimeout(()=>publish(false),15000)}
   pbusy=false;if(pagain){pagain=false;publish(false)}
 }
@@ -7208,32 +7213,45 @@ setTimeout(()=>{try{if(S&&S.artist&&(S.artist.pub||hget()!=null))publish(false)}
 const fhint=(rq,...x)=>`<span class="fh"><b class="${rq?"rq":"op"}">${px(rq?"fRq":"fOp")}</b>${x.filter(Boolean).map(y=>" · "+E(y)).join("")}</span>`;
 const fmax=n=>px("fMax").replace("{n}",n);
 window.pfHint=(k)=>k==="email"?fhint(0,px("fPv"),px("fMail")):k==="phone"?fhint(0,px("fPv"),px("fTel")):fhint(0,px("fPv"));
-const HDC=new Map();
+const HDC=new Map(),HQ='[data-i="art:handle"],[data-i="hdnew"]',isHd=x=>!!(x&&x.dataset&&(x.dataset.i==="art:handle"||x.dataset.i==="hdnew"));
+/* con el perfil ya publicado, el usuario no se guarda solo: se cambia con su
+   botón y se confirma. HDE.v es el borrador; HDE.prev, el que se repone si
+   el servidor lo rechaza. */
+const HDE={on:false,v:"",prev:"",busy:false};
+const hdPub=()=>{const a=S.artist||{};return (a.pub||hget()!=null)&&okH(slug(a.handle))};
+const hdReady=()=>{const h=slug(HDE.v);return !HDE.busy&&okH(h)&&h!==slug((S.artist||{}).handle)&&HDC.get(h)!==false};
 const hdState=v=>{const h=slug(v);if(!h)return "";if(h.length<3&&/^[a-z0-9._-]*$/.test(h))return `<span class="bad">${icn("x")}${px("fHdS")}</span>`;
   if(!okH(h))return `<span class="bad">${icn("x")}${px("fHdB")}</span>`;
   const f=HDC.get(h);if(f===false)return `<span class="bad">${icn("x")}${px("fHdT")}</span>`;
   return `<span class="ok">${icn("check")}<bdi>${E(linkOf(h).replace(/^https?:\/\/(www\.)?/,""))}</bdi></span>`+(f===true||f==="w"?`<span class="${f==="w"?"wt":"ok"}">${px(f==="w"?"fHdW":"fHdF")}</span>`:"")};
 /* ¿libre u ocupado? Se pregunta al servidor al dejar de escribir. Si no hay
    respuesta segura no se afirma nada: el aviso al publicar sigue ahí. */
-const hdDraw=()=>document.querySelectorAll(".hds").forEach(y=>{const x=y.closest(".fl").querySelector('[data-i="art:handle"]');if(x)y.innerHTML=hdState(x.value)});
+const hdDraw=()=>document.querySelectorAll(".hds").forEach(y=>{const x=y.closest(".fl").querySelector(HQ);if(x)y.innerHTML=hdState(x.value);
+  const b=y.closest(".idf").querySelector('[data-a="hdsave"]');if(b)b.disabled=!hdReady()});
 let hdT=0;
 function hdAsk(v){clearTimeout(hdT);const h=slug(v);HDC.forEach((x,k)=>{if(x==="w")HDC.delete(k)});
   if(!okH(h)||HDC.get(h)===false||GUEST||typeof UID==="undefined"||!UID||!cli())return;
-  hdT=setTimeout(async()=>{HDC.set(h,"w");hdDraw();let f;
+  hdT=setTimeout(()=>hdCheck(h),450)}
+async function hdCheck(h){HDC.set(h,"w");hdDraw();let f;
     try{const c=cli(),q=(async()=>{const r=await c.rpc("usuario_libre",{p_handle:h});if(!r.error&&typeof r.data==="boolean")return r.data;
         const g=await c.from("profiles").select("user_id").eq("handle",h).maybeSingle();return !g.error&&g.data?g.data.user_id===UID:undefined})();
       f=await Promise.race([q,new Promise(z=>setTimeout(z,6000))])}catch(e){}
-    if(typeof f==="boolean")HDC.set(h,f);else HDC.delete(h);hdDraw()},450)}
-document.addEventListener("focusin",ev=>{const x=ev.target;if(x&&x.dataset&&x.dataset.i==="art:handle")hdAsk(x.value)});
+    if(typeof f==="boolean")HDC.set(h,f);else HDC.delete(h);hdDraw();return f}
+document.addEventListener("focusin",ev=>{const x=ev.target;if(isHd(x))hdAsk(x.value)});
+const hdField=a=>{const lk=hdPub(),L=`<span class="idl"><i class="ida">@</i>${px("fHdL")}</span>`;
+  if(lk&&!HDE.on)return `<div class="fl hdl">${L}<span class="hdv" dir="ltr">@${E(slug(a.handle))}</span><div class="row"><button class="pill" type="button" data-a="hdedit">${icn("pencil")}${px("hdCh")}</button></div></div>`;
+  const v=lk?HDE.v:a.handle;
+  return `<label class="fl">${L}<span class="idh" dir="ltr"><i>@</i><input data-i="${lk?"hdnew":"art:handle"}" value="${E(String(v||"").replace(/^@+/,""))}" maxlength="31" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" aria-required="true" placeholder="lunanorte"></span><span class="hds" aria-live="polite">${hdState(v)}</span>${fhint(1,px("fHdH")+(lk?" "+px("fHdC"):""))}</label>${lk?`<p class="mut hdn">${px("hdNo")}</p><div class="row"><button class="pri" type="button" data-a="hdsave"${hdReady()?"":" disabled"}>${px("hdSv")}</button><button class="pill" type="button" data-a="hdcancel">${px("hdCa")}</button></div>`:""}`};
 /* nombre y usuario, siempre juntos y distinguidos */
 window.idFields=()=>{const a=S.artist||{};return `<div class="idf"><p class="mut">${px("fTwo")}</p>
   <label class="fl"><span class="idl">${icn("user")}${px(LST()?"fNmL":"name")}</span><input data-i="art:name" value="${E(a.name||"")}" maxlength="60" autocomplete="name" aria-required="true" placeholder="${E(px("fNmX"))}">${fhint(1,px("fNmH"))}</label>
-  <label class="fl"><span class="idl"><i class="ida">@</i>${px("fHdL")}</span><span class="idh" dir="ltr"><i>@</i><input data-i="art:handle" value="${E(String(a.handle||"").replace(/^@+/,""))}" maxlength="31" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" aria-required="true" placeholder="lunanorte"></span><span class="hds" aria-live="polite">${hdState(a.handle)}</span>${fhint(1,px("fHdH")+(a.pub?" "+px("fHdC"):""))}</label></div>`};
-document.addEventListener("input",ev=>{const x=ev.target,k=x&&x.dataset&&x.dataset.i;if(k!=="art:name"&&k!=="art:handle")return;
+  ${hdField(a)}</div>`};
+document.addEventListener("input",ev=>{const x=ev.target,k=x&&x.dataset&&x.dataset.i;if(k!=="art:name"&&!isHd(x))return;if(k==="hdnew")HDE.v=x.value;
   x.removeAttribute("aria-invalid");document.querySelectorAll(`[data-i="${k}"]`).forEach(y=>{if(y!==x)y.value=x.value});
-  if(k==="art:handle"){hdAsk(x.value);hdDraw()}});
+  if(isHd(x)){hdAsk(x.value);hdDraw()}});
+document.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.dataset&&ev.target.dataset.i==="hdnew"){ev.preventDefault();if(hdReady())A.hdsave()}});
 /* la @ ya está puesta: si se escribe, no se repite */
-document.addEventListener("focusout",ev=>{const x=ev.target;if(x&&x.dataset&&x.dataset.i==="art:handle"&&/^\s*@/.test(x.value))document.querySelectorAll('[data-i="art:handle"]').forEach(y=>y.value=y.value.trim().replace(/^@+/,""))});
+document.addEventListener("focusout",ev=>{const x=ev.target;if(isHd(x)&&/^\s*@/.test(x.value))document.querySelectorAll(HQ).forEach(y=>y.value=y.value.trim().replace(/^@+/,""))});
 /* falta un campo obligatorio: se lleva hasta él y se marca */
 const needF=(k,m)=>{toast(px(m));const x=document.querySelector(`details[data-k="pb"] [data-i="art:${k}"]`);if(!x)return;x.setAttribute("aria-invalid","true");try{x.focus({preventScroll:true});x.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}};
 
@@ -7290,6 +7308,12 @@ async function shareBlob(blob,name){
   const u=URL.createObjectURL(blob),el=document.createElement("a");el.href=u;el.download=name;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
 }
 Object.assign(A,{
+  hdedit:(_,v,b)=>{HDE.on=true;HDE.v=slug(S.artist.handle);const k=b&&b.closest("details");const q=k?`details[data-k="${k.dataset.k}"] `:"";render();const x=document.querySelector(q+'[data-i="hdnew"]');if(x)try{x.focus({preventScroll:true});x.select()}catch(e){}},
+  hdcancel:()=>{HDE.on=false;HDE.v="";clearTimeout(hdT);render()},
+  hdsave:async()=>{const h=slug(HDE.v);if(!hdReady())return;clearTimeout(hdT);HDE.busy=true;let f;try{f=await hdCheck(h)}finally{HDE.busy=false}
+    if(!HDE.on||slug(HDE.v)!==h){hdDraw();return}
+    if(f!==true){hdDraw();toast(px(f===false?"taken":"hdOff"));return}
+    HDE.prev=slug(S.artist.handle);S.artist.handle=h;HDE.on=false;HDE.v="";save();render();publish(true)},
   pubtog:()=>{const a=S.artist;if(!a.pub){if(!String(a.name||"").trim()){needF("name","needN");return}if(!okH(slug(a.handle))){needF("handle","needH");return}if(HDC.get(slug(a.handle))===false){needF("handle","taken");return}a.handle=slug(a.handle)}
     a.pub=!a.pub;save();render();publish(true);setTimeout(syncShowFol,2500)},
   pubopencol:()=>{S.artist.opencol=!S.artist.opencol;save();render()},
@@ -9494,7 +9518,7 @@ async function xLoad(force){
       c.from("duels").select("id,challenger,ch_name,ch_handle,opponent,op_name,op_handle,title,status,ends_at,created_at").or(`challenger.eq.${UID},opponent.eq.${UID}`).order("created_at",{ascending:false}).limit(20),
       c.from("collections").select("id,title,is_public,created_at,collection_items(count)").eq("user_id",UID).order("created_at",{ascending:false}).limit(30),
       c.from("opinion_requests").select("id,user_id,song_title,section,excerpt,created_at,opinion_notes(id,user_id)").eq("mentor_id",UID).eq("open",true).order("created_at",{ascending:false}).limit(20)]);
-    X.words=r1.data||[];X.duels=r2.data||[];X.colls=r3.data||[];X.ment=r4.data||[];X.t=Date.now()}catch(e){}
+    X.words=r1.data||[];X.duels=r2.data||[];X.colls=r3.data||[];X.ment=r4.data||[];X.t=Date.now()}catch(e){X.t=Date.now()-3e4/* sin esto, un error repintaba el perfil en bucle */}
   X.busy=false;if(typeof V!=="undefined"&&V.name==="artist")render();
 }
 const duelState=d=>d.status==="pending"?tx("pending"):d.status==="declined"?tx("declined"):(new Date(d.ends_at)>new Date()?tx("endsIn")+" "+Math.max(1,Math.ceil((new Date(d.ends_at)-Date.now())/3.6e6))+" "+tx("h"):tx("finished"));
