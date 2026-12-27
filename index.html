@@ -7236,10 +7236,10 @@ setTimeout(()=>{try{if(S&&S.artist&&(S.artist.pub||hget()!=null))publish(false)}
 /* Un audio por canción publicada, que suena entero en nuestro reproductor.
    Se sube un solo archivo ligero (MP3 a 192 kbps, o el original si ya lo es).
    Si el servidor aún no tiene la tabla, nada de esto se muestra. */
-const SA={ok:false,uid:null,busy:false,m:new Map(),st:{}};
+const SA={ok:false,open:false,uid:null,busy:false,m:new Map(),st:{}};
 async function saLoad(){
   if(SA.busy||SA.uid===UID||GUEST||typeof UID==="undefined"||!UID||!cli()||LST())return;SA.busy=true;const me=UID;
-  try{const r=await cli().from("song_audio").select("song_id,path,dur,hidden").eq("user_id",me);SA.uid=me;SA.ok=!r.error;SA.m=new Map((r.data||[]).map(x=>[x.song_id,x]))}catch(e){SA.uid=me;SA.ok=false}
+  try{const r=await cli().from("song_audio").select("song_id,path,dur,hidden").eq("user_id",me);SA.uid=me;SA.ok=!r.error;const o=SA.ok?await cli().rpc("puede_subir_cancion"):null;SA.open=!!(o&&!o.error&&o.data===true);SA.m=new Map((r.data||[]).map(x=>[x.song_id,x]))}catch(e){SA.uid=me;SA.ok=false}
   SA.busy=false;if(SA.ok)saPaint()}
 const saMin=d=>Math.floor(d/60)+":"+String(Math.round(d%60)).padStart(2,"0");
 const saBtn=(id,cls)=>`<button type="button" class="ib xplay bplay ${cls||""}" data-bp="song-${E(id)}" aria-pressed="false" aria-label="${E(px("saHere"))}">${icn("play")}</button>`;
@@ -7249,7 +7249,8 @@ function saIn(id){
   if(x)return `<div class="sah">${saBtn(id)}<span class="sm1"><b>${px("saHere")}</b><span class="mut">${saMin(x.dur)}</span></span><button type="button" class="pill dgr" data-sad="${E(id)}">${icn("trash")}${px(st.del?"saD2":"saD")}</button></div>${msg}`;
   if(st.busy)return `<p class="mut sam" aria-live="polite"><i class="saw" aria-hidden="true"></i>${px(st.busy)}</p>`;
   return `<label class="sar"><input type="checkbox"${st.chk?" checked":""}><span>${px("saR")}</span></label><div class="row"><button type="button" class="pill" data-sau="${E(id)}">${icn("plus")}${px("saU")}</button></div>${msg}${fhint(0,px("saF"),px("saN").replace("{n}",SA.m.size))}`}
-const saHTML=(id,ti)=>SA.ok?`<div class="fl sa" data-sa="${E(id)}"><span class="satl">${E(ti)} · ${px("saT")}</span><div class="sab">${saIn(id)}</div></div>`:`<div class="sa" data-sa="${E(id)}" data-t="${E(ti)}"></div>`;
+/* sin permiso para subir (el servidor decide), solo se ve lo ya subido */
+const saHTML=(id,ti)=>SA.ok&&(SA.open||SA.m.has(id))?`<div class="fl sa" data-sa="${E(id)}"><span class="satl">${E(ti)} · ${px("saT")}</span><div class="sab">${saIn(id)}</div></div>`:`<div class="sa" data-sa="${E(id)}" data-t="${E(ti)}"></div>`;
 /* las que ya no se publican siguen ocupando sitio: se pueden quitar */
 const saRest=()=>{if(!SA.ok)return"";const on=new Set(S.songs.filter(s=>isRel(s)&&s.pub).map(s=>String(s.id)));
   return [...SA.m.keys()].filter(k=>!on.has(k)).map(k=>{const s=S.songs.find(z=>String(z.id)===k);return saHTML(k,s?s.title||t("untitled"):px("saGone"))}).join("")};

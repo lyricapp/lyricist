@@ -23,12 +23,20 @@ create policy song_audio_read on public.song_audio for select to anon, authentic
     select 1 from public.public_songs s
     where s.user_id = song_audio.user_id and s.song_id = song_audio.song_id)));
 
+-- Quién puede subir. De momento, solo la cuenta fundadora. Para abrirlo a
+-- todos basta con cambiar el cuerpo por: select (select auth.uid()) is not null
+create function public.puede_subir_cancion()
+returns boolean language sql stable security definer set search_path='' as $$
+  select coalesce((select auth.uid()) = '3bc4c63b-08a4-4867-b89d-1e4f5282556e'::uuid, false);
+$$;
+
 -- Asocia un audio ya subido. Devuelve la ruta anterior, para borrarla.
 create function public.publicar_audio_cancion(p_song text, p_path text, p_dur integer, p_derechos boolean)
 returns text language plpgsql security definer set search_path='' as $$
 declare v uuid := (select auth.uid()); prev record;
 begin
   if v is null then raise exception 'no_sesion'; end if;
+  if not public.puede_subir_cancion() then raise exception 'cerrado'; end if;
   if p_derechos is not true then raise exception 'faltan_derechos'; end if;
   if exists (select 1 from public.profiles p where p.user_id = v and p.account_type = 'listener')
     then raise exception 'solo_artistas'; end if;
@@ -58,7 +66,7 @@ begin
   update public.song_audio set hidden = p_ocultar where user_id = p_user and song_id = p_song;
   return found;
 end $$;
-revoke all on function public.publicar_audio_cancion(text,text,integer,boolean), public.quitar_audio_cancion(text), public.moderar_audio_cancion(uuid,text,boolean) from public, anon;
-grant execute on function public.publicar_audio_cancion(text,text,integer,boolean), public.quitar_audio_cancion(text), public.moderar_audio_cancion(uuid,text,boolean) to authenticated;
+revoke all on function public.puede_subir_cancion(), public.publicar_audio_cancion(text,text,integer,boolean), public.quitar_audio_cancion(text), public.moderar_audio_cancion(uuid,text,boolean) from public, anon;
+grant execute on function public.puede_subir_cancion(), public.publicar_audio_cancion(text,text,integer,boolean), public.quitar_audio_cancion(text), public.moderar_audio_cancion(uuid,text,boolean) to authenticated;
 commit;
 notify pgrst,'reload schema';
