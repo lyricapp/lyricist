@@ -6989,6 +6989,9 @@ fNmX:["Ej.: Luna Norte","E.g. Luna Norte","例如：Luna Norte","مثال: Luna 
 fHdL:["Usuario","Username","用户名","اسم المستخدم","Username","Identifiant"],
 fHdH:["Tu @ único, el de tu enlace. De 3 a 30 caracteres, sin espacios ni acentos: letras, números, punto, guion o guion bajo.","Your unique @, used in your link. 3–30 characters, no spaces or accents: letters, numbers, dot, hyphen or underscore.","你独有的 @，用于你的链接。3–30 个字符，不含空格和重音符号：字母、数字、点、连字符或下划线。","‏@ الخاص بك وحدك، ويظهر في رابطك. من 3 إلى 30 حرفًا لاتينيًا دون مسافات: أحرف وأرقام ونقطة وشرطة أو شرطة سفلية.","@ unikmu, dipakai di tautanmu. 3–30 karakter, tanpa spasi atau aksen: huruf, angka, titik, tanda hubung, atau garis bawah.","Ton @ unique, celui de ton lien. 3 à 30 caractères, sans espace ni accent : lettres, chiffres, point, tiret ou tiret bas."],
 fHdC:["Si lo cambias, el enlace que ya compartiste dejará de funcionar.","If you change it, the link you already shared will stop working.","更改后，你已分享的链接将失效。","إذا غيّرته، سيتوقف الرابط الذي شاركته عن العمل.","Jika diubah, tautan yang sudah kamu bagikan tidak akan berfungsi.","Si tu le changes, le lien déjà partagé ne marchera plus."],
+fHdF:["Libre","Available","可用","متاح","Tersedia","Libre"],
+fHdT:["Ya está en uso. Prueba otro.","Already taken. Try another.","已被使用，请换一个。","مستخدم بالفعل. جرّب آخر.","Sudah dipakai. Coba yang lain.","Déjà pris. Essaies-en un autre."],
+fHdW:["Comprobando…","Checking…","正在检查…","جارٍ التحقق…","Memeriksa…","Vérification…"],
 fHdS:["Muy corto: mínimo 3 caracteres","Too short: at least 3 characters","太短：至少 3 个字符","قصير جدًا: 3 أحرف على الأقل","Terlalu pendek: minimal 3 karakter","Trop court : 3 caractères minimum"],
 fHdB:["No vale: quita espacios, acentos, ñ o símbolos","Not valid: remove spaces, accents or symbols","无效：请去掉空格、重音符号或特殊符号","غير صالح: احذف المسافات والرموز والأحرف غير اللاتينية","Tidak valid: hapus spasi, aksen, atau simbol","Non valide : retire les espaces, accents ou symboles"],
 fMail:["Formato: nombre@correo.com","Format: name@email.com","格式：name@email.com","الصيغة: name@email.com","Format: nama@email.com","Format : nom@email.com"],
@@ -7179,7 +7182,7 @@ async function publish(show){
       }
     }
     const r1=await c.from("profiles").upsert(Object.assign({},P0.prof,{updated_at:new Date().toISOString()}),{onConflict:"user_id"});
-    if(r1.error){if(r1.error.code==="23505"){setSt(px("taken"),true);pbusy=false;return}throw r1.error}
+    if(r1.error){if(r1.error.code==="23505"){HDC.set(P0.prof.handle,false);hdDraw();setSt(px("taken"),true);pbusy=false;return}throw r1.error}
     /* Oyente: sus canciones quedan ocultas en el servidor, nunca borradas.
        No se sube la lista (vacía) ni se borra ninguna fila; al volver a
        artista vuelven a verse tal cual, sin republicar a mano. */
@@ -7205,15 +7208,30 @@ setTimeout(()=>{try{if(S&&S.artist&&(S.artist.pub||hget()!=null))publish(false)}
 const fhint=(rq,...x)=>`<span class="fh"><b class="${rq?"rq":"op"}">${px(rq?"fRq":"fOp")}</b>${x.filter(Boolean).map(y=>" · "+E(y)).join("")}</span>`;
 const fmax=n=>px("fMax").replace("{n}",n);
 window.pfHint=(k)=>k==="email"?fhint(0,px("fPv"),px("fMail")):k==="phone"?fhint(0,px("fPv"),px("fTel")):fhint(0,px("fPv"));
+const HDC=new Map();
 const hdState=v=>{const h=slug(v);if(!h)return "";if(h.length<3&&/^[a-z0-9._-]*$/.test(h))return `<span class="bad">${icn("x")}${px("fHdS")}</span>`;
-  return okH(h)?`<span class="ok">${icn("check")}<bdi>${E(linkOf(h).replace(/^https?:\/\/(www\.)?/,""))}</bdi></span>`:`<span class="bad">${icn("x")}${px("fHdB")}</span>`};
+  if(!okH(h))return `<span class="bad">${icn("x")}${px("fHdB")}</span>`;
+  const f=HDC.get(h);if(f===false)return `<span class="bad">${icn("x")}${px("fHdT")}</span>`;
+  return `<span class="ok">${icn("check")}<bdi>${E(linkOf(h).replace(/^https?:\/\/(www\.)?/,""))}</bdi></span>`+(f===true||f==="w"?`<span class="${f==="w"?"wt":"ok"}">${px(f==="w"?"fHdW":"fHdF")}</span>`:"")};
+/* ¿libre u ocupado? Se pregunta al servidor al dejar de escribir. Si no hay
+   respuesta segura no se afirma nada: el aviso al publicar sigue ahí. */
+const hdDraw=()=>document.querySelectorAll(".hds").forEach(y=>{const x=y.closest(".fl").querySelector('[data-i="art:handle"]');if(x)y.innerHTML=hdState(x.value)});
+let hdT=0;
+function hdAsk(v){clearTimeout(hdT);const h=slug(v);HDC.forEach((x,k)=>{if(x==="w")HDC.delete(k)});
+  if(!okH(h)||HDC.get(h)===false||GUEST||typeof UID==="undefined"||!UID||!cli())return;
+  hdT=setTimeout(async()=>{HDC.set(h,"w");hdDraw();let f;
+    try{const c=cli(),q=(async()=>{const r=await c.rpc("usuario_libre",{p_handle:h});if(!r.error&&typeof r.data==="boolean")return r.data;
+        const g=await c.from("profiles").select("user_id").eq("handle",h).maybeSingle();return !g.error&&g.data?g.data.user_id===UID:undefined})();
+      f=await Promise.race([q,new Promise(z=>setTimeout(z,6000))])}catch(e){}
+    if(typeof f==="boolean")HDC.set(h,f);else HDC.delete(h);hdDraw()},450)}
+document.addEventListener("focusin",ev=>{const x=ev.target;if(x&&x.dataset&&x.dataset.i==="art:handle")hdAsk(x.value)});
 /* nombre y usuario, siempre juntos y distinguidos */
 window.idFields=()=>{const a=S.artist||{};return `<div class="idf"><p class="mut">${px("fTwo")}</p>
   <label class="fl"><span class="idl">${icn("user")}${px(LST()?"fNmL":"name")}</span><input data-i="art:name" value="${E(a.name||"")}" maxlength="60" autocomplete="name" aria-required="true" placeholder="${E(px("fNmX"))}">${fhint(1,px("fNmH"))}</label>
   <label class="fl"><span class="idl"><i class="ida">@</i>${px("fHdL")}</span><span class="idh" dir="ltr"><i>@</i><input data-i="art:handle" value="${E(String(a.handle||"").replace(/^@+/,""))}" maxlength="31" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" aria-required="true" placeholder="lunanorte"></span><span class="hds" aria-live="polite">${hdState(a.handle)}</span>${fhint(1,px("fHdH")+(a.pub?" "+px("fHdC"):""))}</label></div>`};
 document.addEventListener("input",ev=>{const x=ev.target,k=x&&x.dataset&&x.dataset.i;if(k!=="art:name"&&k!=="art:handle")return;
   x.removeAttribute("aria-invalid");document.querySelectorAll(`[data-i="${k}"]`).forEach(y=>{if(y!==x)y.value=x.value});
-  if(k==="art:handle")document.querySelectorAll(".hds").forEach(y=>y.innerHTML=hdState(x.value))});
+  if(k==="art:handle"){hdAsk(x.value);hdDraw()}});
 /* la @ ya está puesta: si se escribe, no se repite */
 document.addEventListener("focusout",ev=>{const x=ev.target;if(x&&x.dataset&&x.dataset.i==="art:handle"&&/^\s*@/.test(x.value))document.querySelectorAll('[data-i="art:handle"]').forEach(y=>y.value=y.value.trim().replace(/^@+/,""))});
 /* falta un campo obligatorio: se lleva hasta él y se marca */
@@ -7272,7 +7290,7 @@ async function shareBlob(blob,name){
   const u=URL.createObjectURL(blob),el=document.createElement("a");el.href=u;el.download=name;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
 }
 Object.assign(A,{
-  pubtog:()=>{const a=S.artist;if(!a.pub){if(!String(a.name||"").trim()){needF("name","needN");return}if(!okH(slug(a.handle))){needF("handle","needH");return}a.handle=slug(a.handle)}
+  pubtog:()=>{const a=S.artist;if(!a.pub){if(!String(a.name||"").trim()){needF("name","needN");return}if(!okH(slug(a.handle))){needF("handle","needH");return}if(HDC.get(slug(a.handle))===false){needF("handle","taken");return}a.handle=slug(a.handle)}
     a.pub=!a.pub;save();render();publish(true);setTimeout(syncShowFol,2500)},
   pubopencol:()=>{S.artist.opencol=!S.artist.opencol;save();render()},
   socon:(id,v)=>{const a=S.artist;a["socon_"+v]=a["socon_"+v]===false;save();render();try{window.lyricPubQ&&window.lyricPubQ()}catch(e){}},
