@@ -5,7 +5,8 @@
 //   lee la pista asociada si aceptó el acuerdo y no hay bloqueo.
 // - published: carpeta propia para escribir; lectura si el beat consta
 //   publicado, el perfil de su dueño es público y no hay bloqueo con
-//   quien pide. El dueño siempre puede leer lo suyo.
+//   quien pide. El dueño siempre puede leer lo suyo. Los archivos song-*
+//   son canciones propias (tabla song_audio), con sus propias reglas.
 // - collab: carpeta propia para escribir; lectura si el fragmento consta
 //   en una petición de colaboración vigente con perfil público y sin
 //   bloqueo, si quien pide se unió a esa petición, o si es el beat de un
@@ -311,6 +312,21 @@ async function isPublicProfile(uid: string): Promise<boolean> {
   return !error && !!data && data.is_public === true;
 }
 
+// Canción propia: consta, no está retirada, sigue publicada, su dueño es
+// artista con perfil público y no hay bloqueo con quien pide.
+async function canReadSong(uid: string | null, path: string): Promise<boolean> {
+  const { data: a, error } = await admin.from("song_audio")
+    .select("user_id,song_id,hidden").eq("path", path).maybeSingle();
+  if (error || !a || a.hidden !== false) return false;
+  const [song, prof] = await Promise.all([
+    admin.from("public_songs").select("song_id").eq("user_id", a.user_id).eq("song_id", a.song_id).maybeSingle(),
+    admin.from("profiles").select("is_public,account_type").eq("user_id", a.user_id).maybeSingle(),
+  ]);
+  if (song.error || !song.data || prof.error || !prof.data) return false;
+  if (prof.data.is_public !== true || prof.data.account_type === "listener") return false;
+  return !(uid && (await blocked(a.user_id, uid)));
+}
+
 // uid null = visitante sin sesión (solo llega aquí para published/collab).
 async function canRead(uid: string | null, area: string, path: string): Promise<boolean> {
   const base = path.endsWith(".play.mp3") ? path.slice(0, -9) : path;
@@ -329,6 +345,7 @@ async function canRead(uid: string | null, area: string, path: string): Promise<
     return !(await blocked(c.owner_id, uid));
   }
   if (area === "published") {
+    if (base.split("/")[1]?.startsWith("song-")) return canReadSong(uid, base);
     const { data } = await admin.from("beats").select("user_id,status").eq("path", base).limit(5);
     if (!data || !data.length) return false;
     for (const beat of data) {

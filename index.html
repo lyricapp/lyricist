@@ -2270,16 +2270,17 @@ function r2Lame(){
 /* Copia de reproducción a 192 kbps. Devuelve null si el original ya es
    ligero o si este dispositivo no puede decodificarlo; nunca bloquea la
    subida del original. */
-async function r2PlayCopy(blob){
+async function r2PlayCopy(blob,force,info){
   try{
     if(!blob||!blob.size)return null;
     const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
     const ac=new AC();
     let buf;
-    const ab=await blob.arrayBuffer();try{buf=await new Promise((ok,no)=>ac.decodeAudioData(ab,ok,no))}
+    const ab=await blob.arrayBuffer();try{buf=await new Promise((ok,no)=>{const q=ac.decodeAudioData(ab,ok,no);if(q&&q.catch)q.catch(()=>{})})}
     finally{try{ac.close()}catch(e){}}
     if(!buf||!buf.duration)return null;
-    if(blob.size*8/buf.duration<=200000)return null;
+    if(info){info.dur=buf.duration;if(buf.duration>600)return null}
+    if(!force&&blob.size*8/buf.duration<=200000)return null;
     await r2Lame();
     const ch=Math.min(2,buf.numberOfChannels);
     let sr=buf.sampleRate,b=buf;
@@ -2300,7 +2301,7 @@ async function r2PlayCopy(blob){
     }
     const f=enc.flush();if(f.length)parts.push(new Uint8Array(f));
     const out=new Blob(parts,{type:"audio/mpeg"});
-    return out.size&&out.size<blob.size?out:null;
+    return out.size&&(force||out.size<blob.size)?out:null;
   }catch(e){return null}
 }
 /* Sube original y copia ligera; la copia es mejor esfuerzo. */
@@ -2312,7 +2313,7 @@ async function r2UploadBeat(area,path,blob){
   /* Si solo la copia ligera no cabe, se conserva el original sin error. */
   if(play){try{await r2Put(area,path+".play.mp3",play)}catch(e){}}
 }
-window.r2Beat={put:r2Put,getUrl:r2GetUrl,download:r2Download,remove:r2Remove,upload:r2UploadBeat,call:r2Call};
+window.r2Beat={put:r2Put,getUrl:r2GetUrl,download:r2Download,remove:r2Remove,upload:r2UploadBeat,call:r2Call,copy:r2PlayCopy};
 let _audUpQ=Promise.resolve(),_audUpN=0,_audUpShown=false,_audUpT=null;
 function audCloudUp(k,v,force,quiet){
   const sb=audSB();if(!sb||k==="snaps")return;
@@ -6989,6 +6990,29 @@ fNmX:["Ej.: Luna Norte","E.g. Luna Norte","例如：Luna Norte","مثال: Luna 
 fHdL:["Usuario","Username","用户名","اسم المستخدم","Username","Identifiant"],
 fHdH:["Tu @ único, el de tu enlace. De 3 a 30 caracteres, sin espacios ni acentos: letras, números, punto, guion o guion bajo.","Your unique @, used in your link. 3–30 characters, no spaces or accents: letters, numbers, dot, hyphen or underscore.","你独有的 @，用于你的链接。3–30 个字符，不含空格和重音符号：字母、数字、点、连字符或下划线。","‏@ الخاص بك وحدك، ويظهر في رابطك. من 3 إلى 30 حرفًا لاتينيًا دون مسافات: أحرف وأرقام ونقطة وشرطة أو شرطة سفلية.","@ unikmu, dipakai di tautanmu. 3–30 karakter, tanpa spasi atau aksen: huruf, angka, titik, tanda hubung, atau garis bawah.","Ton @ unique, celui de ton lien. 3 à 30 caractères, sans espace ni accent : lettres, chiffres, point, tiret ou tiret bas."],
 fHdC:["Si lo cambias, el enlace que ya compartiste dejará de funcionar.","If you change it, the link you already shared will stop working.","更改后，你已分享的链接将失效。","إذا غيّرته، سيتوقف الرابط الذي شاركته عن العمل.","Jika diubah, tautan yang sudah kamu bagikan tidak akan berfungsi.","Si tu le changes, le lien déjà partagé ne marchera plus."],
+/* canciones propias */
+saT:["Tu canción, entera en Lyricist","Your song, in full on Lyricist","在 Lyricist 完整播放你的歌","أغنيتك كاملة على Lyricist","Lagumu, lengkap di Lyricist","Ta chanson, en entier sur Lyricist"],
+saF:["MP3, M4A o WAV, hasta 10 minutos y 50 MB","MP3, M4A or WAV, up to 10 minutes and 50 MB","MP3、M4A 或 WAV，最长 10 分钟、50 MB","MP3 أو M4A أو WAV، حتى 10 دقائق و50 MB","MP3, M4A, atau WAV, hingga 10 menit dan 50 MB","MP3, M4A ou WAV, 10 minutes et 50 Mo maximum"],
+saN:["{n} de 10 canciones","{n} of 10 songs","{n}/10 首","{n} من 10 أغانٍ","{n} dari 10 lagu","{n} chansons sur 10"],
+saR:["La canción es mía, o tengo permiso de todas las personas que participan: letra, beat, voz y grabación.","The song is mine, or I have permission from everyone involved: lyrics, beat, vocals and recording.","这首歌是我的，或已获得所有参与者的许可：歌词、伴奏、人声和录音。","الأغنية ملكي، أو لديّ إذن كل المشاركين: الكلمات والإيقاع والصوت والتسجيل.","Lagu ini milikku, atau aku punya izin dari semua yang terlibat: lirik, beat, vokal, dan rekaman.","La chanson est à moi, ou j’ai l’accord de toutes les personnes impliquées : texte, instru, voix et enregistrement."],
+saRq:["Marca la casilla de los derechos para subirla","Tick the rights box to upload it","请先勾选版权声明","ضع علامة على مربع الحقوق لرفعها","Centang kotak hak untuk mengunggahnya","Coche la case des droits pour l’envoyer"],
+saU:["Subir canción","Upload song","上传歌曲","رفع الأغنية","Unggah lagu","Envoyer la chanson"],
+saP:["Preparando el audio… No cierres la app.","Preparing audio… Keep the app open.","正在处理音频…请勿关闭应用。","جارٍ تجهيز الصوت… لا تغلق التطبيق.","Menyiapkan audio… Jangan tutup aplikasi.","Préparation de l’audio… Garde l’appli ouverte."],
+saW:["Subiendo… No cierres la app.","Uploading… Keep the app open.","正在上传…请勿关闭应用。","جارٍ الرفع… لا تغلق التطبيق.","Mengunggah… Jangan tutup aplikasi.","Envoi… Garde l’appli ouverte."],
+saOk:["Ya suena entera en tu perfil","It now plays in full on your profile","现在可在你的主页完整播放","تعمل الآن كاملة في ملفك","Kini diputar lengkap di profilmu","Elle s’écoute en entier sur ton profil"],
+saD:["Quitar","Remove","移除","إزالة","Hapus","Retirer"],saD2:["¿Quitar? Toca otra vez","Remove? Tap again","确定移除？再点一次","إزالة؟ انقر مجددًا","Hapus? Ketuk lagi","Retirer ? Touche encore"],
+saH:["Retirada tras una denuncia. Si crees que es un error, escríbenos.","Taken down after a report. If you think it’s a mistake, write to us.","因举报已下架。如认为有误，请联系我们。","أُزيلت بعد بلاغ. إن رأيت أنه خطأ، راسلنا.","Diturunkan setelah ada laporan. Jika menurutmu keliru, hubungi kami.","Retirée après un signalement. Si c’est une erreur, écris-nous."],
+saGone:["Canción que ya no publicas","A song you no longer publish","你已不再发布的歌曲","أغنية لم تعد تنشرها","Lagu yang tidak lagi kamu publikasikan","Chanson que tu ne publies plus"],
+saEf:["No se puede leer ese archivo. Prueba con MP3, M4A o WAV.","That file can’t be read. Try MP3, M4A or WAV.","无法读取该文件。请尝试 MP3、M4A 或 WAV。","تعذّرت قراءة الملف. جرّب MP3 أو M4A أو WAV.","File tidak bisa dibaca. Coba MP3, M4A, atau WAV.","Fichier illisible. Essaie MP3, M4A ou WAV."],
+saEl:["Dura más de 10 minutos","It’s longer than 10 minutes","超过 10 分钟","أطول من 10 دقائق","Lebih dari 10 menit","Elle dure plus de 10 minutes"],
+saEb:["Pesa más de 50 MB","It’s over 50 MB","超过 50 MB","أكبر من 50 MB","Lebih dari 50 MB","Elle dépasse 50 Mo"],
+saEn:["Ya tienes 10 canciones. Quita una para subir otra.","You already have 10 songs. Remove one to add another.","你已有 10 首歌。移除一首后再上传。","لديك 10 أغانٍ. أزل واحدة لرفع أخرى.","Kamu sudah punya 10 lagu. Hapus satu untuk menambah.","Tu as déjà 10 chansons. Retires-en une pour en ajouter."],
+saEq:["No te queda sitio en la nube (500 MB)","You’re out of cloud space (500 MB)","云端空间已满（500 MB）","لا مساحة متبقية في السحابة (500 MB)","Ruang cloud habis (500 MB)","Plus de place dans le cloud (500 Mo)"],
+saE:["No se pudo subir. Prueba otra vez.","Couldn’t upload. Try again.","上传失败，请重试。","تعذّر الرفع. حاول مجددًا.","Gagal mengunggah. Coba lagi.","Envoi impossible. Réessaie."],
+saHere:["Suena entera aquí","Plays in full here","在此完整播放","تعمل كاملة هنا","Diputar lengkap di sini","S’écoute en entier ici"],
+saRep:["Denunciar esta canción","Report this song","举报这首歌","الإبلاغ عن هذه الأغنية","Laporkan lagu ini","Signaler cette chanson"],
+saRepPh:["¿Qué ocurre? Si es tuya y se usa sin permiso, dilo aquí.","What’s wrong? If it’s yours and used without permission, say so here.","有什么问题？如果这是你的作品且未经许可使用，请在此说明。","ما المشكلة؟ إن كانت لك واستُخدمت دون إذن فاذكر ذلك هنا.","Ada masalah apa? Jika ini milikmu dan dipakai tanpa izin, tulis di sini.","Quel est le problème ? Si elle est à toi et utilisée sans accord, dis-le ici."],
+saMod:["Retirar audio","Take down audio","下架音频","إزالة الصوت","Turunkan audio","Retirer l’audio"],
 hdCh:["Cambiar usuario","Change username","更改用户名","تغيير اسم المستخدم","Ubah username","Changer d’identifiant"],
 hdSv:["Guardar usuario","Save username","保存用户名","حفظ اسم المستخدم","Simpan username","Enregistrer"],
 hdCa:["Cancelar","Cancel","取消","إلغاء","Batal","Annuler"],
@@ -7208,6 +7232,55 @@ window.lyricPublish=show=>{clearTimeout(ptm);return publish(!!show)};
 window.addEventListener("online",()=>{if(S&&S.artist&&(S.artist.pub||hget()!=null))publish(false)});
 setTimeout(()=>{try{if(S&&S.artist&&(S.artist.pub||hget()!=null))publish(false)}catch(e){}},6000);
 
+/* ---------- canciones propias ---------- */
+/* Un audio por canción publicada, que suena entero en nuestro reproductor.
+   Se sube un solo archivo ligero (MP3 a 192 kbps, o el original si ya lo es).
+   Si el servidor aún no tiene la tabla, nada de esto se muestra. */
+const SA={ok:false,uid:null,busy:false,m:new Map(),st:{}};
+async function saLoad(){
+  if(SA.busy||SA.uid===UID||GUEST||typeof UID==="undefined"||!UID||!cli()||LST())return;SA.busy=true;const me=UID;
+  try{const r=await cli().from("song_audio").select("song_id,path,dur,hidden").eq("user_id",me);SA.uid=me;SA.ok=!r.error;SA.m=new Map((r.data||[]).map(x=>[x.song_id,x]))}catch(e){SA.uid=me;SA.ok=false}
+  SA.busy=false;if(SA.ok)saPaint()}
+const saMin=d=>Math.floor(d/60)+":"+String(Math.round(d%60)).padStart(2,"0");
+const saBtn=(id,cls)=>`<button type="button" class="ib xplay bplay ${cls||""}" data-bp="song-${E(id)}" aria-pressed="false" aria-label="${E(px("saHere"))}">${icn("play")}</button>`;
+function saIn(id){
+  const x=SA.m.get(id),st=SA.st[id]||{},msg=st.msg?`<p class="mut sam${st.bad?" bad":""}" aria-live="polite">${E(px(st.msg))}</p>`:"";
+  if(x&&x.hidden)return `<p class="mut sam bad">${px("saH")}</p>`;
+  if(x)return `<div class="sah">${saBtn(id)}<span class="sm1"><b>${px("saHere")}</b><span class="mut">${saMin(x.dur)}</span></span><button type="button" class="pill dgr" data-sad="${E(id)}">${icn("trash")}${px(st.del?"saD2":"saD")}</button></div>${msg}`;
+  if(st.busy)return `<p class="mut sam" aria-live="polite"><i class="saw" aria-hidden="true"></i>${px(st.busy)}</p>`;
+  return `<label class="sar"><input type="checkbox"${st.chk?" checked":""}><span>${px("saR")}</span></label><div class="row"><button type="button" class="pill" data-sau="${E(id)}">${icn("plus")}${px("saU")}</button></div>${msg}${fhint(0,px("saF"),px("saN").replace("{n}",SA.m.size))}`}
+const saHTML=(id,ti)=>SA.ok?`<div class="fl sa" data-sa="${E(id)}"><span class="satl">${E(ti)} · ${px("saT")}</span><div class="sab">${saIn(id)}</div></div>`:`<div class="sa" data-sa="${E(id)}" data-t="${E(ti)}"></div>`;
+/* las que ya no se publican siguen ocupando sitio: se pueden quitar */
+const saRest=()=>{if(!SA.ok)return"";const on=new Set(S.songs.filter(s=>isRel(s)&&s.pub).map(s=>String(s.id)));
+  return [...SA.m.keys()].filter(k=>!on.has(k)).map(k=>{const s=S.songs.find(z=>String(z.id)===k);return saHTML(k,s?s.title||t("untitled"):px("saGone"))}).join("")};
+function saPaint(id){document.querySelectorAll(".sa").forEach(e=>{if(id&&e.dataset.sa!==id)return;const b=e.querySelector(".sab");if(b)b.innerHTML=saIn(e.dataset.sa);else e.outerHTML=saHTML(e.dataset.sa,e.dataset.t)});
+  document.querySelectorAll(".sarest").forEach(e=>{if(!id)e.innerHTML=saRest()});try{lyricAuSync()}catch(e){}}
+const saErr=e=>{const m=String((e&&(e.code||e.message))||e||"")+" "+String((e&&e.message)||"");return /quota/.test(m)?"saEq":/limite/.test(m)?"saEn":/retirada/.test(m)?"saH":/^sa[A-Z]/.test(m)?m.split(" ")[0]:"saE"};
+async function saUp(id,file){
+  const set=o=>{SA.st[id]=o;saPaint(id)};if((SA.st[id]||{}).busy)return;const me=UID;let path="";
+  try{if(file.size>52428800)throw new Error("saEb");if(SA.m.size>=10&&!SA.m.has(id))throw new Error("saEn");
+    set({busy:"saP"});const inf={},mp3=/\.mp3$/i.test(file.name)||file.type==="audio/mpeg",m4a=/\.m4a$/i.test(file.name)||/^audio\/(x-m4a|mp4)$/.test(file.type);
+    let out=await r2Beat.copy(file,!(mp3||m4a),inf);
+    if(!inf.dur)throw new Error("saEf");if(inf.dur>600)throw new Error("saEl");
+    let ext="mp3";if(!out){if(!(mp3||m4a))throw new Error("saEf");ext=mp3?"mp3":"m4a";out=new Blob([file],{type:mp3?"audio/mpeg":"audio/mp4"})}
+    set({busy:"saW"});path=me+"/song-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10).padEnd(8,"0")+"."+ext;
+    await r2Beat.put("published",path,out);const dur=Math.max(1,Math.min(600,Math.round(inf.dur)));
+    const r=await cli().rpc("publicar_audio_cancion",{p_song:id,p_path:path,p_dur:dur,p_derechos:true});if(r.error)throw r.error;
+    if(r.data)r2Beat.remove("published",r.data);
+    if(UID!==me)return;SA.m.set(id,{song_id:id,path,dur,hidden:false});PUBC.clear();set({msg:"saOk"});saPaint();toast(px("saOk"));if(S.artist.pub)publish(false)
+  }catch(e){if(path)r2Beat.remove("published",path);set({msg:saErr(e),bad:1})}}
+document.addEventListener("change",ev=>{const c=ev.target;if(!c.matches||!c.matches(".sar input"))return;const id=c.closest(".sa").dataset.sa;SA.st[id]={chk:c.checked};saPaint(id)});
+document.addEventListener("click",async ev=>{const q=x=>ev.target.closest&&ev.target.closest(x);let b;
+  if(b=q("[data-sau]")){const id=b.dataset.sau;if(!(SA.st[id]||{}).chk){SA.st[id]={msg:"saRq",bad:1};saPaint(id);return}
+    const f=document.createElement("input");f.type="file";f.accept="audio/*,.mp3,.m4a,.wav";f.onchange=()=>{if(f.files&&f.files[0])saUp(id,f.files[0])};f.click();return}
+  if(b=q("[data-sad]")){const id=b.dataset.sad,st=SA.st[id]||{};if(!st.del){SA.st[id]={del:1};saPaint(id);setTimeout(()=>{if((SA.st[id]||{}).del===1){SA.st[id]={};saPaint(id)}},4000);return}
+    if(st.del===2)return;SA.st[id]={del:2};
+    try{const r=await cli().rpc("quitar_audio_cancion",{p_song:id});if(r.error)throw r.error;if(r.data)r2Beat.remove("published",r.data);SA.m.delete(id);SA.st[id]={};PUBC.clear();saPaint()}catch(e){SA.st[id]={msg:"saE",bad:1};saPaint(id)}return}
+  if((b=q('.sa .bplay[data-bp^="song-"]'))){const id=b.dataset.bp.slice(5),x=SA.m.get(id),s=S.songs.find(z=>String(z.id)===id)||{};if(x)saPlay(id,x.path,s.title,S.artist.name,s.cover)}
+});
+/* suena en el reproductor de la app; los reproductores de fuera se cierran */
+function saPlay(id,path,title,name,art){document.querySelectorAll(".plst").forEach(plShut);const b={id:"song-"+id,path,title:title||t("untitled"),name:name||"",art:art||""};lyricPlayAu(b,[b])}
+
 /* ---------- campos claros ---------- */
 /* línea bajo cada campo: obligatorio u opcional, y su formato */
 const fhint=(rq,...x)=>`<span class="fh"><b class="${rq?"rq":"op"}">${px(rq?"fRq":"fOp")}</b>${x.filter(Boolean).map(y=>" · "+E(y)).join("")}</span>`;
@@ -7258,7 +7331,7 @@ const needF=(k,m)=>{toast(px(m));const x=document.querySelector(`details[data-k=
 /* ---------- apartado en el perfil ---------- */
 window.pubAcc=()=>{
   if(GUEST)return"";
-  const a=S.artist||{},h=slug(a.handle),ready=a.pub&&okH(h);
+  const a=S.artist||{},h=slug(a.handle),ready=a.pub&&okH(h);setTimeout(saLoad,0);
   if(LST()){
     const inp2=(k,l,extra,h)=>`<label class="fl">${px(l)}<input data-i="art:${k}" value="${E(a[k]||"")}"${extra||""}>${h||""}</label>`;
     const body2=`<div class="row"><button class="pill${a.pub?" on":""}" data-a="pubtog" aria-pressed="${a.pub?"true":"false"}">${icn(a.pub?"check":"globe")}${px("tog")}</button></div>
@@ -7276,7 +7349,7 @@ window.pubAcc=()=>{
   }
   const inp=(k,l,extra,h)=>`<label class="fl">${px(l)}<input data-i="art:${k}" value="${E(a[k]||"")}"${extra||""}>${h||""}</label>`;
   const rel=S.songs.filter(isRel);
-  const songs=rel.length?`<div class="pubsongs">${rel.map(s=>`<button class="pill${s.pub?" on":""}" data-a="pubsong" data-v="${E(s.id)}" aria-pressed="${s.pub?"true":"false"}">${s.pub?icn("check"):""}${E(s.title||t("untitled"))}</button>`).join("")}</div>${rel.filter(s=>s.pub).map(s=>`<label class="fl">${E(s.title||t("untitled"))} · ${px("listenLs")}<textarea class="nt" data-i="art:pl_${E(s.id)}" rows="3" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="https://…">${E(a["pl_"+s.id]||"")}</textarea></label><label class="fl">${E(s.title||t("untitled"))} · ${typeof IXDED!=="undefined"?IXDED():"@"}<input data-i="art:dd_${E(s.id)}" value="${E(a["dd_"+s.id]||"")}" maxlength="31" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@"></label>`).join("")}`:`<p class="mut">${px("noSongs")}</p>`;
+  const songs=rel.length?`<div class="pubsongs">${rel.map(s=>`<button class="pill${s.pub?" on":""}" data-a="pubsong" data-v="${E(s.id)}" aria-pressed="${s.pub?"true":"false"}">${s.pub?icn("check"):""}${E(s.title||t("untitled"))}</button>`).join("")}</div>${rel.filter(s=>s.pub).map(s=>`${saHTML(String(s.id),s.title||t("untitled"))}<label class="fl">${E(s.title||t("untitled"))} · ${px("listenLs")}<textarea class="nt" data-i="art:pl_${E(s.id)}" rows="3" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="https://…">${E(a["pl_"+s.id]||"")}</textarea></label><label class="fl">${E(s.title||t("untitled"))} · ${typeof IXDED!=="undefined"?IXDED():"@"}<input data-i="art:dd_${E(s.id)}" value="${E(a["dd_"+s.id]||"")}" maxlength="31" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@"></label>`).join("")}`:`<p class="mut">${px("noSongs")}</p>`;
   const body=`<div class="row"><button class="pill${a.pub?" on":""}" data-a="pubtog" aria-pressed="${a.pub?"true":"false"}">${icn(a.pub?"check":"globe")}${px("tog")}</button></div>
   <p class="mut">${px("note")}</p>
   ${idFields()}
@@ -7290,7 +7363,7 @@ window.pubAcc=()=>{
   ${pubTrEditor()}
   ${(socInit(a),"")}<div class="soced"><b>${px("links")}</b><p class="mut">${px2("socN")} ${px("fSoc")}.</p>${SOC.map(([k,n])=>{const v=a["soc_"+k]||"",on=a["socon_"+k]!==false;return `<div class="socr${v?"":" emp"}${on?"":" off"}"><span class="soci">${socSvg(k)}</span><input data-i="art:soc_${k}" value="${E(v)}" placeholder="${E(n)}${k==="sp"||k==="am"?" · "+px2("socLink"):k==="web"?" · https://…":" · @"+px2("socUser")}" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="url" aria-label="${E(n)}"><button class="socsw${on?" on":""}" data-a="socon" data-v="${k}" role="switch" aria-checked="${on}" aria-label="${E(px2("socShow"))} ${E(n)}"><i></i></button></div>`}).join("")}</div>
   <label class="fl">${px("music")}<textarea class="nt" data-i="art:music" rows="3" autocapitalize="none" spellcheck="false">${E(a.music||"")}</textarea>${fhint(0,px("fMus"))}</label>
-  <b>${px("songs")}</b><p class="mut" style="margin:2px 0 0">${px("songsNote")}</p>${songs}
+  <b>${px("songs")}</b><p class="mut" style="margin:2px 0 0">${px("songsNote")}</p>${songs}<div class="sarest">${saRest()}</div>
   ${ready?`<div class="publink"><span class="mut">${px("link")}</span><code>${E(linkOf(h))}</code><div class="row"><button class="pill" data-a="pubcopy">${icn("copy")}${px("copy")}</button><button class="pill" data-a="pubshare">${icn("share")}${px("share")}</button><button class="pill" data-a="pubqr">${icn("qr")}${px("qr")}</button><button class="pill" data-a="pubview">${icn("eye")}${px("view")}</button></div><div id="pubqr"></div></div>`:""}
   <div class="row"><button class="pill" data-a="pubfind">${icn("search")}${px("find")}</button>${(a.pub||hget()!=null)?`<button class="pill dgr${V.cf==="pubdel"?" on":""}" data-a="pubdel">${icn("trash")}${V.cf==="pubdel"?px("delSure"):px("del")}</button>`:""}</div>
   ${V.cf==="pubdel"?`<p class="mut">${px2("keepTr")}</p>`:""}<p class="mut" id="pubst" aria-live="polite">${E(PST)}</p>`;
@@ -7563,18 +7636,20 @@ const PLN=[["youtube|youtu\\.be","YouTube","yt"],["soundcloud","SoundCloud","sc"
 const plOf=u=>{const h=hostOf(u);return PLN.find(x=>x.q.test(h))||{n:h,k:"web",i:99}};
 function listenHTML(s){
   const L=(Array.isArray(s.links)&&s.links.length?s.links:[s.link]).map(safeUrl).filter(Boolean).slice(0,12);
-  if(!L.length)return "";if(L.length===1)return playerHTML(L[0]);
+  const own=s.audio&&s.audio.path?`<div class="plw"><button class="plr" type="button" data-own="1"><span class="pli">${icn("note")}</span><span class="sm1"><b>Lyricist</b><span class="mut">${E(px("saHere"))} · ${saMin(s.audio.dur)}</span></span><i class="plb bplay" data-bp="song-${E(s.song_id)}">${icn("play")}</i></button></div>`:"";
+  if(own&&!L.length)return `<div class="card plst sol">${own}</div>`;
+  if(!L.length)return "";if(L.length===1&&!own)return playerHTML(L[0]);
   const R=L.map(u=>({u,p:plOf(u),e:embedOf(u)})).sort((a,b)=>(!!b.e-!!a.e)||a.p.i-b.p.i);
   const row=({u,p,e})=>{const acct=e&&(p.k==="sp"||p.k==="am"),in_=`<span class="pli">${p.k?socSvg(p.k):icn("wave")}</span><span class="sm1"><b>${E(p.n)}</b><span class="mut">${E(px(!e?"plOut":acct?"plAcct":"plHere"))}</span></span>`;
     return e?`<div class="plw"><button class="plr" type="button" aria-expanded="false" data-pl="${E(u)}">${in_}<i class="plb">${icn("play")}</i></button><div class="plx"></div></div>`
       :`<div class="plw"><a class="plr" href="${E(u)}" target="_blank" rel="noopener noreferrer nofollow">${in_}${icn("next","flip")}</a></div>`};
-  const nm=[...new Set(R.map(x=>x.p.n))];
-  return `<details class="card plst"><summary><span class="pli">${icn("wave")}</span><span class="sm1"><b>${E(px("plT"))}</b><span class="mut">${E(nm.slice(0,3).join(" · "))}${nm.length>3?" +"+(nm.length-3):""}</span></span>${icn("next","plc")}</summary><div class="pls">${R.map(row).join("")}</div></details>`;
+  const nm=[...new Set((own?["Lyricist"]:[]).concat(R.map(x=>x.p.n)))];
+  return `<details class="card plst"><summary><span class="pli">${icn("wave")}</span><span class="sm1"><b>${E(px("plT"))}</b><span class="mut">${E(nm.slice(0,3).join(" · "))}${nm.length>3?" +"+(nm.length-3):""}</span></span>${icn("next","plc")}</summary><div class="pls">${own}${R.map(row).join("")}</div></details>`;
 }
 const plShut=root=>root.querySelectorAll('.plr[aria-expanded="true"]').forEach(b=>{b.setAttribute("aria-expanded","false");b.nextElementSibling.innerHTML=""});
 document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest(".plr[data-pl]");if(!b)return;
   const was=b.getAttribute("aria-expanded")==="true";plShut(b.closest(".plst"));if(was)return;
-  try{if(playing)pause()}catch(e){}
+  try{if(playing)pause();lyricAuPause()}catch(e){}
   b.setAttribute("aria-expanded","true");b.nextElementSibling.innerHTML=playerHTML(b.dataset.pl)});
 document.addEventListener("toggle",ev=>{const d=ev.target;if(d.matches&&d.matches(".plst")&&!d.open)plShut(d)},true);
 const HEX="#f0b46a";
@@ -7606,12 +7681,19 @@ function openLyric(s,col,dir,ctx){
   ${listenHTML(s)}
   ${s.by?`<p class="mut" style="text-align:center;margin:0 0 10px">${E(s.by)}</p>`:""}
   ${ctx&&!(typeof UID!=="undefined"&&UID===ctx.owner)?`<p class="mut rxhint">${px("rxHint")}</p>`:""}
-  <div class="card publy">${lyricHTML(s.lyrics,ctx&&!(typeof UID!=="undefined"&&UID===ctx.owner))}</div></div>`;
+  <div class="card publy">${lyricHTML(s.lyrics,ctx&&!(typeof UID!=="undefined"&&UID===ctx.owner))}</div>${ctx&&s.audio&&!(typeof UID!=="undefined"&&UID===ctx.owner)?`<div class="pubrp sarp"><button class="lk" type="button" data-r="o">${icn("flag")}${px("saRep")}</button>${window.lgFounder&&lgFounder()?`<button class="lk" type="button" data-r="m">${icn("ban")}${px("saMod")}</button>`:""}<div class="sarf" hidden><textarea class="nt" maxlength="1000" placeholder="${E(px("saRepPh"))}"></textarea><div class="row"><button class="pri" type="button" data-r="s">${px("reportSend")}</button></div></div><p class="mut" aria-live="polite"></p></div>`:""}</div>`;
   document.body.appendChild(el);try{window.ix2LyricHook&&window.ix2LyricHook(el,s,ctx)}catch(e){}el.classList.add("in");
   const close=()=>scrOut(el);
   el.querySelector("#publx").onclick=close;
   const fv=el.querySelector("#publfav");if(fv&&window.favBind)favBind(fv,ctx);
   if(ctx)bindRx(el,ctx);
+  const ow=el.querySelector("[data-own]");if(ow){ow.onclick=()=>saPlay(s.song_id,s.audio.path,s.title,(ctx&&ctx.name)||s.by||"",s.cover);try{lyricAuSync()}catch(e){}}
+  const rp=el.querySelector(".sarp");if(rp){const q=k=>rp.querySelector(`[data-r="${k}"]`),f=rp.querySelector(".sarf"),m=rp.querySelector("p"),c=cli();
+    q("o").onclick=()=>{f.hidden=!f.hidden;if(!f.hidden)f.scrollIntoView({block:"center",behavior:"smooth"})};
+    q("s").onclick=async()=>{const v=f.querySelector("textarea").value.trim();if(!v)return;let ses=null;try{ses=(await c.auth.getSession()).data.session}catch(e){}if(!ses){m.textContent=px("reportLogin");return}
+      q("s").disabled=true;try{const r=await c.from("reports").insert({target_user:ctx.owner,song_id:String(ctx.sid).slice(0,80),reason:v.slice(0,1000)});if(r.error)throw r.error;f.hidden=true;q("o").hidden=true;m.textContent=px("reported")}catch(e){q("s").disabled=false;m.textContent=px("reportFail")}};
+    const md=q("m");if(md)md.onclick=async()=>{if(!md.dataset.c){md.dataset.c="1";md.lastChild.textContent=px("saD2");setTimeout(()=>{if(md.isConnected){delete md.dataset.c;md.lastChild.textContent=px("saMod")}},4000);return}
+      md.disabled=true;try{const r=await c.rpc("moderar_audio_cancion",{p_user:ctx.owner,p_song:String(ctx.sid),p_ocultar:true});if(r.error||!r.data)throw 0;PUBC.clear();md.hidden=true;m.textContent=px("saH");try{lyricAuPause()}catch(e){}const w=el.querySelector("[data-own]");if(w)w.closest(".plw").remove()}catch(e){md.disabled=false;m.textContent=px("fail")}}}
 }
 window.lyricOpenLyric=openLyric;
 
@@ -7748,7 +7830,7 @@ body.querySelectorAll(".pubtabs [data-t]").forEach(b=>b.onclick=()=>{const k=b.d
 try{window.ixPublic&&window.ixPublic(p,col,body.querySelector("#pix"))}catch(e){}
 try{window.ix2Public&&window.ix2Public(p,col,body.querySelector("#pix2"))}catch(e){}
 body.querySelectorAll(".prt").forEach(b=>b.onclick=()=>{const e=ENTS[+b.dataset.ri];if(e)openLyric({title:e.title||(e.challenges&&e.challenges.title)||"",lyrics:e.lyrics},col,dir,null)});
-body.querySelectorAll(".pubsc:not(.prt)").forEach(b=>b.onclick=()=>{const so=songs[+b.dataset.i];openLyric(so,col,dir,{owner:p.user_id,sid:so.song_id,title:so.title,handle:p.handle})});
+body.querySelectorAll(".pubsc:not(.prt)").forEach(b=>b.onclick=()=>{const so=songs[+b.dataset.i];openLyric(so,col,dir,{owner:p.user_id,sid:so.song_id,title:so.title,handle:p.handle,name:p.name})});
 const fb=body.querySelector("#pubfol");
 if(fb){let on=false;const paint=()=>{fb.classList.toggle("on",on);fb.setAttribute("aria-pressed",on?"true":"false");fb.innerHTML=icn(on?"check":"plus")+px(on?"following":"follow")};paint();
   (async()=>{try{const ses=(await c.auth.getSession()).data.session;if(!ses)return;const r=await c.from("follows").select("followee").eq("follower",ses.user.id).eq("followee",p.user_id).maybeSingle();on=!!(r&&r.data);paint()}catch(e){}})();
@@ -7774,7 +7856,7 @@ if(rbn){const f=body.querySelector("#pubrpf"),m=body.querySelector("#pubrpm");
     if(r.error)throw r.error;const np=r.data;if(!np||(!np.is_public&&np.user_id!==UID))return null;
     const mo0=(typeof MOODS!=="undefined"&&np.mood)?MOODS.find(m=>m[0]===np.mood):null;
     /* Todo lo que depende solo del perfil viaja en paralelo. */
-    const [blkR,cityR,songR,entR,ctrR,coR,relR]=await Promise.all([
+    const [blkR,cityR,songR,entR,ctrR,coR,relR,auR]=await Promise.all([
       blkEnsure().catch(()=>null),
       c.rpc("profile_city",{p_user:np.user_id}).then(v=>(v&&v.data)||null).catch(()=>null),
       c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,link,links,updated_at,dedicated_to,coauthor_handle,coauthor_name").eq("user_id",np.user_id).order("updated_at",{ascending:false})
@@ -7782,11 +7864,13 @@ if(rbn){const f=body.querySelector("#pubrpf"),m=body.querySelector("#pubrpm");
       c.from("challenge_entries").select("id,title,lyrics,created_at,challenges(title)").eq("user_id",np.user_id).order("created_at",{ascending:false}).limit(60).then(v=>v).catch(()=>({data:[]})),
       c.from("challenge_trophies").select("challenge_id,title,earned_at").eq("user_id",np.user_id).order("earned_at",{ascending:false}).then(v=>v).catch(()=>({data:[]})),
       window.collabPublic?window.collabPublic(np,mo0?mo0[1]:HEX).catch(()=>null):Promise.resolve(null),
-      c.rpc("trofeos_de",{p_user:np.user_id}).then(v=>(v&&!v.error&&v.data)||[]).catch(()=>[])
+      c.rpc("trofeos_de",{p_user:np.user_id}).then(v=>(v&&!v.error&&v.data)||[]).catch(()=>[]),
+      c.from("song_audio").select("song_id,path,dur,hidden").eq("user_id",np.user_id).then(v=>(v&&!v.error&&v.data)||[]).catch(()=>[])
     ]);
     if(BLK.has(np.user_id))return null;
     np.city=cityR;
     p=np;songs=((songR&&songR.data)||[]).filter(z=>(z.lyrics||"").trim()||(z.title||"").trim());
+    songs.forEach(z=>{const x=auR.find(q=>q.song_id===z.song_id&&!q.hidden);if(x)z.audio={path:x.path,dur:x.dur}});
     ENTS=((entR&&entR.data)||[]).filter(z=>(z.lyrics||"").trim());CTR=(ctrR&&ctrR.data)||[];CO=coR||null;RELT=relR||[];
     PUBC.set(h,{p,songs,ENTS,CTR,CO,RELT,t:Date.now()});
     return true;
@@ -7809,7 +7893,7 @@ if(rbn){const f=body.querySelector("#pubrpf"),m=body.querySelector("#pubrpm");
     if(ownLocal){
       const a=S.artist;
       p={user_id:UID,handle:h,name:a.name||"",tagline:a.tagline||"",genre:a.genre||"",photo:a.photo||"",links:linksOf(a),music:musicOf(a),mood:a.mood||null,is_public:true,trophies:pubTrPayload(),open_collab:!!a.opencol,writing:a.writing||null,influences:String(a.infl||"").split(",").map(z=>z.trim()).filter(Boolean).slice(0,4),city:a.city||null,wlang:a.wlang||null,mentor_ok:!!a.mentor,mentor_note:a.mnote||null,account_type:S.acctType||null};
-      songs=(typeof LST==="function"&&LST())?[]:S.songs.filter(z=>z.pub&&isRel(z)).map(z=>({song_id:String(z.id),title:z.title||"",lyrics:lyrText(z),genre:(z.info||{}).genre||"",cover:z.cover||"",bpm:null,music_key:null,link:songLinks(a["pl_"+z.id])[0]||null,links:songLinks(a["pl_"+z.id]),dedicated_to:slug(a["dd_"+z.id]||"")||null}));
+      songs=(typeof LST==="function"&&LST())?[]:S.songs.filter(z=>z.pub&&isRel(z)).map(z=>({song_id:String(z.id),title:z.title||"",lyrics:lyrText(z),genre:(z.info||{}).genre||"",cover:z.cover||"",bpm:null,music_key:null,link:songLinks(a["pl_"+z.id])[0]||null,links:songLinks(a["pl_"+z.id]),audio:(x=>x&&!x.hidden?{path:x.path,dur:x.dur}:undefined)(SA.m.get(String(z.id))),dedicated_to:slug(a["dd_"+z.id]||"")||null}));
       ENTS=[];CTR=[];CO=null;RELT=((window.LZST&&LZST.tro)||[]).filter(x=>x.estado==="ganado");if(window.lzLoad)lzLoad(false);
       paint();
       const y0=el.scrollTop;
@@ -9366,11 +9450,12 @@ async function playBeat(b,list){
   if(AU.a&&AU.id===b.id){if(AU.a.paused)AU.a.play().catch(()=>{});else AU.a.pause();return}
   const tk=AU.tk=(AU.tk||0)+1,u=await beatUrl(b.path);if(tk!==AU.tk)return;if(!u){msg(tx("fail"));return}
   if(AU.a)AU.a.pause();const a=new Audio(u);AU.a=a;AU.id=b.id;
-  a._xt={name:b.title+" · "+(b.name||"@"+(b.handle||"")),key:b.music_key||"",bpm:b.bpm||0,genre:b.genre||"",cover:covUrl(b)||LOGO};
+  a._xt={name:b.title+" · "+(b.name||"@"+(b.handle||"")),key:b.music_key||"",bpm:b.bpm||0,genre:b.genre||"",cover:b.art||covUrl(b)||LOGO};
   a._step=d=>{const i=list.findIndex(z=>z.id===b.id),n=list[(i+d+list.length)%list.length];if(n&&n.id!==b.id)playBeat(n,list);else a.currentTime=0};
   mediaOwn(a,a._xt.name);["play","pause","ended"].forEach(k=>a.addEventListener(k,()=>{if(a===AU.a)auSync()}));
   a.play().catch(()=>{if(a===AU.a)auSync()});
 }
+window.lyricPlayAu=playBeat;window.lyricAuSync=()=>auSync();window.lyricAuPause=()=>{if(AU.a&&!AU.a.paused)AU.a.pause()};
 const beatUrl=async path=>{try{if(window.cxSign)return await window.cxSign("beats",path)}catch(e){}return""};
 async function importBeat(b){
   msg(tx("loading"));
