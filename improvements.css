@@ -3737,7 +3737,7 @@ html:root[data-theme] body:not(#_a):not(#_b) .hnt{border-radius:20px!important}
   --pf1:color-mix(in srgb,var(--q1) 72%,#3a2f29);--pf2:color-mix(in srgb,var(--q4) 58%,#33271f)}
 /* detrás de una hoja o del menú: un resplandor ámbar, no un vacío negro */
 html:root{--velo:radial-gradient(120% 60% at 50% 100%,rgba(255,170,96,.14),transparent 70%),rgba(44,20,7,.6);--velo-f:blur(12px) saturate(1.3) brightness(.9)}
-html:root[data-theme="light"]{--velo:rgba(120,70,34,.5);--velo-p:.97;--velo-f:none}
+html:root[data-theme="light"]{--velo:rgba(120,70,34,.5);--velo-p:.97;--velo-f:blur(12px) saturate(1.2)}
 html:root[data-theme="gray"]{--velo:rgba(30,28,36,.6)}
 html:root[data-theme] body:not(#_a):not(#_b) :is(#modal.mo,#drw .dsc,#bar .barmenu .scr,.fscr,#nbp .nbs),html:root:has(.ovc.in)::before{background:var(--velo)!important;-webkit-backdrop-filter:var(--velo-f);backdrop-filter:var(--velo-f)}
 /* el velo también para el toque: detrás de una hoja no se puede tocar nada */
@@ -3749,9 +3749,6 @@ body:has(.fscr) .gfix.on{z-index:40}
 #app:has(>.stk .pnl:not([hidden]))>:not(.stk,.paper),#app:has(>.stk :is(#p-info,#p-sheets):not([hidden]))>.paper{filter:blur(9px) brightness(var(--velo-p,.8));transition:filter var(--t2) var(--ease);pointer-events:none;-webkit-user-select:none;user-select:none}
 /* la franja de la hora también queda detrás del velo */
 html:root[data-theme]:has(.ovc.in,#modal:not([hidden])) body:not(#_a)::after{opacity:0!important}
-/* el modo claro no lleva desenfoque: lo de detrás solo se atenúa */
-html:root[data-theme="light"] #app:has(>.stk .pnl:not([hidden]))>:not(.stk,.paper),html:root[data-theme="light"] #app:has(>.stk :is(#p-info,#p-sheets):not([hidden]))>.paper{filter:none;opacity:.42;transition:opacity var(--t2) var(--ease)}
-html:root[data-theme="light"] #modal:has(.pcconfirm){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* dentro de las piezas el texto secundario también gana luz */
 html:root[data-theme="dark"] body:not(#_a):not(#_b) :is(.pfh.pubhd,.card:not(.glass):not(.stcard):not(.pfh):not(.gstcard):not(.pfg>*):not(.pdg .acc),.card.stcard:not(.hsg>*),.hsg,.sgrp:not(.pfg>*),.shero,#drw .dft,.sheet:not(.moodsh),.exhero,.exstart,.exg,.extl,.evrow,.evk,.publh,.pubsc,button.exk,.adwa,.legal,.tipc,.apstart,.texsec,.pnl,.fpanel,.qftab,.shelf,#toast,.hnt,#tour .tb,#nbp .nbc,.ovc,.wlk,.apgrp,.stt:not(.card .stt),.colab-x){--mut:#ecd2b6}
 html:root[data-theme="dark"] body[data-view="artist"] :is(.pfh,.pfg,.gstcard){--mut:#ecd2b6}
