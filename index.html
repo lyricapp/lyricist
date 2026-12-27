@@ -7921,7 +7921,9 @@ function emOwn(f,e,s,go){
 /* YouTube en iPhone y iPad: su recuadro tal cual lo publica, sin mandos nuestros ni
    mensajes. Enganchado a nuestro reproductor se atascaba entre la pausa y el play. */
 const ytPuro=e=>TOUCHOS&&e.k==="YouTube";
-const ytFrame=e=>`<iframe src="${E(e.src)}?playsinline=1" title="YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="aspect-ratio:${e.r};height:auto"></iframe>`;
+/* La web de origen va también en la dirección: YouTube rechaza el vídeo («error de configuración»)
+   si no le llega, y algunos iPhone no mandan esa cabecera. */
+const ytFrame=e=>`<iframe src="${E(e.src+(e.src.includes("?")?"&":"?")+"playsinline=1&origin="+encodeURIComponent(location.origin)+"&widget_referrer="+encodeURIComponent(location.origin+"/"))}" title="YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="aspect-ratio:${e.r};height:auto"></iframe>`;
 const dkHTML=e=>{const D=EMB[e.k];return `<div class="card pubm">${ytPuro(e)?ytFrame(e):frame(D&&D.src?Object.assign({},e,{src:D.src(e.src)}):e)}</div><button class="dkm" type="button" aria-label="${E(px("dkMin"))}"><span>${icn("down")}</span></button>`};
 document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest(".dkm");if(!b)return;const l=b.parentNode.classList.toggle("libre");b.setAttribute("aria-label",px(l?"dkFix":"dkMin"))});
 const plShut=root=>{const d=root.closest(".pvin")||root,k=d.querySelector(".pldk"),f=d.querySelector(".plft");if(!f)return;emEnd();k.hidden=true;k.className="pldk fijo";k.innerHTML=f.innerHTML="";
