@@ -4401,3 +4401,17 @@ html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) .pfh.hc::after{co
  outline:1px dashed rgba(255,222,176,.36);outline-offset:-8px}
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) .pfh.hc>.pban{border-radius:inherit;overflow:hidden}
 /* fin marco */
+
+/* === Marcos discretos === para que manden el perfil y la canción que suena.
+   Tarjetas: el filo dorado pasa a un canto fino de bronce satinado; la luz de la que suena (.slot) no se toca.
+   Portadas: hundidas en la tarjeta, como una foto tras su paspartú: sombra arriba, un hilo de luz abajo, sin dorado.
+   Solo en las tarjetas de canciones y en el mercado de beats: ni listas, ni miniaturas, ni formularios. */
+:root{--sat:#9a6a3c;--sat2:rgba(255,226,186,.20);--bis:0 0 0 1.5px rgba(16,6,1,.24),0 -1px 1px 1.5px rgba(10,4,1,.36),0 1px 0 1.5px rgba(255,230,196,.24);--bin:inset 0 2px 3.5px rgba(8,3,1,.55),inset 0 0 0 1px rgba(8,3,1,.42),inset 0 -1px 0 rgba(255,236,210,.14)}
+:root[data-theme="gray"]{--sat:#93826a}
+:root[data-theme="light"]{--sat:#84501f}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c) .card.glass[data-a="tog"]::after{box-shadow:inset 0 0 0 1.5px var(--sat),inset 0 1.5px 0 var(--sat2),inset 0 0 0 2.25px rgba(18,8,3,.24),inset 0 -14px 20px -14px rgba(0,0,0,.42)}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c) .card.glass[data-a="tog"]{box-shadow:0 2px 0 color-mix(in srgb,var(--sat) 42%,rgba(0,0,0,.6)),0 18px 28px -22px rgba(0,0,0,.72)!important}
+html:root[data-theme] body:not(#_a):not(#_b) .card.glass[data-a="tog"] .tile.cvi{box-shadow:var(--bin),var(--bis)}
+.bkx .bkcv{box-shadow:var(--bis)}
+.bkx .bkcv::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:var(--bin)}
+/* fin discretos */
