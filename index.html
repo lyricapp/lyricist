@@ -7676,7 +7676,11 @@ const EMB={
       if(d.method==="ready"){this.hi(w);w({method:"getDuration"})}else if(d.method==="getDuration")m._up({d:d.value/1000});
       else if(d.method==="play"||d.method==="playProgress"){if(!(m.duration>0))w({method:"getDuration"});m._up({p:false,t})}
       else if(d.method==="pause")m._up({p:true,t});else if(d.method==="seek")m._up({t});else if(d.method==="finish")m._up({p:true,end:true})},
-    play:w=>w({method:"play"}),pause:w=>w({method:"pause"}),seek:(w,t)=>w({method:"seekTo",value:Math.round(t*1000)}),vol:(w,v)=>w({method:"setVolume",value:Math.round(v*100)})}};
+    play:w=>w({method:"play"}),pause:w=>w({method:"pause"}),seek:(w,t)=>w({method:"seekTo",value:Math.round(t*1000)}),vol:(w,v)=>w({method:"setVolume",value:Math.round(v*100)})},
+  Spotify:{o:/^https:\/\/open\.spotify\.com$/,raw:1,hi(){},
+    on(d,m,w){const v=d.payload||{};if(d.type==="ready")w({command:"load_complete_ack"});
+      else if(d.type==="playback_update"){const D=v.duration/1000,t=v.position/1000;m._up({d:D,t,p:v.isBuffering&&!v.isPaused?undefined:!!v.isPaused,end:!!v.isPaused&&D>0&&t>=D-.4})}},
+    play(w,m){w({command:m._go?"resume":"play"});m._go=1},pause:w=>w({command:"pause"}),seek:(w,t)=>w({command:"seek",timestamp:Math.floor(t)})}};
 let emb=null;
 function emEnd(){const m=emb;if(!m)return;emb=null;m._off();m.paused=true;if(XT===m)xEnd();if(mOwn===m)mOwn=null}
 function emOwn(f,e,s,go){
@@ -7689,7 +7693,7 @@ function emOwn(f,e,s,go){
       if(x.t>=0){cur=x.t;at=performance.now()}
       if(x.end){if(!m.paused){cur=0;m.paused=true;fire("ended");if(m.loop){D.seek(w,0,m);m.play()}}return}
       if(x.p===undefined||x.p===m.paused)return;
-      if(x.p){if(!(x.t>=0))cur=m.currentTime;m.paused=true;fire("pause")}else{at=performance.now();m.paused=false;if(e.k!=="YouTube")k.classList.remove("fijo");fire("play")}}});
+      if(x.p){if(!(x.t>=0))cur=m.currentTime;m.paused=true;fire("pause")}else{at=performance.now();m.paused=false;m._go=1;if(e.k!=="YouTube")k.classList.remove("fijo");fire("play")}}});
   Object.defineProperties(m,{currentTime:{get:()=>m.paused?cur:Math.min(m.duration||1e9,cur+(performance.now()-at)/1000*ra),set:v=>{cur=v;at=performance.now();D.seek(w,v,m);fire("seeked")}},
     playbackRate:{get:()=>ra,set:v=>{if(D.rate){cur=m.currentTime;at=performance.now();ra=v;D.rate(w,v)}}},
     volume:{get:()=>vo,set:v=>{if(v===vo)return;vo=v;D.vol&&D.vol(w,mu?0:v)}},muted:{get:()=>mu,set:v=>{v=!!v;if(v===mu)return;mu=v;D.vol&&D.vol(w,v?0:vo)}}});
