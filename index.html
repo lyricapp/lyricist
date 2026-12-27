@@ -2033,11 +2033,24 @@ const newSheet=(ty)=>({id:uid(),type:ty||"lyric",text:"",style:{font:ty==="score
 const nacE=s=>Math.min(...[s.updated,...(s.takes||[]).map(x=>x&&x.created),...(s.sheets||[]).flatMap(h=>((h&&h.ver)||[]).map(v=>v.t))].filter(x=>+x>1.5e12),Date.now());
 /* La fecha que vale es la del servidor (tabla song_births): la pone él al recibir la canción y desde la app solo se lee. La
    de aquí se enseña mientras aún no ha llegado. previa: ya existía antes de haber fechas protegidas. */
-const NACS={u:"",t:0,m:new Map()},nacS=id=>typeof UID!=="undefined"&&NACS.u===UID?NACS.m.get(id):null;
-async function nacLoad(id){if(GUEST||typeof UID==="undefined"||!UID||!window.lyricSB||nacS(id)||(NACS.u===UID&&Date.now()-NACS.t<15000))return;const u=UID;if(NACS.u!==u)NACS.m=new Map();NACS.u=u;NACS.t=Date.now();
-  try{let q=window.lyricSB.from("song_births").select("song_id,born_at,previa").eq("user_id",u);if(id)q=q.eq("song_id",String(id));else q=q.order("born_at",{ascending:false}).limit(1000);const {data,error}=await q;if(error||!Array.isArray(data)||UID!==u)return;
-    data.forEach(r=>{const t=Date.parse(r.born_at);if(t)NACS.m.set(r.song_id,{t,p:!!r.previa})});const e=document.querySelector(".nac"),x=song();if(e&&x)e.textContent=nacTx(x)}catch(e){}}
-const nacTx=s=>{const sv=nacS(s.id),a=sv?(sv.p?0:sv.t):+s.created||0,L6=(S.lang|0)>=0&&(S.lang|0)<6?S.lang|0:0,d=new Date(a||(sv?sv.t:0)||+s.cb||nacE(s));let x;try{x=d.toLocaleString(["es","en","zh","ar","id","fr"][L6],a?{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"}:{day:"numeric",month:"long",year:"numeric"})}catch(e){x=d.toLocaleString()}
+const NACS={u:"",t:0,m:new Map(),p:new Map(),q:{}},nacU=()=>typeof UID!=="undefined"&&UID&&NACS.u===UID,nacS=id=>nacU()?NACS.m.get(id):null,nacP=id=>nacU()?NACS.p.get(id):null;
+/* Publicada fuera: manda la fecha que da la plataforma del enlace, y con varios enlaces la más antigua (song_release_dates). */
+const NACN={youtube:"YouTube",deezer:"Deezer",apple:"Apple Music"};
+const nacUI=()=>{const e=document.querySelector(".nac"),x=song();if(e&&x)e.textContent=nacTx(x);document.querySelectorAll("[data-nl]").forEach(n=>{n.textContent=nacLn(n.dataset.nl)})};
+async function nacLoad(id,f){if(GUEST||typeof UID==="undefined"||!UID||!window.lyricSB||(!f&&NACS.u===UID&&Date.now()-NACS.t<15000&&(!id||nacS(id))))return;const u=UID;if(NACS.u!==u){NACS.m=new Map();NACS.p=new Map();NACS.q={}}NACS.u=u;NACS.t=Date.now();
+  try{const q=(n,c,o)=>{const z=window.lyricSB.from(n).select(c).eq("user_id",u);return id?z.eq("song_id",String(id)):z.order(o,{ascending:false}).limit(1000)};
+    const [a,b]=await Promise.all([q("song_births","song_id,born_at,previa","born_at"),q("song_release_dates","song_id,plataforma,publicada,solo_dia","publicada")]);if(UID!==u)return;
+    if(!a.error&&Array.isArray(a.data))a.data.forEach(r=>{const t=Date.parse(r.born_at);if(t)NACS.m.set(r.song_id,{t,p:!!r.previa})});
+    if(!b.error&&Array.isArray(b.data)){if(id)NACS.p.delete(String(id));else NACS.p.clear();b.data.forEach(r=>{const t=Date.parse(r.publicada),o=NACS.p.get(r.song_id);if(!isNaN(t)&&(!o||t<o.t))NACS.p.set(r.song_id,{t,d:!!r.solo_dia,n:NACN[r.plataforma]||""})})}
+    nacUI()}catch(e){}}
+/* Manda los enlaces (nunca fechas) cuando cambian. Lo ya consultado no se repite; si algo falla se reintenta al volver. */
+const nacK=()=>"lyricist-fe-"+UID,nacG=()=>{try{return JSON.parse(localStorage.getItem(nacK()))||{}}catch(e){return {}}};
+async function nacEnl(id){id=String(id);if(GUEST||typeof UID==="undefined"||!UID||!window.lyricSB||typeof window.songLinks!=="function")return;const u=UID,L=window.songLinks((S.artist||{})["pl_"+id]),k=L.join(" ")||"-",g=nacG();if((g[id]||"-")===k||NACS.q[id])return;NACS.q[id]=1;
+  try{const {data,error}=await window.lyricSB.functions.invoke("release-date",{body:{song_id:id,urls:L}});if(UID!==u)return;if(!error&&data&&data.ok){if(!data.pendientes){const h=nacG();h[id]=k;try{localStorage.setItem(nacK(),JSON.stringify(h))}catch(e){}}await nacLoad(id,1)}}catch(e){}finally{delete NACS.q[id]}}
+const nacDt=(p,i)=>{const o={day:"numeric",month:"long",year:"numeric"};if(p.d)o.timeZone="UTC";try{return new Date(p.t).toLocaleString(["es","en","zh","ar","id","fr"][i],o)}catch(e){return new Date(p.t).toLocaleDateString()}};
+const nacPb=(p,i)=>["Publicada el {d}","Released {d}","发行于 {d}","نُشرت في {d}","Dirilis {d}","Sortie le {d}"][i].replace("{d}",nacDt(p,i))+(p.n?" · "+p.n:"");
+const nacLn=id=>{const i=(S.lang|0)>=0&&(S.lang|0)<6?S.lang|0:0,p=nacP(String(id));return p?nacPb(p,i):["La fecha de la canción será la del enlace más antiguo. La dan YouTube, Deezer y Apple Music.","The song’s date will be that of its oldest link. YouTube, Deezer and Apple Music provide it.","歌曲日期以最早的链接为准。YouTube、Deezer 和 Apple Music 提供该日期。","سيكون تاريخ الأغنية هو تاريخ أقدم رابط. يوفّره YouTube وDeezer وApple Music.","Tanggal lagu mengikuti tautan tertua. Tersedia dari YouTube, Deezer, dan Apple Music.","La date de la chanson sera celle du lien le plus ancien. YouTube, Deezer et Apple Music la fournissent."][i]};
+const nacTx=s=>{const sv=nacS(s.id),a=sv?(sv.p?0:sv.t):+s.created||0,L6=(S.lang|0)>=0&&(S.lang|0)<6?S.lang|0:0,pb=nacP(s.id);if(pb)return nacPb(pb,L6);const d=new Date(a||(sv?sv.t:0)||+s.cb||nacE(s));let x;try{x=d.toLocaleString(["es","en","zh","ar","id","fr"][L6],a?{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"}:{day:"numeric",month:"long",year:"numeric"})}catch(e){x=d.toLocaleString()}
   return (a?["Creada el {d}","Created {d}","创建于 {d}","أُنشئت في {d}","Dibuat {d}","Créée le {d}"]:["Creada antes del {d}","Created before {d}","创建于 {d} 之前","أُنشئت قبل {d}","Dibuat sebelum {d}","Créée avant le {d}"])[L6].replace("{d}",x)+(sv?[" · fecha protegida"," · protected date"," · 日期受保护"," · تاريخ محمي"," · tanggal terlindungi"," · date protégée"][L6]:"")};
 const touch=()=>{const s=song();if(!s)return;if(!s.created&&!s.cb&&!s._pc)s.cb=nacE(s)+1;s.updated=Date.now();if(s._pc){window.PC&&PC.saveSoon(s);window.pcSaveLocal&&pcSaveLocal(s)}else save()};
 const fname=id=>{const f=S.folders.find(x=>x.id===id);return f?f.name:""};
@@ -3694,12 +3707,17 @@ const CHX={f:["{a} de {b} para {m}","{a} of {b} to {m}","{a}/{b}，下一级：{
 const chPt=()=>{stInit();hmBase();const D=S.st.d,H=S.st.h||{};let d=0,n=0;Object.keys(D).forEach(k=>{if(k<HMD&&D[k]>=10)d++});Object.keys(H).forEach(k=>{if(k>=HMD&&H[k]>=10)d++});
   const vis=new Set();S.songs.forEach(x=>{const k=+((x.info||{}).status)||0,pu=!!x.pub||k===3;if(k<2&&!pu||Date.now()-((nacS(x.id)||{}).t&&!nacS(x.id).p?nacS(x.id).t:+x.created||0)<72e6)return;const tx=(x.sheets||[]).filter(h=>(h.type||"lyric")!=="score"&&h.text).map(h=>h.text).join("\n"),w=hmW(tx),f=[...new Set(w)].sort().join(" ");if(new Set(w).size<20||vis.has(f)||!hmSong(x))return;vis.add(f);n+=pu?8:3});return d+Math.min(n,2*d)};
 const chDe=n=>{let k=0;CHP.forEach((v,i)=>{if(n>=v)k=i});return k},chOk=v=>Number.isInteger(v)&&v>=0&&v<=5?v:0;
-const chMet=()=>Math.max(chOk((S.st||{}).ch),chDe(chPt()));
+/* Con cuenta, el metal y los méritos los dice el servidor (mi_chapa): cuenta días reales y no se fía del teléfono. Lo de aquí
+   abajo sirve sin cuenta o mientras no haya respuesta. */
+const CHSV={u:"",v:null,t:0},chSv=()=>{if(GUEST||typeof UID==="undefined"||!UID)return null;if(CHSV.u!==UID){CHSV.u=UID;CHSV.t=0;CHSV.v=null;try{const z=JSON.parse(localStorage.getItem("lyricist-ch-"+UID));if(z&&Number.isInteger(z.p)&&z.m===chOk(z.m))CHSV.v=z}catch(e){}}return CHSV.v};
+async function chSrv(){chSv();if(GUEST||typeof UID==="undefined"||!UID||!window.lyricSB||Date.now()-CHSV.t<60000)return;const u=UID;CHSV.t=Date.now();
+  try{const {data,error}=await window.lyricSB.rpc("mi_chapa"),z=Array.isArray(data)?data[0]:data;if(error||!z||UID!==u||!Number.isInteger(z.puntos))return;CHSV.v={p:z.puntos,m:chOk(z.metal)};try{localStorage.setItem("lyricist-ch-"+u,JSON.stringify(CHSV.v))}catch(e){}chChk();const k=chMet();document.querySelectorAll(".rolch:not(.fijo)").forEach(c=>{c.dataset.m=k});const i=document.querySelector(".rolsh .chin");if(i)i.outerHTML=chInfo()}catch(e){}}
+const chMet=()=>{const z=chSv();return z?z.m:chLoc()},chLoc=()=>Math.max(chOk((S.st||{}).ch),chDe(chPt()));
 /* al subir de metal: se guarda y se avisa; la primera vez, en silencio */
-function chChk(){const k=chMet(),a=S.st.ch;if(a===k)return;S.st.ch=k;S._mt=Date.now();if(!GUEST){try{localStorage.setItem(K2,JSON.stringify(S))}catch(e){}abDirty=true;try{window.lyricPush&&window.lyricPush()}catch(e){}}
+function chChk(){stInit();const k=chMet(),a=S.st.ch;if(a===k||a>k)return;S.st.ch=k;S._mt=Date.now();if(!GUEST){try{localStorage.setItem(K2,JSON.stringify(S))}catch(e){}abDirty=true;try{window.lyricPush&&window.lyricPush()}catch(e){}}
   if(a!=null&&k>a){const L=rolL();msg(CHX.u[L].replace("{m}",CHM[k][L].toLowerCase()))}
   document.querySelectorAll(".rolch:not(.fijo)").forEach(c=>{c.dataset.m=k})}
-const chInfo=()=>{const L=rolL(),k=chMet(),n=chPt(),low=x=>L===5||L===1||L===4||L===0?x.toLowerCase():x;return `<div class="chin"><div class="chsc" aria-hidden="true">${CHM.map((x,i)=>`<i data-m="${i}"${i<=k?' class="on"':""}></i>`).join("")}</div><p><b>${esc(CHM[k][L])}</b>${k<5?` · ${esc(CHX.f[L].replace("{a}",Math.min(n,CHP[k+1]-1)).replace("{b}",CHP[k+1]).replace("{m}",low(CHM[k+1][L])))}`:""}</p><p class="mut">${esc(CHX.h[L])} ${esc(CHX.v[L])}</p></div>`};
+const chInfo=()=>{setTimeout(chSrv,0);const L=rolL(),k=chMet(),n=chSv()?chSv().p:chPt(),low=x=>L===5||L===1||L===4||L===0?x.toLowerCase():x;return `<div class="chin"><div class="chsc" aria-hidden="true">${CHM.map((x,i)=>`<i data-m="${i}"${i<=k?' class="on"':""}></i>`).join("")}</div><p><b>${esc(CHM[k][L])}</b>${k<5?` · ${esc(CHX.f[L].replace("{a}",Math.min(n,CHP[k+1]-1)).replace("{b}",CHP[k+1]).replace("{m}",low(CHM[k+1][L])))}`:""}</p><p class="mut">${esc(CHX.h[L])} ${esc(CHX.v[L])}</p></div>`};
 const rolFija=p=>{const r=rolVer(p);return r.length?`<span class="rolch fijo" data-m="${chOk(((p||{}).trophies||{}).mt)}"><i></i><span>${esc(r.join(" · "))}</span><i></i></span>`:""};
 const rolCon=(p,resto)=>[rolVer(p)[0],p.genre].filter(Boolean).join(" · ")||resto;
 /* ¿alguno de sus roles contiene lo buscado, en cualquiera de los seis idiomas? */
@@ -3821,7 +3839,7 @@ function infoCard(){
   ${song()._pc?"":`<label class="fl">${t("status")}<select data-c="status">${[0,1,2,3].map(i=>`<option value="${i}"${i===(+I.status||0)?" selected":""}>${t("st"+i)}</option>`).join("")}</select></label>
   ${+I.status===3?`<div class="pubg"><div class="cap">${ic("send")}${t("pubT")} <span class="mut">· ${t("pubHint")}</span></div>${f("isrc","isrc")}${f("upc","upc")}</div>`:""}`}
   ${song()._pc?"":`<label class="fl">${t("folders")}<select data-c="smove" data-id="${song().id}"><option value="">${t("none")}</option>${S.folders.map(x=>`<option value="${x.id}"${x.id===song().folder?" selected":""}>${esc(x.name)}</option>`).join("")}</select></label>`}
-  <label class="fl">${t("notes")}<textarea class="nt" data-i="info:notes">${esc(I.notes||"")}</textarea></label>${song()._pc?"":`<p class="mut nac">${(setTimeout(()=>{const x=song();x&&V.pn==="info"&&nacLoad(x.id)},0),esc(nacTx(song())))}</p>`}
+  <label class="fl">${t("notes")}<textarea class="nt" data-i="info:notes">${esc(I.notes||"")}</textarea></label>${song()._pc?"":`<p class="mut nac">${(setTimeout(()=>{const x=song();x&&V.pn==="info"&&(nacLoad(x.id),nacEnl(x.id))},0),esc(nacTx(song())))}</p>`}
   ${l?`<p class="mut">${l.bpm||"–"} BPM · ${esc(l.key||"–")}</p>`:""}
   </div>`;
 }
@@ -4610,7 +4628,7 @@ function trChk(){
   if(nw.length&&!silent){rxPop(TXP*nw.length,false);setTimeout(()=>msg(t("trNew")+" · "+nw.map(x=>t("tr_"+x)).join(", ")),450)}
   return R;
 }
-function trQ(){clearTimeout(window._trT);window._trT=setTimeout(()=>{try{trChk()}catch(e){}try{nacLoad().then(chChk,chChk)}catch(e){}},2200)}
+function trQ(){clearTimeout(window._trT);window._trT=setTimeout(()=>{try{trChk()}catch(e){}try{nacLoad().then(chChk,chChk);chSrv()}catch(e){}},2200)}
 /* Si la sincronización termina sin que nadie escriba, cerrar igual:
    se espera a que esté lista y se hace la última comprobación. */
 (()=>{let n=0;const iv=setInterval(()=>{n++;try{stInit();
@@ -6340,7 +6358,7 @@ location.reload()},
   fsm:()=>{const st=sheet().style;st.size=Math.max(16,st.size-2);touch();styleTA()},
   fsp:()=>{const st=sheet().style;st.size=Math.min(36,st.size+2);touch();styleTA()},
   info:()=>{A.pn(null,"info")},
-  pn:(id,v)=>{V.pn=V.pn===v?"":v;if(V.pn==="info"){const x=song();x&&!x._pc&&nacLoad(x.id)}document.querySelectorAll(".pnl").forEach(x=>x.hidden=x.id!=="p-"+V.pn);{const p=V.pn&&!RMQ.matches&&document.getElementById("p-"+V.pn);if(p)p.animate([{opacity:0,transform:"translateY(-6px)"},{opacity:1,transform:"none"}],{duration:MO.f,easing:MO.ease})}fondo();document.querySelectorAll('[data-a="pn"]').forEach(x=>x.classList.toggle("on",x.dataset.v===V.pn));if(V.pn==="rhyme"){rhUpd();rxUI()}},
+  pn:(id,v)=>{V.pn=V.pn===v?"":v;if(V.pn==="info"){const x=song();x&&!x._pc&&(nacLoad(x.id),nacEnl(x.id))}document.querySelectorAll(".pnl").forEach(x=>x.hidden=x.id!=="p-"+V.pn);{const p=V.pn&&!RMQ.matches&&document.getElementById("p-"+V.pn);if(p)p.animate([{opacity:0,transform:"translateY(-6px)"},{opacity:1,transform:"none"}],{duration:MO.f,easing:MO.ease})}fondo();document.querySelectorAll('[data-a="pn"]').forEach(x=>x.classList.toggle("on",x.dataset.v===V.pn));if(V.pn==="rhyme"){rhUpd();rxUI()}},
   ins:(id,v)=>{const ta=$("#ta"),x=ta.value;if(!ED.sel)edSet(x.length,x.length);const i=ta.selectionStart,tag=(i&&x[i-1]!=="\n"?"\n":"")+"["+t(v)+(buf?" "+fmt(now()):"")+"]\n";
     ta.value=x.slice(0,i)+tag+x.slice(ta.selectionEnd);ta.selectionStart=ta.selectionEnd=i+tag.length;uh().t=0;textChanged(ta.value);lm();grow();if(V.pn)A.pn(0,V.pn);ta.focus()},
   tgo:(id,v)=>{const g=tags()[+v];if(!g)return;const ta=$("#ta");KB.go=performance.now()+700;const wr=document.activeElement===ta||document.body.classList.contains("lkb-on")||document.body.classList.contains("kbo");if(wr){if(document.activeElement!==ta)ta.focus({preventScroll:true});const z=sheet().text.indexOf("\n",g.off);edSet(z<0?sheet().text.length:z,z<0?sheet().text.length:z)}
@@ -6460,7 +6478,7 @@ document.addEventListener("input",e=>{
   else if(i.startsWith("c:"))cin(x);
   else if(i.startsWith("eq")){S.eq[+i[2]]=+x.value;applyEq();save()}
   else if(i.startsWith("info:")){info()[i.slice(5)]=x.value;touch()}
-  else if(i.startsWith("art:")){S.artist[i.slice(4)]=x.value;save()}
+  else if(i.startsWith("art:")){S.artist[i.slice(4)]=x.value;save();if(i.startsWith("art:pl_")){clearTimeout(window._nacT);window._nacT=setTimeout(()=>nacEnl(i.slice(7)),2500)}}
 });
 document.addEventListener("change",e=>{
   const x=e.target,c=x.dataset.c;if(!c)return;
@@ -6498,7 +6516,7 @@ addEventListener("resize",()=>lcdFit());
 /* ---------- v39 ---------- */
 const GEN=()=>{const m=new Map();S.songs.forEach(s=>{const g=((s.info||{}).genre||"").trim();if(g&&!m.has(g.toLowerCase()))m.set(g.toLowerCase(),g)});return [...m.values()].sort((a,b)=>a.localeCompare(b))};
 let DFc=null,DFl=-1;const DFm=()=>{if(DFl!==L){DFl=L;DFc=new Intl.DateTimeFormat(LC[L],{day:"numeric",month:"short",year:"2-digit"})}return DFc};
-function smeta(s){const I=s.info||{},g=(I.genre||"").trim();let d="";try{const iso=/^\d{4}-\d{2}-\d{2}$/.test(I.date||"");d=I.date?(iso?DFm().format(new Date(I.date+"T12:00")):String(I.date)):relT(s.updated||Date.now())}catch(e){}
+function smeta(s){const I=s.info||{},g=(I.genre||"").trim();let d="";try{const iso=/^\d{4}-\d{2}-\d{2}$/.test(I.date||"");d=I.date?(iso?DFm().format(new Date(I.date+"T12:00")):String(I.date)):(p=>p?DFm().format(new Date(p.t)):relT(s.updated||Date.now()))(nacP(s.id))}catch(e){}
   return (g||d)?`<span class="smeta">${g?`<i class="gch">${ic("disc")}${esc(g)}</i>`:""}${d?`<span class="sdt">${esc(d)}</span>`:""}</span>`:""}
 function hkey(){try{const st=stStreak();if(st>=2)return `<button class="hkd" data-a="stats">${ic("flame")}${st} · ${t("stStreak").toLowerCase()}</button>`}catch(e){}
   const n=S.songs.length;return n?`<button class="hkd" data-a="tab" data-v="web">${ic("note")}${n} ${t("songs").toLowerCase()}</button>`:""}
@@ -7344,7 +7362,7 @@ const isRel=s=>+((s.info||{}).status)===3;
 const lyrText=s=>(s.sheets||[]).filter(x=>(x.type||"lyric")!=="score"&&x.text&&x.text.trim()).map(x=>x.text.trim()).join("\n\n");
 const beatOf=s=>S.lib.find(x=>x.id===(s.beats||[]).find(Boolean));
 /* enlaces de una canción: uno por línea, sin repetir */
-const songLinks=v=>[...new Set(String(v||"").split(/\s*\n\s*/).map(safeUrl).filter(u=>u&&u.length<=300))].slice(0,12);
+const songLinks=v=>[...new Set(String(v||"").split(/\s*\n\s*/).map(safeUrl).filter(u=>u&&u.length<=300))].slice(0,12);window.songLinks=songLinks;
 const musicOf=a=>String(a.music||"").split(/\s*\n\s*/).map(safeUrl).filter(Boolean).slice(0,12);
 async function payload(){
   const a=S.artist||{};
@@ -7645,7 +7663,7 @@ window.pubAcc=()=>{
   }
   const inp=(k,l,extra,h)=>`<label class="fl">${px(l)}<input data-i="art:${k}" value="${E(a[k]||"")}"${extra||""}>${h||""}</label>`;
   const rel=S.songs.filter(isRel);
-  const songs=rel.length?`<div class="pubsongs">${rel.map(s=>`<button class="pill${s.pub?" on":""}" data-a="pubsong" data-v="${E(s.id)}" aria-pressed="${s.pub?"true":"false"}">${s.pub?icn("check"):""}${E(s.title||t("untitled"))}</button>`).join("")}</div>${rel.filter(s=>s.pub).map(s=>`${saHTML(String(s.id),s.title||t("untitled"))}${krHTML(String(s.id),s.title||t("untitled"))}<label class="fl">${E(s.title||t("untitled"))} · ${px("listenLs")}<textarea class="nt" data-i="art:pl_${E(s.id)}" rows="3" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="https://…">${E(a["pl_"+s.id]||"")}</textarea></label><label class="fl">${E(s.title||t("untitled"))} · ${typeof IXDED!=="undefined"?IXDED():"@"}<input data-i="art:dd_${E(s.id)}" value="${E(a["dd_"+s.id]||"")}" maxlength="31" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@"></label>`).join("")}`:`<p class="mut">${px("noSongs")}</p>`;
+  const songs=rel.length?`<div class="pubsongs">${rel.map(s=>`<button class="pill${s.pub?" on":""}" data-a="pubsong" data-v="${E(s.id)}" aria-pressed="${s.pub?"true":"false"}">${s.pub?icn("check"):""}${E(s.title||t("untitled"))}</button>`).join("")}</div>${rel.filter(s=>s.pub).map(s=>`${saHTML(String(s.id),s.title||t("untitled"))}${krHTML(String(s.id),s.title||t("untitled"))}<label class="fl">${E(s.title||t("untitled"))} · ${px("listenLs")}<textarea class="nt" data-i="art:pl_${E(s.id)}" rows="3" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="https://…">${E(a["pl_"+s.id]||"")}</textarea></label><p class="mut nac2" data-nl="${E(s.id)}">${E(nacLn(s.id))}</p><label class="fl">${E(s.title||t("untitled"))} · ${typeof IXDED!=="undefined"?IXDED():"@"}<input data-i="art:dd_${E(s.id)}" value="${E(a["dd_"+s.id]||"")}" maxlength="31" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@"></label>`).join("")}`:`<p class="mut">${px("noSongs")}</p>`;
   const body=`<div class="row"><button class="pill${a.pub?" on":""}" data-a="pubtog" aria-pressed="${a.pub?"true":"false"}">${icn(a.pub?"check":"globe")}${px("tog")}</button></div>
   <p class="mut">${px("note")}</p>
   ${idFields()}
@@ -10116,7 +10134,7 @@ async function openDuel(id){
       ${d.status==="pending"&&uid0===d.opponent?`<div class="row" style="justify-content:center"><button class="pri" id="dlacc">${tx("accept")}</button><button class="pill" id="dldec">${tx("decline")}</button></div>`:""}
       ${d.status==="pending"&&uid0===d.challenger?`<p class="mut pubmsg">${tx("waitAcc")}</p><div class="row" style="justify-content:center"><button class="pill dgr" id="dlcan">${tx("cancel")}</button></div>`:""}`;
     O.body.querySelectorAll("[data-h]").forEach(x=>x.onclick=()=>openP(x.dataset.h));
-    O.body.querySelectorAll("[data-vote]").forEach(x=>x.onclick=async()=>{try{const r=await cli().from("duel_votes").insert({duel_id:id,voter:UID,pick:x.dataset.vote});if(r.error)throw r.error;draw()}catch(e){msg(tx("fail"))}});
+    O.body.querySelectorAll("[data-vote]").forEach(x=>x.onclick=async()=>{try{const r=await cli().from("duel_votes").insert({duel_id:id,voter:UID,pick:x.dataset.vote});if(r.error)throw r.error;draw()}catch(e){msg(/cuenta_madura|row-level/.test(String(e&&e.message))?["Las cuentas nuevas pueden votar a partir de su segundo día.","New accounts can vote from their second day.","新账户从第二天起可以投票。","يمكن للحسابات الجديدة التصويت ابتداءً من يومها الثاني.","Akun baru bisa memberi suara mulai hari kedua.","Les nouveaux comptes peuvent voter dès leur deuxième jour."][rolL()]:tx("fail"))}});
     const sv=O.body.querySelector("#dlsave");if(sv)sv.onclick=async()=>{const v=O.body.querySelector("#dlin").value.trim();if(!v)return;try{const r=await cli().from("duel_bars").upsert({duel_id:id,user_id:UID,bars:v.slice(0,800),updated_at:new Date().toISOString()},{onConflict:"duel_id,user_id"});if(r.error)throw r.error;try{window.pushPing&&pushPing(uid0===d.challenger?d.opponent:d.challenger,"duelbars",d.title,id,"./#n=duel:"+id)}catch(e){}O.body.querySelector("#dlm").textContent=tx("saved")}catch(e){O.body.querySelector("#dlm").textContent=tx("fail")}};
     const ac=O.body.querySelector("#dlacc");if(ac)ac.onclick=async()=>{try{await cli().from("duels").update({status:"active"}).eq("id",id);try{window.pushPing&&pushPing(d.challenger,"duelacc",d.title,id,"./#n=duel:"+id)}catch(e){}X.t=0;draw()}catch(e){msg(tx("fail"))}};
     const dc=O.body.querySelector("#dldec");if(dc)dc.onclick=async()=>{try{await cli().from("duels").update({status:"declined"}).eq("id",id);X.t=0;draw()}catch(e){msg(tx("fail"))}};
