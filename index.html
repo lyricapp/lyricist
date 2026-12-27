@@ -2384,6 +2384,10 @@ let _audRecN=0;
    compartida por el dispositivo, así que subir todas las claves copiaría
    los audios de otra cuenta que hubiera usado este móvil a la carpeta de
    la cuenta actual. */
+/* Vista previa de Vercel (una dirección nueva por cada cambio): para el móvil es otra web, sin nada
+   guardado, y al entrar bajaba la biblioteca entera de Supabase, unos 40 MB cada vez. Aquí no se baja
+   nada por adelantado: cada audio llega cuando se usa (aget). Producción y la dirección fija, igual. */
+const PREVIA=/\.vercel\.app$/.test(location.hostname)&&location.hostname!=="lyricist-go74.vercel.app";
 let _audSyncDone=false,_audSyncRetried=false,_audSyncWait=0;
 async function audSync(){
   if(_audSyncDone||GUEST)return;
@@ -2420,7 +2424,7 @@ async function audSync(){
        bajar lo que falta en local y consta en la nube o puede estar en
        beats. Sin trabajo no se muestra ningún progreso. */
     const up=uniq.filter(k=>keys.includes(k)&&(isBeatKey(k)?!r2cloud.has(k):!cloud.has(k)));
-    const down=uniq.filter(k=>!keys.includes(k)&&(cloud.has(k)||r2cloud.has(k)||libIds.has(k)));
+    const down=PREVIA?[]:uniq.filter(k=>!keys.includes(k)&&(cloud.has(k)||r2cloud.has(k)||libIds.has(k)));
     if(up.length||down.length)showT=setTimeout(()=>{shown=true;try{msgProg(t("audRec"))}catch(e){}},1200);
     let moved=0;
     for(const k of up){
@@ -6598,7 +6602,9 @@ function tipCheck(){const T=TIP();if(!T.on)return;const d=new Date(),k=dayK(d),[
 document.addEventListener("click",e=>{const f=e.target.closest&&e.target.closest(".tipf .tipc");if(f)setTimeout(()=>A.tipx(),0)},true);
 if(GUEST){purgeTrash();save()}else try{localStorage.setItem(K2,JSON.stringify(S))}catch(e){}
 render();intro();setTimeout(tipCheck,2500);abBoot();Object.assign(A,EDA,EDB,EDC,STA,ROA);setTimeout(()=>{try{trChk()}catch(e){}},1500);slKick();karKick();
-if(S.last&&S.lib.some(l=>l.id===S.last))loadTrack(S.last,true);
+if(S.last&&S.lib.some(l=>l.id===S.last)){const id=S.last;
+  if(!PREVIA)loadTrack(id,true);
+  else idb().then(d=>idbGet(d,id)).then(v=>{if(v!=null&&!curId)loadTrack(id,true)}).catch(()=>{})}
 aget("cover-img").then(o=>o&&o.ab?csetImg(new Blob([o.ab],{type:o.type})).then(()=>cshow()):0).catch(()=>{});
 </script>
 <script>(function(){
