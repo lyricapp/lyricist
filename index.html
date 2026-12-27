@@ -3671,16 +3671,17 @@ const rolTx=x=>{const i=rolI(x);return i<0?x:ROLES[i][rolL()]};
 const rolPub=()=>typeof LST==="function"&&LST()?[]:rolGet().map(x=>{const i=rolI(x);return i>=0?ROLES[i][0]:(S.artist||{}).rolok?x.slice(0,24).trim():""}).filter(Boolean);
 const rolVer=p=>(Array.isArray(p&&p.roles)?p.roles:[]).slice(0,3).map(x=>rolTx(String(x).slice(0,40).trim())).filter(Boolean);
 /* El metal de la chapa: lo da lo que la persona hace, no el modo claro u oscuro. Un mérito por cada día que escribe
-   (10 palabras o más), tres por canción terminada y cinco más si la publica (con letra de verdad: 20 palabras). Lo que dan las
+   (10 palabras distintas o más, a mano), tres por canción terminada y cinco más si la publica (20 palabras distintas o más, escritas aquí en su mayor parte y sin repetir canción). Lo que dan las
    canciones no pasa del doble de los días escritos: así nadie sube de golpe pegando letras el primer día. Días mínimos hasta
    cada metal: 3, 9, 24, 60 y 134; solo escribiendo: 8, 25, 70, 180 y 400 (los que guarda S.st.d). El metal más alto alcanzado queda en
    S.st.ch y no se pierde aunque después se borre algo. */
 const CHM=[["Acero","Steel","钢","فولاذ","Baja","Acier"],["Cobre","Copper","铜","نحاس","Tembaga","Cuivre"],["Bronce","Bronze","青铜","برونز","Perunggu","Bronze"],["Plata","Silver","银","فضة","Perak","Argent"],["Oro","Gold","金","ذهب","Emas","Or"],["Titanio negro","Black titanium","黑钛","تيتانيوم أسود","Titanium hitam","Titane noir"]],CHP=[0,8,25,70,180,400];
 const CHX={f:["{a} de {b} para {m}","{a} of {b} to {m}","{a}/{b}，下一级：{m}","{a} من {b} للوصول إلى {m}","{a} dari {b} menuju {m}","{a} sur {b} pour {m}"],
- h:["Se gana volviendo a escribir: cada día con 10 palabras o más suma 1; terminar una canción, 3; publicarla, 5 más. Las canciones van sumando con los días. No se pierde.","You earn it by coming back to write: each day with 10 words or more adds 1; finishing a song, 3; publishing it, 5 more. Songs add up as the days go by. You never lose it.","坚持写作就能赢得：每天写满 10 个词加 1；完成一首歌加 3；发布再加 5。歌曲的加分会随写作天数逐步计入。永不丢失。","تكسبه بالعودة إلى الكتابة: كل يوم فيه 10 كلمات أو أكثر يضيف 1، وإنهاء أغنية 3، ونشرها 5 أخرى. وتُحتسب الأغاني تدريجيًا مع أيام الكتابة. ولا تفقده أبدًا.","Diraih dengan kembali menulis: tiap hari dengan 10 kata atau lebih menambah 1; menyelesaikan lagu, 3; menerbitkannya, 5 lagi. Nilai lagu bertambah seiring hari menulis. Tidak akan hilang.","Il se gagne en revenant écrire : chaque jour avec 10 mots ou plus ajoute 1 ; terminer une chanson, 3 ; la publier, 5 de plus. Les chansons s’ajoutent au fil des jours. Il ne se perd pas."],
+ h:["Se gana escribiendo aquí: cada día con 10 palabras distintas suma 1; terminar una canción, 3; publicarla, 5 más. Las canciones van sumando con los días. Lo pegado no cuenta. No se pierde.","You earn it by writing here: each day with 10 different words adds 1; finishing a song, 3; publishing it, 5 more. Songs add up as the days go by. Pasted text doesn’t count. You never lose it.","在这里写作就能赢得：每天写 10 个不同的词加 1；完成一首歌加 3；发布再加 5。歌曲的加分会随写作天数逐步计入。粘贴的内容不算。永不丢失。","تكسبه بالكتابة هنا: كل يوم فيه 10 كلمات مختلفة يضيف 1، وإنهاء أغنية 3، ونشرها 5 أخرى. وتُحتسب الأغاني تدريجيًا مع الأيام. النص الملصوق لا يُحتسب. ولا تفقده أبدًا.","Diraih dengan menulis di sini: tiap hari dengan 10 kata berbeda menambah 1; menyelesaikan lagu, 3; menerbitkannya, 5 lagi. Nilai lagu bertambah seiring hari. Teks tempelan tidak dihitung. Tidak akan hilang.","Il se gagne en écrivant ici : chaque jour avec 10 mots différents ajoute 1 ; terminer une chanson, 3 ; la publier, 5 de plus. Les chansons s’ajoutent au fil des jours. Le texte collé ne compte pas. Il ne se perd pas."],
  v:["Si tu perfil es público, el metal también se ve ahí.","If your profile is public, the metal shows there too.","如果你的主页是公开的，金属也会显示在那里。","إذا كان ملفك عامًا فسيظهر المعدن فيه أيضًا.","Jika profilmu publik, logamnya juga tampil di sana.","Si ton profil est public, le métal s’y voit aussi."],
  u:["Tu chapa sube a {m}","Your plate is now {m}","你的铭牌升级为{m}","ارتقت لوحتك إلى {m}","Pelatmu naik ke {m}","Ta plaque passe à {m}"]};
-const chPt=()=>{stInit();const d=Object.values(S.st.d).filter(v=>v>=10).length;let n=0;S.songs.forEach(x=>{const k=+((x.info||{}).status)||0,pu=!!x.pub||k===3;if(k<2&&!pu)return;const w=(x.sheets||[]).reduce((q,h)=>q+((h.type||"lyric")==="score"||!h.text?0:stSheet(h.text).w),0);if(w>=20)n+=pu?8:3});return d+Math.min(n,2*d)};
+const chPt=()=>{stInit();hmBase();const D=S.st.d,H=S.st.h||{};let d=0,n=0;Object.keys(D).forEach(k=>{if(k<HMD&&D[k]>=10)d++});Object.keys(H).forEach(k=>{if(k>=HMD&&H[k]>=10)d++});
+  const vis=new Set();S.songs.forEach(x=>{const k=+((x.info||{}).status)||0,pu=!!x.pub||k===3;if(k<2&&!pu)return;const tx=(x.sheets||[]).filter(h=>(h.type||"lyric")!=="score"&&h.text).map(h=>h.text).join("\n"),w=hmW(tx),f=[...new Set(w)].sort().join(" ");if(new Set(w).size<20||vis.has(f)||!hmSong(x))return;vis.add(f);n+=pu?8:3});return d+Math.min(n,2*d)};
 const chDe=n=>{let k=0;CHP.forEach((v,i)=>{if(n>=v)k=i});return k},chOk=v=>Number.isInteger(v)&&v>=0&&v<=5?v:0;
 const chMet=()=>Math.max(chOk((S.st||{}).ch),chDe(chPt()));
 /* al subir de metal: se guarda y se avisa; la primera vez, en silencio */
@@ -4428,6 +4429,7 @@ function rxCheck(){
   const s=song();if(!s||V.name!=="song")return;
   const sc=rxSong();
   if(s.rbest==null){s.rbest=sc;return}
+  if(PSX[s.id]){delete PSX[s.id];s.rbest=Math.max(s.rbest,sc);rxUI();return}
   if(sc>s.rbest){const g=sc-s.rbest,l0=rxLvl(S.xp||0);s.rbest=sc;S.xp=(S.xp||0)+g;save();rxPop(g,rxLvl(S.xp)>l0)}
   rxUI();
 }
@@ -4524,8 +4526,35 @@ const dayK=d=>{d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1)
 const wcount=x=>(String(x||"").match(/[\p{L}\p{N}'’]+/gu)||[]).length;
 const STW={},STCH=new Map();let STL=0;
 function stInit(){if(!S.st||typeof S.st!=="object")S.st={d:{},ms:{},tr:{},nt:0,init:1};S.st.d=S.st.d||{};S.st.ms=S.st.ms||{};S.st.tr=S.st.tr||{}}
+/* De dónde viene el texto. Para los méritos solo cuenta lo escrito aquí: letra a letra, con las sugerencias del teclado o
+   dictado. No cuenta lo pegado, arrastrado o metido en bloque, ni lo que entra más deprisa de lo que nadie escribe o habla.
+   sh.hc y sh.pc: letras a mano y de fuera; S.st.h[día]: palabras distintas escritas a mano ese día. De lo que ya
+   estaba no se puede saber: hmBase lo da por bueno una sola vez (S.st.hb) y, desde ahí, una letra sin marcas es de fuera. Todo esto corre en el teléfono: vale para la chapa, no como prueba para repartir premios. */
+const HMD="2026-12-28",HM={k:"",s:0,b:"",bk:80,t:0,day:"",set:null,pst:false};
+const hmW=x=>x.toLowerCase().match(/\p{Script=Han}|(?:(?!\p{Script=Han})[\p{L}\p{N}'’])+/gu)||[],hmL=x=>(String(x).match(/[\p{L}\p{N}]/gu)||[]).length;
+function hmBase(){if(S.st.hb)return;S.songs.forEach(x=>(x.sheets||[]).forEach(h=>{if(h.hc==null&&h.text&&(h.type||"lyric")!=="score"){h.hc=hmL(h.text);h.pc=0}}));S.st.hb=1}
+function hmIn(sh,prev,txt){
+  hmBase();if(sh.hc==null){sh.hc=0;sh.pc=hmL(prev)}
+  const m=Math.min(prev.length,txt.length);let f=0,z=0;while(f<m&&prev[f]===txt[f])f++;while(z<m-f&&prev[prev.length-1-z]===txt[txt.length-1-z])z++;
+  const ins=txt.slice(f,txt.length-z),del=prev.length-z-f,n=Date.now();
+  HM.bk=Math.min(80,HM.bk+(n-HM.t)/1000*14);HM.t=n;
+  const out=HM.pst||ins.length>60||ins.length>HM.bk;
+  if(del>=40)sh.pc=Math.max(0,sh.pc-hmL(prev.slice(f,f+del)));
+  if(out){sh.pc+=hmL(ins);HM.k="";HM.b="";PSX[(song()||{}).id]=1;return}
+  HM.bk-=ins.length;sh.hc+=hmL(ins);
+  const e=HM.s+HM.b.length;
+  if(HM.k===sh.id&&f>=HM.s&&f<=e)HM.b=HM.b.slice(0,f-HM.s)+ins+HM.b.slice(f-HM.s+del);else{HM.k=sh.id;HM.s=f;HM.b=ins}
+  const dk=dayK();S.st.h=S.st.h||{};if(HM.day!==dk){HM.day=dk;HM.set=new Set()}
+  const w=hmW(HM.b);if(w.length&&/[\p{L}\p{N}'’]$/u.test(HM.b)&&!/\p{Script=Han}$/u.test(HM.b))w.pop();
+  w.forEach(x=>{if(x.length>1||/\p{Script=Han}/u.test(x))HM.set.add(x)});
+  if(HM.set.size>(S.st.h[dk]||0)){S.st.h[dk]=Math.min(999,HM.set.size);const ks=Object.keys(S.st.h);if(ks.length>400)ks.sort().slice(0,ks.length-400).forEach(x=>delete S.st.h[x])}
+  if(HM.b.length>400){HM.s+=HM.b.length-200;HM.b=HM.b.slice(-200)}
+}
+const PSX={};
+/* ¿la canción está escrita aquí? seis de cada diez letras, a mano */
+const hmSong=x=>{let c=0,p=0,l=0;(x.sheets||[]).forEach(h=>{if((h.type||"lyric")==="score"||!h.text)return;const n=hmL(h.text);l+=n;if(h.hc==null)p+=n;else{c+=h.hc;p+=h.pc||0}});return l>0&&p<=l*.4&&c>=l*.6};
 function stType(sh,prev,txt){
-  stInit();const k=sh.id,w1=wcount(txt),w0=STW[k]!=null?STW[k]:wcount(prev);STW[k]=w1;
+  stInit();try{hmIn(sh,prev,txt)}catch(e){}const k=sh.id,w1=wcount(txt),w0=STW[k]!=null?STW[k]:wcount(prev);STW[k]=w1;
   if(w1>w0){const dk=dayK();S.st.d[dk]=(S.st.d[dk]||0)+(w1-w0);const ks=Object.keys(S.st.d);if(ks.length>400)ks.sort().slice(0,ks.length-400).forEach(x=>delete S.st.d[x])}
   const n=Date.now(),sid=song().id;if(STL&&n-STL<90000)S.st.ms[sid]=(S.st.ms[sid]||0)+(n-STL);STL=n;
   const hr=new Date().getHours();if(hr<5&&w1>w0)S.st.nt=1;
@@ -5324,8 +5353,8 @@ function edInit(){
 }
 document.addEventListener("selectionchange",()=>{const s=edSel();if(s){ED.sel=s;edStateQ()}});
 document.addEventListener("compositionend",e=>{if(e.target&&e.target.id==="ta")setTimeout(edSync,0)},true);
-document.addEventListener("paste",e=>{const x=e.target;if(!x||x.id!=="ta")return;e.preventDefault();const tx=((e.clipboardData||window.clipboardData).getData("text/plain")||"").replace(/\r\n?/g,"\n");if(tx)tx.split("\n").forEach((l,i)=>{if(i)document.execCommand("insertLineBreak");if(l)document.execCommand("insertText",false,l)})},true);
-document.addEventListener("beforeinput",e=>{const x=e.target;if(!x||x.id!=="ta")return;if(e.inputType==="historyUndo"){e.preventDefault();A.undo()}else if(e.inputType==="historyRedo"){e.preventDefault();A.redo()}},true);
+document.addEventListener("paste",e=>{const x=e.target;if(!x||x.id!=="ta")return;e.preventDefault();const tx=((e.clipboardData||window.clipboardData).getData("text/plain")||"").replace(/\r\n?/g,"\n");HM.pst=true;try{if(tx)tx.split("\n").forEach((l,i)=>{if(i)document.execCommand("insertLineBreak");if(l)document.execCommand("insertText",false,l)})}finally{HM.pst=false}},true);
+document.addEventListener("beforeinput",e=>{const x=e.target;if(!x||x.id!=="ta")return;if(/^insertFrom/.test(e.inputType||"")&&e.inputType!=="insertFromComposition"){HM.pst=true;setTimeout(()=>{HM.pst=false},0)}if(e.inputType==="historyUndo"){e.preventDefault();A.undo()}else if(e.inputType==="historyRedo"){e.preventDefault();A.redo()}},true);
 document.addEventListener("mousedown",e=>{if(e.target.closest&&e.target.closest(".fbar button,.fbar label,.lmn button,#undo,#redo")&&!e.target.closest("input,label.sw"))e.preventDefault()},true);
 document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest(".fbar label"))ED.pre=edTarget()},true);
 if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener("loadingdone",()=>{try{mkAll()}catch(e){}});
@@ -6979,6 +7008,9 @@ function merge(R,L,B){const o=Object.assign({},R);
   try{const rs=R.st||{},ls=L.st||{};
     o.st=Object.assign({},rs,{d:Object.assign({},ls.d,rs.d),ms:Object.assign({},ls.ms,rs.ms),
       tr:Object.assign({},ls.tr,rs.tr)});
+    if(rs.h||ls.h){o.st.h=Object.assign({},ls.h);Object.keys(rs.h||{}).forEach(k=>{o.st.h[k]=Math.max(o.st.h[k]||0,rs.h[k]||0)})}
+    if(!(rs.hb&&ls.hb))delete o.st.hb;
+    if(rs.ch!=null||ls.ch!=null)o.st.ch=Math.max(+rs.ch||0,+ls.ch||0);
     if(rs.trEnd&&ls.trEnd)o.st.trEnd=1;else delete o.st.trEnd;
   }catch(e){}
   try{const ra=(R.artist||{}),la=(L.artist||{});
