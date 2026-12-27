@@ -5368,7 +5368,7 @@ document.addEventListener("touchmove",e=>{
    El estado se deriva del DOM (sin contador): ningún cierre por otra vía
    (p. ej. el árbitro de arranque retirando el elemento) deja el bloqueo pegado. */
 const SLK={on:false,y:0,view:""};
-const SL_SEL="#modal,.ovc,#wel,#tour,#nbp,#tbub,#drw,#gate,.menu,.fpanel,.pnl,#ta,.lmn,.xov,#expv,#pubv,#chv";
+const SL_SEL="#modal,.ovc,#wel,#tour,#nbp,#tbub,#drw,#gate,.menu,.fpanel,.pnl,#ta,.lmn,.xov,#expv,#pubv,#chv,#publ,#cxed,#rted,#blkv";
 function slCardOpen(){
   if(document.querySelector(".pnl:not([hidden]),.fpanel:not([inert])"))return true; /* paneles del editor y de filtros */
   const m=document.getElementById("modal");if(m&&!m.hidden&&!m.inert)return true;
@@ -6977,6 +6977,9 @@ songsNote:["Solo puedes mostrar canciones con estado Publicada. Toca las que qui
 tabL:["Letras","Lyrics","歌词","الكلمات","Lirik","Paroles"],tabM:["Música","Music","音乐","الموسيقى","Musik","Musique"],
 music:["Tu música: enlaces a tus lanzamientos (Spotify, YouTube, Apple Music, SoundCloud…), uno por línea","Your music: links to your releases (Spotify, YouTube, Apple Music, SoundCloud…), one per line","你的音乐：发行作品链接（Spotify、YouTube、Apple Music、SoundCloud…），每行一个","موسيقاك: روابط إصداراتك (Spotify وYouTube وApple Music وSoundCloud…)، رابط في كل سطر","Musikmu: tautan rilisanmu (Spotify, YouTube, Apple Music, SoundCloud…), satu per baris","Ta musique : liens vers tes sorties (Spotify, YouTube, Apple Music, SoundCloud…), un par ligne"],
 listenL:["Enlace para escucharla (opcional)","Link to listen (optional)","收听链接（可选）","رابط للاستماع (اختياري)","Tautan untuk mendengarkan (opsional)","Lien pour l’écouter (facultatif)"],
+spFull:["Escuchar entera en Spotify","Hear it in full on Spotify","在 Spotify 收听完整版","استمع إليها كاملة على Spotify","Dengar versi lengkap di Spotify","L’écouter en entier sur Spotify"],
+spOpen:["Abrir en Spotify","Open in Spotify","在 Spotify 中打开","افتح في Spotify","Buka di Spotify","Ouvrir dans Spotify"],
+spNote:["Inicia sesión en Spotify para escuchar la canción completa. Si aquí solo suena un fragmento, ábrela allí.","Log in to Spotify to hear the full song. If only a clip plays here, open it there.","登录 Spotify 即可收听完整歌曲。如果这里只播放片段，请在 Spotify 中打开。","سجّل الدخول إلى Spotify لسماع الأغنية كاملة. إذا سمعت هنا مقطعًا فقط، فافتحها هناك.","Masuk ke Spotify untuk mendengar lagu lengkap. Jika di sini hanya terdengar cuplikan, buka di sana.","Connecte-toi à Spotify pour écouter le morceau entier. Si tu n’entends qu’un extrait ici, ouvre-le là-bas."],
 listen:["Escuchar en","Listen on","收听：","استمع على","Dengarkan di","Écouter sur"],noMusic:["Todavía no hay música","No music yet","还没有音乐","لا توجد موسيقى بعد","Belum ada musik","Pas encore de musique"],back:["Volver","Back","返回","رجوع","Kembali","Retour"],
 noSongs:["Aún no tienes canciones publicadas. Cambia su estado a Publicada dentro de la canción.","You have no released songs yet. Set a song’s status to Released inside the song.","你还没有已发布的歌曲。请在歌曲内将状态设为“已发布”。","لا توجد لديك أغانٍ منشورة بعد. غيّر حالة الأغنية إلى «منشورة» داخلها.","Kamu belum punya lagu yang dirilis. Ubah status lagu menjadi Dirilis di dalam lagu.","Tu n’as pas encore de chanson publiée. Passe son statut à Publiée dans la chanson."],
 link:["Tu enlace","Your link","你的链接","رابطك","Tautanmu","Ton lien"],
@@ -7451,15 +7454,22 @@ function embedOf(u){
   let x;try{x=new URL(u)}catch(e){return null}
   const h=x.hostname.replace(/^www\./,""),P=x.pathname;let m;
   if(h==="open.spotify.com"&&(m=P.match(/^\/(?:intl-[a-z-]+\/)?(track|album|playlist|artist|episode|show)\/([A-Za-z0-9]{10,40})/)))
-    return {src:`https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator&theme=0`,h:m[1]==="track"||m[1]==="episode"?152:352,k:"Spotify"};
+    return {src:`https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator&theme=0`,h:m[1]==="track"||m[1]==="episode"?152:352,k:"Spotify",t:m[1],open:`https://open.spotify.com/${m[1]}/${m[2]}`};
   if(h==="youtu.be"&&(m=P.match(/^\/([A-Za-z0-9_-]{6,20})/)))return {src:`https://www.youtube-nocookie.com/embed/${m[1]}`,r:"16/9",k:"YouTube"};
   if(/^(m\.|music\.)?youtube\.com$/.test(h)){const id=x.searchParams.get("v")||((P.match(/^\/(?:shorts|embed|live)\/([A-Za-z0-9_-]{6,20})/)||[])[1]);if(id&&/^[A-Za-z0-9_-]{6,20}$/.test(id))return {src:`https://www.youtube-nocookie.com/embed/${id}`,r:"16/9",k:"YouTube"}}
   if(h==="music.apple.com"&&/^\/[a-z]{2}\/(album|song|playlist|artist|music-video)\/[\w%.\-]+\/[\w.\-]+$/i.test(P)){const i=x.searchParams.get("i");return {src:`https://embed.music.apple.com${P}${i&&/^\d+$/.test(i)?"?i="+i:""}`,h:(i||/\/song\//.test(P))?175:450,k:"Apple Music"}}
   if(h==="soundcloud.com"||h==="m.soundcloud.com"){if(/^\/[\w-]+\/[\w-]+(\/sets\/[\w-]+|\/[\w-]+)?\/?$/.test(P)||/^\/[\w-]+\/[\w-]+\/?$/.test(P))return {src:`https://w.soundcloud.com/player/?url=${encodeURIComponent("https://soundcloud.com"+P)}&color=%23f0b46a&auto_play=false&visual=false&show_comments=false`,h:166,k:"SoundCloud"}}
   return null;
 }
-const frame=e=>`<iframe src="${E(e.src)}" title="${E(e.k)}" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups" style="${e.r?`aspect-ratio:${e.r};height:auto`:`height:${e.h}px`}"></iframe>`;
-const playerHTML=u=>{const e=embedOf(u);return e?`<div class="card pubm">${frame(e)}</div>`:`<a class="card pubml" href="${E(u)}" target="_blank" rel="noopener noreferrer nofollow">${icn("globe")}<span class="sm1"><b>${E(hostOf(u))}</b><span class="mut">${E(px("listen"))} ${E(hostOf(u))}</span></span>${icn("next","flip")}</a>`};
+const frame=e=>`<iframe src="${E(e.src)}" title="${E(e.k)}" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox${e.open?" allow-forms allow-storage-access-by-user-activation":""}" style="${e.r?`aspect-ratio:${e.r};height:auto`:`height:${e.h}px`}"></iframe>`;
+/* Spotify decide si su reproductor suena entero: solo con sesión iniciada y
+   donde el navegador le deja verla (en iPhone casi nunca). El botón lleva a la
+   canción en Spotify, y al volver se recarga el recuadro por si ya hay sesión. */
+const spFoot=e=>`<div class="spfoot"><a class="pill" data-sp="1" href="${E(e.open)}" target="_blank" rel="noopener noreferrer">${socSvg("sp")}<span>${E(px(e.t==="track"?"spFull":"spOpen"))}</span></a><p class="mut">${E(px("spNote"))}</p></div>`;
+let spBack=false;
+document.addEventListener("click",ev=>{if(ev.target.closest&&ev.target.closest("[data-sp]"))spBack=true},true);
+document.addEventListener("visibilitychange",()=>{if(document.hidden||!spBack)return;spBack=false;document.querySelectorAll('.pubm iframe[src^="https://open.spotify.com/embed/"]').forEach(f=>{f.src=f.src})});
+const playerHTML=u=>{const e=embedOf(u);return e?`<div class="card pubm">${frame(e)}</div>${e.open?spFoot(e):""}`:`<a class="card pubml" href="${E(u)}" target="_blank" rel="noopener noreferrer nofollow">${icn("globe")}<span class="sm1"><b>${E(hostOf(u))}</b><span class="mut">${E(px("listen"))} ${E(hostOf(u))}</span></span>${icn("next","flip")}</a>`};
 const HEX="#f0b46a";
 function lyricHTML(tx,rx){
   return String(tx||"").replace(/\r/g,"").split("\n").map((ln,i)=>{
