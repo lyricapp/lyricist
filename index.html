@@ -7857,10 +7857,17 @@ const EMB={
     play(w,m){w({command:m._go?"resume":"play"});m._go=1},pause:w=>w({command:"pause"}),seek:(w,t)=>w({command:"seek",timestamp:Math.floor(t)})}};
 let emb=null;
 function emEnd(){const m=emb;if(!m)return;emb=null;m._off();m.paused=true;if(XT===m)xEnd();if(mOwn===m)mOwn=null}
+/* iPhone: el sonido del sistema queda libre antes de que se toque YouTube. Si la app
+   ha sonado antes, su sesión sigue en exclusiva y corta el vídeo nada más arrancar. */
+function sonLibre(){
+  try{if(playing)pause();dmStop();lyricAuFree()}catch(e){}
+  if(XT)xEnd(true);if(mOwn&&mOwn!==bel){try{mOwn.pause()}catch(e){}mOwn=null}
+  clearTimeout(mArmT);engWarm(false);if(mSes)try{mSes.metadata=null;mSig=""}catch(e){}
+  if(!TK.rec&&!TK.stream&&!TK.ask)audSes("auto")}
 function emOwn(f,e,s,go){
   emEnd();const D=EMB[e.k];if(!D)return;
   /* fijo desde el principio: al tocarlo no se mueve nada a su alrededor */
-  if(ytPuro(e)){f.closest(".pldk").classList.add("fijo");if(go&&XT)xEnd(true);return}
+  if(ytPuro(e)){f.closest(".pldk").classList.add("fijo");sonLibre();return}
   const m=new EventTarget(),k=f.closest(".pldk"),w=o=>{try{f.contentWindow.postMessage(D.raw?o:JSON.stringify(o),"*")}catch(x){}};
   let cur=0,at=0,vo=1,mu=false,ra=1,live=false,n=0,pt=0;const fire=x=>m.dispatchEvent(new Event(x));
   Object.assign(m,{_ext:1,paused:true,duration:NaN,loop:false,readyState:4,_xt:{name:s.title||e.k,cover:s.cover||"",genre:s.genre||""},
@@ -9735,7 +9742,7 @@ async function playBeat(b,list){
   mediaOwn(a,a._xt.name);["play","pause","ended"].forEach(k=>a.addEventListener(k,()=>{if(a===AU.a)auSync()}));
   a.play().catch(()=>{if(a===AU.a)auSync()});
 }
-window.lyricPlayAu=playBeat;window.lyricAuNow=id=>AU.a&&AU.id===id?AU.a:null;window.lyricAuSync=()=>auSync();window.lyricAuPause=()=>{if(AU.a&&!AU.a.paused)AU.a.pause()};
+window.lyricPlayAu=playBeat;window.lyricAuFree=()=>{const a=AU.a;AU.tk=(AU.tk||0)+1;AU.a=AU.id=null;if(a){a.pause();a.removeAttribute("src");a.load()}auSync()};window.lyricAuNow=id=>AU.a&&AU.id===id?AU.a:null;window.lyricAuSync=()=>auSync();window.lyricAuPause=()=>{if(AU.a&&!AU.a.paused)AU.a.pause()};
 const beatUrl=async path=>{try{if(window.cxSign)return await window.cxSign("beats",path)}catch(e){}return""};
 async function importBeat(b){
   msg(tx("loading"));
