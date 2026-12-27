@@ -5336,10 +5336,11 @@ function slotLoop(){
   const tg2=id||aid?[...(M.get("s:"+id)||[]),...(M.get("f:"+fid)||[]),...(M.get("a:"+aid)||[])]:[];
   /* Solo opacidad y escala: la luz ya está dibujada y no se vuelve a pintar. slL sube rápido y baja
      despacio, para que cada golpe se vea: i es el calor de todo el contorno y b el filo, que crece
-     con el golpe; u, la brasa entre el óxido, que prende con la fuerza (slH) y se enfría despacio. Al parar se enfría sola (transición en el CSS). */
+     con el golpe; u, la brasa entre el óxido, que prende con la fuerza (slH) y se enfría despacio; s, el desgaste
+     del filo, fijo. Al parar se enfría sola (transición en el CSS). */
   slL+=(slV-slL)*(slV>slL?.6:.13);{const h=Math.max(0,Math.min(1,(slL-.5)/.38));slH+=(h-slH)*(h>slH?.35:.075)}
   const lz=(el,v)=>{if(el._lv===v)return;el._lv=v;const off=v==="0";el._b.style.opacity=off?0:(slR*(.08+.92*Math.pow(slL,1.5))).toFixed(2);
-    if(off&&!el._k)return;if(!el._k){el._k=el.appendChild(document.createElement("b"));el._q=el.appendChild(document.createElement("u"))}el._q.style.opacity=off?0:(slR*slH).toFixed(2);el._k.style.opacity=off?0:slR.toFixed(2);if(!off)el._k.style.transform=`scale(${(.5+slL*.5).toFixed(2)},${(.3+slL*.7).toFixed(2)})`},lv=slR.toFixed(2)+slL.toFixed(2)+slH.toFixed(2);
+    if(off&&!el._k)return;if(!el._k){el._k=el.appendChild(document.createElement("b"));el._q=el.appendChild(document.createElement("u"));el.appendChild(document.createElement("s"))}el._q.style.opacity=off?0:(slR*slH).toFixed(2);el._k.style.opacity=off?0:slR.toFixed(2);if(!off)el._k.style.transform=`scale(${(.5+slL*.5).toFixed(2)},${(.3+slL*.7).toFixed(2)})`},lv=slR.toFixed(2)+slL.toFixed(2)+slH.toFixed(2);
   slotLoop.live.forEach(el=>{if(!tg2.includes(el)){el.classList.remove("live");lz(el,"0")}});
   tg2.forEach(el=>{if(!el.classList.contains("live"))el.classList.add("live");lz(el,lv)});
   slotLoop.live=tg2;
