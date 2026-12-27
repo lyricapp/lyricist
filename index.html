@@ -2672,7 +2672,8 @@ function start(){
   if(!vid.hidden){vsync();vid.play().catch(()=>{})}
   pUI();tick();
 }
-function trEnd(){const R=abR();if(R&&playing){seekTo(R.a);if(!src)natPlay();abRun();return}if(live)bel.pause();stopSrc();playing=false;pos=0;pposSave();vid.pause();pUI();mediaMeta()}
+function trEnd(){const R=abR();if(R&&playing){seekTo(R.a);if(!src)natPlay();abRun();return}if(live)bel.pause();stopSrc();playing=false;pos=0;pposSave();vid.pause();pUI();mediaMeta();
+  const nx=PQ&&!stud?PQ.ids[PQ.ids.indexOf(curId)+1]:"";if(nx&&PQ.ids.includes(curId))loadTrack(nx,false,true)}
 /* si el sistema para o reanuda el audio (llamada, auriculares, pantalla bloqueada), la app lo refleja */
 bel.addEventListener("pause",()=>{if(playing&&!src&&bel.paused&&!bel.ended){if(performance.now()-abE<400){natPlay();return}pause()}});
 bel.addEventListener("play",()=>{if(!playing&&!stud&&buf&&!bel.paused){pos=natNow();playing=true;mediaMeta();pUI();tick()}});
@@ -2775,7 +2776,7 @@ function xSync(){
   fit();
 }
 /* pistas entre las que saltar: los beats de la canción o, si solo hay uno, la biblioteca */
-function trackList(){const s=curSong2(),a=s?s.beats.filter(Boolean):[];return a.length>1?a:S.lib.filter(x=>x.kind!=="take"&&!x.del).map(x=>x.id)}
+function trackList(){if(PQ&&PQ.ids.length>1&&PQ.ids.includes(curId))return PQ.ids;const s=curSong2(),a=s?s.beats.filter(Boolean):[];return a.length>1?a:S.lib.filter(x=>x.kind!=="take"&&!x.del).map(x=>x.id)}
 let stepGo=false;
 async function stepTrack(d){
   if(d<0&&buf&&now()>3){seekTo(0);return}
@@ -3033,6 +3034,7 @@ function cvc(s){const u=cov(s);let c=CVX.get(u);if(c)return c;c="cvx"+CVX.size;C
     cvSh.sheet.insertRule("."+c+"{background-image:url(\""+String(u).replace(/["\\\n]/g,"\\$&")+"\")!important}",cvSh.sheet.cssRules.length)}catch(e){console.error(e)}
   return c}
 function pUI(){
+  tpSync();
   pl.hidden=!curId;if(pl.hidden){pst="";return}
   const bub=!!S.bub;
   pl.classList.toggle("bub",bub);pl.classList.toggle("dock",S.dock&&!bub);pl.classList.toggle("mini",!!S.mini&&!bub);
@@ -3252,6 +3254,32 @@ async function upload(e){
 }
 function assign(id){song().beats[mslot]=id;V.pw=mslot;touch();V.modal=false;render();loadTrack(id)}
 function pickTrack(id){V.modal=false;render();loadTrack(id)}
+/* Escuchar desde la tarjeta: la portada de la canción, el icono de la carpeta o el botón del
+   beat suenan en el reproductor sin abrir nada. Una carpeta suena entera, una pista tras otra. */
+const TPT=[["Escuchar","Play","播放","تشغيل","Putar","Écouter"],["Pausar","Pause","暂停","إيقاف مؤقت","Jeda","Pause"]];
+let PQ=null;
+const inLib=id=>!!id&&S.lib.some(x=>x.id===id&&!x.del);
+const tpIds=k=>{const i=k.indexOf(":"),w=k.slice(0,i),v=k.slice(i+1);
+  if(w==="l")return[v];
+  if(w==="s"){const s=S.songs.find(x=>x.id===v);return s?s.beats.filter(inLib):[]}
+  if(w==="f")return[...new Set(sortS(S.songs.filter(x=>v==="none"?!x.folder:x.folder===v)).map(x=>x.beats.find(inLib)).filter(Boolean))];
+  return S.lib.filter(x=>x.folder===v&&!x.del).map(x=>x.id)};
+const tpCur=k=>/^a?f:/.test(k)?!!PQ&&PQ.k===k&&PQ.ids.includes(curId):tpIds(k).includes(curId);
+const tpOn=k=>!!playing&&tpCur(k);
+const tpLab=(on,n)=>TPT[on?1:0][L]+(n?": "+n:"");
+/* cls y st son los de la baldosa de siempre; sin nada que escuchar se queda como estaba */
+function tpBtn(k,name,cls,st,alt){
+  if(!tpIds(k).length)return `<span class="tile ${cls}"${st?` style="${st}"`:""}>${alt||""}</span>`;
+  const on=tpOn(k);return `<span class="tile tpl ${cls}"${st?` style="${st}"`:""} data-a="cardplay" data-v="${esc(k)}" data-n="${esc(name)}" role="button" tabindex="0" aria-label="${esc(tpLab(on,name))}"><i class="tpi">${ic(on?"pause":"play")}</i></span>`}
+let tpSig="";
+function tpSync(){const g=(playing?1:0)+"|"+curId+"|"+(PQ?PQ.k:"");if(g===tpSig)return;tpSig=g;
+  document.querySelectorAll('[data-a="cardplay"],[data-a="play1"]').forEach(b=>{const p1=b.dataset.a==="play1",on=tpOn(p1?"l:"+b.dataset.v:b.dataset.v);
+    (p1?b:b.firstElementChild).innerHTML=ic(on?"pause":"play");b.setAttribute("aria-label",tpLab(on,b.dataset.n))})}
+function tpGo(k){
+  if(tpCur(k)&&(buf||playing)){playing?pause():start();return}
+  const ids=tpIds(k);if(!ids.length)return;
+  PQ=/^a?f:/.test(k)?{k,ids}:null;return loadTrack(ids[0],false,true)}
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches(".tpl")){e.preventDefault();e.stopPropagation();e.target.click()}},true);
 
 /* ---------- Pantallas ---------- */
 const NAV=[["home","home","compose"],["covers","image","covers"],null,["web","lib","library"],["artist","user","profile"]];
@@ -3313,7 +3341,7 @@ function missBlock(s){const stt=+((s.info||{}).status)||0,si=structInfo(s),hb=(s
 function srow(s){const l=S.lib.find(x=>x.id===s.beats.find(Boolean)),c=s.color||"#f0b46a",stt=+((s.info||{}).status)||0,si=structInfo(s),tk=(s.takes||[]).length,seg=[`<span class="lst" style="color:${STC[stt]}">${fase(stt)}</span>${esc(t("st"+stt))}`];
   if(l&&l.bpm)seg.push(l.bpm+" BPM");if(l&&l.key)seg.push(esc(l.key));if(tk)seg.push(`${ic("mic")}×${tk}${(s.takes||[]).some(k=>k.chosen)?ic("star"):""}`);
   if(si.parts.length)seg.push(esc(si.parts.slice(0,3).map(p=>p.label+(p.n>1?" ×"+p.n:"")).join(" · ")));if(qLyric(s))seg.push(esc(t("inLyric")));
-  return `<div class="li lrow" data-a="open" data-id="${s.id}" data-ro="s:${s.id}" role="button" aria-label="${esc(s.title||t("untitled"))}"><span class="slot" style="--sc:${c}"><i></i></span><span class="tile cvi ${cvc(s)}"></span><span class="sm1"><b>${esc(s.title||t("untitled"))}</b><span class="mut">${seg.join(" · ")}</span></span><span class="mut ldt sdt">${esc(relS(s.updated))}</span></div>`}
+  return `<div class="li lrow" data-a="open" data-id="${s.id}" data-ro="s:${s.id}" role="button" aria-label="${esc(s.title||t("untitled"))}"><span class="slot" style="--sc:${c}"><i></i></span>${tpBtn("s:"+s.id,s.title||t("untitled"),"cvi "+cvc(s))}<span class="sm1"><b>${esc(s.title||t("untitled"))}</b><span class="mut">${seg.join(" · ")}</span></span><span class="mut ldt sdt">${esc(relS(s.updated))}</span></div>`}
 const listWrap=Ls=>V.view==="list"?`<div class="card lwrap">${Ls.map(srow).join("")}</div>`:Ls.map(scard).join("");
 function qfCur(){if(V.qf==="dorm")return"dorm";if(V.st==="1"&&!V.aud)return"prog";if(V.st==="3"&&!V.aud)return"pub";if(V.aud==="take"&&V.st==="")return"take";if(V.aud==="nobeat"&&V.st==="")return"nobeat";if(!V.st&&!V.aud)return"all";return""}
 function qfApply(k,toggle){const off=toggle&&qfCur()===k&&k!=="all";
@@ -4881,7 +4909,7 @@ function moodModal(m){
 /* ---------- v27: carpetas físicas ---------- */
 function foldersCard(){
   const row=(id,name,c,k,tg,ro)=>{const L=S.songs.filter(s=>id==="none"?!s.folder:s.folder===id),n=L.length,p=Math.min(3,n),pg=L.filter(s=>(+((s.info||{}).status)||0)===1).length,dn=L.filter(s=>(+((s.info||{}).status)||0)>=2).length,mx=n?Math.max(...L.map(s=>s.updated||0)):0,pct=n?Math.round(dn/n*100):0,tl=tg&&lbl(tg);
-    return `<button class="fld${n?"":" emp"}" data-a="fopen" data-v="${id}"${ro===false?"":` data-ro="f:${id}"`} style="--fc:${c};--fa:${c}66;--fb:${c}22"><span class="fbk"></span>${[...Array(p)].map((_,i)=>`<span class="fpp p${i}"></span>`).join("")}<span class="ffr"><span class="slot" style="--sc:${tg||c}"><i></i></span><span class="tile">${ic(k)}</span><span class="sm1"><span class="fnm"><b class="tnm">${esc(name)}</b>${tl?`<span class="ftg"><i style="background:${tg}"></i>${esc(tl)}</span>`:""}</span><span class="mut fsub">${n} ${n===1?t("oneSong"):t("songs")}${n?` · ${pg} ${t("st1").toLowerCase()} · ${dn} ${(dn===1?t("st2"):t("stDone")).toLowerCase()}`:""}</span>${n?`<span class="fmeta"><span class="fprog" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="mut fdate">${esc(relT(mx))}</span></span>`:""}</span>${ic("next","flip")}</span></button>`};
+    return `<button class="fld${n?"":" emp"}" data-a="fopen" data-v="${id}"${ro===false?"":` data-ro="f:${id}"`} style="--fc:${c};--fa:${c}66;--fb:${c}22"><span class="fbk"></span>${[...Array(p)].map((_,i)=>`<span class="fpp p${i}"></span>`).join("")}<span class="ffr"><span class="slot" style="--sc:${tg||c}"><i></i></span>${tpBtn("f:"+id,name,"","",ic(k))}<span class="sm1"><span class="fnm"><b class="tnm">${esc(name)}</b>${tl?`<span class="ftg"><i style="background:${tg}"></i>${esc(tl)}</span>`:""}</span><span class="mut fsub">${n} ${n===1?t("oneSong"):t("songs")}${n?` · ${pg} ${t("st1").toLowerCase()} · ${dn} ${(dn===1?t("st2"):t("stDone")).toLowerCase()}`:""}</span>${n?`<span class="fmeta"><span class="fprog" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="mut fdate">${esc(relT(mx))}</span></span>`:""}</span>${ic("next","flip")}</span></button>`};
   return `<div class="row" style="justify-content:space-between;margin:0 0 10px"><b>${t("folders")}</b><button class="pill" data-a="newfolder">${ic("plus")}${t("newfolder")}</button></div><div class="fsc">`+S.folders.map(f=>row(f.id,f.name,f.color||"#f0b46a","folder",f.tag)).join("")+(cnt("none")?row("none",t("none"),"#a1968b","folder","",false):"")+`</div>`+(S.folders.length?"":`<p class="mut" style="margin:-4px 0 6px">${t("noSFolders")}</p>`);
 }
 function foldPhys(){
@@ -4913,7 +4941,7 @@ function lyricPreview(s){
 function scard(s){
   const o=V.open===s.id,l=S.lib.find(x=>x.id===s.beats.find(Boolean)),c=s.color||"#f0b46a",stt=+((s.info||{}).status)||0;
   const meta=[s.folder?fname(s.folder):"",l&&l.key,l&&l.bpm?l.bpm+" BPM":"",l&&l.dur?fmt(l.dur):""].filter(Boolean).join(" · ")||`${s.sheets.length} ${t("sheet")}`;
-  return `<div class="card glass${o?" on":""} hc" data-a="tog" data-id="${s.id}" data-ro="s:${s.id}" style="--tc:${c}">${s.cover?`<span class="cbw"><i class="${cvc(s)}"></i></span>`:""}<span class="slot" style="--sc:${c}"><i></i></span><div class="sh"><span class="tile cvi ${cvc(s)}"></span><span class="sm1"><span class="sttl">${esc(s.title||t("untitled"))}</span><span class="mut">${esc(meta)}</span>${smeta(s)}${sigRow(s)}</span><span class="badge" style="color:${STC[stt]};background:${STC[stt]}24">${fase(stt)}${t("st"+stt)}</span></div>
+  return `<div class="card glass${o?" on":""} hc" data-a="tog" data-id="${s.id}" data-ro="s:${s.id}" style="--tc:${c}">${s.cover?`<span class="cbw"><i class="${cvc(s)}"></i></span>`:""}<span class="slot" style="--sc:${c}"><i></i></span><div class="sh">${tpBtn("s:"+s.id,s.title||t("untitled"),"cvi "+cvc(s))}<span class="sm1"><span class="sttl">${esc(s.title||t("untitled"))}</span><span class="mut">${esc(meta)}</span>${smeta(s)}${sigRow(s)}</span><span class="badge" style="color:${STC[stt]};background:${STC[stt]}24">${fase(stt)}${t("st"+stt)}</span></div>
   ${!o?lyricPreview(s):""}
   ${o?`<div class="scx${V.jo===s.id?" jo":""}">${missBlock(s)}<div class="row cdots">${dots2("scol",s.id,s.color,"s")}${s.color&&lbl(s.color)?`<span class="mut">${esc(lbl(s.color))}</span>`:""}</div><div class="row"><select data-c="smove" data-id="${s.id}" aria-label="${t("folders")}"><option value="">${t("none")}</option>${S.folders.map(x=>`<option value="${x.id}"${x.id===s.folder?" selected":""}>${esc(x.name)}</option>`).join("")}</select><button class="ib sm" data-a="sdup" data-id="${s.id}" aria-label="${t("duplicate")}">${ic("copy")}</button><button class="ib sm" data-a="scopy" data-id="${s.id}" aria-label="${t("copyAct")}">${ic("layers")}</button><button class="ib sm${V.clip&&V.clip.id===s.id&&V.clip.mode==="cut"?" on":""}" data-a="scut" data-id="${s.id}" aria-label="${t("cutAct")}">${ic("scissors")}</button><button class="ib" data-lp="del:song:${s.id}" aria-label="${t("holdToDelete")}">${ic("trash")}</button></div><div class="row scxa">${window.pcInviteBtn?pcInviteBtn(s):""}<button class="pri" data-a="open" data-id="${s.id}">${t("open")}</button></div></div>`:""}</div>`;
 }
@@ -5598,7 +5626,7 @@ const AFPAL=["#8fb6d8","#d8a1a1","#a1c9a1","#d8c58f","#d8b48f","#d8a1c0"];
 const acnt=f=>S.lib.filter(l=>f==="none"?(!l.folder&&!inSong(l.id)):l.folder===f).length;
 function audioFoldersCard(){
   const row=(id,name,c)=>{const its=S.lib.filter(l=>l.folder===id),n=acnt(id),p=Math.min(3,n);
-    return `<button class="fld sm${n?"":" emp"}" data-a="afopen" data-v="${id}" data-ro="af:${id}" style="--fc:${c};--fa:${c}66;--fb:${c}22"><span class="fbk"></span>${its.slice(0,p).map((l,i)=>`<span class="fpp fpa p${i}" style="--pc:${l.color||c}">${awave(l)}</span>`).join("")}<span class="ffr"><span class="slot" style="--sc:${c}"><i></i></span><span class="tile">${ic("wave")}</span><span class="sm1"><b class="tnm">${esc(name)}</b><span class="mut">${n} ${n===1?t("oneAudio"):t("audios")}</span></span>${ic("next","flip")}</span></button>`};
+    return `<button class="fld sm${n?"":" emp"}" data-a="afopen" data-v="${id}" data-ro="af:${id}" style="--fc:${c};--fa:${c}66;--fb:${c}22"><span class="fbk"></span>${its.slice(0,p).map((l,i)=>`<span class="fpp fpa p${i}" style="--pc:${l.color||c}">${awave(l)}</span>`).join("")}<span class="ffr"><span class="slot" style="--sc:${c}"><i></i></span>${tpBtn("af:"+id,name,"","",ic("wave"))}<span class="sm1"><b class="tnm">${esc(name)}</b><span class="mut">${n} ${n===1?t("oneAudio"):t("audios")}</span></span>${ic("next","flip")}</span></button>`};
   return `<div class="row" style="justify-content:space-between;margin:14px 0 10px"><b>${t("audFolders")}</b><button class="pill" data-a="newafolder">${ic("plus")}${t("newAudioFolder")}</button></div><div class="fsc afsc">`+S.libFolders.map(f=>row(f.id,f.name,f.color||"#8fb6d8")).join("")+`</div>`+(S.libFolders.length?"":`<p class="mut" style="margin:-4px 0 6px">${t("noAFolders")}</p>`);
 }
 function ungroupedCard(){
@@ -5611,7 +5639,7 @@ function afChip(l){
   return `<div class="row afpk">${b("",t("ungrouped"),"")}${S.libFolders.map(f=>b(f.id,f.name,f.color||"#8fb6d8")).join("")}<button class="pill xs" data-a="afnew" data-id="${l.id}">${ic("plus")}${t("newAudioFolder")}</button></div><div class="row afpk">${dots("lcol",l.id,l.color)}</div>`;
 }
 function libRowG(l){
-  return `<div class="li" data-ro="l:${l.id}"><span class="tile" style="background:var(--surf2);color:var(--ac)">${l.color?`<i class="dotm" style="background:${l.color}"></i>`:""}${ic(l.video?"video":"wave")}</span><span class="sm1"><b>${esc(l.name)}</b><span class="mut">${l.bpm||"–"} BPM · ${esc(l.key||"–")}${l.dur?" · "+fmt(l.dur):""}</span></span><button class="sm ib" data-a="play1" data-v="${l.id}" aria-label="${t("use")}">${ic("play")}</button><button class="ib" data-a="aftoggle" data-v="${l.id}" aria-label="${t("moveTo")}">${ic("folder")}</button><button class="ib" data-a="ldel" data-v="${l.id}" aria-label="${t("del")}">${ic("trash")}</button></div>${afChip(l)}`;
+  return `<div class="li" data-ro="l:${l.id}"><span class="tile" style="background:var(--surf2);color:var(--ac)">${l.color?`<i class="dotm" style="background:${l.color}"></i>`:""}${ic(l.video?"video":"wave")}</span><span class="sm1"><b>${esc(l.name)}</b><span class="mut">${l.bpm||"–"} BPM · ${esc(l.key||"–")}${l.dur?" · "+fmt(l.dur):""}</span></span><button class="sm ib" data-a="play1" data-v="${l.id}" data-n="${esc(l.name)}" aria-label="${esc(tpLab(tpOn("l:"+l.id),l.name))}">${ic(tpOn("l:"+l.id)?"pause":"play")}</button><button class="ib" data-a="aftoggle" data-v="${l.id}" aria-label="${t("moveTo")}">${ic("folder")}</button><button class="ib" data-a="ldel" data-v="${l.id}" aria-label="${t("del")}">${ic("trash")}</button></div>${afChip(l)}`;
 }
 function libListG(items){return items.length?items.map(libRowG).join(""):`<p class="mut">${t("libempty")}</p>`}
 function audioFolderV(){
@@ -6223,7 +6251,7 @@ location.reload()},
   lib:()=>{V.modal="play";modal()},
   mclose:()=>{if(TK.rec)recStop();stopTake();const lb=V.modal==="labels"||V.modal==="te"||V.modal==="ctx"||V.modal==="fadd";PH=null;V.modal=false;modal();if(lb)render()},
   use:(id,v)=>V.modal==="slot"?assign(v):pickTrack(v),
-  play1:(id,v)=>pickTrack(v),
+  play1:(id,v)=>{if(V.modal){V.modal=false;render()}return tpGo("l:"+v)},cardplay:(id,v)=>tpGo(v),
   ldel:(id,v)=>{const l=S.lib.find(x=>x.id===v);if(!l)return;const links=[];S.songs.forEach(s=>s.beats.forEach((b,i)=>{if(b===v)links.push([s.id,i])}));S.lib=S.lib.filter(x=>x.id!==v);S.songs.forEach(s=>s.beats=s.beats.map(b=>b===v?null:b));if(S.last===v)S.last=null;if(curId===v){pause();curId=null;buf=null;peaks=[]}const e=toTrash("audio",l,{links});save();render();msg(t("movedTrash"),()=>restoreTrash(e.id))},
   cved:(id,v)=>copen(v||C.pre),
   cvt:(id,v)=>{if(CE)CE.tab(v)},
