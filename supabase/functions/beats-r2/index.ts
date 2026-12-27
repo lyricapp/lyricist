@@ -139,18 +139,16 @@ async function r2Fetch(method: string, key: string, query = "", body?: string, c
 
 // Estado y tamaño de un objeto. status 0 = no se pudo comprobar; quien
 // vaya a sobrescribir o borrar debe distinguirlo de un 404.
-async function head(key: string): Promise<{ status: number; size: number }> {
+// etag: huella del contenido que calcula R2 al recibir el archivo.
+async function head(key: string): Promise<{ status: number; size: number; etag: string }> {
   try {
     const r = await r2Fetch("HEAD", key);
     const size = Number(r.headers.get("content-length") ?? 0);
-    return { status: r.status, size: Number.isFinite(size) ? size : 0 };
+    const etag = (r.headers.get("etag") ?? "").replace(/^W\//, "").replace(/"/g, "").toLowerCase();
+    return { status: r.status, size: Number.isFinite(size) ? size : 0, etag };
   } catch {
-    return { status: 0, size: 0 };
+    return { status: 0, size: 0, etag: "" };
   }
-}
-
-async function exists(key: string): Promise<boolean> {
-  return (await head(key)).status === 200;
 }
 
 // Borra un objeto; 404 cuenta como borrado. false = sigue ahí o no consta.
@@ -678,6 +676,25 @@ async function handle(req: Request): Promise<Response> {
     return json({ ok: true, url: await presign("PUT", key, 900, contentType, size) });
   }
 
+  // Anota la huella de un beat ya subido. La lee de R2, no de la app, y no
+  // se puede cambiar después. Sin ella la base de datos no deja publicar.
+  // dup = ese audio ya lo publicó otra cuenta.
+  if (action === "seal") {
+    if (area !== "published" || !path.startsWith(uid + "/") || path.endsWith(".play.mp3") ||
+      path.split("/")[1]?.startsWith("song-")) return json({ error: "forbidden" }, 403);
+    const [main, play] = await Promise.all([head(key), head(`${key}.play.mp3`)]);
+    if (main.status === 404) return json({ error: "not_found" }, 404);
+    if (main.status !== 200 || !main.etag || main.size <= 0 || (play.status !== 200 && play.status !== 404)) {
+      return json({ error: "storage" }, 502);
+    }
+    const { data, error } = await admin.rpc("sellar_beat", {
+      p_user: uid, p_path: path, p_etag: main.etag,
+      p_play: play.status === 200 && play.etag ? play.etag : null, p_bytes: main.size,
+    });
+    if (error) return json({ error: "db" }, 502);
+    return json({ ok: true, dup: data === true });
+  }
+
   // Borrado en servidor: objeto y su copia de reproducción, liberando la
   // cuota de cada uno solo cuando R2 confirma su borrado (404 cuenta).
   if (action === "delete") {
@@ -706,8 +723,19 @@ async function handle(req: Request): Promise<Response> {
     const candidates = body.preferPlay && !path.endsWith(".play.mp3")
       ? [`${key}.play.mp3`, key]
       : [key];
+    // Un beat con huella solo suena si el archivo sigue siendo el mismo:
+    // cambiarlo después de publicarlo no sirve de nada.
+    let huella: { etag: string; play: string | null } | null = null;
+    if (area === "published" && !path.split("/")[1]?.startsWith("song-")) {
+      const { data, error } = await admin.from("beat_huellas").select("etag,play")
+        .eq("path", path.endsWith(".play.mp3") ? path.slice(0, -9) : path).maybeSingle();
+      if (error) return json({ error: "db" }, 502);
+      huella = data;
+    }
     for (const candidate of candidates) {
-      if (await exists(candidate)) {
+      const h = await head(candidate);
+      if (h.status === 200) {
+        if (huella && h.etag !== (candidate.endsWith(".play.mp3") ? huella.play : huella.etag)) continue;
         return json({ ok: true, url: await presign("GET", candidate, path.split("/")[1]?.startsWith("song-") ? TTL_SONG : TTL), play: candidate.endsWith(".play.mp3") });
       }
     }

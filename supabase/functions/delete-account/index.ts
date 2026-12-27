@@ -3,8 +3,10 @@
 // tablas y sus archivos, y al final su registro de acceso (auth.users).
 // Sin esta función, el borrado desde la app eliminaba los datos pero el
 // registro de acceso con Google quedaba en Supabase.
-// Solo actúa sobre el usuario del token recibido: nadie puede borrar la
-// cuenta de otra persona. SUPABASE_URL, SUPABASE_ANON_KEY y
+// Solo actúa sobre el usuario del token recibido. Única excepción: la
+// cuenta fundadora puede cerrar una con tres strikes en vigor y 14 días
+// desde el último; lo decide la base de datos (puede_cerrar_cuenta).
+// SUPABASE_URL, SUPABASE_ANON_KEY y
 // SUPABASE_SERVICE_ROLE_KEY los inyecta Supabase.
 //
 // Actualización 2026-12-19 (copia de audios en la nube): se añade el
@@ -138,7 +140,22 @@ Deno.serve(async (req) => {
   );
   const { data: { user } } = await userClient.auth.getUser();
   if (!user) return json({ error: "unauthorized" }, 401);
-  const uid = user.id;
+  let uid = user.id;
+  // Con «usuario» en la petición nunca se borra a quien llama.
+  // Una petición ilegible no borra nada.
+  let target: unknown;
+  try {
+    const text = await req.text();
+    target = text ? (JSON.parse(text) ?? {}).usuario : undefined;
+  } catch {
+    return json({ error: "bad_request" }, 400);
+  }
+  if (target !== undefined) {
+    if (typeof target !== "string" || !/^[0-9a-f-]{36}$/.test(target) || target === user.id) return json({ error: "forbidden" }, 403);
+    const { data, error } = await userClient.rpc("puede_cerrar_cuenta", { p_user: target });
+    if (error || data !== true) return json({ error: "forbidden" }, 403);
+    uid = target;
+  }
   const fails: string[] = [];
 
   // Archivos del usuario: collabs y beats publicados, y la copia privada
