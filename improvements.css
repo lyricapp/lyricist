@@ -2650,7 +2650,7 @@ body[data-view="settings"] .evpanel,body[data-view="settings"] .evform{
  --q1:#8f5b34;--q2:#9a5d29;--q3:rgba(146,94,55,.9);--q4:#8a4d1f;--q5:#7e461a;
  --w1:rgba(206,180,160,.95);--w2:rgba(168,135,111,.9);--w3:rgba(136,93,63,.9);
  --b1:rgba(98,54,27,.92);--b2:rgba(106,56,26,.9);--b3:rgba(132,72,26,.95);
- --lqO:#f58d3f;--lqW:min(100vw - 16px,560px);--lqOv:24px;
+ --lqO:#f58d3f;--lqW:min(100vw - 16px,560px);--lqOv:18px;
  --lqBlur:blur(22px) saturate(1.7)}
 /* cada modo con su tono: el oscuro es el de la referencia, el claro tira a miel y el gris a bronce */
 :root[data-theme="light"]{--lqM:#f3d6b8;--bt:#f4d3b2;
@@ -2759,7 +2759,10 @@ body.nonav #player.lqd .lqp #lqup{pointer-events:none}
  background:radial-gradient(130px 50px at 98% 104%,rgba(206,124,46,.55),transparent 74%),linear-gradient(90deg,var(--b1),var(--b2) 45%,var(--b3))!important;
  -webkit-backdrop-filter:var(--lqBlur)!important;backdrop-filter:var(--lqBlur)!important;
  box-shadow:0 18px 34px -18px rgba(40,16,2,.7),inset 0 0 0 1px rgba(224,156,96,.42),inset 0 -1.5px 1px rgba(255,186,112,.6),inset 0 1px 1px rgba(255,226,190,.35)!important}
-html:root body.lqon #bar .nav{padding-top:calc(var(--lqOv) + 9px)}
+/* la franja del nombre (25px) solo es de la barra con el reproductor oculto o en movimiento; con él fuera queda libre y la barra
+   es una cápsula entera, sin que nada cambie de sitio */
+html:root body.lqon #bar .nav{margin-top:25px;padding-top:8px}
+html:root body.lqon:is(.lqhid,.lqslot) #bar .nav{margin-top:0;padding-top:33px}
 #bar .nav .nb1{color:var(--bt);gap:3px;padding:0;font-weight:500;text-shadow:none}
 #bar .nav .nb1 span{font-size:.7rem;line-height:1.15}
 #bar .nav .nb1 .i{width:1.55rem;height:1.55rem;stroke-width:1.8;transform:none}
@@ -2847,8 +2850,8 @@ body.lqrest:not(.nonav) #bar .nav{opacity:1!important}
  -webkit-clip-path:inset(calc(100% - var(--nv,84px)) 0 0 0);
  clip-path:inset(calc(100% - var(--nv,84px)) 0 0 0)}
 body.lqon #bar::before{
- -webkit-clip-path:inset(calc(100% - var(--nv,84px) - var(--ph,122px) / 2 + var(--lqOv,24px)) 0 0 0);
- clip-path:inset(calc(100% - var(--nv,84px) - var(--ph,122px) / 2 + var(--lqOv,24px)) 0 0 0)}
+ -webkit-clip-path:inset(calc(100% - var(--nv,84px) - var(--ph,122px) / 2 + var(--lqOv,18px)) 0 0 0);
+ clip-path:inset(calc(100% - var(--nv,84px) - var(--ph,122px) / 2 + var(--lqOv,18px)) 0 0 0)}
 body.nonav.lqon #bar::before{
  -webkit-clip-path:inset(calc(100% - 8px - var(--sbot,0px) - var(--ph,122px) / 2) 0 0 0);
  clip-path:inset(calc(100% - 8px - var(--sbot,0px) - var(--ph,122px) / 2) 0 0 0)}
@@ -4077,19 +4080,21 @@ body.lqmv #player.lqd:not(.bub){transition:none!important}
    de sombra las recorta; entre ellas queda una junta de 1px y el canto de la barra recoge la luz justo debajo. */
 :root{--ar1:#fff0d2;--ar2:#d79a55;--ar3:#7a4a20;--ar4:#f3bf7c;--ran:rgba(16,6,1,.72);--fil:rgba(255,236,206,.2);--rec:rgba(10,4,0,.55)}
 :root[data-theme="gray"]{--ar1:#fbf4e2;--ar2:#b9a883;--ar3:#655a47;--ar4:#dccba4;--ran:rgba(12,9,9,.72);--rec:rgba(8,8,14,.5)}
-:root[data-theme="light"]{--ar1:#ffe9c4;--ar2:#bd7c34;--ar3:#7d4c1c;--ar4:#dc9f58;--ran:rgba(52,22,4,.6);--rec:rgba(92,54,20,.34)}
+:root[data-theme="light"]{--ar1:#ffe9c4;--ar2:#bd7c34;--ar3:#7d4c1c;--ar4:#dc9f58;--ran:rgba(52,22,4,.6);--rec:transparent}
 #player.lqd:not(.bub)::after,html:root[data-theme] #bar .nav::after,#lqlip::after{content:""!important;display:block!important;position:absolute;inset:0;z-index:4;border-radius:inherit;pointer-events:none;box-sizing:border-box;padding:2px;opacity:1;
  background:linear-gradient(90deg,rgba(255,244,222,.5),transparent 9%,transparent 91%,rgba(255,244,222,.34)),linear-gradient(180deg,var(--ar1),var(--ar2) 13px,var(--ar3) 52%,var(--ar2) calc(100% - 15px),var(--ar4));
  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.lqp::after{box-shadow:inset 0 0 0 3px var(--ran),inset 0 0 0 4px var(--fil),inset 0 4.5px 1px -.5px rgba(255,246,230,.42),inset 0 0 1px 7px rgba(255,208,146,.12)}
-#bar .nav,:root[data-theme="light"] #bar .nav,:root[data-theme="gray"] #bar .nav{box-shadow:inset 0 0 0 3px var(--ran),inset 0 0 0 4px var(--fil),inset 0 -14px 20px -14px rgba(0,0,0,.5),
- 0 3px 0 color-mix(in srgb,var(--ar3) 78%,#000),0 3px 0 1px var(--rec),0 0 26px -14px var(--texglow)!important}
-body #player.lqd:not(.bub):not(#_a){box-shadow:0 2px 0 color-mix(in srgb,var(--ar3) 78%,#000),0 3px 0 rgba(10,4,0,.85),0 0 0 1px var(--rec),0 -12px 26px -14px var(--texglow)!important}
+/* ranura y filo van arriba y se afinan por los lados; abajo no llegan: ahí solo quedan dos trazos, el aro y su grosor oscuro */
+:root{--gro:color-mix(in srgb,var(--ar3) 34%,#000)}
+.lqp::after{box-shadow:inset 0 .5px 0 2.5px var(--ran),inset 0 1px 0 3px var(--fil),inset 0 4.5px 1px -.5px rgba(255,246,230,.42)}
+#bar .nav,:root[data-theme="light"] #bar .nav,:root[data-theme="gray"] #bar .nav{box-shadow:inset 0 .5px 0 2.5px var(--ran),inset 0 1px 0 3px var(--fil),
+ 0 3px 0 var(--gro),0 0 0 1px var(--rec),0 0 26px -14px var(--texglow)!important}
+body #player.lqd:not(.bub):not(#_a){box-shadow:0 3px 0 var(--gro),0 0 0 1px var(--rec),0 -12px 26px -14px var(--texglow)!important}
 /* el labio de la barra: su mismo canto superior, que baja con la pieza posada y sube a cerrar la franja */
 #lqlip{position:fixed;height:80px;box-sizing:border-box;pointer-events:none;-webkit-clip-path:inset(0 0 calc(100% - 30px) 0);clip-path:inset(0 0 calc(100% - 30px) 0)}
 #lqlip[hidden]{display:none}
 /* el nombre de la pestaña espera quieto: el labio lo descubre y lo tapa */
-html:root[data-theme] body.lqmv:not(.nonav) #bar #lqtab{transform:translate(-50%,0);transition:none}
+html:root[data-theme] body.lqmv:not(.nonav) #bar #lqtab{transform:translate(-50%,0);transition:none!important}
 /* al entrar en una canción la barra se va: el nombre se va con ella */
 html:root[data-theme] body.nonav #bar #lqtab{transition:none}
 html:root[data-theme] body.lqmv #bar #lqtab.on i::after,body.lqmv #bar #lqtab i::after{opacity:0;animation:none;transition:none}
@@ -4344,7 +4349,7 @@ body #cved .xovb{padding:0!important}
   radial-gradient(4px 40% at calc(100% - 12px) 52%,rgba(255,232,200,.28),transparent);
  box-shadow:inset 0 0 0 1px var(--texframe2),inset 0 1.5px 1px rgba(255,246,230,.85),inset 0 -1.5px 1px rgba(255,200,124,.85),inset 0 0 1px 6.5px rgba(255,208,146,.17)}
 /* la densidad del borde va por debajo del texto y las teclas, para no apagarlos */
-.lqp::before{--den:inset 0 -12px 16px -7px rgba(255,180,92,.75),inset 0 0 0 6px rgba(22,7,1,.32),inset 0 0 24px 8px rgba(20,6,0,.42);box-shadow:var(--den),0 14px 24px -10px rgba(30,10,0,.7)}
+.lqp::before{--den:inset 0 -12px 16px -7px rgba(255,180,92,.75),inset 0 3px 0 3px rgba(22,7,1,.32),inset 0 0 24px 8px rgba(20,6,0,.42);box-shadow:var(--den),0 14px 24px -10px rgba(30,10,0,.7)}
 body:not(.nonav) .lqp::before{box-shadow:var(--den)}
 /* el cajón de atrás: la misma madera tras el cristal claro */
 #player.lqd .pb{background:radial-gradient(180px 60px at 14% -6%,rgba(255,232,202,.38),transparent 72%),var(--nogal) 30% 0/700px 328px,linear-gradient(180deg,rgba(38,15,4,.12),rgba(38,15,4,.26)),linear-gradient(104deg,var(--q4),var(--q5) 60%,var(--q4));
@@ -4594,7 +4599,7 @@ html:root[data-theme="light"] body[data-view="artist"] .pfg :is(.sar,.sah b){col
 /* --fl y --fb: largo del fundido arriba y abajo; --fz: desenfoque. En claro, más leves: el blanco sobre las tarjetas pesa más */
 html{--fl:22px;--fb:24px;--fz:7px}html:root[data-theme="light"]{--fl:13px;--fb:10px;--fz:4px}
 body{--fh:var(--nv,84px)}
-body.lqon{--fh:calc(var(--nv,84px) + var(--ph,122px) / 2 - var(--lqOv,24px))}
+body.lqon{--fh:calc(var(--nv,84px) + var(--ph,122px) / 2 - var(--lqOv,18px))}
 body.lqon.lqrest:not(.nonav){--fh:calc(var(--lqb,8px) + var(--ph,122px) / 2)}
 body.lqon:is(.lqhid,.lqslot):not(.nonav){--fh:var(--nv,84px)}
 body.nonav.lqon{--fh:calc(8px + var(--sbot,0px) + var(--ph,122px) / 2)}
