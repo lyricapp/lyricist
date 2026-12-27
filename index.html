@@ -7454,6 +7454,7 @@ reto:["En el reto de esta semana","In this week’s challenge","参加本周挑�
 near:["Artistas cerca de ti","Artists near you","你附近的艺术家","فنانون بالقرب منك","Artis di dekatmu","Artistes près de toi"],
 style:["Artistas de tu estilo","Artists in your style","与你风格相近的艺术家","فنانون بأسلوبك","Artis segaya denganmu","Artistes de ton style"],
 infl:["Comparten tus influencias","Share your influences","与你有相同灵感来源","يشاركونك مؤثراتك","Punya pengaruh yang sama","Partagent tes influences"],
+lis:["Escucha y lee","Listen and read","边听边读","استمع واقرأ","Dengar dan baca","Écoute et lis"],
 fresh:["Nuevas voces","New voices","新声音","أصوات جديدة","Suara baru","Nouvelles voix"],
 sim:["Artistas parecidos","Similar artists","相似的艺术家","فنانون مشابهون","Artis serupa","Artistes similaires"],
 fAll:["Todo","All","全部","الكل","Semua","Tout"],
@@ -7511,8 +7512,31 @@ async function expExtra(){
     const ch=(r2.data||[]).map(x=>x.id);if(ch.length){const r3=await c.from("challenge_entries").select("user_id").in("challenge_id",ch).limit(300);rtIds=new Set((r3.data||[]).map(x=>x.user_id))}}catch(e){}
   EXC.col=colIds;EXC.rt=rtIds;EXC.xt=Date.now();return{col:colIds,rt:rtIds};
 }
+/* Escucha y lee: canciones publicadas con letra que suenan aquí mismo, en el
+   reproductor oficial de su plataforma. La lista viaja sin letras; la letra se
+   pide al tocar una. Si falla, la sección no aparece y el resto sigue igual. */
+const LIS={t:0,l:[]};
+async function lisLoad(){
+  if(Date.now()-LIS.t<300000)return;const c=cli();if(!c||!navigator.onLine)return;
+  try{const r=await c.from("public_songs").select("user_id,song_id,title,cover,link,links").neq("link","").neq("lyrics","").order("updated_at",{ascending:false}).limit(24);if(r.error)return;
+    const L=(r.data||[]).map(x=>Object.assign(x,{k:[...new Set((Array.isArray(x.links)&&x.links.length?x.links:[x.link]).map(safeUrl).filter(u=>u&&embedOf(u)).map(u=>plOf(u).k))]})).filter(x=>x.k.length);
+    const m=new Map((EXC.list||[]).map(x=>[x.user_id,x])),no=[...new Set(L.map(x=>x.user_id).filter(u=>!m.has(u)))];
+    if(no.length){const q=await c.from("profiles").select("user_id,handle,name").in("user_id",no);(q.data||[]).forEach(x=>m.set(x.user_id,x))}
+    LIS.l=L.map(x=>Object.assign(x,{p:m.get(x.user_id)})).filter(x=>x.p&&x.p.handle);LIS.t=Date.now()}catch(e){}
+}
+const lisList=()=>LIS.l.filter(x=>!BLK.has(x.user_id));
+const lisSig=()=>lisList().map(x=>[x.user_id,x.song_id,x.title,x.k,(x.cover||"").length,x.p.name].join(":")).join(",");
+const lisHTML=()=>{const l=lisList();return l.length?`<section class="exs" data-k="lis"><div class="exh"><h3>${ex("lis")}</h3><span class="pcnt">${l.length}</span></div><div class="exr lisr">${l.map((x,i)=>`<button class="lisc" type="button" data-li="${i}"><i style="background-image:url(${okPh(x.cover)?x.cover:DEFCV})"></i><b>${E(x.title||t("untitled"))}</b><small>${E(x.p.name||"@"+x.p.handle)}</small><span aria-label="${E(x.k.map(k=>(PLN.find(z=>z.k===k)||{}).n||"").join(", "))}">${x.k.slice(0,4).map(socSvg).join("")}</span></button>`).join("")}</div></section>`:""};
+async function lisOpen(b,x){
+  if(b.dataset.w)return;b.dataset.w=1;b.setAttribute("aria-busy","true");
+  try{const c=cli(),[r,a]=await Promise.all([c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,link,links,dedicated_to,coauthor_handle,coauthor_name").eq("user_id",x.user_id).eq("song_id",x.song_id).maybeSingle(),
+      c.from("song_audio").select("path,dur,hidden").eq("user_id",x.user_id).eq("song_id",x.song_id).maybeSingle().then(v=>v&&!v.error&&v.data||null).catch(()=>null)]);
+    if(r.error||!r.data)throw 0;const so=r.data;if(a&&a.path&&!a.hidden)so.audio={path:a.path,dur:a.dur};so.by=x.p.name||"@"+x.p.handle;
+    const v=document.getElementById("expv");if(v&&!v.hidden)openLyric(so,HEX,lng()===3?"rtl":"",{owner:x.user_id,sid:so.song_id,title:so.title,handle:x.p.handle,name:x.p.name})
+  }catch(e){toast(px("fail"))}delete b.dataset.w;b.removeAttribute("aria-busy")}
+function lisBind(box){const l=lisList();box.querySelectorAll(".lisc").forEach(b=>b.onclick=()=>{const x=l[+b.dataset.li];if(x)lisOpen(b,x)})}
 function expFilter(list){const me=typeof UID!=="undefined"?UID:null;return (list||[]).filter(x=>x.user_id!==me&&x.account_type!=="listener"&&!BLK.has(x.user_id))}
-function expSig(all,colIds,rtIds){return all.map(x=>x.user_id+":"+(x.open_collab?1:0)+":"+(x.near_ok?1:0)+":"+(x.city||"")).join(",")+"|"+[...colIds].sort().join(",")+"|"+(rtIds?[...rtIds].sort().join(","):"-")+"|"+(window.evSigPart?window.evSigPart():"")}
+function expSig(all,colIds,rtIds){return all.map(x=>x.user_id+":"+(x.open_collab?1:0)+":"+(x.near_ok?1:0)+":"+(x.city||"")).join(",")+"|"+[...colIds].sort().join(",")+"|"+(rtIds?[...rtIds].sort().join(","):"-")+"|"+(window.evSigPart?window.evSigPart():"")+"|"+lisSig()}
 async function expRender(box){
   const A0=S.artist||{};
   const keep=!!box.querySelector(".exs,.exstart");
@@ -7526,7 +7550,7 @@ async function expRender(box){
     try{await blkEnsure()}catch(e){}
     const evP=(async()=>{try{if(window.evFetch)await window.evFetch()}catch(e){}})();
     const all=expFilter(await expProfiles());
-    const ex2=await expExtra();
+    const [ex2]=await Promise.all([expExtra(),lisLoad()]);
     await evP;
     const sig=expSig(all,ex2.col,ex2.rt);
     if(sig!==EXC.sig){EXC.sig=sig;const y=box.closest("#expv")?box.closest("#expv").scrollTop:0;expBuild(box,all,ex2.col,ex2.rt);const ev=box.closest("#expv");if(ev&&y)ev.scrollTop=y}
@@ -7555,20 +7579,21 @@ function expBuild(box,all,colIds,rtIds){
     <div class="extr nr"><span class="sm1"><b>${ex("near")}</b><small>${ex("nearOff")}</small></span><button class="exsw${A0.nearok?" on":""}" data-a="nearok" role="switch" aria-checked="${A0.nearok?"true":"false"}" aria-label="${E(ex("nearOn"))}"><i></i></button></div>
   </div></section>`;
   if(!all.length){
-    box.innerHTML=hero+(window.evBlockHTML?window.evBlockHTML():"")+`<div class="exstart"><div class="exhs">${icn("compass")}</div><b>${ex("stT")}</b><p>${ex("stD")}</p><button class="pill on" data-a="exinvite">${icn("share")}${ex("inv")}</button></div>`+tune;
+    box.innerHTML=hero+lisHTML()+(window.evBlockHTML?window.evBlockHTML():"")+`<div class="exstart"><div class="exhs">${icn("compass")}</div><b>${ex("stT")}</b><p>${ex("stD")}</p><button class="pill on" data-a="exinvite">${icn("share")}${ex("inv")}</button></div>`+tune;
   }else{
     const S2=[["collab",collab,ex("none")],["reto",reto||[],rtIds?ex("none"):ex("noRt")],["near",nearList,A0.nearok&&myC?ex("none"):""],["style",style||[],style?ex("none"):ex("needG"),goPb],["infl",infl||[],infl?ex("none"):ex("needI"),goPb],["fresh",fresh,ex("none")]];
     if(window.ix2Mentors)S2.push(["ment",ment,ex("none")]);
     const lab=k=>k==="ment"?(window.ix2MentorsT?ix2MentorsT():k):ex(k);
-    const chipsR=`<div class="exf" role="tablist"><button class="${window.__ev&&__ev.EV.filter==="ev"?"":"on"}" data-f="all">${ex("fAll")}</button>${window.evChipHTML?window.evChipHTML():""}${S2.filter(z=>z[1].length).map(z=>`<button data-f="${z[0]}">${E(lab(z[0]))}<span>${z[1].length}</span></button>`).join("")}</div>`;
+    const chipsR=`<div class="exf" role="tablist"><button class="${window.__ev&&__ev.EV.filter==="ev"?"":"on"}" data-f="all">${ex("fAll")}</button>${lisList().length?`<button data-f="lis">${ex("lis")}<span>${lisList().length}</span></button>`:""}${window.evChipHTML?window.evChipHTML():""}${S2.filter(z=>z[1].length).map(z=>`<button data-f="${z[0]}">${E(lab(z[0]))}<span>${z[1].length}</span></button>`).join("")}</div>`;
     const full=S2.filter(z=>z[1].length),empty=S2.filter(z=>!z[1].length&&z[3]);
-    box.innerHTML=chipsR+hero+(window.evBlockHTML?window.evBlockHTML():"")+full.map(z=>z[0]==="ment"?`<section class="exs" data-k="ment"><div class="exh"><h3>${E(lab("ment"))}</h3><span class="pcnt">${z[1].length}</span></div><div class="exr">${z[1].slice(0,16).map(card).join("")}</div></section>`:exRow(z[0],z[1],z[2])).join("")+empty.map(z=>exRow(z[0],z[1],z[2],"",`<button class="pill xs" ${z[3]}>${ex("tAdd")}</button>`)).join("")+tune;
+    box.innerHTML=chipsR+hero+lisHTML()+(window.evBlockHTML?window.evBlockHTML():"")+full.map(z=>z[0]==="ment"?`<section class="exs" data-k="ment"><div class="exh"><h3>${E(lab("ment"))}</h3><span class="pcnt">${z[1].length}</span></div><div class="exr">${z[1].slice(0,16).map(card).join("")}</div></section>`:exRow(z[0],z[1],z[2])).join("")+empty.map(z=>exRow(z[0],z[1],z[2],"",`<button class="pill xs" ${z[3]}>${ex("tAdd")}</button>`)).join("")+tune;
     box.querySelectorAll(".exf [data-f]").forEach(b=>b.onclick=()=>{const f=b.dataset.f;if(window.evChipTap&&window.evChipTap(f,box,b))return;box.querySelectorAll(".exf [data-f]").forEach(o=>o.classList.toggle("on",o===b));
-      box.querySelectorAll(".exs").forEach(sc=>sc.classList.toggle("exhide",f!=="all"&&sc.dataset.k!==f));box.querySelector(".exhero")&&box.querySelector(".exhero").classList.toggle("exhide",f!=="all");
+      box.querySelectorAll(".exs").forEach(sc=>sc.classList.toggle("exhide",f!=="all"&&sc.dataset.k!==f));{const l=box.querySelector(".lisr");if(l)l.classList.toggle("todo",f==="lis")}box.querySelector(".exhero")&&box.querySelector(".exhero").classList.toggle("exhide",f!=="all");
       const sc=box.querySelector(`.exs[data-k="${f}"]`)||box;const v=document.getElementById("expv");if(v)v.scrollTo({top:0,behavior:"smooth"})});
   }
   box.querySelectorAll(".exs").forEach(sc=>{const r=sc.querySelector(".exr");if(r&&_sl[sc.dataset.k])r.scrollLeft=_sl[sc.dataset.k]});
   try{window.evBind&&window.evBind(box)}catch(e){}
+  lisBind(box);
   box.querySelectorAll(".exk,.exch").forEach(b=>{
     b.addEventListener("pointerdown",e=>{const r=b.closest(".exr");b._pd={x:e.clientX,y:e.clientY,sl:r?r.scrollLeft:0}},{passive:true});
     b.onclick=e=>{const d=b._pd,r=b.closest(".exr");b._pd=null;
@@ -7604,7 +7629,7 @@ function openExplore(){
       res.querySelectorAll(".exch").forEach(b=>b.onclick=()=>openPub(b.dataset.h,false))}catch(e){if(my===seq)res.innerHTML=`<p class="mut pubmsg">${px("fail")}</p>`}
   },280)});
   window._expRefresh=()=>{const sw=body.querySelector(".exsw");if(sw){const on=!!(S.artist||{}).nearok;sw.classList.toggle("on",on);sw.setAttribute("aria-checked",on?"true":"false")}
-    const y=el.scrollTop;EXC.t=0;Promise.resolve(expRender(body)).then(()=>{el.scrollTop=y})};
+    const y=el.scrollTop;EXC.t=LIS.t=0;Promise.resolve(expRender(body)).then(()=>{el.scrollTop=y})};
 }
 window.openExplore=openExplore;
 setTimeout(()=>{try{if(cli()&&navigator.onLine&&!EXC.list)expProfiles().then(()=>expExtra()).catch(()=>{})}catch(e){}},4000);
