@@ -51,6 +51,7 @@ const TXT: Record<string, string[]> = {
   ev_invite_cancel: ["Lyricist: la invitación a organizar un evento ha sido cancelada.", "Lyricist: the invitation to organise an event has been cancelled.", "Lyricist：主办活动的邀请已被取消。", "Lyricist: تم إلغاء دعوة تنظيم فعالية.", "Lyricist: undangan menyelenggarakan acara telah dibatalkan.", "Lyricist : l’invitation à organiser un événement a été annulée."],
   ev_stats: ["{n} te ha dado acceso a las estadísticas de un evento: «{r}»", "{n} gave you access to an event’s statistics: “{r}”", "{n} 已让你查看一个活动的统计:「{r}」", "{n} منحك الوصول إلى إحصائيات فعالية: «{r}»", "{n} memberimu akses ke statistik acara: “{r}”", "{n} t’a donné accès aux statistiques d’un événement : « {r} »"],
   challenge: ["{n} lanzó un reto: «{r}»", "{n} launched a challenge: “{r}”", "{n} 发起了挑战:「{r}」", "{n} أطلق تحديًا: «{r}»", "{n} meluncurkan tantangan: “{r}”", "{n} a lancé un défi : « {r} »"],
+  report: ["Nueva denuncia en Lyricist: «{r}»", "New report on Lyricist: “{r}”", "Lyricist 收到新举报:「{r}」", "بلاغ جديد في Lyricist: «{r}»", "Laporan baru di Lyricist: “{r}”", "Nouveau signalement sur Lyricist : « {r} »"],
 };
 const BROADCAST = new Set(["song", "challenge"]);
 const PUSH_ENDPOINT = /^https:\/\/(fcm\.googleapis\.com|android\.googleapis\.com|updates\.push\.services\.mozilla\.com|([a-z0-9-]+\.)+push\.apple\.com|([a-z0-9-]+\.)+notify\.windows\.com)(:443)?\/[!-~]+$/;
@@ -70,6 +71,7 @@ function linkFor(kind: string, refId: string | null, handle: string | null): str
       return handle ? "./#n=prof:" + encodeURIComponent(handle) : "./";
     case "ev_invite": case "ev_stats": return "./#n=evmine:" + refId;
     case "ev_invite_cancel": return "./";
+    case "report": return "./#n=report:" + refId;
     case "challenge": return "./#n=challenge";
     case "chain": return "./#n=chain:" + refId;
     case "opin": case "mentor": return "./#n=opin:" + refId;
@@ -193,6 +195,13 @@ async function verify(kind: string, sender: string, to: string | null, refId: st
       if (!refId) return null;
       const c = await row("challenges", "title", { id: refId, created_by: sender });
       return c ? clean(c.title, 80) : null;
+    }
+    case "report": {
+      // Solo a la cuenta fundadora y solo si la base de datos creó el aviso.
+      if (to !== "3bc4c63b-08a4-4867-b89d-1e4f5282556e" || !refId) return null;
+      if (!await exists("reports", { id: refId, reporter: sender })) return null;
+      const n = await row("notices", "ref,from_handle", { user_id: to, kind: "report", ref_id: refId });
+      return n ? clean(n.ref || (n.from_handle ? "@" + n.from_handle : ""), 80) : null;
     }
     default:
       return null;

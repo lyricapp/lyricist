@@ -7013,6 +7013,12 @@ saHere:["Suena entera aquí","Plays in full here","在此完整播放","تعمل
 saRep:["Denunciar esta canción","Report this song","举报这首歌","الإبلاغ عن هذه الأغنية","Laporkan lagu ini","Signaler cette chanson"],
 saRepPh:["¿Qué ocurre? Si es tuya y se usa sin permiso, dilo aquí.","What’s wrong? If it’s yours and used without permission, say so here.","有什么问题？如果这是你的作品且未经许可使用，请在此说明。","ما المشكلة؟ إن كانت لك واستُخدمت دون إذن فاذكر ذلك هنا.","Ada masalah apa? Jika ini milikmu dan dipakai tanpa izin, tulis di sini.","Quel est le problème ? Si elle est à toi et utilisée sans accord, dis-le ici."],
 saMod:["Retirar audio","Take down audio","下架音频","إزالة الصوت","Turunkan audio","Retirer l’audio"],
+dnN:["ha recibido una denuncia","has been reported","收到一条举报","تلقّى بلاغًا","menerima laporan","a reçu un signalement"],
+dnBy:["Denuncia de","Reported by","举报人：","بلاغ من","Dilaporkan oleh","Signalé par"],
+dnAn:["cuenta sin perfil público","account without a public profile","没有公开主页的账户","حساب بلا ملف عام","akun tanpa profil publik","compte sans profil public"],
+dnBack:["Reponer audio","Restore audio","恢复音频","استعادة الصوت","Pulihkan audio","Rétablir l’audio"],
+dnOff:["Audio retirado: ya no suena para nadie","Audio taken down: no one can play it","音频已下架，任何人都无法播放","أُزيل الصوت: لم يعد يعمل لأحد","Audio diturunkan: tidak bisa diputar siapa pun","Audio retiré : plus personne ne peut l’écouter"],
+dnOn:["El audio vuelve a sonar","The audio plays again","音频已恢复播放","عاد الصوت للعمل","Audio bisa diputar lagi","L’audio s’écoute à nouveau"],
 hdCh:["Cambiar usuario","Change username","更改用户名","تغيير اسم المستخدم","Ubah username","Changer d’identifiant"],
 hdSv:["Guardar usuario","Save username","保存用户名","حفظ اسم المستخدم","Simpan username","Enregistrer"],
 hdCa:["Cancelar","Cancel","取消","إلغاء","Batal","Annuler"],
@@ -7076,7 +7082,11 @@ follow:["Seguir","Follow","关注","متابعة","Ikuti","Suivre"],following:["
 noLyrics:["Todavía no hay letras públicas","No public lyrics yet","还没有公开歌词","لا توجد كلمات عامة بعد","Belum ada lirik publik","Pas encore de paroles publiques"]
 };
 const lng=()=>{let i=0;try{if(typeof S!=="undefined"&&S&&S.lang!=null)i=S.lang|0;else{const v=localStorage.getItem("cuaderno-lang");if(v!=null)i=+v;else{const k=["es","en","zh","ar","id","fr"].indexOf((navigator.language||"es").slice(0,2));i=k<0?0:k}}}catch(e){}return i>=0&&i<6?i:0};
-const px=k=>{const a=PX[k];return a?(a[lng()]||a[0]):k};
+const px=k=>{const a=PX[k];return a?(a[lng()]||a[0]):k};window.lyricPx=px;
+/* denuncia: se guarda y, si es posible, avisa a la cuenta fundadora */
+async function sendReport(c,row){let id="";try{id=crypto.randomUUID()}catch(e){}
+  const r=await c.from("reports").insert(id?{id,...row}:row);if(r.error)throw r.error;
+  if(id)try{window.pushPing&&pushPing("3bc4c63b-08a4-4867-b89d-1e4f5282556e","report",null,id)}catch(e){}}
 const E=x=>String(x==null?"":x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const cli=()=>window.lyricSB||null;
 const BASE=location.origin+location.pathname;
@@ -7692,7 +7702,7 @@ function openLyric(s,col,dir,ctx){
   const rp=el.querySelector(".sarp");if(rp){const q=k=>rp.querySelector(`[data-r="${k}"]`),f=rp.querySelector(".sarf"),m=rp.querySelector("p"),c=cli();
     q("o").onclick=()=>{f.hidden=!f.hidden;if(!f.hidden)f.scrollIntoView({block:"center",behavior:"smooth"})};
     q("s").onclick=async()=>{const v=f.querySelector("textarea").value.trim();if(!v)return;let ses=null;try{ses=(await c.auth.getSession()).data.session}catch(e){}if(!ses){m.textContent=px("reportLogin");return}
-      q("s").disabled=true;try{const r=await c.from("reports").insert({target_user:ctx.owner,song_id:String(ctx.sid).slice(0,80),reason:v.slice(0,1000)});if(r.error)throw r.error;f.hidden=true;q("o").hidden=true;m.textContent=px("reported")}catch(e){q("s").disabled=false;m.textContent=px("reportFail")}};
+      q("s").disabled=true;try{await sendReport(c,{target_user:ctx.owner,song_id:String(ctx.sid).slice(0,80),reason:v.slice(0,1000)});f.hidden=true;q("o").hidden=true;m.textContent=px("reported")}catch(e){q("s").disabled=false;m.textContent=px("reportFail")}};
     const md=q("m");if(md)md.onclick=async()=>{if(!md.dataset.c){md.dataset.c="1";md.lastChild.textContent=px("saD2");setTimeout(()=>{if(md.isConnected){delete md.dataset.c;md.lastChild.textContent=px("saMod")}},4000);return}
       md.disabled=true;try{const r=await c.rpc("moderar_audio_cancion",{p_user:ctx.owner,p_song:String(ctx.sid),p_ocultar:true});if(r.error||!r.data)throw 0;PUBC.clear();md.hidden=true;m.textContent=px("saH");try{lyricAuPause()}catch(e){}const w=el.querySelector("[data-own]");if(w)w.closest(".plw").remove()}catch(e){md.disabled=false;m.textContent=px("fail")}}}
 }
@@ -7846,7 +7856,7 @@ if(rbn){const f=body.querySelector("#pubrpf"),m=body.querySelector("#pubrpm");
     let ses=null;try{ses=(await c.auth.getSession()).data.session}catch(e){}
     if(!ses){m.textContent=px("reportLogin");return}
     const b=body.querySelector("#pubrps");b.disabled=true;
-    try{const {error}=await c.from("reports").insert({target_user:p.user_id,reason:tx.slice(0,1000)});if(error)throw error;f.hidden=true;rbn.hidden=true;m.textContent=px("reported")}
+    try{await sendReport(c,{target_user:p.user_id,reason:tx.slice(0,1000)});f.hidden=true;rbn.hidden=true;m.textContent=px("reported")}
     catch(e){b.disabled=false;m.textContent=px("reportFail")}
   }}
     painted=true;sig=sigOf();
@@ -8422,6 +8432,7 @@ function bellUI(pulse){
 }
 window.lyricBellUI=bellUI;
 function bellClose(){window.__nbPaint=null;const o=document.getElementById("nbp");if(!o)return;o.classList.remove("in");setTimeout(()=>o.remove(),260);document.querySelectorAll(".nbell").forEach(b=>b.setAttribute("aria-expanded","false"))}
+window.lyricBellOpen=()=>{if(!document.getElementById("nbp"))bellOpen()};
 async function bellOpen(){
   if(document.getElementById("nbp")){bellClose();return}
   const o=document.createElement("div");o.id="nbp";
@@ -8439,6 +8450,12 @@ async function bellOpen(){
   const ntLandSong=n=>{if(!n.from_handle)return;openPub(n.from_handle,false);let tries=0;const iv=setInterval(()=>{tries++;const cards=document.querySelectorAll("#pubv .pubsc:not(.prt)");let hit=null;cards.forEach(cd=>{const tEl=cd.querySelector(".sttl");if(tEl&&n.ref&&tEl.textContent.trim()===String(n.ref).trim())hit=cd});if(!hit&&cards.length&&n.ref)cards.forEach(cd=>{if(cd.textContent.includes(n.ref))hit=cd});if(hit){clearInterval(iv);try{hit.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}setTimeout(()=>{try{hit.click()}catch(e){}},350)}else if(tries>16)clearInterval(iv)},250)};
   const ntLandBeat=id=>{if(!id)return;let tries=0;const iv=setInterval(()=>{tries++;const btn=document.querySelector(`#mkv [data-bp="${id}"]`);const card=btn&&btn.closest(".bkx");if(card){clearInterval(iv);try{card.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}card.classList.add("nbflash");setTimeout(()=>card.classList.remove("nbflash"),2400)}else if(tries>16)clearInterval(iv)},250)};
   const ntLandMentor=id=>{try{if(typeof S!=="undefined"&&S.artist)S.artist.mentor=true;if(V.name!=="artist")A.tab(null,"artist");V.aacc="colab";render();if(window.ix2Load)ix2Load(true)}catch(e){}let tries=0;const iv=setInterval(()=>{tries++;if(V.aacc!=="colab"){V.aacc="colab";try{render()}catch(e){}}const dd=document.querySelector('details.acc[data-k="colab"]');if(dd&&!dd.open)dd.open=true;const ta=document.querySelector(`textarea[data-x2="mn_${id}"]`);if(ta){clearInterval(iv);try{ta.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}setTimeout(()=>{try{ta.focus()}catch(e){}},400)}else if(tries>24)clearInterval(iv)},250)};
+  /* retirar o reponer el audio denunciado: dos toques */
+  const ntMod=async(b,n,scope)=>{const d=n.rp,m=scope.querySelector(".dnm");if(!d||b.disabled)return;const lb=()=>{b.textContent=lyricPx(d.audio_retirado?"dnBack":"saMod")};
+    if(!b.dataset.c){b.dataset.c="1";b.textContent=bx("sure");setTimeout(()=>{if(b.isConnected&&b.dataset.c){delete b.dataset.c;lb()}},4000);return}
+    delete b.dataset.c;b.disabled=true;const to=!d.audio_retirado;
+    try{const r=await window.lyricSB.rpc("moderar_audio_cancion",{p_user:d.persona,p_song:d.cancion,p_ocultar:to});if(r.error||!r.data)throw 0;d.audio_retirado=to;m.textContent=lyricPx(to?"dnOff":"dnOn");if(to)try{lyricAuPause()}catch(e){}delete ntCache[n.id]}
+    catch(e){m.textContent=lyricPx("fail")}b.disabled=false;lb()};
   const ntWire=(scope,n)=>{scope.querySelectorAll("[data-nact]").forEach(b=>b.onclick=ev=>{ev.stopPropagation();const a=b.dataset.nact;
     if(a==="prof"&&n.from_handle){bellClose();openPub(n.from_handle,false)}
     else if(a==="chain"&&n.ref_id){bellClose();if(window.ixOpenChain)ixOpenChain(n.ref_id)}
@@ -8447,6 +8464,7 @@ async function bellOpen(){
     else if(a==="mysong"){bellClose();openSong(n.ref_id)}
     else if(a==="song"){bellClose();ntLandSong(n)}
     else if(a==="reply"){bellClose();ntLandMentor(n.ref_id)}
+    else if(a==="mod"){ntMod(b,n,scope)}
     else if(a==="open"){bellClose();if(window.ixOpenNotice)ixOpenNotice(n)}})};
   const ntFetch=async n=>{
     if(ntCache[n.id])return;
@@ -8481,6 +8499,10 @@ async function bellOpen(){
       }else if(n.kind==="mentor"&&n.ref_id&&c){let q=null;try{const r=await c.from("opinion_requests").select("id,song_title,section,excerpt,created_at").eq("id",n.ref_id).maybeSingle();q=r&&r.data}catch(e){}
         if(q){h=head+`<p class="ntmeta"><b>${E(q.section||q.song_title||n.ref||"")}</b>${q.song_title&&q.section?` <span class="mut">${E(q.song_title)}</span>`:""}</p>${q.excerpt?`<p class="ntex">${E(q.excerpt).replace(/\n/g,"<br>")}</p>`:""}<div class="row ntact"><button type="button" class="pill xs" data-nact="reply">${bx("reply")}</button>${profBtn}</div>`}
         else h=goneH;
+      }else if(n.kind==="report"&&n.ref_id&&c){const q=await c.rpc("leer_denuncia",{p_id:n.ref_id});const d=!q.error&&q.data&&q.data[0];
+        if(d){n.rp=d;const by=d.denuncia_handle?"@"+d.denuncia_handle:(d.denuncia_nombre||lyricPx("dnAn")),au=typeof d.audio_retirado==="boolean";
+          h=head+`${d.titulo||n.ref?`<p class="ntmeta"><b>${E(d.titulo||n.ref)}</b></p>`:""}<p class="ntex">${E(d.motivo).replace(/\n/g,"<br>")}</p><p class="mut">${E(lyricPx("dnBy"))} ${E(by)}</p><div class="row ntact">${d.titulo&&n.from_handle?`<button type="button" class="pill xs" data-nact="song">${bx("vSong")}</button>`:""}${profBtn}${au?`<button type="button" class="pill xs dgr" data-nact="mod">${E(lyricPx(d.audio_retirado?"dnBack":"saMod"))}</button>`:""}</div><p class="mut dnm" aria-live="polite">${d.audio_retirado?E(lyricPx("dnOff")):""}</p>`;
+        }else h=goneH;
       }else if(String(n.kind||"").startsWith("pc_")){h=head+`<p class="ntmeta"><b>${E(n.ref||"")}</b></p><div class="row ntact"><button type="button" class="pill xs" data-nact="open">${bx("openB")}</button>${profBtn}</div>`;
       }else{h=head+`<p class="ntmeta"><b>${E(n.ref||"")}</b></p><div class="row ntact">${profBtn}</div>`}
     }catch(e){h=goneH}
@@ -9631,7 +9653,7 @@ window.ix2Bottom=()=>{
   <div class="ixs"><b>${tx("meT")}</b><div class="row"><button class="pill${a.mentor?" on":""}" data-a="x2ment" aria-pressed="${a.mentor?"true":"false"}">${I(a.mentor?"check":"star")}${tx("meOn")}</button></div>${a.mentor?`<label class="fl"><input data-i="art:mnote" maxlength="140" placeholder="${E(tx("meNote"))}" value="${E(a.mnote||"")}"></label><b class="ixsub">${tx("meReq")}</b>${ment}`:""}</div>`;
 };
 window.ix2Load=xLoad;
-window.ixKindTxt=k=>T2["n_"+k]?tx("n_"+k):"";
+window.ixKindTxt=k=>k==="report"?lyricPx("dnN"):T2["n_"+k]?tx("n_"+k):"";
 window.ix2Notice=n=>{if(n.kind==="duel"&&n.ref_id){openDuel(n.ref_id);return true}if(n.kind==="beat"){openMarket("mine");return true}if(n.kind==="mentor"){S.artist.mentor=true;return false}return false};
 const say=(id,m)=>{const el=document.getElementById(id);if(el)el.textContent=m||""};
 Object.assign(A,{
@@ -11199,6 +11221,7 @@ function pushRoute(){
     else if(k==="beat"){goArtist();setTimeout(()=>{try{window.ix2Notice&&ix2Notice({kind:"beat"})}catch(e){}},400)}
     else if(k==="opin"||k==="mentor"){goArtist();setTimeout(()=>{try{V.aacc="colab";render();const d=document.querySelector('details.acc[data-k="colab"]');if(d)d.open=true}catch(e){}},400)}
     else if(k==="challenge"){try{A.tab(null,"explore")}catch(e){}}
+    else if(k==="report"){const go=()=>{try{lyricBellOpen()}catch(e){}};window.ixLoad?Promise.resolve(ixLoad(true)).then(go,go):go()}
     else goArtist();
   }catch(e){}},500);
 }
