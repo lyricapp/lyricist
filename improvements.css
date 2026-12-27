@@ -2756,7 +2756,7 @@ body.nonav #player.lqd .lqp #lqup{pointer-events:none}
 #bar::before{display:none!important}
 #bar .nav,:root[data-theme="light"] #bar .nav,:root[data-theme="gray"] #bar .nav{
  max-width:560px;min-height:62px;border-radius:26px!important;padding:8px 6px 9px;border:0!important;transition:none;
- background:radial-gradient(130px 50px at 98% 104%,rgba(206,124,46,.55),transparent 74%),linear-gradient(90deg,var(--b1),var(--b2) 45%,var(--b3))!important;
+ background:radial-gradient(130px 50px at 98% calc(100% + 2.5px),rgba(206,124,46,.55),transparent 74%),linear-gradient(90deg,var(--b1),var(--b2) 45%,var(--b3))!important;
  -webkit-backdrop-filter:var(--lqBlur)!important;backdrop-filter:var(--lqBlur)!important;
  box-shadow:0 18px 34px -18px rgba(40,16,2,.7),inset 0 0 0 1px rgba(224,156,96,.42),inset 0 -1.5px 1px rgba(255,186,112,.6),inset 0 1px 1px rgba(255,226,190,.35)!important}
 /* la franja del nombre (25px) solo es de la barra con el reproductor oculto o en movimiento; con él fuera queda libre y la barra
@@ -2951,7 +2951,7 @@ body.lqon.lqrest:not(.nonav) #bar::before{
  inset 0 -8px 12px -8px rgba(246,164,72,.55),0 8px 18px -8px rgba(0,0,0,.7),0 0 16px -8px var(--texglow)}
 /* la tabla de filtros como la base de la barra, y cada botón con su marco */
 .qftab{background:
-  radial-gradient(130px 50px at 98% 104%,rgba(206,124,46,.20),transparent 74%),
+  radial-gradient(130px 50px at 98% calc(100% + 2.5px),rgba(206,124,46,.20),transparent 74%),
   radial-gradient(110px 42px at 4% -8%,rgba(255,226,190,.14),transparent 72%),
   var(--g2);
  border-color:var(--texframe2);
@@ -4088,7 +4088,17 @@ body.lqmv #player.lqd:not(.bub){transition:none!important}
 :root{--gro:color-mix(in srgb,var(--ar3) 34%,#000)}
 .lqp::after{box-shadow:inset 0 .5px 0 2.5px var(--ran),inset 0 1px 0 3px var(--fil),inset 0 4.5px 1px -.5px rgba(255,246,230,.42)}
 #bar .nav,:root[data-theme="light"] #bar .nav,:root[data-theme="gray"] #bar .nav{box-shadow:inset 0 .5px 0 2.5px var(--ran),inset 0 1px 0 3px var(--fil),
- 0 3px 0 var(--gro),0 0 0 1px var(--rec),0 0 26px -14px var(--texglow)!important}
+ 0 3px 0 var(--gro),0 0 0 1px var(--rec)!important}
+/* luz quieta: la barra crece 25px por arriba al guardar el reproductor, así que todo lo que la ilumina se mide desde su base.
+   Y sin halo: en la ranura se veía como una franja clara. */
+html:root body.lqon:is(.lqhid,.lqslot) #bar .nav .nlit{top:calc(50% + 12.5px)}
+/* lo mismo donde dos piezas van casi juntas: la luz se queda dentro de cada una y el hueco enseña solo el fondo */
+html:root #bar .menu{box-shadow:inset 0 0 0 1px var(--texframe),inset 0 0 0 2px var(--texframe2),inset 0 1px 0 rgba(255,240,210,.65),inset 0 -14px 20px -14px rgba(0,0,0,.6),
+ inset 0 -1.5px 1px rgba(255,190,104,.7),0 3px 0 color-mix(in srgb,var(--texframe) 55%,rgba(0,0,0,.5)),0 30px 54px -18px rgba(24,9,0,.85)!important}
+html:root #bar .menu>.pri{box-shadow:inset 0 0 0 1.5px rgba(255,242,220,.95),inset 0 1px 1px rgba(255,252,244,.95),inset 0 -12px 16px -12px rgba(146,64,8,.55),0 2px 0 rgba(96,42,6,.7)!important}
+html:root[data-theme] body .trhero[data-tex]{box-shadow:inset 0 1px 0 rgba(255,240,210,.65),inset 0 0 0 1px var(--texframe2),inset 0 20px 26px -20px rgba(var(--texlit),.8),
+ inset 0 -14px 20px -14px rgba(0,0,0,.6),0 3px 0 color-mix(in srgb,var(--texframe) 55%,rgba(0,0,0,.5))!important}
+html:root[data-theme] #bar .nav::after{background:linear-gradient(90deg,rgba(255,244,222,.5),transparent 9%,transparent 91%,rgba(255,244,222,.34)),linear-gradient(180deg,var(--ar1),var(--ar2) 13px,var(--ar3) calc(100% - 30px),var(--ar2) calc(100% - 15px),var(--ar4))}
 body #player.lqd:not(.bub):not(#_a){box-shadow:0 3px 0 var(--gro),0 0 0 1px var(--rec),0 -12px 26px -14px var(--texglow)!important}
 /* el labio de la barra: su mismo canto superior, que baja con la pieza posada y sube a cerrar la franja */
 #lqlip{position:fixed;height:80px;box-sizing:border-box;pointer-events:none;-webkit-clip-path:inset(0 0 calc(100% - 30px) 0);clip-path:inset(0 0 calc(100% - 30px) 0)}
