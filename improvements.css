@@ -3820,26 +3820,37 @@ body:has(.xov.in):not(:has(#drw.in)) #dback{visibility:hidden}
 
 /* ==== La luz de Lyricist ====
    Toda luz de la app es un trozo del eclipse: borde fino encendido que se difumina enseguida.
-   Está dibujada de una vez; con la música solo cambia la opacidad. Sin filtros de desenfoque. --sc: color de la canción o carpeta. --gy: altura de la que nace la luz. */
-.slot{--sc:#f0b46a;position:absolute;inset-inline-start:0;top:var(--gy,50%);width:10px;height:108px;margin-top:-54px;pointer-events:none;z-index:4}
-/* en reposo: una brasa en el borde dorado. --s1: filo encendido; --s2: brasa */
+   En reposo es una brasa; la tarjeta que suena se pone incandescente y sigue la música. Sin filtros de desenfoque. --sc: color de la canción o carpeta. --gy: altura de la que nace la luz. */
+.slot{--sc:#f0b46a;--sh:min(108px,100% - 36px);position:absolute;top:0;right:0;bottom:0;left:0;border-radius:inherit;pointer-events:none;z-index:4}
+/* en reposo: una brasa apagada, para que la que suena se distinga de un vistazo. --s1: filo encendido; --s2: brasa */
 .slot{--s1:color-mix(in srgb,var(--sc) 26%,#fff6e4);--s2:color-mix(in srgb,var(--sc) 62%,#fff0d6)}
-/* sobre fondo claro el filo es de su color y deja ver el canto: en blanco parecería un hueco */
-:root[data-theme="light"] .slot{--s1:color-mix(in srgb,var(--sc) 86%,#fff);--s2:var(--sc);margin-inline-start:1px}
-.slot::before{content:"";position:absolute;top:0;bottom:0;left:0;width:3px;background:radial-gradient(100% 50% at 0 50%,var(--s2) 30%,color-mix(in srgb,var(--sc) 78%,transparent) 62%,transparent);opacity:.9}
-/* encendida: el propio borde y un velo corto de su color que muere antes del texto */
-.slot i{position:absolute;top:0;bottom:0;left:0;width:15px;opacity:0;transition:opacity .5s ease-out;
- background:radial-gradient(3px 50% at 0 50%,var(--s1) 46%,var(--sc) 78%,transparent),radial-gradient(100% 50% at 0 50%,color-mix(in srgb,var(--sc) 82%,transparent),color-mix(in srgb,var(--sc) 42%,transparent) 30%,color-mix(in srgb,var(--sc) 13%,transparent) 64%,transparent)}
-.slot.live i{transition:none;will-change:opacity}
+/* sobre fondo claro el filo lleva más color: en blanco puro parecería un hueco */
+:root[data-theme="light"] .slot{--s1:color-mix(in srgb,var(--sc) 42%,#fffaf0);--s2:var(--sc)}
+.slot::before{content:"";position:absolute;left:0;top:var(--gy,50%);height:var(--sh);translate:0 -50%}
+.slot::before{width:18px;background:var(--oxi) 0 0/100% 100% no-repeat,radial-gradient(3px 50% at 0 50%,color-mix(in srgb,var(--s2) 80%,transparent) 50%,color-mix(in srgb,var(--sc) 60%,transparent) 78%,transparent) no-repeat}
+/* óxido: pátina casi imperceptible en los cantos de la marca. Textura fija, sin coste al sonar */
+.slot{--oxi:url("data:image/png;base64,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")}
+/* la que suena, al rojo vivo pero en el color de su etiqueta: centro casi blanco, su color puro y el
+   calor hacia fuera. ::after es el contorno encendido, fijo; i, el calor que sube con cada golpe; b, el filo */
+.slot::after,.slot i{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:inherit;opacity:0}
+.slot::after{content:"";transition:opacity .4s ease-out;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--sc) 78%,#fff),inset 0 0 9px 0 var(--sc),0 0 10px 0 color-mix(in srgb,var(--sc) 60%,transparent)}
+.slot.live::after{opacity:1}
+.slot i{transition:opacity .6s ease-out;box-shadow:inset 0 0 0 2.5px var(--s1),inset 0 0 8px 2px var(--sc),inset 0 0 26px 0 color-mix(in srgb,var(--sc) 70%,transparent),0 0 7px 1px var(--sc),0 0 26px 3px color-mix(in srgb,var(--sc) 72%,transparent)}
+.slot b{position:absolute;left:0;top:var(--gy,50%);width:20px;height:var(--sh);translate:0 -50%;opacity:0;transform-origin:0 50%;transition:opacity .6s ease-out;
+ background:var(--oxi) 0 0/100% 100% no-repeat,radial-gradient(5px 50% at 0 50%,var(--s1) 60%,var(--sc) 86%,transparent) no-repeat,radial-gradient(100% 50% at 0 50%,var(--sc),color-mix(in srgb,var(--sc) 50%,transparent) 36%,transparent) no-repeat}
+.slot.live :is(i,b){transition:none;will-change:opacity,transform}
 html[dir=rtl] .slot{transform:scaleX(-1)}
 /* modo lista: una marca por fila, sobre el borde de la tarjeta */
 .lrow{position:relative}
 .card.glass .slot{--gy:min(50%,92px)}
 .card.glass :is(.lyr:not(.big),.scx){margin-top:10px}
-.lrow .slot{--gy:50%;inset-inline-start:-14px;height:46px;margin-top:-23px}
-.lwrap,.fld .ffr{overflow:hidden} /* la luz sigue la curva de las esquinas */
+.lrow .slot{--sh:54px;inset-inline:-14px;border-radius:0;z-index:0}
+.lrow>:not(.slot){position:relative;z-index:1}
+.lrow .slot::after{box-shadow:none;background:linear-gradient(90deg,color-mix(in srgb,var(--sc) 20%,transparent),transparent 75%)}
+.lrow .slot i{box-shadow:none;background:linear-gradient(90deg,color-mix(in srgb,var(--sc) 48%,transparent),color-mix(in srgb,var(--sc) 14%,transparent) 40%,transparent 90%)}
+.lwrap{overflow:hidden} /* la luz sigue la curva de las esquinas */
 /* carpetas: la misma luz, a la medida de la solapa */
-.fld .slot{--gy:50%;height:50px;margin-top:-25px}
+.fld .slot{--sh:calc(100% - 32px)}
 .fld .ffr>:not(.slot){position:relative;z-index:1}
 /* avatar: corona alrededor del aro, sin desenfoque */
 .duo .rgl.gw b{background:radial-gradient(closest-side,var(--rc,var(--ac)) calc(100% - 15px),color-mix(in srgb,var(--rc,var(--ac)) 52%,transparent) calc(100% - 11px),color-mix(in srgb,var(--rc,var(--ac)) 18%,transparent) calc(100% - 5px),transparent)}
