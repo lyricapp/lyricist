@@ -4069,17 +4069,30 @@ html.pgs body:is(.mlock,.drwo):not(.edlock):not(.kbo):not(.lkb-on) #pg{overflow-
 #player.lqd #lqhide:focus-visible{outline:2px solid #ffe2b8;outline-offset:2px;border-radius:8px}
 body.nonav #lqhide{display:none!important}
 body.lqmv #player.lqd,body.lqmv #lqtab{pointer-events:none!important}
-/* sombra y base se apagan mientras se mueve y vuelven al posarse: en la ranura no queda nada que cortar */
-#player.lqd:not(.bub){transition:opacity .22s var(--ease),box-shadow .2s ease!important}
-.lqp::before{transition:box-shadow .2s ease}
-body.lqmv #player.lqd:not(.bub){transition:box-shadow .15s ease!important;box-shadow:0 0 0 transparent,0 0 26px -14px transparent!important}
-body.lqmv .lqp::before{transition-duration:.15s;box-shadow:0 14px 24px -10px rgba(30,10,0,0)}
-/* el nombre de la pestaña espera quieto debajo: la pieza lo descubre al hundirse y lo tapa al salir */
-html:root[data-theme] body.lqmv:not(.nonav) #bar #lqtab{transform:translate(-50%,0);transition:opacity .08s linear,visibility 0s .08s}
+/* entre el reproductor y la barra, canto con canto: ni sombra difusa ni halo sobre la barra; el halo, solo hacia arriba */
+#player.lqd:not(.bub){transition:opacity .22s var(--ease)!important}
+body.lqmv #player.lqd:not(.bub){transition:none!important}
+/* Encajes: las dos piezas están hechas igual, de fuera adentro. Aro de metal satinado de 2px (luz arriba, cuerpo en los lados,
+   rebote abajo), ranura oscura de 1px donde el metal muerde el cristal, y el filo pulido del cristal. Contra el fondo, un pelo
+   de sombra las recorta; entre ellas queda una junta de 1px y el canto de la barra recoge la luz justo debajo. */
+:root{--ar1:#fff0d2;--ar2:#d79a55;--ar3:#7a4a20;--ar4:#f3bf7c;--ran:rgba(16,6,1,.72);--fil:rgba(255,236,206,.2);--rec:rgba(10,4,0,.55)}
+:root[data-theme="gray"]{--ar1:#fbf4e2;--ar2:#b9a883;--ar3:#655a47;--ar4:#dccba4;--ran:rgba(12,9,9,.72);--rec:rgba(8,8,14,.5)}
+:root[data-theme="light"]{--ar1:#ffe9c4;--ar2:#bd7c34;--ar3:#7d4c1c;--ar4:#dc9f58;--ran:rgba(52,22,4,.6);--rec:rgba(92,54,20,.34)}
+#player.lqd:not(.bub)::after,html:root[data-theme] #bar .nav::after,#lqlip::after{content:""!important;display:block!important;position:absolute;inset:0;z-index:4;border-radius:inherit;pointer-events:none;box-sizing:border-box;padding:2px;opacity:1;
+ background:linear-gradient(90deg,rgba(255,244,222,.5),transparent 9%,transparent 91%,rgba(255,244,222,.34)),linear-gradient(180deg,var(--ar1),var(--ar2) 13px,var(--ar3) 52%,var(--ar2) calc(100% - 15px),var(--ar4));
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.lqp::after{box-shadow:inset 0 0 0 3px var(--ran),inset 0 0 0 4px var(--fil),inset 0 4.5px 1px -.5px rgba(255,246,230,.42),inset 0 0 1px 7px rgba(255,208,146,.12)}
+#bar .nav,:root[data-theme="light"] #bar .nav,:root[data-theme="gray"] #bar .nav{box-shadow:inset 0 0 0 3px var(--ran),inset 0 0 0 4px var(--fil),inset 0 -14px 20px -14px rgba(0,0,0,.5),
+ 0 3px 0 color-mix(in srgb,var(--ar3) 78%,#000),0 3px 0 1px var(--rec),0 0 26px -14px var(--texglow)!important}
+body #player.lqd:not(.bub):not(#_a){box-shadow:0 2px 0 color-mix(in srgb,var(--ar3) 78%,#000),0 3px 0 rgba(10,4,0,.85),0 0 0 1px var(--rec),0 -12px 26px -14px var(--texglow)!important}
+/* el labio de la barra: su mismo canto superior, que baja con la pieza posada y sube a cerrar la franja */
+#lqlip{position:fixed;height:80px;box-sizing:border-box;pointer-events:none;-webkit-clip-path:inset(0 0 calc(100% - 30px) 0);clip-path:inset(0 0 calc(100% - 30px) 0)}
+#lqlip[hidden]{display:none}
+/* el nombre de la pestaña espera quieto: el labio lo descubre y lo tapa */
+html:root[data-theme] body.lqmv:not(.nonav) #bar #lqtab{transform:translate(-50%,0);transition:none}
 /* al entrar en una canción la barra se va: el nombre se va con ella */
 html:root[data-theme] body.nonav #bar #lqtab{transition:none}
 html:root[data-theme] body.lqmv #bar #lqtab.on i::after,body.lqmv #bar #lqtab i::after{opacity:0;animation:none;transition:none}
-html:root[data-theme] body.lqmv.lqtabon:not(.nonav) #bar #lqtab{transition:opacity .14s ease .17s,visibility 0s}
 body.lqhid:not(.nonav) #player.lqd:not(.bub){visibility:hidden!important;opacity:0!important;pointer-events:none!important;transition:none!important}
 /* el fondo sigue la curva de la barra: las tarjetas llegan hasta su canto, sin hueco en las esquinas */
 body.lqon:is(.lqhid,.lqslot):not(.nonav) #bar::before{-webkit-clip-path:inset(calc(100% - var(--nv,84px)) 0 0 0 round 44px 44px 0 0);clip-path:inset(calc(100% - var(--nv,84px)) 0 0 0 round 44px 44px 0 0)}
@@ -4332,7 +4345,7 @@ body #cved .xovb{padding:0!important}
  box-shadow:inset 0 0 0 1px var(--texframe2),inset 0 1.5px 1px rgba(255,246,230,.85),inset 0 -1.5px 1px rgba(255,200,124,.85),inset 0 0 1px 6.5px rgba(255,208,146,.17)}
 /* la densidad del borde va por debajo del texto y las teclas, para no apagarlos */
 .lqp::before{--den:inset 0 -12px 16px -7px rgba(255,180,92,.75),inset 0 0 0 6px rgba(22,7,1,.32),inset 0 0 24px 8px rgba(20,6,0,.42);box-shadow:var(--den),0 14px 24px -10px rgba(30,10,0,.7)}
-body.lqmv .lqp::before{box-shadow:var(--den),0 14px 24px -10px rgba(30,10,0,0)}
+body:not(.nonav) .lqp::before{box-shadow:var(--den)}
 /* el cajón de atrás: la misma madera tras el cristal claro */
 #player.lqd .pb{background:radial-gradient(180px 60px at 14% -6%,rgba(255,232,202,.38),transparent 72%),var(--nogal) 30% 0/700px 328px,linear-gradient(180deg,rgba(38,15,4,.12),rgba(38,15,4,.26)),linear-gradient(104deg,var(--q4),var(--q5) 60%,var(--q4));
  background-blend-mode:normal,soft-light,normal,normal}

@@ -14511,27 +14511,39 @@ const light=v=>document.body.style.setProperty("--sl",v);
 const rest=(v,vy=0,op=false)=>{const a=pl.getBoundingClientRect().top;pl.style.transform="";document.body.classList.remove("lqdrag");const ch=!!S.prest!==!!v;S.prest=v;save();open(op);fit();light(v?0:1);ui(true);const b=pl.getBoundingClientRect().top,d=a-b;if(ch)buzz();
   if(!RMQ.matches&&Math.abs(d)>1){const dur=Math.min(480,Math.max(280,Math.abs(d)*6-Math.min(110,Math.abs(vy)*80)));
     pl.animate([{transform:`translateY(${d}px)`},{transform:"none"}],{duration:dur,easing:"cubic-bezier(.33,0,.18,1)"})}};
-/* ocultar y sacar, en un solo gesto y sin levantarse: la pieza se hunde en la barra justo por donde se apoya, como en
-   una ranura, y sale por el mismo sitio. No cambia de capa: el recorte crece lo mismo que baja, así que su borde de abajo
-   se queda quieto y la franja de la barra no llega a verse vacía. */
-{const bar=$("#bar"),B=document.body,CB=4,H=()=>pl.offsetHeight||box.offsetHeight;
-  const k=(y,cut)=>({transform:`translateY(${y}px)`,clipPath:`inset(-2px -2px ${cut-CB}px -2px round 28px)`});
-  const run=(a,b,ms,e)=>pl.animate([a,b],{duration:ms,easing:e,fill:"forwards"}),free=()=>B.classList.contains("nonav");
-  let an=null;const end=()=>{hmv=false;fit();ui(true);B.classList.remove("lqslot","lqmv");if(an)an.cancel();an=null},then=(a,f)=>a.finished.then(f,end);
+/* ocultar y sacar: dos piezas de una misma máquina. El reproductor pasa siempre por detrás del labio de la barra, a filo, sin
+   fundidos entre los dos. En vez de cambiar de capa, se recorta justo por la curva de ese labio; y el labio (LV px por debajo
+   del canto cuando la pieza está posada) sube a cerrar la franja del nombre al ocultarla y baja a abrirla al sacarla. */
+{const bar=$("#bar"),B=document.body,CB=6,LV=24,H=()=>pl.offsetHeight||box.offsetHeight,OUT="cubic-bezier(.22,.7,.2,1)",IN="cubic-bezier(.45,0,.2,1)",free=()=>B.classList.contains("nonav");
+  const lip=document.createElement("div");lip.id="lqlip";lip.hidden=true;lip.setAttribute("aria-hidden","true");let an=null,ex=[];
+  const end=()=>{hmv=false;fit();ui(true);B.classList.remove("lqslot","lqmv");lip.hidden=true;ex.forEach(a=>a.cancel());ex=[];if(an)an.cancel();an=null},then=(a,f)=>a.finished.then(f,end);
+  /* labio y recorte en los puntos P=[avance, bajada de la pieza, bajada del labio, si se ve su canto]. Posada, la pieza apoya LV px por debajo del
+     canto: se calcula así, sin medirla, porque al crecer la barra tarda un fotograma en llegar a su sitio */
+  const move=(P,ms,e)=>{const nav=bar.querySelector(".nav"),n=nav.getBoundingClientRect(),r0=pl.getBoundingClientRect(),r={left:r0.left,right:r0.right,top:n.top+LV-H()},c=getComputedStyle(nav),R=parseFloat(c.borderTopLeftRadius)||26,x0=n.left-r.left,x1=n.right-r.left;
+   if(!lip.isConnected)pl.before(lip);const zi=(+getComputedStyle(pl).zIndex||22)+1;
+   lip.style.cssText=`left:${n.left}px;top:${n.top}px;width:${n.width}px;z-index:${zi};border-radius:${R}px;box-shadow:${c.boxShadow}`;lip.hidden=false;
+   const cut=(y,l)=>{const b=n.top-r.top-y+l+1,q=[[-40,-60],[x1+40,-60],[x1+40,b+R]];for(let i=0;i<=8;i++){const t=i/8*Math.PI/2;q.push([x1-R+R*Math.cos(t),b+R-R*Math.sin(t)])}
+     for(let i=8;i>=0;i--){const t=i/8*Math.PI/2;q.push([x0+R-R*Math.cos(t),b+R-R*Math.sin(t)])}q.push([-40,b+R]);return `polygon(${q.map(v=>v[0].toFixed(2)+"px "+v[1].toFixed(2)+"px").join(",")})`};
+   const o={duration:ms,easing:e,fill:"forwards"};
+   ex.push(lip.animate(P.map(([t,,l,v])=>({offset:t,transform:`translateY(${l}px)`,opacity:v})),o));
+   return an=pl.animate(P.map(([t,y,l])=>({offset:t,transform:`translateY(${y}px)`,clipPath:cut(y,l)})),o)};
+  const LP=LV+4,at=(a,b,t)=>a+(b-a)*t,down=d=>{const h=H()+CB,q=d>1?.5:.24,L=LP+d,v=d>1?.3:.05;return [[0,d,L,0],[v,at(d,h,v),at(L,0,v/q),1],[q,at(d,h,q),0,1],[1,h,0,1]]};
+  const up=()=>{const h=H()+CB;return [[0,h,0,1],[.76,h*.24,0,1],[.95,h*.05,LP*.79,1],[1,0,LP,0]]};
+  const go=(...c)=>{hmv=true;B.classList.add("lqmv","lqslot",...c)};
   const hide=()=>{if(hmv||S.phid||free())return;buzz();const a0=pl.getBoundingClientRect().top;pl.getAnimations().forEach(a=>a.cancel());
    S.prest=false;open(false);fit();light(1);ui(true);const out=()=>{S.phid=true;save();end()};if(RMQ.matches){out();return}
-   const d=a0-pl.getBoundingClientRect().top,h=H(),m=pgMax()-h+24;hmv=true;B.classList.add("lqmv","lqslot","lqtabon");
-   an=run(k(d,0),k(h+CB,h+CB),440,"cubic-bezier(.45,0,.2,1)");then(an,()=>{if(free()){end();return}out();if(scrollY>m)scrollTo({top:Math.max(0,m),behavior:"smooth"})})};
-  sink=a0=>{hmv=true;B.classList.add("lqmv","lqslot","lqtabon");B.classList.remove("lqhid");const h=H(),d=a0-pl.getBoundingClientRect().top;PS.vis=false;
-   an=run(k(d,0),k(h+CB,h+CB),460,"cubic-bezier(.45,0,.2,1)");then(an,end)};
-  /* la primera vez que suena algo: la barra abre su franja y la pieza sale de ella; dentro de una canción sube desde el borde */
+   const d=Math.max(0,a0-pl.getBoundingClientRect().top),m=pgMax()-H()+24;go("lqtabon");
+   then(move(down(d),460,IN),()=>{if(free()){end();return}out();if(scrollY>m)scrollTo({top:Math.max(0,m),behavior:"smooth"})})};
+  /* al volver de una canción con la pieza oculta: baja y se esconde tras la barra */
+  sink=a0=>{go("lqtabon");B.classList.remove("lqhid");PS.vis=false;then(move(down(Math.max(0,a0-pl.getBoundingClientRect().top)),480,IN),end)};
+  /* la primera vez que suena algo: la barra gana su franja mientras la pieza sale de detrás; dentro de una canción sube desde el borde */
   rise=nn=>{const nav=bar.querySelector(".nav"),hid=B.classList.contains("lqhid");if(getComputedStyle(pl).visibility==="hidden"&&!hid)return;
-   if(!nn&&nav)nav.animate([{clipPath:"inset(25px -40px -60px -40px round 26px)"},{clipPath:"inset(0 -40px -60px -40px round 26px)"}],{duration:hid?300:120,easing:"cubic-bezier(.22,.7,.2,1)"});
-   if(hid)return;const h=H();if(nn){pl.animate([{transform:`translateY(${innerHeight-pl.getBoundingClientRect().top+12}px)`},{transform:"none"}],{duration:460,easing:"cubic-bezier(.22,.7,.2,1)"});return}
-   if(B.classList.contains("lqrest"))return;hmv=true;B.classList.add("lqmv","lqslot");an=run(k(h+CB,h+CB),k(0,0),460,"cubic-bezier(.22,.7,.2,1)");then(an,end)};
+   if(nn){pl.animate([{transform:`translateY(${innerHeight-pl.getBoundingClientRect().top+12}px)`},{transform:"none"}],{duration:460,easing:OUT});return}
+   const L=LV+1,k=l=>`inset(${l}px -1px -60px -1px round 27px)`;if(!nav)return;if(hid){nav.animate([{clipPath:k(L)},{clipPath:k(0)}],{duration:300,easing:OUT});return}
+   if(B.classList.contains("lqrest"))return;const h=H()+CB;go();
+   const a=move([[0,h,L,1],[.95,h*.05,L,1],[1,0,LP,0]],480,OUT);ex.push(nav.animate([{clipPath:k(L)},{offset:.7,clipPath:k(L)},{clipPath:k(0)}],{duration:480,easing:OUT}));then(a,end)};
   const show=()=>{if(hmv||!S.phid||free())return;buzz();S.phid=S.prest=false;save();if(RMQ.matches){end();return}
-   hmv=true;B.classList.add("lqmv","lqslot");B.classList.remove("lqhid","lqtabon");fit();light(1);ui(true);const h=H();
-   an=run(k(h+CB,h+CB),k(0,0),460,"cubic-bezier(.22,.7,.2,1)");then(an,end)};
+   go();B.classList.remove("lqhid");fit();light(1);ui(true);then(move(up(),480,OUT),end)};
  on("#lqhide",hide);let y0=null;tab.addEventListener("click",e=>{e.stopPropagation();show()});
  tab.addEventListener("pointerdown",e=>{y0=e.clientY;try{tab.setPointerCapture(e.pointerId)}catch(_){}});tab.addEventListener("pointermove",e=>{if(y0!=null&&y0-e.clientY>12){y0=null;show()}});["pointerup","pointercancel"].forEach(k=>tab.addEventListener(k,()=>{y0=null}))}
 /* ni la barra ni la pieza desplazan la página: el gesto sobre ellas
