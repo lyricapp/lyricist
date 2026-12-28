@@ -5711,7 +5711,10 @@ document.addEventListener("touchmove",e=>{
  document.addEventListener("scroll",e=>{const t=e.target;if(t===document||t&&t.id==="pg"){tick();return}
   if(!t||!t.matches)return;if(t.matches(FIJ)){const h=t.querySelector(".exhd,.pubtop");if(h){const o=ve(t.scrollTop),r=h.getBoundingClientRect(),q=t.getBoundingClientRect(),y=(r.top-q.top).toFixed(1)+"px",x=(r.left-q.left).toFixed(1)+"px";
     if(h._ve!==o)h.style.setProperty("--ve",h._ve=o);if(h._vy!==y)h.style.setProperty("--vt",h._vy=y);if(h._vx!==x)h.style.setProperty("--vl",h._vx=x)}}
-  else if(t.matches("#pubv,#publ,#chv,#cxed,#rted"))document.documentElement.classList.toggle("sct",t.scrollTop>4)},{capture:true,passive:true})}
+  else if(t.matches(REL))rel()},{capture:true,passive:true});
+ /* franja del reloj: manda la pantalla de arriba; al cerrarla se vuelve a mirar, para que no se quede puesta sobre la de debajo */
+ const REL="#pubv,#publ,#chv,#cxed,#rted",rel=()=>{const L=[...document.body.children].filter(e=>e.matches(REL+","+FIJ)&&!e.hidden),z=e=>+getComputedStyle(e).zIndex||0,t=L.length>1?L.reduce((a,b)=>z(b)>=z(a)?b:a):L[0];document.documentElement.classList.toggle("sct",!!t&&t.matches(REL)&&t.scrollTop>4)};
+ new MutationObserver(rel).observe(document.body,{childList:true})}
 /* Bloqueo de scroll de fondo con tarjetas/modales abiertas: el fondo no se
    desplaza ni un píxel (ni tocando la tarjeta ni su fondo); el scroll interno
    de la tarjeta sigue funcionando y al cerrar se restaura la posición exacta.
