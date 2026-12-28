@@ -12532,8 +12532,12 @@ setTimeout(()=>lgLoad(),900);
    cada cuerpo sigue siendo el de su módulo y aquí solo se compone. */
 (function(){
 const T={es:{t:"Colaboraciones",sub:"Busco colaboración · Crear juntos · Privadas",busco:"Busco colaboración",juntos:"Crear juntos",priv:"Colaboraciones privadas",stats:"Estadísticas",open:"Busco abiertas",joins:"Interesados",privN:"Privadas",inv:"Invitaciones",chains:"Cadenas",reqs:"Opiniones abiertas",wait:"Esperando respuesta",act:"En marcha"},
-en:{t:"Collaborations",sub:"Looking for collab · Create together · Private",busco:"Looking for collab",juntos:"Create together",priv:"Private collaborations",stats:"Stats",open:"Open searches",joins:"Interested",privN:"Private",inv:"Invitations",chains:"Chains",reqs:"Open opinion requests",wait:"Waiting for a reply",act:"Under way"}};
-const L=()=>{try{return (S.lang|0)===1?T.en:T.es}catch(e){return T.es}};
+en:{t:"Collaborations",sub:"Looking for collab · Create together · Private",busco:"Looking for collab",juntos:"Create together",priv:"Private collaborations",stats:"Stats",open:"Open searches",joins:"Interested",privN:"Private",inv:"Invitations",chains:"Chains",reqs:"Open opinion requests",wait:"Waiting for a reply",act:"Under way"},
+zh:{t:"合作",sub:"寻找合作 · 共同创作 · 私密",busco:"寻找合作",juntos:"共同创作",priv:"私密合作",stats:"统计",open:"进行中的寻找",joins:"感兴趣的人",privN:"私密",inv:"邀请",chains:"接龙",reqs:"征求意见中",wait:"等待回复",act:"进行中"},
+ar:{t:"التعاون",sub:"أبحث عن تعاون · نبدع معًا · خاص",busco:"أبحث عن تعاون",juntos:"نبدع معًا",priv:"تعاونات خاصة",stats:"الإحصاءات",open:"طلبات مفتوحة",joins:"مهتمون",privN:"خاصة",inv:"دعوات",chains:"سلاسل",reqs:"طلبات رأي مفتوحة",wait:"بانتظار الرد",act:"جارية"},
+id:{t:"Kolaborasi",sub:"Cari kolaborasi · Berkarya bersama · Privat",busco:"Cari kolaborasi",juntos:"Berkarya bersama",priv:"Kolaborasi privat",stats:"Statistik",open:"Pencarian terbuka",joins:"Peminat",privN:"Privat",inv:"Undangan",chains:"Rantai",reqs:"Permintaan pendapat terbuka",wait:"Menunggu balasan",act:"Berjalan"},
+fr:{t:"Collaborations",sub:"Recherche de collab · Créer ensemble · Privées",busco:"Recherche de collab",juntos:"Créer ensemble",priv:"Collaborations privées",stats:"Statistiques",open:"Recherches ouvertes",joins:"Intéressés",privN:"Privées",inv:"Invitations",chains:"Chaînes",reqs:"Demandes d’avis ouvertes",wait:"En attente de réponse",act:"En cours"}};
+const L=()=>{try{return T[["es","en","zh","ar","id","fr"][S.lang|0]]||T.es}catch(e){return T.es}};
 const bodyOf=html=>{if(!html)return "";try{const d=new DOMParser().parseFromString(html,"text/html");const b=d.querySelector(".accb");if(b)return b.innerHTML;const c=d.querySelector(".pccard");if(c){const h=c.querySelector(".sth");if(h)h.remove();return c.innerHTML}return d.body.innerHTML}catch(e){return html}};
 const num=v=>v==null?"—":String(v);
 function statsHTML(){
