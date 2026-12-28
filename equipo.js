@@ -6,6 +6,15 @@ const T={
  enviado:["Enviado a revisión","Sent for review","已提交审核","أُرسل للمراجعة","Terkirim untuk ditinjau","Envoyé en révision"],
  pendiente:["En revisión","In review","审核中","قيد المراجعة","Sedang ditinjau","En révision"],
  rechazado:["No aprobado","Not approved","未通过","غير مقبول","Tidak disetujui","Non approuvée"],
+ pu:["Anuncios","Announcements","公告","الإعلانات","Pengumuman","Annonces"],
+ ac:["Accesos","Access","权限","الصلاحيات","Akses","Accès"],
+ na1:["Texto","Text","文字","نص","Teks","Texte"],nv:["Vídeo","Video","视频","فيديو","Video","Vidéo"],
+ nw:["Crear","Create","新建","إنشاء","Buat","Créer"],
+ op:["Botón y fecha de fin","Button and end date","按钮和结束日期","الزر وتاريخ الانتهاء","Tombol dan tanggal berakhir","Bouton et date de fin"],opc:["Opcional","Optional","可选","اختياري","Opsional","Facultatif"],
+ mas:["Ver todos ({n})","See all ({n})","查看全部（{n}）","عرض الكل ({n})","Lihat semua ({n})","Tout voir ({n})"],
+ vac:["Todavía no hay nada publicado.","Nothing published yet.","暂无已发布内容。","لا شيء منشور بعد.","Belum ada yang diterbitkan.","Rien de publié pour l’instant."],
+ nar:["No hay nada por revisar.","Nothing to review.","没有待审核内容。","لا شيء للمراجعة.","Tidak ada yang perlu ditinjau.","Rien à vérifier."],
+ vm:["No se pudieron cargar los vídeos.","Couldn’t load the videos.","无法加载视频。","تعذر تحميل الفيديوهات.","Video tidak dapat dimuat.","Impossible de charger les vidéos."],
  it:["Tus envíos","Your submissions","你的提交","إرسالاتك","Kirimanmu","Tes envois"],
  id:["Lyricist revisa cada anuncio antes de que salga en Explorar. Si cambias uno ya aprobado, vuelve a revisión.","Lyricist reviews every announcement before it appears in Explore. If you change an approved one, it goes back to review.","每条公告在探索页显示前都由 Lyricist 审核。修改已通过的公告后需重新审核。","تراجع Lyricist كل إعلان قبل ظهوره في الاستكشاف. إذا غيّرت إعلانًا مقبولًا يعود للمراجعة.","Lyricist meninjau setiap pengumuman sebelum tampil di Jelajahi. Jika kamu mengubah yang sudah disetujui, ia ditinjau lagi.","Lyricist vérifie chaque annonce avant sa sortie dans Explorer. Si tu en modifies une déjà approuvée, elle repasse en révision."],
  rt:["Por revisar","To review","待审核","للمراجعة","Perlu ditinjau","À vérifier"],
@@ -42,42 +51,67 @@ const t=(k,o)=>{let s=(T[k]||[k])[typeof L==="number"&&L>=0&&L<6?L:0]||T[k][0];f
 window.adeq=t;
 const c=()=>window.lyricSB,$id=i=>document.getElementById(i),jefe=()=>AD.admin===true;
 const persona=u=>(AD.eq||[]).find(p=>p.user_id===u),nom=p=>p?(p.name||(p.handle?"@"+p.handle:"")):"";
-/* en la lista: de quién es (solo la cuenta fundadora lo recibe) y el motivo si no se aprobó */
-window.adQuien=r=>(jefe()&&r.created_by&&persona(r.created_by)?`<small class="eqde" dir="auto">${esc(nom(persona(r.created_by)))}</small>`:"")+(r.estado==="rechazado"&&r.motivo?`<small class="eqmo" dir="auto">${esc(r.motivo)}</small>`:"");
 let pide=0;
 async function equipo(){if(!jefe()||!c())return;const y=++pide;try{const r=await c().rpc("anuncio_equipo");if(r.error)throw r.error;if(y!==pide)return;AD.eq=r.data||[]}catch(e){AD.eq=AD.eq||[]}AD.eqT=Date.now()}
 /* cuántos esperan, en la lista de Ajustes */
 window.adRevBadge=()=>{if(!jefe())return"";if(!AD.eqT||Date.now()-AD.eqT>6e4){AD.eqT=Date.now();const a=pend();equipo().then(()=>{if(pend()!==a&&V.name==="settings"&&!V.sset)render()})}const n=pend();return n?t("rn",{n}):""};
 const pend=()=>(AD.eq||[]).reduce((n,p)=>n+(p.pendientes||0),0);
-window.adEquipoAntes=()=>jefe()?`<div id="eqrev"></div>`:`<div class="card eqint"><b>${esc(t("it"))}</b><p class="mut">${esc(t("id"))}</p></div>`;
-window.adEquipoDespues=()=>{if(!jefe())return"";setTimeout(()=>{busca();equipo().then(()=>{lista();if(window.adEquipoPinta)adEquipoPinta(1);tambien()})},0);
- return `<div class="card eqq"><b>${esc(t("et"))}</b><p class="mut">${esc(t("ed"))}</p><label class="fl"><input id="eqb" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${esc(t("bu"))}" aria-label="${esc(t("bu"))}"></label><div id="eqr"></div><div id="eql"><p class="mut">…</p></div></div>`};
-/* los nombres llegan después que las listas */
-const tambien=()=>{if((AD.eq||[]).length){try{window.adAdminLoad&&$id("adlist")&&adAdminLoad()}catch(e){}window.banLista&&$id("banlist")&&banLista()}};
+/* ---- la página: pestañas, una lista corta y los formularios solo cuando se piden ---- */
+const Q={tab:null,form:null,id:null,y:0,todo:false};
+const DEST=[["","destNone"],["reto","destReto"],["perfil","destPerfil"],["componer","destComponer"],["instalar","destInstalar"],["url","destUrl"]];
+/* botón, destino y fecha: opcionales, plegados hasta que hagan falta. Los usan los dos formularios */
+window.adOpc=(p,boton,d,fin)=>{const u=/^https:/.test(d);setTimeout(()=>{const s=$id(p+"-destino");if(s)s.onchange=()=>{$id(p+"-ul").hidden=s.value!=="url"}},0);
+ return `<details class="eqop"${boton||d||fin?" open":""}><summary><span>${esc(t("op"))}</span><small>${esc(t("opc"))}</small>${ic("down")}</summary>
+ <label class="fl">${adx("btn")}<input id="${p}-boton" maxlength="40" value="${esc(boton)}"></label>
+ <label class="fl">${adx("dest")}<select id="${p}-destino">${DEST.map(([v,k])=>`<option value="${v}"${(u?"url":d)===v?" selected":""}>${esc(adx(k))}</option>`).join("")}</select></label>
+ <label class="fl" id="${p}-ul"${u?"":" hidden"}>${esc(adx("destUrl"))}<input id="${p}-url" inputmode="url" placeholder="https://…" value="${u?esc(d):""}"></label>
+ <label class="fl">${adx("until")}<input id="${p}-fin" type="datetime-local" value="${fin}"></label></details>`};
+window.adPagina=()=>{
+ if(Q.form)return `<div class="eqpg">${Q.form==="ad"?adPanel():banPanel(Q.id)}</div>`;
+ AD.editId=null;const j=jefe();if(!j)Q.tab="pub";else if(!Q.tab)Q.tab=pend()?"rev":"pub";
+ setTimeout(()=>{adLista();if(j&&Q.tab==="acc"){busca();quien()}
+  if(!AD.rows||!Q.t||Date.now()-Q.t>2e4){Q.t=Date.now();adAdminLoad();window.banLista&&banLista();if(j)equipo().then(()=>{adLista();quien();pest()})}},0);
+ const tb=(k,l)=>`<button role="tab" class="${Q.tab===k?"on":""}" aria-selected="${Q.tab===k}" data-a="eqtab" data-v="${k}"><span>${esc(l)}</span></button>`;
+ return `<div class="eqpg">${j?`<div class="stseg eqtb" role="tablist">${tb("pub",t("pu"))}${tb("rev",t("rt"))}${tb("acc",t("ac"))}</div>`:""}${
+  Q.tab==="rev"?`<div id="eqrev"></div>`:
+  Q.tab==="acc"?`<div class="card eqq"><b>${esc(t("et"))}</b><p class="mut">${esc(t("ed"))}</p><label class="fl"><input id="eqb" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${esc(t("bu"))}" aria-label="${esc(t("bu"))}"></label><div id="eqr"></div><div id="eql"><p class="mut">…</p></div></div>`:
+  `<div class="eqnw" role="group" aria-label="${esc(t("nw"))}"><button data-a="eqnew" data-v="ad">${ic("plus")}<span>${esc(t("na1"))}</span></button><button data-a="eqnew" data-v="vid">${ic("plus")}<span>${esc(t("nv"))}</span></button></div>${j?"":`<p class="mut eqint">${esc(t("id"))}</p>`}<div id="eqpub"></div>`}</div>`};
+const pest=()=>{const b=document.querySelector('.eqtb [data-v="rev"]');if(!b)return;const n=cola().length;let i=b.querySelector("i.eqn");if(!n){i&&i.remove();return}if(!i){i=document.createElement("i");i.className="eqn";b.append(i)}i.textContent=n};
+const cola=()=>[...(AD.rows||[]).map(r=>({r,v:false})),...(AD.vids||[]).map(r=>({r,v:true}))].filter(x=>x.r.estado==="pendiente"&&x.r.created_by!==UID).sort((a,b)=>Date.parse(a.r.updated_at)-Date.parse(b.r.updated_at));
+/* una sola lista para textos y vídeos: primero lo que se está viendo. Tocar una fila la abre */
+window.adLista=()=>{if(!document.querySelector(".eqpg"))return;pest();revisa();const h=$id("eqpub");if(!h)return;if(!AD.rows){h.innerHTML=`<p class="mut eqva">…</p>`;return}
+ const fin=r=>r.termina_at&&Date.parse(r.termina_at)<=Date.now(),vivo=r=>r.activo&&!fin(r)&&r.estado!=="pendiente"&&r.estado!=="rechazado";
+ const a=[...AD.rows.map(r=>({r,v:false})),...(AD.vids||[]).map(r=>({r,v:true}))].filter(x=>!jefe()||x.r.estado!=="pendiente").sort((x,y)=>vivo(y.r)-vivo(x.r)||Date.parse(y.r.created_at)-Date.parse(x.r.created_at)),n=Q.todo?a.length:5;
+ h.innerHTML=(a.length?`<div class="sgrp eql">${a.slice(0,n).map(({r,v})=>{const rv=r.estado==="pendiente"||r.estado==="rechazado",p=jefe()?persona(r.created_by):null,st=rv?t(r.estado):adx(fin(r)?"expired":r.activo?"active":"paused");
+  return `<div class="eqrow"><button class="eqab" data-a="eqed" data-v="${esc(r.id)}">${v?`<img src="${esc(r.poster)}" alt="">`:`<span class="adhs" style="${aicCol(r.icono)}">${aic(r.icono)}</span>`}<span class="sm1"><b dir="auto">${esc(r.titulo)}</b><small><span class="${vivo(r)?"eqsi1":""}">${esc(st)}</span>${p?` · <bdi>${esc(nom(p))}</bdi>`:""}${r.estado==="rechazado"&&r.motivo?`: <bdi>${esc(r.motivo)}</bdi>`:""}</small></span></button>${rv||fin(r)?ic("next","flip"):`<button class="exsw${r.activo?" on":""}" data-a="${v?"bantog":"adtog"}" data-v="${esc(r.id)}" role="switch" aria-checked="${!!r.activo}" aria-label="${esc(adx("active")+": "+r.titulo)}"><i></i></button>`}</div>`}).join("")}</div>`:`<p class="mut eqva">${esc(t("vac"))}</p>`)+(a.length>n?`<button class="pill eqmas" data-a="eqmas">${esc(t("mas",{n:a.length}))}</button>`:"")+(AD.vidMal?`<p class="mut eqva">${esc(t("vm"))}</p>`:"")};
+const abre=(f,id)=>{Q.y=scrollY||($id("pg")||{}).scrollTop||0;Q.form=f;Q.id=id||null;const r=id&&f==="ad"&&(AD.rows||[]).find(x=>x.id===id);AD.editId=r?id:null;AD.formOn=r?!!r.activo:true;V.sdir="in";render();scrollTo(0,0)};
+window.adCerrar=()=>{Q.form=null;Q.id=null;Q.t=0;AD.editId=null;V.sdir="back";render();const y=Q.y;scrollTo(0,y);requestAnimationFrame(()=>scrollTo(0,y))};
+Object.assign(A,{eqtab:(i,v)=>{if(Q.tab===v)return;Q.tab=v;render();scrollTo(0,0)},eqnew:(i,v)=>abre(v),eqmas:()=>{Q.todo=true;adLista()},eqed:(i,v)=>abre((AD.vids||[]).some(x=>x.id===v)?"vid":"ad",v)});
+/* volver desde un formulario lleva a la lista, no a Ajustes; al entrar en la sección se empieza por el principio */
+{const b0=A.sback;A.sback=(i,v,b)=>{if(V.sset==="ads"&&Q.form){adCerrar();return}Q.tab=null;b0(i,v,b)};const s0=A.scat;A.scat=(i,v,b)=>{if(v==="ads"){Q.form=null;Q.tab=null;Q.todo=false;Q.t=0}s0(i,v,b)}}
 function busca(){const i=$id("eqb"),r=$id("eqr");if(!i||!window.evUserSearch)return;
  evUserSearch(i,r,{excludeTaken:false,onPick:p=>{r.innerHTML=`<button type="button" class="pri eqsi">${ic("check")}<span dir="auto">${esc(t("si",{n:p.name||"@"+p.handle}))}</span></button>`;
-  r.firstChild.onclick=async ev=>{const b=ev.currentTarget;b.disabled=true;try{const q=await c().rpc("anuncio_gestor_poner",{p_handle:p.handle});if(q.error)throw q.error;r.innerHTML="";msgOk(t("da"));await equipo();lista()}catch(e){b.disabled=false;msgErr(/demasiados/.test(e&&e.message||"")?t("lim"):t("err"))}}}})}
-function lista(){const h=$id("eql");if(!h)return;const a=(AD.eq||[]).filter(p=>p.gestor);
+  r.firstChild.onclick=async ev=>{const b=ev.currentTarget;b.disabled=true;try{const q=await c().rpc("anuncio_gestor_poner",{p_handle:p.handle});if(q.error)throw q.error;r.innerHTML="";msgOk(t("da"));await equipo();quien()}catch(e){b.disabled=false;msgErr(/demasiados/.test(e&&e.message||"")?t("lim"):t("err"))}}}})}
+function quien(){const h=$id("eql");if(!h)return;const a=(AD.eq||[]).filter(p=>p.gestor);
  h.innerHTML=a.length?a.map(p=>`<div class="evprow"><span class="sm1"><b dir="auto">${esc(nom(p)||"—")}</b><span class="mut">${p.handle?`<bdi>@${esc(p.handle)}</bdi> · `:""}${esc(t("cu",{p:p.pendientes,a:p.publicados}))}</span></span><button type="button" class="pill" data-eqq="${esc(p.user_id)}">${esc(t("qu"))}</button></div>`).join(""):`<p class="mut">${esc(t("na"))}</p>`;
  h.querySelectorAll("[data-eqq]").forEach(b=>b.onclick=async()=>{if(!b.dataset.s){b.dataset.s=1;b.textContent=t("seg");setTimeout(()=>{if(b.isConnected){delete b.dataset.s;b.textContent=t("qu")}},4000);return}
-  b.disabled=true;try{const q=await c().rpc("anuncio_gestor_quitar",{p_user:b.dataset.eqq});if(q.error)throw q.error;msgOk(t("qd"));await equipo();lista()}catch(e){b.disabled=false;msgErr(t("err"))}})}
+  b.disabled=true;try{const q=await c().rpc("anuncio_gestor_quitar",{p_user:b.dataset.eqq});if(q.error)throw q.error;msgOk(t("qd"));await equipo();quien()}catch(e){b.disabled=false;msgErr(t("err"))}})}
 /* cola de revisión: se ve la pieza tal como saldría, quién la envía y a dónde lleva */
 const DN={reto:"destReto",perfil:"destPerfil",componer:"destComponer",instalar:"destInstalar"};let huella="";
-window.adEquipoPinta=f=>{const h=$id("eqrev");if(!h)return;
- const q=[...(AD.rows||[]).map(r=>({r,v:false})),...(AD.vids||[]).map(r=>({r,v:true}))].filter(x=>x.r.estado==="pendiente").sort((a,b)=>Date.parse(a.r.updated_at)-Date.parse(b.r.updated_at));
- const k=q.map(x=>x.r.id+x.r.updated_at+nom(persona(x.r.created_by))).join()+L;if(h.firstChild?k===huella:!q.length)return;huella=k;h.innerHTML="";if(!q.length)return;
- const card=document.createElement("div");card.className="card eqrev";card.innerHTML=`<b>${esc(t("rt"))}</b>`;h.append(card);
+const revisa=()=>{const h=$id("eqrev");if(!h)return;const q=cola();
+ const k=q.map(x=>x.r.id+x.r.updated_at+nom(persona(x.r.created_by))).join()+L+!!AD.rows;if(h.firstChild&&k===huella)return;huella=k;h.innerHTML="";if(!q.length){h.innerHTML=`<p class="mut eqva">${AD.rows?esc(t("nar")):"…"}</p>`;return}
+ const card=document.createElement("div");card.className="card eqrev";h.append(card);
  q.forEach(({r,v})=>{const d=document.createElement("div");d.className="eqit";const p=persona(r.created_by),de=String(r.destino||""),fin=r.termina_at?new Date(r.termina_at).toLocaleString(["es","en","zh","ar","id","fr"][L]||"es",{dateStyle:"medium",timeStyle:"short"}):"";
   d.innerHTML=`<p class="eqau"><b dir="auto">${esc(nom(p)||"—")}</b>${p&&p.handle&&p.name?` <span class="mut"><bdi>@${esc(p.handle)}</bdi></span>`:""}</p><div class="eqpv"></div>${v?`<p class="eqti" dir="auto">${esc(r.titulo)}</p>`:""}<p class="mut eqds">${r.boton&&de?`${esc(t("ab"))} <bdi>${esc(DN[de]?adx(DN[de]):de)}</bdi>`:esc(t("sb"))}${fin?"<br>"+esc(t("fin",{n:fin})):""}</p><div class="row eqbt"><button type="button" class="pri">${ic("check")}<span>${esc(t("ok"))}</span></button><button type="button" class="pill">${esc(t("no"))}</button></div>`;
   const pv=d.querySelector(".eqpv");if(v&&window.banPieza)pv.append(banPieza(r));else pv.innerHTML=`<div class="adcard" style="${aicCol(r.icono)}"><span class="adhs">${aic(r.icono)}</span><div class="adbd"><b dir="auto">${esc(r.titulo)}</b><p dir="auto">${esc(r.texto)}</p>${r.boton?`<span class="adgo"><span>${esc(r.boton)}</span>${ic("next","flip")}</span>`:""}</div></div>`;
   const bt=d.querySelector(".eqbt"),[si,no]=bt.children;
   const manda=async(ok,m,b)=>{b.disabled=true;try{const z=await c().rpc("anuncio_revisar",{p_id:r.id,p_video:v,p_visto:r.updated_at,p_ok:ok,p_motivo:m||""});if(z.error)throw z.error;
-    if(z.data)msgOk(t(ok?r.activo?"okd":"okp":"nod"));else msgErr(t("cam"));AD.t=0;window.banOtra&&banOtra();await equipo();lista();tambien()}catch(e){b.disabled=false;msgErr(t("err"))}};
+    if(z.data)msgOk(t(ok?r.activo?"okd":"okp":"nod"));else msgErr(t("cam"));AD.t=0;window.banOtra&&banOtra();await Promise.all([equipo(),adAdminLoad(),window.banLista&&banLista()]);adLista()}catch(e){b.disabled=false;msgErr(t("err"))}};
   si.onclick=()=>manda(true,"",si);
   no.onclick=()=>{const w=document.createElement("div");w.innerHTML=`<label class="fl">${esc(t("mo"))}<input maxlength="200"></label><div class="row eqbt"><button type="button" class="pill dgr">${esc(t("no"))}</button><button type="button" class="pill">${esc(t("can"))}</button></div>`;bt.hidden=true;bt.style.display="none";d.append(w);const [a,b]=w.querySelectorAll("button"),i=w.querySelector("input");i.focus();a.onclick=()=>manda(false,i.value,a);b.onclick=()=>{w.remove();bt.hidden=false;bt.style.display=""}};
   card.append(d)})};
 /* campana: los cuatro avisos llevan a la sección */
 const kt=window.ixKindTxt;window.ixKindTxt=k=>T["k_"+k]?t("k_"+k):kt?kt(k):"";
 const n2=window.ix2Notice;window.ix2Notice=n=>{if(!n||!/^ad_/.test(n.kind||""))return n2?n2(n):false;
- if(!adVe()){AD.admin=null;adCheck()}V.name="settings";V.sset="ads";V.sdir="in";V.menu=false;render();scrollTo(0,0);return true};
+ if(!adVe()){AD.admin=null;adCheck()}Q.form=null;Q.t=0;Q.tab=n.kind==="ad_rev"?"rev":null;V.name="settings";V.sset="ads";V.sdir="in";V.menu=false;render();scrollTo(0,0);return true};
 })();

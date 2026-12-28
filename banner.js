@@ -4,8 +4,7 @@
 const F={w:1440,h:720,s:30,mb:10},FN="banner-video";
 const T={
  t:["Vídeo en Explorar","Video in Explore","探索页视频","فيديو في الاستكشاف","Video di Jelajahi","Vidéo dans Explorer"],
- d:["Un banner en movimiento, debajo de los anuncios.","A moving banner, below the announcements.","公告下方的动态横幅。","لافتة متحركة أسفل الإعلانات.","Banner bergerak, di bawah pengumuman.","Une bannière animée, sous les annonces."],
- up:["Elegir vídeo","Choose video","选择视频","اختيار فيديو","Pilih video","Choisir une vidéo"],
+  up:["Elegir vídeo","Choose video","选择视频","اختيار فيديو","Pilih video","Choisir une vidéo"],
  ch:["Cambiar vídeo","Change video","更换视频","تغيير الفيديو","Ganti video","Changer de vidéo"],
  fm:["{w} × {h} · MP4 · hasta {s} s · {m} MB","{w} × {h} · MP4 · up to {s} s · {m} MB","{w} × {h} · MP4 · 最长 {s} 秒 · {m} MB","{w} × {h} · MP4 · حتى {s} ث · {m} م.ب","{w} × {h} · MP4 · maks. {s} dtk · {m} MB","{w} × {h} · MP4 · {s} s max · {m} Mo"],
  sg:["Lo importante, dentro de la línea: las esquinas llevan botones.","Keep what matters inside the line: the corners hold buttons.","重要内容请放在线内：四角有按钮。","ضع المهم داخل الخط: الزوايا فيها أزرار.","Letakkan yang penting di dalam garis: sudut berisi tombol.","L’essentiel à l’intérieur du trait : les coins ont des boutons."],
@@ -13,10 +12,7 @@ const T={
  pub:["Publicar vídeo","Publish video","发布视频","نشر الفيديو","Terbitkan video","Publier la vidéo"],
  sub:["Subiendo… {n} %","Uploading… {n}%","上传中… {n}%","جارٍ الرفع… {n}%","Mengunggah… {n}%","Envoi… {n} %"],
  mir:["Revisando…","Checking…","检查中…","جارٍ الفحص…","Memeriksa…","Vérification…"],
- lis:["Tus vídeos","Your videos","你的视频","فيديوهاتك","Videomu","Tes vidéos"],
- no:["Todavía no hay vídeos.","No videos yet.","暂无视频。","لا توجد فيديوهات بعد.","Belum ada video.","Pas encore de vidéos."],
- car:["No se pudo cargar la lista.","Couldn’t load the list.","无法加载列表。","تعذر تحميل القائمة.","Daftar tidak dapat dimuat.","Impossible de charger la liste."],
- eM:["Tiene que ser un MP4 con códec H.264. Es el que se ve en todos los móviles.","It must be an MP4 with the H.264 codec. It’s the one every phone can play.","必须是 H.264 编码的 MP4，所有手机都能播放。","يجب أن يكون MP4 بترميز H.264، فهو يعمل على كل الهواتف.","Harus MP4 dengan codec H.264, yang bisa diputar di semua ponsel.","Il faut un MP4 au codec H.264, lisible sur tous les téléphones."],
+    eM:["Tiene que ser un MP4 con códec H.264. Es el que se ve en todos los móviles.","It must be an MP4 with the H.264 codec. It’s the one every phone can play.","必须是 H.264 编码的 MP4，所有手机都能播放。","يجب أن يكون MP4 بترميز H.264، فهو يعمل على كل الهواتف.","Harus MP4 dengan codec H.264, yang bisa diputar di semua ponsel.","Il faut un MP4 au codec H.264, lisible sur tous les téléphones."],
  eP:["Pesa {n} MB y el máximo son {m} MB.","It’s {n} MB and the limit is {m} MB.","文件为 {n} MB，上限 {m} MB。","الحجم {n} م.ب والحد {m} م.ب.","Ukurannya {n} MB, maksimum {m} MB.","Elle pèse {n} Mo, le maximum est {m} Mo."],
  eS:["Dura {n} s y el máximo son {s} s.","It’s {n} s long and the limit is {s} s.","时长 {n} 秒，上限 {s} 秒。","مدته {n} ث والحد {s} ث.","Durasinya {n} dtk, maksimum {s} dtk.","Elle dure {n} s, le maximum est {s} s."],
  eR:["Mide {a} × {b}. Hace falta el doble de ancho que de alto, como {w} × {h}.","It’s {a} × {b}. It must be twice as wide as it is tall, like {w} × {h}.","尺寸为 {a} × {b}。宽度需为高度的两倍，如 {w} × {h}。","أبعاده {a} × {b}. يجب أن يكون العرض ضعف الارتفاع، مثل {w} × {h}.","Ukurannya {a} × {b}. Lebarnya harus dua kali tingginya, seperti {w} × {h}.","Elle fait {a} × {b}. La largeur doit être le double de la hauteur, comme {w} × {h}."],
@@ -26,8 +22,7 @@ const T={
  eL:["Ya hay 20 vídeos. Borra alguno para subir otro.","There are already 20 videos. Delete one to upload another.","已有 20 个视频。请先删除一个。","يوجد 20 فيديو بالفعل. احذف واحدًا أولًا.","Sudah ada 20 video. Hapus satu dulu.","Il y a déjà 20 vidéos. Supprimes-en une d’abord."],
  ok:["Vídeo guardado","Video saved","视频已保存","تم حفظ الفيديو","Video tersimpan","Vidéo enregistrée"],del:["Vídeo borrado","Video deleted","视频已删除","تم حذف الفيديو","Video dihapus","Vidéo supprimée"],
  son:["Activar sonido","Turn sound on","开启声音","تشغيل الصوت","Nyalakan suara","Activer le son"],sil:["Quitar sonido","Turn sound off","关闭声音","كتم الصوت","Matikan suara","Couper le son"],
- can:["Cancelar","Cancel","取消","إلغاء","Batal","Annuler"],
- pl:["Reproducir","Play","播放","تشغيل","Putar","Lire"],cer:["Quitar vídeo","Dismiss video","关闭视频","إخفاء الفيديو","Tutup video","Masquer la vidéo"]};
+  pl:["Reproducir","Play","播放","تشغيل","Putar","Lire"],cer:["Quitar vídeo","Dismiss video","关闭视频","إخفاء الفيديو","Tutup video","Masquer la vidéo"]};
 const t=(k,o)=>{let s=T[k][typeof L==="number"&&L>=0&&L<6?L:0]||T[k][0];for(const x in {...F,...o})s=s.split("{"+({mb:"m"}[x]||x)+"}").join(({...F,...o})[x]);return s};
 const $id=i=>document.getElementById(i),S1='<path d="M4 9.5v5h3.6L12 18.5v-13L7.6 9.5z"/>',SVG=(p,c)=>`<svg class="i ${c||""}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const I={son:SVG(S1+'<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>'),sil:SVG(S1+'<path d="M16 9.5l5 5M21 9.5l-5 5"/>'),pl:SVG('<path fill="currentColor" d="M8.5 5.8v12.4L18.5 12z"/>')};
@@ -60,18 +55,12 @@ async function carga(){B.cerrado=0;pinta();if(B.b||Date.now()-B.t<6e5||!navigato
 /* ---- Ajustes > Anuncios ---- */
 const P={f:null,url:"",poster:null,purl:"",seg:0,son:false,ed:null,l:null,on:true,sube:0};
 const suelta=()=>{[P.url,P.purl].forEach(u=>u&&URL.revokeObjectURL(u));Object.assign(P,{f:null,url:"",poster:null,purl:"",seg:0,son:false})};
-const DEST=[["","destNone"],["reto","destReto"],["perfil","destPerfil"],["componer","destComponer"],["instalar","destInstalar"],["url","destUrl"]];
-function panel(){suelta();const x=P.ed,d=x?x.destino||"":"",u=/^https:/.test(d),fin=x&&x.termina_at?new Date(Date.parse(x.termina_at)-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16):"";P.on=x?!!x.activo:true;
- setTimeout(()=>{hueco();const f=$id("banf");if(f)f.onchange=()=>{const a=f.files[0];f.value="";a&&toma(a)};const s=$id("ban-destino");if(s)s.onchange=()=>{$id("ban-ul").hidden=s.value!=="url"};lista()},0);
- return `<div class="card adform banf" id="banform"><b>${esc(t("t"))}</b><p class="mut">${esc(t("d"))}</p><div id="banh"></div><p class="banfm">${esc(t("fm"))}</p><p class="mut banerr" id="bane" role="alert"></p><input id="banf" type="file" accept="video/mp4" hidden>
+function panel(){suelta();const x=P.ed,d=x?x.destino||"":"",fin=x&&x.termina_at?new Date(Date.parse(x.termina_at)-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16):"";P.on=x?!!x.activo:true;
+ setTimeout(()=>{hueco();const f=$id("banf");if(f)f.onchange=()=>{const a=f.files[0];f.value="";a&&toma(a)};},0);
+ return `<div class="card adform banf" id="banform"><b>${esc(t("t"))}</b><div id="banh"></div><p class="banfm">${esc(t("fm"))}</p><p class="mut banerr" id="bane" role="alert"></p><input id="banf" type="file" accept="video/mp4" hidden>
  <label class="fl">${esc(t("nm"))}<input id="ban-titulo" maxlength="120" value="${x?esc(x.titulo):""}"></label>
- <label class="fl">${adx("btn")}<input id="ban-boton" maxlength="40" value="${x?esc(x.boton||""):""}"></label>
- <label class="fl">${adx("dest")}<select id="ban-destino">${DEST.map(([v,k])=>`<option value="${v}"${(u?"url":d)===v?" selected":""}>${esc(adx(k))}</option>`).join("")}</select></label>
- <label class="fl" id="ban-ul"${u?"":" hidden"}>${esc(adx("destUrl"))}<input id="ban-url" inputmode="url" placeholder="https://…" value="${u?esc(d):""}"></label>
- <label class="fl">${adx("until")}<input id="ban-fin" type="datetime-local" value="${fin}"></label>
- <div class="row"><button class="exsw${P.on?" on":""}" data-a="bansw" role="switch" aria-checked="${P.on}" aria-label="${esc(adx("active"))}"><i></i></button><span class="sm1"><b>${adx("active")}</b></span></div>
- <div class="row"><button class="pri" id="banpub" data-a="banpub">${ic("send")}<span>${esc(AD.ges?adeq("env"):x?adx("save"):t("pub"))}</span></button>${x?`<button class="pill" data-a="bannew">${esc(t("can"))}</button>`:""}</div></div>
- <div class="card"><b>${esc(t("lis"))}</b><div id="banlist"><p class="mut">…</p></div></div>`}
+ ${adOpc("ban",x?x.boton||"":"",d,fin)}
+ <div class="row"><button class="pri" id="banpub" data-a="banpub">${ic("send")}<span>${esc(AD.ges?adeq("env"):x?adx("save"):t("pub"))}</span></button>${x?`<button class="pill dgr" data-a="bandel" data-v="${esc(x.id)}">${adx("del")}</button>`:""}</div></div>`}
 function hueco(){const h=$id("banh");if(!h)return;h.innerHTML="";const x=P.ed||(P.f?{video:P.url,poster:P.purl,sonido:P.son}:null);
  if(x){const e=pieza({...x,boton:"",destino:""},true);h.append(e);mira(e);if(P.ed)return;const b=document.createElement("button");b.className="pill bancb";b.textContent=t("ch");b.onclick=()=>$id("banf").click();h.append(b);return}
  h.innerHTML=`<button class="banhu"><i aria-hidden="true"></i><span>${ic("plus")}<b>${esc(t("up"))}</b><small>${esc(t("sg"))}</small></span></button>`;h.firstChild.onclick=()=>$id("banf").click()}
@@ -90,24 +79,20 @@ async function toma(f){error("");suelta();hueco();const b=$id("banpub");
   finally{v.removeAttribute("src");v.load()}
   hueco()}catch(e){error(typeof e==="string"?e:t("eM"))}}
 const sube=(u,f,ty,n)=>new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open("PUT",u);x.setRequestHeader("Content-Type",ty);if(n)x.upload.onprogress=e=>e.lengthComputable&&n(e.loaded/e.total);x.onload=()=>x.status<300?ok():no(Error("put"));x.onerror=x.ontimeout=()=>no(Error("put"));x.timeout=300000;x.send(f)});
-async function lista(){const h=$id("banlist");if(!h)return;try{P.l=(await llama({accion:"todos"})).lista||[]}catch(e){P.l=null}filas();AD.vids=P.l;if(window.adEquipoPinta)adEquipoPinta()}
-function filas(){const h=$id("banlist");if(!h)return;if(!P.l||!P.l.length){h.innerHTML=`<p class="mut">${esc(t(P.l?"no":"car"))}</p>`;return}
- h.innerHTML=P.l.map(r=>{const c=r.termina_at&&Date.parse(r.termina_at)<=Date.now(),rv=r.estado&&r.estado!=="aprobado";return `<div class="adrow banr"><img src="${esc(r.poster)}" alt=""><span class="sm1"><b dir="auto">${esc(r.titulo)}</b><span class="adst${r.activo&&!c&&!rv?"":" off"}">${rv?esc(adeq(r.estado)):adx(c?"expired":r.activo?"active":"paused")}</span>${window.adQuien?adQuien(r):""}</span>${rv?"":`<button class="exsw${r.activo?" on":""}" data-a="bantog" data-v="${esc(r.id)}" role="switch" aria-checked="${!!r.activo}" aria-label="${esc(adx("active"))}"><i></i></button>`}<span class="banb"><button class="pill xs" data-a="baned" data-v="${esc(r.id)}">${adx("edit")}</button><button class="pill xs dgr" data-a="bandel" data-v="${esc(r.id)}">${adx("del")}</button></span></div>`}).join("")}
-const g=i=>($id(i)?.value||"").trim(),repinta=()=>{const f=$id("banform");if(!f)return;const l=f.nextElementSibling,d=document.createElement("div");d.innerHTML=panel();l.remove();f.replaceWith(...d.children)};
+async function lista(){try{P.l=(await llama({accion:"todos"})).lista||[];AD.vidMal=false}catch(e){P.l=P.l||[];AD.vidMal=true}filas()}
+const filas=()=>{AD.vids=P.l;window.adLista&&adLista()};
+const g=i=>($id(i)?.value||"").trim();
 Object.assign(A,{
- bansw:(i,v,b)=>{P.on=!P.on;b.classList.toggle("on",P.on);b.setAttribute("aria-checked",String(P.on))},
- bannew:()=>{P.ed=null;repinta()},
- baned:(i,v)=>{P.ed=(P.l||[]).find(x=>x.id===v)||null;repinta();$id("banform")?.scrollIntoView({block:"start",behavior:"smooth"})},
  bantog:async(i,v,b)=>{const r=(P.l||[]).find(x=>x.id===v);if(!r)return;b.disabled=true;try{await llama({...r,accion:"guardar",activo:!r.activo});r.activo=!r.activo;B.t=0}catch(e){msgErr(adx("fail"))}filas()},
  bandel:async(i,v,b)=>{if(!b.dataset.s){b.dataset.s="1";b.textContent=adx("sure");setTimeout(()=>{if(b.isConnected){delete b.dataset.s;b.textContent=adx("del")}},4000);return}
-  b.disabled=true;try{await llama({accion:"borrar",id:v});P.l=P.l.filter(x=>x.id!==v);B.t=0;B.l=(B.l||[]).filter(x=>x.id!==v);if(P.ed&&P.ed.id===v){P.ed=null;repinta()}else filas();msgOk(t("del"))}catch(e){b.disabled=false;msgErr(adx("fail"))}},
+  b.disabled=true;try{await llama({accion:"borrar",id:v});P.l=(P.l||[]).filter(x=>x.id!==v);B.t=0;B.l=(B.l||[]).filter(x=>x.id!==v);if(P.ed&&P.ed.id===v){P.ed=null;adCerrar()}else filas();msgOk(t("del"))}catch(e){b.disabled=false;msgErr(adx("fail"))}},
  banpub:async(i,v,b)=>{if(P.sube)return;error("");const titulo=g("ban-titulo"),boton=g("ban-boton");let destino=g("ban-destino");if(!titulo||(!P.ed&&!P.f)){error(t("eN"));return}
   if(boton&&!destino){error(t("eB"));return}if(destino&&!boton){error(t("eT",{b:adx("destNone")}));return}
   if(destino==="url"){destino=g("ban-url");if(!/^https:\/\/[^\s]+$/.test(destino)){error(adx("destUrl"));return}}
   const z=g("ban-fin"),c={titulo,boton,destino,activo:P.on,termina_at:z?new Date(z).toISOString():null},s=b.querySelector("span"),s0=s.textContent;b.disabled=true;P.sube=1;
   try{if(P.ed)await llama({...c,accion:"guardar",id:P.ed.id});
    else{s.textContent=t("sub",{n:0});const k=await llama({accion:"firmar",bytes:P.f.size,poster:P.poster.size});await sube(k.poster,P.poster,"image/jpeg");await sube(k.video,P.f,"video/mp4",n=>{s.textContent=t("sub",{n:Math.round(n*100)})});s.textContent=t("mir");await llama({...c,accion:"crear",id:k.id,segundos:P.seg,sonido:P.son})}
-   P.ed=null;B.t=0;msgOk(AD.ges?adeq("enviado"):t("ok"));P.sube=0;repinta()}
+   P.ed=null;P.l=null;B.t=0;msgOk(AD.ges?adeq("enviado"):t("ok"));P.sube=0;adCerrar()}
   catch(e){P.sube=0;b.disabled=false;s.textContent=s0;error(e&&e.message==="full"?t("eL"):e&&e.message==="full5"?adeq("tope5"):adx("fail"))}}});
-window.banLoad=carga;window.banPieza=x=>{const e=pieza(x,true);mira(e);return e};window.banLista=lista;window.banOtra=()=>{B.t=0};window.banPanel=()=>{P.ed=null;return panel()};
+window.banLoad=carga;window.banPieza=x=>{const e=pieza(x,true);mira(e);return e};window.banLista=lista;window.banOtra=()=>{B.t=0};window.banPanel=id=>{P.ed=id&&(P.l||[]).find(x=>x.id===id)||null;return panel()};
 })();

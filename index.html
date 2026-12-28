@@ -3898,7 +3898,7 @@ function setV(){
     const typeCard=`<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#4fa3c4">${ic(ty==="listener"?"compass":"note")}</span><b>${t("typeT")}</b></div><p>${t("typeCur")}: <b>${t(ty==="listener"?"typeLis":"typeArt")}</b></p><p class="mut bkl">${t(ty==="listener"?"typeLisD":"typeArtD")}</p>${ty==="listener"?`<div class="bkb"><button class="pri" data-a="accttype" data-v="artist">${ic("note")}${t("typeToArt")}</button></div>`:(V.cf==="accttype"?`<p class="mut bkl">${t("typeHideWarn")}</p><div class="bkb"><button class="pill on" data-a="accttype" data-v="listener">${ic("compass")}${t("typeToLis")}</button></div>`:`<div class="bkb"><button class="pill" data-a="accttype" data-v="listener">${ic("compass")}${t("typeToLis")}</button></div>`)}</div>`;
     return `<div class="card bkc"><p>${ACCT.email?t("acIn")+" <b>"+esc(ACCT.email)+"</b>":t("acNone")}</p><p class="mut bkl">${t("acSep")}</p>${swR("keept","",t("acKeep"),"",kp)}${V.cf==="lgo"?`<p>${t("lgoWarn")}</p><div class="bkb"><button class="pill" data-a="bk">${ic("down")}${t("bkExport")}</button><button class="pri" data-a="lgoGo">${ic("out")}${t("lgo")}</button></div>`:`<div class="bkb"><button class="pill" data-a="lgo">${ic("out")}${t("lgo")}</button></div>`}</div>`+typeCard+(LST()?"":stkCard())+(window.evPremiumCard?window.evPremiumCard():"")+(window.pushCard?pushCard():"");};  C2.help=()=>`<div class="card"><b>${t("helpGest")}</b><div class="hlp">${HINTS.map(([k,l,icn])=>`<div class="hli">${ic(icn)}<span>${t(l)}</span></div>`).join("")}</div><div class="row"><button class="pill" data-a="hintsreset">${ic("bulb")}${t("hintsReset")}</button></div></div><button class="card stcard" data-a="fb">${ic("pencil")}<span class="sm1"><b>${t("fbT")}</b><span class="mut">${t("fbSub")}</span></span>${ic("next","flip")}</button><button class="card stcard lrn" data-a="scat" data-v="data"><span class="sti">${ic("disk")}</span><span class="sm1"><b>${t("bkT")}</b><span class="mut">${t("bkHelp")}</span></span>${ic("next","flip")}</button><button class="card stcard" data-a="learnopen">${ic("book")}<span class="sm1"><b>${t("learn")}</b><span class="mut">${t("learnSub")}</span></span>${ic("next","flip")}</button>`;
   C2.data=()=>`<div class="card bkc"><p>${t("bkWhat")}</p><p class="mut">${t("bkIncl")}</p>${iosSafariTab()?`<p class="bkw">${t("bkIOS")}</p>`:""}<p class="mut bkl" id="stq"></p><div class="bkb"><button class="pri" data-a="bk">${ic("down")}${t("bkExport")}</button><label class="pill">${ic("plus")}${t("bkImport")}<input type="file" accept=".zip,application/zip" data-c="restore" hidden></label></div><p class="mut bkl">${t("bkLast")}: ${abFmt(ABM.file)}</p></div>${abUI()}`;
-  C2.ads=()=>{if(!window.adVe||!adVe())return `<div class="card"><p class="mut">${window.adx?window.adx("none"):""}</p></div>`;setTimeout(()=>{try{window.adAdminLoad()}catch(e){}},0);return (window.adEquipoAntes?adEquipoAntes():"")+window.adPanel()+(window.banPanel?window.banPanel():"")+(window.adEquipoDespues?adEquipoDespues():"")};
+  C2.ads=()=>{if(!window.adVe||!adVe())return `<div class="card"><p class="mut">${window.adx?window.adx("none"):""}</p></div>`;return window.adPagina?adPagina():""};
   C2.legal=()=>window.lgPanel?window.lgPanel():`<div class="card"><p class="mut">${t("lgT")}</p></div>`;
   C2.trofeos=()=>{if(!window.AD||window.AD.admin!==true)return `<div class="card"><p class="mut">${window.lzx?lzx("eNoPermitido"):""}</p></div>`;return window.lzFounderPanel?window.lzFounderPanel():`<div class="card"><p class="mut">${t("trophies")}</p></div>`};
   C2.eventos=()=>window.evAdminPanel?window.evAdminPanel():`<div class="card"><p class="mut">${t("evT")}</p></div>`;
@@ -9590,44 +9590,24 @@ async function adCheck(){if(AD.checking||AD.admin!==null)return;AD.checking=true
   if(adVe()&&typeof V!=="undefined"&&V.name==="settings"&&(!V.sset||V.sset==="ads"))render()}
 const adVe=()=>AD.admin===true||AD.ges===true;window.adVe=adVe;
 function adPanel(){const ed=(AD.rows||[]).find(r=>r.id===AD.editId)||null;
-  const dest=ed?String(ed.destino||""):"";const isUrl=/^https:\/\//.test(dest);
-  const dsel=isUrl?"url":dest;
+  const dest=ed?String(ed.destino||""):"";
   const fin=ed&&ed.termina_at?new Date(Date.parse(ed.termina_at)-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16):"";
   return `<div class="card adform"><b>${adx(ed?"edit":"newAd")}</b>
   <label class="fl">${adx("title")}<input id="adf-titulo" maxlength="120" value="${ed?esc(ed.titulo):""}"></label>
   <label class="fl">${adx("text")}<textarea id="adf-texto" class="nt" rows="3" maxlength="600">${ed?esc(ed.texto):""}</textarea></label>
-  <label class="fl">${adx("btn")}<input id="adf-boton" maxlength="40" value="${ed?esc(ed.boton||""):""}"></label>
-  <label class="fl">${adx("dest")}<select id="adf-destino">
-    <option value=""${dsel===""?" selected":""}>${adx("destNone")}</option>
-    <option value="reto"${dsel==="reto"?" selected":""}>${adx("destReto")}</option>
-    <option value="perfil"${dsel==="perfil"?" selected":""}>${adx("destPerfil")}</option>
-    <option value="componer"${dsel==="componer"?" selected":""}>${adx("destComponer")}</option>
-    <option value="instalar"${dsel==="instalar"?" selected":""}>${adx("destInstalar")}</option>
-    <option value="url"${dsel==="url"?" selected":""}>${adx("destUrl")}</option></select></label>
-  <label class="fl">${adx("destUrl")}<input id="adf-url" inputmode="url" placeholder="https://…" value="${isUrl?esc(dest):""}"></label>
   <div class="fl">${adx("icon")}${aicCampo(ed?ed.icono:"mega")}</div>
-  <label class="fl">${adx("until")}<input id="adf-fin" type="datetime-local" value="${fin}"></label>
-  <div class="row"><button class="exsw${AD.formOn?" on":""}" data-a="adformtog" role="switch" aria-checked="${AD.formOn?"true":"false"}" aria-label="${esc(adx("active"))}"><i></i></button><span class="sm1"><b>${adx("active")}</b></span></div>
-  <div class="row"><button class="pri" data-a="adpub">${ic("send")}${AD.ges?esc(adeq("env")):adx(ed?"save":"publish")}</button>${ed?`<button class="pill" data-a="adnew2">${adx("newAd")}</button>`:""}</div></div>
-  <div class="card"><b>${adx("listT")}</b><div id="adlist"><p class="mut">…</p></div></div>`}
-async function adAdminLoad(){const box=document.getElementById("adlist");if(!box)return;
-  try{let q=adCli().from("anuncios").select("id,titulo,texto,boton,destino,icono,activo,empieza_at,termina_at,created_at,updated_at,estado,motivo,created_by");if(AD.ges)q=q.eq("created_by",UID);const r=await q.order("created_at",{ascending:false}).limit(30);
+  ${adOpc("adf",ed?ed.boton||"":"",dest,fin)}
+  <div class="row"><button class="pri" data-a="adpub">${ic("send")}${AD.ges?esc(adeq("env")):adx(ed?"save":"publish")}</button>${ed?`<button class="pill dgr" data-a="addel" data-v="${esc(ed.id)}">${adx("del")}</button>`:""}</div></div>`}
+async function adAdminLoad(){try{let q=adCli().from("anuncios").select("id,titulo,texto,boton,destino,icono,activo,empieza_at,termina_at,created_at,updated_at,estado,motivo,created_by");if(AD.ges)q=q.eq("created_by",UID);const r=await q.order("created_at",{ascending:false}).limit(30);
     if(r.error)throw r.error;AD.rows=r.data||[]}catch(e){AD.rows=AD.rows||[]}
-  adListPaint();if(window.adEquipoPinta)adEquipoPinta()}
-function adListPaint(){const box=document.getElementById("adlist");if(!box)return;
-  const now=Date.now();
-  if(!AD.rows||!AD.rows.length){box.innerHTML=`<p class="mut">${adx("none")}</p>`;return}
-  box.innerHTML=AD.rows.map(r=>{const exp=r.termina_at&&Date.parse(r.termina_at)<=now;const rv=r.estado&&r.estado!=="aprobado",st=rv?esc(adeq(r.estado)):exp?adx("expired"):(r.activo?adx("active"):adx("paused"));
-    return `<div class="adrow"><span class="adhs">${aic(r.icono)}</span><span class="sm1"><b>${esc(r.titulo)}</b><small>${esc(r.texto)}</small><span class="adst${r.activo&&!exp&&!rv?"":" off"}">${st}</span>${window.adQuien?adQuien(r):""}</span>${rv?"":`<button class="exsw${r.activo?" on":""}" data-a="adtog" data-v="${esc(r.id)}" role="switch" aria-checked="${r.activo?"true":"false"}" aria-label="${esc(adx("active"))}"><i></i></button>`}<button class="pill xs" data-a="aded" data-v="${esc(r.id)}">${adx("edit")}</button><button class="pill xs dgr" data-a="addel" data-v="${esc(r.id)}">${adx("del")}</button></div>`}).join("")}
+  adListPaint()}
+function adListPaint(){if(window.adLista)adLista()}
 Object.assign(A,{
- adformtog:(id,v,b)=>{AD.formOn=!AD.formOn;if(b){b.classList.toggle("on",AD.formOn);b.setAttribute("aria-checked",String(AD.formOn))}},
- adnew2:()=>{AD.editId=null;AD.formOn=true;render()},
- aded:(id,v)=>{const r=(AD.rows||[]).find(x=>x.id===v);if(!r)return;AD.editId=v;AD.formOn=!!r.activo;render();scrollTo(0,0)},
  adtog:async(id,v)=>{const r=(AD.rows||[]).find(x=>x.id===v);if(!r)return;
    try{const q=await adCli().from("anuncios").update({activo:!r.activo,updated_at:new Date().toISOString()}).eq("id",v);if(q.error)throw q.error;r.activo=!r.activo;AD.t=0;adListPaint()}catch(e){msgErr(adx("fail"))}},
  addel:async(id,v,el)=>{if(el&&!el.dataset.s){el.dataset.s="1";el.textContent=adx("sure");setTimeout(()=>{if(el.isConnected){delete el.dataset.s;el.textContent=adx("del")}},4000);return}
    if(el)el.disabled=true;
-   try{const q=await adCli().from("anuncios").delete().eq("id",v);if(q.error)throw q.error;AD.rows=(AD.rows||[]).filter(x=>x.id!==v);if(AD.editId===v){AD.editId=null;render()}else adListPaint();AD.t=0;msgOk(adx("deleted"))}catch(e){if(el)el.disabled=false;msgErr(adx("fail"))}},
+   try{const q=await adCli().from("anuncios").delete().eq("id",v);if(q.error)throw q.error;AD.rows=(AD.rows||[]).filter(x=>x.id!==v);AD.t=0;if(AD.editId===v)adCerrar();else adListPaint();msgOk(adx("deleted"))}catch(e){if(el)el.disabled=false;msgErr(adx("fail"))}},
  adpub:async(id,v,el)=>{const g=i=>{const n=document.getElementById(i);return n?n.value.trim():""};
    const titulo=g("adf-titulo").slice(0,120),texto=g("adf-texto").slice(0,600),boton=g("adf-boton").slice(0,40);
    if(!titulo||!texto){msgErr(adx("needTT"));return}
@@ -9636,7 +9616,7 @@ Object.assign(A,{
    const row={titulo,texto,boton,destino,icono:g("adf-icono")||"mega",activo:AD.formOn,termina_at,updated_at:new Date().toISOString()};
    if(el)el.disabled=true;
    try{let q;if(AD.editId)q=await adCli().from("anuncios").update(row).eq("id",AD.editId);else q=await adCli().from("anuncios").insert(row);
-     if(q.error)throw q.error;AD.editId=null;AD.formOn=true;AD.t=0;msgOk(AD.ges?adeq("enviado"):adx("saved"));render()}catch(e){if(el)el.disabled=false;msgErr(/demasiados_anuncios/.test(e&&e.message||"")?adeq("tope"):adx("fail"))}}
+     if(q.error)throw q.error;AD.editId=null;AD.formOn=true;AD.t=0;AD.rows=null;msgOk(AD.ges?adeq("enviado"):adx("saved"));adCerrar()}catch(e){if(el)el.disabled=false;msgErr(/demasiados_anuncios/.test(e&&e.message||"")?adeq("tope"):adx("fail"))}}
 });
 window.adLoad=adLoad;window.adPaint=adPaint;window.adDismiss=adDismiss;window.adCheck=adCheck;window.adx=adx;window.adPanel=adPanel;window.adAdminLoad=adAdminLoad;window.AD=AD;
 /* ---------- 0.3 beta: menú lateral (tres rayas) y guía interactiva de novedades ---------- */
