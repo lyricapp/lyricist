@@ -44,3 +44,39 @@ addEventListener("lyatras",()=>{if(G&&G.q[G.i]==="bk")next()});
 soon(3000);
 window.guiaGestos=()=>{const h=H();delete h.gp;delete h.gb;save();soon(400)};
 }catch(e){console.error(e)}})();
+/* Ajustes > Reproductor: la guía dibujada. Un móvil pequeño por gesto, con el dedo haciéndolo, y las teclas con su nombre. */
+(()=>{try{
+const T={
+ k:["Sus botones","Its buttons","按钮说明","أزراره","Tombolnya","Ses boutons"],g:["Sus gestos","Its gestures","手势说明","إيماءاته","Gesturnya","Ses gestes"],
+ rep:["Repetir","Loop","循环","تكرار","Ulangi","Répéter"],prev:["Anterior","Previous","上一首","السابق","Sebelumnya","Précédent"],play:["Tocar o parar","Play or pause","播放或暂停","تشغيل أو إيقاف","Putar atau jeda","Lire ou pause"],
+ next:["Siguiente","Next","下一首","التالي","Berikutnya","Suivant"],more:["Más controles","More controls","更多控制","عناصر أخرى","Kontrol lain","Plus de contrôles"],hide:["Ocultar","Hide","隐藏","إخفاء","Sembunyikan","Masquer"],
+ wv:[["Toca la onda","Saltas a ese punto de la canción. También puedes arrastrar."],["Tap the wave","You jump to that point of the song. You can drag too."],["点按波形","跳到歌曲的那个位置，也可以拖动。"],["المس الموجة","تنتقل إلى تلك النقطة من الأغنية. ويمكنك السحب أيضًا."],["Ketuk gelombang","Lompat ke titik itu. Bisa juga digeser."],["Touche l’onde","Tu vas à ce moment de la chanson. Tu peux aussi glisser."]],
+ up:[["Desliza hacia arriba","Salen velocidad, volumen y ecualizador."],["Swipe up","Speed, volume and equaliser come out."],["向上滑动","显示速度、音量和均衡器。"],["اسحب إلى الأعلى","تظهر السرعة والصوت والمعادل."],["Geser ke atas","Muncul kecepatan, volume, dan ekualiser."],["Glisse vers le haut","Vitesse, volume et égaliseur apparaissent."]],
+ dn:[["Desliza hacia abajo","Se posa sobre el menú. Hacia arriba, vuelve."],["Swipe down","It rests over the menu. Swipe up to undo."],["向下滑动","停在菜单上方，向上滑即可恢复。"],["اسحب إلى الأسفل","يستقر فوق القائمة. اسحب للأعلى ليعود."],["Geser ke bawah","Menutupi menu. Geser ke atas untuk kembali."],["Glisse vers le bas","Il se pose sur le menu. Vers le haut, il revient."]],
+ hi:[["Toca la flecha","Se esconde y deja una pestaña."],["Tap the arrow","It hides and leaves a tab."],["点按箭头","播放器隐藏，只留一个标签。"],["المس السهم","يختفي ويترك لسانًا صغيرًا."],["Ketuk panah","Tersembunyi dan menyisakan tab."],["Touche la flèche","Il se cache et laisse un onglet."]],
+ sh:[["Toca la pestaña","El reproductor vuelve a salir."],["Tap the tab","The player comes back."],["点按标签","播放器重新出现。"],["المس اللسان","يعود المشغّل للظهور."],["Ketuk tab","Pemutar muncul lagi."],["Touche l’onglet","Le lecteur revient."]]};
+const HI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5.5l6 6 6-6M5 18.5h14"/></svg>',
+ W='<svg class="rgw" viewBox="0 0 120 20" preserveAspectRatio="none" fill="none" stroke-linecap="round"><path d="M0 10Q10-4 20 10T40 10T60 10T80 10T100 10T120 10" stroke="#ff8a4a"/><path d="M0 10Q8 22 18 10T38 10T58 10T78 10T98 10T120 10" stroke="#f3cf7a"/><path d="M0 10Q12 2 24 10T48 10T72 10T96 10T120 10" stroke="#e86a9a"/></svg>';
+window.repGuia=()=>{const i=S.lang|0,L=i>=0&&i<6?i:0,I=window.lqIc||{},key=(k,g)=>`<div class="rgk"><i>${g||""}</i><span>${T[k][L]}</span></div>`,
+ pl=`<div class="rgp"><b></b><u>${HI}</u>${W}<s></s><em><i></i><i></i><i></i><i></i><i></i></em></div>`,
+ mv=k=>`<figure class="rgf"><div class="rgm g-${k}" aria-hidden="true"><i class="rgl"></i><i class="rgl"></i><div class="rgc"><div class="rgd"><i></i><i></i><i></i><i></i><p></p></div>${pl}<div class="rgt"></div><div class="rgb"><i></i><i></i><i></i><i></i><i></i></div></div><span class="rgx"></span></div><figcaption><b>${T[k][L][0]}</b><span class="mut">${T[k][L][1]}</span></figcaption></figure>`;
+ return `<div class="card rgcard"><b>${T.g[L]}</b><div class="rgg">${["up","dn","hi","sh"].map(mv).join("")}</div>
+ <figure class="rgf rgwide"><div class="rgm g-wv" aria-hidden="true"><div class="rgc">${pl}</div><span class="rgx"></span></div><figcaption><b>${T.wv[L][0]}</b><span class="mut">${T.wv[L][1]}</span></figcaption></figure></div>
+ <div class="card rgcard"><b>${T.k[L]}</b><div class="rgks">${key("play",I.play)}${key("prev",I.prev)}${key("next",I.next)}${key("rep",I.loop)}${key("more",I.more)}${key("hide",HI)}</div></div>`}
+}catch(e){console.error("guia-rep",e)}})();
+/* Nadie te mueve de sitio: al redibujar la misma pantalla (borrar, deshacer, un cambio que llega de la nube) se conserva
+   la altura de la página, la de cada hoja de la letra y la de las ventanas con lista. */
+(()=>{try{
+const Y={},H={};let k0="",h0="",m0="";
+const key=()=>[V.name,V.sset,V.lf,V.alf,!!V.stats,!!V.learn,!!V.tools,V.name==="song"?V.id:""].map(x=>x||"").join("|"),
+ hoja=()=>{const t=document.getElementById("ta");return t&&t.parentElement},sid=()=>{try{return V.name==="song"&&sheet()?sheet().id:""}catch(e){return""}},
+ mk=()=>{const b=document.querySelector("#modal .sheet b");return V.modal&&b?V.modal+"|"+b.textContent:""},ms=()=>[...document.querySelectorAll("#modal .sheet,#modal .fsc")];
+const r0=render;render=function(){const y=scrollY,s=hoja();if(s&&h0)H[h0]=s.scrollTop;if(k0)Y[k0]=y;
+ const r=r0.apply(this,arguments),k=key();
+ if(k===k0){if(Math.abs(scrollY-y)>1)scrollTo(0,y)}
+ h0=sid();const n=hoja();if(!h0)for(const i in H)delete H[i];else if(n&&k===k0&&H[h0]&&Math.abs(n.scrollTop-H[h0])>1)n.scrollTop=H[h0];
+ k0=k;return r};
+const q0=modal;modal=function(){const a=m0,p=a?ms().map(e=>e.scrollTop):0,r=q0.apply(this,arguments);m0=mk();if(p&&a===m0)ms().forEach((e,i)=>{if(p[i]&&Math.abs(e.scrollTop-p[i])>1)e.scrollTop=p[i]});return r};
+/* borrar una carpeta estando dentro: se vuelve al punto desde el que se abrió */
+for(const[a,c]of[["fdel","lf"],["afdel","alf"]]){const f0=A[a];A[a]=function(id){const d=!!V[c],r=f0.apply(this,arguments);if(d&&!V[c])scrollTo(0,Y[key()]||0);return r}}
+}catch(e){console.error("sitio",e)}})();
