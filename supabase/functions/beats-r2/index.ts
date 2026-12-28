@@ -638,7 +638,7 @@ async function handle(req: Request): Promise<Response> {
     }
     const { data } = await admin.from("private_collabs")
       .select("owner_id,guest_id,track_path").eq("id", collabId).maybeSingle();
-    if (!data || (uid !== data.owner_id && !(await miembro(collabId, uid)))) {
+    if (!data || (uid !== data.owner_id && !["active", "left"].includes((await miembro(collabId, uid))?.estado ?? ""))) {
       return json({ error: "forbidden" }, 403);
     }
     if (!pcPathAllowed(prev, collabId, data.owner_id, data.guest_id, uid)) {
