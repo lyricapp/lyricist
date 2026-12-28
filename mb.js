@@ -1,0 +1,2 @@
+/*! Mediabunny 1.66.8 · (c) Vanilagy y colaboradores · MPL-2.0 (https://mozilla.org/MPL/2.0/) · código fuente: https://github.com/Vanilagy/mediabunny · empaquetado sin cambios */
+import{d as o,e as t,f as r,g as e,j as n,k as a,l as c,m as p,n as u,o as i}from"./mb-chunk.js";var s=async()=>{(await import("./mb-aac.js")).registerAacEncoder()};export{t as ALL_FORMATS,o as BlobSource,c as BufferTarget,n as CanvasSink,i as Conversion,a as Input,p as Mp4OutputFormat,u as Output,s as aac,e as canEncodeAudio,r as canEncodeVideo};
