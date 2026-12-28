@@ -1669,7 +1669,7 @@ details.acc[open] .acv{transform:rotate(90deg)}
 .clsave #clsn{flex:1;min-width:0;padding:8px 12px;border-radius:12px;background:var(--surf);border:1px solid var(--line);color:var(--fg)}
 </style>
 
-<link rel="stylesheet" href="./improvements.css"><link rel="stylesheet" href="./teclado.css"><link rel="stylesheet" href="./productor.css"><link rel="stylesheet" href="./strikes.css"><link rel="stylesheet" href="./guia.css"><link rel="stylesheet" href="./eco.css"></head>
+<link rel="stylesheet" href="./improvements.css"><link rel="stylesheet" href="./teclado.css"><link rel="stylesheet" href="./productor.css"><link rel="stylesheet" href="./strikes.css"><link rel="stylesheet" href="./guia.css"><link rel="stylesheet" href="./eco.css"><link rel="stylesheet" href="./banner.css"></head>
 <body>
 <noscript><main style="max-width:640px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;color:#f5efe6;background:#14100c"><h1>Lyricist — tu cuaderno para componer</h1><p>Lyricist es una aplicación web gratuita y sin anuncios para escribir canciones: escribe tus letras con rimas y estructura, guarda tus notas de audio e ideas junto a cada letra para que no se pierdan entre notas genéricas del móvil, trabaja con beats y colabora con otros artistas. También puedes publicar una canción ya terminada con calidad junto a su letra.</p><p>Entra con Google o con un código enviado a tu correo, o explora como invitado. <a href="./que-es-lyricist.html" style="color:#f0b46a">Qué es Lyricist</a> · <a href="./privacidad.html" style="color:#f0b46a">Política de privacidad</a></p><p>Lyricist necesita JavaScript para funcionar: actívalo en tu navegador para componer.</p></main></noscript>
 <div id="pg"><div id="app"></div></div>
@@ -3898,7 +3898,7 @@ function setV(){
     const typeCard=`<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#4fa3c4">${ic(ty==="listener"?"compass":"note")}</span><b>${t("typeT")}</b></div><p>${t("typeCur")}: <b>${t(ty==="listener"?"typeLis":"typeArt")}</b></p><p class="mut bkl">${t(ty==="listener"?"typeLisD":"typeArtD")}</p>${ty==="listener"?`<div class="bkb"><button class="pri" data-a="accttype" data-v="artist">${ic("note")}${t("typeToArt")}</button></div>`:(V.cf==="accttype"?`<p class="mut bkl">${t("typeHideWarn")}</p><div class="bkb"><button class="pill on" data-a="accttype" data-v="listener">${ic("compass")}${t("typeToLis")}</button></div>`:`<div class="bkb"><button class="pill" data-a="accttype" data-v="listener">${ic("compass")}${t("typeToLis")}</button></div>`)}</div>`;
     return `<div class="card bkc"><p>${ACCT.email?t("acIn")+" <b>"+esc(ACCT.email)+"</b>":t("acNone")}</p><p class="mut bkl">${t("acSep")}</p>${swR("keept","",t("acKeep"),"",kp)}${V.cf==="lgo"?`<p>${t("lgoWarn")}</p><div class="bkb"><button class="pill" data-a="bk">${ic("down")}${t("bkExport")}</button><button class="pri" data-a="lgoGo">${ic("out")}${t("lgo")}</button></div>`:`<div class="bkb"><button class="pill" data-a="lgo">${ic("out")}${t("lgo")}</button></div>`}</div>`+typeCard+(LST()?"":stkCard())+(window.evPremiumCard?window.evPremiumCard():"")+(window.pushCard?pushCard():"");};  C2.help=()=>`<div class="card"><b>${t("helpGest")}</b><div class="hlp">${HINTS.map(([k,l,icn])=>`<div class="hli">${ic(icn)}<span>${t(l)}</span></div>`).join("")}</div><div class="row"><button class="pill" data-a="hintsreset">${ic("bulb")}${t("hintsReset")}</button></div></div><button class="card stcard" data-a="fb">${ic("pencil")}<span class="sm1"><b>${t("fbT")}</b><span class="mut">${t("fbSub")}</span></span>${ic("next","flip")}</button><button class="card stcard lrn" data-a="scat" data-v="data"><span class="sti">${ic("disk")}</span><span class="sm1"><b>${t("bkT")}</b><span class="mut">${t("bkHelp")}</span></span>${ic("next","flip")}</button><button class="card stcard" data-a="learnopen">${ic("book")}<span class="sm1"><b>${t("learn")}</b><span class="mut">${t("learnSub")}</span></span>${ic("next","flip")}</button>`;
   C2.data=()=>`<div class="card bkc"><p>${t("bkWhat")}</p><p class="mut">${t("bkIncl")}</p>${iosSafariTab()?`<p class="bkw">${t("bkIOS")}</p>`:""}<p class="mut bkl" id="stq"></p><div class="bkb"><button class="pri" data-a="bk">${ic("down")}${t("bkExport")}</button><label class="pill">${ic("plus")}${t("bkImport")}<input type="file" accept=".zip,application/zip" data-c="restore" hidden></label></div><p class="mut bkl">${t("bkLast")}: ${abFmt(ABM.file)}</p></div>${abUI()}`;
-  C2.ads=()=>{if(!window.AD||window.AD.admin!==true)return `<div class="card"><p class="mut">${window.adx?window.adx("none"):""}</p></div>`;setTimeout(()=>{try{window.adAdminLoad()}catch(e){}},0);return window.adPanel()};
+  C2.ads=()=>{if(!window.AD||window.AD.admin!==true)return `<div class="card"><p class="mut">${window.adx?window.adx("none"):""}</p></div>`;setTimeout(()=>{try{window.adAdminLoad()}catch(e){}},0);return window.adPanel()+(window.banPanel?window.banPanel():"")};
   C2.legal=()=>window.lgPanel?window.lgPanel():`<div class="card"><p class="mut">${t("lgT")}</p></div>`;
   C2.trofeos=()=>{if(!window.AD||window.AD.admin!==true)return `<div class="card"><p class="mut">${window.lzx?lzx("eNoPermitido"):""}</p></div>`;return window.lzFounderPanel?window.lzFounderPanel():`<div class="card"><p class="mut">${t("trophies")}</p></div>`};
   C2.eventos=()=>window.evAdminPanel?window.evAdminPanel():`<div class="card"><p class="mut">${t("evT")}</p></div>`;
@@ -8246,17 +8246,17 @@ function openExplore(){
     parked.classList.add("in");
     const bd=parked.querySelector("#expbody");
     if(bd&&Date.now()-EXC.t>120000)expRender(bd);
-    try{if(window.AD&&Date.now()-window.AD.t>120000)window.adLoad();else if(window.adPaint)window.adPaint()}catch(e){}
+    try{if(window.AD&&Date.now()-window.AD.t>120000)window.adLoad();else if(window.adPaint)window.adPaint();window.banLoad&&window.banLoad()}catch(e){}
     return;
   }
   const el=document.createElement("div");el.id="expv";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");if(lng()===3)el.dir="rtl";
   el.innerHTML=`<div class="pvin"><div class="exhd"><div class="pubtop">${hmb()}<button class="ib" id="expx" aria-label="${px("close")}">${icn("x")}</button><b class="ext">${ex("title")}</b><span style="width:40px"></span></div>
-  <div class="sbx exq">${icn("search")}<input id="expq" class="q" type="search" placeholder="${E(ex("srch"))}" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></div></div><div id="expad"></div><div id="expwa"></div><div id="expres" hidden></div><div id="expbody"></div></div>`;
+  <div class="sbx exq">${icn("search")}<input id="expq" class="q" type="search" placeholder="${E(ex("srch"))}" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></div></div><div id="expad"></div><div id="expvid"></div><div id="expwa"></div><div id="expres" hidden></div><div id="expbody"></div></div>`;
   el._sy=window.scrollY||0;document.body.appendChild(el);el.classList.add("in");document.documentElement.classList.add("pubopen");
   const close=()=>{el.classList.remove("in");if(!document.getElementById("pubv"))document.documentElement.classList.remove("pubopen");el.hidden=true;if(el._sy!=null)window.scrollTo(0,el._sy)};
   el.querySelector("#expx").onclick=close;
   const body=el.querySelector("#expbody"),res=el.querySelector("#expres"),q=el.querySelector("#expq");
-  expRender(body);try{window.adPaint&&window.adPaint();window.adLoad&&window.adLoad()}catch(e){}
+  expRender(body);try{window.adPaint&&window.adPaint();window.adLoad&&window.adLoad();window.banLoad&&window.banLoad()}catch(e){}
   let tm=0,seq=0;
   q.addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(async()=>{
     const v=q.value.normalize("NFC").replace(/[^\p{L}\p{N} ._-]/gu,"").trim().slice(0,40);const my=++seq;
@@ -15180,6 +15180,7 @@ const s0=grpSpacer;grpSpacer=function(){if(!open)s0.apply(this,arguments)};
 <script src="./iconos.js"></script>
 <script src="./productor.js"></script>
 <script src="./eco.js"></script>
+<script src="./banner.js"></script>
 <script src="./strikes.js"></script>
 <script src="./guia.js"></script>
 <script src="./afina.js"></script>

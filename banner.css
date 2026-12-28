@@ -1,0 +1,29 @@
+/* Vídeo anunciado en Explorar (banner.js). 2:1, borde a borde de la columna; los mandos flotan en las esquinas */
+#expvid:empty{display:none}
+.banv{position:relative;width:100%;aspect-ratio:2/1;margin:14px 0 2px;border-radius:24px;overflow:hidden;isolation:isolate;background:#100804;box-shadow:0 0 0 1px rgba(20,8,2,.5),2px 6px 10px -4px rgba(12,4,0,.5),6px 18px 26px -14px rgba(12,4,0,.6);transition:height .38s cubic-bezier(.4,0,.2,1),opacity .26s ease,margin .38s cubic-bezier(.4,0,.2,1)}
+html[data-theme="light"] .banv{box-shadow:0 0 0 1px rgba(66,30,8,.22),1px 3px 5px rgba(66,30,8,.24),5px 14px 22px -12px rgba(66,30,8,.44)}
+.banv.sale{aspect-ratio:auto;opacity:0;margin-block:0}
+.banv img,.banv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.banv video{opacity:0;transition:opacity .5s ease;pointer-events:none}.banv.va video{opacity:1}
+/* un filo de luz arriba y la sombra justa para que los mandos se lean sobre cualquier vídeo */
+.banv::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 1px 0 rgba(255,240,216,.26),inset 0 0 0 1px rgba(255,240,216,.07)}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .banv>button{all:unset;box-sizing:border-box;position:absolute;z-index:2;display:grid;place-items:center;width:44px;height:44px;color:#fff6e8;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .banv>button::before{content:"";position:absolute;inset:6px;border-radius:99px;background:rgba(16,9,5,.56);box-shadow:inset 0 1px 0 rgba(255,240,216,.24),inset 0 0 0 1px rgba(255,240,216,.09);z-index:-1}
+.banv>button .i{width:17px;height:17px;color:inherit!important;opacity:1!important}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .banv>.banx{top:4px;inset-inline-end:4px}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .banv>.bans{bottom:4px;inset-inline-start:4px}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .banv>.bang{bottom:4px;inset-inline-end:4px;width:auto;max-width:62%;padding:0 20px;display:flex;align-items:center;gap:7px;font-size:.875rem;font-weight:600}
+.bang span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.banv>.bang .i{width:14px;height:14px;flex:none}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .banv>.banp{left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;opacity:0;visibility:hidden;transition:opacity .3s ease}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .banv.para:not(.mal)>.banp{opacity:1;visibility:visible}
+.banv>.banp .i{width:24px;height:24px}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .banv>button:focus-visible{outline:2px solid #ffe2b8;outline-offset:-5px;border-radius:99px}
+/* la ranura */
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .banhu{all:unset;box-sizing:border-box;position:relative;display:grid;place-items:center;width:100%;aspect-ratio:2/1;margin-top:14px;border-radius:24px;text-align:center;cursor:pointer;color:var(--fg);background:rgba(20,8,2,.34);box-shadow:inset 0 3px 9px rgba(10,3,0,.45),inset 0 0 0 1px rgba(20,8,2,.3),0 1px 0 rgba(255,240,216,.12);-webkit-tap-highlight-color:transparent}
+.banhu>i{position:absolute;inset:14.6% 7.3%;border:1px dashed color-mix(in srgb,currentColor 38%,transparent);border-radius:12px;pointer-events:none}
+.banhu span{display:grid;justify-items:center;gap:5px;padding:0 13%}.banhu b{font-size:1rem}.banhu small{font-size:.8125rem;line-height:1.35;opacity:.78}.banhu .i{width:24px;height:24px}
+.banhu:focus-visible{outline:2px solid var(--ac)!important;outline-offset:3px!important}
+.banfm{margin:10px 0 0;text-align:center;font-size:.875rem;font-weight:600;font-variant-numeric:tabular-nums}
+.banerr{margin:8px 0 0;color:#ffc2b3!important;text-align:center}.banerr:empty{display:none}.bancb{display:block;margin:12px auto 0}
+.banr{flex-wrap:wrap}.banr img{width:84px;aspect-ratio:2/1;object-fit:cover;border-radius:9px;background:#100804;flex:none}.banr .sm1 b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.banb{display:flex;gap:8px;flex-basis:100%;justify-content:flex-end}
+@media (prefers-reduced-motion:reduce){.banv,.banv video{transition:none}}
