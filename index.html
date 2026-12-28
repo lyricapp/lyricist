@@ -11,7 +11,7 @@
   try {
     var URL_SB = "https://rzlyaklxfxfuwuocfemr.supabase.co"; // la misma SUPABASE_URL de la app
     var KEY_SB = "sb_publishable_acmN9ncqKat1bEBT7CGMzg_Drq7jVkr"; // la misma clave pública de la app
-    var MAX = 10, sent = 0, off = false, seen = {};
+    var MAX = 10, sent = 0, seen = {};
 
     function cut(s, n) { s = (s == null ? "" : String(s)); return s.length > n ? s.slice(0, n) : s; }
     function noQuery(s) { s = cut(s, 500); var i = s.indexOf("?"); return i < 0 ? s : s.slice(0, i); }
@@ -19,7 +19,8 @@
 
     function send(kind, message, source, line, col, stack) {
       try {
-        if (off || sent >= MAX || typeof fetch !== "function") return;
+        if (sent >= MAX || typeof fetch !== "function") return;
+        if (navigator.onLine === false) return; // sin conexión no puede llegar: no gasta uno de los envíos
         message = cut(message, 500);
         if (!message || message.indexOf("ResizeObserver loop") === 0) return;
         source = noQuery(source || "");
@@ -47,7 +48,7 @@
             user_agent: cut(navigator.userAgent || "", 500),
             app_version: version()
           })
-        }).then(function (r) { if (r && !r.ok) off = true; }).catch(function () { off = true; });
+        }).catch(function () {}); // un envío fallido no apaga el vigilante: el tope de MAX ya lo limita
       } catch (e) { /* silencio: el vigilante nunca debe romper la app */ }
     }
 
@@ -80,8 +81,7 @@
     }
 
     /* Registro manual de fallos conocidos (p. ej. micrófono): mismo canal y
-       mismo tipo «error», el que la tabla admite; con otro se rechazaba y
-       además apagaba el vigilante,
+       mismo tipo «error», el que la tabla admite (con otro se rechaza);
        solo el nombre técnico del error, sin datos del usuario. */
     window.lyricReport = function (kind, message) { send("error", message || kind || "app", "", null, null, ""); };
 
@@ -100,7 +100,8 @@
     /* Fallos de carga de scripts y hojas de estilo (p. ej. un recurso que
        responde 404 tras un despliegue): se registran aparte, solo con el
        host y la ruta del recurso, para no confundirlos con errores de
-       código. Las imágenes y demás recursos se siguen ignorando. */
+       código. Van con tipo «error», el que la tabla admite, y se distinguen
+       por el mensaje «resource:». Las imágenes y demás se siguen ignorando. */
     window.addEventListener("error", function (e) {
       try {
         var t = e && e.target;
@@ -111,7 +112,7 @@
         if (!url) return;
         var hostPath = url;
         try { var u = new URL(url); hostPath = u.host + u.pathname; } catch (x) {}
-        send("resource", "resource:" + tag.toLowerCase(), hostPath, null, null, "");
+        send("error", "resource:" + tag.toLowerCase(), hostPath, null, null, "");
       } catch (x) {}
     }, true);
 
