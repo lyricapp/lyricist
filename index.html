@@ -5707,14 +5707,13 @@ document.addEventListener("touchmove",e=>{
   busca=()=>{const n=[...app.children].find(e=>e.matches(".gfix.on,.hd,.eh,.stk"))||app.querySelector(".gfix.on,.hd,.eh,.stk");
    if(n!==el){if(ro){if(el)ro.unobserve(el);if(n)ro.observe(n)}el=n;med()}tick()};
  new MutationObserver(busca).observe(app,{childList:true,subtree:false});busca();addEventListener("resize",med);
- const FIJ="#expv,#pcxv,.xov,.evov";
+ const FIJ="#expv,#pcxv,.xov,.evov,#pubv,#publ,#chv,#cxed,#rted";
  document.addEventListener("scroll",e=>{const t=e.target;if(t===document||t&&t.id==="pg"){tick();return}
   if(!t||!t.matches)return;if(t.matches(FIJ)){const h=t.querySelector(".exhd,.pubtop");if(h){const o=ve(t.scrollTop),r=h.getBoundingClientRect(),q=t.getBoundingClientRect(),y=(r.top-q.top).toFixed(1)+"px",x=(r.left-q.left).toFixed(1)+"px";
-    if(h._ve!==o)h.style.setProperty("--ve",h._ve=o);if(h._vy!==y)h.style.setProperty("--vt",h._vy=y);if(h._vx!==x)h.style.setProperty("--vl",h._vx=x)}}
-  else if(t.matches(REL))rel()},{capture:true,passive:true});
- /* franja del reloj: manda la pantalla de arriba; al cerrarla se vuelve a mirar, para que no se quede puesta sobre la de debajo */
- const REL="#pubv,#publ,#chv,#cxed,#rted",rel=()=>{const L=[...document.body.children].filter(e=>e.matches(REL+","+FIJ)&&!e.hidden),z=e=>+getComputedStyle(e).zIndex||0,t=L.length>1?L.reduce((a,b)=>z(b)>=z(a)?b:a):L[0];document.documentElement.classList.toggle("sct",!!t&&t.matches(REL)&&t.scrollTop>4)};
- new MutationObserver(rel).observe(document.body,{childList:true})}
+    if(h._ve!==o)h.style.setProperty("--ve",h._ve=o);if(h._vy!==y)h.style.setProperty("--vt",h._vy=y);if(h._vx!==x)h.style.setProperty("--vl",h._vx=x)}}},{capture:true,passive:true});
+ /* un título largo se encoge lo justo para caber entero; si ni así, termina en puntos */
+ const tit=()=>document.querySelectorAll("#app>.eh h2,.hdrow h2,.pubtop>b").forEach(e=>{if(e._t===e.textContent&&e._w===innerWidth||!e.clientWidth)return;e._t=e.textContent;e._w=innerWidth;e.style.fontSize="";const f=parseFloat(getComputedStyle(e).fontSize),k=e.clientWidth/e.scrollWidth;if(k<1)e.style.fontSize=Math.max(16,Math.floor(f*k*10)/10)+"px"});
+ window.lyTit=tit;new MutationObserver(tit).observe(app,{childList:true});new MutationObserver(tit).observe(document.body,{childList:true});addEventListener("resize",tit);tit();document.fonts&&document.fonts.ready.then(()=>{document.querySelectorAll("#app>.eh h2,.hdrow h2,.pubtop>b").forEach(e=>e._t=null);tit()})}
 /* Bloqueo de scroll de fondo con tarjetas/modales abiertas: el fondo no se
    desplaza ni un píxel (ni tocando la tarjeta ni su fondo); el scroll interno
    de la tarjeta sigue funcionando y al cerrar se restaura la posición exacta.
@@ -8248,7 +8247,7 @@ function openExplore(){
     return;
   }
   const el=document.createElement("div");el.id="expv";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");if(lng()===3)el.dir="rtl";
-  el.innerHTML=`<div class="pvin"><div class="exhd"><div class="pubtop"><button class="ib" id="expx" aria-label="${px("close")}">${icn("x")}</button><b class="ext">${ex("title")}</b><span style="width:40px"></span></div>
+  el.innerHTML=`<div class="pvin"><div class="exhd"><div class="pubtop">${hmb()}<button class="ib" id="expx" aria-label="${px("close")}">${icn("x")}</button><b class="ext">${ex("title")}</b><span style="width:40px"></span></div>
   <div class="sbx exq">${icn("search")}<input id="expq" class="q" type="search" placeholder="${E(ex("srch"))}" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></div></div><div id="expad"></div><div id="expwa"></div><div id="expres" hidden></div><div id="expbody"></div></div>`;
   el._sy=window.scrollY||0;document.body.appendChild(el);el.classList.add("in");document.documentElement.classList.add("pubopen");
   const close=()=>{el.classList.remove("in");if(!document.getElementById("pubv"))document.documentElement.classList.remove("pubopen");el.hidden=true;if(el._sy!=null)window.scrollTo(0,el._sy)};

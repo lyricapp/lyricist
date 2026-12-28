@@ -4608,8 +4608,8 @@ html:root:root[data-theme] body:not(#_a) :is(.hd,.eh,.gfix.on,.stk):is(::before,
  -webkit-mask-image:linear-gradient(to top,rgba(0,0,0,0) calc((var(--fl) + 6px)*0),rgba(0,0,0,0.04) calc((var(--fl) + 6px)*0.16),rgba(0,0,0,0.16) calc((var(--fl) + 6px)*0.34),rgba(0,0,0,0.4) calc((var(--fl) + 6px)*0.54),rgba(0,0,0,0.7) calc((var(--fl) + 6px)*0.74),rgba(0,0,0,0.92) calc((var(--fl) + 6px)*0.9),rgba(0,0,0,1) calc((var(--fl) + 6px)*1));mask-image:linear-gradient(to top,rgba(0,0,0,0) calc((var(--fl) + 6px)*0),rgba(0,0,0,0.04) calc((var(--fl) + 6px)*0.16),rgba(0,0,0,0.16) calc((var(--fl) + 6px)*0.34),rgba(0,0,0,0.4) calc((var(--fl) + 6px)*0.54),rgba(0,0,0,0.7) calc((var(--fl) + 6px)*0.74),rgba(0,0,0,0.92) calc((var(--fl) + 6px)*0.9),rgba(0,0,0,1) calc((var(--fl) + 6px)*1))}
 html.thpaint #velo{background-position:var(--ubP2)!important}
 /* pantallas completas: cada una se desliza por su cuenta, con el mismo velo bajo su cabecera */
-html:root:root[data-theme] body:not(#_a) #expv .exhd,html:root:root[data-theme] body:not(#_a) :is(.xov,#pcxv,.evov) .pubtop{overflow:visible}
-html:root:root[data-theme] body:not(#_a) #expv .exhd::before,html:root:root[data-theme] body:not(#_a) :is(.xov,#pcxv,.evov) .pubtop::before{content:""!important;display:block!important;position:absolute!important;inset:calc(-1*var(--vt,0px)) auto calc(-1*var(--fl)) calc(-1*var(--vl,0px))!important;width:100vw!important;
+html:root:root[data-theme] body:not(#_a) #expv .exhd,html:root:root[data-theme] body:not(#_a) :is(.xov,#pcxv,.evov,#pubv,#publ,#chv,#cxed,#rted) .pubtop{overflow:visible}
+html:root:root[data-theme] body:not(#_a) #expv .exhd::before,html:root:root[data-theme] body:not(#_a) :is(.xov,#pcxv,.evov,#pubv,#publ,#chv,#cxed,#rted) .pubtop::before{content:""!important;display:block!important;position:absolute!important;inset:calc(-1*var(--vt,0px)) auto calc(-1*var(--fl)) calc(-1*var(--vl,0px))!important;width:100vw!important;
  height:auto!important;z-index:-1;pointer-events:none;border:0!important;border-radius:0!important;transition:none;opacity:var(--ve,0)!important;background:var(--ubG),var(--bgtop)!important;background-size:var(--ubS)!important;background-position:var(--ubP)!important;background-blend-mode:var(--ubB)!important;
  -webkit-mask-image:linear-gradient(to top,rgba(0,0,0,0) calc((var(--fl) + 6px)*0),rgba(0,0,0,0.04) calc((var(--fl) + 6px)*0.16),rgba(0,0,0,0.16) calc((var(--fl) + 6px)*0.34),rgba(0,0,0,0.4) calc((var(--fl) + 6px)*0.54),rgba(0,0,0,0.7) calc((var(--fl) + 6px)*0.74),rgba(0,0,0,0.92) calc((var(--fl) + 6px)*0.9),rgba(0,0,0,1) calc((var(--fl) + 6px)*1));mask-image:linear-gradient(to top,rgba(0,0,0,0) calc((var(--fl) + 6px)*0),rgba(0,0,0,0.04) calc((var(--fl) + 6px)*0.16),rgba(0,0,0,0.16) calc((var(--fl) + 6px)*0.34),rgba(0,0,0,0.4) calc((var(--fl) + 6px)*0.54),rgba(0,0,0,0.7) calc((var(--fl) + 6px)*0.74),rgba(0,0,0,0.92) calc((var(--fl) + 6px)*0.9),rgba(0,0,0,1) calc((var(--fl) + 6px)*1))}
 /* la hora: en las pantallas sin cabecera fija, el mismo fundido y solo si algo pasa por debajo */
@@ -5276,6 +5276,35 @@ html.lite:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h
 
 /* dentro de una tarjeta de cuero, el recuadro es una marca en el cuero y no un papel: en claro el texto crema no se leía */
 html:root[data-theme=light] body:not(#_a) .evform .evwhy{background:rgba(48,20,4,.24)!important;border-color:rgba(255,226,186,.2)!important}html:root[data-theme=light] body:not(#_a) .evform .evwhy p{color:rgba(255,241,222,.84)!important}
+/* === Encabezado único === una sola regla para toda la app: fila de 56 px a 6 px de la zona segura, botón de 44 px con el centro a
+   38 px de cada borde y a 34 px de la zona segura, título centrado en la pantalla. Al cambiar de página nada se mueve: solo
+   cambia el dibujo del botón. La flecha flotante (#dback) ocupa ese mismo sitio. */
+html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) :is(#app>.hd,#app .gfix>.hd,#app>.eh){margin-top:0!important;padding-top:calc(6px + env(safe-area-inset-top,0px))!important;padding-bottom:0!important}
+html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) :is(#app>.hd,#app>.eh){margin-bottom:12px!important}
+html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) :is(.hdrow,#app>.eh,.pubtop:not(#cved *):not(:has(.pubbrand))){display:grid!important;grid-template-columns:44px minmax(0,1fr) 44px!important;gap:8px!important;align-items:center!important;justify-content:stretch!important;min-height:56px!important;height:auto}
+html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) .pubtop:not(#cved *){box-sizing:border-box;min-height:56px;margin:-6px 0 12px!important;padding:0!important;border-radius:0!important}
+html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) .pubtop:not(#cved *)>:last-child:nth-child(2){grid-column:3}
+html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) :is(.xov,.evov,#pcxv,#pubv,#publ,#chv,#cxed,#rted) .pubtop:not(#cved *){position:sticky;top:-6px;z-index:6}
+html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) #expv .exhd{padding-top:calc(env(safe-area-inset-top,0px) + 6px)!important}
+html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) #expv .exhd .pubtop{margin:0 0 4px!important}
+html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) #expv #expx{display:none!important}
+/* botones */
+html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) :is(.hdrow,.hdtop,#app>.eh,.stk .eh,.pubtop:not(#cved *))>.ib,html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) .stk .eg>.ib,html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) #dback{width:44px!important;height:44px!important;min-height:0;margin:0!important;padding:0!important;display:grid!important;place-items:center;flex:none;justify-self:center}
+html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) :is(.hdrow,.hdtop,#app>.eh,.stk .eh,.pubtop:not(#cved *))>.ib:not(.hmb):not(.exb):not(.nbell) .i,html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) .stk .eg .i,html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) #dback .i{width:22px!important;height:22px!important;margin:0!important;stroke-width:2}
+html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) :is(.hmb,.exb) .i{width:26px!important;height:26px!important;margin:0!important;stroke-width:2.1}
+html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) #dback{top:calc(12px + env(safe-area-inset-top,0px));inset-inline-start:16px}
+body.dfrom :is(#app,#expv) .hmb{visibility:hidden}
+/* títulos */
+html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) :is(.hdrow h2,#app>.eh h2,.pubtop:not(#cved *)>:is(b,.ext)){display:block;min-width:0;margin:0!important;padding:0!important;font-size:1.5rem;font-weight:700;letter-spacing:-.02em;line-height:1.2;text-align:center;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* portada: el nombre de la app manda; el resto, en la misma línea que en las demás */
+html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) .hdtop{min-height:56px!important;gap:8px!important;margin:0!important}
+html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) .hdtop>.nbell{margin-inline-end:4px!important}
+/* canción: mismo sitio para volver; el título, centrado en la pantalla cuando cabe */
+html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) .stk{padding-top:12px}
+html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) .stk .eh{grid-template-columns:44px minmax(0,1fr) auto;gap:6px}
+html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) .stk .eg{display:flex;gap:4px}
+@media (min-width:370px){html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) .stk .et{padding-inline-start:48px}}
+
 /* === La máquina: piezas modeladas en 3D === */
 /* Reproductor, barra y rack son un mismo equipo, modelado y fotografiado en 3D (Blender) con la misma luz de estudio: marco de metal
    pulido, nogal y cristal curvado. Van en dos fotos: debajo la madera y el cromo; por delante de los iconos, los reflejos del cristal. Cada foto se corta en nueve partes: las esquinas no se deforman nunca. */
