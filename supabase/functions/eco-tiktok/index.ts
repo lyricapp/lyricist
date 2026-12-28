@@ -1,6 +1,7 @@
 // Lyricist · Edge Function eco-tiktok (verify_jwt = true: solo la usa el editor del perfil, con sesión)
 // Recibe { url }. Sigue los enlaces cortos que da la app de TikTok hasta la dirección del vídeo y comprueba,
-// con el servicio público de TikTok (oembed), que se deja ver fuera. No guarda nada.
+// con el servicio público de TikTok (oembed), que no lo rechaza. Ese servicio también acepta vídeos que ya no existen:
+// si uno no se deja ver, lo dice el reproductor en el perfil. No guarda nada.
 // Respuestas: { ok, id, user } · { error: "no" } no es un vídeo público · { error: "luego" } no se ha podido saber.
 const CORS = {
   "Access-Control-Allow-Origin": "*",

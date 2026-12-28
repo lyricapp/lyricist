@@ -84,7 +84,7 @@ Deno.serve(async (req) => {
   if (g && edad < VIDA) return json({ ok: true, datos: g.datos, at: g.at });
   const vieja = () => (g && edad < 29 * 24 * H ? json({ ok: true, datos: g.datos, at: g.at }) : json({ error: "luego" }, 503));
   if (!YT_KEY) return vieja();
-  const n = await admin.from("eco_cache").select("clave", { count: "exact", head: true }).gt("at", new Date(Date.now() - VIDA).toISOString());
+  const n = await admin.from("eco_cache").select("clave", { count: "exact", head: true }).not("clave", "like", "ig:%").gt("at", new Date(Date.now() - VIDA).toISOString());
   if (n.error || (n.count ?? MAX) >= MAX) return vieja();
   try {
     const datos = await pide(c.q), at = new Date().toISOString();
