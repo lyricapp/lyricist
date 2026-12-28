@@ -8300,7 +8300,7 @@ function embedOf(u){
     return {src:`https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator&theme=0`,h:m[1]==="track"||m[1]==="episode"?152:352,k:"Spotify",t:m[1],open:`https://open.spotify.com/${m[1]}/${m[2]}`};
   if(h==="youtu.be"&&(m=P.match(/^\/([A-Za-z0-9_-]{6,20})/)))return {src:`https://www.youtube-nocookie.com/embed/${m[1]}`,r:"16/9",k:"YouTube"};
   if(/^(m\.|music\.)?youtube\.com$/.test(h)){const id=x.searchParams.get("v")||((P.match(/^\/(?:shorts|embed|live)\/([A-Za-z0-9_-]{6,20})/)||[])[1]);if(id&&/^[A-Za-z0-9_-]{6,20}$/.test(id))return {src:`https://www.youtube-nocookie.com/embed/${id}`,r:"16/9",k:"YouTube"}}
-  if(h==="music.apple.com"&&/^\/[a-z]{2}\/(album|song|playlist|artist|music-video)\/[\w%.\-]+\/[\w.\-]+$/i.test(P)){const i=x.searchParams.get("i");return {src:`https://embed.music.apple.com${P}${i&&/^\d+$/.test(i)?"?i="+i:""}`,h:(i||/\/song\//.test(P))?175:450,k:"Apple Music"}}
+  if(h==="music.apple.com"&&/^\/[a-z]{2}\/(album|song|playlist|artist|music-video)\/[\w%.\-]+\/[\w.\-]+$/i.test(P)){const i=x.searchParams.get("i");return {src:`https://embed.music.apple.com${P}?theme=${document.documentElement.dataset.theme==="light"?"light":"dark"}${i&&/^\d+$/.test(i)?"&i="+i:""}`,h:(i||/\/song\//.test(P))?175:450,k:"Apple Music"}}
   if(h==="soundcloud.com"||h==="m.soundcloud.com"){if(/^\/[\w-]+\/[\w-]+(\/sets\/[\w-]+|\/[\w-]+)?\/?$/.test(P)||/^\/[\w-]+\/[\w-]+\/?$/.test(P))return {src:`https://w.soundcloud.com/player/?url=${encodeURIComponent("https://soundcloud.com"+P)}&color=%23f0b46a&auto_play=false&visual=false&show_comments=false`,h:166,k:"SoundCloud"}}
   return null;
 }

@@ -25,7 +25,13 @@ html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) .eco .em1{all:uns
 .em1 b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:7px 2px 0;font-size:.8125rem;font-weight:600;line-height:1.28}.em1 small{display:block;margin:2px 2px 0;font-size:.78rem;color:var(--mut)}
 .ecopie{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;margin-top:8px;font-size:.75rem;color:var(--mut)}
 html:root[data-theme] body .eco .ecoab{display:inline-flex;align-items:center;gap:5px;min-height:44px;font-size:.875rem;font-weight:600;color:var(--fg);text-decoration:none;white-space:nowrap}.ecoab .i{width:18px;height:18px}
-.emarco{padding:9px;border-radius:24px;background:#0b0705;box-shadow:inset 0 0 0 1px rgba(255,220,180,.12),var(--mqsom)}.emarco iframe{display:block;width:100%;border:0;border-radius:16px;background:#17100b}
+/* las webs ajenas no tienen tema oscuro: si heredan el nuestro, el navegador les pinta detrás un fondo blanco opaco */
+iframe{color-scheme:light}
+.emarco{position:relative;border-radius:22px;overflow:hidden;background:#140c07;box-shadow:0 0 0 1px rgba(20,8,2,.6),var(--mqsom)}.emarco iframe{display:block;width:100%;border:0;background:none;transition:opacity .5s ease}
+.emarco.viene iframe{opacity:0}.emarco.viene{animation:ecolat 1.5s ease-in-out infinite alternate}
+.emarco.tt{width:min(100%,304px);aspect-ratio:9/16;margin:0 auto}.emarco.tt iframe{height:100%}
+.emarco.ig{width:min(100%,400px);margin:0 auto}.emarco.ig iframe{height:440px}
+.econo{display:flex;gap:8px;align-items:flex-start;font-size:.8125rem;line-height:1.4}.econo .i{flex:none;width:17px;height:17px;margin-top:1px}.ecoig>.econo{display:flex;margin:10px 0 0!important}.ecop:has(.ecotj) :is(.ecopie .ecoab,.ecopie:not(:has(.econav))){display:none!important}.ecoso{margin:0 0 12px;color:var(--fg)}
 .econav{display:inline-flex;align-items:center;gap:4px;font-size:.8125rem;font-variant-numeric:tabular-nums}
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) .econav button{all:unset;width:44px;height:44px;display:grid;place-items:center;color:var(--fg);cursor:pointer;-webkit-tap-highlight-color:transparent}.econav button[disabled]{opacity:.3;pointer-events:none}.econav .i{width:20px;height:20px}.econav button:first-child .i{rotate:180deg}
 html:root[data-theme] body .eco .ecotj{display:flex;align-items:center;gap:14px;padding:16px;border-radius:22px;color:var(--fg);text-decoration:none;background:color-mix(in srgb,var(--fg) 6%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fg) 12%,transparent)}.ecotj .ecoic .i{width:28px;height:28px;color:var(--ac)}.ecotj .sm1{flex:1;min-width:0}.ecotj .sm1 b{display:block}.ecotj>.i{width:20px;height:20px}
@@ -38,4 +44,4 @@ html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) .ecoed .socr inpu
 [dir=rtl] .ecoed .socr input{text-align:right!important}
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) .ecoup{all:unset;flex:none;width:36px;height:44px;display:grid;place-items:center;color:var(--mut);cursor:pointer;-webkit-tap-highlight-color:transparent}.ecoup .i{width:19px;height:19px;rotate:180deg}
 .ecoig{padding:0 0 14px 44px}[dir=rtl] .ecoig{padding:0 44px 14px 0}.ecoig>.mut{display:block;font-size:.8125rem;margin-bottom:6px}.ecomal{margin:8px 0 0!important}.ecomal[hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){.ecop,.eco .espera{animation:none}.esr .i,.esr b,.esel .esr::before{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.ecop,.eco .espera,.emarco.viene{animation:none}.esr .i,.esr b,.esel .esr::before{transition:none!important}}
