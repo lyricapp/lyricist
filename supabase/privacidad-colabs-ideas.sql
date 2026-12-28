@@ -1,0 +1,17 @@
+-- Política de privacidad, en los seis idiomas: otras versiones de un verso, votos, encargos y resumen al volver.
+-- Solo cambia un texto si sigue siendo exactamente el que se revisó (huella md5); si no son seis, no guarda nada.
+do $$
+declare n int;
+begin
+  update public.legal_texts t set body=replace(t.body,v.a,v.b),updated_at=now()
+  from (values
+('es','d86207bb8a40c01b5348e7b19d185378',' Publicarla requiere que todos',' También podéis proponer otra versión de un verso, votarla y repartiros encargos: solo lo ve el grupo, con el nombre de quien propone, vota o encarga. Una propuesta y sus votos se borran al decidirse o retirarse, y los encargos se borran si los quitáis, si se borra la colaboración o la cuenta de quien los hizo. Para enseñarte qué ha cambiado cuando vuelves, tu dispositivo recuerda la última letra que viste; eso no se envía a nadie. Publicarla requiere que todos'),
+('en','b18c1e4a34bc60141fa685be9d9c1eca',' Publishing it requires everyone',' You can also suggest another version of a line, vote on it and share out tasks: only the group sees this, with the name of whoever suggests, votes or assigns. A suggestion and its votes are deleted once decided or withdrawn, and tasks are deleted if you remove them, or if the collaboration or the account of the person who created them is deleted. To show you what changed when you come back, your device remembers the last lyrics you saw; that is not sent to anyone. Publishing it requires everyone'),
+('zh','ce3545bea054b4401ffb274f6a48aa12','发布歌曲需要所有参与者同意','你们还可以为某一行提议另一个版本、进行投票并分配任务：只有小组成员可见，并显示提议、投票或分配者的名字。提议及其投票在决定或撤回后即被删除；任务在你们移除时，或合作、创建者的账户被删除时删除。为了在你回来时显示有哪些变化，你的设备会记住你上次看到的歌词；该内容不会发送给任何人。发布歌曲需要所有参与者同意'),
+('ar','a527b841b4587a874786508e65609e80',' يتطلب نشرها موافقة',' ويمكنكم أيضًا اقتراح نسخة أخرى من سطر والتصويت عليها وتوزيع المهام: لا يرى ذلك إلا المجموعة، مع اسم من يقترح أو يصوّت أو يسند. يُحذف الاقتراح وأصواته عند حسمه أو سحبه، وتُحذف المهام إذا أزلتموها أو إذا حُذف التعاون أو حساب من أنشأها. ولكي نعرض لك ما تغيّر عند عودتك، يتذكر جهازك آخر كلمات رأيتها؛ ولا يُرسل ذلك إلى أحد. يتطلب نشرها موافقة'),
+('id','758b5dd4ece6e57e7201bd1f48621a66',' Untuk mempublikasikannya, semua',' Kalian juga bisa mengusulkan versi lain dari sebuah baris, memberi suara, dan membagi tugas: hanya grup yang melihatnya, dengan nama orang yang mengusulkan, memilih, atau menugaskan. Usulan dan suaranya dihapus setelah diputuskan atau ditarik, dan tugas dihapus jika kalian menghapusnya, atau jika kolaborasi atau akun pembuatnya dihapus. Untuk menunjukkan apa yang berubah saat kamu kembali, perangkatmu mengingat lirik terakhir yang kamu lihat; itu tidak dikirim ke siapa pun. Untuk mempublikasikannya, semua'),
+('fr','38d7a88eb372ba47347703d76fd89b38',' Pour la publier, toutes les personnes',' Vous pouvez aussi proposer une autre version d’un vers, la voter et vous répartir des choses à faire : seul le groupe le voit, avec le nom de la personne qui propose, vote ou confie. Une proposition et ses votes sont supprimés une fois décidés ou retirés, et les choses à faire le sont si vous les retirez, ou si la collaboration ou le compte de la personne qui les a créées est supprimé. Pour te montrer ce qui a changé à ton retour, ton appareil retient le dernier texte que tu as vu ; cela n’est envoyé à personne. Pour la publier, toutes les personnes')) v(lang,h,a,b)
+  where t.key='privacidad' and t.lang=v.lang and md5(t.body)=v.h and position(v.a in t.body)>0;
+  get diagnostics n=row_count;
+  if n<>6 then raise exception 'esperaba 6 textos y son %',n; end if;
+end $$;

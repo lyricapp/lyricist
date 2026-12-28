@@ -51,14 +51,15 @@ const marca=(s,H)=>{try{const a=visto(),v={};const o=a[s.id]||{};de(s).rows.forE
 const vivo=s=>s._pc.status==="active";
 function repinta(s){if(song()!==s)return;comUI();if(V.modal==="com")cuerpo();const n=document.querySelector(".vcbtn i");if(n)n.textContent=cuenta(s)||"";
  if(hilos(s).some(h=>h.nue&&!h.r.resuelto_at)&&V.modal!=="com")pcSv(s.id,tx("nue"))}
-const cuenta=s=>hilos(s).filter(h=>!h.r.resuelto_at).length;
-window.comBoton=s=>`<button class="pill vcbtn" data-a="comlist">${ic("bubble")}${esc(tx("t"))}<i>${cuenta(s)||""}</i></button>`;
+const cuenta=s=>hilos(s).filter(h=>!h.r.resuelto_at).length+(window.ideaN?ideaN(s):0);
+window.comRows=s=>de(s).rows;window.comCuenta=s=>{const n=document.querySelector(".vcbtn i");if(n)n.textContent=cuenta(s)||""};
+window.comBoton=s=>`<button class="pill vcbtn" data-a="comlist">${ic("coment")}${esc(tx("t"))}<i>${cuenta(s)||""}</i></button>`;
 
 /* ---------- margen de la hoja ---------- */
 window.comUI=()=>{const s=song(),g=$("#com"),ta=$("#ta");if(!g||!ta||!s||!s._pc||!ta.offsetWidth)return;
  const c=de(s);if(c.at===undefined&&!c.p){carga(s);return}
  const sh=sheet(),tx0=ta.textContent,T=tx0.split("\n"),F=new Map();
- hilos(s).forEach(h=>{if(h.sh!==sh||h.r.resuelto_at||h.i<0)return;const f=F.get(h.i)||{n:0};f.n+=h.n;f.nue=f.nue||h.nue;F.set(h.i,f)});
+ hilos(s).forEach(h=>{if(h.sh!==sh||h.r.resuelto_at||h.i<0)return;const f=F.get(h.i)||{n:0};f.n+=h.n;f.nue=f.nue||h.nue;F.set(h.i,f)});window.ideaF&&ideaF(s,sh,F);
  if(vivo(s)&&document.activeElement===ta){const e=edSel();if(e&&e[0]===e[1]){const i=tx0.slice(0,e[0]).split("\n").length-1;if(T[i]&&T[i].trim()&&!isTag(T[i])&&!F.has(i))F.set(i,{n:0})}}
  const O=[];let o=0;T.forEach(l=>{O.push(o);o+=l.length+1});const R=F.size?mkReader(ta):null,K=[...F.keys()].sort((a,b)=>a-b),oy=ta.offsetTop;
  const P=K.map(i=>{const l=T[i],a=O[i]+l.length-l.trimStart().length,z=O[i]+l.trimEnd().length;if(z>R.len||z<=a)return null;const q=R.rects(a,z)[0];return q?(q.c+oy-15).toFixed(1):null});
@@ -74,22 +75,23 @@ const hora=t=>{const d=new Date(t),h=new Date(),o={hour:"2-digit",minute:"2-digi
 const quien=(s,a)=>a===UID?Object.assign({yo:1},S.artist||{}):pcDeUid(s,a);
 const cara=(s,a)=>{const p=quien(s,a),f=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.photo||"")?p.photo:"";return`<i class="vcc${p.yo?" yo":""}"${p.yo?"":` style="--q:${pcColor(s,((s._pc.gente||[]).find(m=>a&&m.uid===a)||{}).letra)}"`}>${avIn(f,p.name||p.handle||"",ic("user"))}</i>`};
 const cab=(a,b,c)=>`<div class="vch">${a}<b dir="auto">${b}</b>${c||""}<button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div>`;
-const grupo=s=>{const q=V.cm;return hilos(s).filter(h=>h.r.hoja===q.hoja&&(q.id?h.r.id===q.id||(h.i>=0&&h.i===q.i&&!h.r.resuelto_at):h.i===q.i&&!h.r.resuelto_at))};
+const grupo=s=>{const q=V.cm;return q.idea&&q.i<0?[]:hilos(s).filter(h=>h.r.hoja===q.hoja&&(q.id?h.r.id===q.id||(h.i>=0&&h.i===q.i&&!h.r.resuelto_at):h.i===q.i&&!h.r.resuelto_at))};
 const msgH=(s,m)=>`<div class="vcm${m.autor===UID?" yo":""}">${cara(s,m.autor)}<div class="vct"><small>${esc(m.autor===UID?tx("tu"):pcNm(pcDeUid(s,m.autor)))} · ${esc(hora(m.created_at))}</small>${m.borrado?`<p class="vcd">${esc(tx("del"))}</p>`:(m.voz_seg?window.vozH?vozH(m):`<p class="vcd">${esc(tx("voz"))}</p>`:"")+(m.texto?`<p dir="auto">${esc(m.texto)}</p>`:"")}</div>${m.autor===UID&&!m.borrado&&vivo(s)?`<button class="vcdel" data-a="comdel" data-v="${m.id}" aria-label="${esc(tx("delB"))}">${V.cm.del===m.id?esc(tx("delQ")):ic("trash")}</button>`:""}</div>`;
 /* solo los mensajes: lo que se está escribiendo no se toca */
 function cuerpo(){const s=song(),m=$("#modal");if(!s||!V.cm)return;if(V.cm.list){comHoja(m);return}const c=m.querySelector(".vcl");if(!c)return;
  const G=grupo(s);if(G[0]&&!V.cm.id)V.cm.id=G[0].r.id;const q=G.flatMap(h=>h.q).filter(x=>!x.borrado||!x.padre).sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at)),r=G[0]&&G[0].r,sh=s.sheets.find(x=>x.id===V.cm.hoja),ah=sh&&G[0]&&G[0].i>=0?sh.text.split("\n")[G[0].i].trim():"";
- const abajo=c.scrollHeight-c.scrollTop-c.clientHeight<40;c.innerHTML=(r&&!ah?`<p class="vca2">${esc(tx("no"))}</p>`:r&&ah!==r.verso?`<p class="vca2" dir="auto">${esc(tx("era",r.verso))}</p>`:"")+q.map(x=>msgH(s,x)).join("");c.hidden=!c.innerHTML;if(abajo)c.scrollTop=1e6;
+ const abajo=c.scrollHeight-c.scrollTop-c.clientHeight<40;c.innerHTML=(window.ideaH?ideaH(s,V.cm):"")+(r&&!ah?`<p class="vca2">${esc(tx("no"))}</p>`:r&&ah!==r.verso?`<p class="vca2" dir="auto">${esc(tx("era",r.verso))}</p>`:"")+q.map(x=>msgH(s,x)).join("");c.hidden=!c.innerHTML;if(abajo)c.scrollTop=1e6;
  const o=m.querySelector(".vcok");if(o){o.hidden=!r||!vivo(s);const y=!!(r&&r.resuelto_at);o.innerHTML=ic(y?"undo":"tick")+esc(tx(y?"ab":"ok"));o.dataset.v=y?"":"1"}
  const t=m.querySelector("textarea");if(t)t.placeholder=r?tx("re"):tx("ph");if(G.length)marca(s,G);comUI()}
-window.comHoja=m=>{const s=song(),q=V.cm;if(!s||!s._pc||!q){V.modal=false;return}
- if(q.list){const H=hilos(s),orden=h=>s.sheets.indexOf(h.sh)*1e6+h.i,A=H.filter(h=>!h.r.resuelto_at).sort((a,b)=>(a.i<0)-(b.i<0)||orden(a)-orden(b)),Z=H.filter(h=>h.r.resuelto_at);
+window.comCuerpo=cuerpo;window.comHay=s=>grupo(s).length;
+window.comHoja=m=>{const s=song(),q=V.cm;if(!s||!s._pc||!q){V.modal=false;return}if(q.prop&&window.ideaProp){ideaProp(m);return}
+ if(q.list){const H=hilos(s),orden=h=>s.sheets.indexOf(h.sh)*1e6+h.i,A=H.filter(h=>!h.r.resuelto_at).sort((a,b)=>(a.i<0)-(b.i<0)||orden(a)-orden(b)),IL=window.ideaLista?ideaLista(s):"",Z=H.filter(h=>h.r.resuelto_at);
   const f=h=>{const u=h.q.filter(x=>!x.borrado).pop(),v=h.i>=0?h.sh.text.split("\n")[h.i].trim():h.r.verso;return`<button class="vcr" data-a="comir" data-v="${h.r.id}">${cara(s,u.autor)}<span class="sm1"><b dir="auto">${esc(v)}</b><small dir="auto">${esc(u.texto||tx("voz"))}</small></span>${h.nue?'<em class="vcnu"></em>':""}${h.n>1?`<small>${h.n}</small>`:""}</button>`};
-  m.innerHTML=`<div class="sheet vcs">${cab("",esc(tx("t")))}${H.length?`<div class="vcl vci">${A.map(f).join("")}${Z.length?`<p class="dcap">${esc(tx("res"))}</p><div class="vcz">${Z.map(f).join("")}</div>`:""}</div>`:`<p class="mut vcv">${esc(tx("n0"))}</p>`}</div>`;return}
+  m.innerHTML=`<div class="sheet vcs">${cab("",esc(tx("t")))}${H.length||IL?`<div class="vcl vci">${IL}${IL&&A.length?`<p class="dcap">${esc(tx("t"))}</p>`:""}${A.map(f).join("")}${Z.length?`<p class="dcap">${esc(tx("res"))}</p><div class="vcz">${Z.map(f).join("")}</div>`:""}</div>`:`<p class="mut vcv">${esc(tx("n0"))}</p>`}</div>`;return}
  const sh=s.sheets.find(x=>x.id===q.hoja),r=q.id&&de(s).rows.find(x=>x.id===q.id),v=(sh&&q.i>=0&&sh.text.split("\n")[q.i]||r&&r.verso||q.verso||"").trim();if(!q.verso)q.verso=v;
- m.innerHTML=`<div class="sheet vcs">${cab(q.volver?`<button class="ib" data-a="comlist" aria-label="${t("back")}">${ic("back","flip")}</button>`:"",esc(v))}<div class="vcl" hidden></div>${vivo(s)?`<div class="vce"><textarea rows="1" maxlength="600" dir="auto" enterkeyhint="send" aria-label="${esc(tx("ph"))}">${esc(q.txt||"")}</textarea><span class="vcvz"></span><button class="vcg" data-a="comenv" aria-label="${esc(tx("env"))}" disabled>${ic("send")}</button></div><button class="pill vcok" data-a="comok" hidden></button>`:`<p class="mut">${esc(tx("fin"))}</p>`}</div>`;
+ m.innerHTML=`<div class="sheet vcs">${cab(q.volver?`<button class="ib" data-a="comlist" aria-label="${t("back")}">${ic("back","flip")}</button>`:"",esc(v))}<div class="vcl" hidden></div>${vivo(s)?`<div class="vce"><textarea rows="1" maxlength="600" dir="auto" enterkeyhint="send" aria-label="${esc(tx("ph"))}">${esc(q.txt||"")}</textarea><span class="vcvz"></span><button class="vcg" data-a="comenv" aria-label="${esc(tx("env"))}" disabled>${ic("send")}</button></div><div class="vcpie">${window.ideaBot?ideaBot(s):""}<button class="pill vcok" data-a="comok" hidden></button></div>`:`<p class="mut">${esc(tx("fin"))}</p>`}</div>`;
  const ta=m.querySelector("textarea");if(ta){const f=()=>{q.txt=ta.value;ta.style.height="auto";ta.style.height=Math.min(132,ta.scrollHeight)+"px";m.querySelector(".vcg").disabled=!ta.value.trim()||!!q.env};ta.oninput=f;ta.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&matchMedia("(hover:hover)").matches){e.preventDefault();A.comenv()}};f();if(VOZ&&window.vozMic)vozMic(m.querySelector(".vcvz"))}
- cuerpo();const c=m.querySelector(".vcl");c.scrollTop=1e6;if(ta&&c.hidden&&!q.volver)ta.focus({preventScroll:true})};
+ cuerpo();const c=m.querySelector(".vcl");c.scrollTop=1e6;if(ta&&c.hidden&&!q.volver&&!q.sinfoco)ta.focus({preventScroll:true})};
 const falla=e=>{const x=String((e&&e.message)||e||"");msgErr(!navigator.onLine||/fetch|network|load failed/i.test(x)?tx("red"):/pc_com_many|pc_voz_many/.test(x)?tx("many"):/pc_com_gone/.test(x)?tx("del"):pcErr(e))};
 /* voz (opcional): {datos,seg,onda} */
 window.comManda=async voz=>{const s=song(),q=V.cm;if(!s||!q||q.env)return false;const txt=(q.txt||"").trim();if(!txt&&!voz)return false;q.env=1;const b=document.querySelector(".vcg");if(b)b.disabled=true;
