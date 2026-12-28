@@ -1694,9 +1694,93 @@ window.LWM=(()=>{const l="M450 318V590C450 652 500 664 548 630C592 598 612 560 6
 (()=>{const gt=document.getElementById("gate"),q=s=>gt.querySelector(s);q(".emk").innerHTML=LWM.E;q(".gword").innerHTML=LWM.W;
 /* tras entrar en la cuenta la página se recarga: el eclipse sigue en la totalidad, no empieza otra vez */
 try{if(+sessionStorage.getItem("lyricist_swap_n")||/access_token=|code=/.test(location.hash+location.search))gt.classList.add("tot")}catch(e){}
+/* Universo en vivo: se viaja sin fin entre capas de gas, estrellas a distintas distancias y polvo que ilumina el
+   eclipse. Solo trabaja con la puerta a la vista; en segundo plano o con la sesión abierta, ni un fotograma. */
+window.UNI=(()=>{let G=null,raf=0,img=null,T=0,last=0,vel=1,esc=1,ms=16,fr=0,cx=.5,cy=.4,D=200,tx=.5,ty=.4,tD=200,kx=0,ky=0,mx=0,my=0;
+const RM=matchMedia("(prefers-reduced-motion:reduce)"),gt=()=>document.getElementById("gate");
+const VQ="attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}",
+FQ=`precision highp float;uniform sampler2D t;uniform vec2 R,C,V;uniform float T,D,Y;
+float gas(vec2 p,float b){vec2 f=fract(p);return texture2D(t,vec2(.002+f.x*.496,f.y),b).r;}
+float pol(vec2 p,float b){vec2 f=fract(p);return texture2D(t,vec2(.502+f.x*.496,f.y),b).r;}
+float h(float n){return fract(sin(n*91.7)*4375.5);}
+void main(){vec2 F=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y),v=(F-C)/D;v=mat2(cos(Y),sin(Y),-sin(Y),cos(Y))*v;float r=length(v);vec2 q=v/max(r,.05);
+ float luz=1./(1.+r*r*.30),al=exp(-r*1.15);
+ vec3 c=vec3(.030,.021,.017)+vec3(.030,.017,.010)*luz;
+ float s=T*.0125,b0=floor(s*4.),f0=fract(s*4.);
+ for(int i=0;i<4;i++){float p=(float(i)+f0)/4.,id=b0-float(i);
+  float z=.62*pow(.20,p),g=h(id)*6.283;mat2 M=mat2(cos(g),sin(g),-sin(g),cos(g));
+  vec2 o=vec2(h(id+3.1),h(id+7.7)),u=M*((v*z+V)*mix(.62,.27,h(id+9.2)))+o,l=M*q*.012*(.5+z);
+  float fa=smoothstep(0.,.24,p)*smoothstep(1.,.66,p),bl=-.6+p*p*2.6;
+  float d=gas(u,bl),e=gas(u-l,bl+.6),k=pol(u*1.17+o.yx,bl),m=pol((u-l)*1.17+o.yx,bl+.6);
+  float cara=clamp(.62+(d-e)*2.6,.12,1.9),carp=clamp(.35+(k-m)*3.4,0.,1.7);
+  vec3 tono=mix(vec3(.46,.235,.125),vec3(.40,.25,.215),h(id+1.3));tono=mix(tono,vec3(.25,.235,.25),.45*h(id+5.9)*(1.-al));
+  float L=.34+1.25*luz*luz+.9*al;
+  c*=1.-.86*fa*smoothstep(.08,.75,k);
+  c+=fa*tono*L*(d*d*cara*.70+.10*d*cara);
+  c+=fa*vec3(.50,.27,.13)*L*k*(1.-k*.55)*carp*.15;}
+ c*=mix(1.,.46,smoothstep(.46,.80,F.y/R.y));
+ c=1.-exp(-c*1.55);
+ gl_FragColor=vec4(sqrt(c),1.);}`,
+/* el gas se calcula a menos de la mitad de tamaño (es difuso) y se amplía; el grano fino evita franjas */
+FC=`precision highp float;uniform sampler2D t;uniform vec2 R;void main(){vec3 c=texture2D(t,gl_FragCoord.xy/R).rgb;c*=c;float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);gl_FragColor=vec4(c+(n-.5)/160.,1.);}`,
+VP=`precision highp float;attribute vec4 a;attribute vec4 b;uniform vec2 R,C,V;uniform float T,D,P,Y;varying vec4 k;varying float f;varying vec2 e;
+void main(){float gx=step(1.5,b.w),polvo=b.w*(1.-gx),z=gx>.5?.55+.45*fract(a.z-T*.003):fract(a.z-T*mix(.0085,.030,polvo));vec2 g=(a.xy-.5)*mix(5.2,3.0,polvo)-V*(1.4-gx*.7);
+ g+=polvo*.035*vec2(sin(T*.23+a.w*40.),cos(T*.19+a.w*31.));
+ vec2 w=g/(z+.045)*mix(.55,.62,polvo);w=mat2(cos(Y),-sin(Y),sin(Y),cos(Y))*w;vec2 s=C+w*D;e=vec2(a.w,b.x);float r=length(w);
+ float cerca=1.-z,ap=smoothstep(1.,.86,z)*smoothstep(0.,.07,z);
+ float mg=a.w*a.w*a.w;float tam,al;
+ if(gx>.5){tam=P*mix(7.,17.,a.w)*(1.5-z*.8);al=.95*smoothstep(1.,.9,z)*smoothstep(.55,.62,z);f=2.;}
+ else if(polvo<.5){mg*=a.w*a.w;tam=P*(.62+2.5*mg*mg+cerca*cerca*1.2);al=(.13+1.1*mg)*(.40+.85*cerca)*ap*(.86+.14*sin(T*(1.4+3.*b.x)+a.w*90.));f=0.;}
+ else{float dz=abs(z-.42);tam=P*(1.1+5.2*dz*dz*(z<.42?4.:1.)+cerca*cerca*2.6*a.w);float br=pow(.5+.5*sin(T*(.5+b.x)+a.w*70.),10.);
+  al=ap*(.10+.55*br+.10)*(.10+1.7/(1.+r*r*.9))/(1.+tam*tam/(P*P)*.055);f=1.;}
+ al*=mix(1.,.30,smoothstep(.46,.80,s.y/R.y));
+ k=vec4(b.xyz,al);if(gx>.5)k.rgb=mix(vec3(1.,.80,.60),vec3(.86,.88,1.),b.y);else if(polvo<.5)k.rgb=mix(vec3(1.,.80,.60),vec3(.86,.92,1.),b.x);else k.rgb=mix(vec3(1.,.70,.42),vec3(1.,.86,.66),b.y);
+ gl_Position=vec4(s.x/R.x*2.-1.,1.-s.y/R.y*2.,0.,1.);gl_PointSize=max(2.,tam*2.6);}`,
+FP=`precision mediump float;varying vec4 k;varying float f;varying vec2 e;void main(){vec2 q=(gl_PointCoord-.5)*2.;float r=length(q);if(f>1.5){float g=e.x*6.283;q=mat2(cos(g),sin(g),-sin(g),cos(g))*q;q.y/=.28+.6*e.y;r=length(q);float an=atan(q.y,q.x),br=.5+.5*cos(2.*(an-3.2*log(r+.06)));float v=exp(-r*r*70.)+exp(-r*4.6)*(.35+.65*br)*.62;v*=smoothstep(1.,.6,r);gl_FragColor=vec4(mix(k.rgb,vec3(1.,.9,.74),exp(-r*7.))*k.a*v,1.);return;}float e=f<.5?exp(-r*r*6.5):smoothstep(1.,.35,r)*(.75+.25*smoothstep(.2,.8,r));gl_FragColor=vec4(k.rgb*k.a*e,1.);}`;
+function monta(){const cv=document.createElement("canvas");cv.className="uni";const g=cv.getContext("webgl",{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:"low-power",preserveDrawingBuffer:false});if(!g)return null;
+ const pr=(v,f)=>{const p=g.createProgram();[[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]].forEach(([k,s])=>{const o=g.createShader(k);g.shaderSource(o,s);g.compileShader(o);g.attachShader(p,o)});g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw new Error("uni");
+  const u={};["t","R","C","T","D","P","V","Y"].forEach(n=>u[n]=g.getUniformLocation(p,n));return{p,u,a:g.getAttribLocation(p,"a"),b:g.getAttribLocation(p,"b")}};
+ const q=pr(VQ,FQ),m=pr(VQ,FC),s=pr(VP,FP),b1=g.createBuffer(),b2=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b1);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);
+ let x=7;const rn=()=>(x=(x*16807)%2147483647)/2147483647,E=3000,Q=230,X=14,A=new Float32Array((E+Q+X)*8),CU=[...Array(9)].map(()=>[rn(),rn(),rn(),.012+.035*rn()]),ga=()=>(rn()+rn()+rn()+rn()-2);
+ for(let i=0;i<E+Q+X;i++){let a=rn(),b=rn(),c=rn();/* un tercio de las estrellas vive en cúmulos: lugares, no ruido */if(i<E*.3){const u=CU[i%9];a=u[0]+ga()*u[3];b=u[1]+ga()*u[3];c=(u[2]+ga()*u[3]*.8+1)%1}A.set([a,b,c,rn(),rn(),rn(),rn(),i<E?0:i<E+Q?1:2],i*8)}
+ g.bindBuffer(g.ARRAY_BUFFER,b2);g.bufferData(g.ARRAY_BUFFER,A,g.STATIC_DRAW);
+ const tn=g.createTexture(),tb=g.createTexture(),fb=g.createFramebuffer();g.bindTexture(g.TEXTURE_2D,tb);[g.TEXTURE_MAG_FILTER,g.TEXTURE_MIN_FILTER].forEach(k=>g.texParameteri(g.TEXTURE_2D,k,g.LINEAR));[g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T].forEach(k=>g.texParameteri(g.TEXTURE_2D,k,g.CLAMP_TO_EDGE));
+ g.bindTexture(g.TEXTURE_2D,tn);g.texImage2D(g.TEXTURE_2D,0,g.LUMINANCE,g.LUMINANCE,g.UNSIGNED_BYTE,img);
+ g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.REPEAT);
+ cv.addEventListener("webglcontextlost",e=>{e.preventDefault();para();fuera()});return{cv,g,q,m,s,b1,b2,tn,tb,fb,w:0,h:0,n:E+Q+X}}
+const donde=()=>{const e=document.querySelector("#gate .ecl");if(!e||!G)return;const r=e.getBoundingClientRect(),w=G.cv.getBoundingClientRect();if(r.width<20||!w.width)return;tx=(r.left+r.width/2-w.left);ty=(r.top+r.height/2-w.top);tD=Math.max(150,r.width)};
+const visto=()=>!document.hidden&&G&&G.cv.isConnected&&(document.getElementById("splash")||(gt()&&!gt().classList.contains("gone")&&!gt().classList.contains("wt")));
+function pinta(){const{cv,g,q,m,s,b1,b2,n}=G,w=cv.clientWidth,h=cv.clientHeight;if(!w)return;const dp=Math.min(devicePixelRatio||1,2)*esc,W=Math.round(w*dp),H=Math.round(h*dp);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+ const f=.42,w2=Math.max(2,Math.round(W*f)),h2=Math.max(2,Math.round(H*f));if(G.w!==w2||G.h!==h2){G.w=w2;G.h=h2;g.bindTexture(g.TEXTURE_2D,G.tb);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,w2,h2,0,g.RGBA,g.UNSIGNED_BYTE,null);g.bindFramebuffer(g.FRAMEBUFFER,G.fb);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,G.tb,0)}
+ const un=(u,k)=>{const W=k?w2:cv.width,H=k?h2:cv.height,dp=W/w;g.uniform2f(u.R,W,H);g.uniform2f(u.C,cx*dp,cy*dp);g.uniform1f(u.T,T);g.uniform1f(u.D,D*dp);g.uniform2f(u.V,kx+.085*Math.sin(T*.13)+.03*Math.sin(T*.31+1),ky+.060*Math.sin(T*.097+2)+.02*Math.cos(T*.27));g.uniform1f(u.Y,.055*Math.sin(T*.071))};
+ const tri=p=>{g.bindBuffer(g.ARRAY_BUFFER,b1);g.enableVertexAttribArray(p.a);g.vertexAttribPointer(p.a,2,g.FLOAT,false,0,0);g.drawArrays(g.TRIANGLES,0,3)};
+ g.disable(g.BLEND);g.bindFramebuffer(g.FRAMEBUFFER,G.fb);g.viewport(0,0,w2,h2);g.bindTexture(g.TEXTURE_2D,G.tn);g.useProgram(q.p);un(q.u,1);tri(q);
+ g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,W,H);g.bindTexture(g.TEXTURE_2D,G.tb);g.useProgram(m.p);g.uniform2f(m.u.R,W,H);tri(m);
+ g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE);g.useProgram(s.p);un(s.u);g.uniform1f(s.u.P,Math.max(1,dp));g.bindBuffer(g.ARRAY_BUFFER,b2);g.enableVertexAttribArray(s.a);g.enableVertexAttribArray(s.b);g.vertexAttribPointer(s.a,4,g.FLOAT,false,32,0);g.vertexAttribPointer(s.b,4,g.FLOAT,false,32,16);g.drawArrays(g.POINTS,0,n);if(s.b!==q.a)g.disableVertexAttribArray(s.b)}
+function paso(t){raf=0;if(!visto()){last=0;return}
+ /* se viaja despacio: con 30 imágenes por segundo se ve igual y gasta la mitad; al abrirse la app, todas */
+ if(last&&vel===1&&t-last<30){raf=requestAnimationFrame(paso);return}
+ const d=last?Math.min(70,t-last):16;if(last){ms+=(t-last-ms)*.06;if(++fr>14&&ms>46&&esc>.4){esc=Math.max(.4,esc*.7);fr=0;ms=30}}last=t;
+ T+=d/1000*vel;if(!document.getElementById("splash"))donde();const k=1-Math.exp(-d/110);cx+=(tx-cx)*k;cy+=(ty-cy)*k;D+=(tD-D)*k;const kk=1-Math.exp(-d/900);kx+=(mx-kx)*kk;ky+=(my-ky)*kk;pinta();UNI.n++;
+ if(!RM.matches)raf=requestAnimationFrame(paso)}
+const sigue=()=>{if(!raf&&visto()){last=0;raf=requestAnimationFrame(paso)}},para=()=>{cancelAnimationFrame(raf);raf=0;last=0};
+function fuera(){if(!G)return;G.cv.remove();G=null;gt()&&gt().classList.remove("gl")}
+function pon(){const s=document.querySelector("#gate .gstars");if(!img||!s||G||gt().classList.contains("nogl"))return;try{G=monta()}catch(e){G=null}if(!G){gt().classList.add("nogl");return}
+ s.append(G.cv);gt().classList.add("gl");donde();cx=tx;cy=ty;D=tD;vel=1;pinta()}
+document.addEventListener("visibilitychange",()=>{document.hidden?para():sigue()});/* cámara: deriva sola, muy despacio, y se inclina un poco hacia donde se toca o se mueve el ratón */
+addEventListener("pointermove",e=>{if(!raf)return;mx=(e.clientX/innerWidth-.5)*.11;my=(e.clientY/innerHeight-.5)*.08},{passive:true});addEventListener("resize",()=>{if(G&&RM.matches&&visto())sigue()});
+return{n:0,get vivo(){return !!raf},set t(v){T=v},get t(){return T},get esc(){return esc},listo(i){img=i;pon()},sigue,
+ /* la puerta se abre: el cielo pasa a la escena de salida y acelera, se cruza de verdad */
+ vuela(el){if(!G)return false;el.append(G.cv);const t0=performance.now(),a=()=>{const x=Math.min(1,(performance.now()-t0)/1150);vel=1+34*x*x*x;if(x<1&&G)requestAnimationFrame(a)};a();sigue();return true},
+ /* sesión abierta: se suelta la memoria gráfica entera */
+ fin(){para();if(G){const x=G.g.getExtension("WEBGL_lose_context");const g=G;fuera();try{x&&x.loseContext()}catch(e){}g.cv.width=g.cv.height=1}},
+ vuelve(){if(!img)return;pon();sigue()}}})();
 /* la escena arranca cuando sus fotos están listas (como mucho 1,2 s de espera): nada aparece a medias */
-let sal;window.__gsP=new Promise(o=>{sal=o});const go=()=>{if(!gt.classList.contains("wt"))return;gt.classList.remove("wt");window.__gsT=Date.now();sal()},W=innerWidth>innerHeight?"cielog":"cielo";let ok=0;const N=["sol","luna","corona",W];
-N.forEach(n=>{const m=new Image();m.src="tex-"+n+"-v1.webp";(m.decode?m.decode():new Promise(o=>{m.onload=m.onerror=o})).catch(()=>{}).then(()=>{if(++ok===N.length)go()})});setTimeout(go,1200)})();</script>
+let sal;window.__gsP=new Promise(o=>{sal=o});const go=()=>{if(!gt.classList.contains("wt"))return;gt.classList.remove("wt");window.__gsT=Date.now();sal();UNI.sigue()};let ok=0;const N=["sol","luna","corona","nebula"],sinGL=()=>{if(!gt.classList.contains("nogl"))gt.classList.add("nogl")};
+N.forEach(n=>{const m=new Image();m.src="tex-"+n+"-v1.webp";(m.decode?m.decode():new Promise((o,x)=>{m.onload=o;m.onerror=x})).then(()=>{if(n==="nebula")UNI.listo(m)},()=>{if(n==="nebula")sinGL()}).catch(sinGL).then(()=>{if(++ok===N.length)go();else UNI.sigue()})});
+/* al cerrar la puerta se apaga; si se vuelve a ella (cerrar sesión), se enciende otra vez */
+new MutationObserver(()=>{const g=gt.classList.contains("gone");if(g)setTimeout(()=>{if(gt.classList.contains("gone")&&!document.getElementById("splash"))UNI.fin()},60);else UNI.vuelve()}).observe(gt,{attributes:true,attributeFilter:["class"]});
+setTimeout(go,1200)})();</script>
   <div id="ggr" class="ggr"></div>
   <div id="gtag" class="gtag"></div>
   <div id="gspin" class="gspin" hidden aria-hidden="true"></div>
@@ -3002,7 +3086,7 @@ function intro(){
   const HR=intro.rect,gl=document.getElementById("glogo"),ec=gl&&gl.firstElementChild,bd=document.body;intro.rect=null;
   if(!HR||!ec||RMQ.matches){introState="done";bd.classList.remove("intro");const h=document.querySelector(".wm");if(h)h.classList.remove("pre");return}
   const Z=ec.offsetWidth,z=HR.width/Z,u=Z/604,cx=HR.left+HR.width/2,cy=HR.top+HR.width/2;
-  const ov=document.createElement("div");ov.id="splash";ov.innerHTML=`<div class="gbg"></div><div class="gstars"></div>`;const gs0=gt.querySelector(".gstars");if(gs0)ov.lastElementChild.style.transform=intro.sky||"";ov.style.setProperty("--gh",getComputedStyle(gt).getPropertyValue("--gh"));
+  const ov=document.createElement("div");ov.id="splash";ov.innerHTML=`<div class="gbg"></div><div class="gstars"></div>`;const uv=window.UNI&&UNI.vuela(ov.lastElementChild);if(uv)ov.classList.add("gl");else ov.lastElementChild.style.transform=intro.sky||"";ov.style.setProperty("--gh",getComputedStyle(gt).getPropertyValue("--gh"));
   const li=document.createElement("i");li.className="spsun";li.style.cssText=`left:${cx}px;top:${cy}px`;
   const wr=document.createElement("div");wr.className="spw";wr.style.cssText=`left:${HR.left}px;top:${HR.top}px;width:${Z}px;height:${Z}px;transform-origin:0 0;transform:scale(${z})`;
   /* la pieza vuela de verdad (no una copia) y al terminar vuelve a la puerta */
@@ -3015,7 +3099,7 @@ function intro(){
   /* las letras se escriben mientras la L llega: es ella quien tira del trazo */
   const write=()=>{const h=document.querySelector(".wm");if(h&&h.classList.contains("pre")){h.querySelector(".lg").style.opacity=0;h.classList.remove("pre");h.classList.add("go")}};
   const show=()=>{if(sh)return;sh=true;write();const h=document.querySelector(".wm .lg");if(h)h.style.opacity="";introState="done";open();if(introRQ){introRQ=0;setTimeout(render,0)}};
-  const fin=()=>{if(done)return;done=true;show();ov.remove();li.remove();wr.remove();all.forEach(x=>x.cancel());gl.append(ec)};
+  const fin=()=>{if(done)return;done=true;show();window.UNI&&UNI.fin();ov.remove();li.remove();wr.remove();all.forEach(x=>x.cancel());gl.append(ec)};
   ov.addEventListener("pointerdown",fin);
   const G2=()=>document.querySelector(".wm .lg")||G,r=G2().getBoundingClientRect(),k=r.width/(306*u),tx=r.left-HR.left-k*159.5*u,ty=r.top-HR.top-k*130.7*u,q=s=>ec.querySelector(s);
   /* 1. tercer contacto: el anillo de diamante */
@@ -3025,7 +3109,7 @@ function intro(){
   an(li,[{opacity:0,transform:"scale(.4)"},{opacity:.95,transform:`scale(${S*.8})`,offset:.42},{opacity:.4,transform:`scale(${S*1.5})`,offset:.66},{opacity:0,transform:`scale(${S*1.9})`}],{duration:1150,delay:240,easing:"cubic-bezier(.35,0,.3,1)"});
   an(ov,[{opacity:1},{opacity:0}],{duration:620,delay:520,easing:"ease-in-out"});
   /* el cielo se nos viene encima despacio: se cruza la escena, no se corta */
-  const sk=ov.querySelector(".gstars"),s0=sk.style.transform||"none";sk.style.transformOrigin=`${cx}px ${cy}px`;an(sk,[{transform:s0},{transform:(s0==="none"?"":s0+" ")+"scale(1.16)"}],{duration:1150,easing:"cubic-bezier(.5,0,.7,.6)"});
+  if(!uv){const sk=ov.querySelector(".gstars"),s0=sk.style.transform||"none";sk.style.transformOrigin=`${cx}px ${cy}px`;an(sk,[{transform:s0},{transform:(s0==="none"?"":s0+" ")+"scale(1.16)"}],{duration:1150,easing:"cubic-bezier(.5,0,.7,.6)"})}
   setTimeout(()=>{if(!done)open()},700);setTimeout(()=>{if(!done)write()},860);
   /* 3. la luna se queda atrás y su L se posa en la cabecera */
   ec.querySelectorAll(".ecor").forEach(c=>an(c,[{opacity:getComputedStyle(c).opacity},{opacity:0}],{duration:420,delay:420}));
