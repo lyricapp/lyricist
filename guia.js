@@ -1,5 +1,5 @@
-/* Guía de gestos: enseña una sola vez, sobre la propia app, que el reproductor se desliza y que desde el borde se vuelve atrás.
-   Lo visto se guarda en la cuenta (S.hints.gp y S.hints.gb), así que no se repite en otro móvil. */
+/* Guía de gestos: enseña una vez cada 30 días, sobre la propia app, que el reproductor se desliza y que desde el borde se vuelve atrás.
+   Lo visto se guarda en la cuenta (S.hints.gp y S.hints.gb), con su fecha, así que cuenta igual en otro móvil. */
 (()=>{try{
 const T={
  up:[["Desliza hacia arriba","Salen más controles: volumen, velocidad y repetir."],["Swipe up","More controls come out: volume, speed and loop."],["向上滑动","显示更多控制：音量、速度和循环。"],["اسحب إلى الأعلى","تظهر عناصر تحكم أخرى: الصوت والسرعة والتكرار."],["Geser ke atas","Muncul kontrol lain: volume, kecepatan, dan ulangi."],["Glisse vers le haut","D’autres commandes apparaissent : volume, vitesse et répétition."]],
@@ -9,7 +9,7 @@ const T={
 const L_=()=>{const i=S.lang|0;return i>=0&&i<6?i:0},$i=id=>document.getElementById(id),H=()=>S.hints||(S.hints={});
 const piece=()=>{const b=document.querySelector("#player .lqp");return b&&!$i("player").hidden&&document.body.classList.contains("lqon")&&!document.body.classList.contains("lqhid")&&b.getClientRects().length?b:null};
 let G=null,tm=0;
-const pend=()=>{const h=H(),r=[];if(!h.gp&&piece())r.push("up","dn");if(!h.gb)r.push("bk");return r};
+const pend=()=>{const r=[];if(!visto("gp")&&piece())r.push("up","dn");if(!visto("gb"))r.push("bk");return r};
 /* sin nada más en escena: ni bienvenida, ni avisos, ni hojas, ni teclado, ni un dedo en la pantalla */
 const libre=()=>{const g=$i("gate"),c=document.body.classList;return !document.hidden&&(!g||g.classList.contains("gone"))&&!$i("splash")&&introState==="done"&&!sqOn&&!SQ.length&&!sqTourOn&&!sqNotices().some(n=>n.p<5)&&!tBusy()&&!document.querySelector(".ovc.in")&&
   V.name!=="song"&&!V.modal&&!V.drawer&&!V.menu&&!TL.on&&!["nonav","lqmv","lqdrag","kbo","lkb-on","lkb-field"].some(k=>c.contains(k))&&!document.querySelector(".xov.in,.xov:not([hidden]),#pubv,#publ,#nbp,.fpanel")&&
@@ -21,7 +21,7 @@ const place=()=>{if(!G)return;const k=G.q[G.i],b=piece(),f=G.f,top=b?b.getBoundi
 const paint=()=>{const k=G.q[G.i],l=L_(),fin=G.i===G.q.length-1,c=G.el.querySelector(".gtx");c.innerHTML=`<b>${T[k][l][0]}</b><p>${T[k][l][1]}</p>`;
   G.el.querySelector(".gpt").innerHTML=G.q.length>1?G.q.map((_,i)=>`<i${i===G.i?' class="on"':""}></i>`).join(""):"";G.el.querySelector("button").textContent=T[fin?"ok":"nx"][l];
   if(!RMQ.matches)c.animate([{opacity:0,transform:"translateY(4px)"},{opacity:1,transform:"none"}],{duration:260,easing:"ease-out"});place()};
-const seen=k=>{const h=H();if(k==="bk")h.gb=1;else if(k==="dn")h.gp=1;else return;save()};
+const seen=k=>{const h=H();if(k==="bk")h.gb=Date.now();else if(k==="dn")h.gp=Date.now();else return;save()};
 const end=()=>{if(!G)return;const g=G;G=null;clearInterval(g.iv);removeEventListener("resize",place);g.f.remove();g.el.classList.remove("in");setTimeout(()=>g.el.remove(),320)};
 const next=()=>{if(!G)return;seen(G.q[G.i]);if(++G.i>=G.q.length)end();else paint()};
 /* hacer el gesto vale igual que tocar el botón */
@@ -37,10 +37,10 @@ const go=()=>{if(G||!libre())return false;const q=pend();if(!q.length)return tru
   el.innerHTML='<div class="gtx"></div><div class="gpie"><span class="gpt" aria-hidden="true"></span><button type="button"></button></div>';
   f.setAttribute("aria-hidden","true");document.body.append(f,el);G={q,i:0,el,f};G.pr=!!S.prest;el.querySelector("button").onclick=next;
   addEventListener("resize",place);paint();requestAnimationFrame(()=>el.classList.add("in"));G.iv=setInterval(mira,200);return true};
-const soon=ms=>{clearTimeout(tm);tm=setTimeout(()=>{if(G||H().gp&&H().gb)return;if(!pend().length)return;if(!go())soon(1500)},ms)};
+const soon=ms=>{clearTimeout(tm);tm=setTimeout(()=>{if(G||visto("gp")&&visto("gb"))return;if(!pend().length)return;if(!go())soon(1500)},ms)};
 addEventListener("lyatras",()=>{if(G&&G.q[G.i]==="bk")next()});
 /* fit se llama en cada cambio de pantalla y cuando aparece el reproductor */
-{const f0=fit;fit=function(){const r=f0.apply(this,arguments);if(!G&&!(H().gp&&H().gb))soon(1600);return r}}
+{const f0=fit;fit=function(){const r=f0.apply(this,arguments);if(!G&&!(visto("gp")&&visto("gb")))soon(1600);return r}}
 soon(3000);
 window.guiaGestos=()=>{const h=H();delete h.gp;delete h.gb;save();soon(400)};
 }catch(e){console.error(e)}})();

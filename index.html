@@ -6839,20 +6839,22 @@ let tbEat=false;
 document.addEventListener("pointerdown",e=>{tbEat=false;if(!TB)return;if(e.target.closest&&(e.target.closest("#tbub")||e.target.closest(".tgb")))return;tbEat=true;tbClose()},true);
 ["mousedown","click"].forEach(k=>addEventListener(k,e=>{if(tbEat&&e.isTrusted){e.preventDefault();e.stopImmediatePropagation()}},true));
 addEventListener("scroll",()=>{if(TB&&!TB.ed)tbClose()},{passive:true});
-/* pistas de una sola vez */
+/* pistas: cada una vuelve a los 30 días. Se guarda cuándo se vio; las marcadas con la regla antigua empiezan a contar ahora */
+const PISTA=2592e6;
+function visto(k){const H=S.hints||(S.hints={}),v=H[k];if(!v)return false;if(v===1||v===true){H[k]=Date.now();setTimeout(save,0);return true}const d=Date.now()-v;return d>-864e5&&d<PISTA}
 const HINTS=[["hold","h_hold","grip"],["khalf","kHalf","note"],["lab","h_lab","tag"],["tags","h_tags","structure"]];
 let hT=0;function hintSoon(){clearTimeout(hT);hT=setTimeout(hintCheck,1400)}
 function hintOff(){const h=document.querySelector(".hnt");if(h){h.classList.add("out");setTimeout(()=>h.remove(),300)}}
-function hint(k,el){S.hints=S.hints||{};if(S.hints[k]||document.querySelector(".hnt,#guia")||V.modal||TB||!el||document.getElementById("tour")||document.querySelector(".ovc.in")||(typeof tBusy==="function"&&tBusy()))return false;const r=el.getBoundingClientRect();if(!r.width||r.bottom<60||r.top>innerHeight-140)return false;
-  S.hints[k]=1;save();const H=HINTS.find(x=>x[0]===k),h=document.createElement("div");h.className="hnt";h.dataset.hk=k;h.innerHTML=`<span class="adhs">${aic("idea")}</span><p>${t(H[1])}</p><button data-a="hntx">${t("gotIt")}</button>`;document.body.appendChild(h);
+function hint(k,el){S.hints=S.hints||{};if(!HINTS.some(x=>x[0]===k)||visto(k)||document.querySelector(".hnt,#guia")||V.modal||TB||!el||document.getElementById("tour")||document.querySelector(".ovc.in")||(typeof tBusy==="function"&&tBusy()))return false;const r=el.getBoundingClientRect();if(!r.width||r.bottom<60||r.top>innerHeight-140)return false;
+  S.hints[k]=Date.now();save();const H=HINTS.find(x=>x[0]===k),h=document.createElement("div");h.className="hnt";h.dataset.hk=k;h.innerHTML=`<span class="adhs">${aic("idea")}</span><p>${t(H[1])}</p><button data-a="hntx">${t("gotIt")}</button>`;document.body.appendChild(h);
   const hh=h.offsetHeight,w=h.offsetWidth,below=r.bottom+hh+14<innerHeight-(($("#bar")||{}).offsetHeight||0);h.style.left=Math.min(Math.max(12,r.left+r.width/2-w/2),innerWidth-w-12)+"px";h.style.top=(below?r.bottom+10:Math.max(12,r.top-hh-10))+"px";
   setTimeout(hintOff,8000);return true}
-function hintCheck(){if(typeof introState!=="undefined"&&introState!=="done"){hintSoon();return}if(sqBusy()){hintSoon();return}if(document.querySelector(".hnt")||V.modal)return;const H=S.hints||{};
-  if(V.name==="home"||(V.name==="web"&&V.lf)){const ly=document.querySelector(".card .lyr:not(.big)");if(!H.khalf&&ly&&hint("khalf",ly))return;
-    const tg=document.querySelector(".card.on .tgb");if(!H.lab&&tg&&hint("lab",tg))return;
-    const cs=document.querySelectorAll("#app .card.glass[data-ro]");if(!H.hold&&cs.length>1&&hint("hold",cs[0]))return}
-  if(V.name==="song"&&!H.tags&&!tags().length){if(hint("tags",$("#lm")))return}
-  if(!pl.hidden){if(S.bub){if(!H.bub)hint("bub",pl)}else if(!S.dock&&!S.mini&&!H.pinch)hint("pinch",pl)}}
+function hintCheck(){if(typeof introState!=="undefined"&&introState!=="done"){hintSoon();return}if(sqBusy()){hintSoon();return}if(document.querySelector(".hnt")||V.modal)return;
+  if(V.name==="home"||(V.name==="web"&&V.lf)){const ly=document.querySelector(".card .lyr:not(.big)");if(!visto("khalf")&&ly&&hint("khalf",ly))return;
+    const tg=document.querySelector(".card.on .tgb");if(!visto("lab")&&tg&&hint("lab",tg))return;
+    const cs=document.querySelectorAll("#app .card.glass[data-ro]");if(!visto("hold")&&cs.length>1&&hint("hold",cs[0]))return}
+  if(V.name==="song"&&!visto("tags")&&!tags().length){if(hint("tags",$("#lm")))return}
+  if(!pl.hidden){if(S.bub){if(!visto("bub"))hint("bub",pl)}else if(!S.dock&&!S.mini&&!visto("pinch"))hint("pinch",pl)}}
 /* sugerencia con botón (toast) */
 function sug(x,lb,act){msg(x,act,lb)}
 /* Aprende: tarjetas legales cortas */
@@ -9551,9 +9553,11 @@ const adx=k=>{const a=ADX[k];if(!a)return k;const i=(typeof L!=="undefined"?L:0)
 const adCli=()=>window.lyricSB||null;
 try{Object.assign(P,{wa:'<path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.3-.6.8-.8 1-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.6-1.3.1-.2 0-.4 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.9.9-1.1 2.2-.2 3.9a11.6 11.6 0 0 0 4.5 4c1.7.8 2.4.9 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2 0-.1-.2-.2-.4-.3z"/>'})}catch(e){}
 const adSigned=()=>typeof UID!=="undefined"&&!!UID&&typeof NSX!=="undefined"&&NSX!==":guest";
-const AD={list:null,t:0,busy:false,admin:null,ges:false,checking:false,editId:null,formOn:true,rows:null,off:new Set(),offLoaded:false};
-function adOffLoad(){if(AD.offLoaded)return;AD.offLoaded=true;if(!adSigned())return;try{const a=JSON.parse(localStorage.getItem("lyricist_ads_off")||"[]");if(Array.isArray(a))a.forEach(id=>AD.off.add(id))}catch(e){}}
-function adOffSave(){if(!adSigned())return;try{localStorage.setItem("lyricist_ads_off",JSON.stringify([...AD.off]))}catch(e){}}
+const AD={list:null,t:0,busy:false,admin:null,ges:false,checking:false,editId:null,formOn:true,rows:null,off:new Map(),offLoaded:false};
+function adOffLoad(){if(AD.offLoaded)return;AD.offLoaded=true;if(!adSigned())return;try{const a=JSON.parse(localStorage.getItem("lyricist_ads_off")||"[]");if(Array.isArray(a)){a.forEach(id=>AD.off.set(id,Date.now()));adOffSave()}else if(a)for(const k in a)AD.off.set(k,+a[k]||0)}catch(e){}}
+/* un anuncio cerrado vuelve a los 3 días mientras siga en marcha */
+const AD_VUELVE=2592e5,adFuera=id=>{const d=Date.now()-(AD.off.get(String(id))||0);return d>=0&&d<AD_VUELVE};
+function adOffSave(){if(!adSigned())return;try{localStorage.setItem("lyricist_ads_off",JSON.stringify(Object.fromEntries([...AD.off].filter(x=>adFuera(x[0])))))}catch(e){}}
 async function adLoad(){if(AD.busy||!adCli()||!navigator.onLine){adPaint();return}AD.busy=true;
   try{const now=new Date().toISOString();
     const r=await adCli().from("anuncios").select("id,titulo,texto,boton,destino,icono,empieza_at,termina_at,created_at").eq("activo",true).eq("estado","aprobado").lte("empieza_at",now).or("termina_at.is.null,termina_at.gt."+now).order("created_at",{ascending:false}).limit(5);
@@ -9563,7 +9567,7 @@ async function adLoad(){if(AD.busy||!adCli()||!navigator.onLine){adPaint();retur
 function waPaint(){const w=document.getElementById("expwa");if(!w||w.firstChild)return;
   w.innerHTML=`<a class="adwa" href="https://whatsapp.com/channel/0029Vb9S7jz4Y9lktAskFi2Y" target="_blank" rel="noopener"><span class="adhs">${ic("wa")}</span><span class="sm1"><b>${esc(adx("waT"))}</b><p>${esc(adx("waD"))}</p></span>${ic("next","flip")}</a>`}
 function adPaint(){waPaint();const slot=document.getElementById("expad");if(!slot)return;adOffLoad();
-  const ad=(AD.list||[]).find(a=>!AD.off.has(a.id));
+  const ad=(AD.list||[]).find(a=>!adFuera(a.id));
   if(!ad){if(slot.innerHTML)slot.innerHTML="";return}
   const cur=slot.querySelector(".adcard");
   if((AD.stay||Date.now()-adT()<AD_GAP)&&!(cur&&!cur.classList.contains("out"))){if(slot.innerHTML)slot.innerHTML="";return}
@@ -9574,7 +9578,7 @@ function adPaint(){waPaint();const slot=document.getElementById("expad");if(!slo
   const xb=slot.querySelector("[data-adx]");if(xb)xb.onclick=()=>adDismiss(ad.id,slot.querySelector(".adcard"))}
 /* tras cerrar un anuncio, el siguiente espera 10 minutos y a que se vuelva a entrar en Explorar: nunca sale en el hueco del anterior */
 const AD_GAP=6e5,adT=()=>{try{const v=+localStorage.getItem("lyricist_ads_t")||0;return v>Date.now()?0:v}catch(e){return AD.cerr||0}};
-function adDismiss(id,el){adOffLoad();AD.stay=true;AD.cerr=Date.now();try{localStorage.setItem("lyricist_ads_t",String(AD.cerr))}catch(e){}AD.off.add(id);adOffSave();
+function adDismiss(id,el){adOffLoad();AD.stay=true;AD.cerr=Date.now();try{localStorage.setItem("lyricist_ads_t",String(AD.cerr))}catch(e){}AD.off.set(String(id),Date.now());adOffSave();
   if(!el){adPaint();return}
   const v=document.getElementById("expv"),y=v?v.scrollTop:0;
   el.style.height=el.offsetHeight+"px";
