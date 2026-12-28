@@ -19,11 +19,18 @@ const X={
  sigo:["Artistas que sigues","Artists you follow","你关注的艺人","الفنانون الذين تتابعهم","Artis yang kamu ikuti","Artistes que tu suis"],
  sigod:["Como mucho un aviso al día de cada artista","At most one alert a day per artist","每位艺人每天最多一条","تنبيه واحد يوميًا كحد أقصى لكل فنان","Maksimal satu pemberitahuan per artis per hari","Une alerte par jour et par artiste au maximum"],
  reac:["Reacciones y seguidores","Reactions and followers","反应与关注者","التفاعلات والمتابعون","Reaksi dan pengikut","Réactions et abonnés"],
- reacd:["Como mucho un aviso al día de cada tipo","At most one alert a day of each kind","每种每天最多一条","تنبيه واحد يوميًا كحد أقصى من كل نوع","Maksimal satu pemberitahuan per jenis per hari","Une alerte par jour et par type au maximum"]};
+ reacd:["Todo junto en un solo resumen al día","All together in one daily summary","合并为每天一条汇总","كلها معًا في ملخص يومي واحد","Semua dalam satu ringkasan per hari","Le tout dans un seul résumé par jour"],
+ semana:["Resumen de la semana","Weekly summary","每周汇总","ملخص الأسبوع","Ringkasan mingguan","Résumé de la semaine"],
+ semanad:["Los domingos: canciones nuevas de artistas que aún no sigues","On Sundays: new songs from artists you don’t follow yet","每周日：你尚未关注的艺人的新歌","كل أحد: أغانٍ جديدة لفنانين لا تتابعهم بعد","Setiap Minggu: lagu baru dari artis yang belum kamu ikuti","Le dimanche : nouvelles chansons d’artistes que tu ne suis pas encore"],
+ altas:["Personas nuevas","New people","新用户","أشخاص جدد","Orang baru","Nouvelles personnes"],
+ altasd:["Solo para ti: cuántas han llegado hoy","Only for you: how many joined today","仅你可见：今天新增人数","لك وحدك: كم شخصًا انضم اليوم","Hanya untukmu: berapa yang bergabung hari ini","Rien que pour toi : combien sont arrivées aujourd’hui"]};
 const x=k=>{const a=X[k],i=S.lang|0;return a[i]||a[0]};
-const G=["colab","duelos","sigo","reac"],KEY="lyricist-avisos-pide",DIAS=14;
-const no=()=>Array.isArray(S.pushNo)?S.pushNo:[];
-window.avisaQue=()=>`<div class="avq"><b>${x("q")}</b>${G.map(g=>swR("avisag",g,x(g),x(g+"d"),!no().includes(g))).join("")}</div>`;
+const G=["colab","duelos","sigo","reac","altas"],KEY="lyricist-avisos-pide",DIAS=14;
+const no=()=>Array.isArray(S.pushNo)?S.pushNo:[],si=()=>Array.isArray(S.pushSi)?S.pushSi:[];
+const jefe=()=>{try{return AD.admin===true}catch(e){return false}};
+/* todo viene encendido menos el resumen semanal, que solo llega a quien lo pide */
+const act=g=>g==="semana"?si().includes(g):!no().includes(g);
+window.avisaQue=()=>`<div class="avq"><b>${x("q")}</b>${["colab","duelos","sigo","reac","semana"].concat(jefe()?["altas"]:[]).map(g=>swR("avisag",g,x(g),x(g+"d"),act(g))).join("")}</div>`;
 let mo="inv",ios=false;
 /* Se pide después de una acción que espera respuesta, nunca al entrar. Si se cierra, no vuelve hasta dentro de dos semanas. */
 window.avisaPide=async m=>{try{
@@ -38,6 +45,6 @@ let yo=0;
 Object.assign(A,{
  avisasi:async()=>{if(yo)return;yo=1;try{const r=await pushEnable();V.modal=false;modal();if(r==="on")msgOk(t("pushDone"));else if(r==="denied")msg(t("pushDenied"));window.pushPinta&&pushPinta()}catch(e){msgErr(t("pushErr"))}finally{yo=0}},
  avisains:()=>{V.modal=false;modal();setTimeout(()=>{try{instGo()}catch(e){}},320)},
- avisag:(id,v,b)=>{if(!G.includes(v))return;const a=no().filter(g=>G.includes(g)),on=a.includes(v);S.pushNo=on?a.filter(g=>g!==v):[...a,v];save();const q=b||document.querySelector(`[data-a="avisag"][data-v="${v}"]`);if(q){q.classList.toggle("on",on);q.setAttribute("aria-checked",on)}}
+ avisag:(id,v,b)=>{const on=!act(v);if(v==="semana")S.pushSi=on?["semana"]:[];else if(G.includes(v)){const a=no().filter(g=>G.includes(g));S.pushNo=on?a.filter(g=>g!==v):[...a,v]}else return;save();const q=b||document.querySelector(`[data-a="avisag"][data-v="${v}"]`);if(q){q.classList.toggle("on",on);q.setAttribute("aria-checked",on)}}
 });
 })();
