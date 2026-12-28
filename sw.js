@@ -1,9 +1,9 @@
-const C="lyricist-0.3.9-301";
+const C="lyricist-0.3.9-302";
 /* Archivos con versión en el nombre (fonts-v1.css, tex-…-v1.webp): su contenido no cambia nunca,
    así que se conservan al publicar. Si uno cambia, debe estrenar nombre (v2). */
 const F="lyricist-fijos",FIJO=/\/(fonts-v\d+\.css|tex-[a-z]+-v\d+\.webp)$/;
 const wait=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("t")),ms))]);
-self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.allSettled(["./","./index.html","./improvements.css","./teclado.css","./teclado.js","./productor.css","./productor.js","./strikes.css","./strikes.js","./guia.css","./guia.js","./detecta.js","./iconos.js","./afina.js","./manifest.webmanifest","./mp3enc.js","./umami-loader.js","./que-es-lyricist.html","./icon-192.PNG","./icon-512.PNG"].map(u=>c.add(u)))).then(()=>caches.open(F)).then(c=>c.match("./fonts-v1.css").then(m=>m||c.add("./fonts-v1.css"))).catch(()=>{}))});
+self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.allSettled(["./","./index.html","./improvements.css","./teclado.css","./teclado.js","./tacto.js","./productor.css","./productor.js","./strikes.css","./strikes.js","./guia.css","./guia.js","./detecta.js","./iconos.js","./afina.js","./manifest.webmanifest","./mp3enc.js","./umami-loader.js","./que-es-lyricist.html","./icon-192.PNG","./icon-512.PNG"].map(u=>c.add(u)))).then(()=>caches.open(F)).then(c=>c.match("./fonts-v1.css").then(m=>m||c.add("./fonts-v1.css"))).catch(()=>{}))});
 /* Al activar una versión nueva solo se retiran las cachés antiguas de
    Lyricist. Los datos del usuario (IndexedDB y localStorage) no se tocan
    nunca: una actualización no debe perder audios ni canciones. */

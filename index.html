@@ -2191,6 +2191,7 @@ function toastShow(kind,x,o){o=o||{};if(!x){toastHide();return}
   const qi=TQ.findIndex(q=>q.kind==="prog");if(qi>=0)TQ.splice(qi,1);
   if(TCUR&&TCUR.kind===it.kind&&TCUR.x===x)return;
   if(TQ.some(q=>q.kind===it.kind&&q.x===x))return;
+  if(it.kind==="err"||it.kind==="ok")hap(it.kind==="ok"?"ok":"mal");
   if(it.kind==="err"){TQ.unshift(it);if(TCUR&&!TCUR.o.act&&Date.now()-TCUR.at>1000)tDismiss(false)}
   else TQ.push(it);
   if(TQ.length>5){const i=TQ.findIndex(q=>!q.o.act&&q.kind!=="prog");if(i>=0)TQ.splice(i,1)}
@@ -3136,7 +3137,7 @@ function skip(d){
   if(k){k.textContent=st;k.classList.remove("go");void k.offsetWidth;k.classList.add("go")}
   if(b&&!RMQ.matches){const sv=b.querySelector("svg");sv&&sv.animate([{transform:`rotate(${d*-28}deg)`},{transform:"none"}],{duration:MO.n,easing:MO.sp})}
   clearTimeout(SKR);SKR=setTimeout(()=>{document.querySelectorAll(".skn").forEach(e=>e.textContent=SKS[0])},1400);
-  try{navigator.vibrate&&navigator.vibrate(6)}catch(e){}
+  hap("toque")
 }
 function curSong2(){if(XV)return null;return S.songs.find(x=>x.beats&&x.beats.includes(curId))}
 function stepBeat(dir){
@@ -3273,7 +3274,7 @@ pl.addEventListener("pointerdown",e=>{
   if(!S.bub)return;const r=pl.getBoundingClientRect();
   clearTimeout(tuT);pl.classList.remove("tuck");TL.on=true;document.body.classList.add("tlock");
   bd={x:e.clientX,y:e.clientY,l:r.left,t:r.top,id:e.pointerId,moved:false,lp:false};pl.setPointerCapture(e.pointerId);
-  clearTimeout(lpT);lpT=setTimeout(()=>{if(bd&&!bd.moved){bd.lp=true;A.play();if(navigator.vibrate)navigator.vibrate(8)}},520);
+  clearTimeout(lpT);lpT=setTimeout(()=>{if(bd&&!bd.moved){bd.lp=true;A.play();hap("firme")}},520);
 });
 pl.addEventListener("pointermove",e=>{
   if(!bd||!S.bub||e.pointerId!==bd.id)return;
@@ -3857,7 +3858,7 @@ function setV(){
   C2.gen=()=>row("lang","language",`<label class="fl"><select data-c="lang">${LANGS.map((n,i)=>`<option value="${i}"${i===L?" selected":""}>${n}</option>`).join("")}</select></label>`)+row("wlang","wlang",`<label class="fl"><select data-c="wl"><option value=""${S.wl?"":" selected"}>${t("auto")}</option><option value="es"${S.wl==="es"?" selected":""}>Español</option><option value="en"${S.wl==="en"?" selected":""}>English</option></select></label>`);
   C2.disp=()=>{const SMP=["Escribe aquí la primera línea de tu próximo tema.","Write the first line of your next track here.","在这里写下你下一首歌的第一句。","اكتب هنا أول سطر في أغنيتك القادمة.","Tulis baris pertama lagu berikutmu di sini.","Écris ici la première ligne de ton prochain morceau."][L]||"";
     return `<div class="dispv">`+row("theme","theme",`<div class="thm">${THEMES.map(k=>`<button class="thc${k===TH?" on":""}" data-a="settheme" data-v="${k}" data-th="${k}" aria-pressed="${k===TH}"><span class="thp"><i class="thg"></i><i class="thh"></i><i class="thl"></i><i class="thl s"></i><i class="thn"></i></span><b>${t(k)}</b></button>`).join("")}</div>`)
-    +row("text","textsize",`<div class="fsr">${[0,1,2,3].map(i=>`<button class="fsb${i===S.fs?" on":""}" data-a="fs" data-v="${i}" aria-pressed="${i===S.fs}"><span style="font-size:${[.8,.95,1.1,1.25][i]}rem">Aa</span></button>`).join("")}</div><p class="fsp">${esc(SMP)}</p>`)+`</div>`};
+    +row("text","textsize",`<div class="fsr">${[0,1,2,3].map(i=>`<button class="fsb${i===S.fs?" on":""}" data-a="fs" data-v="${i}" aria-pressed="${i===S.fs}"><span style="font-size:${[.8,.95,1.1,1.25][i]}rem">Aa</span></button>`).join("")}</div><p class="fsp">${esc(SMP)}</p>`)+(window.tacto&&tacto.hay?row("vib","vibT",seg("vibon",[[1,t("abOn")],[0,t("abOff")]],tacto.on()?1:0)):"")+`</div>`};
   C2.teclado=()=>window.lyricKb?lyricKb.panel():"";
   C2.play=()=>"";
   C2.tips=()=>{const T=TIP();return row("tips","tipOn",seg("tipon",[[1,t("abOn")],[0,t("abOff")]],T.on?1:0))+(T.on?row("tiphow","tipHow",seg("tiphow",[["card",t("tipCard")],["notif",t("tipNotif")]],T.how))+row("tiph","tipHour",`<label class="fl"><input type="time" data-c="tiph" value="${esc(T.h)}"></label><p class="mut">${t("tipNote")}</p>`)+row("tipsz","tipSize",seg("tipsz",[["s",t("tipS")],["l",t("tipL")]],T.sz)):"")+`<div class="card">${tipCard(true)}</div>`};
@@ -4410,12 +4411,12 @@ function teApply(name){
 let lpTm=0,lpHt=0,lpX=0,lpY=0;
 document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest("[data-lp]");if(!b)return;lpX=e.clientX;lpY=e.clientY;clearTimeout(lpTm);lpTm=setTimeout(()=>{lpHt=Date.now();const v=b.dataset.lp;
   if(v.indexOf("del:")===0){const rest=v.slice(4),sep=rest.indexOf(":"),kind=rest.slice(0,sep),id=rest.slice(sep+1);
-    if(navigator.vibrate)navigator.vibrate(12);
+    hap("firme");
     if(kind==="song")A.sdel(id);else if(kind==="folder")A.fdel(id);else if(kind==="afolder")A.afdel(id);
     return;
   }
-  if(v.indexOf("slot:")===0){mslot=+v.slice(5);if(navigator.vibrate)navigator.vibrate(12);V.modal="slot";modal();return}
-  if(v.indexOf("mood:")===0){if(navigator.vibrate)navigator.vibrate(12);V.modal="mood";modal();return}
+  if(v.indexOf("slot:")===0){mslot=+v.slice(5);hap("firme");V.modal="slot";modal();return}
+  if(v.indexOf("mood:")===0){hap("firme");V.modal="mood";modal();return}
   const[k,i]=v.split(":");V.te={k,i:+i};V.modal="te";modal()},520)},true);
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-lp^="del:"]');if(b&&Date.now()-lpHt>=700)msg(t("holdToDelete"))},true);
 ["pointerup","pointercancel","scroll"].forEach(n=>document.addEventListener(n,()=>clearTimeout(lpTm),true));
@@ -4520,7 +4521,7 @@ const rxLvl=xp=>1+Math.floor(Math.sqrt(Math.max(0,xp)/5)),rxRank=l=>l>=12?5:l>=8
 const rxSong=()=>{const s=song();return s?(s.sheets||[]).reduce((q,h)=>q+rxScore(h.text).pts,0):0};
 function rxPop(g,up){
   const e=document.createElement("div");e.className="xpop";e.textContent="+"+g+" XP";document.body.appendChild(e);
-  setTimeout(()=>e.remove(),1400);try{navigator.vibrate&&navigator.vibrate(up?[14,40,14]:10)}catch(x){}
+  setTimeout(()=>e.remove(),1400);hap(up?"ok":"toque")
   const b=document.querySelector('[data-a="pn"][data-v="rhyme"]');if(b){b.classList.remove("xbump");void b.offsetWidth;b.classList.add("xbump")}
   if(up)setTimeout(()=>msg(t("rxUp")+" · "+t("rk"+rxRank(rxLvl(S.xp)))),500);
 }
@@ -4579,7 +4580,7 @@ const roKids=el=>{const k=roKind(el);return [...el.parentElement.children].filte
 const roScTop=st=>st.sc?st.sc.scrollTop:0;
 function roStart(st){
   const el=st.el;if(!document.body.contains(el)||RO.p!==st)return;
-  st.on=true;TL.on=true;document.body.classList.add("tlock","roing");try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}
+  st.on=true;TL.on=true;document.body.classList.add("tlock","roing");hap("firme")
   st.items=roKids(el);st.i0=st.items.indexOf(el);st.j=st.i0;st.sc=el.closest(".fsc");st.sy=scrollY;st.st0=roScTop(st);
   st.R=st.items.map(x=>{const r=x.getBoundingClientRect();return {t:r.top+scrollY+roScTop(st),h:r.height}});
   const n=st.items.length,i=st.i0;st.step=n>1?(i<n-1?st.R[i+1].t-st.R[i].t:st.R[i].t-st.R[i-1].t):st.R[i].h;
@@ -4594,7 +4595,7 @@ function roMove(st){
   const c=st.R[st.i0].t+st.R[st.i0].h/2+dy;let j=st.i0;
   for(let k=st.i0+1;k<st.R.length;k++)if(c>st.R[k].t+st.R[k].h/2)j=k;
   for(let k=st.i0-1;k>=0;k--)if(c<st.R[k].t+st.R[k].h/2)j=k;
-  if(j===st.j)return;st.j=j;try{navigator.vibrate&&navigator.vibrate(4)}catch(e){}
+  if(j===st.j)return;st.j=j;hap("paso")
   st.items.forEach((x,k)=>{if(x===el)return;let o=0;if(st.i0<j&&k>st.i0&&k<=j)o=-st.step;else if(j<st.i0&&k>=j&&k<st.i0)o=st.step;x.style.translate=o?`0 ${o}px`:""});
 }
 function roEnd(st,cancel){
@@ -4834,6 +4835,7 @@ const STA={
   tipx:()=>{const e=document.querySelector(".tipf");if(e){e.classList.add("out");setTimeout(()=>e.remove(),320)}},
   hntx:()=>hintOff(),
   hintsreset:()=>{S.hints={};save();msg(t("hintsDone"))},
+  vibon:(id,v)=>{tacto.set(v==="1");render()},
   tipon:(id,v)=>{TIP().on=v==="1";save();render()},
   tiphow:(id,v)=>{TIP().how=v;save();if(v==="notif")notifAsk();render()},
   tipsz:(id,v)=>{TIP().sz=v;save();render()},
@@ -5313,7 +5315,7 @@ async function recStart(){
 
   stopTake();TK.stream=st;TK.chunks=[];TK.off=null;TK.bs=false;TK.sid=V.id;
   if(wbm){ /* cuenta atrás de 3 tiempos */
-    TK.cd=1;for(let i=3;i>0&&TK.cd;i--){const e=$("#rtm");if(e)e.textContent=String(i);try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}await new Promise(ok=>setTimeout(ok,650))}
+    TK.cd=1;for(let i=3;i>0&&TK.cd;i--){const e=$("#rtm");if(e)e.textContent=String(i);hap("paso");await new Promise(ok=>setTimeout(ok,650))}
     if(!TK.cd){st.getTracks().forEach(x=>x.stop());TK.stream=null;return}TK.cd=0;
     setStud(true,"play-and-record");TK.off=now();if(!playing){start();TK.bs=true}
     let il=0;try{il=st.getAudioTracks()[0].getSettings().latency||0}catch(e){}
@@ -6507,7 +6509,7 @@ location.reload()},
   beat:async(id,v)=>{const i=+v,b=song().beats[i];
     if(!b){mslot=i;V.modal="slot";modal();return}
     if(b!==curId){await loadTrack(b);if(!playing)A.play()}else A.play();
-    bbSync();if(navigator.vibrate)navigator.vibrate(6)},
+    bbSync()},
   sheet:(id,v,b,ev)=>{V.sheet=+v;V.pn="";render()},
   addsheet:()=>{V.pn="sheets";V.addsheetMenu=!V.addsheetMenu;render()},
   addsheet2:(id,v)=>{song().sheets.push(newSheet(v));V.sheet=song().sheets.length-1;V.pn="";V.addsheetMenu=false;touch();render()},
@@ -7178,7 +7180,7 @@ window.lyricKeep=v=>{try{if(v!=null)localStorage.setItem(KEEP_KEY,v?'true':'fals
 boot();
 })();
 </script>
-<script>/* v0.3: sincronización con la cuenta (Supabase · user_data) */
+<script>window.hap=window.hap||function(){}</script><script>/* v0.3: sincronización con la cuenta (Supabase · user_data) */
 (function(){
 const TX={
 pulled:["Datos actualizados desde tu cuenta","Data updated from your account","已从你的账户更新数据","تم تحديث البيانات من حسابك","Data diperbarui dari akunmu","Données mises à jour depuis ton compte"],
@@ -10725,7 +10727,7 @@ const NX={
  d18:["El menú es ahora una sola tarjeta: la carta se queda quieta y lo de dentro se desliza. Y vuelvas de donde vuelvas, la flecha te devuelve justo donde estabas.","The menu is now a single card: it stays still and its content slides. Wherever you go, the arrow brings you back exactly where you were.","菜单现在是一张卡片:卡片不动,里面的内容滑动。无论去哪儿,箭头都会把你带回原来的位置。","القائمة الآن بطاقة واحدة: تبقى ثابتة ويتحرك ما بداخلها. وأينما ذهبت يعيدك السهم إلى حيث كنت تمامًا.","Menu kini satu kartu: kartunya diam dan isinya yang bergeser. Ke mana pun kamu pergi, panah membawamu kembali tepat ke tempat semula.","Le menu est maintenant une seule carte : elle reste immobile et son contenu défile. Où que tu ailles, la flèche te ramène exactement où tu étais."]
 };
 const nx=k=>{const i=S.lang|0,a=NX[k];return a?(a[i>=0&&i<6?i:0]||a[0]):k};
-window.nx=nx;D.sKbd="Teclado|Keyboard|键盘|لوحة المفاتيح|Papan ketik";FR.sKbd="Clavier";
+window.nx=nx;D.sKbd="Teclado|Keyboard|键盘|لوحة المفاتيح|Papan ketik";FR.sKbd="Clavier";D.vibT="Vibración|Vibration|振动|الاهتزاز|Getaran";FR.vibT="Vibration";
 
 /* ---- 1. Navegación con memoria: cada entrada se apila y «atrás» devuelve al sitio exacto ---- */
 const NAV=[];
@@ -14808,7 +14810,7 @@ const vol=()=>Number.isFinite(S.vol)?Math.min(1,Math.max(0,S.vol)):1,volSet=()=>
 const open=v=>{pl.classList.toggle("open",v);engWarm(v);q("#lqmore").setAttribute("aria-expanded",v)};
 /* un solo estado */
 S.mini=false;A.pmin=()=>{S.mini=false};A.pstate=()=>{};A.dockset=()=>{};
-const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(7)}catch(e){}};
+const buzz=()=>hap("toque");
 const on=(id,fn)=>q(id).addEventListener("click",e=>{e.stopPropagation();fn()});
 on("#lqplay",()=>A.play());on("#lqprev",()=>stepTrack(-1));on("#lqnext",()=>stepTrack(1));on("#lqrep",()=>A.loop());
 const abGap=.4;
@@ -15047,7 +15049,7 @@ const s0=grpSpacer;grpSpacer=function(){if(!open)s0.apply(this,arguments)};
 <script src="./strikes.js"></script>
 <script src="./guia.js"></script>
 <script src="./afina.js"></script>
-<script defer src="./teclado.js"></script>
+<script defer src="./tacto.js"></script><script defer src="./teclado.js"></script>
 <script defer src="./umami-loader.js"></script>
 <script>
 /* textos que se deslizan dentro de su caja: el borde por el que siguen se desvanece */

@@ -672,6 +672,9 @@ function kbSetHtml(){
     '<span class="kbseg" role="group" aria-label="'+kt("order")+'">'+langs+'</span></div></div></section>';
 }
 function fitDock(){if(!dock)return;var k=dock.querySelector(".keys");if(k)dock.style.setProperty("--kr",k.children.length);if(!dock.hidden)document.documentElement.style.setProperty("--lkbh",dock.offsetHeight+"px");if(window.shKb)shKb()}
+/* cambia la letra sin arrancar de la tecla el interruptor que la hace vibrar */
+function letra(b,x){var n=b.firstChild;if(n&&n.nodeType===3)n.nodeValue=x;else b.insertBefore(document.createTextNode(x),n)}
+function vibraTeclas(){if(window.tacto&&dock)tacto.teclas(dock.querySelector(".keys"))}
 function paintKeys(){
   if(!dock)return;
   /* Mayúsculas sin repintar el teclado: solo cambian las letras.
@@ -679,10 +682,10 @@ function paintKeys(){
   if(mode==="letras"){
     var done=false;
     dock.querySelectorAll('.keys [data-k="ch"]').forEach(function(b){
-      var v=b.dataset.v;if(v&&v.length===1&&/[a-zñç]/i.test(v)){b.textContent=may||mayLock?v.toUpperCase():v;done=true}
+      var v=b.dataset.v;if(v&&v.length===1&&/[a-zñç]/i.test(v)){letra(b,may||mayLock?v.toUpperCase():v);done=true}
     });
     var mb=dock.querySelector('.keys [data-k="may"]');
-    if(mb){mb.textContent=mayLock?"⇪":"⇧";mb.classList.toggle("on",may||mayLock)}
+    if(mb){letra(mb,mayLock?"⇪":"⇧");mb.classList.toggle("on",may||mayLock)}
     if(done)return;
   }
   if(mode==="solfeo"&&dock.querySelector('.keys [data-k="note"]')){
@@ -691,10 +694,10 @@ function paintKeys(){
        el dedo y el siguiente toque se perdía o caía en otra fila. */
     dock.querySelectorAll('.keys [data-k="dur"]').forEach(function(b){b.classList.toggle("on",dur===b.dataset.v)});
     dock.querySelectorAll('.keys [data-k="alt"]').forEach(function(b){b.classList.toggle("on",alt===b.dataset.v)});
-    var ob=dock.querySelector('.keys [data-k="octshow"]');if(ob)ob.textContent=oct;
+    var ob=dock.querySelector('.keys [data-k="octshow"]');if(ob)letra(ob,String(oct));
     return;
   }
-  var box=dock.querySelector(".keys");if(box)box.innerHTML=keysHtml();
+  var box=dock.querySelector(".keys");if(box)box.innerHTML=keysHtml();vibraTeclas();
   var tools=dock.querySelector(".tools");
   if(tools)tools.outerHTML=toolsHtml();
 }
@@ -702,7 +705,7 @@ function paint(){
   if(!dock)return;
   dock.classList.toggle("ajs",kbSet.open);
   dock.innerHTML='<div class="sugwrap"></div>'+toolsHtml()+kbSetHtml()+'<div class="fmtwrap" hidden></div><div class="keys">'+keysHtml()+'</div>';
-  paintSug();paintFmt();fitDock();
+  paintSug();paintFmt();fitDock();vibraTeclas();
 }
 var kbOpenT=0,kbScroll0=null,kbScrollEl=null;
 function kbHoldScroll(el,st){
@@ -788,6 +791,9 @@ function pressSolfeo(k,v){
   return k==="octshow";
 }
 function clearPress(){clearTimeout(pressT);clearInterval(repT)}
+/* tecla cuyo interruptor (iPhone) recibe el dedo, y qué se hizo ya al apoyarlo */
+var PUL=new WeakMap(),ULT=null;
+function pulsada(e){var t=e.target;return t&&t.tagName==="L-H"&&t.hasAttribute("k")?t.parentNode:null}
 function build(){
   if(dock)return;
   dock=document.createElement("div");dock.id="lkb";dock.hidden=true;
@@ -802,9 +808,11 @@ function build(){
     clearTimeout(kbOpenT);
     kbDrag={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,on:false,undo:false,snap:dragSnap(),base:kbBase,dy0:0};
     var b=keyAt(e);if(!b)return;
+    var pul=pulsada(e),pf=null;if(pul){pf={pd:Date.now()};PUL.set(pul,pf);ULT=pf}
     /* El campo invisible decide la tecla; la lupa y la luz van a
        la elegida, para que lo que se ve sea lo que se escribe. */
-    b=resolveKey(e,b);resolvedBtn=b;resolvedAt=Date.now();
+    b=resolveKey(e,b);resolvedBtn=b;resolvedAt=Date.now();if(pf)pf.res=b;
+    if(window.hap&&b.closest(".keys"))hap("tecla");
     if(b.closest(".keys")){b.classList.add("hitpress");showLoupe(b)}
     longFired=false;clearPress();downDone=false;downChar="";
     /* Respuesta inmediata: la letra entra al tocar, no al soltar.
@@ -816,6 +824,7 @@ function build(){
     else if(dk==="del"){del();downDone=true}
     else if(dk==="may"&&!e.repeat){if(mayLock){mayLock=false;may=false}else may=!may;paintKeys();downDone=true}
     else if(mode==="solfeo"&&pressSolfeo(dk,dv))downDone=true;
+    if(pf)pf.hecha=downDone;
     if(kbDrag)kbDrag.undo=downDone&&(dk==="ch"||dk==="space"||dk==="verso");
     if(b.dataset.k==="del"){
       pressT=setTimeout(function(){longFired=true;repT=setInterval(del,60)},420);
@@ -887,6 +896,13 @@ function build(){
     dock.addEventListener(ev,function(){hideLoupe()},{passive:true});
   });
   dock.addEventListener("click",function(e){
+    /* Con vibración en el iPhone cada tecla da su propio clic al soltarla, también con dos pulgares a la
+       vez: se responde por la tecla de ese dedo y no por la última tocada, o se repetirían letras. */
+    var pul=pulsada(e),suya=null;
+    if(pul){var pf=PUL.get(pul);
+      if(pf&&Date.now()-pf.pd<6e4){suya=pf.res||pul;var hecha=pf.hecha||pf.fin;pf.fin=true;
+        if(hecha){if(ULT===pf)longFired=false;return}}
+      else suya=pul}
     if(Date.now()-kbDraggedAt<400)return;
     var pop=e.target.closest(".accpop button");
     if(pop&&!longFired){pickAcc(pop);return}
@@ -894,10 +910,10 @@ function build(){
     if(longFired){longFired=false;return}
     hideAcc();
     /* manda siempre la tecla elegida al tocar, aunque el dedo cayera en otra o en un hueco */
-    var b=resolvedBtn&&Date.now()-resolvedAt<900?resolvedBtn:e.target.closest("[data-k]");
-    resolvedBtn=null;if(!b)return;
+    var b=suya||(resolvedBtn&&Date.now()-resolvedAt<900?resolvedBtn:e.target.closest("[data-k]"));
+    if(!suya||b===resolvedBtn)resolvedBtn=null;if(!b)return;
     var k=b.dataset.k,v=b.dataset.v||"";
-    if(downDone&&(k==="ch"||k==="space"||k==="verso"||k==="del"||k==="may"||
+    if(!suya&&downDone&&(k==="ch"||k==="space"||k==="verso"||k==="del"||k==="may"||
        k==="dur"||k==="alt"||k==="oct"||k==="octshow"||k==="note"||k==="bar")){downDone=false;return}
     if(k==="ch"){var ch=may||mayLock?v.toUpperCase():v;insert(ch)}
     else if(k==="sug"){var pre2=beforeCursor(target||ta());insert((pre2&&!/\s$/.test(pre2)?" ":"")+v+" ")}
