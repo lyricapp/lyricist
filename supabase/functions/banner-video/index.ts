@@ -247,17 +247,27 @@ async function handle(req: Request): Promise<Response> {
     const c = campos(b), s = Number(b.segundos);
     if (!c || !(s > 0.5 && s <= 31)) return json({ error: "bad_request" }, 400);
     if (!jefe && await suyos(user.id) >= MAX_SUYOS) return json({ error: "full5" }, 409);
+    // El enlace de subida sigue vivo unos minutos: lo de quien está designado
+    // se copia a un nombre que nunca lo tuvo, y eso es lo que se revisa y sale.
+    const fin = jefe ? id : crypto.randomUUID();
+    if (!jefe) {
+      const copias = await Promise.all([[kv(id), kv(fin)], [kp(id), kp(fin)]].map(([de, a]) =>
+        r2Fetch("PUT", a, "", undefined, undefined, { "x-amz-copy-source": `/${R2_BUCKET}/${de}` })));
+      if (copias.some((x) => !x.ok)) return json({ error: "missing" }, 409);
+    }
     // El archivo tiene que estar de verdad, caber y ser un MP4.
-    const r = await r2Fetch("GET", kv(id), "", undefined, undefined, { range: "bytes=0-11" });
+    const r = await r2Fetch("GET", kv(fin), "", undefined, undefined, { range: "bytes=0-11" });
     const cab = r.ok ? new Uint8Array(await r.arrayBuffer()) : new Uint8Array();
     const total = Number((r.headers.get("content-range") ?? "").split("/")[1]);
-    const po = await r2Fetch("HEAD", kp(id));
+    const po = await r2Fetch("HEAD", kp(fin));
     if (!po.ok || !(total > 0 && total <= MAX_VIDEO) || new TextDecoder().decode(cab.slice(4, 8)) !== "ftyp") {
       return json({ error: "missing" }, 409);
     }
     const { error } = await admin.from("banners_video")
-      .insert({ id, created_by: user.id, ...c, segundos: Math.round(s * 10) / 10, sonido: b.sonido === true, bytes: total, estado: jefe ? "aprobado" : "pendiente" });
-    return error ? json({ error: "db" }, 500) : json({ ok: true, id });
+      .insert({ id: fin, created_by: user.id, ...c, segundos: Math.round(s * 10) / 10, sonido: b.sonido === true, bytes: total, estado: jefe ? "aprobado" : "pendiente" });
+    if (error) return json({ error: "db" }, 500);
+    if (!jefe) await Promise.all([borra(kv(id)), borra(kp(id))]);
+    return json({ ok: true, id: fin });
   }
   if (accion === "guardar") {
     const c = campos(b);
