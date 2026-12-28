@@ -3271,37 +3271,25 @@ const rz=$("#rz");
 rz.onpointerdown=e=>{rzOn=true;TL.on=true;document.body.classList.add("tlock");rx=e.clientX;rw=pl.offsetWidth;rz.setPointerCapture(e.pointerId)};
 rz.onpointermove=e=>{if(rzOn)setW(rw+(e.clientX-rx))};
 rz.onpointerup=rz.onpointercancel=()=>{rzOn=false;TL.on=false;document.body.classList.remove("tlock")};
-/* pulsación Lyricist: entra al instante, vuelve despacio; sin rebote ni desenfoque; halo ámbar tenue */
-const PZ_SEL="button,a.psoc,.srow,.pubres,.pfsoc,.cmi .cmain,.ixnt .ixb,.tcc,.gguest,.extr,.thc";
+/* pulsación Lyricist: solo cambia la luz, nunca el tamaño. Con el dedo espera un instante: si es para desplazar la página, el botón ni se inmuta */
+const PZ_SEL="button,.pill,label.mlbl,a.psoc,.srow,.pubres,.pfsoc,.cmi .cmain,.ixnt .ixb,.tcc,.gguest,.extr,.thc";
 const PZ_NO="input,select,textarea,label.sw,.exsw,#rz,#wave,canvas,#splash,#lkb .keys";
-let pzEl=null,pzA=null,pzX=0,pzY=0,pzS=false,pzF=false;
-const pzC={};function pzRGB(c){if(pzC[c])return pzC[c];const d=document.createElement("i");d.style.color=c;document.body.appendChild(d);const m=(getComputedStyle(d).color.match(/[\d.]+/g)||[240,180,106]);d.remove();return pzC[c]="rgba("+m[0]+","+m[1]+","+m[2]+",.34)"}
-function pzRel(){
-  if(!pzEl)return;const el=pzEl,a=pzA;pzEl=pzA=null;
-  let cs=null;try{cs=getComputedStyle(el)}catch(_){}
-  const k0={},k1={};
-  if(pzS){k0.scale=cs?cs.scale:"1";k1.scale="1"}
-  if(pzF){k0.filter=cs?cs.filter:"none";k1.filter="brightness(1) drop-shadow(0 0 0 transparent)"}
-  if(a)a.cancel();
-  if(!pzS&&!pzF)return;
-  try{const b=el.animate([k0,k1],{duration:340,easing:"cubic-bezier(.2,.7,.25,1)"});b.onfinish=()=>b.cancel()}catch(_){}
+let pzEl=null,pzA=null,pzX=0,pzY=0,pzT=0;
+const PZ_L={filter:"brightness(.9)"},PZ_0={filter:"brightness(1)"};
+function pzRel(e){
+  if(!pzEl)return;const el=pzEl,a=pzA,tap=pzT&&e&&e.type==="pointerup";clearTimeout(pzT);pzT=0;pzEl=pzA=null;
+  if(!a&&!tap)return;
+  try{const k=a?{filter:getComputedStyle(el).filter}:PZ_L;if(a)a.cancel();const b=el.animate(k.filter==="none"?[PZ_0,PZ_0]:[k,PZ_0],{duration:300,easing:"cubic-bezier(.2,.7,.25,1)"});b.onfinish=()=>b.cancel()}catch(_){}
 }
 document.addEventListener("pointerdown",e=>{
   if(e.button>0)return;pzRel();
   const t=e.target;if(!t.closest)return;
   const el=t.closest(PZ_SEL);if(!el||t.closest(PZ_NO)||el.disabled)return;
   if(S.bub&&el.closest("#player"))return;
-  const cs=getComputedStyle(el),r=el.getBoundingClientRect();
-  const lt=document.documentElement.dataset.theme==="light";
-  pzS=!RMQ.matches&&(cs.scale==="none"||cs.scale==="1");pzF=cs.filter==="none";
-  if(!pzS&&!pzF)return;
-  const w=Math.max(r.width,r.height)||40,q=1-Math.min(.04,Math.max(.012,4/w));
-  const ac=pzRGB((cs.getPropertyValue("--ac")||"").trim()||"#f0b46a");
-  const k={};
-  if(pzS)k.scale=String(q);
-  if(pzF)k.filter=(lt?"brightness(.95)":"brightness(1.08)")+" drop-shadow(0 0 7px "+ac+")";
-  try{pzA=el.animate([{},k],{duration:RMQ.matches?1:80,easing:"cubic-bezier(.3,.7,.4,1)",fill:"forwards"})}catch(_){return}
+  if(getComputedStyle(el).filter!=="none")return;
   pzEl=el;pzX=e.clientX;pzY=e.clientY;
+  const go=()=>{pzT=0;try{pzA=el.animate([PZ_0,PZ_L],{duration:RMQ.matches?1:110,easing:"ease-out",fill:"forwards"})}catch(_){}};
+  if(e.pointerType==="mouse")go();else pzT=setTimeout(go,80);
 },true);
 document.addEventListener("pointermove",e=>{if(pzEl&&Math.hypot(e.clientX-pzX,e.clientY-pzY)>10)pzRel()},true);
 ["pointerup","pointercancel","dragstart","scroll"].forEach(n=>addEventListener(n,pzRel,true));
@@ -3702,7 +3690,7 @@ const texStore=(v,at)=>{try{S.artist=S.artist||{};S.artist.tex=v;S.artist.texAt=
   try{localStorage.setItem(texKey(),JSON.stringify({v,at:S.artist.texAt}));localStorage.setItem("lyricist-tex-trofeos",v)}catch(e){}};
 const texPaint=()=>{const v=texSaved();
   document.querySelectorAll(".trg[data-tex],.trhero[data-tex],[data-texown]").forEach(g=>{g.dataset.tex=v});
-  document.querySelectorAll(".texb").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tex===v)));};
+  document.querySelectorAll(".texb").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tex===v)));window.barra&&barra.pinta()};
 const texSet=v=>{if(!texValid(v))return;texChoseHere=true;texRestoredFor=(typeof UID!=="undefined"&&UID)||null;
   texStore(v,Date.now());try{save()}catch(e){}texPaint()};
 window.texRestore=()=>{
@@ -3897,7 +3885,7 @@ function setV(){
   C2.gen=()=>row("lang","language",`<label class="fl"><select data-c="lang">${LANGS.map((n,i)=>`<option value="${i}"${i===L?" selected":""}>${n}</option>`).join("")}</select></label><p class="mut">${["El de los menús y los botones.","For menus and buttons.","菜单和按钮的语言。","لغة القوائم والأزرار.","Untuk menu dan tombol.","Pour les menus et les boutons."][L]}</p>`)+row("wlang","wlang",`<label class="fl"><select data-c="wl"><option value=""${S.wl?"":" selected"}>${t("auto")}</option><option value="es"${S.wl==="es"?" selected":""}>Español</option><option value="en"${S.wl==="en"?" selected":""}>English</option></select></label><p class="mut">${["Con el que se buscan tus rimas.","Used to find your rhymes.","用于为你查找押韵。","تُستخدم للبحث عن قوافيك.","Dipakai untuk mencari rimamu.","Sert à trouver tes rimes."][L]}</p>`);
   C2.disp=()=>{const SMP=["Escribe aquí la primera línea de tu próximo tema.","Write the first line of your next track here.","在这里写下你下一首歌的第一句。","اكتب هنا أول سطر في أغنيتك القادمة.","Tulis baris pertama lagu berikutmu di sini.","Écris ici la première ligne de ton prochain morceau."][L]||"";
     return `<div class="dispv">`+row("theme","theme",`<div class="thm">${THEMES.map(k=>`<button class="thc${k===TH?" on":""}" data-a="settheme" data-v="${k}" data-th="${k}" aria-pressed="${k===TH}"><span class="thp"><i class="thg"></i><i class="thh"></i><i class="thl"></i><i class="thl s"></i><i class="thn"></i></span><b>${t(k)}</b></button>`).join("")}</div>`)
-    +row("text","textsize",`<div class="fsr">${[0,1,2,3].map(i=>`<button class="fsb${i===S.fs?" on":""}" data-a="fs" data-v="${i}" aria-pressed="${i===S.fs}"><span style="font-size:${[.8,.95,1.1,1.25][i]}rem">Aa</span></button>`).join("")}</div><p class="fsp">${esc(SMP)}</p>`)+(window.tonoCard?tonoCard():"")+(window.tacto&&tacto.hay?`<div class="card">${swR("vibon",tacto.on()?0:1,t("vibT"),"",tacto.on())}</div>`:"")+(window.giro3d&&giro3d.hay?`<div class="card">${swR("giro","",giro3d.txt("t"),giro3d.txt("d"),giro3d.on())}</div>`:"")+`</div>`};
+    +row("text","textsize",`<div class="fsr">${[0,1,2,3].map(i=>`<button class="fsb${i===S.fs?" on":""}" data-a="fs" data-v="${i}" aria-pressed="${i===S.fs}"><span style="font-size:${[.8,.95,1.1,1.25][i]}rem">Aa</span></button>`).join("")}</div><p class="fsp">${esc(SMP)}</p>`)+(window.tonoCard?tonoCard():"")+(window.tacto&&tacto.hay?`<div class="card">${swR("vibon",tacto.on()?0:1,t("vibT"),"",tacto.on())}</div>`:"")+(window.barra?`<div class="card">${swR("barra","",barra.txt("t"),barra.txt("d"),barra.on())}</div>`:"")+(window.giro3d&&giro3d.hay?`<div class="card">${swR("giro","",giro3d.txt("t"),giro3d.txt("d"),giro3d.on())}</div>`:"")+`</div>`};
   C2.teclado=()=>window.lyricKb?lyricKb.panel():"";
   C2.play=()=>"";
   C2.tips=()=>{const T=TIP();return `<div class="card">${swR("tipon",T.on?0:1,t("tipOn"),"",!!T.on)}</div>`+(T.on?row("tiphow","tipHow",seg("tiphow",[["card",t("tipCard")],["notif",t("tipNotif")]],T.how))+row("tiph","tipHour",`<label class="fl"><input type="time" data-c="tiph" value="${esc(T.h)}"></label><p class="mut">${t("tipNote")}</p>`)+row("tipsz","tipSize",seg("tipsz",[["s",t("tipS")],["l",t("tipL")]],T.sz)):"")+`<div class="card">${tipCard(true)}</div>`};
@@ -10734,7 +10722,7 @@ window.bar=function(){
     const sp=btn.querySelector(":scope > span");const lt=lab(n);if(sp&&sp.textContent!==lt)sp.textContent=lt;
   });
   const pl=nav.querySelector(".plus");
-  if(pl){const ph=ic(V.menu?"x":"plus");if(pl._h!==ph){pl._h=ph;pl.innerHTML=ph}}
+  if(pl){const ph=ic(V.menu?"x":"plus");if(pl._h!==ph){pl._h=ph;pl.innerHTML=ph;pl.classList.toggle("abre",!!V.menu)}}
   placeLit();
 };
 /* Perfil con tu foto, como en las redes */
@@ -10742,7 +10730,7 @@ const meIc=()=>`<i class="nbav">${avIn((S.artist||{}).photo,(S.artist||{}).name|
 /* Cada botón tiene su lamparita detrás del cristal. Al cambiar de sección una se apaga despacio y la otra se enciende: la luz no viaja
    y solo cambia de opacidad, que es lo más barato de pintar */
 function placeLit(){const nav=document.querySelector("#bar .nav");if(!nav)return;
-  nav.querySelectorAll(".nlit").forEach(l=>{const b=nav.querySelector(`.nb1[data-v="${l.dataset.l}"]`);if(!b)return;const x=b.offsetLeft+b.offsetWidth/2;if(x&&l._x!==x){l._x=x;l.style.left=x+"px";if(l.dataset.l==="home"){const i=b.querySelector("svg"),q=i&&i.getBoundingClientRect(),z=b.getBoundingClientRect();if(q&&q.height){b.style.setProperty("--icy",(q.top-z.top).toFixed(2)+"px");b.style.setProperty("--ich",q.height.toFixed(2)+"px")}}}l.classList.toggle("luce",b.classList.contains("on"))})}
+  nav.querySelectorAll(".nlit").forEach(l=>{const b=nav.querySelector(`.nb1[data-v="${l.dataset.l}"]`);if(!b)return;const x=b.offsetLeft+b.offsetWidth/2;if(x&&l._x!==x){l._x=x;l.style.left=x+"px";{const i=b.querySelector("svg,.nbav"),q=i&&i.getBoundingClientRect(),z=b.getBoundingClientRect();if(q&&q.height){l.style.setProperty("--lb",(nav.offsetHeight-b.offsetTop-(q.top-z.top)-q.height/2-66).toFixed(2)+"px");b.style.setProperty("--icy",(q.top-z.top).toFixed(2)+"px");b.style.setProperty("--ich",q.height.toFixed(2)+"px")}}}l.classList.toggle("luce",b.classList.contains("on"))})}
 addEventListener("resize",placeLit);
 /* Explorar como pestaña: la barra queda por encima del explorador */
 const sync=()=>{const on=expOpen()&&!document.querySelector(OVL);const was=document.body.classList.contains("exon");document.body.classList.toggle("exon",on);if(on!==was||expOpen()!==sync.e){sync.e=expOpen();if(V.name!=="song")bar()}};
@@ -15536,6 +15524,7 @@ const s0=grpSpacer;grpSpacer=function(){if(!open)s0.apply(this,arguments)};
 <script src="./guia.js"></script>
 <script src="./afina.js"></script>
 <script src="./inclina.js"></script>
+<script src="./barra.js"></script>
 <script defer src="./tacto.js"></script><script defer src="./teclado.js"></script>
 <script defer src="./umami-loader.js"></script>
 <script>
