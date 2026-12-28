@@ -791,6 +791,40 @@ function pressSolfeo(k,v){
   return k==="octshow";
 }
 function clearPress(){clearTimeout(pressT);clearInterval(repT)}
+/* ---- Espacio mantenido: el teclado pasa a mover el cursor, como en el del iPhone ----
+   El espacio que entró al tocar se retira: el gesto era mover, no escribir. */
+var CUR=null,ULTXY=null;
+function campoFoto(){var el=target||ta();if(!el||isEditor(el))return null;return{el:el,v:el.value,r:selRange(el)}}
+function cursorEntra(sn,cf){
+  var el=target||ta();if(!el||!ULTXY)return;
+  longFired=true;kbDrag=null;hideLoupe();lastSpace=0;
+  if(isEditor(el))dragBack(sn);
+  else if(cf&&cf.el===el&&el.value!==cf.v){el.value=cf.v;
+    try{el.setSelectionRange(cf.r[0],cf.r[1])}catch(e){}
+    try{el.dispatchEvent(new InputEvent("input",{bubbles:true,inputType:"deleteContentBackward"}))}catch(e2){}}
+  CUR={id:ULTXY.id,x:ULTXY.x,y:ULTXY.y,el:el};dock.classList.add("curs");if(window.hap)hap("firme")}
+function cursorSale(){CUR=null;if(dock)dock.classList.remove("curs")}
+/* un paso: letra (izquierda o derecha, también en árabe) o renglón */
+function cursorPaso(dir,por){
+  var el=CUR.el;
+  if(isEditor(el)){
+    var s=getSelection();if(document.activeElement!==el)el.focus({preventScroll:true});
+    if(!s||!s.rangeCount||!s.modify)return false;
+    if(!s.isCollapsed){if(dir==="left"||dir==="up")s.collapseToStart();else s.collapseToEnd()}
+    var n0=s.focusNode,o0=s.focusOffset;
+    s.modify("move",dir==="up"?"backward":dir==="down"?"forward":dir,por);
+    return s.focusNode!==n0||s.focusOffset!==o0}
+  if(por!=="character")return false;
+  var v=el.value||"",r=selRange(el),p=r[0],ade=(dir==="right")!==(getComputedStyle(el).direction==="rtl"),n;
+  if(ade){var g=v.slice(p,p+40),l=g.length;try{var it=new Intl.Segmenter(undefined,{granularity:"grapheme"}).segment(g)[Symbol.iterator]().next();l=it.done?0:it.value.segment.length}catch(e){l=g?1:0}n=p+l}
+  else n=p?p-lastLen(v.slice(0,p)):0;
+  if(n===p)return false;setSel(el,n);return true}
+function cursorMueve(e){
+  if(e.pointerId!==CUR.id)return;
+  var dx=e.clientX-CUR.x,dy=e.clientY-CUR.y,hubo=false,n=0,PX=9,PY=24;
+  while(Math.abs(dx)>=PX&&n++<12){var d=dx>0?"right":"left";if(cursorPaso(d,"character"))hubo=true;CUR.x+=dx>0?PX:-PX;dx=e.clientX-CUR.x}
+  n=0;while(Math.abs(dy)>=PY&&n++<6){if(cursorPaso(dy>0?"down":"up","line"))hubo=true;CUR.y+=dy>0?PY:-PY;dy=e.clientY-CUR.y}
+  if(hubo){if(window.hap)hap("paso");if(isEditor(CUR.el)&&window.caretKeep)caretKeep(null,true)}}
 /* tecla cuyo interruptor (iPhone) recibe el dedo, y qué se hizo ya al apoyarlo */
 var PUL=new WeakMap(),ULT=null;
 function pulsada(e){var t=e.target;return t&&t.tagName==="L-H"&&t.hasAttribute("k")?t.parentNode:null}
@@ -805,7 +839,8 @@ function build(){
     e.preventDefault();
     var kbBase=0;
     try{var kbM=new DOMMatrixReadOnly(getComputedStyle(dock).transform);kbBase=Math.max(0,kbM.m42)}catch(err){}
-    clearTimeout(kbOpenT);
+    clearTimeout(kbOpenT);if(CUR)return;
+    ULTXY={id:e.pointerId,x:e.clientX,y:e.clientY};var cf=campoFoto();
     kbDrag={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,on:false,undo:false,snap:dragSnap(),base:kbBase,dy0:0};
     var b=keyAt(e);if(!b)return;
     var pul=pulsada(e),pf=null;if(pul){pf={pd:Date.now()};PUL.set(pul,pf);ULT=pf}
@@ -830,12 +865,15 @@ function build(){
       pressT=setTimeout(function(){longFired=true;repT=setInterval(del,60)},420);
     }else if(b.dataset.k==="ch"&&accOf(b).length){
       pressT=setTimeout(function(){longFired=true;accX0=e.clientX;accMv=false;showAcc(b)},380);
+    }else if(b.dataset.k==="space"){
+      var sn=kbDrag&&kbDrag.snap;
+      pressT=setTimeout(function(){cursorEntra(sn,cf)},420);
     }else if(b.dataset.k==="may"){
       pressT=setTimeout(function(){longFired=true;mayLock=true;may=false;paintKeys()},420);
     }
   });
   ["pointerup","pointercancel"].forEach(function(ev){
-    dock.addEventListener(ev,function(){clearPress();hideLoupe();
+    dock.addEventListener(ev,function(e){if(CUR&&e.pointerId===CUR.id)cursorSale();clearPress();hideLoupe();
       dock.querySelectorAll(".hitpress").forEach(function(x){x.classList.remove("hitpress")})});
   });
   /* Salir del dock con el dedo puesto no apaga la lupa: en el
@@ -846,6 +884,8 @@ function build(){
      si no llega, vuelve suave a su sitio. La letra que entró al
      tocar se retira: el gesto era esconder, no escribir. */
   dock.addEventListener("pointermove",function(e){
+    if(CUR){cursorMueve(e);return}
+    if(ULTXY&&ULTXY.id===e.pointerId){ULTXY.x=e.clientX;ULTXY.y=e.clientY}
     if(longFired&&dock.querySelector(".accpop")){
       var ac=accAt(e);
       dock.querySelectorAll(".accpop button").forEach(function(x){x.classList.toggle("sel",x===ac)});

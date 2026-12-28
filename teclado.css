@@ -886,3 +886,8 @@ button.exk:active{transform:translateY(2px);
 @media (prefers-reduced-motion:reduce){#lkb .kbset{animation:none}#lkb .kbsw i{transition:none}}
 /* el interruptor invisible de cada tecla (tacto.js) se mide sobre la suya */
 #lkb .keys [data-k]{position:relative}
+/* espacio mantenido: las letras se apagan y el teclado mueve el cursor */
+#lkb .keys [data-k]{transition:opacity .16s}
+#lkb.curs .keys [data-k]:not(.space),#lkb.curs .tools,#lkb.curs .sugwrap{opacity:.22}
+#lkb.curs .space .wm2{opacity:.35}
+@media (prefers-reduced-motion:reduce){#lkb .keys [data-k]{transition:none}}
