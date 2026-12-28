@@ -389,7 +389,7 @@ body.mnu .pl:not(.bub){opacity:0;transform:translateY(26px) scale(.94);pointer-e
 #toast.in{opacity:1;pointer-events:auto}
 #toast .tx{flex:none;align-self:center;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--surf2);border:1px solid var(--line);color:var(--mut);padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #toast .tx .i{width:16px;height:16px}
-#toast .tx:active{transform:scale(.94)}
+#toast .tx:active{filter:brightness(.9)}
 #toast .tgrab{display:block;width:36px;height:4px;border-radius:99px;background:var(--line);position:absolute;bottom:7px;left:calc(50% - 18px)}
 .dragging{transition:none!important}
 #toast[hidden]{display:none}
@@ -405,7 +405,7 @@ body.mnu .pl:not(.bub){opacity:0;transform:translateY(26px) scale(.94);pointer-e
 [dir="rtl"] #toast .tbar i{transform-origin:right}
 @keyframes tprog{from{transform:scaleX(.18)}to{transform:scaleX(.82)}}
 #toast .tact{flex:none;order:3;margin-inline-start:45px}
-#toast .tact:active{transform:scale(.96)}
+#toast .tact:active{filter:brightness(.9)}
 input:not([type=range]):not([type=color]):not(.ti),select,textarea:not(#ta){font-size:max(16px,1rem)!important}
 .ti{font-size:max(16px,1.15rem)}
 .pc{flex:none;min-width:176px;justify-content:flex-start;padding:10px;border-radius:14px;text-align:start}
@@ -4710,7 +4710,7 @@ function statsV(){
   const songRow=(s,right)=>`<div class="str" data-a="open" data-id="${s.id}" role="button"><span class="tile cvi ${cvc(s)}"></span><span class="sm1"><b>${esc(s.title||t("untitled"))}</b></span><span class="mut">${right}</span></div>`;
   const oldWon=TROS.filter(([id])=>S.st.tr[id]);
   $("#app").innerHTML=`<div class="eh"><button class="ib" data-a="stback" aria-label="${t("library")}">${ic("back","flip")}</button><div class="et"><h2>${t("stats")}</h2></div><span style="width:40px"></span></div>
-  <div class="card sthd"><span class="lvr"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><circle id="stlvb" class="p" cx="50" cy="50" r="44" pathLength="100" data-w="${pc.toFixed(1)}"/></svg><i></i><b>${l}</b></span><span class="sm1"><span class="stlv">${t("rk"+rxRank(l))}</span><span class="stxp" id="stxp" data-to="${xp}">${fnum(S.st.xs!=null&&S.st.xs<=xp?S.st.xs:xp)} XP</span><span class="mut">${fnum(Math.max(0,hi-xp))} XP ${t("stNext")} ${l+1}</span></span></div>
+  <div class="card sthd"><span class="lvr"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><circle id="stlvb" class="p" cx="50" cy="50" r="44" pathLength="100" data-w="${pc.toFixed(1)}"/></svg><b>${l}</b></span><span class="sm1"><span class="stlv">${t("rk"+rxRank(l))}</span><span class="stxp" id="stxp" data-to="${xp}">${fnum(S.st.xs!=null&&S.st.xs<=xp?S.st.xs:xp)} XP</span><span class="mut">${fnum(Math.max(0,hi-xp))} XP ${t("stNext")} ${l+1}</span></span></div>
   <div class="stg">${tile(fnum(R.words),"stWords",sm?spk:"")}${tile(fnum(R.songs),"songs",stx("k0",{n:fnum(R.songs?Math.round(R.words/R.songs):0)}))}${tile(fnum(R.done),"stDone",stx("k1",{n:R.songs?Math.round(R.done/R.songs*100):0}))}${tile(fnum(R.rhy),"rhymes",stx("k2",{n:R.words?fnum(Math.round(R.rhy/R.words*1000)/10):0}))}${tile(fnum(R.streak),"stStreak",stx("k3",{n:fnum(stBest())}))}${tile(fnum(R.beats),"stBeats",stx("k4"))}</div>
   <div class="card"><div class="sth"><h3>${t("stAct")}</h3>${seg("stseg",[7,14,30,90].map(n=>[n,n]),rng,"strng")}</div>
   <div class="stdial"><div class="lnh"><b id="stbig"></b><span id="stsub"></span><small id="stdl"></small></div>
