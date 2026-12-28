@@ -4060,7 +4060,7 @@ body.lqmv #player.lqd:not(.bub){transition:none!important}
 :root{--ar1:#fff0d2;--ar2:#d79a55;--ar3:#7a4a20;--ar4:#f3bf7c;--ran:rgba(16,6,1,.72);--fil:rgba(255,236,206,.2);--rec:rgba(10,4,0,.55)}
 :root[data-theme="gray"]{--ar1:#fbf4e2;--ar2:#b9a883;--ar3:#655a47;--ar4:#dccba4;--ran:rgba(12,9,9,.72);--rec:rgba(8,8,14,.5)}
 :root[data-theme="light"]{--ar1:#ffe9c4;--ar2:#bd7c34;--ar3:#7d4c1c;--ar4:#dc9f58;--ran:rgba(52,22,4,.6);--rec:transparent}
-#player.lqd:not(.bub)::after,html:root[data-theme] #bar .nav::after,#lqlip::after{content:""!important;display:block!important;position:absolute;inset:0;z-index:4;border-radius:inherit;pointer-events:none;box-sizing:border-box;padding:2px;opacity:1;
+#player.lqd:not(.bub)::after,html:root[data-theme] #bar .nav::after{content:""!important;display:block!important;position:absolute;inset:0;z-index:4;border-radius:inherit;pointer-events:none;box-sizing:border-box;padding:2px;opacity:1;
  background:linear-gradient(90deg,rgba(255,244,222,.5),transparent 9%,transparent 91%,rgba(255,244,222,.34)),linear-gradient(180deg,var(--ar1),var(--ar2) 13px,var(--ar3) 52%,var(--ar2) calc(100% - 15px),var(--ar4));
  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 /* ranura y filo van arriba y se afinan por los lados; abajo no llegan: ahí solo quedan dos trazos, el aro y su grosor oscuro */
@@ -4079,9 +4079,6 @@ html:root[data-theme] body .trhero[data-tex]{box-shadow:inset 0 1px 0 rgba(255,2
  inset 0 -14px 20px -14px rgba(0,0,0,.6),0 3px 0 color-mix(in srgb,var(--texframe) 55%,rgba(0,0,0,.5))!important}
 html:root[data-theme] #bar .nav::after{background:linear-gradient(90deg,rgba(255,244,222,.5),transparent 9%,transparent 91%,rgba(255,244,222,.34)),linear-gradient(180deg,var(--ar1),var(--ar2) 13px,var(--ar3) calc(100% - 30px),var(--ar2) calc(100% - 15px),var(--ar4))}
 body #player.lqd:not(.bub):not(#_a){box-shadow:0 3px 0 var(--gro),0 0 0 1px var(--rec),0 -12px 26px -14px var(--texglow)!important}
-/* el labio de la barra: su mismo canto superior, que baja con la pieza posada y sube a cerrar la franja */
-#lqlip{position:fixed;height:80px;box-sizing:border-box;pointer-events:none;-webkit-clip-path:inset(0 0 calc(100% - 30px) 0);clip-path:inset(0 0 calc(100% - 30px) 0)}
-#lqlip[hidden]{display:none}
 /* el nombre de la pestaña espera quieto: el labio lo descubre y lo tapa */
 html:root[data-theme] body.lqmv:not(.nonav) #bar #lqtab{transform:translate(-50%,0);transition:none!important}
 /* al entrar en una canción la barra se va: el nombre se va con ella */
@@ -4591,13 +4588,16 @@ html{--dis:1;--fl:calc(4px + 18px*var(--dis));--fb:calc(28px*var(--dis) - 4px);-
 body{--fh:var(--nv,84px)}
 body.lqon{--fh:calc(var(--nv,84px) + var(--ph,122px) / 2 - var(--lqOv,18px))}
 body.lqon.lqrest:not(.nonav){--fh:calc(var(--lqb,8px) + var(--ph,122px) / 2)}
-body.lqon:is(.lqhid,.lqslot):not(.nonav){--fh:var(--nv,84px)}
+body.lqon:is(.lqhid,.lqslot):not(.lqalto):not(.nonav){--fh:var(--nv,84px)}
+/* al guardar o sacar el reproductor el fondo no cambia de golpe: su altura viaja a la vez que la pieza */
+@property --fk{syntax:"<length>";inherits:false;initial-value:84px}
+#bar::before,#bar::after{--fk:var(--fh);transition:--fk .46s cubic-bezier(.33,0,.2,1)}
 body.nonav.lqon{--fh:calc(8px + var(--sbot,0px) + var(--ph,122px) / 2)}
 html.stda body.nonav.lqon{--fh:calc(var(--lqgap) + var(--ph,122px) / 2)}
 html:root:root body:not(#_a) #bar::before{top:calc(var(--fullh,100lvh)*-.14)!important;bottom:auto!important;height:calc(var(--fullh,100lvh)*1.14)!important;
- -webkit-clip-path:none!important;clip-path:none!important;-webkit-mask-image:linear-gradient(to top,rgba(0,0,0,1) calc(var(--fh) - 34px + (34px + var(--fb))*0),rgba(0,0,0,0.95) calc(var(--fh) - 34px + (34px + var(--fb))*0.16),rgba(0,0,0,0.78) calc(var(--fh) - 34px + (34px + var(--fb))*0.34),rgba(0,0,0,0.5) calc(var(--fh) - 34px + (34px + var(--fb))*0.52),rgba(0,0,0,0.22) calc(var(--fh) - 34px + (34px + var(--fb))*0.72),rgba(0,0,0,0.06) calc(var(--fh) - 34px + (34px + var(--fb))*0.88),rgba(0,0,0,0) calc(var(--fh) - 34px + (34px + var(--fb))*1));mask-image:linear-gradient(to top,rgba(0,0,0,1) calc(var(--fh) - 34px + (34px + var(--fb))*0),rgba(0,0,0,0.95) calc(var(--fh) - 34px + (34px + var(--fb))*0.16),rgba(0,0,0,0.78) calc(var(--fh) - 34px + (34px + var(--fb))*0.34),rgba(0,0,0,0.5) calc(var(--fh) - 34px + (34px + var(--fb))*0.52),rgba(0,0,0,0.22) calc(var(--fh) - 34px + (34px + var(--fb))*0.72),rgba(0,0,0,0.06) calc(var(--fh) - 34px + (34px + var(--fb))*0.88),rgba(0,0,0,0) calc(var(--fh) - 34px + (34px + var(--fb))*1))}
-body:not(.nonav) #bar::after,body.lqon #bar::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--fh) + 46px);z-index:-1;pointer-events:none;
- -webkit-backdrop-filter:blur(var(--fz));backdrop-filter:blur(var(--fz));-webkit-mask-image:linear-gradient(to top,rgba(0,0,0,1) calc(var(--fh) - 20px + (30px + var(--fb))*0),rgba(0,0,0,0.95) calc(var(--fh) - 20px + (30px + var(--fb))*0.16),rgba(0,0,0,0.78) calc(var(--fh) - 20px + (30px + var(--fb))*0.34),rgba(0,0,0,0.5) calc(var(--fh) - 20px + (30px + var(--fb))*0.52),rgba(0,0,0,0.22) calc(var(--fh) - 20px + (30px + var(--fb))*0.72),rgba(0,0,0,0.06) calc(var(--fh) - 20px + (30px + var(--fb))*0.88),rgba(0,0,0,0) calc(var(--fh) - 20px + (30px + var(--fb))*1));mask-image:linear-gradient(to top,rgba(0,0,0,1) calc(var(--fh) - 20px + (30px + var(--fb))*0),rgba(0,0,0,0.95) calc(var(--fh) - 20px + (30px + var(--fb))*0.16),rgba(0,0,0,0.78) calc(var(--fh) - 20px + (30px + var(--fb))*0.34),rgba(0,0,0,0.5) calc(var(--fh) - 20px + (30px + var(--fb))*0.52),rgba(0,0,0,0.22) calc(var(--fh) - 20px + (30px + var(--fb))*0.72),rgba(0,0,0,0.06) calc(var(--fh) - 20px + (30px + var(--fb))*0.88),rgba(0,0,0,0) calc(var(--fh) - 20px + (30px + var(--fb))*1))}
+ -webkit-clip-path:none!important;clip-path:none!important;-webkit-mask-image:linear-gradient(to top,rgba(0,0,0,1) calc(var(--fk) - 34px + (34px + var(--fb))*0),rgba(0,0,0,0.95) calc(var(--fk) - 34px + (34px + var(--fb))*0.16),rgba(0,0,0,0.78) calc(var(--fk) - 34px + (34px + var(--fb))*0.34),rgba(0,0,0,0.5) calc(var(--fk) - 34px + (34px + var(--fb))*0.52),rgba(0,0,0,0.22) calc(var(--fk) - 34px + (34px + var(--fb))*0.72),rgba(0,0,0,0.06) calc(var(--fk) - 34px + (34px + var(--fb))*0.88),rgba(0,0,0,0) calc(var(--fk) - 34px + (34px + var(--fb))*1));mask-image:linear-gradient(to top,rgba(0,0,0,1) calc(var(--fk) - 34px + (34px + var(--fb))*0),rgba(0,0,0,0.95) calc(var(--fk) - 34px + (34px + var(--fb))*0.16),rgba(0,0,0,0.78) calc(var(--fk) - 34px + (34px + var(--fb))*0.34),rgba(0,0,0,0.5) calc(var(--fk) - 34px + (34px + var(--fb))*0.52),rgba(0,0,0,0.22) calc(var(--fk) - 34px + (34px + var(--fb))*0.72),rgba(0,0,0,0.06) calc(var(--fk) - 34px + (34px + var(--fb))*0.88),rgba(0,0,0,0) calc(var(--fk) - 34px + (34px + var(--fb))*1))}
+body:not(.nonav) #bar::after,body.lqon #bar::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--fk) + 46px);z-index:-1;pointer-events:none;
+ -webkit-backdrop-filter:blur(var(--fz));backdrop-filter:blur(var(--fz));-webkit-mask-image:linear-gradient(to top,rgba(0,0,0,1) calc(var(--fk) - 20px + (30px + var(--fb))*0),rgba(0,0,0,0.95) calc(var(--fk) - 20px + (30px + var(--fb))*0.16),rgba(0,0,0,0.78) calc(var(--fk) - 20px + (30px + var(--fb))*0.34),rgba(0,0,0,0.5) calc(var(--fk) - 20px + (30px + var(--fb))*0.52),rgba(0,0,0,0.22) calc(var(--fk) - 20px + (30px + var(--fb))*0.72),rgba(0,0,0,0.06) calc(var(--fk) - 20px + (30px + var(--fb))*0.88),rgba(0,0,0,0) calc(var(--fk) - 20px + (30px + var(--fb))*1));mask-image:linear-gradient(to top,rgba(0,0,0,1) calc(var(--fk) - 20px + (30px + var(--fb))*0),rgba(0,0,0,0.95) calc(var(--fk) - 20px + (30px + var(--fb))*0.16),rgba(0,0,0,0.78) calc(var(--fk) - 20px + (30px + var(--fb))*0.34),rgba(0,0,0,0.5) calc(var(--fk) - 20px + (30px + var(--fb))*0.52),rgba(0,0,0,0.22) calc(var(--fk) - 20px + (30px + var(--fb))*0.72),rgba(0,0,0,0.06) calc(var(--fk) - 20px + (30px + var(--fb))*0.88),rgba(0,0,0,0) calc(var(--fk) - 20px + (30px + var(--fb))*1))}
 /* Cabeceras transparentes: ninguna lleva fondo propio, se ve la pared. Lo que sube por debajo se disuelve en un único velo
    (#velo), que es la misma pared en el mismo sitio y vive fuera de las pantallas: no se vuelve a crear ni cambia de tono al
    pasar de un apartado a otro o de modo. Su opacidad sigue al dedo en los primeros píxeles (index.html, «Velo»). */
@@ -4852,7 +4852,7 @@ html:root[data-theme] body:not(#_a):not(#_b):not(#_c) .card.glass:not(.on)::befo
    Trae ya la ranura y el filo del cristal; en 9 piezas, así las esquinas nunca se deforman */
 :root,:root[data-theme="light"],:root[data-theme="gray"]{--gro:#0b0b0c}
 :root{--aro:url(tex-metaloscuro-v2.webp)}:root[data-theme="light"]{--aro:url(tex-metalclaro-v2.webp)}:root[data-theme="gray"]{--aro:url(tex-metalgris-v2.webp)}
-#player.lqd:not(.bub):not(#_a)::after,html:root[data-theme] #bar:not(#_a) .nav::after,#lqlip:not(#_a)::after{padding:0;background:none;-webkit-mask:none;mask:none;
+#player.lqd:not(.bub):not(#_a)::after,html:root[data-theme] #bar:not(#_a) .nav::after{padding:0;background:none;-webkit-mask:none;mask:none;
  border:30px solid transparent;border-image:var(--aro) 120/30px stretch}
 html:root .lqp::after{box-shadow:none}
 /* luz de estudio: un solo foco, arriba a la izquierda. Las sombras caen hacia la derecha, el canto de abajo del metal recoge
@@ -5336,13 +5336,22 @@ html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not
 :root[data-theme="light"]{--mqrep:url(tex-mqrepcla-v2.webp);--mqbar:url(tex-mqbarcla-v2.webp);--mqrack:url(tex-mqrackcla-v2.webp);--mqsom:1px 2px 3px rgba(66,30,8,.4),4px 9px 14px -6px rgba(66,30,8,.5)}
 :root[data-theme="gray"]{--mqrep:url(tex-mqrepgri-v2.webp);--mqbar:url(tex-mqbargri-v2.webp);--mqrack:url(tex-mqrackgri-v2.webp)}
 /* barra */
-html:root[data-theme] body #bar:not(#_a):not(#_b) .nav{background:none!important;box-shadow:var(--mqsom)!important}
+html:root[data-theme] body #bar:not(#_a):not(#_b) .nav{background:none!important;box-shadow:none!important}
 #bar .nclip::before,.lqp::before,.mqluz,.bt::before{content:"";position:absolute;inset:0;box-sizing:border-box;border:solid transparent;pointer-events:none}
 #bar .nclip::before,#bar .mqluz{border-radius:26px;border-width:30px;border-image:var(--mqbar) 120 fill/30px stretch}
-#bar .nclip::before{border-radius:26px;background:linear-gradient(90deg,var(--b1),var(--b2) 45%,var(--b3)) border-box}
+/* La barra es una sola pieza en movimiento y en reposo. Su canto (cromo), su luz y su sombra viven en la propia cápsula, que baja --cap
+   px mientras recoge o suelta el reproductor. La madera mide siempre lo mismo y cuelga de abajo: la cápsula la descubre, no la estira */
+#bar .nclip::before{top:auto;height:100px;border-radius:26px;background:linear-gradient(90deg,var(--b1),var(--b2) 45%,var(--b3)) border-box}
+#bar:not(#_a):not(#_b) .nclip{top:var(--cap,0px);box-shadow:var(--mqsom)}
+body.lqmv #bar .nav>:is(.nb1,.plus){opacity:var(--ion,1)}
+#bar .nclip::after{content:"";position:absolute;inset:0;z-index:2;box-sizing:border-box;border:30px solid transparent;border-radius:26px;border-image:url(tex-mqaro-v1.webp) 120/30px stretch;pointer-events:none}
+/* saliendo de la pieza posada, el canto sube desde abajo (--ext) por dentro de la cápsula ya entera */
+body.lqmv #bar .nclip::after{background:url(tex-mqaro-v1.webp) 0 var(--ext,-200px)/100% 63px no-repeat border-box border-box}
+html:root[data-theme] body #bar:not(#_a):not(#_b) .nav::after,#bar .nav>.mqluz{top:var(--cap,0px)}
+
 /* luz de lo que está encendido: una lamparita cálida modelada en 3D entre el cristal y la madera. Quieta: ilumina la veta y se
    apaga sola hacia los lados. Se distingue del fondo por claridad, no por tamaño */
-#bar .nav .nlit{z-index:1;width:132px;height:132px;margin:-76.5px 0 0 -66px;transform:none;opacity:0;transition:opacity .7s cubic-bezier(.4,0,.3,1);background:url(tex-mqluz-v1.webp) 0 0/100% 100% no-repeat}
+#bar .nav .nlit{z-index:1;top:auto!important;bottom:-24.2px;width:132px;height:132px;margin:0 0 0 -66px;transform:none;opacity:0;transition:opacity .7s cubic-bezier(.4,0,.3,1);background:url(tex-mqluz-v1.webp) 0 0/100% 100% no-repeat}
 #bar .nav .nlit.luce{opacity:1;transition-duration:.55s}
 /* el icono se templa a la vez que su lámpara. Un solo color para todos y solo cambia la transparencia: así lo mueve la gráfica
    y el procesador no pinta nada */
@@ -5358,11 +5367,6 @@ html:root[data-theme] body #bar:not(#_a):not(#_b) .nav{background:none!important
 #player.lqd:not(#_a) .lqkeys button::before{content:"";position:absolute;left:50%;top:50%;z-index:-1;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .6s cubic-bezier(.4,0,.3,1);background:url(tex-mqluz-v1.webp) 0 0/100% 100% no-repeat}
 #player.lqd:not(#_a) .lqkeys button.on::before,#player.lqd.open:not(#_a) #lqmore::before,#player.lqd.playing:not(#_a) #lqplay::before{opacity:1}
 html:root[data-theme] body #bar:not(#_a):not(#_b) .nav::after{border:30px solid transparent;border-image:url(tex-mqbarluzc-v2.webp) 120 fill/30px stretch}
-/* el labio que recoge el reproductor lleva solo su canto de cromo y el reflejo, nunca madera: los iconos y el nombre se ven siempre.
-   Mientras se mueve, el reflejo va con él y el de la barra se guarda */
-#lqlip:not(#_a):not(#_b)::before{content:"";position:absolute;inset:0;box-sizing:border-box;border:30px solid transparent;border-radius:26px;border-image:url(tex-mqaro-v1.webp) 120/30px stretch}
-#lqlip:not(#_a):not(#_b)::after{border:30px solid transparent;border-radius:26px;border-image:url(tex-mqbarluzc-v2.webp) 120 fill/30px stretch}
-html:root[data-theme] body.lqmv #bar:not(#_a):not(#_b) .nav::after,body.lqmv #bar .mqluz{-webkit-clip-path:inset(30px 0 0);clip-path:inset(30px 0 0)}
 html:root[data-theme] body #bar:not(#_a):not(#_b) .nav.nav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* reproductor */
 html:root body #player.lqd:not(.bub):not(#_a):not(#_b):not(#_c){box-shadow:var(--mqsom)!important}

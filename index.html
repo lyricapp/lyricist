@@ -14997,28 +14997,27 @@ const rest=(v,vy=0,op=false)=>{const a=pl.getBoundingClientRect().top;pl.style.t
     pl.animate([{transform:`translateY(${d}px)`},{transform:"none"}],{duration:dur,easing:"cubic-bezier(.33,0,.18,1)"})}};
 /* ocultar y sacar: dos piezas de una misma máquina. El reproductor pasa siempre por detrás del labio de la barra, a filo, sin
    fundidos entre los dos. En vez de cambiar de capa, se recorta justo por la curva de ese labio. Con la pieza fuera, la barra no
-   tiene franja y queda entera, separada por una ranura: ningún trazo pisa a otro. El labio sube los FR px de la franja del
+   tiene franja y queda entera, separada por una ranura: ningún trazo pisa a otro. El canto, la luz y la sombra son siempre los de la
+   propia barra (--cap dice cuánto han bajado): en movimiento y en reposo es la misma pieza, así que al llegar no cambia nada. El
+   nombre y los iconos solo se ven cuando el canto ya los ha dejado dentro: se aclaran, no se cortan. El labio sube los FR px de la franja del
    nombre al ocultar la pieza y los baja al sacarla. LV: lo que baja la pieza posada desde lo alto de esa franja. */
 {const bar=$("#bar"),B=document.body,CB=6,LV=18,FR=25,H=()=>pl.offsetHeight||box.offsetHeight,OUT="cubic-bezier(.22,.7,.2,1)",
   /* curva de Bézier en JS: avance para un tiempo x de 0 a 1 */
   bz=(a,b,c,d)=>x=>{if(x<=0)return 0;if(x>=1)return 1;const f=(p,q,t)=>3*p*t*(1-t)*(1-t)+3*q*t*t*(1-t)+t*t*t;let l=0,h=1,t=x;for(let i=0;i<24;i++){t=(l+h)/2;f(a,c,t)<x?l=t:h=t}return f(b,d,t)},eO=bz(.22,.7,.2,1),eI=bz(.45,0,.2,1),free=()=>B.classList.contains("nonav");
-  const lip=document.createElement("div");lip.id="lqlip";lip.hidden=true;lip.setAttribute("aria-hidden","true");let stop=null;
-  const end=()=>{const n=bar.querySelector(".nav");["transform","clip-path","-webkit-clip-path"].forEach(k=>[pl,n,tab].forEach(x=>x&&x.style.removeProperty(k)));hmv=false;fit();ui(true);B.classList.remove("lqslot","lqmv");lip.hidden=true},then=(a,f)=>a.then(f,end);
+  let stop=null;
+  const end=()=>{const n=bar.querySelector(".nav");["transform","clip-path","-webkit-clip-path"].forEach(k=>[pl,n,tab].forEach(x=>x&&x.style.removeProperty(k)));if(n)["--cap","--ext","--ion"].forEach(k=>n.style.removeProperty(k));tab.style.removeProperty("opacity");hmv=false;fit();ui(true);B.classList.remove("lqslot","lqmv","lqalto")},then=(a,f)=>a.then(f,end);
   /* labio y recorte en los puntos P=[avance, bajada de la pieza, bajada del labio]. Posada, la pieza apoya LV px por debajo del
      canto: se calcula así, sin medirla, porque al crecer la barra tarda un fotograma en llegar a su sitio */
   const move=(P,ms,e)=>{const nav=bar.querySelector(".nav"),n=nav.getBoundingClientRect(),r0=pl.getBoundingClientRect(),r={left:r0.left,right:r0.right,top:n.top+LV-H()},c=getComputedStyle(nav),R=parseFloat(c.borderTopLeftRadius)||26,x0=n.left-r.left,x1=n.right-r.left;
-   if(!lip.isConnected)pl.before(lip);const zi=(+getComputedStyle(pl).zIndex||22)+1;
-   lip.style.cssText=`left:${n.left}px;top:${n.top}px;width:${n.width}px;z-index:${zi};border-radius:${R}px;box-shadow:${c.boxShadow}`;lip.hidden=false;
    const px=q=>`polygon(${q.map(v=>v[0].toFixed(2)+"px "+v[1].toFixed(2)+"px").join(",")})`,
     /* la curva del labio, de derecha a izquierda, a la altura b */
     arc=(a,z,b)=>{const q=[];for(let i=0;i<=8;i++){const t=i/8*Math.PI/2;q.push([z-R+R*Math.cos(t),b+R-R*Math.sin(t)])}for(let i=8;i>=0;i--){const t=i/8*Math.PI/2;q.push([a+R-R*Math.cos(t),b+R-R*Math.sin(t)])}return q},
     /* la pieza tampoco asoma nunca por debajo de la barra: se ciñe a la curva de sus esquinas de abajo */
-    cut=(y,l)=>{const b=n.top-r.top-y+l+1,f=n.bottom-r.top-y-R,lim=([x,v])=>{const d=Math.min(R,Math.max(0,Math.min(x-x0,x1-x)));return [x,Math.min(v,f+Math.sqrt(R*R-(R-d)*(R-d)))]};return px([[-40,-60],[x1+40,-60],...[[x1+40,b+R],...arc(x0,x1,b),[-40,b+R]].map(lim)])},
-    navC=l=>px([[n.width+40,l+R],...arc(0,n.width,l),[-40,l+R],[-40,n.height+60],[n.width+40,n.height+60]]);
+    cut=(y,l)=>{const b=n.top-r.top-y+l+.35,f=n.bottom-r.top-y-R,lim=([x,v])=>{const d=Math.min(R,Math.max(0,Math.min(x-x0,x1-x)));return [x,Math.min(v,f+Math.sqrt(R*R-(R-d)*(R-d)))]};return px([[-40,-60],[x1+40,-60],...[[x1+40,b+R],...arc(x0,x1,b),[-40,b+R]].map(lim)])};
    /* pieza, recorte y labio se escriben juntos en cada fotograma: con animaciones sueltas, Safari mueve la pieza en un reloj
       y el recorte en otro, y entre las dos se abre un hueco */
    const put=t=>{let i=1;while(i<P.length-1&&P[i][0]<t)i++;const A=P[i-1],Z=P[i],k=Math.min(1,Math.max(0,(t-A[0])/(Z[0]-A[0]))),v=n=>A[n]+(Z[n]-A[n])*k,y=v(1),l=v(2),c=cut(y,l);
-     pl.style.transform=`translateY(${y.toFixed(2)}px)`;pl.style.webkitClipPath=c;pl.style.clipPath=c;lip.style.transform=`translateY(${l.toFixed(2)}px)`;lip.style.opacity=Math.min(1,Math.max(0,(n.height-2*R-l)/8));const q=navC(l);nav.style.webkitClipPath=q;nav.style.clipPath=q;tab.style.clipPath=tab.style.webkitClipPath=`inset(${Math.max(0,l).toFixed(2)}px -20px -20px -20px)`};
+     pl.style.transform=`translateY(${y.toFixed(2)}px)`;pl.style.webkitClipPath=c;pl.style.clipPath=c;const q=Math.max(0,Math.min(l,n.height-62));nav.style.setProperty("--cap",q.toFixed(2)+"px");nav.style.setProperty("--ext",(l-q>.3?l-q:-200).toFixed(2)+"px");nav.style.setProperty("--ion",Math.min(1,Math.max(0,1-(l-FR)/9)).toFixed(2));tab.style.opacity=Math.max(0,1-l/9).toFixed(2)};
    if(stop)stop();put(0);
    return new Promise(ok=>{let t0=null,fin=false;const done=()=>{if(fin)return;fin=true;clearTimeout(tm);stop=null;ok()},tm=setTimeout(done,ms+500);stop=done;
     const f=ts=>{if(fin)return;if(free()||!pl.isConnected){done();return}if(t0===null)t0=ts;const x=(ts-t0)/ms;put(e(x));if(x>=1)done();else requestAnimationFrame(f)};requestAnimationFrame(f)})};
@@ -15035,9 +15034,9 @@ const rest=(v,vy=0,op=false)=>{const a=pl.getBoundingClientRect().top;pl.style.t
   rise=nn=>{const hid=B.classList.contains("lqhid");if(getComputedStyle(pl).visibility==="hidden"&&!hid)return;
    if(nn){pl.animate([{transform:`translateY(${innerHeight-pl.getBoundingClientRect().top+12}px)`},{transform:"none"}],{duration:460,easing:OUT});return}
    if(!bar.querySelector(".nav"))return;const h=H()+CB;if(hid){go();then(move([[0,h,FR],[1,h,0]],320,eO),end);return}
-   if(B.classList.contains("lqrest"))return;go();then(move([[0,h,FR],[1,0,FR]],480,eO),end)};
+   if(B.classList.contains("lqrest"))return;go("lqalto");then(move([[0,h,FR],[1,0,FR]],480,eO),end)};
   const show=()=>{if(hmv||!S.phid||free())return;buzz();S.phid=S.prest=false;save();if(RMQ.matches){end();return}
-   go();B.classList.remove("lqhid");fit();light(1);ui(true);then(move(up(),480,eO),end)};
+   go("lqalto");B.classList.remove("lqhid");fit();light(1);ui(true);then(move(up(),480,eO),end)};
  on("#lqhide",hide);let y0=null;tab.addEventListener("click",e=>{e.stopPropagation();show()});
  tab.addEventListener("pointerdown",e=>{y0=e.clientY;try{tab.setPointerCapture(e.pointerId)}catch(_){}});tab.addEventListener("pointermove",e=>{if(y0!=null&&y0-e.clientY>12){y0=null;show()}});["pointerup","pointercancel"].forEach(k=>tab.addEventListener(k,()=>{y0=null}))}
 /* ni la barra ni la pieza desplazan la página: el gesto sobre ellas
