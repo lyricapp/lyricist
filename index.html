@@ -1944,7 +1944,7 @@ const BANKS={
   sfx:[["Mixkit","https://mixkit.co/free-sound-effects/"],["Pixabay SFX","https://pixabay.com/sound-effects/"],["SoundBible","https://soundbible.com/"]],
   loop:[["Looperman","https://www.looperman.com/"],["Splice (gratis)","https://splice.com/sounds/free-samples"]]
 };
-const SCAT=[["acct","user","#d98a3d","sAcct"],["data","disk","#c99a3e","bkT"],["gen","globe","#7d8a99","sGen"],["teclado","kbd","#c9793f","sKbd"],["disp","screen","#4fa3c4","sDisp"],["play","play","#e8873c","sPlay"],["tips","bulb","#e0a040","sTips"],["help","help","#5aa0c8","sHelp"],["eventos","compass","#f0b46a","evT"],["miseventos","compass","#f0b46a","evMineT"],["ads","spark","#f0b46a","adsT"],["trofeos","trophy","#f0b46a","trophies"],["legal","file","#f0b46a","lgT"]];
+const SCAT=[["acct","user","#d98a3d","sAcct"],["data","disk","#c99a3e","bkT"],["gen","globe","#7d8a99","sGen"],["teclado","kbd","#c9793f","sKbd"],["disp","screen","#4fa3c4","sDisp"],["play","play","#e8873c","sPlay"],["tips","bulb","#e0a040","sTips"],["help","help","#5aa0c8","sHelp"],["eventos","compass","#f0b46a","evT"],["miseventos","compass","#f0b46a","evMineT"],["ads","flag","#f0b46a","adsT"],["trofeos","trophy","#f0b46a","trophies"],["legal","file","#f0b46a","lgT"]];
 const SMAP={acct:"acct",push:"acct",lang:"gen",wlang:"gen",theme:"disp",text:"disp",player:"play",kbd:"teclado",backup:"data",tips:"tips",help:"help"};
 const SETK=[["acct","sAcct"],["tips","sTips"],["help","sHelp"],["lang","language"],["theme","theme"],["text","textsize"],["player","playermode"],["kbd","sKbd"],["wlang","wlang"],["backup","backup"],["push","pushT"]];
 const ACCEPT="audio/*,video/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.mp4,.mov,.webm,.mkv";
@@ -2127,6 +2127,7 @@ document.addEventListener("pointerdown",e=>{
   const el=e.target.closest&&e.target.closest("#toast,.tipf,.hnt,#wn,#inst,#vup,#svf,.adcard");if(!el)return;
   if(e.pointerType==="mouse"&&e.button!==0)return;
   if(e.target.closest("button,input,textarea,select,a"))return;
+  const dz=e.target.closest(".adbd p");if(dz&&dz.scrollHeight>dz.clientHeight+2)return; /* texto largo: se desliza él, la tarjeta no se mueve */
   if(el.scrollHeight>el.clientHeight+2&&el.scrollTop>0)return;
   const id=e.pointerId,y0=e.clientY,x0=e.clientX,t0=Date.now();let dy=0,drag=false;
   const mv=ev=>{if(ev.pointerId!==id)return;const ddy=ev.clientY-y0,ddx=ev.clientX-x0;
@@ -2733,8 +2734,8 @@ async function reUpFile(id,f){
   try{
     const ab=await f.arrayBuffer(),b=await decAudio(ab);
     const saved=await aput(id,ab);if(!saved){msgErr(t("notsaved"),()=>reUp(id),t("retry"));return}
-    const l=S.lib.find(x=>x.id===id),ch=b.getChannelData(0);
-    if(l){l.bpm=detectBPM(ch,b.sampleRate);l.key=detectKey(ch,b.sampleRate);l.dur=b.duration;l.pk=mkPeaks(b).filter((_,i)=>i%5===0).map(v=>+v.toFixed(2));l.video=/^video\//.test(f.type)||/\.(mp4|mov|m4v|webm|mkv|avi)$/i.test(f.name);l.mime=f.type}
+    const l=S.lib.find(x=>x.id===id),an=await dtTodo(ab,f.name,b);
+    if(l){if(!(l.dt&&l.dt.b&&l.dt.k)&&!l.credit){l.bpm=an.bpm;l.key=an.key;l.dt=an.dt}l.dur=b.duration;l.pk=mkPeaks(b).filter((_,i)=>i%5===0).map(v=>+v.toFixed(2));l.video=/^video\//.test(f.type)||/\.(mp4|mov|m4v|webm|mkv|avi)$/i.test(f.name);l.mime=f.type}
     MISS.delete(id);save();msgOk(t("reupOk"));if(V.name==="web")render();loadTrack(id);
   }catch(e){msgErr(t("badfmt"),()=>reUp(id),t("reup"),t("badfmtHint"))}
 }
@@ -2759,7 +2760,7 @@ async function loadTrack(id,quiet,go){
   MISS.delete(id);S.last=id;save();
   const l=cur();trRaw(ab,l);if(go&&TR.ok){bel.play().catch(()=>{})}
   if(l&&l.video){try{vurl=URL.createObjectURL(new Blob([ab.slice(0)],{type:l.mime||"video/mp4"}));vid.src=vurl;vid.hidden=false}catch(e){}}
-  try{const b=await decAudio(ab);if(curId===id){buf=b;peaks=mkPeaks(b);const sv=pposAll()[id];if(sv>1&&sv<b.duration-1&&!go)pos=sv;if(go){if(!bel.paused)pos=natNow();start()}else trSync()}}catch(e){bel.pause();msgErr(t("badfmt"),null,null,t("badfmtHint"))}
+  try{const b=await decAudio(ab);if(curId===id){buf=b;peaks=mkPeaks(b);const sv=pposAll()[id];if(sv>1&&sv<b.duration-1&&!go)pos=sv;if(go){if(!bel.paused)pos=natNow();start()}else trSync();setTimeout(()=>{if(curId===id)dtRevisa(l,ab,b)},1500)}}catch(e){bel.pause();msgErr(t("badfmt"),null,null,t("badfmtHint"))}
   pUI();fit();
 }
 
@@ -3199,19 +3200,7 @@ addEventListener("resize",()=>{if(innerWidth!==W0){W0=innerWidth;VH0=innerHeight
 if(typeof ResizeObserver!=="undefined"){const ro=new ResizeObserver(()=>fit());ro.observe($("#bar"));ro.observe(pl)}
 
 /* ---------- Análisis de BPM y tono ---------- */
-function detectBPM(ch,sr){
-  const fps=200,hop=Math.floor(sr/fps),N=Math.min(Math.floor(ch.length/hop),fps*120);
-  const e=new Float32Array(N);
-  for(let i=0;i<N;i++){let s=0;for(let j=0;j<hop;j+=2){const v=ch[i*hop+j];s+=v*v}e[i]=Math.sqrt(s)}
-  const o=new Float32Array(N);for(let i=1;i<N;i++)o[i]=Math.max(0,e[i]-e[i-1]);
-  let best=0,bb=120;
-  for(let bpm=70;bpm<=180;bpm+=0.5){
-    const lag=fps*60/bpm,l=Math.floor(lag),f=lag-l;let sc=0;
-    for(let i=0;i+l+1<N;i++)sc+=o[i]*(o[i+l]*(1-f)+o[i+l+1]*f);
-    if(sc>best){best=sc;bb=bpm}
-  }
-  return Math.round(bb);
-}
+/* El detector vive en detecta.js */
 function fft(re,im){
   const n=re.length;
   for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
@@ -3220,30 +3209,12 @@ function fft(re,im){
       const xr=re[v]*cr-im[v]*ci,xi=re[v]*ci+im[v]*cr;re[v]=re[u]-xr;im[v]=im[u]-xi;re[u]+=xr;im[u]+=xi;
       const x=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=x}}}
 }
-function detectKey(ch,sr){
-  const N=8192,W=30,chroma=new Float32Array(12),re=new Float32Array(N),im=new Float32Array(N);
-  for(let w=0;w<W;w++){
-    const s=Math.floor((ch.length-N)*(w+0.5)/W);if(s<0)break;
-    for(let i=0;i<N;i++){re[i]=ch[s+i]*(0.5-0.5*Math.cos(2*Math.PI*i/N));im[i]=0}
-    fft(re,im);
-    for(let k=Math.ceil(65*N/sr);k<2000*N/sr;k++){const f=k*sr/N,pc=((Math.round(69+12*Math.log2(f/440))%12)+12)%12;chroma[pc]+=Math.hypot(re[k],im[k])}
-  }
-  const maj=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88],min=[6.33,2.68,3.52,5.38,2.60,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
-  const corr=(a,b)=>{const m=x=>x.reduce((p,q)=>p+q,0)/12,ma=m(a),mb=m(b);let n=0,da=0,db=0;for(let i=0;i<12;i++){n+=(a[i]-ma)*(b[i]-mb);da+=(a[i]-ma)**2;db+=(b[i]-mb)**2}return n/Math.sqrt(da*db)};
-  const names=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];let best=-2,res="–";
-  for(let r=0;r<12;r++){const rot=Array.from({length:12},(_,i)=>chroma[(i+r)%12]);const a=corr(rot,maj),b=corr(rot,min);
-    if(a>best){best=a;res=names[r]+" maj"}if(b>best){best=b;res=names[r]+" min"}}
-  return res;
-}
 
-
-
-/* ---------- Biblioteca de audios ---------- */
 const libList=m=>S.lib.length?S.lib.map(l=>`<div class="li"><span class="tile" style="background:var(--surf2);color:var(--ac)">${ic(l.video?"video":"wave")}</span><span class="sm1"><b>${esc(l.name)}</b><span class="mut">${l.bpm||"–"} BPM · ${esc(l.key||"–")}${l.dur?" · "+fmt(l.dur):""}</span></span><button class="sm ib" data-a="${m?"use":"play1"}" data-v="${l.id}" aria-label="${t("use")}">${ic("play")}</button><button class="ib" data-a="ldel" data-v="${l.id}" aria-label="${t("del")}">${ic("trash")}</button></div>`).join(""):`<p class="mut">${t("libempty")}</p>`;
 function modal(){
   const m=$("#modal"),shut=m.hidden||m.inert;document.body.classList.toggle("mlock",!!V.modal);
   if(!V.modal){if(!shut)shMove(m,false);try{slSync()}catch(e){}return}
-  if(shut){shReset(m);m.classList.remove("kbon");m.hidden=false;shT=performance.now()}queueMicrotask(()=>{if(V.modal){shMove(m,true);shKb()}});try{slSync()}catch(e){}if(V.modal==="ver"){verModal(m);return}if(V.modal==="beat"&&window.pmModal){pmModal(m);return}if(V.modal==="takes"){takesModal(m);return}if(V.modal==="maq"&&window.maqModal){maqModal(m);return}if(V.modal==="photo"){photoModal(m);return}if(V.modal==="mood"){moodModal(m);return}if(V.modal==="rol"){rolModal(m);return}if(V.modal==="labels"){labelsModal(m);return}if(V.modal==="ctx"){ctxModal(m);return}if(V.modal==="fadd"){faddModal(m);return}if(V.modal==="te"){teModal(m);return}if(V.modal==="snaps"){snapsModal(m);return}if(V.modal==="file"){fileModal(m);return}if(V.modal==="exb"){exModal(m);return}if(V.modal==="pcx"&&window.pcxModal){pcxModal(m);return}
+  if(shut){shReset(m);m.classList.remove("kbon");m.hidden=false;shT=performance.now()}queueMicrotask(()=>{if(V.modal){shMove(m,true);shKb()}});try{slSync()}catch(e){}if(V.modal==="ver"){verModal(m);return}if(V.modal==="beat"&&window.pmModal){pmModal(m);return}if(V.modal==="takes"){takesModal(m);return}if(V.modal==="maq"&&window.maqModal){maqModal(m);return}if(V.modal==="photo"){photoModal(m);return}if(V.modal==="mood"){moodModal(m);return}if(V.modal==="adic"&&window.aicModal){aicModal(m);return}if(V.modal==="rol"){rolModal(m);return}if(V.modal==="labels"){labelsModal(m);return}if(V.modal==="ctx"){ctxModal(m);return}if(V.modal==="fadd"){faddModal(m);return}if(V.modal==="te"){teModal(m);return}if(V.modal==="snaps"){snapsModal(m);return}if(V.modal==="file"){fileModal(m);return}if(V.modal==="exb"){exModal(m);return}if(V.modal==="pcx"&&window.pcxModal){pcxModal(m);return}
   m.innerHTML=`<div class="sheet"><div class="row" style="justify-content:space-between"><b>${V.modal==="slot"?t("beat")+" "+(mslot+1):t("audios")}</b><button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div>
   <label class="pri up">${ic("plus")}${t("upload")}<input id="file" type="file" accept="${ACCEPT}" hidden></label>${libList(true)}</div>`;
   $("#file").onchange=upload;
@@ -3268,10 +3239,9 @@ async function upload(e){
   const f=e.target.files[0];if(!f)return;msgProg(t("upSaving"));
   try{
     const ab=await f.arrayBuffer(),b=await decAudio(ab);
-    const id=uid(),ch=b.getChannelData(0);
-    await new Promise(r=>setTimeout(r,20));
-    const saved=await aput(id,ab);
-    S.lib.push({id,folder:(V.alf&&V.alf!=="none")?V.alf:"",name:f.name.replace(/\.[^.]+$/,""),bpm:detectBPM(ch,b.sampleRate),key:detectKey(ch,b.sampleRate),dur:b.duration,pk:mkPeaks(b).filter((_,i)=>i%5===0).map(v=>+v.toFixed(2)),video:/^video\//.test(f.type)||/\.(mp4|mov|m4v|webm|mkv|avi)$/i.test(f.name),mime:f.type,marks:[],color:"",created:Date.now()});
+    const id=uid();
+    const saved=await aput(id,ab),an=await dtTodo(ab,f.name,b);
+    S.lib.push({id,folder:(V.alf&&V.alf!=="none")?V.alf:"",name:f.name.replace(/\.[^.]+$/,""),...an,dur:b.duration,pk:mkPeaks(b).filter((_,i)=>i%5===0).map(v=>+v.toFixed(2)),video:/^video\//.test(f.type)||/\.(mp4|mov|m4v|webm|mkv|avi)$/i.test(f.name),mime:f.type,marks:[],color:"",created:Date.now()});
     save();if(!saved)msgErr(t("notsaved"),()=>pickFile(ACCEPT,ff=>upload({target:{files:[ff]}})),t("retry"));
     if(V.modal==="slot")assign(id);else if(V.modal==="play")pickTrack(id);else{render();if(saved)msgOk(t("added"))}
   }catch(err){msgErr(t("badfmt"),()=>pickFile(ACCEPT,ff=>upload({target:{files:[ff]}})),t("reup"),t("badfmtHint"))}
@@ -3844,14 +3814,13 @@ function linUI(){
 }
 document.addEventListener("selectionchange",linQ);document.addEventListener("focusout",linQ);
 function infoCard(){
-  const I=info(),f=(k,l)=>`<label class="fl">${t(l)}<input data-i="info:${k}" value="${esc(I[k]||"")}"></label>`,l=cur();
+  const I=info(),f=(k,l)=>`<label class="fl">${t(l)}<input data-i="info:${k}" value="${esc(I[k]||"")}"></label>`,l=S.lib.find(x=>x.id===(song().beats||[]).find(Boolean))||cur();
   const ac=(a,i,x,n)=>`<button class="pill lb" data-a="${a}" aria-label="${x}">${ic(i)}<small class="t">${n}</small></button>`;
-  return `<div class="card"><div class="acts">${ac("vers","clock",t("versions"),t("versions"))}${ac("maq","wave",t("maqT"),t("maqT"))}${ac("lyimg","image",t("lyImg"),t("imgS"))}${ac("expdf","file",t("expPdf"),"PDF")}${ac("expzip","down",t("expZip"),"ZIP")}</div>${window.pcInfoSec?pcInfoSec(song()):""}${f("genre","genre")}${f("producer","producer")}${f("key","key")}${f("date","date")}
+  return `<div class="card"><div class="acts">${ac("vers","clock",t("versions"),t("versions"))}${ac("maq","wave",t("maqT"),t("maqT"))}${ac("lyimg","image",t("lyImg"),t("imgS"))}${ac("expdf","file",t("expPdf"),"PDF")}${ac("expzip","down",t("expZip"),"ZIP")}</div>${window.pcInfoSec?pcInfoSec(song()):""}${l&&(l.bpm||keyS(l.key))?`<p class="dtl1"><b dir="ltr">${[l.bpm?l.bpm+" BPM":"",esc(keyS(l.key)),l.dur?fmt(l.dur):""].filter(Boolean).join(" · ")}</b><span class="mut">${l.credit&&l.credit.by?"Prod. @"+esc(l.credit.by):dtx("d")}</span></p>`:""}${f("genre","genre")}${l&&l.credit&&!I.producer?"":f("producer","producer")}${l&&keyS(l.key)?"":f("key","key")}${I.date?f("date","date"):""}
   ${song()._pc?"":`<label class="fl">${t("status")}<select data-c="status">${[0,1,2,3].map(i=>`<option value="${i}"${i===(+I.status||0)?" selected":""}>${t("st"+i)}</option>`).join("")}</select></label>
   ${+I.status===3?`<div class="pubg"><div class="cap">${ic("send")}${t("pubT")} <span class="mut">· ${t("pubHint")}</span></div>${f("isrc","isrc")}${f("upc","upc")}</div>`:""}`}
   ${song()._pc?"":`<label class="fl">${t("folders")}<select data-c="smove" data-id="${song().id}"><option value="">${t("none")}</option>${S.folders.map(x=>`<option value="${x.id}"${x.id===song().folder?" selected":""}>${esc(x.name)}</option>`).join("")}</select></label>`}
   <label class="fl">${t("notes")}<textarea class="nt" data-i="info:notes">${esc(I.notes||"")}</textarea></label>${song()._pc?"":`<p class="mut nac">${(setTimeout(()=>{const x=song();x&&V.pn==="info"&&(nacLoad(x.id),nacEnl(x.id))},0),esc(nacTx(song())))}</p>`}
-  ${l?`<p class="mut">${l.bpm||"–"} BPM · ${esc(l.key||"–")}</p>`:""}
   </div>`;
 }
 function editor(){
@@ -5591,6 +5560,7 @@ function slBuild(t){
   const L=t.closest(SL_SEL);if(!L)return;
   slLayer=L;slChain=[];
   for(let n=t;n;n=n.parentElement){slChain.push(n);if(n===L)break}
+  if(L.id==="ta"&&L.parentElement)slChain.push(L.parentElement); /* la letra se desplaza en .tw, su contenedor */
   const f=t.closest("input,textarea,select");
   slField=!!(f&&(document.activeElement===f||f.type==="range"));slFieldEl=slField?f:null;
 }
@@ -5635,7 +5605,7 @@ document.addEventListener("touchmove",e=>{
   /* En el editor, extender una selección de texto sigue siendo libre */
   if(slLayer&&slLayer.id==="ta"){
     const sl=getSelection();if(sl&&!sl.isCollapsed)return;
-    if(slCardOpen()){if(e.cancelable)e.preventDefault();return} /* con tarjeta o panel abierto, el texto es fondo */
+    if(slCardOpen()&&!(document.querySelector("#app>.stk>.pnl:not([hidden])")&&!(document.querySelector("#app>.paper")||{inert:true}).inert)){if(e.cancelable)e.preventDefault();return} /* con tarjeta abierta el texto es fondo; con Rimas, Estructura o Texto sigue vivo */
   }
   if(slLayer&&slCanMove(dx,dy))return; /* la tarjeta aún puede desplazarse en esa dirección */
   if(e.cancelable)e.preventDefault();
@@ -6563,9 +6533,11 @@ function caretR(){const ta=$("#ta"),sl=getSelection();if(!ta||!sl.rangeCount||!t
    y el texto se desliza sin fin. */
 const twOrg=()=>{const x=$("#ta"),p=x&&x.parentElement;return p?p.getBoundingClientRect().top-p.scrollTop:null};
 const TG={on:false,down:false,late:false,x:0,y:0,st:0,sc:null,t0:0,tm:0};
-document.addEventListener("touchstart",e=>{clearTimeout(TG.tm);const x=e.target.closest&&e.target.closest("#ta");TG.on=TG.down=!!x&&e.touches.length===1;if(!TG.on)return;TG.sc=x.parentElement;TG.st=TG.sc.scrollTop;TG.x=e.touches[0].clientX;TG.y=e.touches[0].clientY;TG.t0=Date.now()},{capture:true,passive:true});
-document.addEventListener("touchmove",e=>{if(TG.on&&Math.hypot(e.touches[0].clientX-TG.x,e.touches[0].clientY-TG.y)>6)TG.on=false},{capture:true,passive:true});
-["touchend","touchcancel"].forEach(k=>document.addEventListener(k,()=>{if(!TG.down)return;clearTimeout(TG.tm);TG.tm=setTimeout(()=>{TG.on=TG.down=false;if(TG.late){TG.late=false;caretKeep(null,true)}},350)},{capture:true,passive:true}));
+document.addEventListener("touchstart",e=>{clearTimeout(TG.tm);const x=e.target.closest&&e.target.closest("#ta");TG.on=TG.down=!!x&&e.touches.length===1;if(!TG.on)return;TG.sc=x.parentElement;TG.st=TG.sc.scrollTop;TG.x=e.touches[0].clientX;TG.y=e.touches[0].clientY;TG.t0=Date.now();TG.mv=false},{capture:true,passive:true});
+document.addEventListener("touchmove",e=>{if(TG.on&&Math.hypot(e.touches[0].clientX-TG.x,e.touches[0].clientY-TG.y)>6){TG.on=false;TG.mv=true}},{capture:true,passive:true});
+["touchend","touchcancel"].forEach(k=>document.addEventListener(k,()=>{if(!TG.down)return;clearTimeout(TG.tm);
+  /* fue un deslizamiento: el impulso sigue solo, el cursor no tira de la hoja */
+  if(TG.mv)TG.late=false;TG.tm=setTimeout(()=>{TG.on=TG.down=false;if(TG.late){TG.late=false;caretKeep(null,true)}},350)},{capture:true,passive:true}));
 /* con el dedo quieto la hoja no se desplaza, lo pida quien lo pida */
 document.addEventListener("scroll",e=>{if(!TG.on||e.target!==TG.sc)return;if(Date.now()-TG.t0<60){TG.st=TG.sc.scrollTop;return}requestAnimationFrame(()=>{if(TG.on&&Math.abs(TG.sc.scrollTop-TG.st)>1)TG.sc.scrollTop=TG.st})},{capture:true,passive:true});
 /* dónde empieza el teclado que haya, el de Lyricist (aunque aún esté subiendo) o el del teléfono */
@@ -6599,7 +6571,9 @@ function caretKeep(y0,soft){const ta=$("#ta"),bc=document.body.classList;if(!ta|
      estimación se quedó corta o el scroll topó con el límite */
   if(c.bottom>hi-48||c.top<lo+48){const cr=caretR();if(cr){let d2=0;if(cr.bottom>hi)d2=cr.bottom-hi;else if(cr.top<lo)d2=cr.top-lo;if(Math.abs(d2)>8){sc.scrollTop+=d2;KB.taST=sc.scrollTop}}}}
 document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("#ta")&&document.activeElement&&document.activeElement.id!=="ta")KB.y=twOrg()},true);
-let ckT=0;document.addEventListener("selectionchange",()=>{if(!document.activeElement||document.activeElement.id!=="ta")return;cancelAnimationFrame(ckT);ckT=requestAnimationFrame(()=>caretKeep(null))});
+let ckT=0,ckN=null,ckO=0;document.addEventListener("selectionchange",()=>{if(!document.activeElement||document.activeElement.id!=="ta")return;
+  /* Safari repite este aviso al deslizar sin que el cursor haya cambiado de sitio */
+  const q=getSelection();if(TG.mv&&q.anchorNode===ckN&&q.anchorOffset===ckO)return;ckN=q.anchorNode;ckO=q.anchorOffset;cancelAnimationFrame(ckT);ckT=requestAnimationFrame(()=>caretKeep(null))});
 /* red de seguridad: si un gesto deja la pantalla bloqueada, se libera sola */
 const ACT=new Set();let actT=0;
 function unlockAll(){if(RO.p){clearTimeout(RO.p.tm);if(RO.p.on){try{roEnd(RO.p,true)}catch(e){}}RO.p=null}
@@ -9283,7 +9257,7 @@ function adPaint(){waPaint();const slot=document.getElementById("expad");if(!slo
   const cur=slot.querySelector(".adcard");
   if(cur&&cur.dataset.adid===String(ad.id)&&!cur.classList.contains("out"))return;
   const go=ad.boton?`<button class="adgo" data-adgo="1">${esc(ad.boton)}</button>`:"";
-  slot.innerHTML=`<div class="adcard" data-adid="${esc(ad.id)}"><span class="adhs">${ic(ad.icono||"spark")}</span><div class="adbd"><b>${esc(ad.titulo)}</b><p>${esc(ad.texto)}</p>${go}<span class="adgrab"></span></div><button class="adx" data-adx="1" aria-label="${esc(adx("adClose"))}">${ic("x")}</button></div>`;
+  slot.innerHTML=`<div class="adcard" data-adid="${esc(ad.id)}"><span class="adhs">${aic(ad.icono)}</span><div class="adbd"><b>${esc(ad.titulo)}</b><p>${esc(ad.texto)}</p>${go}<span class="adgrab"></span></div><button class="adx" data-adx="1" aria-label="${esc(adx("adClose"))}">${ic("x")}</button></div>`;
   const gb=slot.querySelector("[data-adgo]");if(gb)gb.onclick=()=>adGo(ad);
   const xb=slot.querySelector("[data-adx]");if(xb)xb.onclick=()=>adDismiss(ad.id,slot.querySelector(".adcard"))}
 function adDismiss(id,el){adOffLoad();AD.off.add(id);adOffSave();
@@ -9309,7 +9283,6 @@ function adPanel(){const ed=(AD.rows||[]).find(r=>r.id===AD.editId)||null;
   const dest=ed?String(ed.destino||""):"";const isUrl=/^https:\/\//.test(dest);
   const dsel=isUrl?"url":dest;
   const fin=ed&&ed.termina_at?String(ed.termina_at).slice(0,16):"";
-  const icons=["spark","flame","trophy","ban","flag","note","star","globe","compass","addhome"];
   return `<div class="card adform"><b>${adx(ed?"edit":"newAd")}</b>
   <label class="fl">${adx("title")}<input id="adf-titulo" maxlength="120" value="${ed?esc(ed.titulo):""}"></label>
   <label class="fl">${adx("text")}<textarea id="adf-texto" class="nt" rows="3" maxlength="600">${ed?esc(ed.texto):""}</textarea></label>
@@ -9322,10 +9295,10 @@ function adPanel(){const ed=(AD.rows||[]).find(r=>r.id===AD.editId)||null;
     <option value="instalar"${dsel==="instalar"?" selected":""}>${adx("destInstalar")}</option>
     <option value="url"${dsel==="url"?" selected":""}>${adx("destUrl")}</option></select></label>
   <label class="fl">${adx("destUrl")}<input id="adf-url" inputmode="url" placeholder="https://…" value="${isUrl?esc(dest):""}"></label>
-  <label class="fl">${adx("icon")}<select id="adf-icono">${icons.map(i=>`<option value="${i}"${ed&&ed.icono===i?" selected":""}>${i}</option>`).join("")}</select></label>
+  <div class="fl">${adx("icon")}${aicCampo(ed?ed.icono:"mega")}</div>
   <label class="fl">${adx("until")}<input id="adf-fin" type="datetime-local" value="${fin}"></label>
   <div class="row"><button class="exsw${AD.formOn?" on":""}" data-a="adformtog" role="switch" aria-checked="${AD.formOn?"true":"false"}" aria-label="${esc(adx("active"))}"><i></i></button><span class="sm1"><b>${adx("active")}</b></span></div>
-  <div class="row"><button class="pri" data-a="adpub">${ic("spark")}${adx(ed?"save":"publish")}</button>${ed?`<button class="pill" data-a="adnew2">${adx("newAd")}</button>`:""}</div></div>
+  <div class="row"><button class="pri" data-a="adpub">${ic("send")}${adx(ed?"save":"publish")}</button>${ed?`<button class="pill" data-a="adnew2">${adx("newAd")}</button>`:""}</div></div>
   <div class="card"><b>${adx("listT")}</b><div id="adlist"><p class="mut">…</p></div></div>`}
 async function adAdminLoad(){const box=document.getElementById("adlist");if(!box)return;
   try{const r=await adCli().from("anuncios").select("id,titulo,texto,boton,destino,icono,activo,empieza_at,termina_at,created_at").order("created_at",{ascending:false}).limit(30);
@@ -9335,9 +9308,9 @@ function adListPaint(){const box=document.getElementById("adlist");if(!box)retur
   const now=Date.now();
   if(!AD.rows||!AD.rows.length){box.innerHTML=`<p class="mut">${adx("none")}</p>`;return}
   box.innerHTML=AD.rows.map(r=>{const exp=r.termina_at&&Date.parse(r.termina_at)<=now;const st=exp?adx("expired"):(r.activo?adx("active"):adx("paused"));
-    return `<div class="adrow"><span class="adhs">${ic(r.icono||"spark")}</span><span class="sm1"><b>${esc(r.titulo)}</b><small>${esc(r.texto)}</small><span class="adst${r.activo&&!exp?"":" off"}">${st}</span></span><button class="exsw${r.activo?" on":""}" data-a="adtog" data-v="${esc(r.id)}" role="switch" aria-checked="${r.activo?"true":"false"}" aria-label="${esc(adx("active"))}"><i></i></button><button class="pill xs" data-a="aded" data-v="${esc(r.id)}">${adx("edit")}</button><button class="pill xs dgr" data-a="addel" data-v="${esc(r.id)}">${adx("del")}</button></div>`}).join("")}
+    return `<div class="adrow"><span class="adhs">${aic(r.icono)}</span><span class="sm1"><b>${esc(r.titulo)}</b><small>${esc(r.texto)}</small><span class="adst${r.activo&&!exp?"":" off"}">${st}</span></span><button class="exsw${r.activo?" on":""}" data-a="adtog" data-v="${esc(r.id)}" role="switch" aria-checked="${r.activo?"true":"false"}" aria-label="${esc(adx("active"))}"><i></i></button><button class="pill xs" data-a="aded" data-v="${esc(r.id)}">${adx("edit")}</button><button class="pill xs dgr" data-a="addel" data-v="${esc(r.id)}">${adx("del")}</button></div>`}).join("")}
 Object.assign(A,{
- adformtog:()=>{AD.formOn=!AD.formOn;render()},
+ adformtog:(id,v,b)=>{AD.formOn=!AD.formOn;if(b){b.classList.toggle("on",AD.formOn);b.setAttribute("aria-checked",String(AD.formOn))}},
  adnew2:()=>{AD.editId=null;AD.formOn=true;render()},
  aded:(id,v)=>{const r=(AD.rows||[]).find(x=>x.id===v);if(!r)return;AD.editId=v;AD.formOn=!!r.activo;render();scrollTo(0,0)},
  adtog:async(id,v)=>{const r=(AD.rows||[]).find(x=>x.id===v);if(!r)return;
@@ -9350,7 +9323,7 @@ Object.assign(A,{
    if(!titulo||!texto){msgErr(adx("needTT"));return}
    let destino=g("adf-destino");if(destino==="url"){destino=g("adf-url");if(!/^https:\/\//.test(destino)){msgErr(adx("fail"));return}}
    const finV=g("adf-fin");const termina_at=finV?new Date(finV).toISOString():null;
-   const row={titulo,texto,boton,destino,icono:g("adf-icono")||"spark",activo:AD.formOn,termina_at,updated_at:new Date().toISOString()};
+   const row={titulo,texto,boton,destino,icono:g("adf-icono")||"mega",activo:AD.formOn,termina_at,updated_at:new Date().toISOString()};
    if(el)el.disabled=true;
    try{let q;if(AD.editId)q=await adCli().from("anuncios").update(row).eq("id",AD.editId);else q=await adCli().from("anuncios").insert(row);
      if(q.error)throw q.error;AD.editId=null;AD.formOn=true;AD.t=0;msgOk(adx("saved"));render()}catch(e){if(el)el.disabled=false;msgErr(adx("fail"))}}
@@ -10081,7 +10054,7 @@ function wireCover(box,b){const el=box.querySelector(".bkcp");if(!el)return;cons
   rm.onclick=()=>{box._cw=null;box._cv=b.cover_path?null:undefined;show()};show()}
 const BCOLS="id,user_id,name,handle,title,genre,bpm,music_key,path,uses,created_at";
 const beatTags=v=>[...new Set(String(v||"").split(/[,،，、]/).map(x=>x.trim().replace(/^#+/,"").toLowerCase().slice(0,20)).filter(Boolean))].slice(0,5);
-const beatFields=(b,ext)=>`${ext>1?`<div class="bkcp"><span class="bkcv"></span><span class="sm1"><b>${tx("mkCov")}</b><span class="row"><label class="pill xs">${I("image")}${tx("mkCovAdd")}<input type="file" accept="image/*" hidden></label><button type="button" class="pill xs" data-cvrm hidden>${tx("mkCovRm")}</button></span></span></div>`:""}<label class="fl">${tx("title")}<input data-f="title" maxlength="80" value="${E(b.title||"")}"></label><div class="bk2"><label class="fl">${tx("genre")}<input data-f="genre" maxlength="40" value="${E(b.genre||"")}"></label><label class="fl">BPM<input data-f="bpm" type="number" inputmode="numeric" min="20" max="400" value="${E(String(b.bpm||""))}"></label><label class="fl">${tx("mkKey")}<input data-f="music_key" maxlength="12" value="${E(b.music_key||"")}"></label>${ext?`<label class="fl">${tx("mkMood")}<select data-f="mood"><option value="">—</option>${BMOODS.map(m=>`<option value="${m}"${b.mood===m?" selected":""}>${tx("md_"+m)}</option>`).join("")}</select></label>`:""}</div>${ext?`<label class="fl">${tx("mkTags")}<input data-f="tags" maxlength="120" value="${E((b.tags||[]).join(", "))}"></label>`:""}`;
+const beatFields=(b,ext)=>`${ext>1?`<div class="bkcp"><span class="bkcv"></span><span class="sm1"><b>${tx("mkCov")}</b><span class="row"><label class="pill xs">${I("image")}${tx("mkCovAdd")}<input type="file" accept="image/*" hidden></label><button type="button" class="pill xs" data-cvrm hidden>${tx("mkCovRm")}</button></span></span></div>`:""}<label class="fl">${tx("title")}<input data-f="title" maxlength="80" value="${E(b.title||"")}"></label>${dtBox(b.lib,b.lib?b.dt&&b.dt.b:1,b.lib?b.dt&&b.dt.k:1,`<label class="fl">BPM<input data-f="bpm" type="number" inputmode="numeric" min="20" max="400" value="${E(String(b.bpm||""))}"></label><label class="fl">${tx("mkKey")}<input data-f="music_key" maxlength="12" value="${E(b.music_key||"")}"></label>`)}<div class="bk2"><label class="fl">${tx("genre")}<input data-f="genre" maxlength="40" value="${E(b.genre||"")}"></label>${ext?`<label class="fl">${tx("mkMood")}<select data-f="mood"><option value="">—</option>${BMOODS.map(m=>`<option value="${m}"${b.mood===m?" selected":""}>${tx("md_"+m)}</option>`).join("")}</select></label>`:""}</div>${ext?`<label class="fl">${tx("mkTags")}<input data-f="tags" maxlength="120" value="${E((b.tags||[]).join(", "))}"></label>`:""}`;
 const readFields=(box,ext)=>{const v=k=>{const x=box.querySelector(`[data-f="${k}"]`);return x?String(x.value||"").trim():""},n=Math.round(+v("bpm")||0);
   const o={title:(v("title")||"Beat").slice(0,80),genre:v("genre").slice(0,40)||null,bpm:n>=20&&n<=400?n:null,music_key:v("music_key").slice(0,12)||null};
   if(ext){o.mood=v("mood")||null;o.tags=beatTags(v("tags"))}return o};
@@ -10131,12 +10104,12 @@ function openMarket(tab,nav,pre){
     if(fv)fv.onclick=()=>{F.fav=!F.fav;paint()};paint()};
   const drawUp=(box,ext)=>{
     const lib=S.lib.filter(x=>!x.video&&!x.credit);if(!lib.length)return fail(box,"noLib");const p0=lib.find(x=>x.id===pre)||lib[0];pre=null;
-    const from=x=>({title:x.name||"",genre:x.gen||(S.artist||{}).genre||"",bpm:Math.round(+x.bpm||0)||"",music_key:x.key&&x.key!=="–"?x.key:"",mood:x.mood||"",tags:x.tags||[]});
+    const from=x=>({title:x.name||"",genre:x.gen||(S.artist||{}).genre||"",bpm:Math.round(+x.bpm||0)||"",music_key:x.key&&x.key!=="–"?x.key:"",mood:x.mood||"",tags:x.tags||[],lib:x.id,dt:x.dt});
     box.innerHTML=`<div class="card bkform"><label class="fl">${tx("pick")}<select id="mkp">${lib.map(x=>`<option value="${E(x.id)}"${x===p0?" selected":""}>${E(x.name||"audio")}</option>`).join("")}</select></label><div id="mkf">${beatFields(from(p0),ext)}</div><p class="mut" style="margin:0">${tx("upNote")}</p>${stkNote()}<div class="row"><button class="pri" id="mku">${I("plus")}${tx("publish")}</button>${ext?`<button class="pill" id="mkd">${tx("mkDraft")}</button>`:""}</div><p class="mut" id="mkm" aria-live="polite"></p></div>`;
     const cov0=x=>{const f=box.querySelector("#mkf");f._cv=undefined;f._cw=null;if(x.cov){try{const d=atob(x.cov.split(",")[1]),u=new Uint8Array(d.length);for(let i=0;i<d.length;i++)u[i]=d.charCodeAt(i);f._cv=new Blob([u],{type:"image/jpeg"})}catch(e){}}wireCover(f,{})};cov0(p0);const sel=box.querySelector("#mkp"),fb=box.querySelector("#mkf"),m=box.querySelector("#mkm"),bts=[...box.querySelectorAll("#mku,#mkd")];
     /* al cambiar de audio solo cambia lo que depende de él */
-    sel.onchange=()=>{const x=lib.find(z=>z.id===sel.value);if(!x)return;const o=from(x);["title","bpm","music_key","genre","mood","tags"].forEach(k=>{const z=fb.querySelector(`[data-f="${k}"]`);if(z)z.value=k==="tags"?o.tags.join(", "):o[k]});if(ext>1)cov0(x)};
-    const send=async(status,bt)=>{const x=lib.find(z=>z.id===sel.value);if(!x)return;const f=readFields(fb,ext);bts.forEach(b=>b.disabled=true);
+    sel.onchange=()=>{const x=lib.find(z=>z.id===sel.value);if(!x)return;const o=from(x);["title","bpm","music_key","genre","mood","tags"].forEach(k=>{const z=fb.querySelector(`[data-f="${k}"]`);if(z)z.value=k==="tags"?o.tags.join(", "):o[k]});{const q=fb.querySelector(".dtb");q.dataset.id=x.id;["b","k"].forEach(k=>{if(x.dt&&x.dt[k])q.dataset[k]=1;else delete q.dataset[k]});q.querySelector(".dti").hidden=true;dtPinta(fb)}if(ext>1)cov0(x)};dtPinta(fb);
+    const send=async(status,bt)=>{const x=lib.find(z=>z.id===sel.value);if(!x)return;if(status==="published"&&dtFalta(fb)){m.textContent=dtx("f");msgErr(dtx("f"));fb.querySelector(".dtb").scrollIntoView({block:"center",behavior:"smooth"});return}const f=readFields(fb,ext);bts.forEach(b=>b.disabled=true);
       if(fb._cw&&!await fb._cw){bts.forEach(b=>b.disabled=false);return}
       let path="",cov="";
       try{const raw=await aget(x.id);if(!raw)throw new Error("noaudio");
@@ -10157,7 +10130,7 @@ function openMarket(tab,nav,pre){
     const upd=async(x,b,o,cv)=>{x.disabled=true;let nu="";try{if(cv)nu=await covUp(cv);if(cv!==undefined)o.cover_path=nu||null;const pon=()=>cli().from("beats").update(o).eq("id",b.id).select("id").single();let r=await pon();if(r.error&&/sin_huella/.test(r.error.message||"")){await window.r2Beat.call({action:"seal",area:"published",path:b.path});r=await pon()}if(r.error)throw r.error;nu="";if(cv!==undefined)covRm(b.cover_path);msgOk(tx("saved"));if(O.el.isConnected&&cur==="mine")go("mine")}catch(e){covRm(nu);const sk=stkErr(e);sk?msgErr(sk):msg(tx("fail"));x.disabled=false}};
     box.querySelectorAll("[data-bst]").forEach(x=>x.onclick=()=>{const b=list.find(z=>z.id===x.dataset.bst);if(b)upd(x,b,{status:b.status==="published"?"paused":"published"})});
     box.querySelectorAll("[data-bedit]").forEach(x=>x.onclick=()=>{const b=list.find(z=>z.id===x.dataset.bedit),c=x.closest(".bkx"),o=c.nextElementSibling;if(o&&o.matches(".bkform")){o.remove();return}
-      const f=document.createElement("div");f.className="card bkform";f.innerHTML=beatFields(b,ext)+`<div class="row"><button class="pri">${tx("save")}</button></div>`;c.after(f);wireCover(f,b);const g=f.querySelector(".pri");g.onclick=async()=>{const o=readFields(f,ext);if(f._cw){g.disabled=true;if(!await f._cw){g.disabled=false;return}}upd(g,b,o,f._cv)}})};
+      const f=document.createElement("div");f.className="card bkform";f.innerHTML=beatFields(b,ext)+`<div class="row"><button class="pri">${tx("save")}</button></div>`;c.after(f);dtPinta(f);wireCover(f,b);const g=f.querySelector(".pri");g.onclick=async()=>{const o=readFields(f,ext);if(f._cw){g.disabled=true;if(!await f._cw){g.disabled=false;return}}upd(g,b,o,f._cv)}})};
   go(cur);
 }
 window.openMarket=openMarket;window.mkMoods=()=>BMOODS.map(m=>[m,tx("md_"+m)]);
@@ -10641,7 +10614,7 @@ const FSN=["S","M","L","XL"];
   ${grp(nx("cHelp"),row("scat","help","help","#5aa0c8",t("sHelp"),"")+row("fb","","pencil","#e0a040",t("fbT"),"")+row("tourgo","","star","#e8873c",dxl("tour"),""))}
   ${window.lgFounder&&window.lgFounder()?grp(t("evT"),row("scat","eventos","compass","#f0b46a",t("evT"),window.evReviewBadge?window.evReviewBadge():"")):""}
   ${window.evIsManager&&window.evIsManager()?grp(t("evMineT"),row("scat","miseventos","compass","#f0b46a",t("evMineT"),"")):""}
-  ${window.AD&&window.AD.admin===true?grp(t("adsT"),row("scat","ads","spark","#f0b46a",t("adsT"),"")):""}
+  ${window.AD&&window.AD.admin===true?grp(t("adsT"),row("scat","ads","flag","#f0b46a",t("adsT"),"")):""}
   ${window.AD&&window.AD.admin===true?grp(t("trophies"),row("scat","trofeos","trophy","#f0b46a",window.lzx?lzx("revT"):t("trophies"),window.lzRevBadge?window.lzRevBadge():"")):""}
   ${window.lgFounder&&window.lgFounder()?grp(t("lgT"),row("scat","legal","file","#f0b46a",t("lgT"),"")):""}
   </div>`+legal();
@@ -11027,7 +11000,7 @@ cut:'<circle cx="6" cy="7" r="2.6"/><circle cx="6" cy="17" r="2.6"/><path d="M8.
 save:'<path d="M12 4v11M7.5 11L12 15.5 16.5 11"/><path d="M4 19h16"/>'});
 Object.assign(D,{
 atTitle:"Herramientas de audio|Audio tools|音频工具|أدوات الصوت|Alat audio",
-atSub:"Convierte audios y extrae el sonido de tus vídeos|Convert audio and extract sound from your videos|转换音频并提取视频声音|حوّل الصوت واستخرج صوت فيديوهاتك|Konversi audio dan ekstrak suara dari videomu",
+atSub:"Afinador, metrónomo, convertir y extraer audio|Tuner, metronome, convert and extract audio|调音器、节拍器、转换与提取音频|موالف ومترونوم وتحويل الصوت واستخراجه|Penala, metronom, konversi dan ekstrak audio",
 atLocal:"Todo ocurre en tu dispositivo. Nada se sube a ningún servidor.|Everything happens on your device. Nothing is uploaded to any server.|一切都在你的设备上完成,不会上传到任何服务器。|كل شيء يحدث على جهازك. لا يُرفع شيء إلى أي خادم.|Semua terjadi di perangkatmu. Tidak ada yang diunggah ke server mana pun.",
 atConv:"Convertir audio|Convert audio|转换音频|تحويل الصوت|Konversi audio",
 atExt:"Extraer de vídeo|Extract from video|从视频提取|الاستخراج من فيديو|Ekstrak dari video",
@@ -11069,7 +11042,7 @@ atPhEnc:"Convirtiendo…|Converting…|正在转换…|جارٍ التحويل�
 atPhExt:"Extrayendo el sonido…|Extracting the sound…|正在提取声音…|جارٍ استخراج الصوت…|Mengekstrak suara…",
 atNatFast:"Se convierte en segundos|Converts in seconds|几秒内完成|يتحوّل في ثوانٍ|Terkonversi dalam hitungan detik"});
 Object.assign(FR,{
-atTitle:"Outils audio",atSub:"Convertis des audios et extrais le son de tes vidéos",
+atTitle:"Outils audio",atSub:"Accordeur, métronome, conversion et extraction audio",
 atLocal:"Tout se passe sur ton appareil. Rien n’est envoyé sur un serveur.",
 atConv:"Convertir un audio",atExt:"Extraire d’une vidéo",
 atConvHint:"Change le format d’un audio sans quitter Lyricist.",atExtHint:"Choisis une vidéo et garde seulement son son.",
@@ -11092,7 +11065,7 @@ atPhDec:"Préparation du son…",atPhEnc:"Conversion…",atPhExt:"Extraction du 
 const AT={tab:"conv",file:null,buf:null,dur:0,fmt:"mp3",br:192,busy:false,phase:"",prog:0,cancel:false,res:null,err:"",mp4:null,mp4data:null,natFast:false};
 const atYield=()=>new Promise(r=>setTimeout(r,0));
 const atSz=b=>b>=1048576?(b/1048576).toFixed(1)+" MB":Math.max(1,Math.round(b/1024))+" KB";
-const atStop=()=>{AT.cancel=true};
+const atStop=()=>{AT.cancel=true;window.afStop&&afStop()};
 const atPhTxt=()=>AT.phase==="read"?t("atReading"):AT.phase==="dec"?t("atPhDec"):AT.tab==="ext"?t("atPhExt"):t("atPhEnc");
 const atProg=p=>{AT.prog=p;const f=$("#atfill"),x=$("#atpct"),ph=$("#atphase");if(f)f.style.transform="scaleX("+p.toFixed(3)+")";if(x)x.textContent=Math.round(p*100)+"%";if(ph)ph.textContent=atPhTxt()};
 function natMime(){if(!window.MediaRecorder)return null;const c=[["audio/mp4","m4a","M4A"],["audio/webm;codecs=opus","webm","WebM"],["audio/webm","webm","WebM"],["audio/ogg;codecs=opus","ogg","OGG"]];for(const[m,e,l]of c){try{if(MediaRecorder.isTypeSupported(m))return{mime:m,ext:e,label:l}}catch(_){}}return null}
@@ -11461,20 +11434,19 @@ function atCard(){
 function toolsV(){
   $("#app").innerHTML=`<div class="eh"><button class="ib" data-a="toolsback" aria-label="${t("library")}">${ic("back","flip")}</button><div class="et"><h2>${t("atTitle")}</h2></div><span style="width:40px"></span></div>
   <p class="mut atloc">${ic("disk")}<span>${t("atLocal")}</span></p>
-  <div class="stseg" role="tablist"><button class="${AT.tab==="conv"?"on":""}" role="tab" aria-selected="${AT.tab==="conv"}" data-a="atttab" data-v="conv">${ic("conv")}<span>${t("atConv")}</span></button><button class="${AT.tab==="ext"?"on":""}" role="tab" aria-selected="${AT.tab==="ext"}" data-a="atttab" data-v="ext">${ic("cut")}<span>${t("atExt")}</span></button></div>
-  ${atCard()}
-  <p class="mut atfmts">${t("atFmts")}</p>`;
+  <div class="stseg st4" role="tablist"><button class="${AT.tab==="conv"?"on":""}" role="tab" aria-selected="${AT.tab==="conv"}" data-a="atttab" data-v="conv">${ic("conv")}<span>${t("atConv")}</span></button><button class="${AT.tab==="ext"?"on":""}" role="tab" aria-selected="${AT.tab==="ext"}" data-a="atttab" data-v="ext">${ic("cut")}<span>${t("atExt")}</span></button>${window.afTabs?afTabs():""}</div>
+  ${window.afTab&&afTab()||atCard()+`<p class="mut atfmts">${t("atFmts")}</p>`}`;
 }
 Object.assign(A,{
-  toolsopen:(id,v)=>{V.name="web";V.tools=true;V.stats=false;V.learn=false;V.lf=null;V.alf=null;V.menu=false;V.modal=false;AT.tab=v==="ext"?"ext":"conv";V.tx={k:"in"};render();scrollTo(0,0);atAacProbe()},
+  toolsopen:(id,v)=>{V.name="web";V.tools=true;V.stats=false;V.learn=false;V.lf=null;V.alf=null;V.menu=false;V.modal=false;AT.tab=["ext","af","me"].includes(v)?v:"conv";V.tx={k:"in"};render();scrollTo(0,0);atAacProbe()},
   toolsback:()=>{atStop();V.tools=false;V.tx={k:"out"};render();scrollTo(0,0)},
-  atttab:(id,v)=>{if(AT.busy)return;AT.tab=v;AT.file=null;AT.buf=null;AT.res=null;AT.err="";AT.mp4=null;AT.mp4data=null;render()},
+  atttab:(id,v)=>{if(AT.busy)return;window.afStop&&afStop();AT.tab=v;AT.file=null;AT.buf=null;AT.res=null;AT.err="";AT.mp4=null;AT.mp4data=null;render()},
   atfmt:(id,v)=>{AT.fmt=v;if(v==="mp3"&&![128,192,320].includes(AT.br))AT.br=192;render()},
   atbr:(id,v)=>{AT.br=+v;render()},
   atgo:()=>atRun(),
   atcancel:()=>{AT.cancel=true},
   atdl:async()=>{if(AT.res)await saveFile(AT.res.name,AT.res.blob)},
-  atbeat:async()=>{if(!AT.res||!AT.buf)return;try{const ab=await AT.res.blob.arrayBuffer();const id=uid();const saved=await aput(id,ab);const b=AT.buf,ch=b.getChannelData(0);S.lib.push({id,folder:"",name:AT.res.name.replace(/\.[^.]+$/,""),bpm:detectBPM(ch,b.sampleRate),key:detectKey(ch,b.sampleRate),dur:b.duration,pk:mkPeaks(b).filter((_,i)=>i%5===0).map(v=>+v.toFixed(2)),video:false,mime:AT.res.blob.type,marks:[],color:"",created:Date.now()});save();msg(saved?t("atInLib"):t("notsaved"))}catch(e){msg(t("atErr"))}},
+  atbeat:async()=>{if(!AT.res||!AT.buf)return;try{const ab=await AT.res.blob.arrayBuffer();const id=uid();const saved=await aput(id,ab);const b=AT.buf,an=await dtTodo(ab,AT.res.name,b);S.lib.push({id,folder:"",name:AT.res.name.replace(/\.[^.]+$/,""),...an,dur:b.duration,pk:mkPeaks(b).filter((_,i)=>i%5===0).map(v=>+v.toFixed(2)),video:false,mime:AT.res.blob.type,marks:[],color:"",created:Date.now()});save();msg(saved?t("atInLib"):t("notsaved"))}catch(e){msg(t("atErr"))}},
   atagain:()=>{if(AT.busy)return;AT.file=null;AT.buf=null;AT.res=null;AT.err="";AT.mp4=null;AT.mp4data=null;render()}
 });
 document.addEventListener("change",e=>{const x=e.target;if(!x.dataset)return;if(x.dataset.c==="atfile"){const f=x.files[0];x.value="";atPick(f,false)}else if(x.dataset.c==="atvfile"){const f=x.files[0];x.value="";atPick(f,true)}});
@@ -14868,10 +14840,20 @@ const g0=grpFit;grpFit=function(){if(!open)g0.apply(this,arguments)};
 const s0=grpSpacer;grpSpacer=function(){if(!open)s0.apply(this,arguments)};
 }catch(e){console.error(e)}})();
 </script>
+<script src="./detecta.js"></script>
+<script src="./iconos.js"></script>
 <script src="./productor.js"></script>
 <script src="./strikes.js"></script>
 <script src="./guia.js"></script>
+<script src="./afina.js"></script>
 <script defer src="./teclado.js"></script>
 <script defer src="./umami-loader.js"></script>
+<script>
+/* textos que se deslizan dentro de su caja: el borde por el que siguen se desvanece */
+(()=>{const Q="textarea.nt,.ovc textarea,.adbd p",f=e=>{const m=e.scrollHeight-e.clientHeight;e.classList.toggle("dt",m>3&&e.scrollTop>3);e.classList.toggle("db",m>3&&e.scrollTop<m-3)};
+let q=0;const all=()=>{q=0;document.querySelectorAll(Q).forEach(f)},go=()=>{if(!q)q=requestAnimationFrame(all)};
+["scroll","input","focusin"].forEach(k=>document.addEventListener(k,e=>{const t=e.target;if(t&&t.matches&&t.matches(Q))f(t)},{capture:true,passive:true}));
+addEventListener("resize",go);new MutationObserver(go).observe(document.body,{childList:true,subtree:true});go()})();
+</script>
 </body>
 </html>
