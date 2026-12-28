@@ -4831,7 +4831,7 @@ function stDonut(){const bx=$("#stmix");if(!bx)return;const m=V.stmx|0,D=stMix(m
 /* los días de la semana: cuanto más grande el círculo, más palabras */
 function stWeek(){const W=[0,0,0,0,0,0,0];Object.keys(S.st.d).forEach(k=>{const [y,m,d]=k.split("-").map(Number);W[(new Date(y,m-1,d).getDay()+6)%7]+=S.st.d[k]});const mx=Math.max(...W);if(!mx)return"";const best=W.indexOf(mx);
   const nm=(i,w)=>{try{return new Date(2024,0,1+i).toLocaleDateString(LC[L],{weekday:w})}catch(e){return""}};
-  return `<div class="card"><div class="sth"><h3>${stx("when")}</h3></div><div class="stdial"><div class="wk" id="stwk">${W.map((v,i)=>`<button type="button" data-n="${esc(nm(i,"long"))}" data-v="${v}" class="${i===best?"on bt":""}" aria-label="${esc(nm(i,"long"))}: ${fnum(v)} ${t("words")}"><span><i style="--z:${(v?.22+.78*Math.sqrt(v/mx):.1).toFixed(3)}"></i></span><small>${esc(nm(i,"narrow"))}</small></button>`).join("")}</div><p class="wkr" id="stwkr"></p></div></div>`}
+  return `<div class="card"><div class="sth"><h3>${stx("when")}</h3></div><div class="stdial"><div class="wk" id="stwk">${W.map((v,i)=>`<button type="button" data-n="${esc(nm(i,"long"))}" data-v="${v}" class="${i===best?"on wkoro":""}" aria-label="${esc(nm(i,"long"))}: ${fnum(v)} ${t("words")}"><span><i style="--z:${(v?.22+.78*Math.sqrt(v/mx):.1).toFixed(3)}"></i></span><small>${esc(nm(i,"narrow"))}</small></button>`).join("")}</div><p class="wkr" id="stwkr"></p></div></div>`}
 function stPick(box,out,fn){const b=$(box),o=$(out);if(!b||!o)return;const s=e=>{b.querySelectorAll("button").forEach(x=>{x.classList.toggle("on",x===e);x.setAttribute("aria-pressed",x===e)});o.innerHTML=e?fn(e):""};b.onclick=v=>{const e=v.target.closest("button");if(e)s(e)};s(b.querySelector(".on"))}
 function statsV(){
   const R=trChk(),xp=S.xp||0,l=rxLvl(xp),lo=5*(l-1)*(l-1),hi=5*l*l,pc=Math.max(0,Math.min(100,(xp-lo)/(hi-lo)*100)),rng=V.str||14;
@@ -4855,7 +4855,7 @@ function statsV(){
   ${last?`<div class="card"><div class="sth"><h3>${t("stLast")}</h3></div>${songRow(last,whenS(last.updated||Date.now()))}</div>`:""}
   ${oldWon.length?`<div class="card"><div class="sth"><h3>${tr1x("primera")}</h3></div><p class="mut" style="margin:0 0 10px">${tr1x("primeraSub")}</p><div class="trg" data-tex="${texSaved()}">${oldWon.map(([id])=>trVit(id,t("tr_"+id),t("trd_"+id))).join("")}</div></div>`:""}`;
   stLineBind();stLine(true);stDonut();
-  stPick("#stwk","#stwkr",e=>`<b>${esc(e.dataset.n)}</b> · ${fnum(+e.dataset.v)} ${t("words")}${e.classList.contains("bt")?`<small>${stx("best")}</small>`:""}`);
+  stPick("#stwk","#stwkr",e=>`<b>${esc(e.dataset.n)}</b> · ${fnum(+e.dataset.v)} ${t("words")}${e.classList.contains("wkoro")?`<small>${stx("best")}</small>`:""}`);
   stPick("#stbb","#stbbr",e=>`<b>${esc(e.dataset.w)}</b> · ${esc(stx("wn",{a:fnum(+e.dataset.n),b:fnum(+e.dataset.s)}))}`);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelectorAll("#app circle.p").forEach(b=>{b.style.strokeDashoffset=100-b.dataset.w});
     const e=$("#stxp");if(!e)return;const to=+e.dataset.to,fr=S.st.xs!=null&&S.st.xs<=to?S.st.xs:to;S.st.xs=to;if(fr===to)return;const t0=performance.now();
@@ -15389,6 +15389,11 @@ over("pstop",()=>{try{XT.currentTime=0}catch(e){}xEnd(true)});
 {const s0=start;start=function(){xEnd(true);return s0.apply(this,arguments)}}
 {const l0=loadTrack;loadTrack=function(id,quiet){if(!quiet)xEnd(true);return l0.apply(this,arguments)}}
 {const o0=openSong;openSong=function(){xEnd(true);return o0.apply(this,arguments)}}
+/* Tipografías listas antes de abrir una canción. Vienen dentro de la app, pero el navegador no prepara una hasta que la ve usada:
+   la letra salía un instante con otra. Se preparan de una en una al arrancar, primero las de tus canciones */
+{const de=s=>(s.sheets||[]).flatMap(h=>[(h.style||{}).font,...(h.fmt||[]).map(r=>r.f)]),pon=n=>{const f=FONTS[n],q=f&&f.split(",")[0];return q&&!document.fonts.check("16px "+q)?document.fonts.load("16px "+q).catch(()=>{}):null},
+ todas=async()=>{try{const T=S.songs.slice().sort((a,b)=>(b.updated||0)-(a.updated||0)).flatMap(de);for(const n of new Set(["Inter",...T,...FL.map(f=>f[0])])){const w=pon(n);if(w){await w;await new Promise(r=>setTimeout(r,30))}}}catch(e){}};
+ if(document.fonts&&document.fonts.load)setTimeout(todas,300)}
 {const t0=stopTake;stopTake=function(){const a=TK.au,r=t0.apply(this,arguments);if(a&&XT===a)xEnd();return r}}
 new MutationObserver(()=>{if(XT||document.body.classList.contains("xpov"))xSync()}).observe(document.body,{childList:true});
 }catch(e){console.error(e)}})();
