@@ -4583,6 +4583,10 @@ function stCalc(){stInit();const R={songs:S.songs.length,done:0,words:0,rhy:0,ta
 const TROS=[["first","note",1,R=>R.songs],["w1k","pencil",1000,R=>R.words],["w10k","pencil",10000,R=>R.words],["r25","rhyme",25,R=>R.rhy],["r250","rhyme",250,R=>R.rhy],
   ["done1","star",1,R=>R.done],["done10","star",10,R=>R.done],["str3","flame",3,R=>R.streak],["str7","flame",7,R=>R.streak],["beat5","wave",5,R=>R.beats],
   ["arch","structure",5,R=>R.tags],["poly","globe",2,R=>Object.keys(R.lang).length],["cover","image",1,R=>R.cov],["night","moon",1,()=>S.st.nt?1:0],["lvl5","trophy",5,R=>R.lvl]];
+/* Cada trofeo tiene su pieza y su vitrina: el objeto cuenta el logro, y cuanto más difícil, más obra. */
+const TRV={rel1:"micro",plat2:"armilar",rel3:"metronomo",rel5:"discooro",rel10:"copa",rel25:"lira",reto:"reto",first:"verso",w1k:"pluma",w10k:"plumaoro",r25:"rimas",r250:"rimasoro",done1:"pergamino",done10:"album",str3:"arena",str7:"antorcha",beat5:"pads",arch:"columna",poly:"estela",cover:"cuadro",night:"luna",lvl5:"medalla"};
+const trFoto=id=>TRV[id]?`<img class="vti" src="./tex-tro${TRV[id]}-v1.webp" alt="" loading="lazy" decoding="async" draggable="false">`:"";
+const trVit=(id,name,desc,extra,cls)=>`<div class="vt ${/^(rel|plat|reto)/.test(id)?"vtr":"vtd"}${id==="rel10"||id==="rel25"?" vtg":""} vt-${id}${cls?" "+cls:""}"><span class="vtc">${trFoto(id)}${/vtoff/.test(cls||"")?trFoto(id).replace('"vti"','"vti vtk"'):""}</span><span class="vtp"><b>${name}</b>${desc?`<span class="vts">${desc}</span>`:""}${extra||""}</span></div>`;
 const TXP=10;
 /* Trofeos de escritura (los 15 de TROS): se cierran para siempre, sin
    quitar nada de lo ganado. Antes de cerrar se hace una última
@@ -4642,7 +4646,7 @@ function statsV(){
   <div class="card"><div class="sth"><h3>${t("stTop")}</h3></div>${top.length?top.map(([s,ms])=>songRow(s,fdur(ms),Math.max(6,ms/tmx*100))).join(""):`<p class="mut">${t("stNone")}</p>`}</div>
   <div class="card"><div class="sth"><h3>${t("stState")}</h3></div><div class="stch">${[0,1,2,3].map(i=>`<span>${t("st"+i)}<b>${R.st[i]||0}</b></span>`).join("")}</div>
   ${Object.keys(R.lang).length?`<div class="sth" style="margin-top:14px"><h3>${t("stLang")}</h3></div><div class="stch">${Object.entries(R.lang).map(([k,v])=>`<span>${t(LN[k]||"stOther")}<b>${v}</b></span>`).join("")}</div>`:""}</div>
-  ${oldWon.length?`<div class="card"><div class="sth"><h3>${tr1x("primera")}</h3></div><p class="mut" style="margin:0 0 10px">${tr1x("primeraSub")}</p><div class="trg" data-tex="${texSaved()}">${oldWon.map(([id,icn])=>`<div class="tro ok" title="${esc(t("trd_"+id))}"><span class="tic">${ic(icn)}</span><b>${t("tr_"+id)}</b><small>${t("trd_"+id)}</small></div>`).join("")}</div></div>`:""}`;
+  ${oldWon.length?`<div class="card"><div class="sth"><h3>${tr1x("primera")}</h3></div><p class="mut" style="margin:0 0 10px">${tr1x("primeraSub")}</p><div class="trg" data-tex="${texSaved()}">${oldWon.map(([id,icn])=>trVit(id,t("tr_"+id),t("trd_"+id))).join("")}</div></div>`:""}`;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=$("#stlvb");if(b)b.style.transform="scaleX("+(+b.dataset.w/100)+")";document.querySelectorAll(".stc .stb i").forEach(el=>{el.style.height=(+el.dataset.hpx||3)+"px"});
     const e=$("#stxp");if(!e)return;const to=+e.dataset.to,fr=S.st.xs!=null&&S.st.xs<=to?S.st.xs:to;S.st.xs=to;if(fr===to)return;const t0=performance.now();
     const f=ts=>{const p=Math.min(1,(ts-t0)/900),v=Math.round(fr+(to-fr)*(1-Math.pow(1-p,3)));if(!document.body.contains(e))return;e.textContent=fnum(v)+" XP";if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}));
@@ -8235,9 +8239,9 @@ function pubTrEditor(){
   if(window.lzLoad&&!relWon.length)lzLoad(false);
   if(!L0.length&&!relWon.length)return `<div id="pbtr"><b>${px2("trT")}</b><p class="mut" style="margin:2px 0 0">${px2("trNone")}</p></div>`;
   const relRows=relWon.map(x=>{const id=x.trofeo,ft=T.feat.includes(id),meta=(window.LZREL||[]).find(r=>r[0]===id);
-    return `<div class="trsr${ft?" ft":""}"><span class="trsi">${icn(meta?meta[1]:"trophy")}</span><span class="sm1"><b>${E(window.lzx?lzx(id):id)}</b><span class="mut">${E(window.lzx?lzx("rel"):"Lanzamientos")}</span></span><button class="ib sm trst${ft?" on":""}" data-a="lzfeat" data-v="${E(id)}" aria-pressed="${ft}" aria-label="${E(px2("feat"))}">${ic("star")}</button></div>`}).join("");
+    return `<div class="trsr${ft?" ft":""}"><span class="trsi vtn">${trFoto(id)||icn("trophy")}</span><span class="sm1"><b>${E(window.lzx?lzx(id):id)}</b><span class="mut">${E(window.lzx?lzx("rel"):"Lanzamientos")}</span></span><button class="ib sm trst${ft?" on":""}" data-a="lzfeat" data-v="${E(id)}" aria-pressed="${ft}" aria-label="${E(px2("feat"))}">${ic("star")}</button></div>`}).join("");
   return `<div id="pbtr"><b>${px2("trT")}</b><p class="mut" style="margin:2px 0 6px">${px2("trNote")}</p><div class="trsel">${relRows}${L0.map(([id])=>{const sh=T.shown.includes(id),ft=T.feat.includes(id);
-    return `<div class="trsr${ft?" ft":""}"><span class="trsi">${trIco(id)}</span><span class="sm1"><b>${E(t("tr_"+id))}</b></span><button class="pill xs${sh?" on":""}" data-a="trshow" data-v="${E(id)}" aria-pressed="${sh}">${sh?icn("check"):""}${px2("show")}</button><button class="ib sm trst${ft?" on":""}" data-a="trfeat" data-v="${E(id)}" aria-pressed="${ft}" aria-label="${E(px2("feat"))}">${ic("star")}</button></div>`}).join("")}</div></div>`;
+    return `<div class="trsr${ft?" ft":""}"><span class="trsi vtn">${trFoto(id)||trIco(id)}</span><span class="sm1"><b>${E(t("tr_"+id))}</b></span><button class="pill xs${sh?" on":""}" data-a="trshow" data-v="${E(id)}" aria-pressed="${sh}">${sh?icn("check"):""}${px2("show")}</button><button class="ib sm trst${ft?" on":""}" data-a="trfeat" data-v="${E(id)}" aria-pressed="${ft}" aria-label="${E(px2("feat"))}">${ic("star")}</button></div>`}).join("")}</div></div>`;
 }
 function pubTrPayload(){const ok=new Set(trList().map(x=>x[0])),T=trSel();
   /* Los trofeos de lanzamientos se conservan en la elección guardada
@@ -8256,9 +8260,9 @@ function pubExtraHTML(p,ents,ctr,col,relt){
   const relWon=(Array.isArray(relt)?relt:[]).map(x=>x&&x.trofeo).filter(id=>!!relMeta(id));
   const feat=(Array.isArray(T.feat)?T.feat:[]).filter(id=>known(id)||relWon.includes(id)).slice(0,5);
   const pTro=id=>relMeta(id)
-    ?`<div class="ptro"><span class="trsi" style="--rc:${col}">${icn(relMeta(id)[1])}</span><small>${E(window.lzx?lzx(id):id)}</small></div>`
-    :`<div class="ptro"><span class="trsi" style="--rc:${col}">${trIco(id)}</span><small>${E(t("tr_"+id))}</small></div>`;
-  const cTro=x=>`<div class="ptro pch"><span class="trsi" style="--rc:${col}">${icn("trophy")}</span><small>${(()=>{const tt=String(x.title||""),pre=px2("rtTro");return E(tt.toLowerCase().startsWith(pre.toLowerCase())?tt:pre+": "+tt)})()}</small></div>`;
+    ?`<div class="ptro vtm vt-${id}"><span class="vtc">${trFoto(id)}</span><small>${E(window.lzx?lzx(id):id)}</small></div>`
+    :`<div class="ptro vtm vt-${id}"><span class="vtc">${trFoto(id)}</span><small>${E(t("tr_"+id))}</small></div>`;
+  const cTro=x=>`<div class="ptro pch vtm"><span class="vtc">${trFoto("reto")}</span><small>${(()=>{const tt=String(x.title||""),pre=px2("rtTro");return E(tt.toLowerCase().startsWith(pre.toLowerCase())?tt:pre+": "+tt)})()}</small></div>`;
   const nT=relWon.length+shown.length+ctr.length;
   const tex0=TEXV.find(x=>x[0]===T.tex);const ownTex=(typeof UID!=="undefined"&&UID&&p.user_id===UID&&typeof texFounder==="function"&&texFounder());
   const tex=ownTex?texSaved():((tex0&&p.is_public&&typeof LGXF!=="undefined"&&p.user_id===LGXF)?T.tex:"grafito");
@@ -14262,7 +14266,7 @@ function relGrid(tx){
     const r=troRow(id),won=r&&r.estado==="ganado",rev=r&&r.estado==="revision",rej=r&&r.estado==="rechazado";
     const cur=id==="plat2"?p.plat:p.n,pc=Math.max(0,Math.min(100,g?cur/g*100:0));
     const st=won?lzx("won"):rev?lzx("inRev"):rej?lzx("stRechazado"):(id==="plat2"?lzx("progPlat",{n:Math.min(cur,g)}):(g===1?lzx("progSong1",{n:Math.min(cur,g)}):lzx("progSongs",{n:Math.min(cur,g),g})));
-    return `<div class="trc lztr${won?" lzwon":" lzlock"}"><span class="trico">${ic(icn)}</span><b>${E2(lzx(id))}</b><span class="mut">${E2(lzx(id+"d"))}</span>${won?"":`<div class="trp" aria-hidden="true"><i style="width:${pc}%"></i></div>`}<span class="mut lzst${won?" lzok":""}">${won?ic("check"):""}${E2(st)}</span></div>`;
+    return trVit(id,E2(lzx(id)),E2(lzx(id+"d")),`${won?"":`<span class="vtb" aria-hidden="true"><i style="width:${pc}%"></i></span>`}<span class="vte${won?" lzok":""}">${won?ic("check"):""}${E2(st)}</span>`,won?"":rev?"vtoff vtrev":"vtoff");
   }).join("")}</div>`;
 }
 function linkRow(e){
@@ -14294,7 +14298,7 @@ function primeraHTML(tx){
   let old=[];try{stInit();old=(typeof TROS!=="undefined"?TROS:[]).filter(([id])=>S.st.tr[id])}catch(e){}
   if(!old.length)return "";
   return `<h3 class="trh">${E2(lzx("primera"))}</h3><p class="mut trsub">${E2(lzx("primeraSub"))}</p>
-  <div class="trg" data-tex="${E2(tx)}">${old.map(([id,icn])=>`<div class="trc lztr lzwon"><span class="trico">${ic(icn)}</span><b>${E2(t("tr_"+id))}</b><span class="mut">${E2(t("trd_"+id))}</span></div>`).join("")}</div>`;
+  <div class="trg" data-tex="${E2(tx)}">${old.map(([id,icn])=>trVit(id,E2(t("tr_"+id)),E2(t("trd_"+id)))).join("")}</div>`;
 }
 function challengesHTML(tx){
   if(!ST.ctr.length)return "";
@@ -14302,7 +14306,7 @@ function challengesHTML(tx){
   <div class="trg" data-tex="${E2(tx)}">${ST.ctr.map(x=>{
     const tt=String(x.title||""),pre=lzx("challengeOne");
     const name=tt.toLowerCase().startsWith(pre.toLowerCase())?tt:(tt?pre+": "+tt:pre);
-    return `<div class="trc lztr lzwon"><span class="trico">${ic("flame")}</span><b>${E2(name)}</b></div>`;
+    return trVit("reto",E2(name));
   }).join("")}</div>`;
 }
 window.lzTrophiesHTML=function(tx){
