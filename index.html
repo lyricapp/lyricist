@@ -3878,7 +3878,7 @@ function setV(){
   C2.gen=()=>row("lang","language",`<label class="fl"><select data-c="lang">${LANGS.map((n,i)=>`<option value="${i}"${i===L?" selected":""}>${n}</option>`).join("")}</select></label><p class="mut">${["El de los menús y los botones.","For menus and buttons.","菜单和按钮的语言。","لغة القوائم والأزرار.","Untuk menu dan tombol.","Pour les menus et les boutons."][L]}</p>`)+row("wlang","wlang",`<label class="fl"><select data-c="wl"><option value=""${S.wl?"":" selected"}>${t("auto")}</option><option value="es"${S.wl==="es"?" selected":""}>Español</option><option value="en"${S.wl==="en"?" selected":""}>English</option></select></label><p class="mut">${["Con el que se buscan tus rimas.","Used to find your rhymes.","用于为你查找押韵。","تُستخدم للبحث عن قوافيك.","Dipakai untuk mencari rimamu.","Sert à trouver tes rimes."][L]}</p>`);
   C2.disp=()=>{const SMP=["Escribe aquí la primera línea de tu próximo tema.","Write the first line of your next track here.","在这里写下你下一首歌的第一句。","اكتب هنا أول سطر في أغنيتك القادمة.","Tulis baris pertama lagu berikutmu di sini.","Écris ici la première ligne de ton prochain morceau."][L]||"";
     return `<div class="dispv">`+row("theme","theme",`<div class="thm">${THEMES.map(k=>`<button class="thc${k===TH?" on":""}" data-a="settheme" data-v="${k}" data-th="${k}" aria-pressed="${k===TH}"><span class="thp"><i class="thg"></i><i class="thh"></i><i class="thl"></i><i class="thl s"></i><i class="thn"></i></span><b>${t(k)}</b></button>`).join("")}</div>`)
-    +row("text","textsize",`<div class="fsr">${[0,1,2,3].map(i=>`<button class="fsb${i===S.fs?" on":""}" data-a="fs" data-v="${i}" aria-pressed="${i===S.fs}"><span style="font-size:${[.8,.95,1.1,1.25][i]}rem">Aa</span></button>`).join("")}</div><p class="fsp">${esc(SMP)}</p>`)+(window.tacto&&tacto.hay?`<div class="card">${swR("vibon",tacto.on()?0:1,t("vibT"),"",tacto.on())}</div>`:"")+`</div>`};
+    +row("text","textsize",`<div class="fsr">${[0,1,2,3].map(i=>`<button class="fsb${i===S.fs?" on":""}" data-a="fs" data-v="${i}" aria-pressed="${i===S.fs}"><span style="font-size:${[.8,.95,1.1,1.25][i]}rem">Aa</span></button>`).join("")}</div><p class="fsp">${esc(SMP)}</p>`)+(window.tacto&&tacto.hay?`<div class="card">${swR("vibon",tacto.on()?0:1,t("vibT"),"",tacto.on())}</div>`:"")+(window.giro3d&&giro3d.hay?`<div class="card">${swR("giro","",giro3d.txt("t"),giro3d.txt("d"),giro3d.on())}</div>`:"")+`</div>`};
   C2.teclado=()=>window.lyricKb?lyricKb.panel():"";
   C2.play=()=>"";
   C2.tips=()=>{const T=TIP();return `<div class="card">${swR("tipon",T.on?0:1,t("tipOn"),"",!!T.on)}</div>`+(T.on?row("tiphow","tipHow",seg("tiphow",[["card",t("tipCard")],["notif",t("tipNotif")]],T.how))+row("tiph","tipHour",`<label class="fl"><input type="time" data-c="tiph" value="${esc(T.h)}"></label><p class="mut">${t("tipNote")}</p>`)+row("tipsz","tipSize",seg("tipsz",[["s",t("tipS")],["l",t("tipL")]],T.sz)):"")+`<div class="card">${tipCard(true)}</div>`};
@@ -15036,7 +15036,8 @@ const rest=(v,vy=0,op=false)=>{const a=pl.getBoundingClientRect().top;pl.style.t
   rest(x?dn:dn?!(dy<-R*.5||v<-.45):(dy>R*.5||v>.45),v)};
  addEventListener("pointerup",end,true);addEventListener("pointercancel",end,true);
  box.addEventListener("click",e=>{if(eat&&e.timeStamp-eat<350){eat=0;e.stopPropagation();e.preventDefault()}},true)}
-/* onda: hilos de cristal de color, como en la referencia */
+/* onda: láminas de luz dentro del cristal. Entre los hilos de color de siempre se tiende un haz de filamentos muy finos que se
+   abren y se cierran con el sonido; todo suma luz, como un holograma, y nada llega a tocar los bordes */
 const G={};const RIB=[
  {a:.34,c:1,o:2.2,v:.5,w:1.2,al:.42,gr:["#ffd9a8","#ffe9c9","#ffd7b0","#f6e3a8","#ffd9c0"]},
  {a:.8,c:1.13,o:.6,v:-.8,w:1.7,al:.9,gr:["#ff5a7a","#19c9c9","#ff3fd0","#ff6a50","#ff8a2a","#ffe14a","#c04dff","#22e6b0","#3f8bff","#ff3fd0"]},
@@ -15048,21 +15049,39 @@ drawW=function(){
   const g=c.getContext("2d");g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
   const mid=H/2,p=dur()?now()/dur():0,E=peaks.length>1?wenv().e[1]:null,N=Math.round(W/1.5),cy=Math.min(9.5,Math.max(6.6,W/23)),amp=H*.27;
   g.lineCap=g.lineJoin="round";
+  /* la luz se suma, salvo sobre fondo claro del todo: aquí siempre hay madera oscura debajo */
+  g.globalCompositeOperation="lighter";
+  /* lámina: ocho filamentos entre dos ondas que se cruzan; se ve el volumen del sonido, no solo su perfil */
+  {const A=RIB[2],B=RIB[1],M=Math.round(W/3.2),eu=new Float32Array(M+1),ya=new Float32Array(M+1),yb=new Float32Array(M+1);
+   for(let i=0;i<=M;i++){const u=i/M,e=E?E[Math.min(E.length-1,Math.floor(u*(E.length-1)))]:.12,tp=Math.min(1,Math.min(u,1-u)*7),near=Math.max(0,1-Math.abs(u-p)/.14);eu[i]=amp*1.22*tp*Math.min(1.25,(E?.55+.5*e:.14)*(1+lvl*1.6*near));
+    ya[i]=Math.sin(u*Math.PI*2*cy*A.c+A.o+wph*A.v)*eu[i];yb[i]=Math.sin(u*Math.PI*2*cy*.5+B.o+wph*B.v*.6)*eu[i]}
+   let gr=G[2];if(!gr){gr=G[2]=g.createLinearGradient(0,0,W,0);A.gr.forEach((k,j)=>gr.addColorStop(j/(A.gr.length-1),k))}
+   const P=new Path2D();for(let f=0;f<8;f++){const k=(f+.5)/8;for(let i=0;i<=M;i++){const x=2+i/M*(W-4),y=mid-(ya[i]*(1-k)+yb[i]*k)*(1-.25*k);i?P.lineTo(x,y):P.moveTo(x,y)}}
+   g.strokeStyle=gr;g.globalAlpha=.36;g.lineWidth=.55;g.stroke(P)}
   RIB.forEach((R,ri)=>{const P=new Path2D();
     for(let i=0;i<=N;i++){const u=i/N,x=2+u*(W-4),e=E?E[Math.min(E.length-1,Math.floor(u*(E.length-1)))]:.12,tp=Math.min(1,Math.min(u,1-u)*7),near=Math.max(0,1-Math.abs(u-p)/.14);
       const y=mid-Math.sin(u*Math.PI*2*cy*R.c+R.o+wph*R.v)*amp*R.a*tp*Math.min(1.25,(E?.55+.5*e:.14)*(1+lvl*1.6*near));i?P.lineTo(x,y):P.moveTo(x,y)}
     let gr=G[ri];if(!gr){gr=G[ri]=g.createLinearGradient(0,0,W,0);R.gr.forEach((k,j)=>gr.addColorStop(j/(R.gr.length-1),k))}
-    g.strokeStyle=gr;g.globalAlpha=R.al*.24;g.lineWidth=R.w*3.1;g.stroke(P);g.globalAlpha=R.al;g.lineWidth=R.w;g.stroke(P);
-    if(ri>1){g.save();g.translate(0,-.35);g.strokeStyle="#fff";g.globalAlpha=.5;g.lineWidth=R.w*.3;g.stroke(P);g.restore()}});
+    g.strokeStyle=gr;g.globalAlpha=R.al*.09;g.lineWidth=R.w*5;g.stroke(P);g.globalAlpha=R.al*.2;g.lineWidth=R.w*2.1;g.stroke(P);g.globalAlpha=R.al*.72;g.lineWidth=R.w*.6;g.stroke(P);
+    if(ri===2){g.strokeStyle="#fff";g.globalAlpha=.42;g.lineWidth=.5;g.stroke(P)}});
+  g.globalCompositeOperation="source-over";g.globalAlpha=1;
   /* lo que falta por sonar queda más tenue */
   if(dur()){g.globalCompositeOperation="destination-out";g.globalAlpha=.6;g.fillStyle="#000";g.fillRect(p*W,0,W,H);g.globalCompositeOperation="source-over";g.globalAlpha=1}
   {const r=abL[curId],D=dur();if(r&&D){const xa=r.a/D*W,xb=r.b!=null?r.b/D*W:null;
     if(xb!=null){g.globalCompositeOperation="destination-out";g.globalAlpha=.62;g.fillStyle="#000";g.fillRect(0,0,xa,H);g.fillRect(xb,0,W-xb,H);g.globalCompositeOperation="source-over";g.globalAlpha=1}
     g.font="700 10px -apple-system,system-ui,sans-serif";g.textAlign="center";g.textBaseline="middle";
     [["A",xa],["B",xb]].forEach(([c,x0])=>{if(x0==null)return;const x=Math.min(W-1,Math.max(1,x0)),bx=Math.min(W-7.5,Math.max(7.5,x));g.fillStyle="#ffc27a";g.fillRect(x-.8,7,1.6,H-7);g.beginPath();g.arc(bx,7.5,7.5,0,6.283);g.fill();g.fillStyle="#2a1608";g.fillText(c,bx,8)})}}
-  if(dur()){const x=Math.min(W-1,Math.max(1,p*W));let l=G.p;if(!l){l=G.p=g.createLinearGradient(0,0,0,H);[[0,"rgba(255,214,166,1)"],[.5,"rgba(255,172,112,.85)"],[1,"rgba(255,214,166,1)"]].forEach(z=>l.addColorStop(z[0],z[1]))}
-    g.globalAlpha=.3;g.fillStyle=l;g.fillRect(x-2.5,0,5,H);g.globalAlpha=1;g.fillRect(x-.7,0,1.4,H);
-    [1,H-1].forEach(y=>{const r=g.createRadialGradient(x,y,0,x,y,8);r.addColorStop(0,"rgba(255,236,206,.95)");r.addColorStop(1,"rgba(255,190,120,0)");g.fillStyle=r;g.fillRect(x-8,y-8,16,16)})}
+  /* en los dos extremos la luz se pierde dentro del cristal */
+  g.globalCompositeOperation="destination-out";[[0,18],[W,-18]].forEach(([x,q],i)=>{let e=G["e"+i];if(!e){e=G["e"+i]=g.createLinearGradient(x,0,x+q,0);e.addColorStop(0,"#000");e.addColorStop(.35,"rgba(0,0,0,.62)");e.addColorStop(1,"rgba(0,0,0,0)")}g.fillStyle=e;g.fillRect(Math.min(x,x+q),0,18,H)});g.globalCompositeOperation="source-over";
+  /* por dónde va: un haz que nace en la onda y se afina hacia arriba y hacia abajo hasta deshacerse. Crece con el sonido, pero
+     siempre acaba antes del borde: no hay corte porque la luz ya se ha apagado sola */
+  if(dur()){const x=Math.min(W-5,Math.max(5,p*W)),h=(H/2-3)*(.74+.26*Math.min(1,lvl*1.8));g.globalCompositeOperation="lighter";g.save();g.translate(x,mid);
+    /* halo: un círculo aplastado, así su caída es suave en todas direcciones */
+    let q=G.h;if(!q){q=G.h=g.createRadialGradient(0,0,0,0,0,1);[[0,.5],[.25,.26],[.55,.08],[1,0]].forEach(z=>q.addColorStop(z[0],`rgba(255,186,120,${z[1]})`))}
+    g.save();g.scale(Math.min(16,x-1,W-x-1),h);g.fillStyle=q;g.fillRect(-1,-1,2,2);g.restore();
+    /* filo: dos curvas que se juntan en punta */
+    let l=G.p;if(!l){l=G.p=g.createLinearGradient(0,-1,0,1);[[0,0],[.22,.35],[.5,1],[.78,.35],[1,0]].forEach(z=>l.addColorStop(z[0],`rgba(255,238,214,${z[1]})`))}
+    g.save();g.scale(1,h);g.fillStyle=l;g.beginPath();g.moveTo(0,-1);g.quadraticCurveTo(2.1,0,0,1);g.quadraticCurveTo(-2.1,0,0,-1);g.fill();g.restore();g.restore();g.globalCompositeOperation="source-over"}
   g.globalAlpha=1;
 };
 pst="";pUI();fit();
@@ -15139,6 +15158,7 @@ const s0=grpSpacer;grpSpacer=function(){if(!open)s0.apply(this,arguments)};
 <script src="./strikes.js"></script>
 <script src="./guia.js"></script>
 <script src="./afina.js"></script>
+<script src="./inclina.js"></script>
 <script defer src="./tacto.js"></script><script defer src="./teclado.js"></script>
 <script defer src="./umami-loader.js"></script>
 <script>
