@@ -10652,11 +10652,9 @@ window.bar=function(){
   const sig=NAV.map(n=>n?n[0]:"+").join(",");
   if(!nav||nav._sig!==sig){
     /* NAV puede sustituirse al arrancar (script 0.3.1): si cambia, se
-       reconstruyen los botones conservando la luz */
-    const lit=nav?nav.querySelector(".nlit"):null;
-    b.innerHTML=`<div class="barmenu"></div><nav class="nav"><i class="nclip" aria-hidden="true"><i class="nlit"></i></i>${NAV.map(n=>n?`<button class="nb1${n[0]==="artist"?" nbme":""}" data-a="tab" data-v="${n[0]}"><span></span></button>`:`<button class="plus" data-a="menu" aria-label="+"></button>`).join("")}</nav>`;
+       reconstruyen los botones */
+    b.innerHTML=`<div class="barmenu"></div><nav class="nav"><i class="nclip" aria-hidden="true">${NAV.map(n=>n?`<i class="nlit" data-l="${n[0]}"></i>`:"").join("")}</i>${NAV.map(n=>n?`<button class="nb1${n[0]==="artist"?" nbme":""}" data-a="tab" data-v="${n[0]}"><span></span></button>`:`<button class="plus" data-a="menu" aria-label="+"></button>`).join("")}</nav>`;
     nav=b.querySelector(".nav");nav._sig=sig;
-    if(lit){const nl=nav.querySelector(".nlit");if(nl)nl.replaceWith(lit)}
   }
   nav.style.display="";
   const mb=b.querySelector(".barmenu");
@@ -10680,16 +10678,11 @@ window.bar=function(){
 };
 /* Perfil con tu foto, como en las redes */
 const meIc=()=>`<i class="nbav">${avIn((S.artist||{}).photo,(S.artist||{}).name||"",ic("user"))}</i>`;
-/* Luz que se desliza detrás del cristal hasta la sección activa */
-let litX=null;
-function placeLit(){const nav=document.querySelector("#bar .nav");if(!nav)return;const L=nav.querySelector(".nlit"),on=nav.querySelector(".nb1.on");if(!L)return;
-  if(!on){L.style.opacity="0";return}
-  const x=on.offsetLeft+on.offsetWidth/2;
-  if(litX==null||RMQ.matches){L.style.transition="none";L.style.setProperty("--lx",x+"px");L.style.opacity="1";litX=x;return}
-  L.style.transition="none";L.style.setProperty("--lx",litX+"px");L.style.opacity="1";void L.offsetWidth;
-  L.style.transition="";if(x!==litX){L.style.willChange="transform";setTimeout(()=>{if(L.isConnected)L.style.willChange=""},600)}L.style.setProperty("--lx",x+"px");litX=x}
-addEventListener("resize",()=>{litX=null;placeLit()});
-document.addEventListener("transitionend",e=>{if(e.target.classList&&e.target.classList.contains("nlit"))e.target.style.willChange=""});
+/* Cada botón tiene su lamparita detrás del cristal. Al cambiar de sección una se apaga despacio y la otra se enciende: la luz no viaja
+   y solo cambia de opacidad, que es lo más barato de pintar */
+function placeLit(){const nav=document.querySelector("#bar .nav");if(!nav)return;
+  nav.querySelectorAll(".nlit").forEach(l=>{const b=nav.querySelector(`.nb1[data-v="${l.dataset.l}"]`);if(!b)return;const x=b.offsetLeft+b.offsetWidth/2;if(x&&l._x!==x){l._x=x;l.style.left=x+"px"}l.classList.toggle("luce",b.classList.contains("on"))})}
+addEventListener("resize",placeLit);
 /* Explorar como pestaña: la barra queda por encima del explorador */
 const sync=()=>{const on=expOpen()&&!document.querySelector(OVL);const was=document.body.classList.contains("exon");document.body.classList.toggle("exon",on);if(on!==was||expOpen()!==sync.e){sync.e=expOpen();if(V.name!=="song")bar()}};
 new MutationObserver(sync).observe(document.body,{childList:true,attributes:true,attributeFilter:["hidden"],subtree:true});
@@ -15036,6 +15029,9 @@ const rest=(v,vy=0,op=false)=>{const a=pl.getBoundingClientRect().top;pl.style.t
   rest(x?dn:dn?!(dy<-R*.5||v<-.45):(dy>R*.5||v>.45),v)};
  addEventListener("pointerup",end,true);addEventListener("pointercancel",end,true);
  box.addEventListener("click",e=>{if(eat&&e.timeStamp-eat<350){eat=0;e.stopPropagation();e.preventDefault()}},true)}
+/* las fotos del rack y del labio se cargan antes de hacer falta: así nunca aparecen a medio vestir */
+{const G={},f=()=>{const c=getComputedStyle(document.documentElement);["--mqrack","--mqrep","--mqbar"].map(v=>(c.getPropertyValue(v).match(/tex-[a-z]+-v\d+\.webp/)||[])[0]).concat(["luz","aro","mando","sok","vent","barluzc","repluzc"].map(n=>`tex-mq${n}-v${/.luz/.test(n)?2:1}.webp`)).forEach(u=>{if(u&&!G[u]){const i=G[u]=new Image;i.src="./"+u;i.decode&&i.decode().catch(()=>{})}})};
+ setTimeout(f,1200);new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})}
 /* onda: láminas de luz dentro del cristal. Entre los hilos de color de siempre se tiende un haz de filamentos muy finos que se
    abren y se cierran con el sonido; todo suma luz, como un holograma, y nada llega a tocar los bordes */
 const G={};const RIB=[

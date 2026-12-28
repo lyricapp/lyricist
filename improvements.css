@@ -5266,31 +5266,50 @@ html.lite:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h
 /* === La máquina: piezas modeladas en 3D === */
 /* Reproductor, barra y rack son un mismo equipo, modelado y fotografiado en 3D (Blender) con la misma luz de estudio: marco de metal
    pulido, nogal y cristal curvado. Van en dos fotos: debajo la madera y el cromo; por delante de los iconos, los reflejos del cristal. Cada foto se corta en nueve partes: las esquinas no se deforman nunca. */
-:root{--mqrep:url(tex-mqreposc-v1.webp);--mqbar:url(tex-mqbarosc-v1.webp);--mqrack:url(tex-mqrackosc-v1.webp);--tinta:#24110699;--mqsom:2px 5px 7px -2px rgba(0,0,0,.45),6px 14px 20px -9px rgba(0,0,0,.5)}
-:root[data-theme="light"]{--mqrep:url(tex-mqrepcla-v1.webp);--mqbar:url(tex-mqbarcla-v1.webp);--mqrack:url(tex-mqrackcla-v1.webp);--mqsom:1px 2px 3px rgba(66,30,8,.4),4px 9px 14px -6px rgba(66,30,8,.5)}
-:root[data-theme="gray"]{--mqrep:url(tex-mqrepgri-v1.webp);--mqbar:url(tex-mqbargri-v1.webp);--mqrack:url(tex-mqrackgri-v1.webp)}
+:root{--mqrep:url(tex-mqreposc-v2.webp);--mqbar:url(tex-mqbarosc-v2.webp);--mqrack:url(tex-mqrackosc-v2.webp);--tinta:#24110699;--mqsom:2px 5px 7px -2px rgba(0,0,0,.45),6px 14px 20px -9px rgba(0,0,0,.5)}
+:root[data-theme="light"]{--mqrep:url(tex-mqrepcla-v2.webp);--mqbar:url(tex-mqbarcla-v2.webp);--mqrack:url(tex-mqrackcla-v2.webp);--mqsom:1px 2px 3px rgba(66,30,8,.4),4px 9px 14px -6px rgba(66,30,8,.5)}
+:root[data-theme="gray"]{--mqrep:url(tex-mqrepgri-v2.webp);--mqbar:url(tex-mqbargri-v2.webp);--mqrack:url(tex-mqrackgri-v2.webp)}
 /* barra */
 html:root[data-theme] body #bar:not(#_a):not(#_b) .nav{background:none!important;box-shadow:var(--mqsom)!important}
 #bar .nclip::before,.lqp::before,.mqluz,.bt::before{content:"";position:absolute;inset:0;box-sizing:border-box;border:solid transparent;pointer-events:none}
-#bar .nclip::before,#bar .mqluz{border-width:30px;border-image:var(--mqbar) 120 fill/30px stretch}
+#bar .nclip::before,#bar .mqluz{border-radius:26px;border-width:30px;border-image:var(--mqbar) 120 fill/30px stretch}
 #bar .nclip::before{border-radius:26px;background:linear-gradient(90deg,var(--b1),var(--b2) 45%,var(--b3)) border-box}
-#bar .nav .nlit{z-index:1}
-html:root[data-theme] body #bar:not(#_a):not(#_b) .nav::after{border:30px solid transparent;border-image:url(tex-mqbarluzc-v1.webp) 120 fill/30px stretch}
-#lqlip:not(#_a):not(#_b)::after{border:30px solid transparent;border-image:url(tex-mqbarluzc-v1.webp) 120 fill/30px stretch}
-#lqlip:not(#_a):not(#_b)::before{content:"";position:absolute;inset:0;border:30px solid transparent;border-image:var(--mqbar) 120/30px stretch}
+/* luz de lo que está encendido: una lamparita cálida modelada en 3D entre el cristal y la madera. Quieta: ilumina la veta y se
+   apaga sola hacia los lados. Se distingue del fondo por claridad, no por tamaño */
+#bar .nav .nlit{z-index:1;width:132px;height:132px;margin:-76.5px 0 0 -66px;transform:none;opacity:0;transition:opacity .7s cubic-bezier(.4,0,.3,1);background:url(tex-mqluz-v1.webp) 0 0/100% 100% no-repeat}
+#bar .nav .nlit.luce{opacity:1;transition-duration:.55s}
+/* el icono se templa a la vez que su lámpara */
+#bar .nav .nb1,#bar .nav .nb1 span{transition:color .55s ease,opacity .3s ease}
+#bar:not(#_a) .nav .nb1>svg{transition:color .55s ease,fill-opacity .55s ease,filter .55s ease}
+#bar .nav .nb1.nb1[data-v="home"]>svg.i{fill:currentColor;fill-opacity:0}
+#bar .nav .nb1.nb1.on[data-v="home"]>svg.i{fill-opacity:1}
+#bar .nav .nb1.on{color:#fffaf0}
+#bar:not(#_a) .nav .nb1.on>svg{color:#fffaf0;filter:drop-shadow(1px 2px 1.2px rgba(60,20,0,.45)) drop-shadow(0 0 6px rgba(255,214,150,.9))}
+#player.lqd .lqkeys button{isolation:isolate}
+#player.lqd:not(#_a) .lqkeys button::before{content:"";position:absolute;left:50%;top:50%;z-index:-1;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .6s cubic-bezier(.4,0,.3,1);background:url(tex-mqluz-v1.webp) 0 0/100% 100% no-repeat}
+#player.lqd:not(#_a) .lqkeys button.on::before,#player.lqd.open:not(#_a) #lqmore::before,#player.lqd.playing:not(#_a) #lqplay::before{opacity:1}
+html:root[data-theme] body #bar:not(#_a):not(#_b) .nav::after{border:30px solid transparent;border-image:url(tex-mqbarluzc-v2.webp) 120 fill/30px stretch}
+/* el labio que recoge el reproductor lleva solo su canto de cromo y el reflejo, nunca madera: los iconos y el nombre se ven siempre.
+   Mientras se mueve, el reflejo va con él y el de la barra se guarda */
+#lqlip:not(#_a):not(#_b)::before{content:"";position:absolute;inset:0;box-sizing:border-box;border:30px solid transparent;border-radius:26px;border-image:url(tex-mqaro-v1.webp) 120/30px stretch}
+#lqlip:not(#_a):not(#_b)::after{border:30px solid transparent;border-radius:26px;border-image:url(tex-mqbarluzc-v2.webp) 120 fill/30px stretch}
+html:root[data-theme] body.lqmv #bar:not(#_a):not(#_b) .nav::after,body.lqmv #bar .mqluz{-webkit-clip-path:inset(30px 0 0);clip-path:inset(30px 0 0)}
+html:root[data-theme] body #bar:not(#_a):not(#_b) .nav.nav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* reproductor */
 html:root body #player.lqd:not(.bub):not(#_a):not(#_b):not(#_c){box-shadow:var(--mqsom)!important}
 html:root body:not(.nonav) #player.lqd:not(.bub):not(#_a):not(#_b):not(#_c){box-shadow:2px 4px 5px -2px rgba(0,0,0,.45)!important}
 #player.lqd:not(.bub):not(#_a):not(#_b)::after,#player.lqd:not(.bub):not(#_a)::before{content:none!important}
-html:root .lqp.lqp.lqp::after{border-radius:0;background:none;border:34px solid transparent;border-image:url(tex-mqrepluzc-v1.webp) 136 fill/34px stretch;z-index:4}
-html:root .lqp.lqp.lqp::before,.lqp .mqluz{border-radius:0;border-width:34px;border-image:var(--mqrep) 136 fill/34px stretch}
+/* Safari no pinta la foto de un borde transparente de esquinas rectas: todas las piezas llevan radio, aunque la foto ya sea redonda */
+html:root .lqp.lqp.lqp::after{border-radius:26px;background:none;border:34px solid transparent;border-image:url(tex-mqrepluzc-v2.webp) 136 fill/34px stretch;z-index:4}
+html:root .lqp.lqp.lqp::before,.lqp .mqluz{border-radius:26px;border-width:34px;border-image:var(--mqrep) 136 fill/34px stretch}
 /* debajo de cada foto queda su color liso: si la foto tarda, la pieza ya está entera */
 html:root .lqp.lqp.lqp::before{border-radius:26px;background:linear-gradient(104deg,var(--q1),var(--q2) 40%,var(--q2) 62%,var(--q4)) border-box;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 /* los iconos flotan dentro del cristal: su sombra cae sobre la madera, algo más abajo, y el reflejo les pasa por delante */
 #player.lqd:not(#_a) .lqp .lqkeys svg,.lqp #lqhide svg{filter:drop-shadow(1px 3px 1.6px rgba(12,4,0,.55))}
-#player.lqd.playing:not(#_a) .lqp #lqplay svg{filter:drop-shadow(1px 3px 1.6px rgba(12,4,0,.55)) drop-shadow(0 0 7px rgba(255,190,110,.8))}
+#player.lqd:not(#_a) .lqp .lqkeys button.on svg,#player.lqd.open:not(#_a) .lqp #lqmore svg,#player.lqd.playing:not(#_a) .lqp #lqplay svg{filter:drop-shadow(1px 3px 1.6px rgba(12,4,0,.55)) drop-shadow(0 0 6px rgba(255,214,150,.85))}
 .lqp .lqhd{text-shadow:.5px 1.5px 1px rgba(12,4,0,.5)}
-#bar:not(#_a) .nav :is(.nb1>svg,.plus>svg){filter:drop-shadow(1px 2.5px 1.4px rgba(12,4,0,.5))}
+#bar:not(#_a) .nav .plus>svg{filter:drop-shadow(1px 2.5px 1.4px rgba(12,4,0,.5))}
+#bar:not(#_a) .nav .nb1:not(.on)>svg{filter:drop-shadow(1px 2.5px 1.4px rgba(12,4,0,.5)) drop-shadow(0 0 6px rgba(255,214,150,0))}
 /* rack */
 html:root .bt.bt.bt{background:none;box-shadow:2px 5px 8px -3px rgba(0,0,0,.5);border-radius:14px}
 html:root .bt.bt::before{inset:0;width:auto;height:auto;margin:0;rotate:none;z-index:-1;background:linear-gradient(180deg,var(--rk1),var(--rk2) 55%,var(--rk3)) border-box;box-shadow:none;border-radius:14px;border-width:14px 24px;border-image:var(--mqrack) 56 96 fill/14px 24px stretch}
@@ -5300,7 +5319,7 @@ html:root .bt .knb.knb::after{content:none}
 html:root .bt .knb>i::before{top:2.5px;height:8px;width:2px;margin-left:-1px}
 html:root .bt .rkb.on .knb>i::before{background:#fff4e0;box-shadow:0 0 5px 1px var(--rkl)}
 html:root .bt .scr.scr{isolation:isolate;background:radial-gradient(120% 130% at 50% 120%,color-mix(in srgb,var(--rkl) 11%,transparent),transparent 70%);box-shadow:none}
-html:root .bt .scr.scr::before{content:"";position:absolute;inset:0;z-index:-1;box-sizing:border-box;border:10px solid transparent;border-image:url(tex-mqvent-v1.webp) 40 fill/10px stretch;pointer-events:none}
+html:root .bt .scr.scr::before{content:"";position:absolute;inset:0;z-index:-1;box-sizing:border-box;border:10px solid transparent;border-radius:8px;border-image:url(tex-mqvent-v1.webp) 40 fill/10px stretch;pointer-events:none}
 html:root .bt .sok.sok{background:none;box-shadow:none;position:relative;isolation:isolate}
 html:root .bt .sok.sok::before{content:"";position:absolute;inset:-12.5%;z-index:-1;background:url(tex-mqsok-v1.webp) 0 0/100% 100% no-repeat;pointer-events:none}
 /* Movimiento 3D (opcional, inclina.js): dos fotos más de cada pieza, con el foco a cada lado, que se cruzan con la inclinación */
@@ -5311,9 +5330,9 @@ html.mqgiro:root body #player.lqd.lqd:not(.bub):not(#_a):not(#_b):not(#_c):not(#
 html.mqgiro:root body .lqp.lqp.lqp.lqp{border-radius:26px;box-shadow:2px 4px 5px -2px rgba(0,0,0,.45)!important}
 html.mqgiro:root .lqp.lqp.lqp::after,html.mqgiro:root[data-theme] body #bar:not(#_a):not(#_b) .nav::after{content:none!important}
 .mqgiro :is(.lqp,.nav){will-change:transform}
-.lqp .mqluz.mq-c{border-image-source:url(tex-mqrepluzc-v1.webp)}
-.lqp .mqluz.mq-i{border-image-source:url(tex-mqrepluzi-v1.webp)}
-.lqp .mqluz.mq-d{border-image-source:url(tex-mqrepluzd-v1.webp)}
-#bar .mqluz.mq-c{border-image-source:url(tex-mqbarluzc-v1.webp)}
-#bar .mqluz.mq-i{border-image-source:url(tex-mqbarluzi-v1.webp)}
-#bar .mqluz.mq-d{border-image-source:url(tex-mqbarluzd-v1.webp)}
+.lqp .mqluz.mq-c{border-image-source:url(tex-mqrepluzc-v2.webp)}
+.lqp .mqluz.mq-i{border-image-source:url(tex-mqrepluzi-v2.webp)}
+.lqp .mqluz.mq-d{border-image-source:url(tex-mqrepluzd-v2.webp)}
+#bar .mqluz.mq-c{border-image-source:url(tex-mqbarluzc-v2.webp)}
+#bar .mqluz.mq-i{border-image-source:url(tex-mqbarluzi-v2.webp)}
+#bar .mqluz.mq-d{border-image-source:url(tex-mqbarluzd-v2.webp)}

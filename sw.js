@@ -1,4 +1,4 @@
-const C="lyricist-0.3.9-308";
+const C="lyricist-0.3.9-309";
 /* Archivos con versión en el nombre (fonts-v1.css, tex-…-v1.webp): su contenido no cambia nunca,
    así que se conservan al publicar. Si uno cambia, debe estrenar nombre (v2). */
 const F="lyricist-fijos",FIJO=/\/(fonts-v\d+\.css|tex-[a-z]+-v\d+\.webp)$/;
