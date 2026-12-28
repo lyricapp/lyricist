@@ -711,7 +711,7 @@ begin
     for i in select id from public.private_collab_ideas where collab_id = p_id and voto loop perform public.pc_idea_mira(i); end loop;
     perform public.pc_avisa1(p_id, p_user, 'pc_perm', me, c.title);
   end if;
-  update public.private_collabs set updated_at = now(), comentarios_at = clock_timestamp() where id = p_id;
+  update public.private_collabs set updated_at = now() where id = p_id;
   return p_permiso;
 end;
 $$;

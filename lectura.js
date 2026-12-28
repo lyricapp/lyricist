@@ -31,7 +31,10 @@ window.pantalla=()=>!!wl;
    tamaño de esa hoja, igual que los botones de Texto. El verso bajo los dedos no se mueve de su sitio. */
 const LS="lyricist-letra",MIN=.8,MAX=2,R=document.documentElement;
 /* hojas antiguas o de copias sin tamaño guardado: el mínimo de la app */
-const hoja=()=>Math.max(16,+sheet().style.size||16);
+const solo=()=>{const x=document.getElementById("ta");return!!x&&x.classList.contains("ro")};
+/* quien no escribe en una colaboración solo cambia lo que ve en este móvil */
+window.ROZ={};
+const hoja=()=>Math.max(16,solo()&&ROZ[sheet().id]||+sheet().style.size||16);
 const lim=(x,a,b)=>Math.min(b,Math.max(a,x));
 let z=1;try{z=lim(+localStorage.getItem(LS)||1,MIN,MAX)}catch(e){}
 const pon=v=>{z=v;R.style.setProperty("--lz",v.toFixed(3))};if(z!==1)pon(z);
@@ -59,7 +62,7 @@ document.addEventListener("touchmove",e=>{
   if(!g.on){if(Math.abs(r-1)<.06)return;g.on=1;g.d*=r;return}
   const v=g.ed?Math.round(lim(g.z0*r,16,36)):Math.round(lim(g.z0*r,MIN,MAX)*50)/50;
   if(v===(g.ed?hoja():z))return;
-  if(g.ed){sheet().style.size=v;g.cab=1;styleTA();rotulo(v)}else{pon(v);rotulo(Math.round(v*100)+" %")}
+  if(g.ed){if(solo())ROZ[sheet().id]=v;else{sheet().style.size=v;g.cab=1}styleTA();rotulo(v)}else{pon(v);rotulo(Math.round(v*100)+" %")}
   if(!g.ed&&v===1||v===(g.ed?36:MAX)||v===(g.ed?16:MIN))hap("paso");
   if(g.k.matches(".lyr"))g.k._mk=g.k._p=g.k._y=null;
   if(g.k.matches(".krk")&&!g.k.matches(".ksta")){const i=[...g.k.children].find(x=>x.tagName==="I"),y=i&&(i.querySelector(".lk1")||i.firstElementChild);
