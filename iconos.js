@@ -47,7 +47,7 @@ const cod=k=>I[k]?k:VIEJOS[k]||"mega",lng=()=>{const n=S.lang|0;return n>=0&&n<6
 const nom=k=>{const a=I[cod(k)][2].split("|");return a[lng()]||a[0]};
 const aic=k=>{const d=I[cod(k)];return `<svg class="mj aic" style="--mc:${d[0]};--m2:${d[1]}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d[3]}</svg>`};
 const TT=["Elige un icono","Choose an icon","选择图标","اختر أيقونة","Pilih ikon","Choisis une icône"];
-window.aic=aic;
+window.aic=aic;window.aicCol=k=>`--mc:${I[cod(k)][0]};--m2:${I[cod(k)][1]}`;
 window.aicCampo=k=>{k=cod(k);return `<input type="hidden" id="adf-icono" value="${k}"><button type="button" class="aicb" data-a="adicopen" aria-haspopup="dialog">${aic(k)}<b>${esc(nom(k))}</b>${ic("down")}</button>`};
 window.aicModal=m=>{const c=cod((document.getElementById("adf-icono")||{}).value);
   m.innerHTML=`<div class="sheet moodsh aicsh"><div class="moodhd"><b>${TT[lng()]}</b><button class="mooda" data-a="mclose" aria-label="×">${ic("x")}</button></div><div class="mgr">${Object.keys(I).map((k,i)=>`<button class="mood${k===c?" on":""}" style="--rc:${I[k][0]};--mc:${I[k][0]};--i:${i%8}" data-a="adicset" data-v="${k}" aria-pressed="${k===c}"><span class="av">${aic(k)}</span><small class="t">${esc(nom(k))}</small></button>`).join("")}</div></div>`;

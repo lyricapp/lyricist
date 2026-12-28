@@ -9256,8 +9256,8 @@ function adPaint(){waPaint();const slot=document.getElementById("expad");if(!slo
   if(!ad){if(slot.innerHTML)slot.innerHTML="";return}
   const cur=slot.querySelector(".adcard");
   if(cur&&cur.dataset.adid===String(ad.id)&&!cur.classList.contains("out"))return;
-  const go=ad.boton?`<button class="adgo" data-adgo="1">${esc(ad.boton)}</button>`:"";
-  slot.innerHTML=`<div class="adcard" data-adid="${esc(ad.id)}"><span class="adhs">${aic(ad.icono)}</span><div class="adbd"><b>${esc(ad.titulo)}</b><p>${esc(ad.texto)}</p>${go}<span class="adgrab"></span></div><button class="adx" data-adx="1" aria-label="${esc(adx("adClose"))}">${ic("x")}</button></div>`;
+  const go=ad.boton?`<button class="adgo" data-adgo="1"><span>${esc(ad.boton)}</span>${ic("next","flip")}</button>`:"";
+  slot.innerHTML=`<div class="adcard" style="${aicCol(ad.icono)}" data-adid="${esc(ad.id)}"><span class="adhs">${aic(ad.icono)}</span><div class="adbd"><b dir="auto">${esc(ad.titulo)}</b><p dir="auto">${esc(ad.texto)}</p>${go}<span class="adgrab"></span></div><button class="adx" data-adx="1" aria-label="${esc(adx("adClose"))}">${ic("x")}</button></div>`;
   const gb=slot.querySelector("[data-adgo]");if(gb)gb.onclick=()=>adGo(ad);
   const xb=slot.querySelector("[data-adx]");if(xb)xb.onclick=()=>adDismiss(ad.id,slot.querySelector(".adcard"))}
 function adDismiss(id,el){adOffLoad();AD.off.add(id);adOffSave();
