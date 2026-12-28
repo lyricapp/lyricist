@@ -4587,11 +4587,12 @@ html:root[data-theme="light"] body[data-view="artist"] .pfg :is(.sar,.sah b){col
 @media (prefers-reduced-motion:reduce){.tpl{transition:none}.tpl:active{transform:none}}
 
 /* === Fundidos en lugar de cortes === el contenido no termina a filo en ningún borde: abajo se desenfoca y se disuelve en
-   el fondo antes de llegar a la barra; arriba se disuelve bajo la cabecera: está puesto desde el
-   primer píxel de desplazamiento y, al volver arriba del todo, se atenúa muy despacio. Entra también poco a poco, sin que se note.
+   el fondo antes de llegar a la barra; arriba se disuelve bajo la cabecera.
    --fh: altura desde la que el fondo ya tapa (barra, o media pieza del reproductor si está abierto). */
 /* --fl y --fb: largo del fundido arriba y abajo; --fz: desenfoque. En claro, más leves: el blanco sobre las tarjetas pesa más */
-html{--fl:22px;--fb:24px;--fz:7px}html:root[data-theme="light"]{--fl:13px;--fb:10px;--fz:4px}
+/* todo sale de --dis, la distancia de la pared (1 lejos: oscuro y gris; .5 cerca: claro): cuanto más lejos, más largo y
+   más blando el fundido, igual que las sombras (ver «Planos») */
+html{--dis:1;--fl:calc(4px + 18px*var(--dis));--fb:calc(28px*var(--dis) - 4px);--fz:calc(1px + 6px*var(--dis))}html:root[data-theme="light"]{--dis:.5}
 body{--fh:var(--nv,84px)}
 body.lqon{--fh:calc(var(--nv,84px) + var(--ph,122px) / 2 - var(--lqOv,18px))}
 body.lqon.lqrest:not(.nonav){--fh:calc(var(--lqb,8px) + var(--ph,122px) / 2)}
@@ -4602,17 +4603,27 @@ html:root:root body:not(#_a) #bar::before{top:calc(var(--fullh,100lvh)*-.14)!imp
  -webkit-clip-path:none!important;clip-path:none!important;-webkit-mask-image:linear-gradient(to top,rgba(0,0,0,1) calc(var(--fh) - 34px + (34px + var(--fb))*0),rgba(0,0,0,0.95) calc(var(--fh) - 34px + (34px + var(--fb))*0.16),rgba(0,0,0,0.78) calc(var(--fh) - 34px + (34px + var(--fb))*0.34),rgba(0,0,0,0.5) calc(var(--fh) - 34px + (34px + var(--fb))*0.52),rgba(0,0,0,0.22) calc(var(--fh) - 34px + (34px + var(--fb))*0.72),rgba(0,0,0,0.06) calc(var(--fh) - 34px + (34px + var(--fb))*0.88),rgba(0,0,0,0) calc(var(--fh) - 34px + (34px + var(--fb))*1));mask-image:linear-gradient(to top,rgba(0,0,0,1) calc(var(--fh) - 34px + (34px + var(--fb))*0),rgba(0,0,0,0.95) calc(var(--fh) - 34px + (34px + var(--fb))*0.16),rgba(0,0,0,0.78) calc(var(--fh) - 34px + (34px + var(--fb))*0.34),rgba(0,0,0,0.5) calc(var(--fh) - 34px + (34px + var(--fb))*0.52),rgba(0,0,0,0.22) calc(var(--fh) - 34px + (34px + var(--fb))*0.72),rgba(0,0,0,0.06) calc(var(--fh) - 34px + (34px + var(--fb))*0.88),rgba(0,0,0,0) calc(var(--fh) - 34px + (34px + var(--fb))*1))}
 body:not(.nonav) #bar::after,body.lqon #bar::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--fh) + 46px);z-index:-1;pointer-events:none;
  -webkit-backdrop-filter:blur(var(--fz));backdrop-filter:blur(var(--fz));-webkit-mask-image:linear-gradient(to top,rgba(0,0,0,1) calc(var(--fh) - 20px + (30px + var(--fb))*0),rgba(0,0,0,0.95) calc(var(--fh) - 20px + (30px + var(--fb))*0.16),rgba(0,0,0,0.78) calc(var(--fh) - 20px + (30px + var(--fb))*0.34),rgba(0,0,0,0.5) calc(var(--fh) - 20px + (30px + var(--fb))*0.52),rgba(0,0,0,0.22) calc(var(--fh) - 20px + (30px + var(--fb))*0.72),rgba(0,0,0,0.06) calc(var(--fh) - 20px + (30px + var(--fb))*0.88),rgba(0,0,0,0) calc(var(--fh) - 20px + (30px + var(--fb))*1));mask-image:linear-gradient(to top,rgba(0,0,0,1) calc(var(--fh) - 20px + (30px + var(--fb))*0),rgba(0,0,0,0.95) calc(var(--fh) - 20px + (30px + var(--fb))*0.16),rgba(0,0,0,0.78) calc(var(--fh) - 20px + (30px + var(--fb))*0.34),rgba(0,0,0,0.5) calc(var(--fh) - 20px + (30px + var(--fb))*0.52),rgba(0,0,0,0.22) calc(var(--fh) - 20px + (30px + var(--fb))*0.72),rgba(0,0,0,0.06) calc(var(--fh) - 20px + (30px + var(--fb))*0.88),rgba(0,0,0,0) calc(var(--fh) - 20px + (30px + var(--fb))*1))}
-html:root:root[data-theme] body:not(#_a) :is(.hd,.eh,.gfix.on,#expv .exhd):not(.gfix.on *):not(.stk *)::before{content:""!important;display:block!important;position:absolute!important;inset:0 0 calc(-1*var(--fl)) 0!important;
- height:auto!important;z-index:-1;pointer-events:none;border:0!important;border-radius:0!important;opacity:0;transition:opacity 2.8s cubic-bezier(.45,0,.55,1);
- background:var(--ubG),var(--bgtop)!important;background-size:var(--ubS)!important;background-position:var(--ubP)!important;background-blend-mode:var(--ubB)!important;
- -webkit-mask-image:linear-gradient(to top,rgba(0,0,0,0) calc(var(--fl)*0),rgba(0,0,0,0.04) calc(var(--fl)*0.16),rgba(0,0,0,0.16) calc(var(--fl)*0.34),rgba(0,0,0,0.4) calc(var(--fl)*0.54),rgba(0,0,0,0.7) calc(var(--fl)*0.74),rgba(0,0,0,0.92) calc(var(--fl)*0.9),rgba(0,0,0,1) calc(var(--fl)*1));mask-image:linear-gradient(to top,rgba(0,0,0,0) calc(var(--fl)*0),rgba(0,0,0,0.04) calc(var(--fl)*0.16),rgba(0,0,0,0.16) calc(var(--fl)*0.34),rgba(0,0,0,0.4) calc(var(--fl)*0.54),rgba(0,0,0,0.7) calc(var(--fl)*0.74),rgba(0,0,0,0.92) calc(var(--fl)*0.9),rgba(0,0,0,1) calc(var(--fl)*1))}
-html:root:root[data-theme].sc body:not(#_a) #app :is(.hd,.eh,.gfix.on):not(.gfix.on *):not(.stk *)::before,html:root:root[data-theme] body:not(#_a) #expv.sc .exhd::before{opacity:1!important;transition:opacity .6s cubic-bezier(.3,0,.3,1)!important}
-/* pantallas completas: la cabecera es una cápsula; el fundido ocupa todo el ancho por detrás */
-html:root:root[data-theme] body:not(#_a) :is(.xov,#pcxv) .pvin>.pubtop{overflow:visible;background:none!important}
-html:root:root[data-theme] body:not(#_a) :is(.xov,#pcxv).sc .pvin>.pubtop::before{opacity:1!important;transition:opacity .6s cubic-bezier(.3,0,.3,1)!important}
-html:root:root[data-theme] body:not(#_a) :is(.xov,#pcxv) .pvin>.pubtop::before{content:""!important;display:block!important;position:absolute!important;inset:-60px -40px calc(-1*var(--fl))!important;height:auto!important;z-index:-1;pointer-events:none;border:0!important;border-radius:0!important;opacity:0;transition:opacity 2.8s cubic-bezier(.45,0,.55,1);
- background:var(--ubG),var(--bgtop)!important;background-size:var(--ubS)!important;background-position:var(--ubP)!important;background-blend-mode:var(--ubB)!important;
- -webkit-mask-image:linear-gradient(to top,rgba(0,0,0,0) calc(var(--fl)*0),rgba(0,0,0,0.04) calc(var(--fl)*0.16),rgba(0,0,0,0.16) calc(var(--fl)*0.34),rgba(0,0,0,0.4) calc(var(--fl)*0.54),rgba(0,0,0,0.7) calc(var(--fl)*0.74),rgba(0,0,0,0.92) calc(var(--fl)*0.9),rgba(0,0,0,1) calc(var(--fl)*1));mask-image:linear-gradient(to top,rgba(0,0,0,0) calc(var(--fl)*0),rgba(0,0,0,0.04) calc(var(--fl)*0.16),rgba(0,0,0,0.16) calc(var(--fl)*0.34),rgba(0,0,0,0.4) calc(var(--fl)*0.54),rgba(0,0,0,0.7) calc(var(--fl)*0.74),rgba(0,0,0,0.92) calc(var(--fl)*0.9),rgba(0,0,0,1) calc(var(--fl)*1))}
+/* Cabeceras transparentes: ninguna lleva fondo propio, se ve la pared. Lo que sube por debajo se disuelve en un único velo
+   (#velo), que es la misma pared en el mismo sitio y vive fuera de las pantallas: no se vuelve a crear ni cambia de tono al
+   pasar de un apartado a otro o de modo. Su opacidad sigue al dedo en los primeros píxeles (index.html, «Velo»). */
+html:root:root[data-theme] body:not(#_a) :is(.hd,.eh,.gfix.on,.stk,#expv .exhd,.pvin>.pubtop,.evov .pubtop){background:none!important}
+html:root:root[data-theme] body:not(#_a) :is(.hd,.eh,.gfix.on,.stk):is(::before,::after){content:none!important;display:none!important}
+.gsp{visibility:hidden!important}/* solo guarda el sitio de la cabecera */
+#velo{position:fixed;top:0;left:0;right:0;height:calc(var(--hb,0px) + var(--fl));z-index:11;pointer-events:none;opacity:0;background:var(--ubG),var(--bgtop)!important;background-size:var(--ubS)!important;background-position:var(--ubP)!important;background-blend-mode:var(--ubB)!important;
+ -webkit-mask-image:linear-gradient(to top,rgba(0,0,0,0) calc((var(--fl) + 6px)*0),rgba(0,0,0,0.04) calc((var(--fl) + 6px)*0.16),rgba(0,0,0,0.16) calc((var(--fl) + 6px)*0.34),rgba(0,0,0,0.4) calc((var(--fl) + 6px)*0.54),rgba(0,0,0,0.7) calc((var(--fl) + 6px)*0.74),rgba(0,0,0,0.92) calc((var(--fl) + 6px)*0.9),rgba(0,0,0,1) calc((var(--fl) + 6px)*1));mask-image:linear-gradient(to top,rgba(0,0,0,0) calc((var(--fl) + 6px)*0),rgba(0,0,0,0.04) calc((var(--fl) + 6px)*0.16),rgba(0,0,0,0.16) calc((var(--fl) + 6px)*0.34),rgba(0,0,0,0.4) calc((var(--fl) + 6px)*0.54),rgba(0,0,0,0.7) calc((var(--fl) + 6px)*0.74),rgba(0,0,0,0.92) calc((var(--fl) + 6px)*0.9),rgba(0,0,0,1) calc((var(--fl) + 6px)*1))}
+html.thpaint #velo{background-position:var(--ubP2)!important}
+/* pantallas completas: cada una se desliza por su cuenta, con el mismo velo bajo su cabecera */
+html:root:root[data-theme] body:not(#_a) #expv .exhd,html:root:root[data-theme] body:not(#_a) :is(.xov,#pcxv,.evov) .pubtop{overflow:visible}
+html:root:root[data-theme] body:not(#_a) #expv .exhd::before,html:root:root[data-theme] body:not(#_a) :is(.xov,#pcxv,.evov) .pubtop::before{content:""!important;display:block!important;position:absolute!important;inset:calc(-1*var(--vt,0px)) auto calc(-1*var(--fl)) calc(-1*var(--vl,0px))!important;width:100vw!important;
+ height:auto!important;z-index:-1;pointer-events:none;border:0!important;border-radius:0!important;transition:none;opacity:var(--ve,0)!important;background:var(--ubG),var(--bgtop)!important;background-size:var(--ubS)!important;background-position:var(--ubP)!important;background-blend-mode:var(--ubB)!important;
+ -webkit-mask-image:linear-gradient(to top,rgba(0,0,0,0) calc((var(--fl) + 6px)*0),rgba(0,0,0,0.04) calc((var(--fl) + 6px)*0.16),rgba(0,0,0,0.16) calc((var(--fl) + 6px)*0.34),rgba(0,0,0,0.4) calc((var(--fl) + 6px)*0.54),rgba(0,0,0,0.7) calc((var(--fl) + 6px)*0.74),rgba(0,0,0,0.92) calc((var(--fl) + 6px)*0.9),rgba(0,0,0,1) calc((var(--fl) + 6px)*1));mask-image:linear-gradient(to top,rgba(0,0,0,0) calc((var(--fl) + 6px)*0),rgba(0,0,0,0.04) calc((var(--fl) + 6px)*0.16),rgba(0,0,0,0.16) calc((var(--fl) + 6px)*0.34),rgba(0,0,0,0.4) calc((var(--fl) + 6px)*0.54),rgba(0,0,0,0.7) calc((var(--fl) + 6px)*0.74),rgba(0,0,0,0.92) calc((var(--fl) + 6px)*0.9),rgba(0,0,0,1) calc((var(--fl) + 6px)*1))}
+/* la hora: en las pantallas sin cabecera fija, el mismo fundido y solo si algo pasa por debajo */
+html:root:root[data-theme] body:not(#_a)::after,html:root:root[data-theme] body:not(#_a):not([data-view="home"])::after{height:calc(env(safe-area-inset-top,0px) + 14px)!important;opacity:0;transition:opacity .35s ease!important;
+ -webkit-mask-image:linear-gradient(#000 calc(100% - 16px),transparent);mask-image:linear-gradient(#000 calc(100% - 16px),transparent)}
+html:root:root[data-theme].sct body:not(#_a)::after,html:root:root[data-theme].sct body:not(#_a):not([data-view="home"])::after{opacity:1}
+/* la letra tampoco se corta a filo al deslizarla: se disuelve por arriba y por abajo */
+.paper .tw:is(.dt,.db){--a:#000;--b:#000;-webkit-mask-image:linear-gradient(var(--a),#000 22px,#000 calc(100% - 30px),var(--b));mask-image:linear-gradient(var(--a),#000 22px,#000 calc(100% - 30px),var(--b))}
+.paper .tw.dt{--a:transparent}.paper .tw.db{--b:transparent}
 /* fin fundidos */
 
 /* === Chapa del rol === una placa de metal satinado, con el rol grabado y un remache a cada lado. Se toca para elegir.
@@ -5099,13 +5110,17 @@ html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f)
    hundido (donde se escribe o se elige), lejos (rótulos, consejos, letra pequeña), medio (listas) y cerca (lo que
    se viene a hacer en cada pantalla). La barra y el reproductor quedan delante de todos. Cuanto más cerca, sombra
    más larga y difusa, con contacto nítido; lo lejano pierde luz, no contraste */
-html:root{--z1:1px 2px 3px -1px rgba(12,4,0,.42),2px 7px 12px -9px rgba(12,4,0,.6);
- --z2:1px 2px 3px -1px rgba(12,4,0,.45),4px 13px 20px -11px rgba(12,4,0,.72);
- --z3:1px 3px 4px -1px rgba(10,3,0,.5),7px 20px 26px -13px rgba(10,3,0,.8),10px 34px 44px -26px rgba(10,3,0,.7);
+/* La sombra cae sobre la pared que se ve. En oscuro y gris la pared está lejos y desenfocada: la sombra se separa de la pieza,
+   se abre y se aclara, y toma el tono de la pared; queda solo un hilo de contorno. En claro la pared está pegada y nítida:
+   sombra corta, firme y con contacto. Mismo foco en todas: 1 a la derecha por cada 3 hacia abajo. */
+html:root{--sm:12,4,0;--z1:0 1px 2px -1px rgba(var(--sm),.4),3px 9px 16px -9px rgba(var(--sm),.56);
+ --z2:0 1px 2px -1px rgba(var(--sm),.42),5px 15px 26px -12px rgba(var(--sm),.62);
+ --z3:0 1px 2px -1px rgba(var(--sm),.45),8px 24px 36px -14px rgba(var(--sm),.66),13px 39px 58px -26px rgba(var(--sm),.5);
  --z0:inset 0 2px 4px -1px rgba(10,3,0,.5),inset 0 0 0 1px rgba(10,3,0,.14),0 1px 0 rgba(255,232,200,.07);--lej:22%}
-html:root[data-theme="light"]{--z1:1px 1px 2px rgba(66,30,8,.28),2px 5px 9px -5px rgba(66,30,8,.36);
- --z2:1px 2px 3px rgba(66,30,8,.32),4px 11px 17px -9px rgba(66,30,8,.5);
- --z3:1px 2px 4px rgba(66,30,8,.36),6px 16px 22px -11px rgba(66,30,8,.56),10px 30px 40px -24px rgba(66,30,8,.5);
+html:root[data-theme="gray"]{--sm:9,10,20}
+html:root[data-theme="light"]{--sm:66,30,8;--z1:1px 1px 2px rgba(var(--sm),.28),2px 5px 8px -5px rgba(var(--sm),.38);
+ --z2:1px 2px 3px rgba(var(--sm),.32),3px 9px 14px -8px rgba(var(--sm),.5);
+ --z3:1px 2px 4px rgba(var(--sm),.36),5px 14px 19px -10px rgba(var(--sm),.56),9px 26px 34px -22px rgba(var(--sm),.46);
  --z0:inset 0 2px 4px -1px rgba(30,10,0,.42),0 1px 0 rgba(255,255,255,.55);--lej:7%}
 html:root[data-theme]{--pie:var(--z3)}
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) :is(.hsg,.sgrp:not(.pfg>*),.shero,.pfg,.stt,.card:not(.glass):not(.pfh):not(.gstcard):not(.pfg>*):not(.hsg>*):not(.pdg .acc)){box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--texframe) 34%,transparent),inset 0 1px 0 rgba(255,236,208,.13),var(--z2)!important}

@@ -1669,7 +1669,7 @@ details.acc[open] .acv{transform:rotate(90deg)}
 .clsave #clsn{flex:1;min-width:0;padding:8px 12px;border-radius:12px;background:var(--surf);border:1px solid var(--line);color:var(--fg)}
 </style>
 
-<link rel="stylesheet" href="./improvements.css"><link rel="stylesheet" href="./teclado.css"><link rel="stylesheet" href="./productor.css"><link rel="stylesheet" href="./strikes.css"><link rel="stylesheet" href="./guia.css"></head>
+<link rel="stylesheet" href="./improvements.css"><link rel="stylesheet" href="./teclado.css"><link rel="stylesheet" href="./productor.css"><link rel="stylesheet" href="./strikes.css"><link rel="stylesheet" href="./guia.css"><link rel="stylesheet" href="./eco.css"></head>
 <body>
 <noscript><main style="max-width:640px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;color:#f5efe6;background:#14100c"><h1>Lyricist — tu cuaderno para componer</h1><p>Lyricist es una aplicación web gratuita y sin anuncios para escribir canciones: escribe tus letras con rimas y estructura, guarda tus notas de audio e ideas junto a cada letra para que no se pierdan entre notas genéricas del móvil, trabaja con beats y colabora con otros artistas. También puedes publicar una canción ya terminada con calidad junto a su letra.</p><p>Entra con Google o con un código enviado a tu correo, o explora como invitado. <a href="./que-es-lyricist.html" style="color:#f0b46a">Qué es Lyricist</a> · <a href="./privacidad.html" style="color:#f0b46a">Política de privacidad</a></p><p>Lyricist necesita JavaScript para funcionar: actívalo en tu navegador para componer.</p></main></noscript>
 <div id="pg"><div id="app"></div></div>
@@ -5690,10 +5690,21 @@ document.addEventListener("touchmove",e=>{
   if(tlOK)return;
   e.preventDefault();
 },{passive:false});
-/* Con contenido pasando por debajo, la cabecera se funde con él en lugar de cortarlo (clase sc).
-   En modo pgs quien se desplaza es #pg y no el documento. */
-document.addEventListener("scroll",e=>{const d=document.documentElement,t=e.target;
-  if(t===document||t&&t.id==="pg")d.classList.toggle("sc",(window.scrollY||0)>0);else if(t&&t.matches&&t.matches("#expv,#pcxv,.xov"))t.classList.toggle("sc",t.scrollTop>0)},{capture:true,passive:true});
+/* Velo: las cabeceras son transparentes y lo que sube por debajo se disuelve en una sola copia de la pared, puesta detrás de
+   ellas. No depende del tiempo sino del dedo: a 0 px no está y a los 20 ya cubre, sin encenderse ni apagarse de golpe.
+   En iPhone quien se desplaza es #pg y no el documento. */
+{const v=document.createElement("div"),app=$("#app");v.id="velo";v.setAttribute("aria-hidden","true");document.getElementById("pg").after(v);
+ let el=null,hb=-1,op=-1;const RA=20,ve=y=>{const x=Math.min(1,Math.max(0,y/RA));return +(x*x*(3-2*x)).toFixed(3)},
+  tick=()=>{const o=el?ve(window.scrollY||0):0;if(o!==op)v.style.opacity=op=o},
+  med=()=>{if(!el)return;const h=el.offsetHeight+(parseFloat(getComputedStyle(el).top)||0);if(Math.abs(h-hb)>.5){hb=h;v.style.setProperty("--hb",h+"px")}},
+  ro=window.ResizeObserver?new ResizeObserver(med):null,
+  busca=()=>{const n=[...app.children].find(e=>e.matches(".gfix.on,.hd,.eh,.stk"))||app.querySelector(".gfix.on,.hd,.eh,.stk");
+   if(n!==el){if(ro){if(el)ro.unobserve(el);if(n)ro.observe(n)}el=n;med()}tick()};
+ new MutationObserver(busca).observe(app,{childList:true,subtree:false});busca();addEventListener("resize",med);
+ const FIJ="#expv,#pcxv,.xov,.evov";
+ document.addEventListener("scroll",e=>{const t=e.target;if(t===document||t&&t.id==="pg"){tick();return}
+  if(!t||!t.matches)return;if(t.matches(FIJ)){const h=t.querySelector(".exhd,.pubtop");if(h){const o=ve(t.scrollTop);if(h._ve!==o){if(h._ve==null){h.style.setProperty("--vt",getComputedStyle(h).top);h.style.setProperty("--vl",h.getBoundingClientRect().left-t.getBoundingClientRect().left-t.clientLeft+"px")}h._ve=o;h.style.setProperty("--ve",o)}}}
+  else if(t.matches("#pubv,#publ,#chv,#cxed,#rted"))document.documentElement.classList.toggle("sct",t.scrollTop>4)},{capture:true,passive:true})}
 /* Bloqueo de scroll de fondo con tarjetas/modales abiertas: el fondo no se
    desplaza ni un píxel (ni tocando la tarjeta ni su fondo); el scroll interno
    de la tarjeta sigue funcionando y al cerrar se restaura la posición exacta.
@@ -7582,7 +7593,7 @@ const socUrl=(k,v)=>{v=String(v||"").trim();if(!v)return "";const d=SOC.find(x=>
   const h=v.replace(/^@/,"").replace(/[^\w.\-]/g,"");return d&&d[3]&&h?d[3](h):""};
 const socInit=a=>{if(a.socInit)return;a.socInit=1;String(a.links||"").split(/\s*\n\s*/).map(safeUrl).filter(Boolean).forEach(u=>{const k=socOf(u);if(!a["soc_"+k])a["soc_"+k]=u})};
 const linksOf=a=>{if(!a.socInit)return String(a.links||"").split(/\s*\n\s*/).map(safeUrl).filter(Boolean).slice(0,6);
-  return SOC.map(([k])=>a["socon_"+k]===false?"":socUrl(k,a["soc_"+k])).filter(Boolean).slice(0,6)};
+  return (window.ecoOrd?ecoOrd(a):SOC.map(x=>x[0])).map(k=>a["socon_"+k]===false?"":socUrl(k,a["soc_"+k])).filter(Boolean).slice(0,6)};
 const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return u}};
 const icn=(n,c)=>{try{return ic(n,c)}catch(e){return ""}};
 const toast=x=>{try{msg(x)}catch(e){}};
@@ -7963,7 +7974,7 @@ window.pubAcc=()=>{
   <div class="fl"><b class="flt">${px2("infl")}</b>${campos({at:'data-i="art:infl"',v:a.infl,n:4,l:40,sep:", ",ph:px("oInfP"),add:px("oAddA"),lab:px2("infl")})}${fhint(0,px("oInfH"))}</div>
   <div class="fl flciu"><b class="flt">${c0("city")}</b>${window.evCountryRow?evCountryRow():`<input data-i="art:city" value="${E(a.city||"")}" maxlength="60" autocomplete="address-level2">`}${fhint(0,px("oCit"))}</div>
   ${inp("wlang",c0("wlang"),40,px("oLanH"))}`);
-  const redes=lst?"":(socInit(a),pubSec("rd","globe",px("links"),E(SOC.filter(([k])=>String(a["soc_"+k]||"").trim()&&a["socon_"+k]!==false).map(x=>x[1]).slice(0,6).join(" · ")||"Instagram · TikTok · YouTube…"),`<div class="soced"><p class="mut">${px2("socN")} ${px("fSoc")}.</p>${SOC.map(([k,n])=>{const v=a["soc_"+k]||"",on=a["socon_"+k]!==false;return `<div class="socr${v?"":" emp"}${on?"":" off"}"><span class="soci">${socSvg(k)}</span><input data-i="art:soc_${k}" value="${E(v)}" placeholder="${E(n)}${k==="sp"||k==="am"?" · "+px2("socLink"):k==="web"?" · https://…":" · @"+px2("socUser")}" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="url" aria-label="${E(n)}"><button class="socsw${on?" on":""}" data-a="socon" data-v="${k}" role="switch" aria-checked="${on}" aria-label="${E(px2("socShow"))} ${E(n)}"><i></i></button></div>`}).join("")}</div>`));
+  const redes=lst?"":(socInit(a),pubSec("rd","globe",ecoTit(),E(ecoOrd(a).filter(k=>String(a["soc_"+k]||"").trim()&&a["socon_"+k]!==false).map(k=>SOC.find(x=>x[0]===k)[1]).slice(0,6).join(" · ")||"YouTube · TikTok · Instagram…"),ecoEd(a)));
   const mu=pubSec("mu","eye",px("oMu"),px(lst?"oMuL":"oMuS"),`<p class="mut">${px("note")}</p><div>${swR("rolvp","",px("oRolV"),E(ROLX[a.rolno?"p0":"p1"][lng()]),!a.rolno)}${lst?"":swR("pubopencol","",px2("opencol"),px("oColN"),!!a.opencol)}${swR("pubshowfol","",px2("showfol"),px2("showfolN"),!!a.showfol)}</div>${pubTrEditor()}`);
   const sh=pubSec("lk","share",px("oSh"),ready?"@"+E(h):px("oShS"),ready?`<div class="publink"><span class="mut">${px("link")}</span><code>${E(linkOf(h))}</code><div class="row"><button class="pill" data-a="pubcopy">${icn("copy")}${px("copy")}</button><button class="pill" data-a="pubshare">${icn("share")}${px("share")}</button><button class="pill" data-a="pubqr">${icn("qr")}${px("qr")}</button></div><div id="pubqr"></div></div>`:`<p class="mut">${px("oShN")}</p>`);
   return `<p class="pfcap">${px("pubT")}</p><p class="pfexp">${px("oPub")}</p><div class="pfg pfpub${a.pub?"":" apag"}">${vis}${a.pub?hero:""}${ficha}${window.escAcc?escAcc():""}${redes}${mu}${sh}</div>`;
@@ -8425,6 +8436,8 @@ document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.clos
 /* un solo enlace: se fija al tocar su reproductor, no antes */
 addEventListener("blur",()=>setTimeout(()=>{const f=document.activeElement,k=f&&f.tagName==="IFRAME"&&f.closest(".pldk");if(!k||k.dataset.t)return;k.dataset.t=1;if(!emb||emb.paused)k.classList.add("fijo");try{if(playing)pause();lyricAuPause()}catch(e){}},0));
 const HEX="#f0b46a";
+/* lo que usa eco.js */
+window.ECOX={SOC,socSvg,socOf,safeUrl,hostOf,embedOf,ytFrame,sonLibre,cli,px2:k=>px2(k)};
 function lyricHTML(tx,rx){
   return String(tx||"").replace(/\r/g,"").split("\n").map((ln,i)=>{
     const m=ln.match(/^\s*\[(.+)\]\s*$/);if(m)return `<div class="pubsec">${E(m[1])}</div>`;
@@ -8527,7 +8540,7 @@ function pubTrPayload(){const ok=new Set(trList().map(x=>x[0])),T=trSel();
   const relKnown=new Set((window.LZREL||[]).map(r=>r[0]));
   const feat=[...new Set(T.feat.filter(x=>ok.has(x)||relKnown.has(x)))].slice(0,5);
   const shown=[...new Set(T.shown.filter(x=>ok.has(x)).concat(feat.filter(x=>ok.has(x))))].slice(0,40);
-  const at={};shown.forEach(id=>{at[id]=S.st.tr[id]||0});return {shown,feat,at,tex:texPayload(),mt:chMet()}}
+  const at={};shown.forEach(id=>{at[id]=S.st.tr[id]||0});const eco=window.ecoPay&&ecoPay(S.artist||{});return Object.assign({shown,feat,at,tex:texPayload(),mt:chMet()},eco?{eco}:null)}
 function pubExtraHTML(p,ents,ctr,col,relt){
   const T=(p.trophies&&typeof p.trophies==="object")?p.trophies:{},known=id=>!!trMeta(id);
   const shown=(Array.isArray(T.shown)?T.shown:[]).filter(known);
@@ -8578,7 +8591,7 @@ const mo=(typeof MOODS!=="undefined"&&p.mood)?MOODS.find(m=>m[0]===p.mood):null,
 const okImg=v=>v&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
 const ph=okImg(p.photo)?p.photo:"";songs.forEach(s=>{if(!okImg(s.cover))s.cover=""});
 const music=(Array.isArray(p.music)?p.music:[]).map(safeUrl).filter(Boolean);
-const lk=(Array.isArray(p.links)?p.links:[]).map(safeUrl).filter(Boolean).map(u=>{const k=socOf(u),n=(SOC.find(x=>x[0]===k)||[])[1]||hostOf(u);return `<a class="psoc" href="${E(u)}" target="_blank" rel="noopener noreferrer nofollow" aria-label="${E(k==="web"?hostOf(u):n)}" title="${E(k==="web"?hostOf(u):n)}" style="--rc:${col}">${socSvg(k)}</a>`}).join("");
+const lk=(Array.isArray(p.links)?p.links:[]).map(safeUrl).filter(u=>u&&!(window.ecoTiene&&ecoTiene(p,u))).map(u=>{const k=socOf(u),n=(SOC.find(x=>x[0]===k)||[])[1]||hostOf(u);return `<a class="psoc" href="${E(u)}" target="_blank" rel="noopener noreferrer nofollow" aria-label="${E(k==="web"?hostOf(u):n)}" title="${E(k==="web"?hostOf(u):n)}" style="--rc:${col}">${socSvg(k)}</a>`}).join("");
 const rb=mo?'<b class="rb"></b>':"";
 const head=`<div class="card pfh hc pubhd" style="--rc:${col}"><span class="cbw pban${ph?"":" nop"}">${ph?`<i style="background-image:url(${ph})"></i>`:"<i></i>"}</span>
   <span class="avw duo dp" style="--rc:${col}"><i class="rgl gw"><b class="ra"></b>${rb}</i><i class="rgl"><b class="ra"></b>${rb}</i><span class="av big" style="--rc:${col}">${avIn(ph,p.name||p.handle,icn("user"))}</span>${mo?`<i class="mbd mbig pubmood" style="--rc:${col}" role="img" aria-label="${E(t("m_"+mo[0]))}">${mji(mo[0])}</i>`:""}</span>
@@ -8598,13 +8611,14 @@ const mus=(hr.length&&music.length?`<h4 class="pubh4">${px("oA")}</h4>`:"")+hr.m
   return `<button class="card glass pubsc pubes hc" data-i="${i}"><span class="cbw"><i style="background-image:url(${cov(z)})"></i></span><span class="sh"><span class="tile" style="background:center/cover url(${cov(z)})"></span><span class="sm1"><span class="sttl">${E(z.title||t("untitled"))}</span><span class="mut">${E([...new Set(n)].join(" · "))}</span></span><span class="pubpl" style="color:${col}">${icn("play")}</span></span></button>`}).join("")+(music.length?`<h4 class="pubh4">${px("oB")}</h4>`+music.map(playerHTML).join(""):hr.length?"":`<p class="mut pubmsg">${px("noMusic")}</p>`);
 const own=typeof UID!=="undefined"&&UID===p.user_id;
 const isLst=p.account_type==="listener";
-body.innerHTML=head+(isLst?"":`<div class="hsg pdg">`)+(isLst?`<div class="card lstpub"><b>${t("lstBadge")}</b><p class="mut">${t("lstPubD")}</p></div>`:pubExtraHTML(p,ENTS,CTR,col,RELT))+`<div id="pix"></div><div id="pix2"></div>`+(isLst?"":"</div>")+(isLst?`<div class="pubtabs" hidden></div><div class="pubpanes"></div>`:`<div class="pubtabs" role="tablist"><button class="pill on" role="tab" aria-selected="true" data-t="l">${icn("note")}${px("tabL")}</button><button class="pill" role="tab" aria-selected="false" data-t="m">${icn("play")}${px("escT")}</button>${CO?`<button class="pill" role="tab" aria-selected="false" data-t="c">${icn("wave")}${E(CO.label)}</button>`:""}</div>
+body.innerHTML=head+(isLst?"":`<div id="peco"></div><div class="hsg pdg">`)+(isLst?`<div class="card lstpub"><b>${t("lstBadge")}</b><p class="mut">${t("lstPubD")}</p></div>`:pubExtraHTML(p,ENTS,CTR,col,RELT))+`<div id="pix"></div><div id="pix2"></div>`+(isLst?"":"</div>")+(isLst?`<div class="pubtabs" hidden></div><div class="pubpanes"></div>`:`<div class="pubtabs" role="tablist"><button class="pill on" role="tab" aria-selected="true" data-t="l">${icn("note")}${px("tabL")}</button><button class="pill" role="tab" aria-selected="false" data-t="m">${icn("play")}${px("escT")}</button>${CO?`<button class="pill" role="tab" aria-selected="false" data-t="c">${icn("wave")}${E(CO.label)}</button>`:""}</div>
 <div class="pubpanes"><div class="pubpane act" role="tabpanel" data-t="l">${cards}</div><div class="pubpane" role="tabpanel" data-t="m">${mus}</div>${CO?`<div class="pubpane" role="tabpanel" data-t="c">${CO.html}</div>`:""}</div>`)+`<div id="psim"></div>${own?"":`<div class="pubrp"><button class="lk" id="pubblkb">${icn("ban")}${px("blk")}</button><button class="lk" id="pubrpb">${icn("flag")}${px("report")}</button><div id="pubrpf" hidden><textarea id="pubrpt" maxlength="1000" placeholder="${E(px("reportPh"))}"></textarea><div class="row"><button class="pri" id="pubrps">${px("reportSend")}</button></div></div><p class="mut" id="pubrpm" aria-live="polite"></p></div>`}`;
 body.querySelectorAll(".pubtabs [data-t]").forEach(b=>b.onclick=()=>{const k=b.dataset.t;body.querySelectorAll(".pubtabs [data-t]").forEach(o=>{const on=o===b;o.classList.toggle("on",on);o.setAttribute("aria-selected",on?"true":"false")});body.querySelectorAll(".pubpane").forEach(pn=>pn.classList.toggle("act",pn.dataset.t===k))});
 {const bb=body.querySelector("#pubblkb");if(bb){let armed=false,armT=null;const disarm=()=>{armed=false;clearTimeout(armT);if(bb.isConnected)bb.innerHTML=icn("ban")+px("blk")};bb.onclick=async()=>{const m=body.querySelector("#pubrpm");if(!armed){const me=await blkSession();if(!me){if(m)m.textContent=px("blkLogin");toast(px("blkLogin"));return}armed=true;bb.innerHTML=icn("ban")+px("blkSure");clearTimeout(armT);armT=setTimeout(disarm,8000);return}clearTimeout(armT);armed=false;bb.disabled=true;await blkEnsure();const r=await blkDo(p.user_id,p.name,p.handle);if(r===true){body.innerHTML=`<p class="mut pubmsg">${px("notFound")}</p>`}else{bb.disabled=false;bb.innerHTML=icn("ban")+px("blk");if(r==="nosession"&&m)m.textContent=px("blkLogin")}}}} fillSimilar(p,body.querySelector("#psim"));
 (async()=>{try{const fr=await c.rpc("follower_count",{h:p.handle});const n=fr&&!fr.error?fr.data:null;if(typeof n!=="number")return;const g=body.querySelector(".pubhd .pfs");if(!g)return;
   const sp=document.createElement("span");sp.innerHTML=`<b>${n}</b>${E(px2(n===1?"follower1":"followers"))}`;g.appendChild(sp);
   if(g.classList.contains("pfs2"))g.classList.remove("pfs2");else g.classList.add("pfs4")}catch(e){}})();
+try{window.ecoPinta&&ecoPinta(p,body.querySelector("#peco"))}catch(e){}
 try{window.ixPublic&&window.ixPublic(p,col,body.querySelector("#pix"))}catch(e){}
 try{window.ix2Public&&window.ix2Public(p,col,body.querySelector("#pix2"))}catch(e){}
 body.querySelectorAll(".prt").forEach(b=>b.onclick=()=>{const e=ENTS[+b.dataset.ri];if(e)openLyric({title:e.title||(e.challenges&&e.challenges.title)||"",lyrics:e.lyrics},col,dir,null)});
@@ -15152,6 +15166,7 @@ const s0=grpSpacer;grpSpacer=function(){if(!open)s0.apply(this,arguments)};
 <script src="./detecta.js"></script>
 <script src="./iconos.js"></script>
 <script src="./productor.js"></script>
+<script src="./eco.js"></script>
 <script src="./strikes.js"></script>
 <script src="./guia.js"></script>
 <script src="./afina.js"></script>
@@ -15160,7 +15175,7 @@ const s0=grpSpacer;grpSpacer=function(){if(!open)s0.apply(this,arguments)};
 <script defer src="./umami-loader.js"></script>
 <script>
 /* textos que se deslizan dentro de su caja: el borde por el que siguen se desvanece */
-(()=>{const Q="textarea.nt,.ovc textarea,.adbd p",f=e=>{const m=e.scrollHeight-e.clientHeight;e.classList.toggle("dt",m>3&&e.scrollTop>3);e.classList.toggle("db",m>3&&e.scrollTop<m-3)};
+(()=>{const Q="textarea.nt,.ovc textarea,.adbd p,.paper .tw",f=e=>{const m=e.scrollHeight-e.clientHeight;e.classList.toggle("dt",m>3&&e.scrollTop>3);e.classList.toggle("db",m>3&&e.scrollTop<m-3)};
 let q=0;const all=()=>{q=0;document.querySelectorAll(Q).forEach(f)},go=()=>{if(!q)q=requestAnimationFrame(all)};
 ["scroll","input","focusin"].forEach(k=>document.addEventListener(k,e=>{const t=e.target;if(t&&t.matches&&t.matches(Q))f(t)},{capture:true,passive:true}));
 addEventListener("resize",go);new MutationObserver(go).observe(document.body,{childList:true,subtree:true});go()})();
