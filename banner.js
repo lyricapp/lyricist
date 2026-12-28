@@ -6,7 +6,20 @@ const T={
  t:["Vídeo en Explorar","Video in Explore","探索页视频","فيديو في الاستكشاف","Video di Jelajahi","Vidéo dans Explorer"],
   up:["Elegir vídeo","Choose video","选择视频","اختيار فيديو","Pilih video","Choisir une vidéo"],
  ch:["Cambiar vídeo","Change video","更换视频","تغيير الفيديو","Ganti video","Changer de vidéo"],
- fm:["{w} × {h} · MP4 · hasta {s} s · {m} MB","{w} × {h} · MP4 · up to {s} s · {m} MB","{w} × {h} · MP4 · 最长 {s} 秒 · {m} MB","{w} × {h} · MP4 · حتى {s} ث · {m} م.ب","{w} × {h} · MP4 · maks. {s} dtk · {m} MB","{w} × {h} · MP4 · {s} s max · {m} Mo"],
+ fm:["Vale cualquier vídeo: si es largo, pesa mucho o viene en otro formato, lo preparas aquí mismo.","Any video works: if it’s long, heavy or in another format, you get it ready right here.","任何视频都可以：太长、太大或格式不同，都能在这里处理好。","أي فيديو مناسب: إن كان طويلًا أو ثقيلًا أو بصيغة أخرى، تجهّزه هنا مباشرة.","Video apa pun bisa: kalau panjang, besar, atau formatnya lain, siapkan langsung di sini.","Toute vidéo convient : si elle est longue, lourde ou dans un autre format, tu la prépares ici même."],
+ fr:["Lo que mejor va: MP4 (H.264), {w} × {h}, hasta {s} s. Se ve en casi todos los móviles.","Best: MP4 (H.264), {w} × {h}, up to {s} s. It plays on nearly every phone.","最佳：MP4（H.264），{w} × {h}，最长 {s} 秒，几乎所有手机都能播放。","الأفضل: MP4 (H.264)، {w} × {h}، حتى {s} ث. يعمل على كل الهواتف تقريبًا.","Terbaik: MP4 (H.264), {w} × {h}, maks. {s} dtk. Bisa diputar di hampir semua ponsel.","L’idéal : MP4 (H.264), {w} × {h}, {s} s max. Lisible sur presque tous les téléphones."],
+ ab:["Abriendo el vídeo…","Opening the video…","正在打开视频…","جارٍ فتح الفيديو…","Membuka video…","Ouverture de la vidéo…"],
+ ti:["Elige el trozo: hasta {s} segundos","Choose the part: up to {s} seconds","选择片段：最长 {s} 秒","اختر المقطع: حتى {s} ثانية","Pilih bagiannya: maks. {s} detik","Choisis le passage : {s} secondes max"],
+ mv:["Arrastra la imagen para encuadrarla.","Drag the picture to frame it.","拖动画面调整取景。","اسحب الصورة لضبط الإطار.","Geser gambar untuk mengatur bingkainya.","Fais glisser l’image pour la cadrer."],
+ ll:["Llenar","Fill","填满","ملء","Penuhi","Remplir"],en:["Entero","Whole","完整","كامل","Utuh","Entière"],
+ us:["Usar este trozo","Use this part","使用此片段","استخدم هذا المقطع","Pakai bagian ini","Utiliser ce passage"],
+ pr:["Preparando… {n} %","Getting it ready… {n}%","处理中… {n}%","جارٍ التجهيز… {n}%","Menyiapkan… {n}%","Préparation… {n} %"],
+ pa:["Parar","Stop","停止","إيقاف","Berhenti","Arrêter"],vt:["Ver el trozo","Play this part","播放片段","تشغيل المقطع","Putar bagian ini","Lire le passage"],
+ hi:["Inicio","Start","起点","البداية","Awal","Début"],hf:["Final","End","终点","النهاية","Akhir","Fin"],ho:["Mover el trozo","Move the part","移动片段","تحريك المقطع","Geser bagian","Déplacer le passage"],
+ eC:["Este móvil no sabe leer este vídeo ({c}). Prueba desde el móvil que lo grabó, o guárdalo en MP4 (H.264).","This phone can’t read this video ({c}). Try from the phone that recorded it, or save it as MP4 (H.264).","此手机无法读取该视频（{c}）。请用拍摄它的手机重试，或存为 MP4（H.264）。","لا يستطيع هذا الهاتف قراءة هذا الفيديو ({c}). جرّب من الهاتف الذي صوّره، أو احفظه بصيغة MP4 (H.264).","Ponsel ini tidak bisa membaca video ini ({c}). Coba dari ponsel yang merekamnya, atau simpan sebagai MP4 (H.264).","Ce téléphone ne sait pas lire cette vidéo ({c}). Essaie depuis celui qui l’a filmée, ou enregistre-la en MP4 (H.264)."],
+ eA:["No se ha podido abrir. Puede que no sea un vídeo o que esté dañado.","It couldn’t be opened. It may be damaged or not a video.","无法打开。文件可能已损坏或不是视频。","تعذر فتحه. قد يكون تالفًا أو ليس فيديو.","Tidak bisa dibuka. Mungkin rusak atau bukan video.","Impossible de l’ouvrir. Le fichier est peut-être abîmé ou n’est pas une vidéo."],
+ eK:["No se ha podido preparar. Prueba con un trozo más corto o con otro vídeo.","It couldn’t be prepared. Try a shorter part or another video.","处理失败。请选择更短的片段或其他视频。","تعذر التجهيز. جرّب مقطعًا أقصر أو فيديو آخر.","Gagal disiapkan. Coba bagian yang lebih pendek atau video lain.","La préparation a échoué. Essaie un passage plus court ou une autre vidéo."],
+ eU:["El sonido de este vídeo no se ha podido convertir: irá sin sonido.","This video’s sound couldn’t be converted: it will have no sound.","该视频的声音无法转换，将无声播放。","تعذر تحويل صوت هذا الفيديو: سيُنشر بلا صوت.","Suara video ini tidak bisa dikonversi: videonya akan tanpa suara.","Le son de cette vidéo n’a pas pu être converti : elle sera muette."],
  sg:["Lo importante, dentro de la línea: las esquinas llevan botones.","Keep what matters inside the line: the corners hold buttons.","重要内容请放在线内：四角有按钮。","ضع المهم داخل الخط: الزوايا فيها أزرار.","Letakkan yang penting di dalam garis: sudut berisi tombol.","L’essentiel à l’intérieur du trait : les coins ont des boutons."],
  nm:["Qué anuncia (para lectores de pantalla)","What it announces (for screen readers)","宣传内容（供屏幕阅读器使用）","ماذا يعلن (لقارئات الشاشة)","Isi pengumuman (untuk pembaca layar)","Ce qu’elle annonce (lecteurs d’écran)"],
  pub:["Publicar vídeo","Publish video","发布视频","نشر الفيديو","Terbitkan video","Publier la vidéo"],
@@ -55,10 +68,10 @@ async function carga(){B.n++;pinta();if(B.b||Date.now()-B.t<6e5||!navigator.onLi
 
 /* ---- Ajustes > Anuncios ---- */
 const P={f:null,url:"",poster:null,purl:"",seg:0,son:false,ed:null,l:null,on:true,sube:0};
-const suelta=()=>{[P.url,P.purl].forEach(u=>u&&URL.revokeObjectURL(u));Object.assign(P,{f:null,url:"",poster:null,purl:"",seg:0,son:false})};
+const suelta=()=>{if(P.r){const q=P.r;P.r=null;q.fin()}[P.url,P.purl].forEach(u=>u&&URL.revokeObjectURL(u));Object.assign(P,{f:null,url:"",poster:null,purl:"",seg:0,son:false})};
 function panel(){suelta();const x=P.ed,d=x?x.destino||"":"",fin=x&&x.termina_at?new Date(Date.parse(x.termina_at)-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16):"";P.on=x?!!x.activo:true;
  setTimeout(()=>{hueco();const f=$id("banf");if(f)f.onchange=()=>{const a=f.files[0];a&&toma(a).finally(()=>{f.value=""})};},0);
- return `<div class="card adform banf" id="banform"><b>${esc(t("t"))}</b><div id="banh"></div><p class="banfm">${esc(t("fm"))}</p><p class="mut banerr" id="bane" role="alert"></p><input id="banf" type="file" accept="video/mp4" hidden>
+ return `<div class="card adform banf" id="banform"><b>${esc(t("t"))}</b><div id="banh"></div>${x?"":`<p class="banfm">${esc(t("fm"))}<small>${esc(t("fr"))}</small></p>`}<p class="mut banerr" id="bane" role="alert"></p><input id="banf" type="file" accept="video/*,.mkv,.mov,.m4v,.webm,.ts" hidden>
  <label class="fl">${esc(t("nm"))}<input id="ban-titulo" maxlength="120" value="${x?esc(x.titulo):""}"></label>
  ${adOpc("ban",x?x.boton||"":"",d,fin)}
  <div class="row"><button class="pri" id="banpub" data-a="banpub">${ic("send")}<span>${esc(AD.ges?adeq("env"):x?adx("save"):t("pub"))}</span></button>${x?`<button class="pill dgr" data-a="bandel" data-v="${esc(x.id)}">${adx("del")}</button>`:""}</div></div>`}
@@ -67,9 +80,51 @@ function hueco(){const h=$id("banh");if(!h)return;h.innerHTML="";const x=P.ed||(
  h.innerHTML=`<button class="banhu"><i aria-hidden="true"></i><span>${ic("plus")}<b>${esc(t("up"))}</b><small>${esc(t("sg"))}</small></span></button>`;h.firstChild.onclick=()=>$id("banf").click()}
 const error=m=>{const e=$id("bane");if(e)e.textContent=m||""};
 /* se comprueba antes de subir: así un vídeo que no se vería en algún móvil no llega a publicarse */
-async function toma(f){error("");suelta();hueco();const b=$id("banpub");
- try{if(f.size>F.mb*1048576)throw t("eP",{n:(f.size/1048576).toFixed(1).replace(".",L===1||L===2?".":",")});
-  const u=new Uint8Array(await f.arrayBuffer()),busca=s=>{const a=[...s].map(c=>c.charCodeAt(0));for(let i=u.indexOf(a[0]);i>=0&&i<u.length;i=u.indexOf(a[0],i+1))if(u[i+1]===a[1]&&u[i+2]===a[2]&&u[i+3]===a[3])return i;return -1};
+async function toma(f){error("");suelta();hueco();let m="";
+ if(f.size<=F.mb*1048576)try{await directo(f);return}catch(e){m=typeof e==="string"?e:t("eV",{c:e&&e.name||"?"})}
+ else m=t("eP",{n:(f.size/1048576).toFixed(1).replace(".",L===1||L===2?".":",")});
+ /* no viene listo: se prepara aquí. Si el móvil es antiguo y no sabe convertir, se dice qué le falta al vídeo */
+ const h=$id("banh");if(!h)return;h.innerHTML=`<div class="banhu banab"><span>${esc(t("ab"))}</span></div>`;
+ try{const R=await(await import("./recorta.js")).abre(f,F);if($id("banh")!==h||P.f||P.r){R.cierra();return}taller(R,f)}
+ catch(e){if($id("banh")!==h)return;hueco();const c=String(e&&e.message||"");error(c==="viejo"?m:c.startsWith("codec:")?t("eC",{c:({hevc:"HEVC",vp9:"VP9",av1:"AV1"})[c.slice(6)]||c.slice(6).toUpperCase()}):c==="nada"||/format/i.test(c)?t("eA"):navigator.onLine?t("eA"):adx("fail"))}}
+/* el taller: encuadre arriba, franja con el trozo debajo */
+function taller(R,f){const h=$id("banh"),max=F.s,min=Math.min(1,R.dur),lar=Math.min(max,R.dur),E={ini:0,len:lar,x:.5,y:.5,entero:false},libre=()=>!E.entero&&(R.mueveX||R.mueveY),url=URL.createObjectURL(f);let ocup=false,muerto=false,ped=0,pint=false,img=null;
+ const mm=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0"),pc=v=>v/R.dur*100+"%";
+ h.innerHTML=`<div class="bant"><div class="banm bantv"><canvas></canvas><video playsinline webkit-playsinline preload="none"></video><button class="bantp" aria-label="${esc(t("vt"))}">${I.pl}</button></div>
+ ${R.mueveX||R.mueveY?`<div class="bantf" role="group"><button data-e="" aria-pressed="true">${esc(t("ll"))}</button><button data-e="1" aria-pressed="false">${esc(t("en"))}</button></div><p class="bantm">${esc(t("mv"))}</p>`:""}
+ <p class="bantt"><span>${esc(t("ti",{s:max}))}</span><b dir="ltr"></b></p>
+ <div class="bans3" dir="ltr"><div class="bansf"></div><i class="bano"></i><i class="bano"></i><div class="banw" role="slider" tabindex="0" aria-label="${esc(t("ho"))}"><u class="bana" role="slider" tabindex="0" aria-label="${esc(t("hi"))}"></u><u class="banz" role="slider" tabindex="0" aria-label="${esc(t("hf"))}"></u></div></div>
+ <p class="bantc" dir="ltr"><span>${esc(R.cod)} · ${R.w} × ${R.h} · ${mm(R.dur)}</span> → <b>MP4 (H.264) · ${F.w} × ${F.h}</b></p>
+ <div class="row"><button class="pri bantu"><span>${esc(t("us"))}</span></button><button class="pill bantx">${esc(t("ch"))}</button></div></div>`;
+ const q=s=>h.querySelector(s),v=q("video"),cv=q("canvas"),tv=q(".bantv"),fr=q(".bans3"),w=q(".banw"),a=q(".bana"),z=q(".banz"),us=q(".bantu"),ot=q(".bantx"),bp=q(".bantp");
+ P.r={fin(){muerto=true;R.para();v.removeAttribute("src");v.load();URL.revokeObjectURL(url);setTimeout(()=>R.cierra(),0)}};
+ const lugar=()=>{const W=tv.clientWidth,H=tv.clientHeight,e=(E.entero?Math.min:Math.max)(W/R.w,H/R.h),aw=R.w*e,ah=R.h*e;[cv,v].forEach(n=>{n.style.width=aw+"px";n.style.height=ah+"px";n.style.left=(W-aw)*(E.entero?.5:E.x)+"px";n.style.top=(H-ah)*(E.entero?.5:E.y)+"px"});tv.classList.toggle("mueve",libre());return {dx:W-aw,dy:H-ah}};
+ const foto=async()=>{ped=1;if(pint)return;pint=true;while(ped&&!muerto){ped=0;const c=await R.cuadro(E.ini+(E.fin?E.len:0)).catch(()=>null);if(c&&!muerto){cv.width=c.width;cv.height=c.height;cv.getContext("2d").drawImage(c,0,0)}}pint=false};
+ const cuadra=()=>{w.style.left=pc(E.ini);w.style.width=pc(E.len);const o=h.querySelectorAll(".bano");o[0].style.cssText="left:0;width:"+pc(E.ini);o[1].style.cssText="right:0;width:"+pc(R.dur-E.ini-E.len);q(".bantt b").textContent=mm(E.ini)+" – "+mm(E.ini+E.len)+" · "+Math.round(E.len)+" s";
+  [[w,E.ini,0,R.dur-E.len],[a,E.ini,0,E.ini+E.len-min],[z,E.ini+E.len,E.ini+min,R.dur]].forEach(([n,x,l,m])=>{n.setAttribute("aria-valuemin",Math.round(l));n.setAttribute("aria-valuemax",Math.round(m));n.setAttribute("aria-valuenow",Math.round(x));n.setAttribute("aria-valuetext",mm(x))})};
+ const alto=()=>{v.pause();tv.classList.remove("suena")};
+ const pon=(c,s)=>{alto();const f0=E.ini+E.len;E.fin=c===z;
+  if(c===w)E.ini=Math.min(Math.max(0,s),R.dur-E.len);
+  else if(c===a){E.ini=Math.min(Math.max(0,s),f0-min);if(f0-E.ini>max)E.len=max;else E.len=f0-E.ini}
+  else{const n=Math.min(Math.max(E.ini+min,s),R.dur);if(n-E.ini>max)E.ini=n-max;E.len=n-E.ini}
+  cuadra();foto()};
+ const arr=(n,ini,mueve)=>{n.addEventListener("touchstart",e=>e.stopPropagation(),{passive:true});n.addEventListener("pointerdown",e=>{if(ocup||e.button>0)return;e.stopPropagation();const d=ini(e);if(!d)return;e.preventDefault();n.setPointerCapture(e.pointerId);const X=e.clientX,Y=e.clientY,m=k=>mueve(d,k.clientX-X,k.clientY-Y),fin=()=>{n.removeEventListener("pointermove",m);n.removeEventListener("pointerup",fin);n.removeEventListener("pointercancel",fin)};n.addEventListener("pointermove",m);n.addEventListener("pointerup",fin);n.addEventListener("pointercancel",fin)})};
+ arr(fr,e=>{let c=e.target===a?a:e.target===z?z:w;if(c===w&&!w.contains(e.target)){const r=fr.getBoundingClientRect();pon(w,(e.clientX-r.left)/r.width*R.dur-E.len/2)}return {c,s:c===z?E.ini+E.len:E.ini,k:R.dur/fr.clientWidth}},(d,x)=>pon(d.c,d.s+x*d.k));
+ [w,a,z].forEach(n=>n.addEventListener("keydown",e=>{const k={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];if(!k||ocup)return;e.preventDefault();e.stopPropagation();pon(n,(n===z?E.ini+E.len:E.ini)+k*(e.shiftKey?5:1))}));
+ arr(tv,e=>!e.target.closest("button")&&libre()&&{x:E.x,y:E.y,...lugar()},(d,x,y)=>{const u=n=>Math.min(1,Math.max(0,n));if(d.dx<-1)E.x=u(d.x+x/d.dx);if(d.dy<-1)E.y=u(d.y+y/d.dy);lugar()});
+ h.querySelectorAll(".bantf button").forEach(b=>b.onclick=()=>{if(ocup)return;E.entero=!!b.dataset.e;h.querySelectorAll(".bantf button").forEach(o=>o.setAttribute("aria-pressed",o===b));q(".bantm").style.visibility=E.entero?"hidden":"";lugar()});
+ /* ver el trozo, si el móvil sabe reproducir el original tal cual; si no, quedan los fotogramas */
+ bp.onclick=()=>{if(ocup)return;if(playing)pause();if(!v.src)v.src=url;v.currentTime=E.ini;const p=v.play();p&&p.then(()=>tv.classList.add("suena")).catch(()=>{bp.hidden=true})};
+ v.onclick=alto;v.onerror=()=>{if(v.src){alto();bp.hidden=true}};v.ontimeupdate=()=>{if(v.currentTime>=E.ini+E.len-.05)v.currentTime=E.ini;if(!v.muted&&playing)alto()};
+ ot.onclick=()=>{if(ocup){R.para();return}$id("banf").click()};
+ us.onclick=async()=>{if(ocup)return;ocup=true;alto();error("");h.firstChild.classList.add("ocup");us.disabled=true;const s=us.firstChild;s.textContent=t("pr",{n:0});ot.textContent=t("pa");
+  try{const o=await R.convierte(E,n=>{s.textContent=t("pr",{n:Math.round(n*100)})});if(muerto)return;const u=URL.createObjectURL(o.f);P.r.fin();P.r=null;Object.assign(P,{f:o.f,url:u,poster:o.poster,purl:URL.createObjectURL(o.poster),seg:o.seg,son:o.son});hueco();if(o.mudo)error(t("eU"))}
+  catch(e){if(muerto)return;ocup=false;h.firstChild.classList.remove("ocup");us.disabled=false;s.textContent=t("us");ot.textContent=t("ch");if(!(e&&/cancel/i.test(e.name+e.message)))error(t("eK"))}};
+ lugar();cuadra();foto();new ResizeObserver(()=>{if(!muerto)lugar()}).observe(tv);
+ const n=Math.max(6,Math.round((fr.clientWidth||320)/34)),fi=q(".bansf");R.tira(n,c=>{if(muerto)return false;const k=document.createElement("canvas");k.width=c.width;k.height=c.height;k.getContext("2d").drawImage(c,0,0);fi.append(k)}).catch(()=>{});fi.style.setProperty("--n",n)}
+/* el que ya viene listo se usa tal cual, sin convertir */
+async function directo(f){
+ try{  const u=new Uint8Array(await f.arrayBuffer()),busca=s=>{const a=[...s].map(c=>c.charCodeAt(0));for(let i=u.indexOf(a[0]);i>=0&&i<u.length;i=u.indexOf(a[0],i+1))if(u[i+1]===a[1]&&u[i+2]===a[2]&&u[i+3]===a[3])return i;return -1};
   if(String.fromCharCode(...u.slice(4,8))!=="ftyp"||(busca("avc1")<0&&busca("avc3")<0))throw t(busca("hvc1")>=0||busca("hev1")>=0?"eH":"eM");
   const url=URL.createObjectURL(f),v=document.createElement("video"),pausa=n=>new Promise(ok=>setTimeout(ok,n));
   /* el iPhone solo da las medidas hasta que el vídeo se reproduce: se arranca en silencio para tener la imagen,
@@ -83,7 +138,7 @@ async function toma(f){error("");suelta();hueco();const b=$id("banpub");
    const c=document.createElement("canvas"),g2=c.getContext("2d");c.width=1080;c.height=540;g2.fillStyle="#1c0f08";g2.fillRect(0,0,1080,540);if(v.readyState>=2)g2.drawImage(v,0,0,1080,540);const p=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.84));if(!p)throw t("eV",{c:"P"});
    Object.assign(P,{f,url,poster:p,purl:URL.createObjectURL(p),seg:s,son:busca("mp4a")>=0})}catch(e){URL.revokeObjectURL(url);throw e}
   finally{v.onerror=null;v.removeAttribute("src");v.load();v.remove()}
-  hueco()}catch(e){error(typeof e==="string"?e:t("eV",{c:e&&e.name||"?"}))}}
+  hueco()}finally{}}
 const sube=(u,f,ty,n)=>new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open("PUT",u);x.setRequestHeader("Content-Type",ty);if(n)x.upload.onprogress=e=>e.lengthComputable&&n(e.loaded/e.total);x.onload=()=>x.status<300?ok():no(Error("put"));x.onerror=x.ontimeout=()=>no(Error("put"));x.timeout=300000;x.send(f)});
 async function lista(){try{P.l=(await llama({accion:"todos"})).lista||[];AD.vidMal=false}catch(e){P.l=P.l||[];AD.vidMal=true}filas()}
 const filas=()=>{AD.vids=P.l;window.adLista&&adLista()};
@@ -92,7 +147,7 @@ Object.assign(A,{
  bantog:async(i,v,b)=>{const r=(P.l||[]).find(x=>x.id===v);if(!r)return;b.disabled=true;try{await llama({...r,accion:"guardar",activo:!r.activo});r.activo=!r.activo;B.t=0}catch(e){msgErr(adx("fail"))}filas()},
  bandel:async(i,v,b)=>{if(!b.dataset.s){b.dataset.s="1";b.textContent=adx("sure");setTimeout(()=>{if(b.isConnected){delete b.dataset.s;b.textContent=adx("del")}},4000);return}
   b.disabled=true;try{await llama({accion:"borrar",id:v});P.l=(P.l||[]).filter(x=>x.id!==v);B.t=0;B.l=(B.l||[]).filter(x=>x.id!==v);if(P.ed&&P.ed.id===v){P.ed=null;adCerrar()}else filas();msgOk(t("del"))}catch(e){b.disabled=false;msgErr(adx("fail"))}},
- banpub:async(i,v,b)=>{if(P.sube)return;error("");const titulo=g("ban-titulo"),boton=g("ban-boton");let destino=g("ban-destino");if(!titulo||(!P.ed&&!P.f)){error(t("eN"));return}
+ banpub:async(i,v,b)=>{if(P.sube)return;error("");const titulo=g("ban-titulo"),boton=g("ban-boton");let destino=g("ban-destino");if(P.r){error(t("ti",{s:F.s})+" · «"+t("us")+"»");return}if(!titulo||(!P.ed&&!P.f)){error(t("eN"));return}
   if(boton&&!destino){error(t("eB"));return}if(destino&&!boton){error(t("eT",{b:adx("destNone")}));return}
   if(destino==="url"){destino=g("ban-url");if(!/^https:\/\/[^\s]+$/.test(destino)){error(adx("destUrl"));return}}
   const z=g("ban-fin"),c={titulo,boton,destino,activo:P.on,termina_at:z?new Date(z).toISOString():null},s=b.querySelector("span"),s0=s.textContent;b.disabled=true;P.sube=1;
