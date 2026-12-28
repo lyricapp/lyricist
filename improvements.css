@@ -5506,7 +5506,7 @@ html:root[data-theme] body:not(#_a):not(#_b):not(#_c) .trhero[data-tex]{border:0
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c) .trhero[data-tex="marfil"]{background:var(--pano) center/cover no-repeat!important}
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c) .trhero[data-tex]::before{content:none}
 
-/* === Barra de terciopelo (barra.js) === cambia solo lo que hay debajo del cristal: tela en vez de madera. El aro de cromo y los reflejos
+/* === Material de la barra (barra.js) === cambia solo lo que hay debajo del cristal: tela en vez de madera. El aro de cromo y los reflejos
    son los de siempre. Los iconos están grabados en la tela, con pan de oro al fondo. Al encenderse, la lámpara que hay entre el cristal y la tela alumbra a la vez
    el surco y el pelo que lo rodea: es la misma foto con la luz puesta, y solo cambia de opacidad */
 html[data-barra="terciopelo"]{--tela:url("./tex-telaterciopelo-v1.webp");--sello:url("./tex-selloterciopelo-v1.webp");--lampara:url("./tex-lamparaterciopelo-v1.webp");--telac:#5c0006}
@@ -5535,7 +5535,25 @@ html[data-barra="marfil"]{--amb:255,226,184}
 html[data-barra="grafito"]{--amb:164,172,198}
 html[data-barra="medianoche"]{--amb:30,84,238}
 html[data-barra="esmeralda"]{--amb:16,190,112}
+html[data-barra="cuero"]{--tela:url("./tex-telacuero-v1.webp");--sello:url("./tex-sellocuero-v1.webp");--lampara:url("./tex-lamparacuero-v1.webp");--telac:#4a2817;--amb:232,132,62;--ambo:.34}
+html[data-barra="piano"]{--tela:url("./tex-telapiano-v1.webp");--sello:url("./tex-sellopiano-v1.webp");--lampara:url("./tex-lamparapiano-v1.webp");--telac:#171412;--amb:255,236,212;--ambo:.17}
 .lqamb{position:absolute;inset:0;z-index:-1;clip-path:inset(5.5px round 20.5px);pointer-events:none;opacity:0;transition:opacity .6s ease}
 /* la luz es una foto de estudio (4K) de ese mismo nogal alumbrado solo desde la barra: se engancha en la veta y en el barniz. La foto dice dónde da la luz; el color lo pone la tela */
 html[data-barra] .lqamb{opacity:var(--ambo,.42);background:rgb(var(--amb));-webkit-mask:url(./tex-luzbarra-v1.webp) 50% 100%/100% auto no-repeat;mask:url(./tex-luzbarra-v1.webp) 50% 100%/100% auto no-repeat}
 html[data-barra="marfil"]{--ambo:.3}html[data-barra="grafito"]{--ambo:.32}html[data-barra="medianoche"],html[data-barra="esmeralda"]{--ambo:.36}
+/* selector: cada muestra es un trozo real de la barra, a su tamaño, bajo el mismo cristal. La elegida lleva un filo de oro por dentro: nada cambia de tamaño */
+.brm>b{display:block}.brm>small{display:block;margin:3px 0 12px;color:var(--mut);font-size:.8rem;line-height:1.4}
+.brg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) .brg .brb{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;cursor:pointer;border-radius:18px;-webkit-tap-highlight-color:transparent}
+.brb i{position:relative;display:block;width:100%;height:46px;border-radius:18px;background:var(--mue) 50% 50%/auto 46px;box-shadow:inset 0 0 0 1.5px #1c1713,inset 0 4px 6px rgba(6,3,1,.5),inset 0 -3px 5px rgba(6,3,1,.4),0 5px 8px -4px rgba(0,0,0,.5);overflow:hidden}
+.brb i::before{content:"";position:absolute;left:7px;right:7px;top:4px;height:13px;border-radius:12px 12px 40% 40%;background:linear-gradient(180deg,rgba(255,246,232,.34),rgba(255,246,232,.05))}
+.brb i::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px #f3bd78,inset 0 0 9px rgba(255,205,130,.45);opacity:0;transition:opacity .3s}
+.brb span{max-width:100%;font-size:.82rem;font-weight:600;line-height:1.3;color:var(--mut);transition:color .3s;text-align:center}
+.brb[aria-pressed="true"] i::after{opacity:1}.brb[aria-pressed="true"] span{color:var(--fg)}
+.brb:focus-visible i{outline:2px solid #f0b46a;outline-offset:2px}
+.brb[data-v="nogal"]{--mue:url("./tex-muestranogal-v1.webp")}.brb[data-v="cuero"]{--mue:url("./tex-muestracuero-v1.webp")}.brb[data-v="piano"]{--mue:url("./tex-muestrapiano-v1.webp")}
+.brm[data-vel="terciopelo"] .brb[data-v="terciopelo"]{--mue:url("./tex-muestraterciopelo-v1.webp")}
+.brm[data-vel="marfil"] .brb[data-v="terciopelo"]{--mue:url("./tex-muestramarfil-v1.webp")}
+.brm[data-vel="grafito"] .brb[data-v="terciopelo"]{--mue:url("./tex-muestragrafito-v1.webp")}
+.brm[data-vel="medianoche"] .brb[data-v="terciopelo"]{--mue:url("./tex-muestramedianoche-v1.webp")}
+.brm[data-vel="esmeralda"] .brb[data-v="terciopelo"]{--mue:url("./tex-muestraesmeralda-v1.webp")}
