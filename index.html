@@ -3642,6 +3642,9 @@ function home(){
   res();grpSpacer();requestAnimationFrame(()=>grpSpacer());
 }
 const hmb=()=>`<button class="ib hmb" data-a="drawer" aria-label="${typeof dxl==="function"?dxl("menu"):"Menu"}" aria-expanded="${V.drawer?"true":"false"}">${ic("burger")}</button>`;
+/* nombre de las páginas que se abren encima, en los seis idiomas */
+const HTT={letra:["Letra","Lyrics","歌词","الكلمات","Lirik","Paroles"],cadena:["Cadena de versos","Verse chain","接龙","سلسلة أبيات","Rantai bait","Chaîne de vers"],evento:["Evento","Event","活动","فعالية","Acara","Événement"]};
+const htt=k=>HTT[k][S.lang|0]||HTT[k][0];
 const head=k=>`<div class="hd"><div class="hdrow">${hmb()}<h2>${t(k)}</h2></div></div>`;
 function folderV(){
   const none=V.lf==="none",c=S.folders.find(f=>f.id===V.lf),raw=S.songs.filter(x=>none?!x.folder:x.folder===V.lf),Ls=sortS(raw.filter(fMatch));
@@ -3890,11 +3893,11 @@ function setV(){
   C2.play=()=>"";
   C2.tips=()=>{const T=TIP();return `<div class="card">${swR("tipon",T.on?0:1,t("tipOn"),"",!!T.on)}</div>`+(T.on?row("tiphow","tipHow",seg("tiphow",[["card",t("tipCard")],["notif",t("tipNotif")]],T.how))+row("tiph","tipHour",`<label class="fl"><input type="time" data-c="tiph" value="${esc(T.h)}"></label><p class="mut">${t("tipNote")}</p>`)+row("tipsz","tipSize",seg("tipsz",[["s",t("tipS")],["l",t("tipL")]],T.sz)):"")+`<div class="card">${tipCard(true)}</div>`};
   C2.acct=()=>{const kp=window.lyricKeep?window.lyricKeep():false;
-    if(GUEST)return `<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#d98a3d">${ic("user")}</span><b>${t("sAcct")}</b></div><p>${t("gstOn")}</p><p class="mut bkl">${t("gstProfD")}</p><div class="bkb"><button class="pri" data-a="gstgo">${ic("user")}${t("gstGo")}</button><button class="pill" data-a="gstexit">${t("gstExit")}</button></div></div>`+(window.pushCard?pushCard():"");
+    if(GUEST)return `<div class="card bkc"><p>${t("gstOn")}</p><p class="mut bkl">${t("gstProfD")}</p><div class="bkb"><button class="pri" data-a="gstgo">${ic("user")}${t("gstGo")}</button><button class="pill" data-a="gstexit">${t("gstExit")}</button></div></div>`+(window.pushCard?pushCard():"");
     const ty=LST()?"listener":"artist";
     const typeCard=`<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#4fa3c4">${ic(ty==="listener"?"compass":"note")}</span><b>${t("typeT")}</b></div><p>${t("typeCur")}: <b>${t(ty==="listener"?"typeLis":"typeArt")}</b></p><p class="mut bkl">${t(ty==="listener"?"typeLisD":"typeArtD")}</p>${ty==="listener"?`<div class="bkb"><button class="pri" data-a="accttype" data-v="artist">${ic("note")}${t("typeToArt")}</button></div>`:(V.cf==="accttype"?`<p class="mut bkl">${t("typeHideWarn")}</p><div class="bkb"><button class="pill on" data-a="accttype" data-v="listener">${ic("compass")}${t("typeToLis")}</button></div>`:`<div class="bkb"><button class="pill" data-a="accttype" data-v="listener">${ic("compass")}${t("typeToLis")}</button></div>`)}</div>`;
-    return `<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#d98a3d">${ic("user")}</span><b>${t("sAcct")}</b></div><p>${ACCT.email?t("acIn")+" <b>"+esc(ACCT.email)+"</b>":t("acNone")}</p><p class="mut bkl">${t("acSep")}</p>${swR("keept","",t("acKeep"),"",kp)}${V.cf==="lgo"?`<p>${t("lgoWarn")}</p><div class="bkb"><button class="pill" data-a="bk">${ic("down")}${t("bkExport")}</button><button class="pri" data-a="lgoGo">${ic("out")}${t("lgo")}</button></div>`:`<div class="bkb"><button class="pill" data-a="lgo">${ic("out")}${t("lgo")}</button></div>`}</div>`+typeCard+(LST()?"":stkCard())+(window.evPremiumCard?window.evPremiumCard():"")+(window.pushCard?pushCard():"");};  C2.help=()=>`<div class="card"><b>${t("helpGest")}</b><div class="hlp">${HINTS.map(([k,l,icn])=>`<div class="hli">${ic(icn)}<span>${t(l)}</span></div>`).join("")}</div><div class="row"><button class="pill" data-a="hintsreset">${ic("bulb")}${t("hintsReset")}</button></div></div><button class="card stcard" data-a="fb">${ic("pencil")}<span class="sm1"><b>${t("fbT")}</b><span class="mut">${t("fbSub")}</span></span>${ic("next","flip")}</button><button class="card stcard lrn" data-a="scat" data-v="data"><span class="sti">${ic("disk")}</span><span class="sm1"><b>${t("bkT")}</b><span class="mut">${t("bkHelp")}</span></span>${ic("next","flip")}</button><button class="card stcard" data-a="learnopen">${ic("book")}<span class="sm1"><b>${t("learn")}</b><span class="mut">${t("learnSub")}</span></span>${ic("next","flip")}</button>`;
-  C2.data=()=>`<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#c99a3e">${ic("disk")}</span><b>${t("bkT")}</b></div><p>${t("bkWhat")}</p><p class="mut">${t("bkIncl")}</p>${iosSafariTab()?`<p class="bkw">${t("bkIOS")}</p>`:""}<p class="mut bkl" id="stq"></p><div class="bkb"><button class="pri" data-a="bk">${ic("down")}${t("bkExport")}</button><label class="pill">${ic("plus")}${t("bkImport")}<input type="file" accept=".zip,application/zip" data-c="restore" hidden></label></div><p class="mut bkl">${t("bkLast")}: ${abFmt(ABM.file)}</p></div>${abUI()}`;
+    return `<div class="card bkc"><p>${ACCT.email?t("acIn")+" <b>"+esc(ACCT.email)+"</b>":t("acNone")}</p><p class="mut bkl">${t("acSep")}</p>${swR("keept","",t("acKeep"),"",kp)}${V.cf==="lgo"?`<p>${t("lgoWarn")}</p><div class="bkb"><button class="pill" data-a="bk">${ic("down")}${t("bkExport")}</button><button class="pri" data-a="lgoGo">${ic("out")}${t("lgo")}</button></div>`:`<div class="bkb"><button class="pill" data-a="lgo">${ic("out")}${t("lgo")}</button></div>`}</div>`+typeCard+(LST()?"":stkCard())+(window.evPremiumCard?window.evPremiumCard():"")+(window.pushCard?pushCard():"");};  C2.help=()=>`<div class="card"><b>${t("helpGest")}</b><div class="hlp">${HINTS.map(([k,l,icn])=>`<div class="hli">${ic(icn)}<span>${t(l)}</span></div>`).join("")}</div><div class="row"><button class="pill" data-a="hintsreset">${ic("bulb")}${t("hintsReset")}</button></div></div><button class="card stcard" data-a="fb">${ic("pencil")}<span class="sm1"><b>${t("fbT")}</b><span class="mut">${t("fbSub")}</span></span>${ic("next","flip")}</button><button class="card stcard lrn" data-a="scat" data-v="data"><span class="sti">${ic("disk")}</span><span class="sm1"><b>${t("bkT")}</b><span class="mut">${t("bkHelp")}</span></span>${ic("next","flip")}</button><button class="card stcard" data-a="learnopen">${ic("book")}<span class="sm1"><b>${t("learn")}</b><span class="mut">${t("learnSub")}</span></span>${ic("next","flip")}</button>`;
+  C2.data=()=>`<div class="card bkc"><p>${t("bkWhat")}</p><p class="mut">${t("bkIncl")}</p>${iosSafariTab()?`<p class="bkw">${t("bkIOS")}</p>`:""}<p class="mut bkl" id="stq"></p><div class="bkb"><button class="pri" data-a="bk">${ic("down")}${t("bkExport")}</button><label class="pill">${ic("plus")}${t("bkImport")}<input type="file" accept=".zip,application/zip" data-c="restore" hidden></label></div><p class="mut bkl">${t("bkLast")}: ${abFmt(ABM.file)}</p></div>${abUI()}`;
   C2.ads=()=>{if(!window.AD||window.AD.admin!==true)return `<div class="card"><p class="mut">${window.adx?window.adx("none"):""}</p></div>`;setTimeout(()=>{try{window.adAdminLoad()}catch(e){}},0);return window.adPanel()};
   C2.legal=()=>window.lgPanel?window.lgPanel():`<div class="card"><p class="mut">${t("lgT")}</p></div>`;
   C2.trofeos=()=>{if(!window.AD||window.AD.admin!==true)return `<div class="card"><p class="mut">${window.lzx?lzx("eNoPermitido"):""}</p></div>`;return window.lzFounderPanel?window.lzFounderPanel():`<div class="card"><p class="mut">${t("trophies")}</p></div>`};
@@ -6037,7 +6040,7 @@ const abFmt=ts=>ts?new Date(ts).toLocaleString(LC[L],{day:"numeric",month:"short
 function abUI(){
   const a=AB(),sg=(act,arr,c,fm)=>`<div class="row">${arr.map(v=>`<button class="pill${String(v)===String(c)?" on":""}" data-a="${act}" data-v="${v}">${fm(v)}</button>`).join("")}</div>`;
   const mm=v=>v>=60?(v/60)+" "+t("abH"):v+" "+t("abMin");
-  return `<div class="abx">${swR("abon","",t("abT"),t("abNote"),a.on)}
+  return `<div class="card abx">${swR("abon","",t("abT"),t("abNote"),a.on)}
   <div class="row"><button class="pill" data-a="abnow">${ic("down")}${t("abNow")}</button><button class="pill" data-a="abview">${t("abView")}</button></div>
   <p class="mut abl">${t("abEvery")}</p>${sg("abmin",[5,10,20,30,60],a.min,mm)}
   <p class="mut abl">${t("abKeep")}</p>${sg("abkeep",[5,10,20],a.keep,v=>v)}
@@ -8471,7 +8474,7 @@ function openLyric(s,col,dir,ctx){
   const old=document.getElementById("publ");if(old)old.remove();
   const el=document.createElement("div");el.id="publ";el._s={title:s.title,genre:s.genre,cover:cov(s)};el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");if(dir)el.dir=dir;
   const meta=[s.coauthor_handle&&window.pcWith?pcWith(s.coauthor_handle):"",s.genre,s.music_key,s.bpm?s.bpm+" BPM":""].filter(Boolean);
-  el.innerHTML=`<div class="pvin"><div class="pubtop"><button class="ib" id="publx" aria-label="${px("back")}">${icn("back","flip")}</button>${ctx&&!(typeof UID!=="undefined"&&UID===ctx.owner)?`<button class="ib favb${window.favHas&&favHas(ctx)?" on":""}" id="publfav" aria-label="${t("favSave")}" aria-pressed="${window.favHas&&favHas(ctx)?"true":"false"}">${icn("star")}</button>`:"<span></span>"}</div>
+  el.innerHTML=`<div class="pvin"><div class="pubtop"><button class="ib" id="publx" aria-label="${px("back")}">${icn("back","flip")}</button><b>${htt("letra")}</b>${ctx&&!(typeof UID!=="undefined"&&UID===ctx.owner)?`<button class="ib favb${window.favHas&&favHas(ctx)?" on":""}" id="publfav" aria-label="${t("favSave")}" aria-pressed="${window.favHas&&favHas(ctx)?"true":"false"}">${icn("star")}</button>`:"<span></span>"}</div>
   <div class="card hc publh" style="--sc:${col}"><span class="cbw"><i style="background-image:url(${cov(s)})"></i></span><span class="tile big" style="background:center/cover url(${cov(s)})"></span><h2>${E(s.title||t("untitled"))}</h2>${meta.length?`<div class="pfm">${meta.map(x=>`<span>${E(x)}</span>`).join("")}</div>`:""}</div>
   ${listenHTML(s)}
   ${s.by?`<p class="mut" style="text-align:center;margin:0 0 10px">${E(s.by)}</p>`:""}
@@ -8583,7 +8586,7 @@ async function openPub(h,linkMode){
   const cc=stop?null:PUBC.get(h),hasCC=!!(cc&&Date.now()-cc.t<300000);
   const el=document.createElement("div");el.id="pubv";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");
   const dir=lng()===3?"rtl":"";if(dir)el.dir=dir;
-  const top=`<div class="pubtop">${linkMode?`<span class="pubbrand">Lyricist</span><button class="pri" id="pubgo">${px("open")}</button>`:`<button class="ib" id="pubx" aria-label="${px("close")}">${icn("x")}</button><span></span>`}</div>`;
+  const top=`<div class="pubtop">${linkMode?`<span class="pubbrand">Lyricist</span><button class="pri" id="pubgo">${px("open")}</button>`:`<button class="ib" id="pubx" aria-label="${px("close")}">${icn("x")}</button><b>${t("profile")}</b><span></span>`}</div>`;
   const kn=!cc&&(typeof EXC!=="undefined"?(EXC.list||[]).find(x=>x.handle===h):null);const knH=kn?`<div class="card pfh hc pubhd"><span class="avw duo dp"><span class="av big">${avIn(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(kn.photo||"")?kn.photo:"",kn.name||kn.handle,icn("user"))}</span></span><b class="pfn">${E(kn.name||kn.handle)}</b><div class="pfm"><span>@${E(kn.handle)}</span>${kn.genre?`<span>${E(kn.genre)}</span>`:""}</div></div>`:"";el.innerHTML=`<div class="pvin">${top}<div id="pubbody">${cc?"":(knH||`<p class="mut pubmsg">${px("loading")}</p>`)}</div></div>`;
   el._sy=window.scrollY||0;document.body.appendChild(el);el.classList.add("in");document.documentElement.classList.add("pubopen");
   const close=()=>{try{window.collabStop&&window.collabStop()}catch(e){}const l=document.getElementById("publ");if(l)l.remove();document.documentElement.classList.remove("pubopen");scrOut(el);if(el._sy!=null)window.scrollTo(0,el._sy)};
@@ -10152,7 +10155,7 @@ Object.assign(A,{
 async function openChain(id){
   const old=document.getElementById("chv");if(old)old.remove();
   const el=document.createElement("div");el.id="chv";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");if((S.lang|0)===3)el.dir="rtl";
-  el.innerHTML=`<div class="pvin"><div class="pubtop"><button class="ib" id="chx" aria-label="${E(ix("closeReq"))}">${I("back","flip")}</button><span></span></div><div id="chb"><p class="mut pubmsg">${ix("loading")}</p></div></div>`;
+  el.innerHTML=`<div class="pvin"><div class="pubtop"><button class="ib" id="chx" aria-label="${E(ix("closeReq"))}">${I("back","flip")}</button><b>${htt("cadena")}</b><span></span></div><div id="chb"><p class="mut pubmsg">${ix("loading")}</p></div></div>`;
   el._sy=window.scrollY||0;document.body.appendChild(el);el.classList.add("in");document.documentElement.classList.add("pubopen");
   const close=()=>{if(!document.getElementById("pubv")&&!document.getElementById("expv"))document.documentElement.classList.remove("pubopen");scrOut(el);if(el._sy!=null)window.scrollTo(0,el._sy)};
   el.querySelector("#chx").onclick=close;
@@ -10202,7 +10205,7 @@ window.ixPublic=async(p,col,box)=>{
 };
 function openChainOrphan(v){
   const el=document.createElement("div");el.id="chv";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");
-  el.innerHTML=`<div class="pvin"><div class="pubtop"><button class="ib" id="chx">${I("back","flip")}</button><span></span></div><div class="card chh"><span class="mut">${ix("lost")}</span><h2>${E(v.chain_title||"")}</h2></div><div class="chl"><div class="chv"><div class="chc"><p>${E(v.bars).replace(/\n/g,"<br>")}</p></div></div></div></div>`;
+  el.innerHTML=`<div class="pvin"><div class="pubtop"><button class="ib" id="chx">${I("back","flip")}</button><b>${htt("cadena")}</b><span></span></div><div class="card chh"><span class="mut">${ix("lost")}</span><h2>${E(v.chain_title||"")}</h2></div><div class="chl"><div class="chv"><div class="chc"><p>${E(v.bars).replace(/\n/g,"<br>")}</p></div></div></div></div>`;
   document.body.appendChild(el);el.classList.add("in");
   el.querySelector("#chx").onclick=()=>scrOut(el);
 }
@@ -10832,8 +10835,9 @@ window.nx=nx;D.sKbd="Teclado|Keyboard|键盘|لوحة المفاتيح|Papan ket
 
 /* ---- 1. Navegación con memoria: cada entrada se apila y «atrás» devuelve al sitio exacto ---- */
 const NAV=[];
-const snap=()=>({name:V.name,sset:V.sset||null,drawer:!!V.drawer,y:Math.round(scrollY),aacc:V.aacc,lf:V.lf,stats:V.stats,learn:V.learn,tools:V.tools,alf:V.alf,prev:V.prev});
-const navPush=()=>{const s=snap(),l=NAV[NAV.length-1];if(l&&["name","sset","drawer","lf","stats","learn","tools","alf"].every(k=>(l[k]||null)===(s[k]||null))){l.y=s.y;return}NAV.push(s);if(NAV.length>30)NAV.shift()};
+const expAb=()=>{const e=document.getElementById("expv");return !!e&&!e.hidden};
+const snap=()=>({name:V.name,exp:expAb(),sset:V.sset||null,drawer:!!V.drawer,y:Math.round(scrollY),aacc:V.aacc,lf:V.lf,stats:V.stats,learn:V.learn,tools:V.tools,alf:V.alf,prev:V.prev});
+const navPush=()=>{const s=snap(),l=NAV[NAV.length-1];if(l&&["name","exp","sset","drawer","lf","stats","learn","tools","alf"].every(k=>(l[k]||null)===(s[k]||null))){l.y=s.y;return}NAV.push(s);if(NAV.length>30)NAV.shift()};
 window.navPush=navPush;
 const navSync=()=>{V.dfrom=NAV.length>0;dbackUI()};
 function navBack(){
@@ -10845,12 +10849,13 @@ function navBack(){
   V.dfrom=NAV.length>0;
   render();
   const y=s.y||0;scrollTo(0,y);requestAnimationFrame(()=>scrollTo(0,y));
+  if(s.exp&&window.openExplore)openExplore();
   if(s.drawer){V.drawer=true}
   drawerUI();
   return true;
 }
 window.navBack=navBack;
-{const d0=A.dgo;A.dgo=(id,v,b)=>{navPush();const s=NAV[NAV.length-1];if(s)s.drawer=true;d0(id,v,b);V.dfrom=true;dbackUI()}}
+{const d0=A.dgo;A.dgo=(id,v,b)=>{if(expAb()){if(v==="explore"){V.drawer=false;drawerUI();return}navPush();const x=document.getElementById("expx");if(x)x.click()}else navPush();const s=NAV[NAV.length-1];if(s)s.drawer=true;d0(id,v,b);V.dfrom=true;dbackUI()}}
 {const s0=A.scat;A.scat=(id,v,b)=>{navPush();s0(id,v,b);navSync()}}
 {const s0=A.sback;A.sback=(id,v,b)=>{if(!navBack())s0(id,v,b)}}
 {const d0=A.dback;A.dback=(id,v,b)=>{if(V.drawer){d0(id,v,b);return}const bt=document.getElementById("dback");if(bt)bt.classList.add("turn");if(!navBack())d0(id,v,b);setTimeout(()=>{if(bt&&!V.drawer)bt.classList.remove("turn")},360)}}
@@ -13395,7 +13400,7 @@ async function evOpenEvent(idOrRow){
     }
   }
   if(!ev){
-    const el=evOverlay("evpage",`<div class="pubtop"><button class="ib" id="evback" aria-label="${E(evx("back"))}">${icn("back","flip")}</button><span class="evtopsp" aria-hidden="true"></span></div>
+    const el=evOverlay("evpage",`<div class="pubtop"><button class="ib" id="evback" aria-label="${E(evx("back"))}">${icn("back","flip")}</button><b>${htt("evento")}</b><span class="evtopsp" aria-hidden="true"></span></div>
       <div class="card evgone"><p>${E(evx("gone"))}</p></div>`);
     el.querySelector("#evback").onclick=()=>evCloseOverlay(el);
     return;
@@ -13408,7 +13413,7 @@ async function evOpenEvent(idOrRow){
     ?(ev.organizador?evx("noticeFree",{o:ev.organizador}):evx("noticeFreeNoOrg"))
     :evx("noticePay");
   const el=evOverlay("evpage",`
-    <div class="pubtop"><button class="ib" id="evback" aria-label="${E(evx("back"))}">${icn("back","flip")}</button>
+    <div class="pubtop"><button class="ib" id="evback" aria-label="${E(evx("back"))}">${icn("back","flip")}</button><b>${htt("evento")}</b>
     <button class="ib" id="evshare" aria-label="${E(evx("share"))}">${icn("share")}</button></div>
     ${img?`<button type="button" class="evposter" id="evposter" aria-label="${E(evx("fullPoster"))}"><img${im.mainBlur?' class="evadopt" ':" "}src="${E(img)}" alt="${E(ev.titulo)}" width="800" height="232"></button>`:""}
     <h2 class="evtitle" dir="auto">${E(ev.titulo)}</h2>
