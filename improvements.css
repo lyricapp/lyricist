@@ -1102,7 +1102,7 @@ html.stda #bar{padding-bottom:calc(10px + max(var(--sbot,0px),env(safe-area-inse
    Presencia reforzada (2026-12-21 noche): iconos más grandes, trazo grueso,
    color con contraste y sombra suave de legibilidad sobre el degradado. ===== */
 .hd .hdtop{gap:10px;min-height:76px}
-.hd .hdtop>h1.wm{--wmh:clamp(27px,calc(18vw - 31px),42px);margin-inline-end:auto!important;line-height:1}
+.hd .hdtop>h1.wm{--wmh:clamp(25px,calc(16vw - 27px),37px);margin-inline-end:auto!important;line-height:1}
 .wm .lt{filter:drop-shadow(0 0 9px color-mix(in srgb,var(--ac) 38%,transparent))}
 :root[data-theme="light"] .wm .lt{filter:none}
 .hd .hdtop>.hmb,.hdrow>.hmb,.eh>.hmb,.eh>.exb,.hd .hdtop>.nbell{
@@ -3196,7 +3196,7 @@ html.stda body.edlock{bottom:auto;height:var(--fullh,100lvh);overflow:visible}
    desplazamiento, Safari dejaba sin dibujar todo lo que quedaba delante (los botones respondían, pero no se veían). */
 .glogo{position:relative;z-index:0;width:var(--gls);height:var(--gls);border-radius:0;box-shadow:none;transition:none}
 .gcore>:not(.glogo){position:relative;z-index:1}
-.gword{margin-top:34px;height:clamp(38px,12vw,50px);font-size:0;letter-spacing:0}.gword svg{height:100%;overflow:visible;transform:translateX(-1%)}
+.gword{margin-top:34px;height:clamp(34px,10.6vw,44px);font-size:0;letter-spacing:0}.gword svg{height:100%;overflow:visible;transform:translateX(-1%)}
 .ggr{margin-top:14px}
 .gspin{display:none!important}
 /* de la escena a la entrada: un solo movimiento para todo */
@@ -4483,7 +4483,7 @@ html:root[data-theme="light"] body:not(#_a):not(#_b) #publ .publh :is(h2,.pfm){c
 /* fin escuchar */
 
 /* === Campana de cristal === sin borde; los avisos la llenan de color */
-.nbell>.nbg{display:block;width:44px;height:44px;overflow:visible;filter:drop-shadow(0 5px 5px rgba(30,10,0,.45))}
+.nbell>.nbg{display:block;width:38px;height:38px;overflow:visible;filter:drop-shadow(0 5px 5px rgba(30,10,0,.45))}
 .nbg .nba,.nbg .nbc{transition:opacity .35s}.nbg .nbc{opacity:0}.nbell.has .nbg .nbc{opacity:1}
 .nbell.has>.nbg{filter:drop-shadow(0 4px 7px rgba(214,60,140,.42))}
 .nbg text{font:800 33px/1 'L Inter',-apple-system,system-ui,sans-serif;letter-spacing:-1px;fill:#fff;opacity:.96}.nbg text.nl2{font-size:28px}.nbg text.nl3{font-size:21px}
@@ -5047,3 +5047,37 @@ html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f)
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) .rolsh .pill{padding-inline:11px}
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) :is(.card:not(.glass):not(.pfh),.hsg,.sgrp,.pfg,.sheet,.stt,.shelf,.pnl,.fpanel,.tipc,.gstbn)::after{box-shadow:none!important}
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #bar .menu{background:linear-gradient(168deg,var(--pf1,#704526),var(--pf2,#5f3315) 82%)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--texframe) 34%,transparent),0 24px 44px -20px rgba(20,8,2,.8)!important}
+
+/* === Bienvenida de estudio ===
+   Cielo, sol, luna, corona y destello son fotografías propias (tex-…-v1.webp), no degradados. El movimiento
+   sigue siendo en vivo, solo opacity y transform: más nítido que un vídeo y mucho más ligero.
+   El degradado de debajo es la red por si una foto no llega. */
+.gate.wt *{animation-play-state:paused!important}
+.gstars,#splash .gstars{top:0;right:0;bottom:0;left:0;background:linear-gradient(#0d080500 46%,#0d0805c4 78%),url(tex-cielo-v1.webp) 50% 42%/cover no-repeat}
+@media (orientation:landscape){.gstars,#splash .gstars{background-image:linear-gradient(#0d080500 46%,#0d0805c4 78%),url(tex-cielog-v1.webp)}}
+.gate .gstars{transform-origin:50% 40%;animation:cielo 70s cubic-bezier(.3,0,.7,1) infinite alternate,estar 1.3s ease .62s both}
+.gate.tot .gstars,.gate.bye .gstars{animation:cielo 70s cubic-bezier(.3,0,.7,1) infinite alternate;opacity:1}
+#splash .gstars{opacity:1}
+@keyframes cielo{from{transform:none}to{transform:scale(1.09)}}
+@keyframes estar{0%{opacity:0}100%{opacity:1}}
+.esun{background:url(tex-sol-v1.webp) 50%/100% 100% no-repeat,radial-gradient(circle,#fffaf0 30%,#ffe6ae 72%,#ffc46b)}
+.esun i{background:url(tex-luna-v1.webp) 50%/100% 100% no-repeat,#0b0604}
+/* la corona no gira: respira. Dos tomas del mismo plasma se funden una en otra */
+.ecor{background:url(tex-corona-v1.webp) 50%/100% 100% no-repeat}
+.ecor.c2{background-image:url(tex-coronab-v1.webp)}
+.gate .ecor{animation:ecor 1.15s cubic-bezier(.16,1,.3,1) 1s both}
+.gate .ecor.c2{--co:0;animation:ecor 1.15s cubic-bezier(.16,1,.3,1) 1s both,plasma 9s ease-in-out 2.2s infinite alternate}
+.gate.tot .ecor,.gate.bye .ecor,.spw .ecor{animation:none;opacity:1}
+.gate.tot .ecor.c2,.gate.bye .ecor.c2{animation:plasma 9s ease-in-out infinite alternate}
+.spw .ecor.c2{opacity:0}
+@keyframes plasma{0%{opacity:0;transform:scale(.985)}100%{opacity:.85;transform:scale(1.02)}}
+.erim{border:0;top:0;right:0;bottom:0;left:0;box-shadow:0 0 3px 1px #ffe9c4,0 0 12px 1px #ffb26280,inset 0 0 5px #ffb06a66}
+/* anillo de diamante: destello de objetivo real, en el último rayo */
+.edia{top:-95.4%;left:-24.6%;width:220%;height:220%;background:url(tex-destello-v1.webp) 50%/100% 100% no-repeat}
+/* la marca: bronce satinado con su filo de luz */
+.wm,.gword{--wmf:rgba(255,246,226,.62)}
+.gword svg{filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}
+:root[data-theme="light"] .wm{--wmf:rgba(255,232,196,.5)}
+@media (prefers-reduced-motion:reduce){.gate .gstars,.gate .ecor,.gate .ecor.c2{animation:none}.gate .gstars{opacity:1}.gate .ecor.c2{opacity:0}}
+/* los botones esperan a que el eclipse y la marca lleguen arriba: nada se cruza */
+.gate.show-login .glog{transition:opacity .45s ease .62s}
