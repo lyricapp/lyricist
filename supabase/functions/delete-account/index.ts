@@ -99,7 +99,7 @@ async function delR2(uid: string, fails: string[]): Promise<void> {
     fails.push("r2.config");
     return;
   }
-  for (const area of ["library", "published", "collab"]) {
+  for (const area of ["library", "published", "collab", "venta", "prueba"]) {
     const prefix = `${area}/${uid}/`;
     let token = "";
     for (let page = 0; page < 20; page++) {

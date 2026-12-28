@@ -37,7 +37,10 @@ const R2_ENDPOINT = (Deno.env.get("R2_ENDPOINT") ?? "").replace(/\/$/, "");
 const R2_KEY = Deno.env.get("R2_ACCESS_KEY_ID") ?? "";
 const R2_SECRET = Deno.env.get("R2_SECRET_ACCESS_KEY") ?? "";
 const MAX_BYTES = 52428800;
-const AREAS = new Set(["library", "published", "collab"]);
+// venta: beats enteros retenidos hasta que se confirma el pago (nombres v-…).
+// prueba: justificantes de pago (nombres p-…). Ver migracion-venta-beats.sql.
+const AREAS = new Set(["library", "published", "collab", "venta", "prueba"]);
+const MAX_PRUEBA = 6291456;
 const PATH_RE = /^[0-9a-f-]{36}\/[A-Za-z0-9][A-Za-z0-9._-]{0,180}$/;
 const UUID_RE = /^[0-9a-f-]{36}$/;
 // Cuenta fundadora, por id de usuario: el handle puede cambiar de manos.
@@ -255,7 +258,7 @@ async function reserve(uid: string, key: string, bytes: number): Promise<"ok" | 
 // tamaños y registra objetos que aún no tenían fila. Solo toca claves
 // de las carpetas del propio usuario. false si el listado no es completo.
 async function reconcile(uid: string): Promise<boolean> {
-  const prefixes = ["library", "published", "collab"].map((a) => `${a}/${uid}/`);
+  const prefixes = [...AREAS].map((a) => `${a}/${uid}/`);
   const listing = new Map<string, number>();
   for (const prefix of prefixes) {
     const part = await listR2(prefix);
@@ -341,9 +344,46 @@ async function miembro(collabId: string, uid: string): Promise<{ estado: string;
   return data ?? null;
 }
 
+// Beat a la venta: lo abre quien lo produce, o quien lo compró después de
+// que quien produce marcara «Recibido». Ante un error, no se abre.
+async function canReadVenta(uid: string, path: string): Promise<boolean> {
+  const { data, error } = await admin.from("beat_compras").select("id")
+    .eq("archivo", path).eq("comprador", uid).eq("estado", "entregada").limit(1);
+  return !error && !!data && data.length > 0;
+}
+
+// Justificante: además de quien lo subió, solo quien vende y, si hay
+// desacuerdo abierto, las cuentas administradoras.
+async function canReadPrueba(uid: string, path: string): Promise<boolean> {
+  const { data, error } = await admin.from("beat_compra_pasos")
+    .select("beat_compras!inner(productor,estado)").eq("prueba", path).limit(5);
+  if (error || !data) return false;
+  // deno-lint-ignore no-explicit-any
+  const c = data.map((x: any) => x.beat_compras);
+  if (c.some((x) => x.productor === uid)) return true;
+  if (!c.some((x) => x.estado === "disputa")) return false;
+  const { data: a } = await admin.from("app_admins").select("user_id").eq("user_id", uid).limit(1);
+  return !!a && a.length > 0;
+}
+
+// Un archivo de venta o de prueba no se borra mientras alguien dependa de él.
+async function ventaEnUso(area: string, path: string): Promise<boolean> {
+  if (area === "prueba") {
+    const { data, error } = await admin.from("beat_compra_pasos").select("id").eq("prueba", path).limit(1);
+    return !!error || !!data?.length;
+  }
+  const [t, c] = await Promise.all([
+    admin.from("beat_tienda").select("beat_id").eq("archivo", path).limit(1),
+    admin.from("beat_compras").select("id").eq("archivo", path).neq("estado", "cancelada").limit(1),
+  ]);
+  return !!t.error || !!c.error || !!t.data?.length || !!c.data?.length;
+}
+
 async function canRead(uid: string | null, area: string, path: string): Promise<boolean> {
   const base = path.endsWith(".play.mp3") ? path.slice(0, -9) : path;
   if (uid && base.startsWith(uid + "/")) return true;
+  if (area === "venta") return !!uid && canReadVenta(uid, path);
+  if (area === "prueba") return !!uid && canReadPrueba(uid, path);
   if (area === "library") {
     if (!uid) return false;
     const { data } = await admin.from("private_collabs")
@@ -672,7 +712,21 @@ async function handle(req: Request): Promise<Response> {
     const size = Number(body.size ?? 0);
     const contentType = String(body.contentType ?? "application/octet-stream").slice(0, 80);
     if (!Number.isFinite(size) || size <= 0 || size > MAX_BYTES) return json({ error: "too_big" }, 413);
-    if (!/^(audio|video)\//.test(contentType)) return json({ error: "bad_type" }, 400);
+    if (area === "prueba") {
+      if (!path.split("/")[1].startsWith("p-")) return json({ error: "bad_path" }, 400);
+      if (size > MAX_PRUEBA) return json({ error: "too_big" }, 413);
+      if (!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(contentType)) return json({ error: "bad_type" }, 400);
+      const { data, error } = await admin.from("beat_compras").select("id")
+        .eq("comprador", uid).in("estado", ["abierta", "disputa"]).limit(1);
+      if (error || !data?.length) return json({ error: "forbidden" }, 403);
+    } else if (!/^(audio|video)\//.test(contentType)) return json({ error: "bad_type" }, 400);
+    if (area === "venta") {
+      if (!path.split("/")[1].startsWith("v-")) return json({ error: "bad_path" }, 400);
+      const { data, error } = await admin.rpc("puede_vender", { p_user: uid });
+      if (error || data !== true) return json({ error: "forbidden" }, 403);
+      // El archivo de una venta no se cambia por otro después de ponerla.
+      if (await ventaEnUso(area, path)) return json({ error: "in_use" }, 409);
+    }
     let reserved = await reserve(uid, key, size);
     if (reserved === "quota") {
       // Puede haber reservas de subidas que nunca llegaron: se reconcilia
@@ -689,7 +743,8 @@ async function handle(req: Request): Promise<Response> {
   // se puede cambiar después. Sin ella la base de datos no deja publicar.
   // dup = ese audio ya lo publicó otra cuenta.
   if (action === "seal") {
-    if (area !== "published" || !path.startsWith(uid + "/") || path.endsWith(".play.mp3") ||
+    const venta = area === "venta" && path.startsWith(`${uid}/v-`);
+    if ((!venta && (area !== "published" || path.startsWith(`${uid}/v-`))) || !path.startsWith(uid + "/") || path.endsWith(".play.mp3") ||
       path.split("/")[1]?.startsWith("song-")) return json({ error: "forbidden" }, 403);
     const [main, play] = await Promise.all([head(key), head(`${key}.play.mp3`)]);
     if (main.status === 404) return json({ error: "not_found" }, 404);
@@ -714,6 +769,7 @@ async function handle(req: Request): Promise<Response> {
         .eq("track_path", base).limit(1);
       if (inUse && inUse.length) return json({ error: "in_use" }, 409);
     }
+    if ((area === "venta" || area === "prueba") && (await ventaEnUso(area, base))) return json({ error: "in_use" }, 409);
     const mainOk = await r2Delete(`${area}/${base}`);
     const playOk = await r2Delete(`${area}/${base}.play.mp3`);
     const confirmed: string[] = [];
@@ -735,7 +791,8 @@ async function handle(req: Request): Promise<Response> {
     // Un beat con huella solo suena si el archivo sigue siendo el mismo:
     // cambiarlo después de publicarlo no sirve de nada.
     let huella: { etag: string; play: string | null } | null = null;
-    if (area === "published" && !path.split("/")[1]?.startsWith("song-")) {
+    // Lo entregado es exactamente lo que se selló al ponerlo a la venta.
+    if (area === "venta" || (area === "published" && !path.split("/")[1]?.startsWith("song-"))) {
       const { data, error } = await admin.from("beat_huellas").select("etag,play")
         .eq("path", path.endsWith(".play.mp3") ? path.slice(0, -9) : path).maybeSingle();
       if (error) return json({ error: "db" }, 502);

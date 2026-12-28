@@ -41,6 +41,7 @@ const TXT: Record<string, string[]> = {
   chain: ["{n} añadió versos a tu cadena «{r}»", "{n} added verses to your chain “{r}”", "{n} 为你的接龙「{r}」加上了歌词", "{n} أضاف أبياتًا إلى سلسلتك «{r}»", "{n} menambahkan bait ke rantaimu “{r}”", "{n} a ajouté des couplets à ta chaîne « {r} »"],
   opin: ["{n} opinó sobre «{r}»", "{n} shared feedback on “{r}”", "{n} 对「{r}」发表了意见", "{n} أبدى رأيه في «{r}»", "{n} memberi masukan tentang “{r}”", "{n} a donné son avis sur « {r} »"],
   mentor: ["{n} te pide opinión sobre «{r}»", "{n} asks for your feedback on “{r}”", "{n} 请你对「{r}」发表意见", "{n} يطلب رأيك في «{r}»", "{n} meminta masukanmu tentang “{r}”", "{n} te demande ton avis sur « {r} »"],
+  venta: ["{n}: hay novedades en la compra de «{r}»", "{n}: there’s news on the purchase of “{r}”", "{n}:「{r}」的购买有新进展", "{n}: هناك جديد في شراء «{r}»", "{n}: ada kabar baru soal pembelian “{r}”", "{n} : du nouveau sur l’achat de « {r} »"],
   beat: ["{n} usó tu beat «{r}»", "{n} used your beat “{r}”", "{n} 使用了你的伴奏「{r}」", "{n} استخدم إيقاعك «{r}»", "{n} memakai beat-mu “{r}”", "{n} a utilisé ton beat « {r} »"],
   saved: ["{n} guardó «{r}» en su colección", "{n} saved “{r}” to their collection", "{n} 把「{r}」收藏到了自己的收藏夹", "{n} حفظ «{r}» في مجموعته", "{n} menyimpan “{r}” ke koleksinya", "{n} a enregistré « {r} » dans sa collection"],
   dedic: ["{n} te dedicó «{r}»", "{n} dedicated “{r}” to you", "{n} 把「{r}」献给了你", "{n} أهدى إليك «{r}»", "{n} mendedikasikan “{r}” untukmu", "{n} t'a dédié « {r} »"],
@@ -76,6 +77,7 @@ function linkFor(kind: string, refId: string | null, handle: string | null): str
     case "chain": return "./#n=chain:" + refId;
     case "opin": case "mentor": return "./#n=opin:" + refId;
     case "beat": return "./#n=beat";
+    case "venta": return "./#n=venta:" + refId;
     case "duel": case "duelacc": case "duelbars": return "./#n=duel:" + refId;
     default: return "./";
   }
@@ -135,6 +137,12 @@ async function verify(kind: string, sender: string, to: string | null, refId: st
       // En la petición a mentor, song_title guarda el texto entero y section
       // el mismo recortado a 40: se lee song_title para no acortar el aviso.
       return r ? clean(r.song_title || r.section, 80) : null;
+    }
+    case "venta": {
+      if (!to || !refId) return null;
+      const c = await row("beat_compras", "titulo,comprador,productor", { id: refId });
+      if (!c || !((c.comprador === sender && c.productor === to) || (c.productor === sender && c.comprador === to))) return null;
+      return clean(c.titulo, 80);
     }
     case "beat": {
       if (!to || !refId) return null;
