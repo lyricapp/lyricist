@@ -590,7 +590,7 @@ body{overflow-wrap:break-word}
 .chip .lk{white-space:normal;text-align:start;min-width:0}
 .artwrap .hkd{white-space:nowrap;flex:none}
 .et input.ti:not(:focus){text-overflow:ellipsis}
-body:has(#gate:not(.gone))::after,body:has(#splash:not([hidden]))::after{display:none!important}
+body.h-gate:not(#_h)::after,body.h-spl:not(#_h)::after{display:none!important}
 
 /* ===================================================================   0.3.7 · Fondo con profundidad: luz arriba, sombras suaves en capas,
    viñeta en los bordes y un grano muy fino para que no quede liso.
@@ -3206,7 +3206,7 @@ html.stda body.edlock{bottom:auto;height:var(--fullh,100lvh);overflow:visible}
 /* primero la marca, después el saludo */
 .gate.on:not(.tot):not(.bye) .ggr{animation:eon .5s ease 1.15s both}.gate.on:not(.tot):not(.bye) .gtag{animation:eon .5s ease 1.25s both}
 /* nada de la app asoma por encima de la puerta */
-body:has(#gate:not(.gone)) #dback{display:none!important}
+body.h-gate:not(#_h) #dback{display:none!important}
 .gate:not(.show-login) .gword,.gate:not(.show-login) .ggr,.gate:not(.show-login) .gtag{transform:translateY(var(--dw))}
 .gate .glog{transition:opacity .35s ease}
 .gate.show-login .glog{display:flex;opacity:1;visibility:visible;pointer-events:auto;max-height:none;overflow:visible;position:relative;z-index:2;margin-top:22px;padding-top:4px}
@@ -3726,16 +3726,16 @@ html:root[data-theme] body:not(#_a):not(#_b) .hnt{border-radius:20px!important}
 html:root{--velo:radial-gradient(120% 60% at 50% 100%,rgba(255,170,96,.14),transparent 70%),rgba(44,20,7,.6);--velo-f:blur(12px) saturate(1.3) brightness(.9)}
 html:root[data-theme="light"]{--velo:rgba(120,70,34,.5);--velo-p:.97;--velo-f:blur(12px) saturate(1.2)}
 html:root[data-theme="gray"]{--velo:rgba(30,28,36,.6)}
-html:root[data-theme] body:not(#_a):not(#_b) :is(#modal.mo,#drw .dsc,#bar .barmenu .scr,.fscr,#nbp .nbs),html:root:has(.ovc.in)::before{background:var(--velo)!important;-webkit-backdrop-filter:var(--velo-f);backdrop-filter:var(--velo-f)}
+html:root[data-theme] body:not(#_a):not(#_b) :is(#modal.mo,#drw .dsc,#bar .barmenu .scr,.fscr,#nbp .nbs),html:root.h-ovc.h-ovc::before{background:var(--velo)!important;-webkit-backdrop-filter:var(--velo-f);backdrop-filter:var(--velo-f)}
 /* el velo también para el toque: detrás de una hoja no se puede tocar nada */
-html:root:has(.ovc.in)::before{content:"";position:fixed;inset:0;z-index:var(--vz,89);pointer-events:auto;touch-action:none}
-html:root:has(.ovc.in),#app:has(>.stk .pnl:not([hidden])){cursor:pointer}
+html:root.h-ovc.h-ovc::before{content:"";position:fixed;inset:0;z-index:var(--vz,89);pointer-events:auto;touch-action:none}
+html:root.h-ovc.h-ovc,#app:has(>.stk .pnl:not([hidden])){cursor:pointer}
 /* el filtro se abre por encima del reproductor y de la barra */
-body:has(.fscr) .gfix.on{z-index:40}
+body.h-fscr .gfix.on{z-index:40}
 /* paneles del editor: lo de debajo se desenfoca; con Rimas, Estructura y Texto la letra sigue nítida */
 #app:has(>.stk .pnl:not([hidden]))>:not(.stk,.paper),#app:has(>.stk :is(#p-info,#p-sheets):not([hidden]))>.paper{filter:blur(9px) brightness(var(--velo-p,.8));transition:filter var(--t2) var(--ease);pointer-events:none;-webkit-user-select:none;user-select:none}
 /* la franja de la hora también queda detrás del velo */
-html:root[data-theme]:has(.ovc.in,#modal:not([hidden])) body:not(#_a)::after{opacity:0!important}
+html:root[data-theme].h-hoja:not(#_h) body:not(#_a)::after{opacity:0!important}
 /* dentro de las piezas el texto secundario también gana luz */
 html:root[data-theme="dark"] body:not(#_a):not(#_b) :is(.pfh.pubhd,.card:not(.glass):not(.stcard):not(.pfh):not(.gstcard):not(.pfg>*):not(.pdg .acc),.card.stcard:not(.hsg>*),.hsg,.sgrp:not(.pfg>*),.shero,#drw .dft,.sheet:not(.moodsh),.exhero,.exstart,.exg,.extl,.evrow,.evk,.publh,.pubsc,button.exk,.adwa,.legal,.tipc,.apstart,.texsec,.pnl,.fpanel,.qftab,.shelf,#toast,.hnt,#tour .tb,#nbp .nbc,.ovc,.wlk,.apgrp,.stt:not(.card .stt),.colab-x){--mut:#ecd2b6}
 html:root[data-theme="dark"] body[data-view="artist"] :is(.pfh,.pfg,.gstcard){--mut:#ecd2b6}
@@ -3783,7 +3783,7 @@ html:root[data-theme] body:not(#_a):not(#_b) .pnl .sht.on{color:#3a1c08!importan
 /* la guía ilumina, no apaga: penumbra cálida y suave */
 html:root[data-theme] body:not(#_a):not(#_b) #tour .th{box-shadow:0 0 30px 9999px rgba(74,36,14,.56)!important}
 html:root[data-theme="gray"] body:not(#_a):not(#_b) #tour .th{box-shadow:0 0 30px 9999px rgba(38,34,40,.56)!important}
-html:root[data-theme] body:not(#_a):not(#_b):has(#tour)::after,html:root[data-theme] body:not(#_a):not(#_b):has(#nbp)::after{display:none!important}
+html:root[data-theme] body:not(#_a):not(#_b).h-tour:not(#_h)::after,html:root[data-theme] body:not(#_a):not(#_b).h-nbp:not(#_h)::after{display:none!important}
 
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) :is(.ovc .pill[aria-pressed="true"],.seg2 button.on,.rmode button.on,.fsb.on,.pnl [role="tab"].on,.pnl .tsc button.on){color:#3a1c08!important;background:linear-gradient(180deg,#efc48f,#d69454)!important;box-shadow:inset 0 0 0 1px rgba(255,238,212,.7)!important;opacity:1!important}
 html:root[data-theme] body:not(#_a):not(#_b) .shav .avin{color:#3a1c08!important}
@@ -3797,7 +3797,7 @@ body.dfrom .xov .pubtop>button:first-child{visibility:visible!important}
 /* La zona segura ya está en el padding de la capa: sumarla también en el
    top de la cabecera la bajaba encima del contenido. Y un solo volver: con
    una capa abierta manda el de su cabecera, no el flotante. */
-body:has(.xov.in):not(:has(#drw.in)) #dback{visibility:hidden}
+body.h-xov.h-xov:not(#_h):not(.h-drw) #dback{visibility:hidden}
 .xov .pubtop .xovx{width:44px;height:44px;padding:0;display:grid;place-items:center;flex:none;background:var(--g2);border:1px solid var(--line);color:var(--fg)}
 .xov .pubtop .ext{flex:1;text-align:center;min-width:0;overflow-wrap:anywhere}
 
@@ -4042,7 +4042,7 @@ html:root[data-theme="light"] body:not(#_a):not(#_b) .paper{background:var(--hec
 /* iOS: la página queda fija y la lista se desliza dentro de #pg (ver el adaptador en index.html).
    No lleva position ni z-index a propósito: no crea una capa propia, así que menús y
    cabeceras conservan su orden con la barra y el reproductor. */
-html.pgs:not(:has(body:is(.edlock,.kbo,.lkb-on))),html.pgs body:not(.edlock):not(.kbo):not(.lkb-on){overflow:hidden}
+html.pgs:not(.h-edi),html.pgs body:not(.edlock):not(.kbo):not(.lkb-on){overflow:hidden}
 html.pgs body:not(.edlock):not(.kbo):not(.lkb-on) #pg{height:100vh;height:100lvh;height:var(--fullh,100lvh);
  overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;overflow-anchor:none;scrollbar-width:none}
 #pg::-webkit-scrollbar{display:none}
@@ -4279,7 +4279,7 @@ html:root[data-theme] body:not(#_a):not(#_b):not(#_c) .csw>.on{box-shadow:inset 
 .csw .cpk input{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0}
 #cved.kbon .ctabs{display:none}#cved.kbon .cpan{height:150px}
 /* mientras la lámina va y vuelve se ve la página de detrás */
-html.pubopen.cvsee:has(#cved) #app{visibility:visible}
+html.pubopen.cvsee.h-cved:not(#_h) #app{visibility:visible}
 #cved.cvmove{background:none!important}
 #cved.cvmove::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bgtop,var(--g2));animation:cvBg .3s var(--ease) both}
 #cved.cvmove :is(.pubtop,.ctool){animation:cvUp .34s var(--ease) both}
@@ -5256,3 +5256,9 @@ html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f)
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) .nbav{--pe:1.5px;width:1.55rem!important;height:1.55rem!important;margin:0!important}
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) .nav .nb1.on .nbav{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--ac) 70%,transparent))}
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) .cmav .cmk2{right:-3px;bottom:-1px;z-index:2}
+
+/* === Modo ligero (móviles modestos): el mismo cielo en foto a su tamaño y sin desenfoques en vivo === */
+html.lite .gate.nogl .gstars,html.lite #splash:not(.gl) .gstars{background-image:linear-gradient(#0d080500 46%,#0d0805c4 78%),url(tex-cielom-v1.webp)}
+@media (min-width:600px){html.lite .gate.nogl .gstars,html.lite #splash:not(.gl) .gstars{background-image:linear-gradient(#0d080500 46%,#0d0805c4 78%),url(tex-cielo-v1.webp)}}
+html.lite:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) *,html.lite:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) *::before,html.lite:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.lite:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j)::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
