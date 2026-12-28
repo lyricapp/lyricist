@@ -13,6 +13,8 @@ const T={
  sub:["Subiendo… {n} %","Uploading… {n}%","上传中… {n}%","جارٍ الرفع… {n}%","Mengunggah… {n}%","Envoi… {n} %"],
  mir:["Revisando…","Checking…","检查中…","جارٍ الفحص…","Memeriksa…","Vérification…"],
     eM:["Tiene que ser un MP4 con códec H.264. Es el que se ve en todos los móviles.","It must be an MP4 with the H.264 codec. It’s the one every phone can play.","必须是 H.264 编码的 MP4，所有手机都能播放。","يجب أن يكون MP4 بترميز H.264، فهو يعمل على كل الهواتف.","Harus MP4 dengan codec H.264, yang bisa diputar di semua ponsel.","Il faut un MP4 au codec H.264, lisible sur tous les téléphones."],
+ eH:["Este vídeo está en HEVC y no se vería en todos los móviles. Expórtalo en H.264.","This video is HEVC, which not every phone can play. Export it as H.264.","此视频为 HEVC 编码，并非所有手机都能播放。请导出为 H.264。","هذا الفيديو بترميز HEVC ولا يعمل على كل الهواتف. صدّره بترميز H.264.","Video ini HEVC dan tidak bisa diputar di semua ponsel. Ekspor sebagai H.264.","Cette vidéo est en HEVC, illisible sur certains téléphones. Exporte-la en H.264."],
+ eV:["El móvil no ha podido abrir el vídeo. Vuelve a elegirlo. ({c})","Your phone couldn’t open the video. Choose it again. ({c})","手机无法打开该视频，请重新选择。（{c}）","تعذر على الهاتف فتح الفيديو. اختره مرة أخرى. ({c})","Ponsel tidak dapat membuka video. Pilih lagi. ({c})","Le téléphone n’a pas pu ouvrir la vidéo. Choisis-la à nouveau. ({c})"],
  eP:["Pesa {n} MB y el máximo son {m} MB.","It’s {n} MB and the limit is {m} MB.","文件为 {n} MB，上限 {m} MB。","الحجم {n} م.ب والحد {m} م.ب.","Ukurannya {n} MB, maksimum {m} MB.","Elle pèse {n} Mo, le maximum est {m} Mo."],
  eS:["Dura {n} s y el máximo son {s} s.","It’s {n} s long and the limit is {s} s.","时长 {n} 秒，上限 {s} 秒。","مدته {n} ث والحد {s} ث.","Durasinya {n} dtk, maksimum {s} dtk.","Elle dure {n} s, le maximum est {s} s."],
  eR:["Mide {a} × {b}. Hace falta el doble de ancho que de alto, como {w} × {h}.","It’s {a} × {b}. It must be twice as wide as it is tall, like {w} × {h}.","尺寸为 {a} × {b}。宽度需为高度的两倍，如 {w} × {h}。","أبعاده {a} × {b}. يجب أن يكون العرض ضعف الارتفاع، مثل {w} × {h}.","Ukurannya {a} × {b}. Lebarnya harus dua kali tingginya, seperti {w} × {h}.","Elle fait {a} × {b}. La largeur doit être le double de la hauteur, comme {w} × {h}."],
@@ -56,7 +58,7 @@ async function carga(){B.cerrado=0;pinta();if(B.b||Date.now()-B.t<6e5||!navigato
 const P={f:null,url:"",poster:null,purl:"",seg:0,son:false,ed:null,l:null,on:true,sube:0};
 const suelta=()=>{[P.url,P.purl].forEach(u=>u&&URL.revokeObjectURL(u));Object.assign(P,{f:null,url:"",poster:null,purl:"",seg:0,son:false})};
 function panel(){suelta();const x=P.ed,d=x?x.destino||"":"",fin=x&&x.termina_at?new Date(Date.parse(x.termina_at)-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16):"";P.on=x?!!x.activo:true;
- setTimeout(()=>{hueco();const f=$id("banf");if(f)f.onchange=()=>{const a=f.files[0];f.value="";a&&toma(a)};},0);
+ setTimeout(()=>{hueco();const f=$id("banf");if(f)f.onchange=()=>{const a=f.files[0];a&&toma(a).finally(()=>{f.value=""})};},0);
  return `<div class="card adform banf" id="banform"><b>${esc(t("t"))}</b><div id="banh"></div><p class="banfm">${esc(t("fm"))}</p><p class="mut banerr" id="bane" role="alert"></p><input id="banf" type="file" accept="video/mp4" hidden>
  <label class="fl">${esc(t("nm"))}<input id="ban-titulo" maxlength="120" value="${x?esc(x.titulo):""}"></label>
  ${adOpc("ban",x?x.boton||"":"",d,fin)}
@@ -69,15 +71,20 @@ const error=m=>{const e=$id("bane");if(e)e.textContent=m||""};
 async function toma(f){error("");suelta();hueco();const b=$id("banpub");
  try{if(f.size>F.mb*1048576)throw t("eP",{n:(f.size/1048576).toFixed(1).replace(".",L===1||L===2?".":",")});
   const u=new Uint8Array(await f.arrayBuffer()),busca=s=>{const a=[...s].map(c=>c.charCodeAt(0));for(let i=u.indexOf(a[0]);i>=0&&i<u.length;i=u.indexOf(a[0],i+1))if(u[i+1]===a[1]&&u[i+2]===a[2]&&u[i+3]===a[3])return i;return -1};
-  if(String.fromCharCode(...u.slice(4,8))!=="ftyp"||(busca("avc1")<0&&busca("avc3")<0))throw t("eM");
-  const url=URL.createObjectURL(f),v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="auto";
-  try{await new Promise((ok,no)=>{const c=setTimeout(()=>no(t("eM")),12000);v.onloadeddata=()=>{clearTimeout(c);ok()};v.onerror=()=>{clearTimeout(c);no(t("eM"))};v.src=url;v.load()});
+  if(String.fromCharCode(...u.slice(4,8))!=="ftyp"||(busca("avc1")<0&&busca("avc3")<0))throw t(busca("hvc1")>=0||busca("hev1")>=0?"eH":"eM");
+  const url=URL.createObjectURL(f),v=document.createElement("video"),pausa=n=>new Promise(ok=>setTimeout(ok,n));
+  /* el iPhone solo da las medidas hasta que el vídeo se reproduce: se arranca en silencio para tener la imagen,
+     y si ni así la da (ahorro de batería), la portada es un fondo liso: el vídeo es bueno igualmente */
+  v.muted=true;v.playsInline=true;v.setAttribute("muted","");v.setAttribute("playsinline","");v.preload="auto";v.style.cssText="position:fixed;left:0;top:0;width:2px;height:1px;opacity:.01;pointer-events:none";document.body.append(v);
+  try{await new Promise((ok,no)=>{const c=setTimeout(()=>no(t("eV",{c:"T"})),15000);v.onloadedmetadata=()=>{clearTimeout(c);ok()};v.onerror=()=>{clearTimeout(c);no(t("eV",{c:v.error?v.error.code:0}))};v.src=url;v.load()});
    const a=v.videoWidth,h=v.videoHeight,s=v.duration;if(!(s<=F.s+.5))throw t("eS",{n:Number.isFinite(s)?Math.ceil(s):"∞"});if(!a||Math.abs(a/h-2)>.03)throw t("eR",{a,b:h});
-   await new Promise(ok=>{const c=setTimeout(ok,4000);v.onseeked=()=>{clearTimeout(c);ok()};v.currentTime=Math.min(.6,s/3)});
-   const c=document.createElement("canvas");c.width=1080;c.height=540;c.getContext("2d").drawImage(v,0,0,1080,540);const p=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.84));if(!p)throw t("eM");
+   try{const q=v.play();q&&q.catch(()=>{})}catch(e){}
+   for(let i=0;i<30&&v.readyState<2;i++)await pausa(100);
+   v.pause();await new Promise(ok=>{const c=setTimeout(ok,3000);v.onseeked=()=>{clearTimeout(c);ok()};v.currentTime=Math.min(.6,s/3)});await pausa(120);
+   const c=document.createElement("canvas"),g2=c.getContext("2d");c.width=1080;c.height=540;g2.fillStyle="#1c0f08";g2.fillRect(0,0,1080,540);if(v.readyState>=2)g2.drawImage(v,0,0,1080,540);const p=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.84));if(!p)throw t("eV",{c:"P"});
    Object.assign(P,{f,url,poster:p,purl:URL.createObjectURL(p),seg:s,son:busca("mp4a")>=0})}catch(e){URL.revokeObjectURL(url);throw e}
-  finally{v.removeAttribute("src");v.load()}
-  hueco()}catch(e){error(typeof e==="string"?e:t("eM"))}}
+  finally{v.onerror=null;v.removeAttribute("src");v.load();v.remove()}
+  hueco()}catch(e){error(typeof e==="string"?e:t("eV",{c:e&&e.name||"?"}))}}
 const sube=(u,f,ty,n)=>new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open("PUT",u);x.setRequestHeader("Content-Type",ty);if(n)x.upload.onprogress=e=>e.lengthComputable&&n(e.loaded/e.total);x.onload=()=>x.status<300?ok():no(Error("put"));x.onerror=x.ontimeout=()=>no(Error("put"));x.timeout=300000;x.send(f)});
 async function lista(){try{P.l=(await llama({accion:"todos"})).lista||[];AD.vidMal=false}catch(e){P.l=P.l||[];AD.vidMal=true}filas()}
 const filas=()=>{AD.vids=P.l;window.adLista&&adLista()};
