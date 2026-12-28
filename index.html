@@ -2049,7 +2049,7 @@ async function nacEnl(id){id=String(id);if(GUEST||typeof UID==="undefined"||!UID
   try{const {data,error}=await window.lyricSB.functions.invoke("release-date",{body:{song_id:id,urls:L}});if(UID!==u)return;if(!error&&data&&data.ok){if(!data.pendientes){const h=nacG();h[id]=k;try{localStorage.setItem(nacK(),JSON.stringify(h))}catch(e){}}await nacLoad(id,1)}}catch(e){}finally{delete NACS.q[id]}}
 const nacDt=(p,i)=>{const o={day:"numeric",month:"long",year:"numeric"};if(p.d)o.timeZone="UTC";try{return new Date(p.t).toLocaleString(["es","en","zh","ar","id","fr"][i],o)}catch(e){return new Date(p.t).toLocaleDateString()}};
 const nacPb=(p,i)=>["Publicada el {d}","Released {d}","发行于 {d}","نُشرت في {d}","Dirilis {d}","Sortie le {d}"][i].replace("{d}",nacDt(p,i))+(p.n?" · "+p.n:"");
-const nacLn=id=>{const i=(S.lang|0)>=0&&(S.lang|0)<6?S.lang|0:0,p=nacP(String(id));return p?nacPb(p,i):["La fecha de la canción será la del enlace más antiguo. La dan YouTube, Deezer y Apple Music.","The song’s date will be that of its oldest link. YouTube, Deezer and Apple Music provide it.","歌曲日期以最早的链接为准。YouTube、Deezer 和 Apple Music 提供该日期。","سيكون تاريخ الأغنية هو تاريخ أقدم رابط. يوفّره YouTube وDeezer وApple Music.","Tanggal lagu mengikuti tautan tertua. Tersedia dari YouTube, Deezer, dan Apple Music.","La date de la chanson sera celle du lien le plus ancien. YouTube, Deezer et Apple Music la fournissent."][i]};
+const nacLn=id=>{const i=(S.lang|0)>=0&&(S.lang|0)<6?S.lang|0:0,p=nacP(String(id));return p?nacPb(p,i):["La fecha de la canción será la del enlace más antiguo. La dan YouTube y Apple Music.","The song’s date will be that of its oldest link. YouTube and Apple Music provide it.","歌曲日期以最早的链接为准。YouTube 和 Apple Music 提供该日期。","سيكون تاريخ الأغنية هو تاريخ أقدم رابط. يوفّره YouTube وApple Music.","Tanggal lagu mengikuti tautan tertua. Tersedia dari YouTube dan Apple Music.","La date de la chanson sera celle du lien le plus ancien. YouTube et Apple Music la fournissent."][i]};
 const nacTx=s=>{const sv=nacS(s.id),a=sv?(sv.p?0:sv.t):+s.created||0,L6=(S.lang|0)>=0&&(S.lang|0)<6?S.lang|0:0,pb=nacP(s.id);if(pb)return nacPb(pb,L6);const d=new Date(a||(sv?sv.t:0)||+s.cb||nacE(s));let x;try{x=d.toLocaleString(["es","en","zh","ar","id","fr"][L6],a?{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"}:{day:"numeric",month:"long",year:"numeric"})}catch(e){x=d.toLocaleString()}
   return (a?["Creada el {d}","Created {d}","创建于 {d}","أُنشئت في {d}","Dibuat {d}","Créée le {d}"]:["Creada antes del {d}","Created before {d}","创建于 {d} 之前","أُنشئت قبل {d}","Dibuat sebelum {d}","Créée avant le {d}"])[L6].replace("{d}",x)+(sv?[" · fecha protegida"," · protected date"," · 日期受保护"," · تاريخ محمي"," · tanggal terlindungi"," · date protégée"][L6]:"")};
 const touch=()=>{const s=song();if(!s)return;if(!s.created&&!s.cb&&!s._pc)s.cb=nacE(s)+1;s.updated=Date.now();if(s._pc){window.PC&&PC.saveSoon(s);window.pcSaveLocal&&pcSaveLocal(s)}else save()};
@@ -3755,6 +3755,7 @@ function artistV(){
   ${GUEST?`<div class="card gstcard"><b>${t("gstOn")}</b><p class="mut">${t("gstProfD")}</p><div class="row"><button class="pri" data-a="gstgo">${ic("user")}${t("gstGo")}</button><button class="pill" data-a="gstexit">${t("gstExit")}</button></div></div>`:""}
   <div class="pfg">${GUEST?"":`<button class="pubhero" data-a="pubview">${ic("globe")}<span>${pfL(["Ver mi perfil público","View my public profile","查看我的公开主页","عرض ملفي العام","Lihat profil publikku","Voir mon profil public"])}</span></button>`}
   <button class="trhero" data-tex="${texSaved()}" data-a="tab" data-v="trophies">${ic("star")}<span>${esc(window.lzx?lzx("myT"):"Mis trofeos")}</span>${ic("next","flip")}</button>
+  ${window.escAcc?escAcc():""}
   ${window.pmCard?pmCard():""}
   ${GUEST?"":(window.colabAcc?colabAcc():((window.collabAcc?window.collabAcc():"")+(window.ixAcc?window.ixAcc():"")))}
   ${GUEST?"":(window.socialAcc?window.socialAcc():"")}
@@ -6489,7 +6490,7 @@ document.addEventListener("input",e=>{
   else if(i.startsWith("c:"))cin(x);
   else if(i.startsWith("eq")){S.eq[+i[2]]=+x.value;applyEq();save()}
   else if(i.startsWith("info:")){info()[i.slice(5)]=x.value;touch()}
-  else if(i.startsWith("art:")){S.artist[i.slice(4)]=x.value;save();if(i.startsWith("art:pl_")){clearTimeout(window._nacT);window._nacT=setTimeout(()=>nacEnl(i.slice(7)),2500)}}
+  else if(i.startsWith("art:")){S.artist[i.slice(4)]=x.value;save()}
 });
 document.addEventListener("change",e=>{
   const x=e.target,c=x.dataset.c;if(!c)return;
@@ -7250,7 +7251,19 @@ fMail:["Formato: nombre@correo.com","Format: name@email.com","格式：name@emai
 fTel:["Con prefijo del país. Ej.: +34 600 000 000","With country code. E.g. +34 600 000 000","包含国家/地区代码。例如：+34 600 000 000","مع رمز البلد. مثال: ‎+34 600 000 000","Dengan kode negara. Mis.: +34 600 000 000","Avec l’indicatif du pays. Ex. : +34 600 000 000"],
 fMus:["Un enlace por línea, hasta 12","One link per line, up to 12","每行一个链接，最多 12 个","رابط في كل سطر، حتى 12","Satu tautan per baris, hingga 12","Un lien par ligne, 12 maximum"],
 fSoc:["Opcional · se publican como máximo 6","Optional · up to 6 are published","选填 · 最多公开 6 个","اختياري · يُنشر 6 كحد أقصى","Opsional · maksimal 6 yang dipublikasikan","Facultatif · 6 publiés au maximum"],
-listenLs:["Enlaces para escucharla, uno por línea (opcional)","Links to listen, one per line (optional)","收听链接，每行一个（可选）","روابط للاستماع، رابط في كل سطر (اختياري)","Tautan untuk mendengarkan, satu per baris (opsional)","Liens pour l’écouter, un par ligne (facultatif)"],
+escT:["Escuchar","Listen","收听","استماع","Dengarkan","Écouter"],
+escS:["Tus canciones con reproductor","Your songs with a player","带播放器的歌曲","أغانيك مع مشغّل","Lagumu dengan pemutar","Tes chansons avec lecteur"],
+escNo:["Publica una canción en tu perfil público y aquí podrás ponerle los enlaces para escucharla.","Publish a song on your public profile and you can add its listening links here.","在公开主页发布歌曲后，即可在此添加收听链接。","انشر أغنية في ملفك العام وستتمكن من إضافة روابط الاستماع هنا.","Publikasikan lagu di profil publikmu, lalu tambahkan tautannya di sini.","Publie une chanson sur ton profil public et tu pourras ajouter ses liens ici."],
+escB:["Escuchar sus canciones","Listen to their songs","收听歌曲","استمع إلى الأغاني","Dengarkan lagunya","Écouter ses chansons"],
+plfT:["Enlaces para escucharla","Links to listen","收听链接","روابط للاستماع","Tautan untuk mendengarkan","Liens pour l’écouter"],
+plfNo:["Sin enlaces todavía","No links yet","还没有链接","لا روابط بعد","Belum ada tautan","Aucun lien pour l’instant"],
+plIn:["Suenan en Lyricist","Play in Lyricist","在 Lyricist 内播放","تعمل داخل Lyricist","Diputar di Lyricist","S’écoutent dans Lyricist"],
+plEx:["Se abren fuera","Open outside","在外部打开","تُفتح خارج Lyricist","Terbuka di luar","S’ouvrent ailleurs"],
+plfHow:["Pega el de YouTube, Spotify, Apple Music o SoundCloud: la canción sonará dentro de Lyricist.","Paste one from YouTube, Spotify, Apple Music or SoundCloud: the song will play inside Lyricist.","粘贴 YouTube、Spotify、Apple Music 或 SoundCloud 的链接：歌曲将在 Lyricist 内播放。","ألصق رابطًا من YouTube أو Spotify أو Apple Music أو SoundCloud: ستعمل الأغنية داخل Lyricist.","Tempel tautan YouTube, Spotify, Apple Music, atau SoundCloud: lagunya diputar di dalam Lyricist.","Colle celui de YouTube, Spotify, Apple Music ou SoundCloud : la chanson se jouera dans Lyricist."],
+plfAdd:["Añadir enlace","Add link","添加链接","إضافة رابط","Tambah tautan","Ajouter un lien"],
+plfDel:["Quitar enlace","Remove link","移除链接","إزالة الرابط","Hapus tautan","Retirer le lien"],
+plfDup:["Este enlace ya está puesto.","This link is already added.","此链接已添加。","هذا الرابط مضاف بالفعل.","Tautan ini sudah ada.","Ce lien est déjà ajouté."],
+plfBad:["Este enlace no trae reproductor. Copia el de la canción.","This link has no player. Copy the song’s own link.","此链接没有播放器，请复制歌曲本身的链接。","هذا الرابط بلا مشغّل. انسخ رابط الأغنية نفسها.","Tautan ini tidak punya pemutar. Salin tautan lagunya.","Ce lien n’a pas de lecteur. Copie celui de la chanson."],
 plT:["Escuchar en…","Listen on…","收听平台…","استمع على…","Dengarkan di…","Écouter sur…"],
 dkMin:["Minimizar","Minimize","最小化","تصغير","Kecilkan","Réduire"],dkFix:["Fijar arriba","Keep on top","固定在顶部","تثبيت في الأعلى","Sematkan di atas","Garder en haut"],
 plHere:["Suena aquí","Plays here","在此播放","يعمل هنا","Diputar di sini","S’écoute ici"],
@@ -7695,7 +7708,7 @@ window.pubAcc=()=>{
   }
   const inp=(k,l,extra,h)=>`<label class="fl">${px(l)}<input data-i="art:${k}" value="${E(a[k]||"")}"${extra||""}>${h||""}</label>`;
   const rel=S.songs.filter(isRel);
-  const songs=rel.length?`<div class="pubsongs">${rel.map(s=>`<button class="pill${s.pub?" on":""}" data-a="pubsong" data-v="${E(s.id)}" aria-pressed="${s.pub?"true":"false"}">${s.pub?icn("check"):""}${E(s.title||t("untitled"))}</button>`).join("")}</div>${rel.filter(s=>s.pub).map(s=>`${saHTML(String(s.id),s.title||t("untitled"))}${krHTML(String(s.id),s.title||t("untitled"))}<label class="fl">${E(s.title||t("untitled"))} · ${px("listenLs")}<textarea class="nt" data-i="art:pl_${E(s.id)}" rows="3" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="https://…">${E(a["pl_"+s.id]||"")}</textarea></label><p class="mut nac2" data-nl="${E(s.id)}">${E(nacLn(s.id))}</p><label class="fl">${E(s.title||t("untitled"))} · ${typeof IXDED!=="undefined"?IXDED():"@"}<input data-i="art:dd_${E(s.id)}" value="${E(a["dd_"+s.id]||"")}" maxlength="31" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@"></label>`).join("")}`:`<p class="mut">${px("noSongs")}</p>`;
+  const songs=rel.length?`<div class="pubsongs">${rel.map(s=>`<button class="pill${s.pub?" on":""}" data-a="pubsong" data-v="${E(s.id)}" aria-pressed="${s.pub?"true":"false"}">${s.pub?icn("check"):""}${E(s.title||t("untitled"))}</button>`).join("")}</div>${rel.filter(s=>s.pub).map(s=>`${saHTML(String(s.id),s.title||t("untitled"))}${krHTML(String(s.id),s.title||t("untitled"))}<label class="fl">${E(s.title||t("untitled"))} · ${typeof IXDED!=="undefined"?IXDED():"@"}<input data-i="art:dd_${E(s.id)}" value="${E(a["dd_"+s.id]||"")}" maxlength="31" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@"></label>`).join("")}`:`<p class="mut">${px("noSongs")}</p>`;
   const body=`${pvTog()}
   <p class="mut">${px("note")}</p>
   ${idFields()}
@@ -7708,7 +7721,7 @@ window.pubAcc=()=>{
   <label class="fl">${px2("wlang").replace(/\s*[(（].*$/,"")}<input data-i="art:wlang" value="${E(a.wlang||"")}" maxlength="40">${fhint(0)}</label>
   ${pubTrEditor()}
   ${(socInit(a),"")}<div class="soced"><b>${px("links")}</b><p class="mut">${px2("socN")} ${px("fSoc")}.</p>${SOC.map(([k,n])=>{const v=a["soc_"+k]||"",on=a["socon_"+k]!==false;return `<div class="socr${v?"":" emp"}${on?"":" off"}"><span class="soci">${socSvg(k)}</span><input data-i="art:soc_${k}" value="${E(v)}" placeholder="${E(n)}${k==="sp"||k==="am"?" · "+px2("socLink"):k==="web"?" · https://…":" · @"+px2("socUser")}" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="url" aria-label="${E(n)}"><button class="socsw${on?" on":""}" data-a="socon" data-v="${k}" role="switch" aria-checked="${on}" aria-label="${E(px2("socShow"))} ${E(n)}"><i></i></button></div>`}).join("")}</div>
-  <label class="fl">${px("music")}<textarea class="nt" data-i="art:music" rows="3" autocapitalize="none" spellcheck="false">${E(a.music||"")}</textarea>${fhint(0,px("fMus"))}</label>
+  ${String(a.music||"").trim()?`<label class="fl">${px("music")}<textarea class="nt" data-i="art:music" rows="3" autocapitalize="none" spellcheck="false">${E(a.music)}</textarea>${fhint(0,px("fMus"))}</label>`:""}
   <b>${px("songs")}</b><p class="mut" style="margin:2px 0 0">${px("songsNote")}</p>${songs}<div class="sarest">${saRest()}</div>
   ${ready?`<div class="publink"><span class="mut">${px("link")}</span><code>${E(linkOf(h))}</code><div class="row"><button class="pill" data-a="pubcopy">${icn("copy")}${px("copy")}</button><button class="pill" data-a="pubshare">${icn("share")}${px("share")}</button><button class="pill" data-a="pubqr">${icn("qr")}${px("qr")}</button><button class="pill" data-a="pubview">${icn("eye")}${px("view")}</button></div><div id="pubqr"></div></div>`:""}
   <div class="row"><button class="pill" data-a="pubfind">${icn("search")}${px("find")}</button>${(a.pub||hget()!=null)?`<button class="pill dgr${V.cf==="pubdel"?" on":""}" data-a="pubdel">${icn("trash")}${V.cf==="pubdel"?px("delSure"):px("del")}</button>`:""}</div>
@@ -8032,17 +8045,55 @@ const playerHTML=u=>{const e=embedOf(u);return e?`<div class="card pubm">${frame
    desplegable, y se queda fijo arriba mientras se baja por la letra. */
 const PLN=[["youtube|youtu\\.be","YouTube","yt"],["soundcloud","SoundCloud","sc"],["spotify","Spotify","sp"],["music\\.apple","Apple Music","am"],["deezer","Deezer"],["tidal","Tidal"],["amazon","Amazon Music"],["audiomack","Audiomack"],["bandcamp","Bandcamp"],["audius","Audius"],["boomplay","Boomplay"],["tiktok","TikTok","tt"],["instagram","Instagram","ig"]].map(([q,n,k],i)=>({q:new RegExp("(^|\\.)("+q+")\\."+"|(^|\\.)("+q+")$"),n,k,i}));
 const plOf=u=>{const h=hostOf(u);return PLN.find(x=>x.q.test(h))||{n:h,k:"web",i:99}};
+/* Editor: una fila por enlace, que reconoce sola su plataforma, y un + para otra.
+   Se guardan los que tienen reproductor (y los de antes, mientras no se quiten),
+   igual que siempre: art.pl_<id>, un enlace por línea. */
+const PLFO=new Set();
+const plfCut=v=>String(v||"").split(/\s*\n\s*/).flatMap(l=>/https?:\/\//i.test(l)?l.match(/https?:\/\/(?:(?!https?:\/\/)\S)+/gi):[l.trim()]).filter(Boolean);
+const plfE=v=>{const u=safeUrl(v);return u&&u.length<=300?embedOf(u):null};
+const plfSum=L=>[...new Set(L.map(safeUrl).filter(Boolean).map(u=>plOf(u).n))].join(" · ")||px("plfNo");
+const plfIc=v=>{const k=safeUrl(v)&&plOf(safeUrl(v)).k;return k&&k!=="web"?socSvg(k):icn("wave")};
+const plfRow=(v,old)=>`<div class="plr1"${old?' data-old="1"':""}><div class="socr${v?"":" emp"}"><span class="soci">${plfIc(v)}</span><input data-plu="1" dir="ltr" value="${E(v)}" placeholder="https://…" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="${E(px("plfT"))}"><button class="plfx" type="button" aria-label="${E(px("plfDel"))}">${icn("x")}</button></div><p class="mut plfb" aria-live="polite" hidden></p></div>`;
+const plfHTML=(id,tt,one)=>{const L=plfCut((S.artist||{})["pl_"+id]).slice(0,12);
+  return `<details class="plf" data-plf="${E(id)}"${one||PLFO.has(id)?" open":""}><summary><span class="soci">${icn("wave")}</span><span class="sm1"><b>${E(tt)}</b><span class="mut">${px("plfT")}</span><span class="mut plfs">${E(plfSum(L))}</span></span>${icn("next","plc")}</summary>
+  <div class="plfl">${(L.length?L:[""]).map(v=>plfRow(v,!!v&&!plfE(v))).join("")}</div><button class="pill plfa" type="button"${L.length>11?" hidden":""}>${icn("plus")}<span>${px("plfAdd")}</span></button><p class="mut nac2" data-nl="${E(id)}">${E(nacLn(id))}</p></details>`};
+/* fin=1: se ha pegado algo o se ha salido de la fila */
+function plfIn(d,x,fin){const id=d.dataset.plf,B=d.querySelector(".plfl"),I=()=>[...B.querySelectorAll("input")];
+  if(x&&fin&&/https?:\/\//i.test(x.value)){const L=plfCut(x.value);if(L[0]!==x.value)x.value=L[0];
+    L.slice(1,13-I().length).reverse().forEach(l=>x.closest(".plr1").insertAdjacentHTML("afterend",plfRow(l)))}
+  const seen=new Set(),out=[];
+  I().forEach(f=>{const w=f.closest(".plr1"),v=f.value.trim(),u=safeUrl(v),e=plfE(v),b=w.querySelector(".plfb");
+    if(f===x&&w.dataset.old&&v!==f.defaultValue)delete w.dataset.old;
+    f.parentNode.classList.toggle("emp",!v);const s=f.previousElementSibling,h=plfIc(v);if(s._h!==h){s._h=h;s.innerHTML=h}
+    const m=!v?"":w.dataset.old?px("plOut"):!e?px("plfBad"):seen.has(u)?px("plfDup"):"";
+    if(!m)b.hidden=true;else if(fin||f!==x){b.textContent=m;b.hidden=false}
+    if(v&&(e||w.dataset.old)&&!seen.has(u)){seen.add(u);out.push(v)}});
+  d.querySelector(".plfa").hidden=I().length>11;const v=out.join("\n");if(x)x._l=x.value.length;
+  d.querySelector(".plfs").textContent=plfSum(out);if(v===(S.artist["pl_"+id]||""))return;S.artist["pl_"+id]=v;save();clearTimeout(window._nacT);window._nacT=setTimeout(()=>nacEnl(id),2500)}
+document.addEventListener("input",e=>{const x=e.target;if(x.dataset&&x.dataset.plu)plfIn(x.closest(".plf"),x,e.inputType==="insertFromPaste"||x.value.length-(x._l==null?x.defaultValue.length:x._l)>8)});
+document.addEventListener("change",e=>{const x=e.target;if(x.dataset&&x.dataset.plu)plfIn(x.closest(".plf"),x,1)});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".plfa,.plfx");if(!b)return;const d=b.closest(".plf"),B=d.querySelector(".plfl");
+  if(b.classList.contains("plfa")){let f=[...B.querySelectorAll("input")].find(i=>!i.value.trim());if(!f){B.insertAdjacentHTML("beforeend",plfRow(""));f=B.lastElementChild.querySelector("input");plfIn(d,null,1)}f.focus();return}
+  b.closest(".plr1").remove();if(!B.children.length)B.innerHTML=plfRow("");plfIn(d,null,1)});
+document.addEventListener("toggle",e=>{const d=e.target;if(d.classList&&d.classList.contains("plf"))PLFO[d.open?"add":"delete"](d.dataset.plf)},true);
+/* Apartado propio en el perfil: cada canción publicada con sus enlaces */
+const escOk=s=>!!(s&&(s.audio&&s.audio.path||(Array.isArray(s.links)&&s.links.length?s.links:[s.link]).some(u=>u&&plfE(u))));
+window.escAcc=()=>{if(GUEST||LST())return "";const R=S.songs.filter(z=>z.pub&&isRel(z));
+  if(!R.length&&window.prodOn&&prodOn())return "";
+  const bd=R.length?`<p class="mut plfn">${px("plfHow")}</p>`+R.map(z=>{const id=String(z.id);return plfHTML(id,z.title||t("untitled"),R.length===1)}).join(""):`<p class="mut plfn">${px("escNo")}</p><div class="row"><button class="pill" type="button" data-a="appub">${icn("globe")}<span>${px("pubT")}</span></button></div>`;
+  return `<details class="card acc glassedge" data-k="esc"${V.aacc==="esc"?" open":""}><summary>${icn("play")}<span class="sm1"><b>${px("escT")}</b><span class="mut">${px("escS")}</span></span>${icn("next","acv")}</summary><div class="accb">${bd}</div></details>`};
 function listenHTML(s){
   const L=(Array.isArray(s.links)&&s.links.length?s.links:[s.link]).map(safeUrl).filter(Boolean).slice(0,12);
   const own=s.audio&&s.audio.path?`<div class="plw"><button class="plr" type="button" data-own="1"><span class="pli">${icn("note")}</span><span class="sm1"><b>Lyricist</b><span class="mut">${E(px("saHere"))} · ${saMin(s.audio.dur)}</span></span><i class="plb bplay" data-bp="song-${E(s.song_id)}">${icn("play")}</i></button></div>`:"";
   if(own&&!L.length)return `<div class="card plst sol">${own}</div>`;
   if(!L.length)return "";if(L.length===1&&!own){const e=embedOf(L[0]);return e?`<div class="pldk">${dkHTML(e)}</div>${e.open?spFoot(e):""}`:playerHTML(L[0])}
   const R=L.map(u=>({u,p:plOf(u),e:embedOf(u)})).sort((a,b)=>(!!b.e-!!a.e)||a.p.i-b.p.i);
+  const di=(own||R.some(x=>x.e))&&R.some(x=>!x.e),g=k=>di?`<p class="plg">${E(px(k))}</p>`:"";
   const row=({u,p,e})=>{const acct=e&&(p.k==="sp"||p.k==="am"),in_=`<span class="pli">${p.k?socSvg(p.k):icn("wave")}</span><span class="sm1"><b>${E(p.n)}</b><span class="mut">${E(px(!e?"plOut":acct?"plAcct":"plHere"))}</span></span>`;
     return e?`<div class="plw"><button class="plr" type="button" aria-expanded="false" data-pl="${E(u)}">${in_}<i class="plb">${icn("play")}</i></button></div>`
       :`<div class="plw"><a class="plr" href="${E(u)}" target="_blank" rel="noopener noreferrer nofollow">${in_}${icn("next","flip")}</a></div>`};
   const nm=[...new Set((own?["Lyricist"]:[]).concat(R.map(x=>x.p.n)))];
-  return `<div class="pldk fijo" hidden></div><div class="plft"></div><details class="card plst" data-nm="${E(nm.slice(0,3).join(" · "))}${nm.length>3?" +"+(nm.length-3):""}"><summary><span class="pli">${icn("wave")}</span><span class="sm1"><b>${E(px("plT"))}</b><span class="mut">${E(nm.slice(0,3).join(" · "))}${nm.length>3?" +"+(nm.length-3):""}</span></span>${icn("next","plc")}</summary><div class="pls">${own}${R.map(row).join("")}</div></details>`;
+  return `<div class="pldk fijo" hidden></div><div class="plft"></div><details class="card plst" data-nm="${E(nm.slice(0,3).join(" · "))}${nm.length>3?" +"+(nm.length-3):""}"><summary><span class="pli">${icn("wave")}</span><span class="sm1"><b>${E(px("plT"))}</b><span class="mut">${E(nm.slice(0,3).join(" · "))}${nm.length>3?" +"+(nm.length-3):""}</span></span>${icn("next","plc")}</summary><div class="pls">${g("plIn")}${own}${R.filter(x=>x.e).map(row).join("")}${g("plEx")}${R.filter(x=>!x.e).map(row).join("")}</div></details>`;
 }
 /* Puente con el reproductor de la plataforma: suena en su recuadro, siempre a la
    vista, pero nuestro reproductor lo maneja con los mandos que cada una publica
@@ -8140,6 +8191,7 @@ function bindRx(root,ctx){
       catch(e){out.textContent=px("fail");bar.querySelectorAll(".rxb").forEach(x=>x.disabled=false);b.classList.remove("on")}})});
 }
 function openLyric(s,col,dir,ctx){
+  try{lyricKb.hide()}catch(e){}
   const old=document.getElementById("publ");if(old)old.remove();
   const el=document.createElement("div");el.id="publ";el._s={title:s.title,genre:s.genre,cover:cov(s)};el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");if(dir)el.dir=dir;
   const meta=[s.coauthor_handle&&window.pcWith?pcWith(s.coauthor_handle):"",s.genre,s.music_key,s.bpm?s.bpm+" BPM":""].filter(Boolean);
@@ -8250,6 +8302,7 @@ const PUBC=new Map();
    los datos locales; (3) tras el perfil, todo lo demás viaja en
    paralelo en un solo viaje de ida y vuelta. */
 async function openPub(h,linkMode){
+  try{lyricKb.hide()}catch(e){}
   h=slug(h);const stop=!linkMode&&!pvOn()&&!(S.artist&&slug(S.artist.handle)===h);if(stop)pvLoad();const old=document.getElementById("pubv");if(old)old.remove();
   const cc=stop?null:PUBC.get(h),hasCC=!!(cc&&Date.now()-cc.t<300000);
   const el=document.createElement("div");el.id="pubv";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");
@@ -8281,15 +8334,17 @@ const head=`<div class="card pfh hc pubhd" style="--rc:${col}"><span class="cbw 
   ${p.writing?`<p class="pwr"><span class="mut">${px2("writing")}</span> ${E(p.writing)}</p>`:""}
   ${(Array.isArray(p.influences)&&p.influences.length)?`<div class="pinf"><span class="mut">${px2("infl")}</span>${p.influences.slice(0,4).map(x=>`<span class="pill xs">${E(String(x).slice(0,40))}</span>`).join("")}</div>`:""}
   ${(typeof UID!=="undefined"&&UID===p.user_id)?"":`<button class="pill pubfol" id="pubfol"></button><span class="mut" id="pubfolm" aria-live="polite" style="font-size:.8rem"></span>`}
-  <div class="pfs${CO?"":" pfs2"}"><span><b>${songs.length}</b>${px(songs.length===1?"nPub1":"nPub")}</span><span><b>${music.length}</b>${px("tabM")}</span>${CO?`<span><b>${CO.n}</b>${E(CO.label)}</span>`:""}</div>
-  ${lk?`<div class="publk">${lk}</div>`:""}</div>`;
+  <div class="pfs${CO?"":" pfs2"}"><span><b>${songs.length}</b>${px(songs.length===1?"nPub1":"nPub")}</span><span><b>${music.length+songs.filter(escOk).length}</b>${px("tabM")}</span>${CO?`<span><b>${CO.n}</b>${E(CO.label)}</span>`:""}</div>
+  ${lk?`<div class="publk">${lk}</div>`:""}${p.account_type!=="listener"&&(songs.some(escOk)||music.length)?`<button class="pill pubesb" type="button">${icn("play")}<span>${px("escB")}</span></button>`:""}</div>`;
 const cards=songs.length?songs.map((s,i)=>{const meta=[s.coauthor_handle&&window.pcWith?pcWith(s.coauthor_handle):"",s.dedicated_to?IXDED(true)+" @"+s.dedicated_to:"",s.genre,s.music_key,s.bpm?s.bpm+" BPM":""].filter(Boolean).join(" · ");
   const prev=String(s.lyrics||"").split("\n").map(z=>z.trim()).filter(z=>z&&!/^\[.*\]$/.test(z)).slice(0,2);
   return `<button class="card glass pubsc hc" data-i="${i}"><span class="cbw"><i style="background-image:url(${cov(s)})"></i></span><span class="sh"><span class="tile" style="background:center/cover url(${cov(s)})"></span><span class="sm1"><span class="sttl">${E(s.title||t("untitled"))}</span>${meta?`<span class="mut">${E(meta)}</span>`:""}</span>${s.link?`<span class="pubpl" style="color:${col}">${icn("play")}</span>`:""}</span>${prev.length?`<span class="pubprev">${prev.map(E).join("<br>")}</span>`:""}</button>`}).join(""):`<p class="mut pubmsg">${px("noLyrics")}</p>`;
-const mus=music.length?music.map(playerHTML).join(""):`<p class="mut pubmsg">${px("noMusic")}</p>`;
+const hr=songs.map((z,i)=>[z,i]).filter(([z])=>escOk(z));
+const mus=hr.map(([z,i])=>{const n=(z.audio&&z.audio.path?["Lyricist"]:[]).concat((Array.isArray(z.links)&&z.links.length?z.links:[z.link]).filter(u=>u&&plfE(u)).map(u=>plOf(safeUrl(u)).n));
+  return `<button class="card glass pubsc pubes hc" data-i="${i}"><span class="cbw"><i style="background-image:url(${cov(z)})"></i></span><span class="sh"><span class="tile" style="background:center/cover url(${cov(z)})"></span><span class="sm1"><span class="sttl">${E(z.title||t("untitled"))}</span><span class="mut">${E([...new Set(n)].join(" · "))}</span></span><span class="pubpl" style="color:${col}">${icn("play")}</span></span></button>`}).join("")+(music.length?music.map(playerHTML).join(""):hr.length?"":`<p class="mut pubmsg">${px("noMusic")}</p>`);
 const own=typeof UID!=="undefined"&&UID===p.user_id;
 const isLst=p.account_type==="listener";
-body.innerHTML=head+(isLst?"":`<div class="hsg pdg">`)+(isLst?`<div class="card lstpub"><b>${t("lstBadge")}</b><p class="mut">${t("lstPubD")}</p></div>`:pubExtraHTML(p,ENTS,CTR,col,RELT))+`<div id="pix"></div><div id="pix2"></div>`+(isLst?"":"</div>")+(isLst?`<div class="pubtabs" hidden></div><div class="pubpanes"></div>`:`<div class="pubtabs" role="tablist"><button class="pill on" role="tab" aria-selected="true" data-t="l">${icn("note")}${px("tabL")}</button><button class="pill" role="tab" aria-selected="false" data-t="m">${icn("disc")}${px("tabM")}</button>${CO?`<button class="pill" role="tab" aria-selected="false" data-t="c">${icn("wave")}${E(CO.label)}</button>`:""}</div>
+body.innerHTML=head+(isLst?"":`<div class="hsg pdg">`)+(isLst?`<div class="card lstpub"><b>${t("lstBadge")}</b><p class="mut">${t("lstPubD")}</p></div>`:pubExtraHTML(p,ENTS,CTR,col,RELT))+`<div id="pix"></div><div id="pix2"></div>`+(isLst?"":"</div>")+(isLst?`<div class="pubtabs" hidden></div><div class="pubpanes"></div>`:`<div class="pubtabs" role="tablist"><button class="pill on" role="tab" aria-selected="true" data-t="l">${icn("note")}${px("tabL")}</button><button class="pill" role="tab" aria-selected="false" data-t="m">${icn("play")}${px("escT")}</button>${CO?`<button class="pill" role="tab" aria-selected="false" data-t="c">${icn("wave")}${E(CO.label)}</button>`:""}</div>
 <div class="pubpanes"><div class="pubpane act" role="tabpanel" data-t="l">${cards}</div><div class="pubpane" role="tabpanel" data-t="m">${mus}</div>${CO?`<div class="pubpane" role="tabpanel" data-t="c">${CO.html}</div>`:""}</div>`)+`<div id="psim"></div>${own?"":`<div class="pubrp"><button class="lk" id="pubblkb">${icn("ban")}${px("blk")}</button><button class="lk" id="pubrpb">${icn("flag")}${px("report")}</button><div id="pubrpf" hidden><textarea id="pubrpt" maxlength="1000" placeholder="${E(px("reportPh"))}"></textarea><div class="row"><button class="pri" id="pubrps">${px("reportSend")}</button></div></div><p class="mut" id="pubrpm" aria-live="polite"></p></div>`}`;
 body.querySelectorAll(".pubtabs [data-t]").forEach(b=>b.onclick=()=>{const k=b.dataset.t;body.querySelectorAll(".pubtabs [data-t]").forEach(o=>{const on=o===b;o.classList.toggle("on",on);o.setAttribute("aria-selected",on?"true":"false")});body.querySelectorAll(".pubpane").forEach(pn=>pn.classList.toggle("act",pn.dataset.t===k))});
 {const bb=body.querySelector("#pubblkb");if(bb){let armed=false,armT=null;const disarm=()=>{armed=false;clearTimeout(armT);if(bb.isConnected)bb.innerHTML=icn("ban")+px("blk")};bb.onclick=async()=>{const m=body.querySelector("#pubrpm");if(!armed){const me=await blkSession();if(!me){if(m)m.textContent=px("blkLogin");toast(px("blkLogin"));return}armed=true;bb.innerHTML=icn("ban")+px("blkSure");clearTimeout(armT);armT=setTimeout(disarm,8000);return}clearTimeout(armT);armed=false;bb.disabled=true;await blkEnsure();const r=await blkDo(p.user_id,p.name,p.handle);if(r===true){body.innerHTML=`<p class="mut pubmsg">${px("notFound")}</p>`}else{bb.disabled=false;bb.innerHTML=icn("ban")+px("blk");if(r==="nosession"&&m)m.textContent=px("blkLogin")}}}} fillSimilar(p,body.querySelector("#psim"));
@@ -8299,7 +8354,8 @@ body.querySelectorAll(".pubtabs [data-t]").forEach(b=>b.onclick=()=>{const k=b.d
 try{window.ixPublic&&window.ixPublic(p,col,body.querySelector("#pix"))}catch(e){}
 try{window.ix2Public&&window.ix2Public(p,col,body.querySelector("#pix2"))}catch(e){}
 body.querySelectorAll(".prt").forEach(b=>b.onclick=()=>{const e=ENTS[+b.dataset.ri];if(e)openLyric({title:e.title||(e.challenges&&e.challenges.title)||"",lyrics:e.lyrics},col,dir,null)});
-body.querySelectorAll(".pubsc:not(.prt)").forEach(b=>b.onclick=()=>{const so=songs[+b.dataset.i];openLyric(so,col,dir,{owner:p.user_id,sid:so.song_id,title:so.title,handle:p.handle,name:p.name})});
+body.querySelectorAll(".pubsc:not(.prt)").forEach(b=>b.onclick=()=>{const so=songs[+b.dataset.i];openLyric(so,col,dir,{owner:p.user_id,sid:so.song_id,title:so.title,handle:p.handle,name:p.name});if(b.classList.contains("pubes")){const d=document.querySelector("#publ .plst:not(.sol)");if(d)d.open=true}});
+{const e=body.querySelector(".pubesb");if(e)e.onclick=()=>{const q=body.querySelector('.pubtabs [data-t="m"]');q.click();q.parentNode.scrollIntoView({block:"start",behavior:RMQ.matches?"auto":"smooth"})}}
 const fb=body.querySelector("#pubfol");
 if(fb){let on=false;const paint=()=>{fb.classList.toggle("on",on);fb.setAttribute("aria-pressed",on?"true":"false");fb.innerHTML=icn(on?"check":"plus")+px(on?"following":"follow")};paint();
   (async()=>{try{const ses=(await c.auth.getSession()).data.session;if(!ses)return;const r=await c.from("follows").select("followee").eq("follower",ses.user.id).eq("followee",p.user_id).maybeSingle();on=!!(r&&r.data);paint()}catch(e){}})();
