@@ -208,6 +208,10 @@ async function hojaPdf(s){
  const K=4,W=595,H=842,M=52,c=document.createElement("canvas");c.width=W*K;c.height=H*K;const g=c.getContext("2d"),rtl=L===3,SA='-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Arabic","Noto Sans SC",system-ui,sans-serif',SE='"L Cormorant Garamond",Georgia,"Noto Serif",serif';
  try{await Promise.race([Promise.all([document.fonts.load(`600 34px ${SE}`),document.fonts.load(`500 34px ${SE}`)]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
  g.scale(K,K);g.fillStyle="#fff";g.fillRect(0,0,W,H);g.textBaseline="alphabetic";g.direction=rtl?"rtl":"ltr";
+ /* papel de la casa: el emblema al agua, en un solo tono opaco para que los trazos no se sumen, y la marca arriba. Salen de los mismos trazos que el logotipo */
+ const TR=[...LWM.W.replace(/<g class="fl"[\s\S]*?<\/g>/g,"").matchAll(/ d="([^"]+)" stroke="[^"]*" stroke-width="(\d+)"/g)].map(m=>[new Path2D(m[1]),+m[2]]),traza=(L0,x,y,k,col)=>{g.save();g.translate(x,y);g.scale(k,k);g.lineCap=g.lineJoin="round";g.strokeStyle=col;L0.forEach(q=>{g.lineWidth=q[1];g.stroke(q[0])});g.restore()};
+ {const AG="#f5ecdf",cx=W/2,cy=562,r=146;g.strokeStyle=AG;g.lineWidth=2.4;g.beginPath();g.arc(cx,cy,r,0,7);g.stroke();const k=r/302;traza(TR.slice(0,1),cx-(512+13)*k,cy-(512-77)*k,k*.9,AG);
+  const w=.054;traza(TR,rtl?M-425*w:W-M-1894*w,46-318*w+4,w,"#a8642c")}
  const px=x=>rtl?W-x:x,tw=(t,x,y,f,col,al,mx)=>{g.font=f;g.fillStyle=col;g.textAlign=al==="fin"?rtl?"left":"right":rtl?"right":"left";let q=t;if(mx){while(q.length>1&&g.measureText(q).width>mx)q=q.slice(0,-1);if(q!==t)q=q.trimEnd()+"…"}g.fillText(q,px(x),y)},ln=(x,y,x2,col,w)=>{g.fillStyle=col;g.fillRect(Math.min(px(x),px(x2)),y,Math.abs(x2-x),w)};
  const parte=(t,f,mx)=>{g.font=f;const o=[];let l="";(t.match(/\p{Script=Han}|[^\s\p{Script=Han}]+\s*|\s+/gu)||[t]).forEach(w=>{if(l&&g.measureText((l+w).trimEnd()).width>mx){o.push(l.trimEnd());l=w.trimStart()}else l+=w});if(l.trim())o.push(l.trimEnd());return o};
  const fe=(d,o)=>new Date(d).toLocaleDateString(LC[L],o||{day:"numeric",month:"long",year:"numeric"}),R=pcReparto(s).d.filter(x=>x.r).sort((a,b)=>b.r.parte-a.r.parte),tono=l=>PCCOL[Math.max(0,"ogabcdefhijklmnpqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ".indexOf(l))%PCCOL.length],TI="#17130f",MU="#6d6660";
@@ -215,7 +219,7 @@ async function hojaPdf(s){
  {let x=M;const an=W-2*M;R.forEach((q,i)=>{const w=an*q.r.parte/1e4;if(w<=0)return;g.fillStyle=tono(q.m.letra);const a=px(x),b=px(x+w-(i<R.length-1?1.5:0));g.fillRect(Math.min(a,b),y,Math.abs(a-b),6);x+=w})}
  y+=34;const cA=258,cF=350,cP=W-M;tw(tx("hAr"),M,y,`500 9px ${SA}`,MU);tw(tx("hAc"),cA,y,`500 9px ${SA}`,MU);tw(tx("hF"),cF,y,`500 9px ${SA}`,MU);tw(tx("hP"),cP,y,`500 9px ${SA}`,MU,"fin");y+=10;ln(M,y,W-M,TI,.9);
  const fh=Math.max(21,Math.min(50,(H-130-y-60)/Math.max(1,R.length))),dos=fh>=30;
- R.forEach(q=>{const me=q.m.p||{},m=y+fh/2,n=nom(me),h=me.handle&&me.name?"@"+me.handle:"";
+ R.forEach(q=>{const me=q.m.p||{},m=y+fh/2,n=nom(me),h=me.handle&&me.name?"\u2066@"+me.handle+"\u2069":"";
   g.fillStyle=tono(q.m.letra);g.beginPath();g.arc(px(M+4),dos&&h?m-5:m,3.6,0,7);g.fill();tw(n,M+16,dos&&h?m-1:m+4,`600 12.500px ${SA}`,TI,"",186);if(dos&&h)tw(h,M+16,m+12,`400 9.500px ${SA}`,MU,"",186);
   tw(q.r.at?fe(q.r.at,{day:"numeric",month:"short",year:"numeric"}):"—",cA,m+4,`400 10px ${SA}`,TI,"",86);ln(cF,m+(dos?9:6),cF+118,"#b9b2aa",.6);tw(pcPor100(q.r.parte),cP,m+5,`600 15px ${SA}`,TI,"fin");y+=fh;ln(M,y,W-M,"#e4dfd9",.6)});
  y+=26;tw(tx("hTo"),M,y,`500 11px ${SA}`,MU);tw(pcPor100(R.reduce((a,q)=>a+q.r.parte,0)),cP,y,`600 15px ${SA}`,TI,"fin");const pr=(s.info||{}).producer;if(pr){y+=26;tw(tx("hPr",{q:String(pr)}),M,y,`400 10.500px ${SA}`,TI,"",W-2*M)}
