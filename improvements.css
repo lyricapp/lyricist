@@ -4340,9 +4340,9 @@ body #cved .xovb{padding:0!important}
 /* la tapa lleva el cristal esmerilado y tintado, más en el centro, donde corre la onda: detrás la madera se
    adivina entre bruma (--bruma: la veta ya difuminada; así no hace falta desenfocar nada en vivo) */
 .lqp::before{background:
-  radial-gradient(80% 44px at 50% 104%,rgba(255,178,92,.62),transparent 76%),
-  radial-gradient(96px 62px at 1% 103%,rgba(243,174,82,.52),transparent 72%),
-  radial-gradient(96px 62px at 99% 103%,rgba(243,174,82,.52),transparent 72%),
+  radial-gradient(80% 44px at 50% 104%,rgba(255,178,92,.42),transparent 76%),
+  radial-gradient(96px 62px at 1% 103%,rgba(243,174,82,.34),transparent 72%),
+  radial-gradient(96px 62px at 99% 103%,rgba(243,174,82,.34),transparent 72%),
   radial-gradient(70% 56px at 40% -10%,rgba(255,232,202,.34),transparent 74%),
   radial-gradient(60% 56% at 28% 48%,var(--vel),transparent),radial-gradient(60% 56% at 72% 52%,var(--vel),transparent),
   linear-gradient(180deg,var(--ah),var(--ahc) 34%,var(--ahc) 56%,var(--ah) 88%),
@@ -4358,7 +4358,7 @@ body #cved .xovb{padding:0!important}
   radial-gradient(4px 40% at calc(100% - 12px) 52%,rgba(255,232,200,.28),transparent);
  box-shadow:inset 0 0 0 1px var(--texframe2),inset 0 1.5px 1px rgba(255,246,230,.85),inset 0 -1.5px 1px rgba(255,200,124,.85),inset 0 0 1px 6.5px rgba(255,208,146,.17)}
 /* la densidad del borde va por debajo del texto y las teclas, para no apagarlos */
-.lqp::before{--den:inset 0 -12px 16px -7px rgba(255,180,92,.75),inset 0 3px 0 3px rgba(22,7,1,.32),inset 0 0 24px 8px rgba(20,6,0,.42);box-shadow:var(--den),0 14px 24px -10px rgba(30,10,0,.7)}
+.lqp::before{--den:inset 0 -12px 16px -7px rgba(255,180,92,.48),inset 0 3px 0 3px rgba(22,7,1,.32),inset 0 0 24px 8px rgba(20,6,0,.42);box-shadow:var(--den),0 14px 24px -10px rgba(30,10,0,.7)}
 body:not(.nonav) .lqp::before{box-shadow:var(--den)}
 /* el cajón de atrás: la misma madera tras el cristal claro */
 #player.lqd .pb{background:radial-gradient(180px 60px at 14% -6%,rgba(255,232,202,.38),transparent 72%),var(--nogal) 30% 0/700px 328px,linear-gradient(180deg,rgba(38,15,4,.12),rgba(38,15,4,.26)),linear-gradient(104deg,var(--q4),var(--q5) 60%,var(--q4));
@@ -4860,7 +4860,20 @@ html:root[data-theme] body:not(#_a):not(#_b):not(#_c) .card.glass:not(.on)::befo
 /* MUESTRA · aro de metal satinado oscuro en reproductor y barra: misma pieza y mismo tono en los tres modos.
    Trae ya la ranura y el filo del cristal; en 9 piezas, así las esquinas nunca se deforman */
 :root,:root[data-theme="light"],:root[data-theme="gray"]{--gro:#0b0b0c}
+:root{--aro:url(tex-metaloscuro-v2.webp)}:root[data-theme="light"]{--aro:url(tex-metalclaro-v2.webp)}:root[data-theme="gray"]{--aro:url(tex-metalgris-v2.webp)}
 #player.lqd:not(.bub):not(#_a)::after,html:root[data-theme] #bar:not(#_a) .nav::after,#lqlip:not(#_a)::after{padding:0;background:none;-webkit-mask:none;mask:none;
- border:30px solid transparent;border-image:url(tex-metalaro-v1.webp) 90/30px stretch}
+ border:30px solid transparent;border-image:var(--aro) 120/30px stretch}
 html:root .lqp::after{box-shadow:none}
-html:root[data-theme] body #bar .nav{box-shadow:0 3px 0 var(--gro),0 0 0 1px var(--rec)!important}
+/* luz de estudio: un solo foco, arriba a la izquierda. Las sombras caen hacia la derecha, el canto de abajo del metal recoge
+   el color del fondo (va en la imagen del aro), las piezas se apoyan con sombra corta y el brillo principal es del reproductor */
+html:root{--pie:5px 18px 26px -20px rgba(0,0,0,.72)}
+html:root[data-theme="light"]{--pie:1.5px 3px 3px rgba(66,30,8,.36),4px 7px 10px -4px rgba(66,30,8,.46),7px -4px 20px -8px rgba(98,56,22,.36);--rec:rgba(60,34,14,.22)}
+html:root[data-theme] body #bar:not(#_a) .nav{box-shadow:.5px 1.5px 0 var(--gro),0 0 0 1px var(--rec),2px 5px 7px -2px rgba(0,0,0,.42),5px 12px 18px -8px rgba(0,0,0,.4)!important;
+ background:radial-gradient(130px 50px at 98% calc(100% + 2.5px),rgba(206,124,46,.36),transparent 74%),linear-gradient(90deg,var(--b1),var(--b2) 45%,var(--b3))!important}
+html:root body #player.lqd:not(.bub):not(#_a):not(#_b){box-shadow:.5px 1.5px 0 var(--gro),0 0 0 1px var(--rec),2px 4px 4px -2px rgba(0,0,0,.45)!important}
+html:root body.nonav #player.lqd:not(.bub):not(#_a):not(#_b){box-shadow:.5px 1.5px 0 var(--gro),0 0 0 1px var(--rec),2px 5px 7px -2px rgba(0,0,0,.42),5px 12px 18px -8px rgba(0,0,0,.4)!important}
+.hd .duo .rgl.gw{opacity:.3;animation-name:luzBaja}@keyframes luzBaja{0%,100%{opacity:.26}50%{opacity:.36}}
+:root{--sat:#825932}:root[data-theme="gray"]{--sat:#7c6f5b}:root[data-theme="light"]{--sat:#7d4d20}
+html:root[data-theme] body:not(#_a) .qftab{--texframe:color-mix(in srgb,#c08a4e 78%,#3a200e)}html:root[data-theme="light"] body:not(#_a) .qftab{--texframe:#a5692a}html:root[data-theme="gray"] body:not(#_a) .qftab{--texframe:#a3937a}
+/* lo elegido conserva su canto encendido: ahí el brillo informa */
+html:root[data-theme] body:not(#_a) .qftab .on{--texframe:#f0b46a}html:root[data-theme="light"] body:not(#_a) .qftab .on{--texframe:#b97a2e}html:root[data-theme="gray"] body:not(#_a) .qftab .on{--texframe:#d8c49a}
