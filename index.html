@@ -1694,16 +1694,17 @@ window.LWM=(()=>{const l="M450 318V590C450 652 500 664 548 630C592 598 612 560 6
 (()=>{const gt=document.getElementById("gate"),q=s=>gt.querySelector(s);q(".emk").innerHTML=LWM.E;q(".gword").innerHTML=LWM.W;
 /* tras entrar en la cuenta la página se recarga: el eclipse sigue en la totalidad, no empieza otra vez */
 try{if(+sessionStorage.getItem("lyricist_swap_n")||/access_token=|code=/.test(location.hash+location.search))gt.classList.add("tot")}catch(e){}
-/* Universo en vivo: se viaja sin fin entre capas de gas, estrellas a distintas distancias y polvo que ilumina el
-   eclipse. Solo trabaja con la puerta a la vista; en segundo plano o con la sesión abierta, ni un fotograma. */
-window.UNI=(()=>{let G=null,raf=0,img=null,T=0,last=0,vel=1,esc=1,ms=16,fr=0,cx=.5,cy=.4,D=200,tx=.5,ty=.4,tD=200,kx=0,ky=0,mx=0,my=0;
-const RM=matchMedia("(prefers-reduced-motion:reduce)"),gt=()=>document.getElementById("gate");
+/* Universo por capas: fondo lejano, nebulosa media, nebulosa cercana y polvo. Se dibuja una sola vez, a resolución
+   completa, con la luz del eclipse, la lente que curva el espacio a su alrededor y el polvo estirado hacia fuera. Después
+   la tarjeta gráfica se suelta y cada capa solo se acerca y se aleja según su distancia: lo mueve la pantalla, sin código. */
+window.UNI=(()=>{let G=null,img=null;const T=12,gt=()=>document.getElementById("gate");
 const VQ="attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}",
 FQ=`precision highp float;uniform sampler2D t;uniform vec2 R,C,V;uniform float T,D,Y;
-float gas(vec2 p,float b){vec2 f=fract(p);return texture2D(t,vec2(.002+f.x*.496,f.y),b).r;}
-float pol(vec2 p,float b){vec2 f=fract(p);return texture2D(t,vec2(.502+f.x*.496,f.y),b).r;}
+float gas(vec2 p,float b){vec2 f=fract(p);return texture2D(t,vec2(clamp(f.x*.5,0.000244,0.499756),f.y),b).r;}
+float pol(vec2 p,float b){vec2 f=fract(p);return texture2D(t,vec2(clamp(.5+f.x*.5,0.500244,0.999756),f.y),b).r;}
 float h(float n){return fract(sin(n*91.7)*4375.5);}
 void main(){vec2 F=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y),v=(F-C)/D;v=mat2(cos(Y),sin(Y),-sin(Y),cos(Y))*v;float r=length(v);vec2 q=v/max(r,.05);
+ vec2 v0=v;v*=1.-(.105+.03*sin(T*.21))/(r*r+.55);v+=.022*vec2(sin(v0.y*1.7+T*.17),cos(v0.x*1.5+T*.13));
  float luz=1./(1.+r*r*.30),al=exp(-r*1.15);
  vec3 c=vec3(.030,.021,.017)+vec3(.030,.017,.010)*luz;
  float s=T*.0125,b0=floor(s*4.),f0=fract(s*4.);
@@ -1721,63 +1722,68 @@ void main(){vec2 F=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y),v=(F-C)/D;v=mat2(cos(
  c*=mix(1.,.46,smoothstep(.46,.80,F.y/R.y));
  c=1.-exp(-c*1.55);
  gl_FragColor=vec4(sqrt(c),1.);}`,
-/* el gas se calcula a menos de la mitad de tamaño (es difuso) y se amplía; el grano fino evita franjas */
-FC=`precision highp float;uniform sampler2D t;uniform vec2 R;void main(){vec3 c=texture2D(t,gl_FragCoord.xy/R).rgb;c*=c;float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);gl_FragColor=vec4(c+(n-.5)/160.,1.);}`,
-VP=`precision highp float;attribute vec4 a;attribute vec4 b;uniform vec2 R,C,V;uniform float T,D,P,Y;varying vec4 k;varying float f;varying vec2 e;
+VP=`precision highp float;attribute vec4 a;attribute vec4 b;uniform vec2 R,C,V;uniform float T,D,P,Y,S;uniform vec3 K;varying vec4 k;varying float f;varying vec2 e;
 void main(){float gx=step(1.5,b.w),polvo=b.w*(1.-gx),z=gx>.5?.55+.45*fract(a.z-T*.003):fract(a.z-T*mix(.0085,.030,polvo));vec2 g=(a.xy-.5)*mix(5.2,3.0,polvo)-V*(1.4-gx*.7);
  g+=polvo*.035*vec2(sin(T*.23+a.w*40.),cos(T*.19+a.w*31.));
- vec2 w=g/(z+.045)*mix(.55,.62,polvo);w=mat2(cos(Y),-sin(Y),sin(Y),cos(Y))*w;vec2 s=C+w*D;e=vec2(a.w,b.x);float r=length(w);
+ vec2 w=g/(z+.045)*mix(.55,.62,polvo);w=mat2(cos(Y),-sin(Y),sin(Y),cos(Y))*w;float r0=length(w);w*=1.+(.105+.03*sin(T*.21))/(r0*r0+.85);w-=.022*vec2(sin(w.y*1.7+T*.17),cos(w.x*1.5+T*.13));vec2 s=C+w*D;e=vec2(a.w,b.x);float r=length(w);
  float cerca=1.-z,ap=smoothstep(1.,.86,z)*smoothstep(0.,.07,z);
  float mg=a.w*a.w*a.w;float tam,al;
  if(gx>.5){tam=P*mix(7.,17.,a.w)*(1.5-z*.8);al=.95*smoothstep(1.,.9,z)*smoothstep(.55,.62,z);f=2.;}
  else if(polvo<.5){mg*=a.w*a.w;tam=P*(.62+2.5*mg*mg+cerca*cerca*1.2);al=(.13+1.1*mg)*(.40+.85*cerca)*ap*(.86+.14*sin(T*(1.4+3.*b.x)+a.w*90.));f=0.;}
  else{float dz=abs(z-.42);tam=P*(1.1+5.2*dz*dz*(z<.42?4.:1.)+cerca*cerca*2.6*a.w);float br=pow(.5+.5*sin(T*(.5+b.x)+a.w*70.),10.);
-  al=ap*(.10+.55*br+.10)*(.10+1.7/(1.+r*r*.9))/(1.+tam*tam/(P*P)*.055);f=1.;}
+  al=ap*(.10+.55*br+.10)*(.10+1.7/(1.+r*r*.9))/(1.+tam*tam/(P*P)*.055);f=1.;
+  /* el polvo se estira hacia fuera cuanto más cerca está */
+  e=vec2(atan(w.y,w.x),cerca*cerca*smoothstep(.2,1.6,r)*(.55+S));tam*=1.+e.y*.5;}
  al*=mix(1.,.30,smoothstep(.46,.80,s.y/R.y));
  k=vec4(b.xyz,al);if(gx>.5)k.rgb=mix(vec3(1.,.80,.60),vec3(.86,.88,1.),b.y);else if(polvo<.5)k.rgb=mix(vec3(1.,.80,.60),vec3(.86,.92,1.),b.x);else k.rgb=mix(vec3(1.,.70,.42),vec3(1.,.86,.66),b.y);
- gl_Position=vec4(s.x/R.x*2.-1.,1.-s.y/R.y*2.,0.,1.);gl_PointSize=max(2.,tam*2.6);}`,
-FP=`precision mediump float;varying vec4 k;varying float f;varying vec2 e;void main(){vec2 q=(gl_PointCoord-.5)*2.;float r=length(q);if(f>1.5){float g=e.x*6.283;q=mat2(cos(g),sin(g),-sin(g),cos(g))*q;q.y/=.28+.6*e.y;r=length(q);float an=atan(q.y,q.x),br=.5+.5*cos(2.*(an-3.2*log(r+.06)));float v=exp(-r*r*70.)+exp(-r*4.6)*(.35+.65*br)*.62;v*=smoothstep(1.,.6,r);gl_FragColor=vec4(mix(k.rgb,vec3(1.,.9,.74),exp(-r*7.))*k.a*v,1.);return;}float e=f<.5?exp(-r*r*6.5):smoothstep(1.,.35,r)*(.75+.25*smoothstep(.2,.8,r));gl_FragColor=vec4(k.rgb*k.a*e,1.);}`;
-function monta(){const cv=document.createElement("canvas");cv.className="uni";const g=cv.getContext("webgl",{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:"low-power",preserveDrawingBuffer:false});if(!g)return null;
+ gl_Position=vec4(s.x/R.x*2.-1.,1.-s.y/R.y*2.,0.,1.);gl_PointSize=max(2.,tam*2.6);if((K.z<1.5&&abs(polvo-K.z)>.5)||z<K.x||z>=K.y)gl_Position=vec4(2.,2.,2.,1.);}`,
+FP=`precision highp float;varying vec4 k;varying float f;varying vec2 e;void main(){vec2 q=(gl_PointCoord-.5)*2.;float r=length(q);if(f>1.5){float g=e.x*6.283;q=mat2(cos(g),sin(g),-sin(g),cos(g))*q;q.y/=.28+.6*e.y;r=length(q);float an=atan(q.y,q.x),br=.5+.5*cos(2.*(an-3.2*log(r+.06)));float v=exp(-r*r*70.)+exp(-r*4.6)*(.35+.65*br)*.62;v*=smoothstep(1.,.6,r);vec3 o=mix(k.rgb,vec3(1.,.9,.74),exp(-r*7.))*k.a*v;gl_FragColor=vec4(o,max(o.r,max(o.g,o.b)));return;}if(f>.5){q=mat2(cos(e.x),-sin(e.x),sin(e.x),cos(e.x))*q;q.y*=1.+e.y*1.5;r=length(q);}float b=f<.5?exp(-r*r*6.5):smoothstep(1.,.35,r)*(.75+.25*smoothstep(.2,.8,r));vec3 o=k.rgb*k.a*b;gl_FragColor=vec4(o,max(o.r,max(o.g,o.b)));}`,
+/* la misma nebulosa, capa a capa: cada una lleva justo el color y la opacidad que, puesta sobre las de detrás, da la
+   imagen exacta del cielo entero */
+FL=FQ.replace('uniform float T,D,Y;','uniform float T,D,Y;uniform vec2 L;').replace(' for(int i=0;i<4;i++){',' vec3 c0=vec3(0.);for(int i=0;i<4;i++){if(abs(float(i)-L.x)<.5)c0=c;if(float(i)>=L.y)break;')
+ .replace(/ c\*=mix\(1\.,\.46[\s\S]*$/,` float os=mix(1.,.46,smoothstep(.46,.80,F.y/R.y));vec3 A=1.-exp(-c*os*1.55),B=1.-exp(-c0*os*1.55);
+ if(L.x<.5){gl_FragColor=vec4(A+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/200.,1.);return;}
+ vec3 m=max((A-B)/max(1.-B,.001),(B-A)/max(B,.001));float op=clamp(max(m.r,max(m.g,m.b))+.002,0.,1.);gl_FragColor=vec4(clamp(A-B*(1.-op),0.,op),op);}`);
+function monta(){const cv=document.createElement("canvas");const g=cv.getContext("webgl",{alpha:true,antialias:false,depth:false,stencil:false,powerPreference:"low-power",preserveDrawingBuffer:false});if(!g)return null;
  const pr=(v,f)=>{const p=g.createProgram();[[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]].forEach(([k,s])=>{const o=g.createShader(k);g.shaderSource(o,s);g.compileShader(o);g.attachShader(p,o)});g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw new Error("uni");
-  const u={};["t","R","C","T","D","P","V","Y"].forEach(n=>u[n]=g.getUniformLocation(p,n));return{p,u,a:g.getAttribLocation(p,"a"),b:g.getAttribLocation(p,"b")}};
- const q=pr(VQ,FQ),m=pr(VQ,FC),s=pr(VP,FP),b1=g.createBuffer(),b2=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b1);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);
+  const u={};["t","R","C","T","D","P","V","Y","S","K","L"].forEach(n=>u[n]=g.getUniformLocation(p,n));return{p,u,a:g.getAttribLocation(p,"a"),b:g.getAttribLocation(p,"b")}};
+ const q=pr(VQ,FL),s=pr(VP,FP),b1=g.createBuffer(),b2=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b1);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);
  let x=7;const rn=()=>(x=(x*16807)%2147483647)/2147483647,E=3000,Q=230,X=14,A=new Float32Array((E+Q+X)*8),CU=[...Array(9)].map(()=>[rn(),rn(),rn(),.012+.035*rn()]),ga=()=>(rn()+rn()+rn()+rn()-2);
  for(let i=0;i<E+Q+X;i++){let a=rn(),b=rn(),c=rn();/* un tercio de las estrellas vive en cúmulos: lugares, no ruido */if(i<E*.3){const u=CU[i%9];a=u[0]+ga()*u[3];b=u[1]+ga()*u[3];c=(u[2]+ga()*u[3]*.8+1)%1}A.set([a,b,c,rn(),rn(),rn(),rn(),i<E?0:i<E+Q?1:2],i*8)}
  g.bindBuffer(g.ARRAY_BUFFER,b2);g.bufferData(g.ARRAY_BUFFER,A,g.STATIC_DRAW);
- const tn=g.createTexture(),tb=g.createTexture(),fb=g.createFramebuffer();g.bindTexture(g.TEXTURE_2D,tb);[g.TEXTURE_MAG_FILTER,g.TEXTURE_MIN_FILTER].forEach(k=>g.texParameteri(g.TEXTURE_2D,k,g.LINEAR));[g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T].forEach(k=>g.texParameteri(g.TEXTURE_2D,k,g.CLAMP_TO_EDGE));
+ const tn=g.createTexture();
  g.bindTexture(g.TEXTURE_2D,tn);g.texImage2D(g.TEXTURE_2D,0,g.LUMINANCE,g.LUMINANCE,g.UNSIGNED_BYTE,img);
  g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.REPEAT);
- cv.addEventListener("webglcontextlost",e=>{e.preventDefault();para();fuera()});return{cv,g,q,m,s,b1,b2,tn,tb,fb,w:0,h:0,n:E+Q+X}}
-const donde=()=>{const e=document.querySelector("#gate .ecl");if(!e||!G)return;const r=e.getBoundingClientRect(),w=G.cv.getBoundingClientRect();if(r.width<20||!w.width)return;tx=(r.left+r.width/2-w.left);ty=(r.top+r.height/2-w.top);tD=Math.max(150,r.width)};
-const visto=()=>!document.hidden&&G&&G.cv.isConnected&&(document.getElementById("splash")||(gt()&&!gt().classList.contains("gone")&&!gt().classList.contains("wt")));
-function pinta(){const{cv,g,q,m,s,b1,b2,n}=G,w=cv.clientWidth,h=cv.clientHeight;if(!w)return;const dp=Math.min(devicePixelRatio||1,2)*esc,W=Math.round(w*dp),H=Math.round(h*dp);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
- const f=.42,w2=Math.max(2,Math.round(W*f)),h2=Math.max(2,Math.round(H*f));if(G.w!==w2||G.h!==h2){G.w=w2;G.h=h2;g.bindTexture(g.TEXTURE_2D,G.tb);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,w2,h2,0,g.RGBA,g.UNSIGNED_BYTE,null);g.bindFramebuffer(g.FRAMEBUFFER,G.fb);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,G.tb,0)}
- const un=(u,k)=>{const W=k?w2:cv.width,H=k?h2:cv.height,dp=W/w;g.uniform2f(u.R,W,H);g.uniform2f(u.C,cx*dp,cy*dp);g.uniform1f(u.T,T);g.uniform1f(u.D,D*dp);g.uniform2f(u.V,kx+.085*Math.sin(T*.13)+.03*Math.sin(T*.31+1),ky+.060*Math.sin(T*.097+2)+.02*Math.cos(T*.27));g.uniform1f(u.Y,.055*Math.sin(T*.071))};
- const tri=p=>{g.bindBuffer(g.ARRAY_BUFFER,b1);g.enableVertexAttribArray(p.a);g.vertexAttribPointer(p.a,2,g.FLOAT,false,0,0);g.drawArrays(g.TRIANGLES,0,3)};
- g.disable(g.BLEND);g.bindFramebuffer(g.FRAMEBUFFER,G.fb);g.viewport(0,0,w2,h2);g.bindTexture(g.TEXTURE_2D,G.tn);g.useProgram(q.p);un(q.u,1);tri(q);
- g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,W,H);g.bindTexture(g.TEXTURE_2D,G.tb);g.useProgram(m.p);g.uniform2f(m.u.R,W,H);tri(m);
- g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE);g.useProgram(s.p);un(s.u);g.uniform1f(s.u.P,Math.max(1,dp));g.bindBuffer(g.ARRAY_BUFFER,b2);g.enableVertexAttribArray(s.a);g.enableVertexAttribArray(s.b);g.vertexAttribPointer(s.a,4,g.FLOAT,false,32,0);g.vertexAttribPointer(s.b,4,g.FLOAT,false,32,16);g.drawArrays(g.POINTS,0,n);if(s.b!==q.a)g.disableVertexAttribArray(s.b)}
-function paso(t){raf=0;if(!visto()){last=0;return}
- /* se viaja despacio: con 30 imágenes por segundo se ve igual y gasta la mitad; al abrirse la app, todas */
- if(last&&vel===1&&t-last<30){raf=requestAnimationFrame(paso);return}
- const d=last?Math.min(70,t-last):16;if(last){ms+=(t-last-ms)*.06;if(++fr>14&&ms>46&&esc>.4){esc=Math.max(.4,esc*.7);fr=0;ms=30}}last=t;
- T+=d/1000*vel;if(!document.getElementById("splash"))donde();const k=1-Math.exp(-d/110);cx+=(tx-cx)*k;cy+=(ty-cy)*k;D+=(tD-D)*k;const kk=1-Math.exp(-d/900);kx+=(mx-kx)*kk;ky+=(my-ky)*kk;pinta();UNI.n++;
- if(!RM.matches)raf=requestAnimationFrame(paso)}
-const sigue=()=>{if(!raf&&visto()){last=0;raf=requestAnimationFrame(paso)}},para=()=>{cancelAnimationFrame(raf);raf=0;last=0};
-function fuera(){if(!G)return;G.cv.remove();G=null;gt()&&gt().classList.remove("gl")}
-function pon(){const s=document.querySelector("#gate .gstars");if(!img||!s||G||gt().classList.contains("nogl"))return;try{G=monta()}catch(e){G=null}if(!G){gt().classList.add("nogl");return}
- s.append(G.cv);gt().classList.add("gl");donde();cx=tx;cy=ty;D=tD;vel=1;pinta()}
-document.addEventListener("visibilitychange",()=>{document.hidden?para():sigue()});/* cámara: deriva sola, muy despacio, y se inclina un poco hacia donde se toca o se mueve el ratón */
-addEventListener("pointermove",e=>{if(!raf)return;mx=(e.clientX/innerWidth-.5)*.11;my=(e.clientY/innerHeight-.5)*.08},{passive:true});addEventListener("resize",()=>{if(G&&RM.matches&&visto())sigue()});
-return{n:0,get vivo(){return !!raf},set t(v){T=v},get t(){return T},get esc(){return esc},listo(i){img=i;pon()},sigue,
- /* la puerta se abre: el cielo pasa a la escena de salida y acelera, se cruza de verdad */
- vuela(el){if(!G)return false;el.append(G.cv);const t0=performance.now(),a=()=>{const x=Math.min(1,(performance.now()-t0)/1150);vel=1+34*x*x*x;if(x<1&&G)requestAnimationFrame(a)};a();sigue();return true},
- /* sesión abierta: se suelta la memoria gráfica entera */
- fin(){para();if(G){const x=G.g.getExtension("WEBGL_lose_context");const g=G;fuera();try{x&&x.loseContext()}catch(e){}g.cv.width=g.cv.height=1}},
- vuelve(){if(!img)return;pon();sigue()}}})();
+ return{cv,g,q,s,b1,b2,tn,n:E+Q+X}}
+const pas=(g,u,W,H,dp,x,y,D)=>{g.uniform2f(u.R,W,H);g.uniform2f(u.C,x*dp,y*dp);g.uniform1f(u.T,T);g.uniform1f(u.D,D*dp);g.uniform2f(u.V,.085*Math.sin(T*.13)+.03*Math.sin(T*.31+1),.060*Math.sin(T*.097+2)+.02*Math.cos(T*.27));g.uniform1f(u.Y,.055*Math.sin(T*.071));g.uniform1f(u.P,Math.max(1,dp));g.uniform1f(u.S,.4)},
+ puntos=(g,s,b,n,K)=>{g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE);g.uniform3f(s.u.K,K[0],K[1],K[2]);g.bindBuffer(g.ARRAY_BUFFER,b);g.enableVertexAttribArray(s.a);g.enableVertexAttribArray(s.b);g.vertexAttribPointer(s.a,4,g.FLOAT,false,32,0);g.vertexAttribPointer(s.b,4,g.FLOAT,false,32,16);g.drawArrays(g.POINTS,0,n)};
+/* por capa: tramo de gas, tramo de estrellas [cerca, lejos, tipo] y nitidez máxima */
+const CP=[[[0,2],[.55,9,0],3],[[2,3],[.25,.55,0],3],[[3,4],[-1,.25,0],2],[null,[-1,2,1],2]];
+function capas(){const ec=document.querySelector("#gate .ecl"),st=document.querySelector("#gate .gstars");if(!ec||!st)return null;const w=st.clientWidth,h0=st.clientHeight;if(!w||!h0)return null;
+ /* el eclipse está más abajo en la escena que en la entrada: el cielo se dibuja con ese margen y baja o sube con él */
+ const pb=document.createElement("i");pb.style.cssText="position:absolute;visibility:hidden;height:calc(var(--cy) - var(--glt) - var(--gls)*.5)";gt().append(pb);const S=Math.max(0,Math.ceil(pb.offsetHeight)),h=h0+S;pb.remove();
+ const M=new DOMMatrix(getComputedStyle(ec).transform).m42||0,re=ec.getBoundingClientRect(),rw=st.getBoundingClientRect(),x=re.left+re.width/2-rw.left,y=re.top+re.height/2-rw.top-M+S,D=Math.max(150,ec.offsetWidth*.8);let M3;try{M3=monta()}catch(e){}if(!M3)return null;
+ const{cv,g,q,s,b1,b2,n}=M3,el=document.createElement("div");el.className="uni3";el.style.cssText=`top:${-S}px;height:${h}px;--ds:${S}px;--ox:${x}px;--oy:${y}px`;
+ for(const[L,K,m]of CP){const dp=Math.min(devicePixelRatio||1,w<700?m:Math.min(m,2)),W=Math.round(w*dp),H=Math.round(h*dp);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}g.viewport(0,0,W,H);g.disable(g.BLEND);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);
+  if(L){g.bindTexture(g.TEXTURE_2D,M3.tn);g.useProgram(q.p);pas(g,q.u,W,H,dp,x,y,D);g.uniform2f(q.u.L,L[0],L[1]);g.bindBuffer(g.ARRAY_BUFFER,b1);g.enableVertexAttribArray(q.a);g.vertexAttribPointer(q.a,2,g.FLOAT,false,0,0);g.drawArrays(g.TRIANGLES,0,3)}
+  g.useProgram(s.p);pas(g,s.u,W,H,dp,x,y,D);puntos(g,s,b2,n,K);if(s.b!==q.a)g.disableVertexAttribArray(s.b);
+  const o=document.createElement("canvas");o.width=W;o.height=H;const X=o.getContext("2d");if(!X)return null;X.drawImage(cv,0,0);el.append(o)}
+ suelta(M3);return{cv:el,w,h:h0,S}}
+/* soltar la memoria a mano: forzar la pérdida del contexto atascaba el resto de la pantalla */
+function suelta(o){const g=o.g;try{g.deleteTexture(o.tn);g.deleteBuffer(o.b1);g.deleteBuffer(o.b2);g.deleteProgram(o.q.p);g.deleteProgram(o.s.p)}catch(e){}o.cv.width=o.cv.height=1}
+const quita=o=>{o.cv.remove();[...o.cv.children].forEach(e=>{e.width=e.height=1})};
+function pon(){const s=document.querySelector("#gate .gstars");if(!img||!s||G||gt().classList.contains("nogl"))return;try{G=capas()}catch(e){G=null}if(!G){gt().classList.add("nogl");return}s.append(G.cv);gt().classList.add("gl")}
+let rz=0;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{const s=document.querySelector("#gate .gstars");if(!G||!s||!s.contains(G.cv))return;if(s.clientWidth&&(s.clientWidth!==G.w||s.clientHeight>G.h+90)){let n=null;try{n=capas()}catch(e){}if(n){const v=G;v.cv.before(n.cv);G=n;quita(v)}}},180)});
+return{get vivo(){return !!G},listo(i){img=i;pon()},
+ /* se abre la app: cada capa sigue desde donde estaba y se nos viene encima según su distancia */
+ vuela(el){if(!G)return false;const b=G.cv,k=[...b.children].map(e=>getComputedStyle(e).transform),m=getComputedStyle(b).transform;b.style.transition="none";b.style.transform=m;el.append(b);
+  [...b.children].forEach((e,i)=>{e.style.animation="none";const t=k[i]==="none"?"":k[i];e.animate([{transform:t||"none"},{transform:t+` scale(${[1.12,1.3,1.6,2.3][i]})`}],{duration:1150,easing:"cubic-bezier(.5,0,.7,.6)",fill:"both"})});return true},
+ /* sesión abierta: se suelta toda la memoria */
+ fin(){if(G){const o=G;G=null;gt()&&gt().classList.remove("gl");quita(o)}},
+ vuelve:pon}})();
 /* la escena arranca cuando sus fotos están listas (como mucho 1,2 s de espera): nada aparece a medias */
-let sal;window.__gsP=new Promise(o=>{sal=o});const go=()=>{if(!gt.classList.contains("wt"))return;gt.classList.remove("wt");window.__gsT=Date.now();sal();UNI.sigue()};let ok=0;const N=["sol","luna","corona","nebula"],sinGL=()=>{if(!gt.classList.contains("nogl"))gt.classList.add("nogl")};
-N.forEach(n=>{const m=new Image();m.src="tex-"+n+"-v1.webp";(m.decode?m.decode():new Promise((o,x)=>{m.onload=o;m.onerror=x})).then(()=>{if(n==="nebula")UNI.listo(m)},()=>{if(n==="nebula")sinGL()}).catch(sinGL).then(()=>{if(++ok===N.length)go();else UNI.sigue()})});
+let sal;window.__gsP=new Promise(o=>{sal=o});const go=()=>{if(!gt.classList.contains("wt"))return;gt.classList.remove("wt");window.__gsT=Date.now();sal()};let ok=0;const N=["sol","luna","corona","nebula"],sinGL=()=>{if(!gt.classList.contains("nogl"))gt.classList.add("nogl")};
+N.forEach(n=>{const m=new Image();m.src="tex-"+n+"-v1.webp";(m.decode?m.decode():new Promise((o,x)=>{m.onload=o;m.onerror=x})).then(()=>{if(n==="nebula")UNI.listo(m)},()=>{if(n==="nebula")sinGL()}).catch(sinGL).then(()=>{if(++ok===N.length)go()})});
 /* al cerrar la puerta se apaga; si se vuelve a ella (cerrar sesión), se enciende otra vez */
 new MutationObserver(()=>{const g=gt.classList.contains("gone");if(g)setTimeout(()=>{if(gt.classList.contains("gone")&&!document.getElementById("splash"))UNI.fin()},60);else UNI.vuelve()}).observe(gt,{attributes:true,attributeFilter:["class"]});
 setTimeout(go,1200)})();</script>
@@ -2154,7 +2160,9 @@ function tPaint(it){const e=$("#toast");if(!e)return;e._swClick=0;
   e.appendChild(bd);
   if(it.o.act){const b=document.createElement("button");b.className="pill pri tact";b.textContent=it.o.lb||t("undo");b.onclick=()=>{tDismiss(false);it.o.act()};e.appendChild(b)}
   const xb=document.createElement("button");xb.className="tx";xb.setAttribute("aria-label",t("clsT"));xb.innerHTML='<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+tal(TIC.x)+"</svg>";xb.onclick=()=>tDismiss(true);e.appendChild(xb)}
-function tqPump(){if(TCUR||THIDING||!TQ.length)return;
+let tqE=0,tqW=0;
+/* todos los avisos (hecho, error, progreso) esperan a que termine la bienvenida; como mucho 12 s */
+function tqPump(){if(enEscena()&&tqW<40){if(!tqE)tqE=setTimeout(()=>{tqE=0;tqW++;tqPump()},300);return}tqW=0;if(TCUR||THIDING||!TQ.length)return;
   if(tBlocked()){tqArm();return}
   try{sqClearMinor()}catch(e){}
   if(tBlocked()){tqArm();return}
@@ -6964,23 +6972,28 @@ recovering:["Recuperando tu sesión…","Restoring your session…","正在恢�
 expired:["Tu sesión ha caducado. Inicia sesión de nuevo para entrar en tu cuenta.","Your session has expired. Sign in again to enter your account.","你的登录已过期。请重新登录进入账户。","انتهت جلستك. سجّل الدخول مجددًا للدخول إلى حسابك.","Sesimu telah berakhir. Masuk lagi untuk membuka akunmu.","Ta session a expiré. Connecte-toi à nouveau pour entrer dans ton compte."],
 restoreFail:["No pudimos recuperar tu sesión. Comprueba tu conexión y vuelve a intentarlo.","We couldn't restore your session. Check your connection and try again.","无法恢复你的登录。请检查网络后重试。","تعذّرت استعادة جلستك. تحقق من اتصالك وحاول مجددًا.","Sesimu tidak bisa dipulihkan. Periksa koneksimu lalu coba lagi.","Impossible de restaurer ta session. Vérifie ta connexion et réessaie."],
 gr:[
-[["Las mejores letras nacen de noche","Silencio, beat y tú","La madrugada escucha"],["Buenos días","Arranca el día con una rima","Café y letra"],["Buenas tardes","A estas horas fluye mejor","La tarde pide un estribillo"],["Buenas noches","La noche es tuya","Una letra más antes de dormir"]],
-[["The best lyrics are born at night","Silence, beat and you","The small hours are listening"],["Good morning","Start the day with a rhyme","Coffee and lyrics"],["Good afternoon","It flows better at this hour","The afternoon is asking for a chorus"],["Good evening","The night is yours","One more verse before bed"]],
-[["最好的歌词诞生在夜里","安静、节拍,和你","凌晨在倾听"],["早上好","用一段押韵开启今天","咖啡与歌词"],["下午好","这个时候灵感更流畅","午后正需要一段副歌"],["晚上好","夜晚属于你","睡前再写一段"]],
-[["أجمل الكلمات تولد في الليل","صمت وإيقاع وأنت","الفجر يصغي"],["صباح الخير","ابدأ يومك بقافية","قهوة وكلمات"],["مساء الخير","في هذه الساعة تتدفق الكلمات أكثر","العصر يطلب لازمة"],["طاب مساؤك","الليل لك","مقطع آخر قبل النوم"]],
-[["Lirik terbaik lahir di malam hari","Hening, beat, dan kamu","Dini hari sedang mendengarkan"],["Selamat pagi","Mulai hari dengan sebuah rima","Kopi dan lirik"],["Selamat siang","Di jam ini lebih mengalir","Sore ini butuh sebuah reff"],["Selamat malam","Malam ini milikmu","Satu bait lagi sebelum tidur"]],
-[["Les plus belles paroles naissent la nuit","Silence, beat et toi","Les petites heures t’écoutent"],["Bonjour","Commence la journée par une rime","Café et paroles"],["Bon après-midi","Ça coule mieux à cette heure","L’après-midi réclame un refrain"],["Bonsoir","La nuit est à toi","Un couplet de plus avant de dormir"]]],
+[["Las mejores letras nacen de noche","Silencio, beat y tú","La madrugada escucha","Baja la voz, sube la letra","A esta hora no miente nadie","Lo que no te deja dormir también rima","Todo en silencio, menos tu cabeza","Escríbelo antes de que amanezca"],["Buenos días","Arranca el día con una rima","Café y letra","Un café y el primer verso","La luz entra, la letra también","Lo que soñaste puede ser un estribillo","Hoy empieza en blanco, como la página","Cuatro barras antes de salir"],["Buenas tardes","A estas horas fluye mejor","La tarde pide un estribillo","Dale otra vuelta a ese verso","Media tarde, un buen puente","Sube el beat, baja el ruido","Ese tarareo merece una letra","Termina hoy lo que empezaste ayer"],["Buenas noches","La noche es tuya","Una letra más antes de dormir","Se apaga el día, se enciende el estudio","Cuenta el día en ocho barras","La ciudad baja el volumen","Deja el día en la puerta y escribe","Esta noche suena a algo tuyo"]],
+[["The best lyrics are born at night","Silence, beat and you","The small hours are listening","Lower your voice, turn up the words","Nobody lies at this hour","What keeps you awake rhymes too","Everything is quiet except your mind","Write it down before sunrise"],["Good morning","Start the day with a rhyme","Coffee and lyrics","One coffee and the first line","Light comes in, so do the lyrics","What you dreamed could be a chorus","Today starts blank, like the page","Four bars before you head out"],["Good afternoon","It flows better at this hour","The afternoon is asking for a chorus","Give that line another spin","Midafternoon, time for a good bridge","Beat up, noise down","That hum deserves lyrics","Finish today what you started yesterday"],["Good evening","The night is yours","One more verse before bed","The day goes dark, the studio lights up","Tell your day in eight bars","The city turns its volume down","Leave the day at the door and write","Tonight sounds like something of yours"]],
+[["最好的歌词诞生在夜里","安静、节拍,和你","凌晨在倾听","放低声音,让歌词响起来","这个时刻没有人说谎","让你睡不着的事,也能押韵","万籁俱寂,只有思绪在响","趁天亮之前写下来"],["早上好","用一段押韵开启今天","咖啡与歌词","一杯咖啡,第一句歌词","光进来了,歌词也来了","你的梦也许就是一段副歌","今天像纸一样空白","出门前写四小节"],["下午好","这个时候灵感更流畅","午后正需要一段副歌","把那一句再打磨一遍","午后,正适合写一段桥段","节拍大一点,杂音小一点","那段哼唱值得配上歌词","把昨天开始的今天写完"],["晚上好","夜晚属于你","睡前再写一段","白天落幕,录音室亮灯","用八小节讲讲你的一天","城市调低了音量","把白天留在门外,开始写吧","今晚听起来像你的歌"]],
+[["أجمل الكلمات تولد في الليل","صمت وإيقاع وأنت","الفجر يصغي","اخفض صوتك وارفع كلماتك","لا أحد يكذب في هذه الساعة","ما يؤرقك له قافية أيضًا","كل شيء صامت إلا أفكارك","اكتبها قبل أن يطلع الفجر"],["صباح الخير","ابدأ يومك بقافية","قهوة وكلمات","قهوة وأول سطر","يدخل الضوء وتدخل معه الكلمات","قد يكون حلمك لازمة","يبدأ اليوم أبيض مثل الصفحة","أربع موازير قبل الخروج"],["مساء الخير","في هذه الساعة تتدفق الكلمات أكثر","العصر يطلب لازمة","أعد النظر في ذلك السطر","منتصف العصر وقت جسر جميل","ارفع الإيقاع واخفض الضجيج","تلك الدندنة تستحق كلمات","أكمل اليوم ما بدأته أمس"],["طاب مساؤك","الليل لك","مقطع آخر قبل النوم","ينطفئ النهار ويضيء الاستوديو","احكِ يومك في ثماني موازير","المدينة تخفض صوتها","اترك النهار عند الباب واكتب","هذه الليلة لها نغمة تشبهك"]],
+[["Lirik terbaik lahir di malam hari","Hening, beat, dan kamu","Dini hari sedang mendengarkan","Pelankan suara, keraskan lirik","Tak ada yang berbohong di jam ini","Yang membuatmu terjaga pun bisa berima","Semua hening, kecuali pikiranmu","Tulis sebelum matahari terbit"],["Selamat pagi","Mulai hari dengan sebuah rima","Kopi dan lirik","Secangkir kopi dan baris pertama","Cahaya masuk, lirik pun datang","Mimpimu bisa jadi sebuah reff","Hari ini mulai kosong, seperti halaman","Empat bar sebelum berangkat"],["Selamat siang","Di jam ini lebih mengalir","Sore ini butuh sebuah reff","Poles lagi baris itu","Tengah hari, saatnya bridge yang bagus","Beat naik, bising turun","Senandung itu layak punya lirik","Selesaikan hari ini yang kamu mulai kemarin"],["Selamat malam","Malam ini milikmu","Satu bait lagi sebelum tidur","Hari meredup, studio menyala","Ceritakan harimu dalam delapan bar","Kota mengecilkan volumenya","Tinggalkan hari di depan pintu dan menulislah","Malam ini terdengar seperti karyamu"]],
+[["Les plus belles paroles naissent la nuit","Silence, beat et toi","Les petites heures t’écoutent","Baisse la voix, monte les mots","Personne ne ment à cette heure-ci","Ce qui t’empêche de dormir rime aussi","Tout est silencieux, sauf ta tête","Écris-le avant le lever du jour"],["Bonjour","Commence la journée par une rime","Café et paroles","Un café et le premier vers","La lumière entre, les paroles aussi","Ton rêve est peut-être un refrain","La journée commence blanche, comme la page","Quatre mesures avant de sortir"],["Bon après-midi","Ça coule mieux à cette heure","L’après-midi réclame un refrain","Retravaille encore ce vers","Milieu d’après-midi, l’heure d’un beau pont","Monte le beat, baisse le bruit","Cet air fredonné mérite des paroles","Finis aujourd’hui ce que tu as commencé hier"],["Bonsoir","La nuit est à toi","Un couplet de plus avant de dormir","Le jour s’éteint, le studio s’allume","Raconte ta journée en huit mesures","La ville baisse le volume","Laisse la journée à la porte et écris","Ce soir a un son qui te ressemble"]]],
 bye:[
-["Hasta pronto, la próxima letra te espera","No sueltes ese estribillo","Tu beat seguirá aquí","Vuelve cuando quieras, el cuaderno no se va"],
-["See you soon, your next lyric is waiting","Don’t let go of that chorus","Your beat will be right here","Come back anytime, the notebook isn’t going anywhere"],
-["回头见,下一段歌词在等你","别放下那段副歌","你的节拍会一直在这里","随时回来,笔记本不会走远"],
-["إلى اللقاء، كلماتك التالية تنتظرك","لا تترك تلك اللازمة","إيقاعك سيبقى هنا","عُد متى شئت، الدفتر لن يذهب"],
-["Sampai jumpa, lirik berikutnya menunggumu","Jangan lepaskan reff itu","Beat-mu akan tetap di sini","Kembalilah kapan saja, buku ini tak ke mana-mana"],
-["À bientôt, ta prochaine ligne t’attend","Ne lâche pas ce refrain","Ton beat sera toujours là","Reviens quand tu veux, le carnet ne bouge pas"]]
+["Hasta pronto, la próxima letra te espera","No sueltes ese estribillo","Tu beat seguirá aquí","Vuelve cuando quieras, el cuaderno no se va","Guarda silencio, la canción sigue sonando","Descansa, tus versos están a salvo","La próxima idea ya viene de camino","Se apaga la luz, no la canción"],
+["See you soon, your next lyric is waiting","Don’t let go of that chorus","Your beat will be right here","Come back anytime, the notebook isn’t going anywhere","Hush, the song is still playing","Rest easy, your lines are safe","The next idea is already on its way","The light goes out, the song doesn’t"],
+["回头见,下一段歌词在等你","别放下那段副歌","你的节拍会一直在这里","随时回来,笔记本不会走远","安静听,歌还在响","安心休息,你的词都在","下一个灵感已在路上","灯灭了,歌没有停"],
+["إلى اللقاء، كلماتك التالية تنتظرك","لا تترك تلك اللازمة","إيقاعك سيبقى هنا","عُد متى شئت، الدفتر لن يذهب","أنصت، الأغنية ما زالت تعزف","استرح، سطورك في أمان","الفكرة التالية في الطريق","ينطفئ الضوء ولا تنطفئ الأغنية"],
+["Sampai jumpa, lirik berikutnya menunggumu","Jangan lepaskan reff itu","Beat-mu akan tetap di sini","Kembalilah kapan saja, buku ini tak ke mana-mana","Ssst, lagunya masih berbunyi","Beristirahatlah, lirikmu aman","Ide berikutnya sudah di jalan","Lampu padam, lagunya tidak"],
+["À bientôt, ta prochaine ligne t’attend","Ne lâche pas ce refrain","Ton beat sera toujours là","Reviens quand tu veux, le carnet ne bouge pas","Chut, la chanson joue encore","Repose-toi, tes vers sont à l’abri","La prochaine idée est déjà en route","La lumière s’éteint, pas la chanson"]]
 };
 const swap=()=>{try{const n=+(sessionStorage.getItem('lyricist_swap_n')||0);if(n>=3)return false;sessionStorage.setItem('lyricist_swap_n',String(n+1))}catch(e){}location.replace(location.origin+location.pathname);return true};
 const swapReset=()=>{try{sessionStorage.removeItem('lyricist_swap_n');sessionStorage.removeItem('lyricist_rl')}catch(e){}};
-const rnd=(arr,key)=>{let last=-1;try{last=+localStorage.getItem(key)}catch(e){}let i;do{i=Math.floor(Math.random()*arr.length)}while(arr.length>1&&i===last);try{localStorage.setItem(key,String(i))}catch(e){}return arr[i]};
+/* un saludo por franja del día: entrar varias veces la misma noche enseña siempre el mismo; al día siguiente toca otro,
+   y ninguno se repite hasta haberlos visto todos. Se guarda el número, así vale para cualquier idioma */
+const rnd=(arr,key,fr)=>{const h=new Date(),d=fr+'|'+h.getFullYear()+'-'+h.getMonth()+'-'+h.getDate();let o=null;try{o=JSON.parse(localStorage.getItem(key))}catch(e){}if(!o||typeof o!=='object'||!o.v)o={v:{}};
+ if(o.d===d&&arr[o.i]!==undefined)return arr[o.i];
+ let vis=(Array.isArray(o.v[fr])?o.v[fr]:[]).filter(i=>i<arr.length);if(vis.length>=arr.length)vis=vis.slice(-1);
+ const li=arr.map((x,i)=>i).filter(i=>!vis.includes(i)),i=li[Math.floor(Math.random()*li.length)];vis.push(i);o.v[fr]=vis;o.d=d;o.i=i;try{localStorage.setItem(key,JSON.stringify(o))}catch(e){}return arr[i]};
 const hr=new Date().getHours(),band=hr<6?0:hr<13?1:hr<20?2:3;
 gate.dataset.band=band;
 if(LI===3)gate.dir="rtl";
@@ -6990,8 +7003,11 @@ copy:["Copiar enlace","Copy link","复制链接","نسخ الرابط","Salin ta
 done:["Enlace copiado: pégalo en Safari o Chrome","Link copied: paste it in Safari or Chrome","链接已复制:请粘贴到 Safari 或 Chrome","تم نسخ الرابط: الصقه في Safari أو Chrome","Tautan disalin: tempel di Safari atau Chrome","Lien copié : colle-le dans Safari ou Chrome"]};
 if(INAPP){const w=document.getElementById('gwarn');w.textContent=W2.warn[LI];w.hidden=false;}
 document.getElementById('gtag').textContent=T.tag[LI];googleBtn.textContent=INAPP?W2.copy[LI]:T.btn[LI];document.getElementById('gkl').textContent=T.keep[LI];document.getElementById('glg').textContent=T.legal[LI];const guestBtn=document.getElementById('guestBtn');if(guestBtn){guestBtn.textContent=T.guest[LI];guestBtn.title=T.guestD[LI]}const ggn=document.getElementById('ggn');if(ggn)ggn.textContent=T.guestN[LI];
-const say=txt=>{ggr.textContent=txt;requestAnimationFrame(()=>requestAnimationFrame(()=>gate.classList.add('on')))};
-say(rnd(T.gr[LI][band],'lyricist-gr'));
+/* cambiar el saludo a la vista: se apaga, cambia y vuelve; nunca de golpe */
+let dtx='';const dice=txt=>{if(dtx===txt)return;dtx=txt;if(!gate.classList.contains('on')||!ggr.animate||matchMedia('(prefers-reduced-motion:reduce)').matches){ggr.textContent=txt;return}
+ const a=ggr.animate([{opacity:getComputedStyle(ggr).opacity},{opacity:0}],{duration:320,easing:'ease',fill:'forwards'});a.onfinish=()=>{ggr.textContent=dtx;ggr.animate([{opacity:0},{opacity:1}],{duration:480,easing:'ease'});a.cancel()}};
+const say=txt=>{dtx=txt;ggr.textContent=txt;requestAnimationFrame(()=>requestAnimationFrame(()=>gate.classList.add('on')))};
+say(rnd(T.gr[LI][band],'lyricist-gr',band));
 let keep=false;try{keep=localStorage.getItem(KEEP_KEY)==='true';keepChk.checked=keep}catch(e){}
 let fired=false,booted=false;
 const hideGate=()=>{gate.classList.add('gone');try{window.lyricSyncStart&&window.lyricSyncStart()}catch(e){}if(!fired){fired=true;setTimeout(()=>{try{window.afterGate&&window.afterGate()}catch(e){}},500)}};
@@ -7001,7 +7017,7 @@ const clearGuest=()=>{try{localStorage.removeItem('lyricist-guest')}catch(e){}};
 const markExpired=()=>{try{sessionStorage.setItem('lyricist_expired','1')}catch(e){}};
 const takeExpired=()=>{try{const v=sessionStorage.getItem('lyricist_expired')==='1';if(v)sessionStorage.removeItem('lyricist_expired');return v}catch(e){return false}};
 const spin=document.getElementById('gspin');
-const showRecovering=()=>{if(spin)spin.hidden=false;ggr.textContent=T.recovering[LI];gate.classList.add('on')};
+const showRecovering=()=>{if(spin)spin.hidden=false;dice(T.recovering[LI]);gate.classList.add('on')};
 const hideSpin=()=>{if(spin)spin.hidden=true};
 const showExpired=()=>{const w=document.getElementById('gwarn');if(w){w.textContent=T.expired[LI];w.hidden=false}gate.classList.remove('gone');showLogin()};
 const showRestoreFail=()=>{const w=document.getElementById('gwarn');if(w){w.textContent=T.restoreFail[LI];w.hidden=false}gate.classList.remove('gone');showLogin()};
@@ -7038,7 +7054,7 @@ async function boot(){
   const t0=Date.now();
   const hadStored=!!stored()||(typeof HAS_SB!=="undefined"&&HAS_SB)||/access_token=|code=/.test(location.hash+location.search);
   setTimeout(()=>{if(!booted){if(spin)spin.hidden=false;}},1900);
-  setTimeout(()=>{if(!booted&&hadStored){ggr.textContent=T.recovering[LI];gate.classList.add('on')}},3000);
+  setTimeout(()=>{if(!booted&&hadStored){dice(T.recovering[LI]);gate.classList.add('on')}},3000);
   const res=await resolveSession(hadStored);
   let session=res.session;
   if(session&&!keep&&!sessionStorage.getItem(ALIVE_KEY)){try{sb&&await sb.auth.signOut()}catch(e){}try{localStorage.removeItem(SBK)}catch(e){}session=null;res.definitive=true;res.expired=false}
@@ -7046,7 +7062,7 @@ async function boot(){
   /* con cuenta, los datos se traen durante la escena; se espera por ellos como mucho hasta los 5 s */
   let pre=null;try{if(session&&session.user&&typeof UID!=="undefined"&&UID===session.user.id&&window.lyricSyncPre)pre=window.lyricSyncPre()}catch(e){}
   try{await window.__gsP}catch(e){}
-  await delay(Math.max(0,(gate.classList.contains('tot')?900:2300)-(Date.now()-(window.__gsT||t0))));
+  await delay(Math.max(0,(gate.classList.contains('tot')?900:2800)-(Date.now()-(window.__gsT||t0))));
   if(pre)try{await Promise.race([pre,delay(Math.max(0,5000-(Date.now()-t0)))])}catch(e){}
   booted=true;hideSpin();
   if(session){
@@ -7153,7 +7169,7 @@ if(sb)sb.auth.onAuthStateChange((event,session)=>{
 window.lyricSignOut=async()=>{
   gate.classList.remove('gone','show-login','on');gate.classList.add('bye');
   const fl=(async()=>{try{window.lyricSyncFlush&&await window.lyricSyncFlush()}catch(e){}})();
-  await delay(60);say(rnd(T.bye[LI],'lyricist-bye'));await delay(2600);await fl;
+  await delay(60);say(rnd(T.bye[LI],'lyricist-bye',9));await delay(2600);await fl;
   try{if(sb)await Promise.race([sb.auth.signOut(),delay(3000)])}catch(e){}try{localStorage.removeItem('lyricist-guest')}catch(e){}
   try{localStorage.removeItem(SBK)}catch(e){}
   location.replace(location.origin+location.pathname);

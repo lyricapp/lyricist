@@ -3204,7 +3204,7 @@ html.stda body.edlock{bottom:auto;height:var(--fullh,100lvh);overflow:visible}
 .gate:not(.show-login) .ecl{transform:translateY(calc(var(--cy) - var(--glt) - var(--gls)*.5)) scale(1)}
 .gate .gword,.gate .ggr,.gate .gtag{transform:none;transition:transform .95s cubic-bezier(.22,1,.36,1),opacity .8s ease .2s}
 /* primero la marca, después el saludo */
-.gate.on:not(.tot):not(.bye) .ggr{animation:eon .5s ease 1.4s both}.gate.on:not(.tot):not(.bye) .gtag{animation:eon .5s ease 1.5s both}
+.gate.on:not(.tot):not(.bye) .ggr{animation:eon .5s ease 1.15s both}.gate.on:not(.tot):not(.bye) .gtag{animation:eon .5s ease 1.25s both}
 /* nada de la app asoma por encima de la puerta */
 body:has(#gate:not(.gone)) #dback{display:none!important}
 .gate:not(.show-login) .gword,.gate:not(.show-login) .ggr,.gate:not(.show-login) .gtag{transform:translateY(var(--dw))}
@@ -3233,7 +3233,7 @@ body:has(#gate:not(.gone)) #dback{display:none!important}
 .emk{top:0;left:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 6px #ffcf8a80)}
 .emk path{stroke-dasharray:1 2;animation:wmw .75s cubic-bezier(.5,0,.2,1) 1.25s both}
 .gword svg path{animation:none}
-.gate .gword{animation:eon .5s ease 1.2s both}
+.gate .gword{animation:eon .5s ease 1.05s both}
 .gate .gstars{animation:gdr 140s linear infinite,estar 1s ease .7s both}
 .gdusk{position:absolute;top:0;right:0;bottom:0;left:0;background:radial-gradient(120% 75% at 50% 40%,#b4622a,#6b3315 48%,#2a130a);animation:edusk 1.15s ease-in both}
 @keyframes eglow{0%{opacity:0;transform:scale(.8)}22%{opacity:1;transform:none}70%{opacity:.8}100%{opacity:0;transform:scale(.72)}}
@@ -5054,8 +5054,17 @@ html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f)
    El degradado de debajo es la red por si una foto no llega. */
 .gate.wt *{animation-play-state:paused!important}
 .gstars,#splash .gstars{top:0;right:0;bottom:0;left:0;background:none}
-/* el universo en vivo (UNI, en index.html); la foto fija queda de reserva si el móvil no tiene WebGL */
-.uni{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
+/* universo por capas (UNI, en index.html); la foto fija queda de reserva si el móvil no tiene WebGL. Cada distancia se
+   acerca y se aleja lo suyo, y se inclina y se estira apenas */
+.uni3{position:absolute;left:0;width:100%;transition:transform .95s cubic-bezier(.22,1,.36,1)}
+.gate:not(.show-login) .uni3{transform:translateY(var(--ds))}
+.uni3 canvas{position:absolute;top:0;left:0;width:100%;height:100%;display:block;transform-origin:var(--ox) var(--oy);will-change:transform;animation:uz1 22s cubic-bezier(.45,0,.55,1) infinite alternate}
+.uni3 canvas:nth-child(2){animation-name:uz2}.uni3 canvas:nth-child(3){animation-name:uz3}.uni3 canvas:nth-child(4){animation-name:uz4}
+@keyframes uz1{from{transform:none}to{transform:scale(1.025)}}
+@keyframes uz2{from{transform:none}to{transform:scale(1.075,1.06) skewX(.5deg)}}
+@keyframes uz3{from{transform:none}to{transform:scale(1.14,1.17) rotate(.7deg) skewY(-.6deg)}}
+@keyframes uz4{from{transform:none}to{transform:scale(1.34,1.27) rotate(-.9deg)}}
+@media (prefers-reduced-motion:reduce){.uni3 canvas{animation:none}.uni3{transition:none}}
 .gate.gl .gstars{animation:estar 1.3s ease .62s both!important;transform:none!important}.gate.gl:is(.tot,.bye) .gstars{animation:none!important;opacity:1!important}
 .gate.nogl .gstars,#splash:not(.gl) .gstars{background:linear-gradient(#0d080500 46%,#0d0805c4 78%),url(tex-cielo-v1.webp) 50% 42%/cover no-repeat}
 @media (orientation:landscape){.gate.nogl .gstars,#splash:not(.gl) .gstars{background-image:linear-gradient(#0d080500 46%,#0d0805c4 78%),url(tex-cielog-v1.webp)}}
