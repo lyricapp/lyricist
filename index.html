@@ -8456,7 +8456,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.clos
 addEventListener("blur",()=>setTimeout(()=>{const f=document.activeElement,k=f&&f.tagName==="IFRAME"&&f.closest(".pldk");if(!k||k.dataset.t)return;k.dataset.t=1;if(!emb||emb.paused)k.classList.add("fijo");try{if(playing)pause();lyricAuPause()}catch(e){}},0));
 const HEX="#f0b46a";
 /* lo que usa eco.js */
-window.ECOX={SOC,socSvg,socOf,safeUrl,hostOf,embedOf,ytFrame,sonLibre,cli,px2:k=>px2(k)};
+window.ECOX={SOC,socSvg,socOf,safeUrl,hostOf,embedOf,ytFrame,sonLibre,cli,qrCanvas,shareBlob,linkOf,slug,pub:()=>publish(false),px2:k=>px2(k)};
 function lyricHTML(tx,rx){
   return String(tx||"").replace(/\r/g,"").split("\n").map((ln,i)=>{
     const m=ln.match(/^\s*\[(.+)\]\s*$/);if(m)return `<div class="pubsec">${E(m[1])}</div>`;
@@ -8718,7 +8718,7 @@ if(rbn){const f=body.querySelector("#pubrpf"),m=body.querySelector("#pubrpm");
   }catch(e){if(!painted&&el.isConnected)body.innerHTML=`<p class="mut pubmsg">${px("fail")}</p>`}
 }
 window.lyricOpenPub=openPub;
-try{const qa=new URLSearchParams(location.search).get("a");if(qa)openPub(qa,true)}catch(e){}
+try{const qa=new URLSearchParams(location.search).get("a");if(qa){if(new URLSearchParams(location.search).get("eco"))window.ecoIr=1;openPub(qa,true)}}catch(e){}
 })();
 </script>
 <script>/* v0.3: Busco colaboración */
@@ -10077,7 +10077,7 @@ window.ixMarkRead=async()=>{const ids=IX.notices.filter(n=>!n.read&&!isArch(n)&&
 window.ixOpenNotice=n=>{try{if(window.ix2Notice&&ix2Notice(n))return true}catch(e){}
   if(n.kind==="chain"&&n.ref_id&&window.ixOpenChain){ixOpenChain(n.ref_id);return true}
   if(n.kind==="opin"&&n.ref_id){IX.draft["rq_"+n.ref_id]=true;V.aacc="colab";if(V.name!=="artist")A.tab(null,"artist");else render();setTimeout(()=>{const dd=document.querySelector('details.acc[data-k="colab"]');if(dd)dd.open=true},180);return true}
-  if(n.from_handle&&window.lyricOpenPub){lyricOpenPub(n.from_handle,false);return true}
+  if(n.from_handle&&window.lyricOpenPub){if(n.kind==="eco_new")window.ecoIr=1;lyricOpenPub(n.from_handle,false);return true}
   V.aacc="colab";if(V.name!=="artist")A.tab(null,"artist");else render();setTimeout(()=>{const dd=document.querySelector('details.acc[data-k="colab"]');if(dd)dd.open=true},180);return true};
 const dIn=(k,ph,rows,max)=>rows?`<textarea class="nt" data-ix="${k}" rows="${rows}" maxlength="${max}" placeholder="${E(ph)}">${E(IX.draft[k]||"")}</textarea>`:`<label class="fl"><input data-ix="${k}" maxlength="${max}" placeholder="${E(ph)}" value="${E(IX.draft[k]||"")}"></label>`;
 const lyrOf=s=>{const sh=(s.sheets||[]).find(h=>(h.type||"lyric")!=="score"&&h.text&&h.text.trim());return sh?sh.text:""};
@@ -10131,7 +10131,7 @@ Object.assign(A,{
     try{const r=await cli().from("opinion_requests").insert({user_id:UID,song_title:String(s.title||t("untitled")).slice(0,120),section:(sec||"").slice(0,40)||null,excerpt:ex.slice(0,1200)});if(r.error)throw r.error;IX.draft.opEx=null;await ixLoad(true);say("ixopm",ix("sent"))}catch(e){say("ixopm",errMsg(e))}},
   ixreqclose:async(id,v)=>{try{await cli().from("opinion_requests").update({open:false}).eq("id",v);await ixLoad(true)}catch(e){msg(ix("fail"))}},
   ixreqdel:async(id,v)=>{if(IX.cf!=="rq"+v){IX.cf="rq"+v;render();setTimeout(()=>{if(IX.cf==="rq"+v){IX.cf=null;render()}},4000);return}IX.cf=null;try{await cli().from("opinion_requests").delete().eq("id",v);await ixLoad(true)}catch(e){msg(ix("fail"))}},
-  ixnotice:(id,v)=>{const n=IX.notices.find(x=>x.id===v);if(!n)return;if(window.ix2Notice&&ix2Notice(n))return;if(n.kind==="chain"&&n.ref_id)openChain(n.ref_id);else if(n.kind==="opin"&&n.ref_id){IX.draft["rq_"+n.ref_id]=true;render()}else if(n.from_handle&&window.lyricOpenPub)window.lyricOpenPub(n.from_handle,false)},
+  ixnotice:(id,v)=>{const n=IX.notices.find(x=>x.id===v);if(!n)return;if(window.ix2Notice&&ix2Notice(n))return;if(n.kind==="chain"&&n.ref_id)openChain(n.ref_id);else if(n.kind==="opin"&&n.ref_id){IX.draft["rq_"+n.ref_id]=true;render()}else if(n.from_handle&&window.lyricOpenPub){if(n.kind==="eco_new")window.ecoIr=1;window.lyricOpenPub(n.from_handle,false)}},
   ixnarch:(id,v)=>{window.ixArchiveNotice&&ixArchiveNotice(v)},
   ixnunarch:(id,v)=>{window.ixUnarchiveNotice&&ixUnarchiveNotice(v)},
   ixnshowarch:()=>{IX.showArch=!IX.showArch;render()},
@@ -10491,7 +10491,7 @@ window.ix2Bottom=()=>{
   <div class="ixs"><b>${tx("meT")}</b><div class="row"><button class="pill${a.mentor?" on":""}" data-a="x2ment" aria-pressed="${a.mentor?"true":"false"}">${I(a.mentor?"check":"star")}${tx("meOn")}</button></div>${a.mentor?`<label class="fl"><input data-i="art:mnote" maxlength="140" placeholder="${E(tx("meNote"))}" value="${E(a.mnote||"")}"></label><b class="ixsub">${tx("meReq")}</b>${ment}`:""}</div>`;
 };
 window.ix2Load=xLoad;
-window.ixKindTxt=k=>k==="report"?lyricPx("dnN"):/^strike/.test(k||"")?stkKind(k):T2["n_"+k]?tx("n_"+k):/^venta_/.test(k||"")&&window.vtaKind?vtaKind(k):"";
+window.ixKindTxt=k=>k==="report"?lyricPx("dnN"):/^strike/.test(k||"")?stkKind(k):T2["n_"+k]?tx("n_"+k):/^venta_/.test(k||"")&&window.vtaKind?vtaKind(k):k==="eco_new"&&window.ecoKind?ecoKind():"";
 window.ix2Notice=n=>{if(/^strike/.test(n.kind||"")){V.name="settings";V.sset="acct";render();return true}if(n.kind==="duel"&&n.ref_id){openDuel(n.ref_id);return true}if(n.kind==="beat"){openMarket("mine");return true}if(/^venta_/.test(n.kind||"")&&n.ref_id&&window.vtaAbrir){vtaAbrir(n.ref_id);return true}if(n.kind==="mentor"){S.artist.mentor=true;return false}return false};
 const say=(id,m)=>{const el=document.getElementById(id);if(el)el.textContent=m||""};
 Object.assign(A,{
@@ -12050,6 +12050,7 @@ function pushRoute(){
     if(k==="duel"&&a&&window.openDuel)openDuel(a);
     else if(k==="chain"&&a&&window.ixOpenChain)ixOpenChain(a);
     else if(k==="prof"&&a&&window.lyricOpenPub)lyricOpenPub(a,false);
+    else if(k==="eco"&&a&&window.lyricOpenPub){window.ecoIr=1;lyricOpenPub(a,false)}
     else if(k==="ev"&&a&&window.evOpenEvent)evOpenEvent(a);
     else if(k==="evmine"&&window.evOpenMine)evOpenMine(a);
     else if(k==="beat"){goArtist();setTimeout(()=>{try{window.ix2Notice&&ix2Notice({kind:"beat"})}catch(e){}},400)}

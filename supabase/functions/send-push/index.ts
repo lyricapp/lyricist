@@ -51,10 +51,11 @@ const TXT: Record<string, string[]> = {
   ev_invite: ["Lyricist: {n} te invita, en nombre de Lyricist, a organizar un evento. Toca el aviso para abrir tu panel de edición en Ajustes.", "Lyricist: {n} invites you, on behalf of Lyricist, to organise an event. Tap the notice to open your editing panel in Settings.", "Lyricist：{n} 代表 Lyricist 邀请你主办一个活动。点按通知即可在设置中打开你的编辑面板。", "Lyricist: {n} يدعوك، باسم Lyricist، لتنظيم فعالية. اضغط على الإشعار لفتح لوحة التحرير في الإعدادات.", "Lyricist: {n} mengundangmu, atas nama Lyricist, menyelenggarakan acara. Ketuk pemberitahuan untuk membuka panel editmu di Pengaturan.", "Lyricist : {n} t’invite, au nom de Lyricist, à organiser un événement. Touche l’avis pour ouvrir ton panneau d’édition dans Réglages."],
   ev_invite_cancel: ["Lyricist: la invitación a organizar un evento ha sido cancelada.", "Lyricist: the invitation to organise an event has been cancelled.", "Lyricist：主办活动的邀请已被取消。", "Lyricist: تم إلغاء دعوة تنظيم فعالية.", "Lyricist: undangan menyelenggarakan acara telah dibatalkan.", "Lyricist : l’invitation à organiser un événement a été annulée."],
   ev_stats: ["{n} te ha dado acceso a las estadísticas de un evento: «{r}»", "{n} gave you access to an event’s statistics: “{r}”", "{n} 已让你查看一个活动的统计:「{r}」", "{n} منحك الوصول إلى إحصائيات فعالية: «{r}»", "{n} memberimu akses ke statistik acara: “{r}”", "{n} t’a donné accès aux statistiques d’un événement : « {r} »"],
+  eco: ["{n} tiene algo nuevo: «{r}»", "{n} has something new: “{r}”", "{n} 有新作品：「{r}」", "{n} لديه جديد: «{r}»", "{n} punya karya baru: “{r}”", "{n} a du nouveau : « {r} »"],
   challenge: ["{n} lanzó un reto: «{r}»", "{n} launched a challenge: “{r}”", "{n} 发起了挑战:「{r}」", "{n} أطلق تحديًا: «{r}»", "{n} meluncurkan tantangan: “{r}”", "{n} a lancé un défi : « {r} »"],
   report: ["Nueva denuncia en Lyricist: «{r}»", "New report on Lyricist: “{r}”", "Lyricist 收到新举报:「{r}」", "بلاغ جديد في Lyricist: «{r}»", "Laporan baru di Lyricist: “{r}”", "Nouveau signalement sur Lyricist : « {r} »"],
 };
-const BROADCAST = new Set(["song", "challenge"]);
+const BROADCAST = new Set(["song", "challenge", "eco"]);
 const PUSH_ENDPOINT = /^https:\/\/(fcm\.googleapis\.com|android\.googleapis\.com|updates\.push\.services\.mozilla\.com|([a-z0-9-]+\.)+push\.apple\.com|([a-z0-9-]+\.)+notify\.windows\.com)(:443)?\/[!-~]+$/;
 const NO_TITLE = ["Sin título", "Untitled", "无标题", "بدون عنوان", "Tanpa judul", "Sans titre"];
 
@@ -70,6 +71,7 @@ function linkFor(kind: string, refId: string | null, handle: string | null): str
   switch (kind) {
     case "like": case "follow": case "saved": case "song": case "dedic":
       return handle ? "./#n=prof:" + encodeURIComponent(handle) : "./";
+    case "eco": return handle ? "./#n=eco:" + encodeURIComponent(handle) : "./";
     case "ev_invite": case "ev_stats": return "./#n=evmine:" + refId;
     case "ev_invite_cancel": return "./";
     case "report": return "./#n=report:" + refId;
@@ -175,6 +177,11 @@ async function verify(kind: string, sender: string, to: string | null, refId: st
       if (!refId) return null;
       const s = await row("public_songs", "title", { user_id: sender, song_id: refId });
       return s ? clean(s.title, 80) : null;
+    }
+    case "eco": {
+      if (!refId) return null;
+      const a = await row("eco_avisos", "titulo", { id: refId, user_id: sender });
+      return a ? clean(a.titulo, 80) : null;
     }
     case "ev_invite": {
       if (!to || !refId) return null;
