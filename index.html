@@ -1669,7 +1669,7 @@ details.acc[open] .acv{transform:rotate(90deg)}
 .clsave #clsn{flex:1;min-width:0;padding:8px 12px;border-radius:12px;background:var(--surf);border:1px solid var(--line);color:var(--fg)}
 </style>
 
-<link rel="stylesheet" href="./improvements.css"><link rel="stylesheet" href="./teclado.css"><link rel="stylesheet" href="./productor.css"><link rel="stylesheet" href="./strikes.css"><link rel="stylesheet" href="./guia.css"><link rel="stylesheet" href="./eco.css"><link rel="stylesheet" href="./banner.css"></head>
+<link rel="stylesheet" href="./improvements.css"><link rel="stylesheet" href="./teclado.css"><link rel="stylesheet" href="./productor.css"><link rel="stylesheet" href="./strikes.css"><link rel="stylesheet" href="./guia.css"><link rel="stylesheet" href="./eco.css"><link rel="stylesheet" href="./banner.css"><link rel="stylesheet" href="./equipo.css"></head>
 <body>
 <noscript><main style="max-width:640px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;color:#f5efe6;background:#14100c"><h1>Lyricist — tu cuaderno para componer</h1><p>Lyricist es una aplicación web gratuita y sin anuncios para escribir canciones: escribe tus letras con rimas y estructura, guarda tus notas de audio e ideas junto a cada letra para que no se pierdan entre notas genéricas del móvil, trabaja con beats y colabora con otros artistas. También puedes publicar una canción ya terminada con calidad junto a su letra.</p><p>Entra con Google o con un código enviado a tu correo, o explora como invitado. <a href="./que-es-lyricist.html" style="color:#f0b46a">Qué es Lyricist</a> · <a href="./privacidad.html" style="color:#f0b46a">Política de privacidad</a></p><p>Lyricist necesita JavaScript para funcionar: actívalo en tu navegador para componer.</p></main></noscript>
 <div id="pg"><div id="app"></div></div>
@@ -3877,10 +3877,10 @@ function setV(){
   const row=(k,l,b)=>`<div class="card${V.flash===k?" on":""}"><b>${t(l)}</b>${b}</div>`;
   const dir=V.sdir;V.sdir=null;
   if(!V.sset){
-    const sub={tips:TIP().on?t("abOn"):t("abOff"),help:"",gen:LANGS[L],disp:t(TH),play:"",data:AB().on?t("abOn"):t("abOff"),acct:ACCT.email||"",ads:"",legal:"",eventos:(window.evReviewBadge?window.evReviewBadge():""),trofeos:(window.lzRevBadge?window.lzRevBadge():"")};
+    const sub={tips:TIP().on?t("abOn"):t("abOff"),help:"",gen:LANGS[L],disp:t(TH),play:"",data:AB().on?t("abOn"):t("abOff"),acct:ACCT.email||"",ads:(window.adRevBadge?adRevBadge():""),legal:"",eventos:(window.evReviewBadge?window.evReviewBadge():""),trofeos:(window.lzRevBadge?window.lzRevBadge():"")};
     if(window.AD&&window.AD.admin===null&&typeof UID!=="undefined"&&UID&&typeof NSX!=="undefined"&&NSX!==":guest")window.adCheck();
     const li=(act,v,icn,c,lbl,val)=>`<button class="srow" data-a="${act}" data-v="${v}"><span class="sic" style="--c:${c}">${ic(icn)}</span><span class="sm1"><b>${t(lbl)}</b></span>${val?`<span class="mut sval">${esc(val)}</span>`:""}${ic("next","flip")}</button>`;
-    $("#app").innerHTML=head("settings")+`<div class="sgl${dir==="back"?" sback":""}"><div class="sgrp">${SCAT.filter(([k])=>(k!=="ads"||(window.AD&&window.AD.admin===true))&&(k!=="eventos"||(window.lgFounder&&window.lgFounder()))&&(k!=="miseventos"||(window.evIsManager&&window.evIsManager()))&&(k!=="legal"||(window.lgFounder&&window.lgFounder()))&&(k!=="trofeos"||(window.AD&&window.AD.admin===true))).map(([k,i,c,l])=>li("scat",k,i,c,l,sub[k])).join("")}</div>
+    $("#app").innerHTML=head("settings")+`<div class="sgl${dir==="back"?" sback":""}"><div class="sgrp">${SCAT.filter(([k])=>(k!=="ads"||(window.adVe&&adVe()))&&(k!=="eventos"||(window.lgFounder&&window.lgFounder()))&&(k!=="miseventos"||(window.evIsManager&&window.evIsManager()))&&(k!=="legal"||(window.lgFounder&&window.lgFounder()))&&(k!=="trofeos"||(window.AD&&window.AD.admin===true))).map(([k,i,c,l])=>li("scat",k,i,c,l,sub[k])).join("")}</div>
     <div class="sgrp">${li("tab","artist","user","#e8667d","artist",S.artist.name||"")}${li("trash","","trash","#8a8078","trash",S.trash.length?String(S.trash.length):"")}</div></div>`+legal();
     V.flash=null;return;
   }
@@ -3898,7 +3898,7 @@ function setV(){
     const typeCard=`<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#4fa3c4">${ic(ty==="listener"?"compass":"note")}</span><b>${t("typeT")}</b></div><p>${t("typeCur")}: <b>${t(ty==="listener"?"typeLis":"typeArt")}</b></p><p class="mut bkl">${t(ty==="listener"?"typeLisD":"typeArtD")}</p>${ty==="listener"?`<div class="bkb"><button class="pri" data-a="accttype" data-v="artist">${ic("note")}${t("typeToArt")}</button></div>`:(V.cf==="accttype"?`<p class="mut bkl">${t("typeHideWarn")}</p><div class="bkb"><button class="pill on" data-a="accttype" data-v="listener">${ic("compass")}${t("typeToLis")}</button></div>`:`<div class="bkb"><button class="pill" data-a="accttype" data-v="listener">${ic("compass")}${t("typeToLis")}</button></div>`)}</div>`;
     return `<div class="card bkc"><p>${ACCT.email?t("acIn")+" <b>"+esc(ACCT.email)+"</b>":t("acNone")}</p><p class="mut bkl">${t("acSep")}</p>${swR("keept","",t("acKeep"),"",kp)}${V.cf==="lgo"?`<p>${t("lgoWarn")}</p><div class="bkb"><button class="pill" data-a="bk">${ic("down")}${t("bkExport")}</button><button class="pri" data-a="lgoGo">${ic("out")}${t("lgo")}</button></div>`:`<div class="bkb"><button class="pill" data-a="lgo">${ic("out")}${t("lgo")}</button></div>`}</div>`+typeCard+(LST()?"":stkCard())+(window.evPremiumCard?window.evPremiumCard():"")+(window.pushCard?pushCard():"");};  C2.help=()=>`<div class="card"><b>${t("helpGest")}</b><div class="hlp">${HINTS.map(([k,l,icn])=>`<div class="hli">${ic(icn)}<span>${t(l)}</span></div>`).join("")}</div><div class="row"><button class="pill" data-a="hintsreset">${ic("bulb")}${t("hintsReset")}</button></div></div><button class="card stcard" data-a="fb">${ic("pencil")}<span class="sm1"><b>${t("fbT")}</b><span class="mut">${t("fbSub")}</span></span>${ic("next","flip")}</button><button class="card stcard lrn" data-a="scat" data-v="data"><span class="sti">${ic("disk")}</span><span class="sm1"><b>${t("bkT")}</b><span class="mut">${t("bkHelp")}</span></span>${ic("next","flip")}</button><button class="card stcard" data-a="learnopen">${ic("book")}<span class="sm1"><b>${t("learn")}</b><span class="mut">${t("learnSub")}</span></span>${ic("next","flip")}</button>`;
   C2.data=()=>`<div class="card bkc"><p>${t("bkWhat")}</p><p class="mut">${t("bkIncl")}</p>${iosSafariTab()?`<p class="bkw">${t("bkIOS")}</p>`:""}<p class="mut bkl" id="stq"></p><div class="bkb"><button class="pri" data-a="bk">${ic("down")}${t("bkExport")}</button><label class="pill">${ic("plus")}${t("bkImport")}<input type="file" accept=".zip,application/zip" data-c="restore" hidden></label></div><p class="mut bkl">${t("bkLast")}: ${abFmt(ABM.file)}</p></div>${abUI()}`;
-  C2.ads=()=>{if(!window.AD||window.AD.admin!==true)return `<div class="card"><p class="mut">${window.adx?window.adx("none"):""}</p></div>`;setTimeout(()=>{try{window.adAdminLoad()}catch(e){}},0);return window.adPanel()+(window.banPanel?window.banPanel():"")};
+  C2.ads=()=>{if(!window.adVe||!adVe())return `<div class="card"><p class="mut">${window.adx?window.adx("none"):""}</p></div>`;setTimeout(()=>{try{window.adAdminLoad()}catch(e){}},0);return (window.adEquipoAntes?adEquipoAntes():"")+window.adPanel()+(window.banPanel?window.banPanel():"")+(window.adEquipoDespues?adEquipoDespues():"")};
   C2.legal=()=>window.lgPanel?window.lgPanel():`<div class="card"><p class="mut">${t("lgT")}</p></div>`;
   C2.trofeos=()=>{if(!window.AD||window.AD.admin!==true)return `<div class="card"><p class="mut">${window.lzx?lzx("eNoPermitido"):""}</p></div>`;return window.lzFounderPanel?window.lzFounderPanel():`<div class="card"><p class="mut">${t("trophies")}</p></div>`};
   C2.eventos=()=>window.evAdminPanel?window.evAdminPanel():`<div class="card"><p class="mut">${t("evT")}</p></div>`;
@@ -9546,12 +9546,12 @@ const adx=k=>{const a=ADX[k];if(!a)return k;const i=(typeof L!=="undefined"?L:0)
 const adCli=()=>window.lyricSB||null;
 try{Object.assign(P,{wa:'<path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.3-.6.8-.8 1-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.6-1.3.1-.2 0-.4 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.9.9-1.1 2.2-.2 3.9a11.6 11.6 0 0 0 4.5 4c1.7.8 2.4.9 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2 0-.1-.2-.2-.4-.3z"/>'})}catch(e){}
 const adSigned=()=>typeof UID!=="undefined"&&!!UID&&typeof NSX!=="undefined"&&NSX!==":guest";
-const AD={list:null,t:0,busy:false,admin:null,checking:false,editId:null,formOn:true,rows:null,off:new Set(),offLoaded:false};
+const AD={list:null,t:0,busy:false,admin:null,ges:false,checking:false,editId:null,formOn:true,rows:null,off:new Set(),offLoaded:false};
 function adOffLoad(){if(AD.offLoaded)return;AD.offLoaded=true;if(!adSigned())return;try{const a=JSON.parse(localStorage.getItem("lyricist_ads_off")||"[]");if(Array.isArray(a))a.forEach(id=>AD.off.add(id))}catch(e){}}
 function adOffSave(){if(!adSigned())return;try{localStorage.setItem("lyricist_ads_off",JSON.stringify([...AD.off]))}catch(e){}}
 async function adLoad(){if(AD.busy||!adCli()||!navigator.onLine){adPaint();return}AD.busy=true;
   try{const now=new Date().toISOString();
-    const r=await adCli().from("anuncios").select("id,titulo,texto,boton,destino,icono,empieza_at,termina_at,created_at").eq("activo",true).lte("empieza_at",now).or("termina_at.is.null,termina_at.gt."+now).order("created_at",{ascending:false}).limit(5);
+    const r=await adCli().from("anuncios").select("id,titulo,texto,boton,destino,icono,empieza_at,termina_at,created_at").eq("activo",true).eq("estado","aprobado").lte("empieza_at",now).or("termina_at.is.null,termina_at.gt."+now).order("created_at",{ascending:false}).limit(5);
     if(r.error)throw r.error;AD.list=r.data||[];AD.t=Date.now();
   }catch(e){if(!AD.list)AD.list=[]}
   AD.busy=false;adPaint()}
@@ -9585,13 +9585,14 @@ function adGo(ad){const d=String(ad.destino||"");
   else if(d==="perfil")openAcc("pv");
   else if(d==="componer")A.tab(null,"home")}
 async function adCheck(){if(AD.checking||AD.admin!==null)return;AD.checking=true;
-  try{if(adSigned()&&adCli()){const r=await adCli().from("app_admins").select("user_id").eq("user_id",UID).maybeSingle();AD.admin=!!(r&&r.data)}else AD.admin=false}catch(e){AD.admin=false}
+  try{if(adSigned()&&adCli()){const r=await adCli().from("app_admins").select("user_id").eq("user_id",UID).maybeSingle();AD.admin=!!(r&&r.data);AD.ges=false;if(!AD.admin){const g=await adCli().from("anuncio_gestores").select("user_id").eq("user_id",UID).maybeSingle();AD.ges=!!(g&&g.data)}}else{AD.admin=false;AD.ges=false}}catch(e){AD.admin=!!AD.admin;AD.ges=false}
   AD.checking=false;
-  if(AD.admin&&typeof V!=="undefined"&&V.name==="settings"&&!V.sset)render()}
+  if(adVe()&&typeof V!=="undefined"&&V.name==="settings"&&(!V.sset||V.sset==="ads"))render()}
+const adVe=()=>AD.admin===true||AD.ges===true;window.adVe=adVe;
 function adPanel(){const ed=(AD.rows||[]).find(r=>r.id===AD.editId)||null;
   const dest=ed?String(ed.destino||""):"";const isUrl=/^https:\/\//.test(dest);
   const dsel=isUrl?"url":dest;
-  const fin=ed&&ed.termina_at?String(ed.termina_at).slice(0,16):"";
+  const fin=ed&&ed.termina_at?new Date(Date.parse(ed.termina_at)-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16):"";
   return `<div class="card adform"><b>${adx(ed?"edit":"newAd")}</b>
   <label class="fl">${adx("title")}<input id="adf-titulo" maxlength="120" value="${ed?esc(ed.titulo):""}"></label>
   <label class="fl">${adx("text")}<textarea id="adf-texto" class="nt" rows="3" maxlength="600">${ed?esc(ed.texto):""}</textarea></label>
@@ -9607,17 +9608,17 @@ function adPanel(){const ed=(AD.rows||[]).find(r=>r.id===AD.editId)||null;
   <div class="fl">${adx("icon")}${aicCampo(ed?ed.icono:"mega")}</div>
   <label class="fl">${adx("until")}<input id="adf-fin" type="datetime-local" value="${fin}"></label>
   <div class="row"><button class="exsw${AD.formOn?" on":""}" data-a="adformtog" role="switch" aria-checked="${AD.formOn?"true":"false"}" aria-label="${esc(adx("active"))}"><i></i></button><span class="sm1"><b>${adx("active")}</b></span></div>
-  <div class="row"><button class="pri" data-a="adpub">${ic("send")}${adx(ed?"save":"publish")}</button>${ed?`<button class="pill" data-a="adnew2">${adx("newAd")}</button>`:""}</div></div>
+  <div class="row"><button class="pri" data-a="adpub">${ic("send")}${AD.ges?esc(adeq("env")):adx(ed?"save":"publish")}</button>${ed?`<button class="pill" data-a="adnew2">${adx("newAd")}</button>`:""}</div></div>
   <div class="card"><b>${adx("listT")}</b><div id="adlist"><p class="mut">…</p></div></div>`}
 async function adAdminLoad(){const box=document.getElementById("adlist");if(!box)return;
-  try{const r=await adCli().from("anuncios").select("id,titulo,texto,boton,destino,icono,activo,empieza_at,termina_at,created_at").order("created_at",{ascending:false}).limit(30);
+  try{let q=adCli().from("anuncios").select("id,titulo,texto,boton,destino,icono,activo,empieza_at,termina_at,created_at,updated_at,estado,motivo,created_by");if(AD.ges)q=q.eq("created_by",UID);const r=await q.order("created_at",{ascending:false}).limit(30);
     if(r.error)throw r.error;AD.rows=r.data||[]}catch(e){AD.rows=AD.rows||[]}
-  adListPaint()}
+  adListPaint();if(window.adEquipoPinta)adEquipoPinta()}
 function adListPaint(){const box=document.getElementById("adlist");if(!box)return;
   const now=Date.now();
   if(!AD.rows||!AD.rows.length){box.innerHTML=`<p class="mut">${adx("none")}</p>`;return}
-  box.innerHTML=AD.rows.map(r=>{const exp=r.termina_at&&Date.parse(r.termina_at)<=now;const st=exp?adx("expired"):(r.activo?adx("active"):adx("paused"));
-    return `<div class="adrow"><span class="adhs">${aic(r.icono)}</span><span class="sm1"><b>${esc(r.titulo)}</b><small>${esc(r.texto)}</small><span class="adst${r.activo&&!exp?"":" off"}">${st}</span></span><button class="exsw${r.activo?" on":""}" data-a="adtog" data-v="${esc(r.id)}" role="switch" aria-checked="${r.activo?"true":"false"}" aria-label="${esc(adx("active"))}"><i></i></button><button class="pill xs" data-a="aded" data-v="${esc(r.id)}">${adx("edit")}</button><button class="pill xs dgr" data-a="addel" data-v="${esc(r.id)}">${adx("del")}</button></div>`}).join("")}
+  box.innerHTML=AD.rows.map(r=>{const exp=r.termina_at&&Date.parse(r.termina_at)<=now;const rv=r.estado&&r.estado!=="aprobado",st=rv?esc(adeq(r.estado)):exp?adx("expired"):(r.activo?adx("active"):adx("paused"));
+    return `<div class="adrow"><span class="adhs">${aic(r.icono)}</span><span class="sm1"><b>${esc(r.titulo)}</b><small>${esc(r.texto)}</small><span class="adst${r.activo&&!exp&&!rv?"":" off"}">${st}</span>${window.adQuien?adQuien(r):""}</span>${rv?"":`<button class="exsw${r.activo?" on":""}" data-a="adtog" data-v="${esc(r.id)}" role="switch" aria-checked="${r.activo?"true":"false"}" aria-label="${esc(adx("active"))}"><i></i></button>`}<button class="pill xs" data-a="aded" data-v="${esc(r.id)}">${adx("edit")}</button><button class="pill xs dgr" data-a="addel" data-v="${esc(r.id)}">${adx("del")}</button></div>`}).join("")}
 Object.assign(A,{
  adformtog:(id,v,b)=>{AD.formOn=!AD.formOn;if(b){b.classList.toggle("on",AD.formOn);b.setAttribute("aria-checked",String(AD.formOn))}},
  adnew2:()=>{AD.editId=null;AD.formOn=true;render()},
@@ -9635,7 +9636,7 @@ Object.assign(A,{
    const row={titulo,texto,boton,destino,icono:g("adf-icono")||"mega",activo:AD.formOn,termina_at,updated_at:new Date().toISOString()};
    if(el)el.disabled=true;
    try{let q;if(AD.editId)q=await adCli().from("anuncios").update(row).eq("id",AD.editId);else q=await adCli().from("anuncios").insert(row);
-     if(q.error)throw q.error;AD.editId=null;AD.formOn=true;AD.t=0;msgOk(adx("saved"));render()}catch(e){if(el)el.disabled=false;msgErr(adx("fail"))}}
+     if(q.error)throw q.error;AD.editId=null;AD.formOn=true;AD.t=0;msgOk(AD.ges?adeq("enviado"):adx("saved"));render()}catch(e){if(el)el.disabled=false;msgErr(/demasiados_anuncios/.test(e&&e.message||"")?adeq("tope"):adx("fail"))}}
 });
 window.adLoad=adLoad;window.adPaint=adPaint;window.adDismiss=adDismiss;window.adCheck=adCheck;window.adx=adx;window.adPanel=adPanel;window.adAdminLoad=adAdminLoad;window.AD=AD;
 /* ---------- 0.3 beta: menú lateral (tres rayas) y guía interactiva de novedades ---------- */
@@ -10918,7 +10919,7 @@ const FSN=["S","M","L","XL"];
   ${grp(nx("cHelp"),row("scat","help","help","#5aa0c8",t("sHelp"),"")+row("fb","","pencil","#e0a040",t("fbT"),"")+row("tourgo","","star","#e8873c",dxl("tour"),""))}
   ${window.lgFounder&&window.lgFounder()?grp(t("evT"),row("scat","eventos","compass","#f0b46a",t("evT"),window.evReviewBadge?window.evReviewBadge():"")):""}
   ${window.evIsManager&&window.evIsManager()?grp(t("evMineT"),row("scat","miseventos","compass","#f0b46a",t("evMineT"),"")):""}
-  ${window.AD&&window.AD.admin===true?grp(t("adsT"),row("scat","ads","flag","#f0b46a",t("adsT"),"")):""}
+  ${window.adVe&&adVe()?grp(t("adsT"),row("scat","ads","flag","#f0b46a",t("adsT"),window.adRevBadge?adRevBadge():"")):""}
   ${window.AD&&window.AD.admin===true?grp(t("trophies"),row("scat","trofeos","trophy","#f0b46a",window.lzx?lzx("revT"):t("trophies"),window.lzRevBadge?window.lzRevBadge():"")):""}
   ${window.lgFounder&&window.lgFounder()?grp(t("lgT"),row("scat","legal","file","#f0b46a",t("lgT"),"")):""}
   </div>`+legal();
@@ -14273,7 +14274,7 @@ function evIsManager(){
   }
   return !!EV.isManager;
 }
-window.evIsManager=evIsManager;
+window.evIsManager=evIsManager;window.evUserSearch=evUserSearch;
 async function evMineLoad(){
   const box=document.getElementById("evminelist");
   try{
@@ -15180,6 +15181,7 @@ const s0=grpSpacer;grpSpacer=function(){if(!open)s0.apply(this,arguments)};
 <script src="./iconos.js"></script>
 <script src="./productor.js"></script>
 <script src="./eco.js"></script>
+<script src="./equipo.js"></script>
 <script src="./banner.js"></script>
 <script src="./strikes.js"></script>
 <script src="./guia.js"></script>

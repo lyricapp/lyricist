@@ -7,8 +7,10 @@
 // - "activos": pública. Los vídeos activos y en fecha, con enlaces firmados
 //   que no cambian en todo el día, para que el móvil los guarde en caché.
 // - "todos", "firmar", "crear", "guardar", "borrar": solo quien consta en
-//   app_admins, comprobado aquí con auth.getUser() (verify_jwt=false porque
-//   la clave publicable del visitante no es un JWT).
+//   app_admins o en anuncio_gestores, comprobado aquí con auth.getUser()
+//   (verify_jwt=false porque la clave publicable del visitante no es un JWT).
+//   Quien está en anuncio_gestores solo ve y toca lo suyo, y todo lo que
+//   envía o cambia queda pendiente hasta que se aprueba (anuncio_revisar).
 //
 // Formato único: MP4 (H.264), 2:1, hasta 30 segundos y 10 MB.
 
@@ -22,7 +24,7 @@ const R2_BUCKET = Deno.env.get("R2_BUCKET") ?? "";
 const R2_ENDPOINT = (Deno.env.get("R2_ENDPOINT") ?? "").replace(/\/$/, "");
 const R2_KEY = Deno.env.get("R2_ACCESS_KEY_ID") ?? "";
 const R2_SECRET = Deno.env.get("R2_SECRET_ACCESS_KEY") ?? "";
-const MAX_VIDEO = 10485760, MAX_POSTER = 524288, MAX_FILAS = 20, DIA = 86400;
+const MAX_VIDEO = 10485760, MAX_POSTER = 524288, MAX_FILAS = 20, MAX_SUYOS = 5, DIA = 86400;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const ORIGINS = new Set(["https://lyricist.es", "https://www.lyricist.es", "https://lyricist-go74.vercel.app"]);
 const CORS = {
@@ -149,6 +151,10 @@ async function limpia() {
   } catch { /* la próxima vez */ }
 }
 
+async function suyos(uid: string): Promise<number> {
+  const { count, error } = await admin.from("banners_video").select("id", { count: "exact", head: true }).eq("created_by", uid);
+  return error ? MAX_SUYOS : count ?? 0;
+}
 const txt = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
 // Campos editables. null = algo no vale.
 function campos(b: Record<string, unknown>) {
@@ -188,7 +194,7 @@ async function handle(req: Request): Promise<Response> {
   if (accion === "activos") {
     const ya = new Date().toISOString();
     const { data, error } = await admin.from("banners_video")
-      .select("id,titulo,boton,destino,sonido").eq("activo", true)
+      .select("id,titulo,boton,destino,sonido").eq("activo", true).eq("estado", "aprobado")
       .or(`termina_at.is.null,termina_at.gt.${ya}`)
       .order("created_at", { ascending: false }).limit(5);
     if (error) return json({ error: "db" }, 500);
@@ -203,12 +209,19 @@ async function handle(req: Request): Promise<Response> {
   // la clave de servicio no tiene permiso de lectura en esta tabla.
   const { data: es, error: e0 } = await userClient.from("app_admins").select("user_id").eq("user_id", user.id).maybeSingle();
   if (e0) return json({ error: "db" }, 500);
-  if (!es) return json({ error: "forbidden" }, 403);
+  if (!es) {
+    const { data: g, error: e1 } = await userClient.from("anuncio_gestores").select("user_id").eq("user_id", user.id).maybeSingle();
+    if (e1) return json({ error: "db" }, 500);
+    if (!g) return json({ error: "forbidden" }, 403);
+  }
+  const jefe = !!es;
 
   if (accion === "todos") {
-    const { data, error } = await admin.from("banners_video")
-      .select("id,titulo,boton,destino,sonido,activo,termina_at,segundos,created_at")
-      .order("created_at", { ascending: false }).limit(MAX_FILAS);
+    let q = admin.from("banners_video")
+      .select("id,titulo,boton,destino,sonido,activo,termina_at,segundos,created_at,updated_at,estado,motivo" + (jefe ? ",created_by" : ""));
+    if (!jefe) q = q.eq("created_by", user.id);
+    const { data, error } = await q.order("created_at", { ascending: false }).limit(MAX_FILAS)
+      .returns<Array<{ id: string }>>();
     if (error) return json({ error: "db" }, 500);
     return json({ lista: await Promise.all((data ?? []).map(async (x) => ({ ...x, ...await enlaces(x.id) }))) });
   }
@@ -218,6 +231,7 @@ async function handle(req: Request): Promise<Response> {
     const { count, error } = await admin.from("banners_video").select("id", { count: "exact", head: true });
     if (error) return json({ error: "db" }, 500);
     if ((count ?? 0) >= MAX_FILAS) return json({ error: "full" }, 409);
+    if (!jefe && await suyos(user.id) >= MAX_SUYOS) return json({ error: "full5" }, 409);
     await limpia();
     const id = crypto.randomUUID();
     const [video, poster] = await Promise.all([
@@ -232,6 +246,7 @@ async function handle(req: Request): Promise<Response> {
   if (accion === "crear") {
     const c = campos(b), s = Number(b.segundos);
     if (!c || !(s > 0.5 && s <= 31)) return json({ error: "bad_request" }, 400);
+    if (!jefe && await suyos(user.id) >= MAX_SUYOS) return json({ error: "full5" }, 409);
     // El archivo tiene que estar de verdad, caber y ser un MP4.
     const r = await r2Fetch("GET", kv(id), "", undefined, undefined, { range: "bytes=0-11" });
     const cab = r.ok ? new Uint8Array(await r.arrayBuffer()) : new Uint8Array();
@@ -241,18 +256,34 @@ async function handle(req: Request): Promise<Response> {
       return json({ error: "missing" }, 409);
     }
     const { error } = await admin.from("banners_video")
-      .insert({ id, created_by: user.id, ...c, segundos: Math.round(s * 10) / 10, sonido: b.sonido === true, bytes: total });
+      .insert({ id, created_by: user.id, ...c, segundos: Math.round(s * 10) / 10, sonido: b.sonido === true, bytes: total, estado: jefe ? "aprobado" : "pendiente" });
     return error ? json({ error: "db" }, 500) : json({ ok: true, id });
   }
   if (accion === "guardar") {
     const c = campos(b);
     if (!c) return json({ error: "bad_request" }, 400);
-    const { data, error } = await admin.from("banners_video").update(c).eq("id", id).select("id");
+    let cambio: Record<string, unknown> = c;
+    if (!jefe) {
+      const { data: v, error: e2 } = await admin.from("banners_video").select("titulo,boton,destino,termina_at,estado")
+        .eq("id", id).eq("created_by", user.id).maybeSingle();
+      if (e2) return json({ error: "db" }, 500);
+      if (!v) return json({ error: "missing" }, 404);
+      // Pausar no necesita revisión; cambiar lo que se ve o a dónde lleva, sí.
+      const igual = v.titulo === c.titulo && v.boton === c.boton && v.destino === c.destino &&
+        (v.termina_at ? Date.parse(v.termina_at) : 0) === (c.termina_at ? Date.parse(c.termina_at) : 0);
+      if (!igual) cambio = { ...c, estado: "pendiente", motivo: "" };
+    }
+    let q = admin.from("banners_video").update(cambio).eq("id", id);
+    if (!jefe) q = q.eq("created_by", user.id);
+    const { data, error } = await q.select("id");
     return error ? json({ error: "db" }, 500) : data?.length ? json({ ok: true }) : json({ error: "missing" }, 404);
   }
   if (accion === "borrar") {
-    const { error } = await admin.from("banners_video").delete().eq("id", id);
+    let q = admin.from("banners_video").delete().eq("id", id);
+    if (!jefe) q = q.eq("created_by", user.id);
+    const { data, error } = await q.select("id");
     if (error) return json({ error: "db" }, 500);
+    if (!data?.length) return json({ error: "missing" }, 404);
     await Promise.all([borra(kv(id)), borra(kp(id))]); // si R2 falla, limpia() lo recoge después
     return json({ ok: true });
   }

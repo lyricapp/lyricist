@@ -70,7 +70,7 @@ function panel(){suelta();const x=P.ed,d=x?x.destino||"":"",u=/^https:/.test(d),
  <label class="fl" id="ban-ul"${u?"":" hidden"}>${esc(adx("destUrl"))}<input id="ban-url" inputmode="url" placeholder="https://…" value="${u?esc(d):""}"></label>
  <label class="fl">${adx("until")}<input id="ban-fin" type="datetime-local" value="${fin}"></label>
  <div class="row"><button class="exsw${P.on?" on":""}" data-a="bansw" role="switch" aria-checked="${P.on}" aria-label="${esc(adx("active"))}"><i></i></button><span class="sm1"><b>${adx("active")}</b></span></div>
- <div class="row"><button class="pri" id="banpub" data-a="banpub">${ic("send")}<span>${esc(x?adx("save"):t("pub"))}</span></button>${x?`<button class="pill" data-a="bannew">${esc(t("can"))}</button>`:""}</div></div>
+ <div class="row"><button class="pri" id="banpub" data-a="banpub">${ic("send")}<span>${esc(AD.ges?adeq("env"):x?adx("save"):t("pub"))}</span></button>${x?`<button class="pill" data-a="bannew">${esc(t("can"))}</button>`:""}</div></div>
  <div class="card"><b>${esc(t("lis"))}</b><div id="banlist"><p class="mut">…</p></div></div>`}
 function hueco(){const h=$id("banh");if(!h)return;h.innerHTML="";const x=P.ed||(P.f?{video:P.url,poster:P.purl,sonido:P.son}:null);
  if(x){const e=pieza({...x,boton:"",destino:""},true);h.append(e);mira(e);if(P.ed)return;const b=document.createElement("button");b.className="pill bancb";b.textContent=t("ch");b.onclick=()=>$id("banf").click();h.append(b);return}
@@ -90,9 +90,9 @@ async function toma(f){error("");suelta();hueco();const b=$id("banpub");
   finally{v.removeAttribute("src");v.load()}
   hueco()}catch(e){error(typeof e==="string"?e:t("eM"))}}
 const sube=(u,f,ty,n)=>new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open("PUT",u);x.setRequestHeader("Content-Type",ty);if(n)x.upload.onprogress=e=>e.lengthComputable&&n(e.loaded/e.total);x.onload=()=>x.status<300?ok():no(Error("put"));x.onerror=x.ontimeout=()=>no(Error("put"));x.timeout=300000;x.send(f)});
-async function lista(){const h=$id("banlist");if(!h)return;try{P.l=(await llama({accion:"todos"})).lista||[]}catch(e){P.l=null}filas()}
+async function lista(){const h=$id("banlist");if(!h)return;try{P.l=(await llama({accion:"todos"})).lista||[]}catch(e){P.l=null}filas();AD.vids=P.l;if(window.adEquipoPinta)adEquipoPinta()}
 function filas(){const h=$id("banlist");if(!h)return;if(!P.l||!P.l.length){h.innerHTML=`<p class="mut">${esc(t(P.l?"no":"car"))}</p>`;return}
- h.innerHTML=P.l.map(r=>{const c=r.termina_at&&Date.parse(r.termina_at)<=Date.now();return `<div class="adrow banr"><img src="${esc(r.poster)}" alt=""><span class="sm1"><b dir="auto">${esc(r.titulo)}</b><span class="adst${r.activo&&!c?"":" off"}">${adx(c?"expired":r.activo?"active":"paused")}</span></span><button class="exsw${r.activo?" on":""}" data-a="bantog" data-v="${esc(r.id)}" role="switch" aria-checked="${!!r.activo}" aria-label="${esc(adx("active"))}"><i></i></button><span class="banb"><button class="pill xs" data-a="baned" data-v="${esc(r.id)}">${adx("edit")}</button><button class="pill xs dgr" data-a="bandel" data-v="${esc(r.id)}">${adx("del")}</button></span></div>`}).join("")}
+ h.innerHTML=P.l.map(r=>{const c=r.termina_at&&Date.parse(r.termina_at)<=Date.now(),rv=r.estado&&r.estado!=="aprobado";return `<div class="adrow banr"><img src="${esc(r.poster)}" alt=""><span class="sm1"><b dir="auto">${esc(r.titulo)}</b><span class="adst${r.activo&&!c&&!rv?"":" off"}">${rv?esc(adeq(r.estado)):adx(c?"expired":r.activo?"active":"paused")}</span>${window.adQuien?adQuien(r):""}</span>${rv?"":`<button class="exsw${r.activo?" on":""}" data-a="bantog" data-v="${esc(r.id)}" role="switch" aria-checked="${!!r.activo}" aria-label="${esc(adx("active"))}"><i></i></button>`}<span class="banb"><button class="pill xs" data-a="baned" data-v="${esc(r.id)}">${adx("edit")}</button><button class="pill xs dgr" data-a="bandel" data-v="${esc(r.id)}">${adx("del")}</button></span></div>`}).join("")}
 const g=i=>($id(i)?.value||"").trim(),repinta=()=>{const f=$id("banform");if(!f)return;const l=f.nextElementSibling,d=document.createElement("div");d.innerHTML=panel();l.remove();f.replaceWith(...d.children)};
 Object.assign(A,{
  bansw:(i,v,b)=>{P.on=!P.on;b.classList.toggle("on",P.on);b.setAttribute("aria-checked",String(P.on))},
@@ -107,7 +107,7 @@ Object.assign(A,{
   const z=g("ban-fin"),c={titulo,boton,destino,activo:P.on,termina_at:z?new Date(z).toISOString():null},s=b.querySelector("span"),s0=s.textContent;b.disabled=true;P.sube=1;
   try{if(P.ed)await llama({...c,accion:"guardar",id:P.ed.id});
    else{s.textContent=t("sub",{n:0});const k=await llama({accion:"firmar",bytes:P.f.size,poster:P.poster.size});await sube(k.poster,P.poster,"image/jpeg");await sube(k.video,P.f,"video/mp4",n=>{s.textContent=t("sub",{n:Math.round(n*100)})});s.textContent=t("mir");await llama({...c,accion:"crear",id:k.id,segundos:P.seg,sonido:P.son})}
-   P.ed=null;B.t=0;msgOk(t("ok"));P.sube=0;repinta()}
-  catch(e){P.sube=0;b.disabled=false;s.textContent=s0;error(e&&e.message==="full"?t("eL"):adx("fail"))}}});
-window.banLoad=carga;window.banPanel=()=>{P.ed=null;return panel()};
+   P.ed=null;B.t=0;msgOk(AD.ges?adeq("enviado"):t("ok"));P.sube=0;repinta()}
+  catch(e){P.sube=0;b.disabled=false;s.textContent=s0;error(e&&e.message==="full"?t("eL"):e&&e.message==="full5"?adeq("tope5"):adx("fail"))}}});
+window.banLoad=carga;window.banPieza=x=>{const e=pieza(x,true);mira(e);return e};window.banLista=lista;window.banOtra=()=>{B.t=0};window.banPanel=()=>{P.ed=null;return panel()};
 })();
