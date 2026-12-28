@@ -5410,3 +5410,10 @@ html.mqgiro:root .lqp.lqp.lqp::after,html.mqgiro:root[data-theme] body #bar:not(
 #bar .mqluz.mq-c{border-image-source:url(tex-mqbarluzc-v2.webp)}
 #bar .mqluz.mq-i{border-image-source:url(tex-mqbarluzi-v2.webp)}
 #bar .mqluz.mq-d{border-image-source:url(tex-mqbarluzd-v2.webp)}
+
+/* Ningún campo se sale de su caja. En el iPhone, los de fecha y hora con aspecto nativo suman el relleno al ancho e ignoran box-sizing:
+   se les quita ese aspecto en toda la app y el campo entero obedece a su caja. El alto mínimo evita que se encojan cuando están vacíos. */
+input:not([type=range]):not([type=color]):not([type=checkbox]):not([type=radio]),select,textarea{box-sizing:border-box!important;max-width:100%!important;min-width:0}
+input:is([type=date],[type=time],[type=datetime-local],[type=month],[type=week]){-webkit-appearance:none!important;appearance:none!important;min-height:44px;text-align:start}
+input::-webkit-date-and-time-value{min-height:1.4em;margin:0;text-align:start}
+.fl{min-width:0;max-width:100%}

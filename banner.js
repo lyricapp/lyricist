@@ -21,6 +21,8 @@ const T={
  eS:["Dura {n} s y el máximo son {s} s.","It’s {n} s long and the limit is {s} s.","时长 {n} 秒，上限 {s} 秒。","مدته {n} ث والحد {s} ث.","Durasinya {n} dtk, maksimum {s} dtk.","Elle dure {n} s, le maximum est {s} s."],
  eR:["Mide {a} × {b}. Hace falta el doble de ancho que de alto, como {w} × {h}.","It’s {a} × {b}. It must be twice as wide as it is tall, like {w} × {h}.","尺寸为 {a} × {b}。宽度需为高度的两倍，如 {w} × {h}。","أبعاده {a} × {b}. يجب أن يكون العرض ضعف الارتفاع، مثل {w} × {h}.","Ukurannya {a} × {b}. Lebarnya harus dua kali tingginya, seperti {w} × {h}.","Elle fait {a} × {b}. La largeur doit être le double de la hauteur, comme {w} × {h}."],
  eN:["Elige un vídeo y escribe qué anuncia.","Choose a video and write what it announces.","请选择视频并填写宣传内容。","اختر فيديو واكتب ما يعلن عنه.","Pilih video dan tulis isinya.","Choisis une vidéo et écris ce qu’elle annonce."],
+ eB:["Elige a dónde lleva el botón, o borra su texto.","Choose where the button goes, or clear its text.","请选择按钮的去向，或清除其文字。","اختر وجهة الزر أو امسح نصه.","Pilih tujuan tombol, atau hapus teksnya.","Choisis où mène le bouton, ou efface son texte."],
+ eT:["Escribe el texto del botón, o elige «{b}».","Write the button text, or choose “{b}”.","请填写按钮文字，或选择“{b}”。","اكتب نص الزر أو اختر «{b}».","Tulis teks tombol, atau pilih “{b}”.","Écris le texte du bouton, ou choisis « {b} »."],
  eL:["Ya hay 20 vídeos. Borra alguno para subir otro.","There are already 20 videos. Delete one to upload another.","已有 20 个视频。请先删除一个。","يوجد 20 فيديو بالفعل. احذف واحدًا أولًا.","Sudah ada 20 video. Hapus satu dulu.","Il y a déjà 20 vidéos. Supprimes-en une d’abord."],
  ok:["Vídeo guardado","Video saved","视频已保存","تم حفظ الفيديو","Video tersimpan","Vidéo enregistrée"],del:["Vídeo borrado","Video deleted","视频已删除","تم حذف الفيديو","Video dihapus","Vidéo supprimée"],
  son:["Activar sonido","Turn sound on","开启声音","تشغيل الصوت","Nyalakan suara","Activer le son"],sil:["Quitar sonido","Turn sound off","关闭声音","كتم الصوت","Matikan suara","Couper le son"],
@@ -100,6 +102,7 @@ Object.assign(A,{
  bandel:async(i,v,b)=>{if(!b.dataset.s){b.dataset.s="1";b.textContent=adx("sure");setTimeout(()=>{if(b.isConnected){delete b.dataset.s;b.textContent=adx("del")}},4000);return}
   b.disabled=true;try{await llama({accion:"borrar",id:v});P.l=P.l.filter(x=>x.id!==v);B.t=0;B.l=(B.l||[]).filter(x=>x.id!==v);if(P.ed&&P.ed.id===v){P.ed=null;repinta()}else filas();msgOk(t("del"))}catch(e){b.disabled=false;msgErr(adx("fail"))}},
  banpub:async(i,v,b)=>{if(P.sube)return;error("");const titulo=g("ban-titulo"),boton=g("ban-boton");let destino=g("ban-destino");if(!titulo||(!P.ed&&!P.f)){error(t("eN"));return}
+  if(boton&&!destino){error(t("eB"));return}if(destino&&!boton){error(t("eT",{b:adx("destNone")}));return}
   if(destino==="url"){destino=g("ban-url");if(!/^https:\/\/[^\s]+$/.test(destino)){error(adx("destUrl"));return}}
   const z=g("ban-fin"),c={titulo,boton,destino,activo:P.on,termina_at:z?new Date(z).toISOString():null},s=b.querySelector("span"),s0=s.textContent;b.disabled=true;P.sube=1;
   try{if(P.ed)await llama({...c,accion:"guardar",id:P.ed.id});

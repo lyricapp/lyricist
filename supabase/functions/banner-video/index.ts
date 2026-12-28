@@ -199,7 +199,9 @@ async function handle(req: Request): Promise<Response> {
     { global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } } });
   const { data: { user } } = await userClient.auth.getUser();
   if (!user) return json({ error: "unauthorized" }, 401);
-  const { data: es, error: e0 } = await admin.from("app_admins").select("user_id").eq("user_id", user.id).maybeSingle();
+  // Con la sesión de quien llama: su política deja ver solo la fila propia, y
+  // la clave de servicio no tiene permiso de lectura en esta tabla.
+  const { data: es, error: e0 } = await userClient.from("app_admins").select("user_id").eq("user_id", user.id).maybeSingle();
   if (e0) return json({ error: "db" }, 500);
   if (!es) return json({ error: "forbidden" }, 403);
 
