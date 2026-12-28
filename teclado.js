@@ -1061,18 +1061,6 @@ function dressPanels(){
       });
     }
   }catch(e){}
-  var fb=document.querySelector("#p-style .fbar");
-  if(fb&&!fb.querySelector(".grp")){
-    var rows=[].slice.call(fb.querySelectorAll(":scope > .pr"));
-    if(rows.length>=2){
-      var names=["Fuente","Párrafo"];
-      rows.slice(0,2).forEach(function(r,i){
-        var g=document.createElement("div");g.className="grp";
-        fb.insertBefore(g,r);g.appendChild(r);
-        var l=document.createElement("span");l.className="glab";l.textContent=names[i];g.appendChild(l);
-      });
-    }
-  }
   lights();
 }
 

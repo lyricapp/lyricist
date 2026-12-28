@@ -4018,11 +4018,19 @@ html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) .lmn .tgn.on{colo
 /* placa de sección: detrás de «[Verso 1]», en la capa de las rimas */
 .mir b.sec{height:1.32em;border-radius:.5em;background:var(--hsec);box-shadow:inset 0 0 0 1px var(--hsln)}
 :root[data-theme="light"] .mir b.sec{background:var(--hsec)}
-.lin{position:absolute;top:0;inset-inline:0;height:33px;pointer-events:none;opacity:0;z-index:0;background:linear-gradient(90deg,transparent 28px,var(--hlin) 28px,color-mix(in srgb,var(--hlin) 30%,transparent) 62%,transparent);transition:opacity .22s}
-html[dir=rtl] .lin{background:linear-gradient(270deg,transparent 28px,var(--hlin) 28px,color-mix(in srgb,var(--hlin) 30%,transparent) 62%,transparent)}
+/* la luz sale de la luna y se apaga hacia el final del verso y hacia arriba y abajo: sin cantos */
+.lin{--lx:28.5px;position:absolute;top:0;inset-inline:0;height:33px;pointer-events:none;opacity:0;z-index:0;transition:opacity .22s}
+html[dir=rtl] .lin{--lx:calc(100% - 28.5px)}
+.lin::after{content:"";position:absolute;inset:-7px 0;background:
+  radial-gradient(ellipse 86% 50% at var(--lx) 50%,color-mix(in srgb,var(--hluz) 30.0%,transparent) 0%,color-mix(in srgb,var(--hluz) 29.3%,transparent) 8%,color-mix(in srgb,var(--hluz) 27.3%,transparent) 17%,color-mix(in srgb,var(--hluz) 24.2%,transparent) 25%,color-mix(in srgb,var(--hluz) 20.3%,transparent) 33%,color-mix(in srgb,var(--hluz) 16.1%,transparent) 42%,color-mix(in srgb,var(--hluz) 11.8%,transparent) 50%,color-mix(in srgb,var(--hluz) 7.9%,transparent) 58%,color-mix(in srgb,var(--hluz) 4.6%,transparent) 67%,color-mix(in srgb,var(--hluz) 2.2%,transparent) 75%,color-mix(in srgb,var(--hluz) 0.8%,transparent) 83%,color-mix(in srgb,var(--hluz) 0.1%,transparent) 92%,transparent 100%),
+  radial-gradient(ellipse 96px 50% at var(--lx) 50%,color-mix(in srgb,var(--hluz) 24.0%,transparent) 0%,color-mix(in srgb,var(--hluz) 23.4%,transparent) 8%,color-mix(in srgb,var(--hluz) 21.9%,transparent) 17%,color-mix(in srgb,var(--hluz) 19.4%,transparent) 25%,color-mix(in srgb,var(--hluz) 16.3%,transparent) 33%,color-mix(in srgb,var(--hluz) 12.8%,transparent) 42%,color-mix(in srgb,var(--hluz) 9.4%,transparent) 50%,color-mix(in srgb,var(--hluz) 6.3%,transparent) 58%,color-mix(in srgb,var(--hluz) 3.7%,transparent) 67%,color-mix(in srgb,var(--hluz) 1.8%,transparent) 75%,color-mix(in srgb,var(--hluz) 0.6%,transparent) 83%,color-mix(in srgb,var(--hluz) 0.1%,transparent) 92%,transparent 100%);
+  -webkit-mask-image:linear-gradient(90deg,transparent 1px,rgba(0,0,0,.1) 5px,rgba(0,0,0,.35) 11px,rgba(0,0,0,.72) 18px,rgba(0,0,0,.94) 24px,#000 29px);mask-image:linear-gradient(90deg,transparent 1px,rgba(0,0,0,.1) 5px,rgba(0,0,0,.35) 11px,rgba(0,0,0,.72) 18px,rgba(0,0,0,.94) 24px,#000 29px)}
+html[dir=rtl] .lin::after{-webkit-mask-image:linear-gradient(270deg,transparent 1px,rgba(0,0,0,.1) 5px,rgba(0,0,0,.35) 11px,rgba(0,0,0,.72) 18px,rgba(0,0,0,.94) 24px,#000 29px);mask-image:linear-gradient(270deg,transparent 1px,rgba(0,0,0,.1) 5px,rgba(0,0,0,.35) 11px,rgba(0,0,0,.72) 18px,rgba(0,0,0,.94) 24px,#000 29px)}
+.paper{--hluz:#ffcb8c}
+:root[data-theme="light"] .paper{--hluz:#e08e3c}
 .lin.vis{opacity:1}
 .lin.mv{transition:opacity .22s,transform .17s var(--sp)}
-.lin::before{content:"";position:absolute;top:50%;inset-inline-start:14px;width:29px;height:29px;margin-top:-14.5px;
+.lin::before{content:"";position:absolute;z-index:1;top:50%;inset-inline-start:14px;width:29px;height:29px;margin-top:-14.5px;
   background:radial-gradient(circle 4px at 66% 34%,#fff 18%,#ffe2ac 42%,transparent),radial-gradient(closest-side,#170a04 38%,#fff0d2 41%,#ffcf8c 47%,rgba(255,176,92,.42) 54%,rgba(255,176,92,.12) 76%,transparent)}
 @media (prefers-reduced-motion:reduce){.lin.mv{transition:none}}
 /* recuento, en el panel Hojas; y acciones de la canción, juntas en Info */
@@ -5253,7 +5261,7 @@ html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f)
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) .duo .rgl.gw{filter:blur(13px);opacity:.7;animation:none}
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) .hd .duo .rgl.gw{filter:blur(6px);opacity:.45}
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) .duo .rgl.gw .ra{inset:calc(-1*var(--pe) - 3px);background:var(--rc,var(--ac))}
-html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) .duo.dp>.mbd.mbig{bottom:2px;inset-inline-end:-10px}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) .duo.dp>.mbd.mbig{bottom:-15px;inset-inline-end:-31px}
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) .hd .duo>.mbd{translate:8px -2px}
 html:root[data-theme][dir="rtl"] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) .hd .duo>.mbd{translate:-8px -2px}
 
@@ -5439,3 +5447,22 @@ html:root[data-theme] body #expv[dir=rtl] .exr:not(#_a):not(.lisr)>*{transform-o
 @keyframes exEntra{from{scale:.93;opacity:.62}}
 @keyframes exSale{to{scale:.93;opacity:.62}}
 }}
+
+/* ===== Texto: tira de fuentes, cada una con su letra ===== */
+.fus{display:flex;gap:2px;min-width:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;border-radius:13px;background:var(--clb,#2f1a10);padding:0 10px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 26px),transparent)}
+.fus::-webkit-scrollbar{display:none}
+html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) .fus>.fub{all:unset;border:0!important;border-radius:0!important;box-shadow:none!important;box-sizing:border-box;flex:none;display:flex;align-items:center;height:46px;padding:0 13px;cursor:pointer;color:#f8ecdb!important;opacity:.62;-webkit-tap-highlight-color:transparent;transition:opacity .2s;background:linear-gradient(#f3bd74,#f3bd74) 50% calc(100% - 7px)/0 2px no-repeat!important}
+html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) .fus>.fub.fuon{opacity:1;background-size:18px 2px!important}
+html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) .fus>.fub:focus-visible{outline:2px solid #f0b46a;outline-offset:-3px;border-radius:10px}
+.fub>span{font-size:1.14rem;line-height:1.3;font-weight:400;font-synthesis:none;white-space:nowrap;padding:4px 0}
+html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) #p-style .fbar{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:100%}
+html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) #p-style .fbar>.seg2{display:flex;margin:0;width:auto}
+html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) #p-style .fbar>.seg2>button{flex:1;min-height:38px;font-size:.88rem;text-align:center;justify-content:center}
+html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) #p-style .fuf{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;align-items:center}
+html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) #p-style .fuf>.pill{width:100%;min-width:0;min-height:42px;padding:0!important;margin:0;justify-content:center;font-size:.95rem}
+#p-style .fuf>.fzv{min-width:0}
+#p-style .fbar>.fsw{flex-wrap:wrap;margin:0}
+.cfus{margin:2px 0;flex:none}
+html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) .cpan .cf2 input.cfon{box-shadow:inset 0 0 0 1.5px #f0b46a!important}
+/* selectores: palabra y rayita comparten centro */
+html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) :is(.seg2,.stseg,.pmseg)>button{text-align:center;justify-content:center}
