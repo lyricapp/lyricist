@@ -5278,13 +5278,16 @@ html:root[data-theme] body #bar:not(#_a):not(#_b) .nav{background:none!important
    apaga sola hacia los lados. Se distingue del fondo por claridad, no por tamaño */
 #bar .nav .nlit{z-index:1;width:132px;height:132px;margin:-76.5px 0 0 -66px;transform:none;opacity:0;transition:opacity .7s cubic-bezier(.4,0,.3,1);background:url(tex-mqluz-v1.webp) 0 0/100% 100% no-repeat}
 #bar .nav .nlit.luce{opacity:1;transition-duration:.55s}
-/* el icono se templa a la vez que su lámpara */
-#bar .nav .nb1,#bar .nav .nb1 span{transition:color .55s ease,opacity .3s ease}
-#bar:not(#_a) .nav .nb1>svg{transition:color .55s ease,fill-opacity .55s ease,filter .55s ease}
-#bar .nav .nb1.nb1[data-v="home"]>svg.i{fill:currentColor;fill-opacity:0}
-#bar .nav .nb1.nb1.on[data-v="home"]>svg.i{fill-opacity:1}
-#bar .nav .nb1.on{color:#fffaf0}
-#bar:not(#_a) .nav .nb1.on>svg{color:#fffaf0;filter:drop-shadow(1px 2px 1.2px rgba(60,20,0,.45)) drop-shadow(0 0 6px rgba(255,214,150,.9))}
+/* el icono se templa a la vez que su lámpara. Un solo color para todos y solo cambia la transparencia: así lo mueve la gráfica
+   y el procesador no pinta nada */
+#bar .nav .nb1,#bar .nav .nb1.on{color:#fff0dc}
+#bar:not(#_a) .nav .nb1>svg{color:inherit;fill:none;opacity:.74;transition:opacity .55s ease,transform .3s cubic-bezier(.22,1,.36,1);filter:drop-shadow(1px 2.5px 1.4px rgba(12,4,0,.5))}
+#bar .nav .nb1>span{color:inherit;opacity:.74;transition:opacity .55s ease}
+#bar:not(#_a) .nav .nb1.on>svg,#bar .nav .nb1.on>span{opacity:1}
+/* relleno de la casa: una copia maciza justo encima, que aparece y se va */
+#bar .nav .nb1[data-v="home"]{position:relative}
+#bar .nav .nb1[data-v="home"]::before{content:"";position:absolute;z-index:1;left:0;right:0;top:var(--icy,0);height:var(--ich,24px);opacity:0;transition:opacity .55s ease;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff0dc'%3E%3Cpath d='M4 11l8-7 8 7z'/%3E%3Cpath d='M6 10v9h4v-5h4v5h4v-9z'/%3E%3C/svg%3E") 50% 50%/contain no-repeat}
+#bar .nav .nb1.on[data-v="home"]::before{opacity:1}
 #player.lqd .lqkeys button{isolation:isolate}
 #player.lqd:not(#_a) .lqkeys button::before{content:"";position:absolute;left:50%;top:50%;z-index:-1;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .6s cubic-bezier(.4,0,.3,1);background:url(tex-mqluz-v1.webp) 0 0/100% 100% no-repeat}
 #player.lqd:not(#_a) .lqkeys button.on::before,#player.lqd.open:not(#_a) #lqmore::before,#player.lqd.playing:not(#_a) #lqplay::before{opacity:1}
@@ -5309,7 +5312,6 @@ html:root .lqp.lqp.lqp::before{border-radius:26px;background:linear-gradient(104
 #player.lqd:not(#_a) .lqp .lqkeys button.on svg,#player.lqd.open:not(#_a) .lqp #lqmore svg,#player.lqd.playing:not(#_a) .lqp #lqplay svg{filter:drop-shadow(1px 3px 1.6px rgba(12,4,0,.55)) drop-shadow(0 0 6px rgba(255,214,150,.85))}
 .lqp .lqhd{text-shadow:.5px 1.5px 1px rgba(12,4,0,.5)}
 #bar:not(#_a) .nav .plus>svg{filter:drop-shadow(1px 2.5px 1.4px rgba(12,4,0,.5))}
-#bar:not(#_a) .nav .nb1:not(.on)>svg{filter:drop-shadow(1px 2.5px 1.4px rgba(12,4,0,.5)) drop-shadow(0 0 6px rgba(255,214,150,0))}
 /* rack */
 html:root .bt.bt.bt{background:none;box-shadow:2px 5px 8px -3px rgba(0,0,0,.5);border-radius:14px}
 html:root .bt.bt::before{inset:0;width:auto;height:auto;margin:0;rotate:none;z-index:-1;background:linear-gradient(180deg,var(--rk1),var(--rk2) 55%,var(--rk3)) border-box;box-shadow:none;border-radius:14px;border-width:14px 24px;border-image:var(--mqrack) 56 96 fill/14px 24px stretch}
