@@ -34,7 +34,7 @@ const X={t:["Comentarios","Comments","评论","التعليقات","Komentar","C
  tu:["Tú","You","你","أنت","Kamu","Toi"],voz:["Nota de voz","Voice note","语音","رسالة صوتية","Catatan suara","Note vocale"]};
 const tx=(k,q)=>{const s=X[k][L]||X[k][0];return q==null?s:s.replace("{q}",q)};
 window.comTx=tx;
-PCT.k_comment=["ha comentado en vuestra canción","commented on your song","评论了你们的歌曲","علّق على أغنيتكما","mengomentari lagu kalian","a commenté votre chanson"];
+PCT.k_comment=["ha comentado en vuestra canción","commented on your song","评论了你们的歌曲","علّق على أغنيتكم","mengomentari lagu kalian","a commenté votre chanson"];
 
 /* ---------- datos ---------- */
 const CM={},VK="lyricist-pc-cv";
@@ -43,7 +43,7 @@ const de=s=>CM[s.id]||(CM[s.id]={at:undefined,rows:[],p:null});
 async function carga(s,at){const c=de(s);if(c.p)return c.p;
  return c.p=(async()=>{try{const r=await pcCli().from("private_collab_comentarios").select("id,padre,autor,hoja,linea,verso,texto,voz_seg,onda,borrado,resuelto_at,created_at").eq("collab_id",s.id).order("created_at",{ascending:true}).limit(600);
   if(r.error)throw r.error;c.rows=r.data||[];c.at=at||null;c.v=(c.v||0)+1;repinta(s)}catch(e){if(c.at===undefined)c.at=null}finally{c.p=null}})()}
-/* PC.mira avisa aquí cuando la otra persona ha comentado */
+/* PC.mira avisa aquí cuando alguien ha comentado */
 window.comMira=(s,at)=>{const c=de(s);if((at||null)!==(c.at===undefined?NaN:c.at))return carga(s,at)};
 const hilos=s=>{const c=de(s),m=new Map();c.rows.forEach(r=>{if(!r.padre)m.set(r.id,{r,q:[r]})});c.rows.forEach(r=>{const h=r.padre&&m.get(r.padre);if(h)h.q.push(r)});
  const v=visto()[s.id]||{};return[...m.values()].map(h=>{h.n=h.q.filter(x=>!x.borrado).length;h.nue=h.q.some(x=>x.autor!==UID&&!x.borrado&&Date.parse(x.created_at)>(v[h.r.id]||0));h.sh=s.sheets.find(x=>x.id===h.r.hoja);h.i=h.sh?sitio(h.sh.text.split("\n"),h.r.verso,h.r.linea):-1;return h}).filter(h=>h.n)};
@@ -71,11 +71,11 @@ let cq=0;document.addEventListener("selectionchange",()=>{if(!cq&&document.getEl
 
 /* ---------- hojas ---------- */
 const hora=t=>{const d=new Date(t),h=new Date(),o={hour:"2-digit",minute:"2-digit"};if(d.toDateString()!==h.toDateString())Object.assign(o,{day:"numeric",month:"short"});return d.toLocaleString(LC[L],o)};
-const quien=(s,a)=>a===UID?Object.assign({yo:1},S.artist||{}):s._pc.other;
-const cara=(s,a)=>{const p=quien(s,a),f=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.photo||"")?p.photo:"";return`<i class="vcc${p.yo?" yo":""}">${avIn(f,p.name||p.handle||"",ic("user"))}</i>`};
+const quien=(s,a)=>a===UID?Object.assign({yo:1},S.artist||{}):pcDeUid(s,a);
+const cara=(s,a)=>{const p=quien(s,a),f=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.photo||"")?p.photo:"";return`<i class="vcc${p.yo?" yo":""}"${p.yo?"":` style="--q:${pcColor(s,((s._pc.gente||[]).find(m=>a&&m.uid===a)||{}).letra)}"`}>${avIn(f,p.name||p.handle||"",ic("user"))}</i>`};
 const cab=(a,b,c)=>`<div class="vch">${a}<b dir="auto">${b}</b>${c||""}<button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div>`;
 const grupo=s=>{const q=V.cm;return hilos(s).filter(h=>h.r.hoja===q.hoja&&(q.id?h.r.id===q.id||(h.i>=0&&h.i===q.i&&!h.r.resuelto_at):h.i===q.i&&!h.r.resuelto_at))};
-const msgH=(s,m)=>`<div class="vcm${m.autor===UID?" yo":""}">${cara(s,m.autor)}<div class="vct"><small>${esc(m.autor===UID?tx("tu"):"@"+(s._pc.other.handle||""))} · ${esc(hora(m.created_at))}</small>${m.borrado?`<p class="vcd">${esc(tx("del"))}</p>`:(m.voz_seg?window.vozH?vozH(m):`<p class="vcd">${esc(tx("voz"))}</p>`:"")+(m.texto?`<p dir="auto">${esc(m.texto)}</p>`:"")}</div>${m.autor===UID&&!m.borrado&&vivo(s)?`<button class="vcdel" data-a="comdel" data-v="${m.id}" aria-label="${esc(tx("delB"))}">${V.cm.del===m.id?esc(tx("delQ")):ic("trash")}</button>`:""}</div>`;
+const msgH=(s,m)=>`<div class="vcm${m.autor===UID?" yo":""}">${cara(s,m.autor)}<div class="vct"><small>${esc(m.autor===UID?tx("tu"):pcNm(pcDeUid(s,m.autor)))} · ${esc(hora(m.created_at))}</small>${m.borrado?`<p class="vcd">${esc(tx("del"))}</p>`:(m.voz_seg?window.vozH?vozH(m):`<p class="vcd">${esc(tx("voz"))}</p>`:"")+(m.texto?`<p dir="auto">${esc(m.texto)}</p>`:"")}</div>${m.autor===UID&&!m.borrado&&vivo(s)?`<button class="vcdel" data-a="comdel" data-v="${m.id}" aria-label="${esc(tx("delB"))}">${V.cm.del===m.id?esc(tx("delQ")):ic("trash")}</button>`:""}</div>`;
 /* solo los mensajes: lo que se está escribiendo no se toca */
 function cuerpo(){const s=song(),m=$("#modal");if(!s||!V.cm)return;if(V.cm.list){comHoja(m);return}const c=m.querySelector(".vcl");if(!c)return;
  const G=grupo(s);if(G[0]&&!V.cm.id)V.cm.id=G[0].r.id;const q=G.flatMap(h=>h.q).filter(x=>!x.borrado||!x.padre).sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at)),r=G[0]&&G[0].r,sh=s.sheets.find(x=>x.id===V.cm.hoja),ah=sh&&G[0]&&G[0].i>=0?sh.text.split("\n")[G[0].i].trim():"";

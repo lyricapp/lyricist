@@ -3954,7 +3954,7 @@ function editor(){
   <div class="et"><input class="ti" data-i="title" value="${esc(s.title)}" placeholder="${t("untitled")}" aria-label="${t("untitled")}"><div class="mut">${esc(sub)}</div></div>
   <div class="eg"><button class="ib" id="undo" data-a="undo" aria-label="${t("undo")}"${h.u.length?"":" disabled"}>${ic("undo")}</button><button class="ib" id="redo" data-a="redo" aria-label="${t("redo")}"${h.r.length?"":" disabled"}>${ic("redo")}</button></div></div>
   <div class="pr"><button class="pill lb${V.pn==="info"?" on":""}" data-a="pn" data-v="info" aria-label="${t("info")}">${ic("info")}<small class="t">${t("infoS")}</small></button><button class="pill lb shp${V.pn==="sheets"?" on":""}" data-a="pn" data-v="sheets"><span class="sn">${ic("sheets")}<b>${V.sheet+1}</b><small>/${s.sheets.length}</small></span><small class="t">${t("sheets")}</small></button><button class="pill lb${V.pn==="tags"?" on":""}" data-a="pn" data-v="tags">${ic("structure")}<small class="t">${t("structure")}</small></button><button class="pill lb${V.pn==="style"?" on":""}" data-a="pn" data-v="style"><span class="aa">Aa</span><small class="t">${t("textLbl")}</small></button>${isScore?"":`<button class="pill lb${V.pn==="rhyme"?" on":""}" data-a="pn" data-v="rhyme">${ic("rhyme")}<small class="t">${t("rhymes")}</small></button>`}</div>
-  <div class="pnl" id="p-sheets"${V.pn==="sheets"?"":" hidden"}><div class="shg">${s.sheets.map((sh,i)=>`<div class="sht${i===V.sheet?" on":""}" data-a="sheet" data-v="${i}" role="button" tabindex="0" aria-label="${t("sheet")} ${i+1}">${i+1}${sh.type==="score"?'<i class="scb"></i>':""}${s.sheets.length>1?`<button class="ib" data-a="delsheet" data-v="${i}" aria-label="${t("delsheet")}">${ic("trash")}</button>`:""}</div>`).join("")}<button class="sht add" data-a="addsheet" aria-label="${t("add")}">${ic("plus")}</button></div>${V.addsheetMenu?`<div class="row" style="margin-top:8px"><button class="pill" data-a="addsheet2" data-v="lyric">${ic("note")}${t("addLyricSheet")}</button><button class="pill" data-a="addsheet2" data-v="score">${ic("structure")}${t("addScoreSheet")}</button></div>`:""}<p class="mut hcnt" id="cnt"></p></div>
+  <div class="pnl" id="p-sheets"${V.pn==="sheets"?"":" hidden"}><div class="shg">${s.sheets.map((sh,i)=>`<div class="sht${i===V.sheet?" on":""}" data-a="sheet" data-v="${i}" role="button" tabindex="0" aria-label="${t("sheet")} ${i+1}">${i+1}${sh.type==="score"?'<i class="scb"></i>':""}${s._pc&&window.pcTapa?pcTapa(s,sh):""}${(s._pc&&window.pcQuitable?pcQuitable(s,sh):s.sheets.length>1)?`<button class="ib" data-a="delsheet" data-v="${i}" aria-label="${t("delsheet")}">${ic("trash")}</button>`:""}</div>`).join("")}<button class="sht add" data-a="addsheet" aria-label="${t("add")}">${ic("plus")}</button></div>${V.addsheetMenu?`<div class="row" style="margin-top:8px"><button class="pill" data-a="addsheet2" data-v="lyric">${ic("note")}${t("addLyricSheet")}</button><button class="pill" data-a="addsheet2" data-v="score">${ic("structure")}${t("addScoreSheet")}</button></div>`:""}${s._pc&&window.pcHojaSec?pcHojaSec(s):""}<p class="mut hcnt" id="cnt"></p></div>
   <div class="pnl" id="p-rhyme"${V.pn==="rhyme"?"":" hidden"}><div class="rxp" id="rxp"></div><div class="rtop"><div class="seg2"><button class="${S.rmode!=="c"?"on":""}" data-a="rmode" data-v="a">${t("rAsso")}</button><button class="${S.rmode==="c"?"on":""}" data-a="rmode" data-v="c">${t("rCons")}</button></div><div class="tg2"><button class="pill lb${S.sy!==false?" on":""}" data-a="sy">${ic("hash")}<small class="t">${t("syll")}</small></button><button class="pill lb${S.rm!==false?" on":""}" data-a="rmt">${ic("rhyme")}<small class="t">${t("rColors")}</small></button></div></div><div class="rsrc2" id="rsrc"></div><div class="rch2" id="rh"></div></div>
   <div class="pnl" id="p-tags"${V.pn==="tags"?"":" hidden"}><div class="pr">${tg}</div></div>
     <div class="pnl" id="p-style"${V.pn==="style"?"":" hidden"}>${fmtBar()}</div>
@@ -6393,10 +6393,11 @@ function restoreTrash(id){
     if(!s){s={id:uid(),title:t("restored"),folder:"",color:"",beats:[null,null,null],sheets:[newSheet()],created:Date.now(),updated:Date.now()};S.songs.push(s)}
     s.takes=s.takes||[];s.takes.splice(Math.min(it.idx||0,s.takes.length),0,d);s.updated=Date.now();
   }
+  else if(it.kind==="sheet"&&window.PC&&PC.get(it.songId)&&PC.get(it.songId)._pc.status==="active"){const s=PC.get(it.songId);pcDeVuelta(s,d,Math.min(it.idx||0,s.sheets.length))}
   else if(it.kind==="sheet"){
     let s=S.songs.find(x=>x.id===it.songId);
     if(!s){s={id:uid(),title:t("restored"),folder:"",color:"",beats:[null,null,null],sheets:[],created:Date.now(),updated:Date.now()};S.songs.push(s)}
-    const at=Math.min(it.idx,s.sheets.length);s.sheets.splice(at,0,d);s.updated=Date.now();if(V.name==="song"&&V.id===s.id)V.sheet=at;
+    const at=Math.min(it.idx,s.sheets.length);delete d.oc;s.sheets.splice(at,0,d);s.updated=Date.now();if(V.name==="song"&&V.id===s.id)V.sheet=at;
   }
   save();render();
 }
@@ -8157,7 +8158,7 @@ const lisSig=()=>lisList().map(x=>[x.user_id,x.song_id,x.title,x.k,x.au?JSON.str
 const lisHTML=()=>{const l=lisList();return l.length?`<section class="exs" data-k="lis"><div class="exh"><h3>${ex("lis")}</h3><span class="pcnt">${l.length}</span></div><div class="exr lisr">${l.map((x,i)=>`<button class="lisc" type="button" data-li="${i}"><i style="background-image:url(${okPh(x.cover)?x.cover:DEFCV})">${x.au?`<u>${icn("play")}10 s</u>`:""}</i><b>${E(x.title||t("untitled"))}</b><small>${E(x.p.name||"@"+x.p.handle)}</small><span aria-label="${E(x.k.map(k=>k==="ly"?"Lyricist":(PLN.find(z=>z.k===k)||{}).n||"").join(", "))}">${x.k.slice(0,4).map(k=>k==="ly"?icn("note"):socSvg(k)).join("")}</span></button>`).join("")}</div></section>`:""};
 async function lisOpen(b,x){
   if(b.dataset.w)return;b.dataset.w=1;b.setAttribute("aria-busy","true");
-  try{const c=cli(),[r,a]=await Promise.all([c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,link,links,dedicated_to,coauthor_handle,coauthor_name").eq("user_id",x.user_id).eq("song_id",x.song_id).maybeSingle(),
+  try{const c=cli(),[r,a]=await Promise.all([c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,link,links,dedicated_to,coauthor_handle,coauthor_name,coautores").eq("user_id",x.user_id).eq("song_id",x.song_id).maybeSingle(),
       c.from("song_audio").select("path,dur,hidden").eq("user_id",x.user_id).eq("song_id",x.song_id).maybeSingle().then(v=>v&&!v.error&&v.data||null).catch(()=>null)]);
     if(r.error||!r.data)throw 0;const so=r.data;if(a&&a.path&&!a.hidden)so.audio={path:a.path,dur:a.dur};so.by=x.p.name||"@"+x.p.handle;
     const v=document.getElementById("expv");if(v&&!v.hidden)openLyric(so,HEX,lng()===3?"rtl":"",{owner:x.user_id,sid:so.song_id,title:so.title,handle:x.p.handle,name:x.p.name})
@@ -8477,7 +8478,7 @@ function openLyric(s,col,dir,ctx){
   try{lyricKb.hide()}catch(e){}
   const old=document.getElementById("publ");if(old)old.remove();
   const el=document.createElement("div");el.id="publ";el._s={title:s.title,genre:s.genre,cover:cov(s)};el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");if(dir)el.dir=dir;
-  const meta=[s.coauthor_handle&&window.pcWith?pcWith(s.coauthor_handle):"",s.genre,s.music_key,s.bpm?s.bpm+" BPM":""].filter(Boolean);
+  const meta=[s.coauthor_handle&&window.pcWith?pcWith(s.coauthor_handle,s.coautores):"",s.genre,s.music_key,s.bpm?s.bpm+" BPM":""].filter(Boolean);
   el.innerHTML=`<div class="pvin"><div class="pubtop"><button class="ib" id="publx" aria-label="${px("back")}">${icn("back","flip")}</button><b>${htt("letra")}</b>${ctx&&!(typeof UID!=="undefined"&&UID===ctx.owner)?`<button class="ib favb${window.favHas&&favHas(ctx)?" on":""}" id="publfav" aria-label="${t("favSave")}" aria-pressed="${window.favHas&&favHas(ctx)?"true":"false"}">${icn("star")}</button>`:"<span></span>"}</div>
   <div class="card hc publh" style="--sc:${col}"><span class="cbw"><i style="background-image:url(${cov(s)})"></i></span><span class="tile big" style="background:center/cover url(${cov(s)})"></span><h2>${E(s.title||t("untitled"))}</h2>${meta.length?`<div class="pfm">${meta.map(x=>`<span>${E(x)}</span>`).join("")}</div>`:""}</div>
   ${listenHTML(s)}
@@ -8619,7 +8620,7 @@ const head=`<div class="card pfh hc pubhd" style="--rc:${col}"><span class="cbw 
   ${(typeof UID!=="undefined"&&UID===p.user_id)?"":`<button class="pill pubfol" id="pubfol"></button><span class="mut" id="pubfolm" aria-live="polite" style="font-size:.8rem"></span>`}
   <div class="pfs${CO?"":" pfs2"}"><span><b>${songs.length}</b>${px(songs.length===1?"nPub1":"nPub")}</span><span><b>${music.length+songs.filter(escOk).length}</b>${px("tabM")}</span>${CO?`<span><b>${CO.n}</b>${E(CO.label)}</span>`:""}</div>
   ${lk?`<div class="publk">${lk}</div>`:""}${p.account_type!=="listener"&&(songs.some(escOk)||music.length)?`<button class="pill pubesb" type="button">${icn("play")}<span>${px("escB")}</span></button>`:""}</div>`;
-const cards=songs.length?songs.map((s,i)=>{const meta=[s.coauthor_handle&&window.pcWith?pcWith(s.coauthor_handle):"",s.dedicated_to?IXDED(true)+" @"+s.dedicated_to:"",s.genre,s.music_key,s.bpm?s.bpm+" BPM":""].filter(Boolean).join(" · ");
+const cards=songs.length?songs.map((s,i)=>{const meta=[s.coauthor_handle&&window.pcWith?pcWith(s.coauthor_handle,s.coautores):"",s.dedicated_to?IXDED(true)+" @"+s.dedicated_to:"",s.genre,s.music_key,s.bpm?s.bpm+" BPM":""].filter(Boolean).join(" · ");
   const prev=String(s.lyrics||"").split("\n").map(z=>z.trim()).filter(z=>z&&!/^\[.*\]$/.test(z)).slice(0,2);
   return `<button class="card glass pubsc hc" data-i="${i}"><span class="cbw"><i style="background-image:url(${cov(s)})"></i></span><span class="sh"><span class="tile" style="background:center/cover url(${cov(s)})"></span><span class="sm1"><span class="sttl">${E(s.title||t("untitled"))}</span>${meta?`<span class="mut">${E(meta)}</span>`:""}</span>${s.link?`<span class="pubpl" style="color:${col}">${icn("play")}</span>`:""}</span>${prev.length?`<span class="pubprev">${prev.map(E).join("<br>")}</span>`:""}</button>`}).join(""):`<p class="mut pubmsg">${px("noLyrics")}</p>`;
 const hr=songs.map((z,i)=>[z,i]).filter(([z])=>escOk(z));
@@ -8669,7 +8670,7 @@ if(rbn){const f=body.querySelector("#pubrpf"),m=body.querySelector("#pubrpm");
     const [blkR,cityR,songR,entR,ctrR,coR,relR,auR]=await Promise.all([
       blkEnsure().catch(()=>null),
       c.rpc("profile_city",{p_user:np.user_id}).then(v=>(v&&v.data)||null).catch(()=>null),
-      c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,link,links,updated_at,dedicated_to,coauthor_handle,coauthor_name").eq("user_id",np.user_id).order("updated_at",{ascending:false})
+      c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,link,links,updated_at,dedicated_to,coauthor_handle,coauthor_name,coautores").eq("user_id",np.user_id).order("updated_at",{ascending:false})
         .then(async v=>v.error?c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,link,updated_at,dedicated_to").eq("user_id",np.user_id).order("updated_at",{ascending:false}):v).catch(()=>({data:[]})),
       c.from("challenge_entries").select("id,title,lyrics,created_at,challenges(title)").eq("user_id",np.user_id).order("created_at",{ascending:false}).limit(60).then(v=>v).catch(()=>({data:[]})),
       c.from("challenge_trophies").select("challenge_id,title,earned_at").eq("user_id",np.user_id).order("earned_at",{ascending:false}).then(v=>v).catch(()=>({data:[]})),
@@ -12056,10 +12057,52 @@ setTimeout(pushRoute,1200);})();
    queda intacta y la compartida solo existe en memoria (PC.rows).
    Publicar exige el sí de los dos (RPC en servidor). Sin audios en v1. */
 const PCT={
+repT:["Hoja de reparto", "Split sheet", "分成表", "ورقة توزيع الحقوق", "Lembar pembagian", "Feuille de répartition"],
+repS:["Borrador · {n} personas", "Draft · {n} people", "草稿 · {n} 人", "مسودة · عدد الأشخاص {n}", "Draf · {n} orang", "Brouillon · {n} personnes"],
+repV:["{n} de {t} versos", "{n} of {t} lines", "{t} 行中的 {n} 行", "{n} من {t} سطرًا", "{n} dari {t} baris", "{n} vers sur {t}"],
+repP:["Entrará en el reparto al aceptar", "Joins the split on accepting", "接受后加入分成", "ينضم إلى التوزيع عند القبول", "Masuk pembagian setelah menerima", "Entre dans la répartition en acceptant"],
+repI:["Letra a partes iguales", "Lyrics split equally", "歌词平均分配", "الكلمات بالتساوي", "Lirik dibagi rata", "Paroles à parts égales"],
+repPr:["Producción", "Production", "制作", "الإنتاج", "Produksi", "Production"],
+repN:["Se actualiza sola al entrar o salir alguien. Es un borrador orientativo: no es un contrato ni registra la obra.", "It updates by itself when someone joins or leaves. It's a guide draft: not a contract, and it doesn't register the work.", "有人加入或离开时自动更新。仅为参考草稿，不是合同，也不构成作品登记。", "تتحدث تلقائيًا عند انضمام أحد أو مغادرته. مسودة إرشادية: ليست عقدًا ولا تسجّل العمل.", "Diperbarui otomatis saat ada yang masuk atau keluar. Hanya draf panduan: bukan kontrak dan tidak mendaftarkan karya.", "Elle se met à jour toute seule quand quelqu'un entre ou sort. C'est un brouillon indicatif : ni un contrat, ni un dépôt de l'œuvre."],
+nArt:["{n} artistas", "{n} artists", "{n} 位艺人", "{n} فنانين", "{n} artis", "{n} artistes"],
+k_left:["ha salido de vuestra canción", "left your song", "退出了你们的歌曲", "غادر أغنيتكم", "keluar dari lagu kalian", "a quitté votre chanson"],
+k_removed:["te ha quitado de una canción compartida", "removed you from a shared song", "将你移出了一首共享歌曲", "أزالك من أغنية مشتركة", "mengeluarkanmu dari lagu bersama", "t'a retiré d'une chanson partagée"],
+addArt:["Añadir artistas", "Add artists", "添加艺人", "إضافة فنانين", "Tambah artis", "Ajouter des artistes"],
+quienT:["Quién está en la canción", "Who's in the song", "歌曲成员", "المشاركون في الأغنية", "Siapa saja di lagu ini", "Qui est dans la chanson"],
+creo:["Creó la canción", "Created the song", "创建者", "منشئ الأغنية", "Pembuat lagu", "A créé la chanson"],
+invY:["Aún no ha aceptado", "Hasn't accepted yet", "尚未接受", "لم يقبل بعد", "Belum menerima", "N'a pas encore accepté"],
+dijoSi:["Acepta publicarla", "Agrees to publish", "同意发布", "يوافق على النشر", "Setuju diterbitkan", "D'accord pour publier"],
+faltaSi:["Falta su sí para publicar", "Hasn't agreed to publish yet", "尚未同意发布", "لم يوافق على النشر بعد", "Belum setuju diterbitkan", "N'a pas encore dit oui"],
+enSong:["Escribe en la canción", "Writes in the song", "参与创作", "يكتب في الأغنية", "Menulis di lagu", "Écrit dans la chanson"],
+quita:["Quitar de la canción", "Remove from the song", "移出歌曲", "إزالة من الأغنية", "Keluarkan dari lagu", "Retirer de la chanson"],
+quitaQ:["¿Quitar?", "Remove?", "移出？", "إزالة؟", "Keluarkan?", "Retirer ?"],
+salir:["Salir de la canción", "Leave the song", "退出歌曲", "مغادرة الأغنية", "Keluar dari lagu", "Quitter la chanson"],
+slideSal:["Desliza para salir", "Slide to leave", "滑动退出", "اسحب للمغادرة", "Geser untuk keluar", "Glisser pour quitter"],
+saliste:["Has salido de la canción", "You left the song", "你已退出歌曲", "غادرت الأغنية", "Kamu keluar dari lagu", "Tu as quitté la chanson"],
+masN:["{a} y {n} más", "{a} and {n} more", "{a} 和另外 {n} 人", "{a} و{n} آخرين", "{a} dan {n} lainnya", "{a} et {n} autres"],
+hojaVer:["Visible para el grupo", "Visible to the group", "对成员可见", "مرئية للمجموعة", "Terlihat oleh grup", "Visible par le groupe"],
+hojaSi:["Todos pueden leerla y escribir en ella.", "Everyone can read it and write in it.", "所有人都可以阅读和编辑。", "يمكن للجميع قراءتها والكتابة فيها.", "Semua bisa membaca dan menulis di dalamnya.", "Tout le monde peut la lire et y écrire."],
+hojaNo:["Solo la ves tú. Lo escrito no se borra.", "Only you can see it. Nothing written is deleted.", "只有你能看到。已写内容不会被删除。", "لا يراها سواك. لا يُحذف شيء مما كُتب.", "Hanya kamu yang melihatnya. Tulisan tidak dihapus.", "Visible uniquement par toi. Rien de ce qui est écrit n'est effacé."],
+hojaUna:["Es la única hoja visible. Añade otra para poder ocultar esta.", "It's the only visible sheet. Add another one to be able to hide this one.", "这是唯一可见的页。请先添加另一页再隐藏。", "هذه هي الورقة المرئية الوحيدة. أضف ورقة أخرى لتتمكن من إخفائها.", "Ini satu-satunya lembar yang terlihat. Tambah lembar lain agar bisa menyembunyikannya.", "C'est la seule feuille visible. Ajoutes-en une autre pour pouvoir masquer celle-ci."],
+hojaDe:["Esta hoja la añadió {q}: quien la añade decide si se ve.", "{q} added this sheet: whoever adds it decides if it's visible.", "此页由 {q} 添加：由添加者决定是否可见。", "أضاف {q} هذه الورقة، ومن يضيفها يقرر ظهورها.", "Lembar ini ditambahkan {q}: yang menambahkan menentukan apakah terlihat.", "{q} a ajouté cette feuille : qui l'ajoute décide si elle est visible."],
+hojaSub:["Hoja oculta: solo la ves tú", "Hidden sheet: only you can see it", "隐藏页：只有你能看到", "ورقة مخفية: لا يراها سواك", "Lembar tersembunyi: hanya kamu yang melihat", "Feuille masquée : visible uniquement par toi"],
+hojaOc:["oculta", "hidden", "已隐藏", "مخفية", "tersembunyi", "masquée"],
+hojaFuera:["{q} ha ocultado esa hoja", "{q} has hidden that sheet", "{q} 隐藏了该页", "{q} أخفى تلك الورقة", "{q} menyembunyikan lembar itu", "{q} a masqué cette feuille"],
+siN:["{n} de {t} han aceptado", "{n} of {t} have accepted", "{t} 人中 {n} 人已同意", "وافق {n} من {t}", "{n} dari {t} sudah setuju", "{n} sur {t} ont accepté"],
+siYo:["Aceptar publicarla", "Accept publishing it", "同意发布", "الموافقة على النشر", "Setuju diterbitkan", "Accepter la publication"],
+siOtra:["La letra ha cambiado desde que aceptaste. Revísala y acepta otra vez.", "The lyrics changed after you accepted. Check them and accept again.", "你同意后歌词有改动。请查看并再次同意。", "تغيّرت الكلمات بعد موافقتك. راجعها ووافق من جديد.", "Lirik berubah setelah kamu setuju. Periksa dan setujui lagi.", "Les paroles ont changé depuis ton accord. Relis-les et accepte à nouveau."],
+siOk:["Has aceptado. Se publicará cuando acepten todos.", "You accepted. It will be published once everyone accepts.", "你已同意。所有人同意后将发布。", "وافقتَ. ستُنشر عندما يوافق الجميع.", "Kamu setuju. Lagu terbit setelah semua setuju.", "Tu as accepté. Elle sera publiée quand tout le monde aura accepté."],
+errCambio:["La letra acaba de cambiar. Revísala y vuelve a aceptar.", "The lyrics have just changed. Check them and accept again.", "歌词刚刚改动。请查看后再次同意。", "تغيّرت الكلمات للتو. راجعها ووافق مجددًا.", "Lirik baru saja berubah. Periksa dan setujui lagi.", "Les paroles viennent de changer. Relis-les et accepte à nouveau."],
+errLleno:["Una canción admite hasta 20 personas", "A song can have up to 20 people", "一首歌最多 20 人", "تتسع الأغنية لعشرين شخصًا كحد أقصى", "Satu lagu maksimal 20 orang", "Une chanson accueille 20 personnes au maximum"],
+errNo:["Ha rechazado la invitación hoy. Podrás volver a invitar mañana.", "They declined the invitation today. You can invite them again tomorrow.", "对方今天拒绝了邀请。明天可以再次邀请。", "رُفضت الدعوة اليوم. يمكنك الدعوة مجددًا غدًا.", "Undangan ditolak hari ini. Kamu bisa mengundang lagi besok.", "L'invitation a été refusée aujourd'hui. Tu pourras réinviter demain."],
+errSolo:["Hacen falta al menos dos personas en la canción", "You need at least two people in the song", "歌曲中至少需要两个人", "يلزم وجود شخصين على الأقل في الأغنية", "Perlu setidaknya dua orang di lagu ini", "Il faut au moins deux personnes dans la chanson"],
+recS:[" (mis hojas)", " (my sheets)", "（我的页）", " (أوراقي)", " (lembarku)", " (mes feuilles)"],
+recM:["Ya no estás en «{q}». Tus hojas ocultas están ahora en tus canciones.", "You're no longer in “{q}”. Your hidden sheets are now in your songs.", "你已不在「{q}」中。你的隐藏页已移到你的歌曲里。", "لم تعد في «{q}». أوراقك المخفية أصبحت في أغانيك.", "Kamu tidak lagi di “{q}”. Lembar tersembunyimu kini ada di lagumu.", "Tu n'es plus dans « {q} ». Tes feuilles masquées sont maintenant dans tes chansons."],
+ctaX:["Cuenta borrada", "Deleted account", "已删除的账号", "حساب محذوف", "Akun dihapus", "Compte supprimé"],
 title:["Colaboración privada","Private collaboration","私密合作","تعاون خاص","Kolaborasi pribadi","Collaboration privée"],
 invite:["Invitar a colaborar","Invite to collaborate","邀请合作","دعوة للتعاون","Undang berkolaborasi","Inviter à collaborer"],
 invT:["Invitar a colaborar en privado","Invite to a private collaboration","邀请私密合作","دعوة لتعاون خاص","Undang kolaborasi pribadi","Inviter à une collaboration privée"],
-invNote:["Solo vosotros dos veréis esta canción. No aparecerá en Explorar, duelos ni perfiles. Hasta que acepte, no verá la letra.","Only the two of you will see this song. It won't appear in Explore, duels or profiles. Until they accept, they won't see the lyrics.","只有你们两人能看到这首歌。它不会出现在探索、决斗或个人主页中。在对方接受之前，他们看不到歌词。","ستريان هذه الأغنية أنتما الاثنان فقط. لن تظهر في الاستكشاف أو المبارزات أو الملفات. ولن يرى كلماتها قبل أن يقبل.","Hanya kalian berdua yang melihat lagu ini. Tidak akan muncul di Jelajahi, duel, atau profil. Sebelum menerima, ia tidak melihat liriknya.","Vous seuls verrez cette chanson. Elle n'apparaîtra ni dans Explorer, ni dans les duels, ni sur les profils. Avant d'accepter, l'autre ne verra pas les paroles."],
+invNote:["Solo quien esté en la canción podrá verla. No aparecerá en Explorar, duelos ni perfiles. Nadie ve la letra hasta que acepta.", "Only the people in the song can see it. It won't appear in Explore, duels or profiles. Nobody sees the lyrics until they accept.", "只有歌曲成员能看到它。它不会出现在探索、对决或个人主页中。接受邀请前无人能看到歌词。", "لن يراها إلا من يشارك في الأغنية. لن تظهر في الاستكشاف أو المبارزات أو الملفات. ولا يرى أحد الكلمات قبل القبول.", "Hanya orang di lagu ini yang bisa melihatnya. Tidak muncul di Jelajahi, duel, atau profil. Tak ada yang melihat lirik sebelum menerima.", "Seules les personnes de la chanson peuvent la voir. Elle n'apparaît ni dans Explorer, ni dans les duels, ni sur les profils. Personne ne voit les paroles avant d'accepter."],
 searchPh:["Busca por nombre o @usuario","Search by name or @username","按名字或 @用户名搜索","ابحث بالاسم أو @اسم المستخدم","Cari nama atau @username","Chercher par nom ou @pseudo"],
 searching:["Buscando…","Searching…","搜索中…","جارٍ البحث…","Mencari…","Recherche…"],
 cancel:["Cancelar","Cancel","取消","إلغاء","Batal","Annuler"],
@@ -12071,7 +12114,7 @@ invitesT:["Invitaciones","Invitations","邀请","الدعوات","Undangan","Inv
 invFrom:["te invita a colaborar en esta canción","invites you to collaborate on this song","邀请你合作这首歌","يدعوك للتعاون في هذه الأغنية","mengundangmu berkolaborasi di lagu ini","t'invite à collaborer sur cette chanson"],
 accept:["Aceptar","Accept","接受","قبول","Terima","Accepter"],
 decline:["Rechazar","Decline","拒绝","رفض","Tolak","Refuser"],
-accepted:["Ya compartís esta canción. Está en tu Biblioteca.","You now share this song. It's in your Library.","你们已共享这首歌。它在你的资料库里。","أصبحتما تتشاركان هذه الأغنية. إنها في مكتبتك.","Kalian kini berbagi lagu ini. Ada di Perpustakaanmu.","Vous partagez maintenant cette chanson. Elle est dans ta Bibliothèque."],
+accepted:["Ya estás en la canción. La tienes en tu Biblioteca.", "You're in the song now. It's in your Library.", "你已加入这首歌。它在你的资料库里。", "أنت الآن في الأغنية. تجدها في مكتبتك.", "Kamu sudah masuk ke lagu ini. Ada di Perpustakaanmu.", "Tu es dans la chanson. Elle est dans ta Bibliothèque."],
 declined:["Invitación rechazada","Invitation declined","已拒绝邀请","رُفضت الدعوة","Undangan ditolak","Invitation refusée"],
 sharedT:["Colaboraciones privadas","Private collaborations","私密合作","التعاونات الخاصة","Kolaborasi pribadi","Collaborations privées"],
 with:["con","with","与","مع","dengan","avec"],
@@ -12089,12 +12132,12 @@ waitingYes:["Esperando el sí de","Waiting for approval from","等待批准：",
 published:["Publicada","Published","已发布","منشورة","Terbit","Publiée"],
 unpub:["Retirar de público","Remove from public","取消公开","إزالة من العلن","Hapus dari publik","Retirer du public"],
 unpubQ:["¿Retirar esta canción de público? Dejará de verse en perfiles y en Explorar. La colaboración privada sigue.","Remove this song from public? It will stop showing in profiles and Explore. The private collaboration continues.","取消这首歌的公开？它将不再出现在主页和探索中。私密合作继续。","إزالة هذه الأغنية من العلن؟ ستتوقف عن الظهور في الملفات والاستكشاف. التعاون الخاص يستمر.","Hapus lagu ini dari publik? Lagu tidak akan tampil di profil dan Jelajahi. Kolaborasi pribadi berlanjut.","Retirer cette chanson du public ? Elle ne s'affichera plus sur les profils ni dans Explorer. La collaboration privée continue."],
-pubDone:["Canción publicada con crédito para los dos","Song published with credit for both","歌曲已发布，双方均有署名","نُشرت الأغنية مع ذكر الاثنين","Lagu terbit dengan kredit untuk berdua","Chanson publiée avec le crédit pour vous deux"],
-pubNote:["Publicar necesita el sí de los dos. Al publicar, la canción llevará vuestro crédito: los dos nombres.","Publishing needs both of you to say yes. The published song will credit both names.","发布需要双方同意。发布后歌曲将署名两人。","النشر يحتاج موافقة الاثنين. ستحمل الأغنية اسمَيكما.","Menerbitkan butuh persetujuan berdua. Lagu akan mencantumkan nama kalian berdua.","Publier demande le oui des deux. La chanson créditera vos deux noms."],
+pubDone:["Canción publicada con todos los autores", "Song published with all its authors", "歌曲已发布，所有作者均已署名", "نُشرت الأغنية بأسماء كل المؤلفين", "Lagu terbit dengan semua penulisnya", "Chanson publiée avec tous ses auteurs"],
+pubNote:["Para publicarla tenéis que aceptar todos, y todos saldréis como autores. Las hojas ocultas no se publican.", "Everyone has to accept before it's published, and everyone is credited as an author. Hidden sheets aren't published.", "发布需所有人同意，所有人都会署名为作者。隐藏的页不会发布。", "يجب أن يوافق الجميع قبل النشر، ويظهر الجميع كمؤلفين. الأوراق المخفية لا تُنشر.", "Semua harus setuju sebelum terbit, dan semua tercantum sebagai penulis. Lembar tersembunyi tidak diterbitkan.", "Tout le monde doit accepter avant la publication, et tout le monde est crédité. Les feuilles masquées ne sont pas publiées."],
 noBeats:["En esta versión compartís solo la letra: los beats y audios siguen siendo de cada uno.","In this version you share only the lyrics: beats and audios stay personal.","此版本仅共享歌词：节拍和音频仍归个人。","في هذا الإصدار تتشاركان الكلمات فقط: الإيقاعات والصوتيات تبقى شخصية.","Di versi ini kalian hanya berbagi lirik: beat dan audio tetap pribadi.","Dans cette version, vous partagez seulement les paroles : beats et audios restent personnels."],
 end:["Terminar colaboración","End collaboration","结束合作","إنهاء التعاون","Akhiri kolaborasi","Terminer la collaboration"],
-endGuest:["Dejarás de ver esta canción. El dueño conserva su copia.","You'll stop seeing this song. The owner keeps their copy.","你将看不到这首歌。所有者保留其副本。","ستتوقف عن رؤية هذه الأغنية. يحتفظ المالك بنسخته.","Kamu tidak akan melihat lagu ini lagi. Pemilik menyimpan salinannya.","Tu ne verras plus cette chanson. Le propriétaire garde sa copie."],
-endOwner:["Dejará de ver esta canción. Tu copia se queda contigo.","They'll stop seeing this song. Your copy stays with you.","对方将看不到这首歌。你的副本保留在你这里。","سيتوقف عن رؤية هذه الأغنية. نسختك تبقى معك.","Ia tidak akan melihat lagu ini lagi. Salinanmu tetap milikmu.","L'autre ne verra plus cette chanson. Ta copie reste à toi."],
+endGuest:["Dejarás de ver esta canción. Lo que has escrito se queda en ella, con tu nombre.", "You'll stop seeing this song. What you wrote stays in it, under your name.", "你将看不到这首歌。你写的内容会保留在歌中并署你的名字。", "لن ترى هذه الأغنية بعد ذلك. ما كتبته يبقى فيها باسمك.", "Kamu tidak akan melihat lagu ini lagi. Yang kamu tulis tetap di sana atas namamu.", "Tu ne verras plus cette chanson. Ce que tu as écrit y reste, à ton nom."],
+endOwner:["Se termina para todos: dejarán de ver la canción. Tu copia se queda contigo.", "It ends for everyone: they'll stop seeing the song. Your copy stays with you.", "将对所有人结束：他们将看不到这首歌。你的副本会保留。", "ينتهي للجميع: لن يروا الأغنية بعد ذلك. نسختك تبقى معك.", "Berakhir untuk semua: mereka tidak akan melihat lagu ini lagi. Salinanmu tetap ada.", "Elle se termine pour tout le monde : les autres ne verront plus la chanson. Ta copie reste à toi."],
 endCopy:["Guardar copia y terminar","Save a copy and end","保存副本并结束","حفظ نسخة وإنهاء","Simpan salinan dan akhiri","Garder une copie et terminer"],
 endNoCopy:["Terminar sin copia","End without a copy","不保存直接结束","إنهاء دون نسخة","Akhiri tanpa salinan","Terminer sans copie"],
 ended:["Colaboración terminada","Collaboration ended","合作已结束","انتهى التعاون","Kolaborasi berakhir","Collaboration terminée"],
@@ -12104,7 +12147,7 @@ copied:["Copia guardada en tus canciones","Copy saved to your songs","副本已�
 copySuf:[" (copia)"," (copy)","（副本）"," (نسخة)"," (salinan)"," (copie)"],
 delEnded:["Borrar esta copia","Delete this copy","删除此副本","حذف هذه النسخة","Hapus salinan ini","Supprimer cette copie"],
 cancelInv:["Cancelar invitación","Cancel invitation","取消邀请","إلغاء الدعوة","Batalkan undangan","Annuler l'invitation"],
-cancelQ:["¿Cancelar esta invitación? Todavía no ha visto la letra.","Cancel this invitation? They haven't seen the lyrics yet.","取消此邀请？对方还没看到歌词。","إلغاء هذه الدعوة؟ لم يرَ الكلمات بعد.","Batalkan undangan ini? Ia belum melihat liriknya.","Annuler cette invitation ? L'autre n'a pas encore vu les paroles."],
+cancelQ:["¿Cancelar la invitación? Nadie ha visto todavía la letra.", "Cancel the invitation? Nobody has seen the lyrics yet.", "取消邀请？还没有人看到歌词。", "إلغاء الدعوة؟ لم يرَ أحد الكلمات بعد.", "Batalkan undangan? Belum ada yang melihat liriknya.", "Annuler l'invitation ? Personne n'a encore vu les paroles."],
 slideEnd:["Desliza para terminar","Slide to end","滑动结束","اسحب للإنهاء","Geser untuk mengakhiri","Glisser pour terminer"],
 slideCancel:["Desliza para cancelar","Slide to cancel","滑动取消","اسحب للإلغاء","Geser untuk membatalkan","Glisser pour annuler"],
 slideKeep:["Quedarme","Keep it","保留","البقاء","Tetap","Rester"],
@@ -12113,31 +12156,31 @@ empty:["Aún no tienes colaboraciones privadas. Invita a un artista desde una de
 saving:["Guardando…","Saving…","保存中…","جارٍ الحفظ…","Menyimpan…","Enregistrement…"],
 offl:["Sin conexión: se guardará al volver","Offline: it will be saved when you’re back","离线：恢复连接后保存","بلا اتصال: سيُحفظ عند العودة","Offline: akan disimpan saat kembali","Hors ligne : enregistré à ton retour"],
 theirs:["Cambios nuevos","New changes","有新改动","تغييرات جديدة","Ada perubahan","Du nouveau"],
-both:["Habéis cambiado la misma línea a la vez. Están las dos versiones: dejad la que queráis.","You both changed the same line at once. Both versions are there: keep the one you want.","你们同时修改了同一行。两个版本都保留了，请选择其一。","غيّرتما السطر نفسه في الوقت ذاته. النسختان موجودتان، فاحتفظا بما تريدان.","Kalian mengubah baris yang sama bersamaan. Kedua versi ada: simpan yang diinginkan.","Vous avez changé la même ligne en même temps. Les deux versions y sont : gardez celle que vous voulez."],
+both:["Habéis cambiado la misma línea a la vez. Están las dos versiones: dejad la que queráis.", "Two of you changed the same line at once. Both versions are there: keep the one you want.", "有两人同时修改了同一行。两个版本都保留了，请选择其一。", "غيّر اثنان منكم السطر نفسه في الوقت ذاته. النسختان موجودتان، فاحتفظوا بما تريدون.", "Dua orang mengubah baris yang sama bersamaan. Kedua versi ada: simpan yang diinginkan.", "Deux personnes ont changé la même ligne en même temps. Les deux versions y sont : gardez celle que vous voulez."],
 saved:["Guardado","Saved","已保存","تم الحفظ","Tersimpan","Enregistré"],
 gone:["Esta colaboración ya no está disponible","This collaboration is no longer available","此合作已不可用","لم يعد هذا التعاون متاحًا","Kolaborasi ini tidak lagi tersedia","Cette collaboration n'est plus disponible"],
 errListener:["Las cuentas oyente no pueden colaborar en canciones","Listener accounts can't collaborate on songs","听众账号不能合作歌曲","حسابات المستمعين لا يمكنها التعاون في الأغاني","Akun pendengar tidak bisa berkolaborasi lagu","Les comptes auditeurs ne peuvent pas collaborer"],
-errBlocked:["No podéis invitaros: hay un bloqueo entre vosotros","You can't invite each other: one of you blocked the other","你们无法互相邀请：存在屏蔽","لا يمكنكما دعوة بعضكما: يوجد حظر","Kalian tidak bisa saling mengundang: ada pemblokiran","Vous ne pouvez pas vous inviter : il y a un blocage"],
+errBlocked:["No se puede añadir a esa persona: hay un bloqueo con alguien de la canción", "That person can't be added: there's a block with someone in the song", "无法添加对方：与歌曲中的某人存在屏蔽", "لا يمكن إضافة هذا الشخص: يوجد حظر مع أحد المشاركين في الأغنية", "Orang itu tidak bisa ditambahkan: ada pemblokiran dengan seseorang di lagu ini", "Impossible d'ajouter cette personne : il y a un blocage avec quelqu'un de la chanson"],
 errSelf:["No puedes invitarte a ti mismo","You can't invite yourself","不能邀请自己","لا يمكنك دعوة نفسك","Kamu tidak bisa mengundang dirimu","Tu ne peux pas t'inviter toi-même"],
 errArtist:["Esa persona no es un artista público","That person isn't a public artist","对方不是公开艺人","هذا الشخص ليس فنانًا عامًا","Orang itu bukan artis publik","Cette personne n'est pas un artiste public"],
 errMany:["Tienes demasiadas invitaciones pendientes","Too many pending invitations","待处理邀请过多","لديك دعوات معلّقة كثيرة","Terlalu banyak undangan tertunda","Trop d'invitations en attente"],
 errBig:["La canción es demasiado grande para compartirla","The song is too large to share","歌曲太大，无法分享","الأغنية كبيرة جدًا للمشاركة","Lagu terlalu besar untuk dibagikan","La chanson est trop grande pour être partagée"],
-errDup:["Ya tienes una colaboración en curso con esa persona","You already have a collaboration going with that person","你已经与该用户有正在进行的合作","لديك تعاون جارٍ مع هذا الشخص","Kamu sudah punya kolaborasi berjalan dengan orang itu","Tu as déjà une collaboration en cours avec cette personne"],
+errDup:["Esa persona ya está en la canción", "That person is already in the song", "对方已在这首歌中", "هذا الشخص موجود في الأغنية بالفعل", "Orang itu sudah ada di lagu ini", "Cette personne est déjà dans la chanson"],
 errEmpty:["Escribe algo en la canción antes de publicarla","Write something in the song before publishing","发布前先写点内容","اكتب شيئًا في الأغنية قبل نشرها","Tulis sesuatu dulu sebelum menerbitkan","Écris quelque chose avant de publier"],
 errGen:["No se pudo completar. Inténtalo otra vez.","Couldn't complete that. Try again.","未能完成。请重试。","تعذّر الإتمام. حاول مجددًا.","Tidak berhasil. Coba lagi.","Impossible de terminer. Réessaie."],
 k_invite:["te invita a colaborar en privado","invites you to a private collaboration","邀请你私密合作","يدعوك لتعاون خاص","mengundangmu kolaborasi pribadi","t'invite à une collaboration privée"],
 k_accept:["aceptó colaborar contigo","accepted your collaboration","接受了与你的合作","قبل التعاون معك","menerima kolaborasimu","a accepté ta collaboration"],
 k_decline:["rechazó la colaboración","declined the collaboration","拒绝了合作","رفض التعاون","menolak kolaborasi","a refusé la collaboration"],
-k_publish:["propone publicar vuestra canción","proposes publishing your song","提议发布你们的歌曲","يقترح نشر أغنيتكما","mengusulkan menerbitkan lagu kalian","propose de publier votre chanson"],
-k_published:["Vuestra canción ya está publicada","Your song is now published","你们的歌曲已发布","أغنيتكما منشورة الآن","Lagu kalian sudah terbit","Votre chanson est publiée"],
+k_publish:["propone publicar vuestra canción", "proposes publishing your song", "提议发布你们的歌曲", "يقترح نشر أغنيتكم", "mengusulkan menerbitkan lagu kalian", "propose de publier votre chanson"],
+k_published:["Vuestra canción ya está publicada", "Your song is now published", "你们的歌曲已发布", "أغنيتكم منشورة الآن", "Lagu kalian sudah terbit", "Votre chanson est publiée"],
 k_preject:["prefiere no publicar por ahora","prefers not to publish for now","暂时不想发布","يفضّل عدم النشر الآن","memilih belum menerbitkan","préfère ne pas publier pour l'instant"],
 k_unpub:["retiró la canción de público","removed the song from public","已取消歌曲公开","أزال الأغنية من العلن","menghapus lagu dari publik","a retiré la chanson du public"],
 agreeT:["Acuerdo de colaboración privada","Private collaboration agreement","私密合作协议","اتفاق التعاون الخاص","Perjanjian kolaborasi pribadi","Accord de collaboration privée"],
-agreeIntro:["Entre el artista que invita y el artista invitado, para esta canción y su pista asociada:","Between the inviting artist and the invited artist, for this song and its associated track:","邀请方与受邀艺人之间，就本歌曲及其关联音轨约定如下：","بين الفنان الداعي والفنان المدعو، بشأن هذه الأغنية ومقطعها المرتبط:","Antara artis pengundang dan artis undangan, untuk lagu ini dan trek terkaitnya:","Entre l'artiste qui invite et l'artiste invité, pour cette chanson et sa piste associée :"],
+agreeIntro:["Entre todos los artistas de esta canción, para la canción y su pista asociada:", "Between all the artists in this song, for the song and its associated track:", "本歌曲的所有艺人之间，就本歌曲及其关联音轨约定如下：", "بين جميع فناني هذه الأغنية، بشأن الأغنية ومقطعها المرتبط:", "Antara semua artis di lagu ini, untuk lagu dan trek terkaitnya:", "Entre tous les artistes de cette chanson, pour la chanson et sa piste associée :"],
 agree1:["Uso exclusivo. La pista se escucha y se trabaja únicamente dentro de esta colaboración.","Exclusive use. The track is listened to and worked on only within this collaboration.","专属使用。音轨仅在本合作内聆听和使用。","استخدام حصري. يُستمع إلى المقطع ويُعمل عليه داخل هذا التعاون فقط.","Penggunaan eksklusif. Trek hanya didengarkan dan dikerjakan dalam kolaborasi ini.","Usage exclusif. La piste s'écoute et se travaille uniquement dans cette collaboration."],
 agree2:["Confidencialidad. No se copiará, no se guardará para otro fin y no se compartirá ni filtrará a terceros.","Confidentiality. It will not be copied, kept for another purpose, shared or leaked to third parties.","保密。不得复制、另作他用、分享或泄露给第三方。","السرية. لن يُنسخ ولن يُحتفظ به لغرض آخر ولن يُشارك أو يُسرَّب إلى أطراف ثالثة.","Kerahasiaan. Tidak akan disalin, disimpan untuk tujuan lain, dibagikan atau dibocorkan ke pihak ketiga.","Confidentialité. Elle ne sera ni copiée, ni conservée pour un autre usage, ni partagée ou divulguée à des tiers."],
-agree3:["Sin uso externo. Ninguna de las partes publicará ni explotará la pista o la canción fuera de esta colaboración sin el acuerdo de ambas.","No external use. Neither party will publish or exploit the track or the song outside this collaboration without both parties' agreement.","禁止外部使用。未经双方同意，任何一方不得在本合作之外发布或利用音轨或歌曲。","لا استخدام خارجي. لن ينشر أي طرف المقطع أو الأغنية أو يستغلهما خارج هذا التعاون دون اتفاق الطرفين.","Tanpa penggunaan eksternal. Tidak ada pihak yang menerbitkan atau memanfaatkan trek atau lagu di luar kolaborasi ini tanpa persetujuan keduanya.","Aucun usage externe. Aucune partie ne publiera ni n'exploitera la piste ou la chanson hors de cette collaboration sans l'accord des deux."],
-agree4:["Crédito compartido. Si la canción se publica, llevará el crédito de ambos artistas.","Shared credit. If the song is published, it will credit both artists.","共享署名。如歌曲发布，将署名两位艺人。","اعتماد مشترك. إذا نُشرت الأغنية فستحمل اسم الفنانين معًا.","Kredit bersama. Jika lagu diterbitkan, akan mencantumkan kredit kedua artis.","Crédit partagé. Si la chanson est publiée, elle créditera les deux artistes."],
+agree3:["Sin uso externo. Nadie publicará ni explotará la pista o la canción fuera de esta colaboración sin el acuerdo de todos.", "No external use. Nobody will publish or exploit the track or the song outside this collaboration without everyone's agreement.", "禁止外部使用。未经所有人同意，任何人不得在本合作之外发布或利用音轨或歌曲。", "لا استخدام خارجي. لن ينشر أحد المقطع أو الأغنية أو يستغلهما خارج هذا التعاون دون موافقة الجميع.", "Tanpa penggunaan eksternal. Tidak ada yang menerbitkan atau memanfaatkan trek atau lagu di luar kolaborasi ini tanpa persetujuan semua.", "Aucun usage externe. Personne ne publiera ni n'exploitera la piste ou la chanson hors de cette collaboration sans l'accord de tous."],
+agree4:["Crédito compartido. Si la canción se publica, llevará el nombre de todos.", "Shared credit. If the song is published, it will credit everyone.", "共享署名。如歌曲发布，将署上所有人的名字。", "اعتماد مشترك. إذا نُشرت الأغنية فستحمل أسماء الجميع.", "Kredit bersama. Jika lagu diterbitkan, semua nama akan dicantumkan.", "Crédit partagé. Si la chanson est publiée, elle portera le nom de tous."],
 agreeCheck:["He leído y acepto este acuerdo.","I have read and accept this agreement.","我已阅读并接受本协议。","قرأت هذا الاتفاق وأقبله.","Saya telah membaca dan menerima perjanjian ini.","J'ai lu et j'accepte cet accord."],
 agreeDone:["Acuerdo aceptado","Agreement accepted","协议已接受","تم قبول الاتفاق","Perjanjian diterima","Accord accepté"],
 agreeNeed:["Marca la casilla del acuerdo para aceptar y escuchar la pista.","Tick the agreement box to accept and listen to the track.","勾选协议框以接受并聆听音轨。","ضع علامة في مربع الاتفاق للقبول والاستماع إلى المقطع.","Centang kotak perjanjian untuk menerima dan mendengarkan trek.","Coche la case de l'accord pour accepter et écouter la piste."],
@@ -12150,9 +12193,9 @@ trackFwd:["Avanzar 10 segundos","Forward 10 seconds","前进 10 秒","تقديم
 trackShare:["Compartir pista asociada","Share the associated track","分享关联音轨","مشاركة المقطع المرتبط","Bagikan trek terkait","Partager la piste associée"],
 trackChange:["Cambiar pista","Change track","更换音轨","تغيير المقطع","Ganti trek","Changer de piste"],
 trackRemove:["Retirar pista","Remove track","移除音轨","إزالة المقطع","Hapus trek","Retirer la piste"],
-trackNone:["Aún no hay pista asociada. Compártela para que pueda escucharla aquí, solo dentro de esta colaboración.","No associated track yet. Share it so they can listen here, only within this collaboration.","尚无关联音轨。分享后对方可在此聆听，仅限本合作。","لا يوجد مقطع مرتبط بعد. شاركه ليستمع إليه هنا، داخل هذا التعاون فقط.","Belum ada trek terkait. Bagikan agar ia bisa mendengarkannya di sini, hanya dalam kolaborasi ini.","Aucune piste associée pour l'instant. Partage-la pour qu'il puisse l'écouter ici, uniquement dans cette collaboration."],
+trackNone:["Aún no hay pista asociada. Compártela para que el grupo la escuche aquí, solo dentro de esta colaboración.", "No associated track yet. Share it so the group can listen here, only within this collaboration.", "尚无关联音轨。分享后成员可在此聆听，仅限本合作。", "لا يوجد مقطع مرتبط بعد. شاركه ليستمع إليه المشاركون هنا، داخل هذا التعاون فقط.", "Belum ada trek terkait. Bagikan agar grup bisa mendengarkannya di sini, hanya dalam kolaborasi ini.", "Aucune piste associée pour l'instant. Partage-la pour que le groupe l'écoute ici, uniquement dans cette collaboration."],
 trackPick:["Elige la pista de tu biblioteca","Choose the track from your library","从你的资料库选择音轨","اختر المقطع من مكتبتك","Pilih trek dari perpustakaanmu","Choisis la piste dans ta bibliothèque"],
-trackShared:["Pista compartida. Solo podrá escucharla dentro de esta colaboración.","Track shared. They can only listen to it within this collaboration.","音轨已分享。对方只能在本合作内聆听。","تمت مشاركة المقطع. لن يستمع إليه إلا داخل هذا التعاون.","Trek dibagikan. Ia hanya bisa mendengarkannya dalam kolaborasi ini.","Piste partagée. Il ne pourra l'écouter que dans cette collaboration."],
+trackShared:["Pista compartida. Solo se puede escuchar dentro de esta colaboración.", "Track shared. It can only be played within this collaboration.", "音轨已分享，仅可在本合作内聆听。", "تمت مشاركة المقطع. لا يُسمع إلا داخل هذا التعاون.", "Trek dibagikan. Hanya bisa didengarkan dalam kolaborasi ini.", "Piste partagée. Elle ne s'écoute que dans cette collaboration."],
 trackDownload:["Descargar audio","Download audio","下载音频","تنزيل الصوت","Unduh audio","Télécharger l'audio"],
 trackReplaceT:["Sustituir el audio","Replace the audio","替换音频","استبدال الصوت","Ganti audio","Remplacer l'audio"],
 trackReplaceQ:["¿Quieres sustituir «{a}» por «{b}»? El nuevo ocupará el mismo puesto y «{a}» se eliminará para no tenerlo almacenado.","Replace “{a}” with “{b}”? The new one takes the same slot and “{a}” will be deleted so it is not kept stored.","用「{b}」替换「{a}」？新音频占用同一位置，「{a}」将被删除，不再存储。","استبدال «{a}» بـ«{b}»؟ سيأخذ الجديد المكان نفسه وسيُحذف «{a}» حتى لا يبقى مخزنًا.","Ganti “{a}” dengan “{b}”? Yang baru menempati tempat yang sama dan “{a}” akan dihapus agar tidak tersimpan.","Remplacer « {a} » par « {b} » ? Le nouveau prend la même place et « {a} » sera supprimé pour ne pas le garder stocké."],
@@ -12166,43 +12209,63 @@ const pct=k=>{const a=PCT[k];if(!a)return k;const i=S.lang|0;return a[i>=0&&i<6?
 const pcSigned=()=>typeof UID!=="undefined"&&!!UID&&typeof NSX!=="undefined"&&NSX!==":guest";
 const pcCli=()=>window.lyricSB||null;
 const pcOkPh=v=>v&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
-window.pcWith=h=>pct("with")+" @"+h;
+/* créditos públicos: una persona o todas las del grupo */
+window.pcWith=(h,co)=>{const a=Array.isArray(co)?co.map(x=>x&&x.h).filter(Boolean):[];return pct("with")+" "+pcLista((a.length?a:[h]).map(x=>"@"+x))};
+const pcLista=a=>a.length<4?a.join(", "):pct("masN").replace("{a}",a.slice(0,2).join(", ")).replace("{n}",a.length-2);
+/* --- El grupo --- quien participa tiene una letra (firma sus versos) que no cambia nunca, ni al salir */
+const pcYo=s=>s._pc.yo||(s._pc.owner_id===UID?"o":"g"),pcDe=(s,h)=>h.de||pcYo(s);
+const pcG=(s,e)=>(s._pc.gente||[]).filter(m=>e?m.estado===e:m.estado==="active"||m.estado==="pending");
+const pcNm=p=>p&&p.handle?"@"+p.handle:p&&p.name||pct("ctaX");
+const pcPor=(s,l)=>((s._pc.gente||[]).find(m=>m.letra===l)||{}).p||{},pcDeUid=(s,u)=>((s._pc.gente||[]).find(m=>u&&m.uid===u)||{}).p||{};
+const pcOtros=s=>{const a=pcG(s).filter(m=>m.uid!==UID);return a.length?a:(s._pc.gente||[]).filter(m=>m.uid!==UID)};
+const pcNoms=s=>pcLista(pcOtros(s).map(m=>pcNm(m.p)));
+/* en sitios estrechos: con dos personas, el nombre; con más, cuántas son */
+const pcCorto=s=>{const n=pcG(s,"active").length;return n>2?pct("nArt").replace("{n}",n):""};
+const PCCOL=["#8fb4c9","#a9bf8d","#cf9bab","#b5a4d2","#7fc0b2","#d5c48c","#b3bac2","#c7a58f"];
+/* un color por persona, el mismo en todos los móviles; el propio es siempre el ámbar */
+window.pcColor=(s,l)=>l&&l===pcYo(s)?"#e0a765":PCCOL[Math.max(0,"ogabcdefhijklmnpqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ".indexOf(l))%PCCOL.length];
+Object.assign(window,{pcYo,pcPor,pcDeUid,pcNm});
 const pcStrip=sheets=>(sheets||[]).map(sh=>({id:sh.id,type:sh.type||"lyric",text:sh.text||"",style:sh.style||{font:"Sans",size:20},fmt:sh.fmt||null}));
-/* con quién escribió cada línea (au), calculado contra lo último que había en el servidor */
-const pcAu=s=>{const yo=s._pc.owner_id===UID?"o":"g",todo=x=>x.split("\n").map(l=>l.trim()?yo:"-").join("");return pcStrip(s.sheets).map((h,i)=>{const z=s._b?(s._b.lyrics||[]).find(x=>x.id===h.id):null,au=!s._b?s.sheets[i].au:!z?todo(h.text):z.text===h.text?z.au:letra.autores(z.text,z.au,h.text,yo,letra.memo(h.id));if(au)h.au=au;return h})};
+/* con quién escribió cada línea (au), calculado contra lo último que había en el servidor. oc = hoja oculta: es solo mía y va por su lado */
+const pcBase=(s,h)=>h.oc?h._hb:s._b?(s._b.lyrics||[]).find(x=>x.id===h.id):null;window.pcBase=pcBase;
+const pcUna=(s,h)=>{const yo=pcYo(s),o=pcStrip([h])[0],z=pcBase(s,h),au=!s._b&&!h.oc?h.au:!z?o.text.split("\n").map(l=>l.trim()?yo:"-").join(""):z.text===o.text?z.au:letra.autores(z.text,z.au,o.text,yo,letra.memo(o.id));if(au)o.au=au;return o};
+const pcAu=s=>s.sheets.filter(h=>!h.oc).map(h=>pcUna(s,h));
 const pcLocAll=()=>{try{return JSON.parse(localStorage.getItem("lyricist-pc-local")||"{}")}catch(e){return{}}};
 const pcLocal=id=>pcLocAll()[id]||{};
 function pcSaveLocal(s){try{const all=pcLocAll();all[s.id]={beats:s.beats||[null,null,null],takes:s.takes||[]};localStorage.setItem("lyricist-pc-local",JSON.stringify(all))}catch(e){}}
 function pcDropLocal(id){try{const all=pcLocAll();delete all[id];localStorage.setItem("lyricist-pc-local",JSON.stringify(all))}catch(e){}}
 window.pcSaveLocal=pcSaveLocal;
-function pcMap(r,p){
-  const other=p||{handle:"",name:"",photo:""};
+function pcMap(r){
+  const gente=(r._g||[]).map(m=>({uid:m.user_id,letra:m.letra,estado:m.estado,inv:m.invitado_por,acuerdo:m.acuerdo_at,si:m.si,p:(m.user_id===UID?Object.assign({},S.artist||{},PC._pf[UID]||{}):PC._pf[m.user_id])||{}})),yo=gente.find(m=>m.uid===UID),ot=gente.filter(m=>m.uid!==UID),other=((ot.find(m=>m.estado==="active")||ot.find(m=>m.estado==="pending")||ot[0]||{}).p)||{handle:"",name:"",photo:""};
   const lyr=(Array.isArray(r.lyrics)&&r.lyrics.length?r.lyrics:[{id:"s1",type:"lyric",text:"",style:{font:"Sans",size:20}}]);
   const loc=pcLocal(r.id);
-  const n={id:r.id,_pc:{owner_id:r.owner_id,guest_id:r.guest_id,at:r.updated_at||null,status:r.status,publish_requested_by:r.publish_requested_by||null,published_song_id:r.published_song_id||null,last_editor:r.last_editor||null,track_path:r.track_path||null,track_name:r.track_name||null,track_mime:r.track_mime||null,track_by:r.track_by||null,agreement_at:r.agreement_at||null,other},
+  const n={id:r.id,_pc:{owner_id:r.owner_id,guest_id:r.guest_id,at:r.updated_at||null,status:r.status,publish_requested_by:r.publish_requested_by||null,published_song_id:r.published_song_id||null,last_editor:r.last_editor||null,track_path:r.track_path||null,track_name:r.track_name||null,track_mime:r.track_mime||null,track_by:r.track_by||null,agreement_at:yo&&yo.acuerdo||null,huella:r.huella||null,ocultas:r.ocultas||[],gente,yo:yo?yo.letra:"",other},
     title:r.title||"",color:r.color||"",folder:"",beats:Array.isArray(loc.beats)?loc.beats:[null,null,null],takes:Array.isArray(loc.takes)?loc.takes:[],
-    sheets:lyr.map(sh=>({id:sh.id||uid(),type:sh.type||"lyric",text:sh.text||"",style:sh.style||{font:"Sans",size:20},fmt:sh.fmt||null,au:typeof sh.au==="string"?sh.au:"",ver:[]})),
+    sheets:lyr.map(sh=>({id:sh.id||uid(),type:sh.type||"lyric",text:sh.text||"",style:sh.style||{font:"Sans",size:20},fmt:sh.fmt||null,au:typeof sh.au==="string"?sh.au:"",de:sh.de||"o",ver:[]})),
     info:Object.assign({status:1},r.info||{}),updated:Date.parse(r.updated_at)||Date.now()};
-  n._b=pcDoc(n);return n;
+  n._b=pcDoc(n);
+  /* mis hojas ocultas, en su sitio entre las visibles */
+  const L=n.sheets.map((h,i)=>[i,h]);(r._oc||[]).forEach(o=>{const d=o.datos||{},h={id:o.hoja,type:d.type||"lyric",text:d.text||"",style:d.style||{font:"Sans",size:20},fmt:d.fmt||null,au:d.au||"",de:n._pc.yo,oc:1,_hat:o.updated_at,ver:[]};h._hb=pcStrip([h])[0];if(h.au)h._hb.au=h.au;L.push([o.pos-.5,h])});
+  n.sheets=L.sort((a,b)=>a[0]-b[0]).map(x=>x[1]);return n;
 }
-/* --- Dos personas sobre la misma letra ---
+/* --- Varias personas sobre la misma letra ---
    s._b es lo último que la app y el servidor tenían en común. Solo se guarda si nadie ha guardado antes (updated_at igual); si no,
    se trae lo de la otra persona, se junta línea a línea (letra.mezcla) y se vuelve a intentar. Lo que aún no ha llegado al
    servidor se conserva en el dispositivo, así que cerrar la app o quedarse sin conexión no lo pierde. */
-const pcCOLS="id,owner_id,guest_id,title,lyrics,info,color,status,publish_requested_by,published_song_id,last_editor,track_path,track_name,track_mime,track_by,agreement_at,updated_at";
+const pcCOLS="id,owner_id,title,lyrics,info,color,status,publish_requested_by,published_song_id,last_editor,track_path,track_name,track_mime,track_by,updated_at,huella,ocultas",pcGCOL="collab_id,user_id,letra,estado,invitado_por,acuerdo_at,si",pcOCOL="collab_id,hoja,titulo,pos,datos,updated_at";
 const pcEst=v=>JSON.stringify(v===undefined?null:v,(k,x)=>x&&typeof x==="object"&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,q)=>(o[q]=x[q],o),{}):x);
 const pcDoc=s=>JSON.parse(JSON.stringify({title:(s.title||"").slice(0,120),lyrics:pcAu(s),info:s.info||{},color:s.color||null}));
-const pcSucia=s=>!!s._b&&pcEst(pcDoc(s))!==pcEst(s._b);
+const pcSuciaL=s=>!!s._b&&pcEst(pcDoc(s))!==pcEst(s._b),pcOcS=s=>s.sheets.filter(h=>h.oc&&pcEst(pcUna(s,h))!==pcEst(h._hb)),pcSucia=s=>pcSuciaL(s)||pcOcS(s).length>0;
 const pcPend=()=>{try{return JSON.parse(localStorage.getItem("lyricist-pc-pend")||"{}")}catch(e){return{}}};
-function pcPendPon(s){try{const a=pcPend();if(pcSucia(s))a[s.id]={u:UID,at:s._pc.at,b:s._b,d:pcDoc(s)};else if(a[s.id])delete a[s.id];else return;localStorage.setItem("lyricist-pc-pend",JSON.stringify(a))}catch(e){}}
+function pcPendPon(s){try{const a=pcPend();if(pcSucia(s))a[s.id]={u:UID,at:s._pc.at,b:s._b,d:pcDoc(s),o:pcOcS(s).map(h=>({h:pcUna(s,h),b:h._hb,at:h._hat}))};else if(a[s.id])delete a[s.id];else return;localStorage.setItem("lyricist-pc-pend",JSON.stringify(a))}catch(e){}}
 /* lo del servidor (r) entra en la canción abierta (s) sin perder lo escrito aquí */
 function pcRebase(s,r){
-  const nu=pcMap(r,s._pc.other),b=s._b||nu._b,T=nu._b,M=pcDoc(s);let doble=false,cambia=false;
+  const nu=pcMap(r),b=s._b||nu._b,T=nu._b,M=pcDoc(s);let doble=false,cambia=false;
   const tres=(k,m,t,z)=>pcEst(m)===pcEst(z)?t:m;
   s.title=tres("title",M.title,T.title,b.title)||"";s.color=tres("color",M.color,T.color,b.color)||"";
   {const inf={};new Set([...Object.keys(M.info),...Object.keys(T.info)]).forEach(k=>{let v;if(k==="notes"&&[M,T].every(x=>typeof x.info[k]==="string")){const z=letra.mezcla(String((b.info||{})[k]||""),M.info[k],T.info[k]);v=z.texto}else v=tres(k,M.info[k],T.info[k],(b.info||{})[k]);if(v!==undefined)inf[k]=v});s.info=inf}
   const ab=V.name==="song"&&V.id===s.id&&song()===s,act=ab&&sheet(),bh=id=>(b.lyrics||[]).find(x=>x.id===id),th=id=>nu.sheets.find(x=>x.id===id),out=[];
-  const uno=(h,q)=>{const z=bh(h.id)||{text:"",fmt:null,style:q.style,type:q.type},de=h.text;
+  const uno=(h,q)=>{const z=(h.oc?h._hb:bh(h.id))||{text:"",fmt:null,style:q.style,type:q.type},de=h.text;
     if(pcEst(h.style)===pcEst(z.style))h.style=q.style;if(h.type===z.type)h.type=q.type;
     const mf=pcEst(h.fmt)!==pcEst(z.fmt),x=letra.mezcla(z.text,de,q.text);doble=doble||x.doble;
     const f=mf?fmtMove(h.fmt||[],de,x.texto):x.texto===q.text?q.fmt:fmtMove(q.fmt||[],q.text,x.texto);
@@ -12211,12 +12274,17 @@ function pcRebase(s,r){
     const H=UH[h.id],mv=(j,t0,t1)=>JSON.stringify(fmtNorm(fmtMove(JSON.parse(j||"[]"),t0,t1),t1.length)||[]);
     h.text=x.texto;h.fmt=f?fmtNorm(f,x.texto.length):f;
     if(H&&H.cur===de&&x.texto!==de){[H.u,H.uf]=letra.pasos(H.u,H.uf,de,x.texto,mv);[H.r,H.rf]=letra.pasos(H.r,H.rf,de,x.texto,mv);H.cur=x.texto;H.cf=JSON.stringify(h.fmt||[]);H.t=0}
-    FT[h.id]=x.texto;return h};
-  nu.sheets.forEach(q=>{const h=s.sheets.find(x=>x.id===q.id);if(h)out.push(uno(h,q));else{const z=bh(q.id);if(!z||pcEst(pcStrip([z])[0])!==pcEst(pcStrip([q])[0])){out.push(q);cambia=true}}});
-  s.sheets.forEach((h,i)=>{if(th(h.id))return;const z=bh(h.id);if(!z||z.text!==h.text)out.splice(Math.min(i,out.length),0,h);else{cambia=true;try{histDe(s.id,h,h.text)}catch(e){}}});
+    FT[h.id]=x.texto;h.de=q.de;h.oc=q.oc;h._hb=q._hb;h._hat=q._hat;return h};
+  nu.sheets.forEach(q=>{const h=s.sheets.find(x=>x.id===q.id);if(h)out.push(uno(h,q));else{const z=!q.oc&&bh(q.id);if(!z||pcEst(pcStrip([z])[0])!==pcEst(pcStrip([q])[0])){out.push(q);cambia=true}}});
+  const tapa=id=>(r.ocultas||[]).find(o=>o.id===id);let fuera=null;
+  s.sheets.forEach((h,i)=>{if(th(h.id))return;
+    if(h.oc){if(!r._oc)out.splice(Math.min(i,out.length),0,h);else{cambia=true;if(h.text!==h._hb.text)try{histDe(s.id,h,h.text)}catch(e){}}return}
+    /* quien la añadió la ha ocultado: aquí deja de estar. Si había algo sin guardar, queda en el historial de este dispositivo */
+    if(tapa(h.id)){cambia=true;if(h===act)fuera=tapa(h.id).de;const q=bh(h.id);if(!q||q.text!==h.text)try{histDe(s.id,h,h.text)}catch(e){}return}
+    const z=bh(h.id);if(!z||z.text!==h.text)out.splice(Math.min(i,out.length),0,h);else{cambia=true;try{histDe(s.id,h,h.text)}catch(e){}}});
   if(out.length)s.sheets=out;
-  Object.assign(s._pc,nu._pc,{other:s._pc.other});s._b=T;s.updated=nu.updated;
-  if(ab){const i=s.sheets.indexOf(act);V.sheet=i<0?0:i;pcPinta(s,act,i<0)}
+  Object.assign(s._pc,nu._pc);s._b=T;s.updated=nu.updated;
+  if(ab){const i=s.sheets.indexOf(act);V.sheet=i<0?0:i;pcPinta(s,act,i<0);if(fuera)msg(pct("hojaFuera").replace("{q}",pcNm(pcPor(s,fuera))))}
   return {doble,cambia};
 }
 /* la hoja abierta se pone al día sin mover el cursor ni la página */
@@ -12227,7 +12295,7 @@ function pcPinta(s,act,otra){
   const ti=document.querySelector(".ti");if(ti&&document.activeElement!==ti&&ti.value!==s.title)ti.value=s.title;
   const n=document.querySelector(".shp .sn small");if(n)n.textContent="/"+s.sheets.length;
 }
-function pcErr(e){if(window.lyricQuota&&lyricQuota.is(e)){lyricQuota.hit(false);return t("quotaFull")}const m=String((e&&e.message)||e||"");if(m.includes("pc_need_public")&&window.pvNeed)return pvNeed();const map={pc_listener:"errListener",pc_blocked:"errBlocked",pc_bad_guest:"errArtist",pc_not_guest:"errArtist",pc_too_many:"errMany",pc_too_big:"errBig",pc_dup:"errDup",pc_no_lyrics:"errEmpty",pc_not_found:"gone",pc_agree_required:"agreeNeed",pc_bad_track:"trackFail",pc_not_party:"gone",pc_not_active:"gone",pc_not_pending:"gone",pc_no_request:"gone",pc_not_published:"gone",pc_already_requested:"gone",pc_gone:"gone"};for(const k in map)if(m.includes(k))return pct(map[k]);return pct("errGen")}
+function pcErr(e){if(window.lyricQuota&&lyricQuota.is(e)){lyricQuota.hit(false);return t("quotaFull")}const m=String((e&&e.message)||e||"");if(m.includes("pc_need_public")&&window.pvNeed)return pvNeed();const map={pc_listener:"errListener",pc_blocked:"errBlocked",pc_bad_guest:"errArtist",pc_not_guest:"errArtist",pc_too_many:"errMany",pc_too_big:"errBig",pc_dup:"errDup",pc_no_lyrics:"errEmpty",pc_not_found:"gone",pc_agree_required:"agreeNeed",pc_bad_track:"trackFail",pc_not_party:"gone",pc_not_active:"gone",pc_not_pending:"gone",pc_no_request:"gone",pc_not_published:"gone",pc_already_requested:"gone",pc_cambio:"errCambio",pc_lleno:"errLleno",pc_dijo_no:"errNo",pc_solo:"errSolo",pc_hoja_unica:"hojaUna",pc_gone:"gone"};for(const k in map)if(m.includes(k))return pct(map[k]);return pct("errGen")}
 async function pcRpc(name,args){const c=pcCli();if(!c)throw new Error("pc_gone");const r=await c.rpc(name,args||{});if(r.error)throw r.error;return r.data}
 const pcOther=s=>(s._pc&&s._pc.other)||{handle:"",name:"",photo:""};
 const pcIsOwner=s=>s._pc&&s._pc.owner_id===UID;
@@ -12296,7 +12364,7 @@ async function pcShareTrack(collabId,libId){
   }catch(e){try{await window.r2Beat.remove("library",temp)}catch(x){}throw e}
 }
 function pcSv(cid,txt){const e=document.querySelector('[data-pcsv="'+cid+'"]');if(e)e.textContent=txt}
-const PC={rows:[],inv:[],loaded:false,_p:null,_tm:{},_fl:{},_ot:{},_uid:null,_st:null,
+const PC={rows:[],inv:[],_pf:{},loaded:false,_p:null,_tm:{},_fl:{},_ot:{},_uid:null,_st:null,
   get(id){return this.rows.find(r=>r.id===id)||null},
   async load(force){
     if(!pcSigned()||GUEST||LST()||!pcCli()){this.rows=[];this.inv=[];this.loaded=false;return}
@@ -12304,21 +12372,23 @@ const PC={rows:[],inv:[],loaded:false,_p:null,_tm:{},_fl:{},_ot:{},_uid:null,_st
     this._p=(async()=>{
       try{
         const c=pcCli();
-        const [r1,r2]=await Promise.all([
+        const [r1,r2,r3,r4]=await Promise.all([
           c.from("private_collabs").select(pcCOLS).order("updated_at",{ascending:false}),
-          c.rpc("pc_my_invites")
+          c.rpc("pc_my_invites"),
+          c.from("private_collab_miembros").select(pcGCOL).order("created_at",{ascending:true}),
+          c.from("private_collab_ocultas").select(pcOCOL)
         ]);
-        if(r1.error)throw r1.error;
-        const rows=r1.data||[];
-        const others=[...new Set(rows.map(r=>r.owner_id===UID?r.guest_id:r.owner_id).filter(Boolean))];
-        const profs={};
-        if(others.length){try{const rp=await c.from("profiles").select("user_id,handle,name,photo").in("user_id",others);(rp.data||[]).forEach(p=>profs[p.user_id]=p)}catch(e){}}
+        if(r1.error||r3.error)throw r1.error||r3.error;
+        const rows=r1.data||[],G=r3.data||[],O=r4.error?null:r4.data||[];
+        await this._perf(G);
+        rows.forEach(r=>{r._g=G.filter(m=>m.collab_id===r.id);if(O)r._oc=O.filter(o=>o.collab_id===r.id)});
+        if(O)this._suelta(O.filter(o=>!rows.some(r=>r.id===o.collab_id)));
         const pe=pcPend();
-        this.rows=rows.map(r=>{const p=profs[r.owner_id===UID?r.guest_id:r.owner_id],o=this.get(r.id),x=pe[r.id];
+        this.rows=rows.map(r=>{const o=this.get(r.id),x=pe[r.id];
           /* la que ya estaba en memoria sigue siendo la misma: puede estar abierta y con algo sin guardar */
-          if(o){if(p)o._pc.other=p;if(o._pc.at!==r.updated_at&&!this._fl[r.id])pcRebase(o,r);return o}
-          const n=pcMap(r,p);
-          if(x&&x.u===UID&&(r.status==="active"||(r.status==="ended"&&r.owner_id===UID))){try{n.title=x.d.title;n.color=x.d.color||"";n.info=x.d.info;n.sheets=x.d.lyrics.map(h=>Object.assign({ver:[]},h));n._b=x.b;n._pc.at=x.at;pcRebase(n,r);if(pcSucia(n))setTimeout(()=>this.saveSoon(n),300);else setTimeout(()=>pcPendPon(n),0)}catch(e){return pcMap(r,p)}}
+          if(o){if(!this._fl[r.id])pcRebase(o,r);return o}
+          const n=pcMap(r);
+          if(x&&x.u===UID&&(r.status==="active"||(r.status==="ended"&&r.owner_id===UID))){try{n.title=x.d.title;n.color=x.d.color||"";n.info=x.d.info;n.sheets=[...x.d.lyrics.map(h=>Object.assign({ver:[]},h)),...(x.o||[]).map(q=>Object.assign({ver:[],oc:1,_hb:q.b,_hat:q.at},q.h))];n._b=x.b;n._pc.at=x.at;pcRebase(n,r);if(pcSucia(n))setTimeout(()=>this.saveSoon(n),300);else setTimeout(()=>pcPendPon(n),0)}catch(e){return pcMap(r)}}
           return n});
         this.inv=(r2&&!r2.error&&r2.data)||[];
         this.loaded=true;this._uid=UID;
@@ -12327,6 +12397,12 @@ const PC={rows:[],inv:[],loaded:false,_p:null,_tm:{},_fl:{},_ot:{},_uid:null,_st
     })();
     return this._p;
   },
+  /* nombres y fotos de quien participa */
+  async _perf(G){const f=[...new Set(G.map(m=>m.user_id).filter(u=>u&&!this._pf[u]))];if(f.length)try{const q=await pcCli().from("profiles").select("user_id,handle,name,photo").in("user_id",f);(q.data||[]).forEach(p=>this._pf[p.user_id]=p)}catch(e){}},
+  /* ya no estoy en esa canción, pero mis hojas ocultas siguen siendo mías: pasan a mis canciones y entonces se quitan del servidor */
+  async _suelta(O){if(this._su||!O.length||!S.songs)return;this._su=1;try{for(const id of new Set(O.map(o=>o.collab_id))){const q=await pcCli().from("private_collabs").select("id").eq("id",id).maybeSingle();if(q.error||q.data)continue;
+    const L=O.filter(o=>o.collab_id===id).sort((a,b)=>a.pos-b.pos),k="pc:"+id;if(!S.songs.some(x=>x.pcDe===k)){S.songs.unshift({id:uid(),pcDe:k,title:(L[0].titulo||t("untitled"))+pct("recS"),color:"",folder:"",beats:[null,null,null],sheets:pcStrip(L.map(o=>o.datos||{})).map(h=>Object.assign(h,{id:uid(),ver:[]})),info:{status:1},takes:[],created:Date.now(),updated:Date.now()});save();msg(pct("recM").replace("{q}",L[0].titulo||t("untitled")))}
+    for(const o of L)await pcRpc("pc_hoja_quitar",{p_id:id,p_hoja:o.hoja})}}catch(e){}finally{this._su=0}},
   saveSoon(s){const cid=s.id;clearTimeout(this._tm[cid]);pcSv(cid,navigator.onLine?pct("saving"):pct("offl"));clearTimeout(this._pt);this._pt=setTimeout(()=>pcPendPon(s),250);this._tm[cid]=setTimeout(()=>this.flush(s),900)},
   /* de una en una por canción: dos guardados a la vez se adelantarían entre sí */
   flush(s){
@@ -12337,13 +12413,14 @@ const PC={rows:[],inv:[],loaded:false,_p:null,_tm:{},_fl:{},_ot:{},_uid:null,_st
   async _guarda(s){
     const cid=s.id;let av=null;
     try{
-      let i=0;for(;i<6&&pcSucia(s);i++){
-        const p=pcDoc(s),r=await pcCli().from("private_collabs").update(p).eq("id",cid).eq("updated_at",s._pc.at).select("id,updated_at,last_editor");
+      let i=0;for(;i<6&&pcSuciaL(s);i++){
+        const p=pcDoc(s),r=await pcCli().from("private_collabs").update(p).eq("id",cid).eq("updated_at",s._pc.at).select("id,updated_at,last_editor,huella");
         if(r.error)throw r.error;
-        if(r.data&&r.data.length){s._b=p;s._pc.at=r.data[0].updated_at;s._pc.last_editor=r.data[0].last_editor;s.updated=Date.parse(s._pc.at)||Date.now();break}
+        if(r.data&&r.data.length){s._b=p;s._pc.at=r.data[0].updated_at;s._pc.last_editor=r.data[0].last_editor;s._pc.huella=r.data[0].huella;s.updated=Date.parse(s._pc.at)||Date.now();break}
         const x=await this._trae(cid);if(!x||x.updated_at===s._pc.at)throw new Error("pc_gone");
         const z=pcRebase(s,x);av={doble:z.doble||(av&&av.doble),cambia:z.cambia||(av&&av.cambia)};
       }
+      await this._guardaO(s);
       if(pcSucia(s))this._ot[cid]=1;
       this._dice(s,av);
     }catch(e){
@@ -12352,14 +12429,22 @@ const PC={rows:[],inv:[],loaded:false,_p:null,_tm:{},_fl:{},_ot:{},_uid:null,_st
       if(String((e&&e.message)||"").includes("pc_gone")){await this.load(true);if(V.name==="song"&&V.id===cid&&!this.get(cid)){V.name=V.ret||"web";render()}}
     }
   },
-  async _trae(cid){const q=await pcCli().from("private_collabs").select(pcCOLS).eq("id",cid).maybeSingle();if(q.error)throw q.error;return q.data},
+  /* las ocultas se guardan aparte: nunca pasan por la letra compartida */
+  async _guardaO(s){for(const h of pcOcS(s))for(let i=0;i<4&&h.oc&&s.sheets.includes(h);i++){const d=pcUna(s,h);if(pcEst(d)===pcEst(h._hb))break;
+    const r=await pcCli().from("private_collab_ocultas").update({datos:d,pos:s.sheets.slice(0,s.sheets.indexOf(h)).filter(x=>!x.oc).length}).eq("collab_id",s.id).eq("hoja",h.id).eq("updated_at",h._hat).select("updated_at");
+    if(r.error)throw r.error;if(r.data&&r.data.length){h._hb=d;h._hat=r.data[0].updated_at;break}
+    const x=await this._trae(s.id);if(!x)throw new Error("pc_gone");pcRebase(s,x)}},
+  async _trae(cid){const c=pcCli(),[q,g,o]=await Promise.all([c.from("private_collabs").select(pcCOLS).eq("id",cid).maybeSingle(),c.from("private_collab_miembros").select(pcGCOL).eq("collab_id",cid).order("created_at",{ascending:true}),c.from("private_collab_ocultas").select(pcOCOL).eq("collab_id",cid)]);
+    if(q.error||g.error||o.error)throw q.error||g.error||o.error;if(!q.data)return null;await this._perf(g.data||[]);return Object.assign(q.data,{_g:g.data||[],_oc:o.data||[]})},
   _dice(s,av){pcSv(s.id,av&&av.cambia?pct("theirs"):pct("saved"));if(av&&av.doble)msg(pct("both"))},
-  /* con la canción abierta se mira cada 10 s si la otra persona ha escrito: solo la fecha, y la letra solo si cambió */
+  /* con la canción abierta se mira cada 10 s si alguien ha escrito: solo la fecha, y la letra solo si cambió */
   async mira(){
     const s=V.name==="song"&&this.get(V.id);if(!s||document.hidden||!navigator.onLine||!pcCli()||s._pc.status!=="active"||this._fl[s.id]||this._tm[s.id]||this._mi)return;
     this._mi=1;try{const q=await pcCli().from("private_collabs").select("updated_at,comentarios_at").eq("id",s.id).maybeSingle();
+      /* ya no estoy: me han quitado o ha terminado */
+      if(!q.error&&!q.data&&!this._fl[s.id]){await this.load(true);if(!this.get(s.id)&&V.name==="song"&&V.id===s.id){V.modal=false;modal();V.name="web";render();scrollTo(0,0);msg(pct("gone"))}return}
       if(!q.error&&q.data&&window.comMira)comMira(s,q.data.comentarios_at);
-      if(!q.error&&q.data&&q.data.updated_at!==s._pc.at&&!this._fl[s.id]){const x=await this._trae(s.id);if(x&&!this._fl[s.id]&&x.updated_at!==s._pc.at){const z=pcRebase(s,x);if(z.cambia||z.doble)this._dice(s,z);if(pcSucia(s))this.saveSoon(s)}}
+      if(!q.error&&q.data&&q.data.updated_at!==s._pc.at&&!this._fl[s.id]){const x=await this._trae(s.id);if(x&&!this._fl[s.id]&&x.updated_at!==s._pc.at){const z=pcRebase(s,x);if(z.cambia||z.doble)this._dice(s,z);pcGPinta(s);if(pcSucia(s))this.saveSoon(s)}}
     }catch(e){}finally{this._mi=0}
   },
   flushAll(todo){this.rows.forEach(s=>{if(this._tm[s.id]||(todo&&pcSucia(s))){pcPendPon(s);this.flush(s)}})}
@@ -12371,35 +12456,68 @@ function pcSaveCopy(s){
     info:Object.assign({},s.info,{status:1}),takes:[],created:Date.now(),updated:Date.now()};
   S.songs.unshift(cp);save();return cp;
 }
+const pcOjo=x=>`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>${x?'<path d="M4 20L20 4"/>':""}</svg>`;
 function pcPubActs(s,small){
-  const o=pcOther(s),st=s._pc.status,req=s._pc.publish_requested_by,pub=!!s._pc.published_song_id,sm=small?" sm":"";
+  const st=s._pc.status,req=s._pc.publish_requested_by,pub=!!s._pc.published_song_id,sm=small?" sm":"",A2=pcG(s,"active").filter(m=>m.uid),yo=A2.find(m=>m.uid===UID)||{},si=A2.filter(m=>m.si&&m.si===s._pc.huella).length;
   if(st==="ended")return `<span class="pcchip">${pct("ended")}</span>`;
   if(st==="declined")return `<span class="pcchip">${pct("declined")}</span>`;
-  if(st!=="active")return `<span class="pcchip">${pct("waitFor")} @${esc(o.handle)}</span>`;
-  if(pub)return `<span class="pcchip on">${ic("send")}${pct("published")}</span><button class="pill${sm}" data-a="pcxunpub" data-id="${s.id}">${pct("unpub")}</button>`;
-  if(req&&req!==UID)return `<span class="pcchip warn">@${esc(o.handle)} ${pct("propBy")}</span><button class="pill${sm} pri2" data-a="pcxapp" data-id="${s.id}">${pct("approve")}</button><button class="pill${sm}" data-a="pcxrej" data-id="${s.id}">${pct("reject")}</button>`;
-  if(req===UID)return `<span class="pcchip">${pct("waitingYes")} @${esc(o.handle)}</span><button class="pill${sm}" data-a="pcxwd" data-id="${s.id}">${pct("withdraw")}</button>`;
-  return `<button class="pill${sm}" data-a="pcxprop" data-id="${s.id}">${ic("send")}${pct("propPub")}</button>`;
+  if(st!=="active")return `<span class="pcchip">${pct("waitFor")} ${esc(pcNoms(s))}</span>`;
+  const retira=pub?`<span class="pcchip on">${ic("send")}${pct("published")}</span><button class="pill${sm}" data-a="pcxunpub" data-id="${s.id}">${pct("unpub")}</button>`:"";
+  if(req){const ya=yo.si&&yo.si===s._pc.huella,n=`<span class="pcchip${ya?"":" warn"}">${pct("siN").replace("{n}",si).replace("{t}",A2.length)}</span>`;
+    return n+(ya?"":`<button class="pill${sm} pri2" data-a="pcxapp" data-id="${s.id}">${pct(si>=A2.length-1?"approve":"siYo")}</button>`)+(req===UID?`<button class="pill${sm}" data-a="pcxwd" data-id="${s.id}">${pct("withdraw")}</button>`:`<button class="pill${sm}" data-a="pcxrej" data-id="${s.id}">${pct("reject")}</button>`)}
+  if(pub)return retira;
+  return A2.length<2?"":`<button class="pill${sm}" data-a="pcxprop" data-id="${s.id}">${ic("send")}${pct("propPub")}</button>`;
 }
 window.pcBar=s=>{
-  const o=pcOther(s);
-  const sub=s._pc.last_editor&&s._pc.last_editor!==UID?pct("lastBy")+" @"+o.handle:pct("onlyYou")+" @"+o.handle;
-  return `<div class="pcbar"><span class="pcav">${avIn(pcOkPh(o.photo)?o.photo:"",o.name||o.handle,ic("user"))}</span><span class="sm1"><b>@${esc(o.handle||"")}</b><span class="mut" data-pcsv="${s.id}">${esc(sub)}</span></span><span class="pcacts">${pcPubActs(s,true)}</span></div>`;
+  const o=pcOther(s),le=s._pc.last_editor;
+  const sub=le&&le!==UID?pct("lastBy")+" "+pcNm(pcDeUid(s,le)):pcCorto(s)?pct("priv"):pct("onlyYou")+" "+pcNoms(s);
+  return `<div class="pcbar"><span class="pcav">${avIn(pcOkPh(o.photo)?o.photo:"",o.name||o.handle,ic("user"))}</span><span class="sm1"><b>${esc(pcCorto(s)||pcNoms(s))}</b><span class="mut" data-pcsv="${s.id}">${esc(sub)}</span></span><span class="pcacts">${pcPubActs(s,true)}</span></div>`;
 };
-window.pcSub=s=>pct("priv")+" · "+pct("with")+" @"+(pcOther(s).handle||"");
+window.pcSub=s=>{const h=V.name==="song"&&song()===s&&sheet();return h&&h.oc?pct("hojaSub"):pct("priv")+" · "+(pcCorto(s)||pct("with")+" "+pcNoms(s))};
+/* quién está: cada cual con su púa y su color, el mismo que lleva en el margen de la hoja */
+const pcGente=s=>{const own=pcIsOwner(s),vivo=s._pc.status==="active"||s._pc.status==="pending",req=s._pc.publish_requested_by,L=pcG(s);if(!L.length||!vivo)return"";
+  return `<div class="pcg" data-pcg="${s.id}">${L.map(m=>{const yo=m.uid===UID,p=m.p,pen=m.estado==="pending",f=pcOkPh(p.photo)?p.photo:"",qt=!yo&&m.letra!=="o"&&(own||(pen&&m.inv===UID)),sub=pen?pct("invY"):req?pct(m.si&&m.si===s._pc.huella?"dijoSi":"faltaSi"):m.letra==="o"?pct("creo"):pct("enSong");
+    return `<div class="pcgr${pen?" pen":""}"><i class="pcgp" style="--q:${pcColor(s,m.letra)}">${avIn(f,p.name||p.handle||"",ic("user"))}</i><span class="sm1"><b dir="auto">${esc(yo?letraTu():pcNm(p))}</b><small>${esc(sub)}</small></span>${qt?`<button class="pcgx" data-a="pcxquit" data-id="${s.id}" data-v="${m.uid}" aria-label="${esc(pct(pen?"cancelInv":"quita")+" "+pcNm(p))}">${V.pcq===m.uid?esc(pct("quitaQ")):ic("x")}</button>`:""}</div>`}).join("")}</div>`};
+const letraTu=()=>window.comTx?comTx("tu"):"";
+/* --- hoja de reparto (vista previa) --- se calcula sola con quien está y con lo que ha escrito cada cual; quien salió sigue si quedan versos suyos */
+const pcReparto=s=>{const n={};let t=0;pcAu(s).forEach(h=>{if(h.type==="score")return;h.text.split("\n").forEach((l,i)=>{if(!l.trim()||isTag(l))return;t++;const q=(h.au||"")[i];if(q&&q!=="-")n[q]=(n[q]||0)+1})});
+  const g=s._pc.gente||[],d=g.filter(m=>m.estado==="active"||(m.estado!=="pending"&&n[m.letra])),k=d.length,b=k?Math.floor(1e4/k):0;return{t,pen:g.filter(m=>m.estado==="pending"),d:d.map((m,i)=>({m,n:n[m.letra]||0,p:(b+(i<1e4-b*k?1:0))/100}))}};
+const pcRepH=s=>{const st=s._pc.status;if(st!=="active"&&st!=="pending")return"";const R=pcReparto(s),pc=x=>x.toLocaleString(LC[L],{maximumFractionDigits:2})+" %",nm=m=>m.uid===UID?(S.artist||{}).name||pcNm(m.p):m.p.name||pcNm(m.p),pr=(s.info||{}).producer,
+  f=(m,a,z)=>`<li${z?"":' class="pen"'}><i class="pcgp" style="--q:${pcColor(s,m.letra)}">${avIn(pcOkPh(m.p.photo)?m.p.photo:"",m.p.name||m.p.handle||"",ic("user"))}</i><span class="sm1"><b dir="auto">${esc(nm(m))}</b><small>${esc(a)}</small></span>${z?`<em dir="ltr">${z}</em>`:""}</li>`;
+  return `<details class="prs" data-prs${V.prs?" open":""}><summary>${ic("file")}<span class="sm1"><b>${pct("repT")}</b><small>${pct("repS").replace("{n}",R.d.length)}</small></span>${ic("next","acv")}</summary><div class="prh"><b class="prt" dir="auto">${esc(s.title||t("untitled"))}</b><small class="prd">${esc(new Date().toLocaleDateString(LC[L],{day:"numeric",month:"long",year:"numeric"}))} · ${pct("repI")}</small>
+  <div class="prb" aria-hidden="true">${R.d.map(x=>`<i style="flex:${x.p};--q:${pcColor(s,x.m.letra)}"></i>`).join("")}</div><ul>${R.d.map(x=>f(x.m,pct("repV").replace("{n}",x.n).replace("{t}",R.t),pc(x.p))).join("")}${R.pen.map(m=>f(m,pct("repP"))).join("")}</ul>${pr?`<p class="prp"><small>${pct("repPr")}</small> <b dir="auto">${esc(pr)}</b></p>`:""}<p class="prn">${pct("repN")}</p></div></details>`};
+document.addEventListener("toggle",e=>{if(e.target.matches&&e.target.matches("[data-prs]"))V.prs=e.target.open},true);
+function pcGPinta(s){if(V.name!=="song"||song()!==s||V.modal)return;const x=document.querySelector(".pcinf"),y=document.querySelector(".bt>.pcbar"),z=document.querySelector(".pchj"),h=document.querySelector(".shg");
+  if(x)x.outerHTML=pcInfoSec(s);if(y&&!y.contains(document.activeElement)){const n=y.querySelector("[data-pcsv]").textContent;y.outerHTML=pcBar(s);pcSv(s.id,n)}if(z)z.outerHTML=pcHojaSec(s);if(h)h.querySelectorAll(".sht:not(.add)").length!==s.sheets.length&&render();editor_sub()}
 window.pcInfoSec=s=>{
   if(!pcSigned()||GUEST||LST())return"";
   if(s&&s._pc){
-    const o=pcOther(s),own=pcIsOwner(s);
-    return `<div class="pcsec"><div class="cap">${ic("send")}${pct("title")} · @${esc(o.handle)}</div>
-    <p class="mut pcnote">${pct("onlyYou")} @${esc(o.handle)}. ${pct("pubNote")}</p>
-    <div class="row pcrow2">${pcPubActs(s,false)}${s._pc.status==="active"||s._pc.status==="ended"?window.comBoton?comBoton(s):"":""}</div>
-    <div class="row pcrow2"><button class="pill" data-a="pcxcopy" data-id="${s.id}">${ic("copy")}${pct("saveCopy")}</button>${s._pc.status==="active"?`<button class="pill" data-a="pcxend" data-id="${s.id}">${pct("end")}</button>`:""}${s._pc.status==="ended"&&own?`<button class="pill" data-a="pcxdel" data-id="${s.id}">${ic("trash")}${pct("delEnded")}</button>`:""}</div>
+    const own=pcIsOwner(s),st=s._pc.status,vivo=st==="active"||st==="pending",yo=pcG(s,"active").find(m=>m.uid===UID)||{};
+    return `<div class="pcsec pcinf"><div class="cap">${ic("send")}${pct("title")}</div>${vivo?`<p class="mut pcnote">${pct("quienT")}</p>`:""}${pcGente(s)}
+    ${vivo?`<div class="row pcrow2"><button class="pill" data-a="pcxinv" data-id="${s.id}">${ic("plus")}${pct("addArt")}</button></div>`:""}
+    <div class="row pcrow2">${st==="pending"?"":pcPubActs(s,false)}${(st==="active"||st==="ended")&&window.comBoton?comBoton(s):""}</div>
+    ${vivo?`<p class="mut pcnote">${s._pc.publish_requested_by&&yo.si&&yo.si!==s._pc.huella?pct("siOtra"):pct("pubNote")}</p>`:""}
+    <div class="row pcrow2"><button class="pill" data-a="pcxcopy" data-id="${s.id}">${ic("copy")}${pct("saveCopy")}</button>${st==="active"?`<button class="pill" data-a="pcxend" data-id="${s.id}">${pct(own?"end":"salir")}</button>`:""}${st==="ended"&&own?`<button class="pill" data-a="pcxdel" data-id="${s.id}">${ic("trash")}${pct("delEnded")}</button>`:""}</div>
     ${pcTrackSec(s)}
-    <p class="mut pcnote">${s._pc.status==="ended"?pct("endedTxt"):""}</p></div>`;
+    ${st==="ended"?`<p class="mut pcnote">${pct("endedTxt")}</p>`:""}${pcRepH(s)}</div>`;
   }
   return `<div class="pcsec"><div class="cap">${ic("send")}${pct("title")}</div><p class="mut pcnote">${pct("invNote")}</p><button class="pill" data-a="pcxinv" data-id="${s.id}">${ic("send")}${pct("invite")}</button></div>`;
 };
+/* --- hojas: quien añade una decide si las demás personas la ven. Un interruptor, sin fechas --- */
+const pcVis=s=>s.sheets.filter(h=>!h.oc).length;
+window.pcHojaSec=s=>{const h=sheet();if(!s._pc||s._pc.status!=="active"||!h)return"";const de=pcDe(s,h);
+  if(de!==pcYo(s))return `<p class="mut pcnote pchj">${esc(pct("hojaDe").replace("{q}",pcNm(pcPor(s,de))))}</p>`;
+  const una=!h.oc&&pcVis(s)<2;return `<div class="pchj">${una?`<p class="mut pcnote">${pct("hojaUna")}</p>`:swR("pchoja","",pct("hojaVer"),pct(h.oc?"hojaNo":"hojaSi"),!h.oc)}</div>`};
+window.pcTapa=(s,h)=>!s._pc?"":`<u class="shq${h.oc?" oc":""}" style="--q:${pcColor(s,pcDe(s,h))}">${h.oc?pcOjo(1):""}</u>`;
+window.pcQuitable=(s,h)=>!s._pc?s.sheets.length>1:h.oc||pcVis(s)>1;
+{const d0=A.delsheet;A.delsheet=async(id,v)=>{const s=song();if(!s||!s._pc)return d0(id,v);const i=v!=null?+v:V.sheet,h=s.sheets[i];if(!h||!pcQuitable(s,h))return;if(!h.oc)return d0(id,v);if(A._hq)return;A._hq=1;
+  try{await pcRpc("pc_hoja_quitar",{p_id:s.id,p_hoja:h.id});const k=s.sheets.indexOf(h);if(k<0)return;histDe(s.id,h,h.text);s.sheets.splice(k,1);const e=toTrash("sheet",Object.assign(pcStrip([h])[0],{oc:1}),{songId:s.id,idx:k,name:s.title});save();if(song()===s){V.sheet=Math.max(0,k<=V.sheet?V.sheet-1:V.sheet);V.pn="";render()}pcPendPon(s);msg(t("movedTrash"),()=>restoreTrash(e.id))}catch(e){msgErr(pcErr(e))}finally{A._hq=0}}}
+/* de la papelera a la colaboración: si estaba oculta, vuelve oculta */
+window.pcDeVuelta=(s,d,at)=>{if(!d.oc){delete d.oc;s.sheets.splice(at,0,d);V.name==="song"&&V.id===s.id&&(V.sheet=at);PC.saveSoon(s);return}
+  const o=pcStrip([d])[0];pcRpc("pc_hoja_poner",{p_id:s.id,p_hoja:o.id,p_datos:o,p_pos:s.sheets.slice(0,at).filter(x=>!x.oc).length}).then(()=>PC._trae(s.id)).then(x=>{if(x){pcRebase(s,x);if(song()===s){V.sheet=Math.max(0,s.sheets.findIndex(h=>h.id===o.id));render()}}}).catch(e=>{toTrash("sheet",d,{songId:s.id,idx:at,name:s.title});save();msgErr(pcErr(e))})};
+A.pchoja=async()=>{const s=song(),h=sheet(),b=document.querySelector(".pchj .exsw");if(!s||!h||A._hj)return;A._hj=1;const ver=!!h.oc;if(b){b.classList.toggle("on",ver);b.setAttribute("aria-checked",ver)}
+  try{for(let i=0;i<3&&pcSucia(s);i++)await PC.flush(s);if(pcSucia(s))throw new Error(navigator.onLine?"":"fetch");await pcRpc("pc_hoja_ver",{p_id:s.id,p_hoja:h.id,p_ver:ver});const x=await PC._trae(s.id);if(x)pcRebase(s,x);pcPendPon(s)}
+  catch(e){msgErr(/fetch|network|load failed/i.test(String(e&&e.message||""))?pct("offl"):pcErr(e))}finally{A._hj=0;if(song()===s){V.sheet=Math.max(0,s.sheets.indexOf(h));V.pn==="sheets"?render():editor_sub()}}};
 function pcTrackSec(s){
   const own=pcIsOwner(s),st=s._pc.status;
   if(st==="ended"||st==="declined")return "";
@@ -12407,7 +12525,7 @@ function pcTrackSec(s){
   const canUp=own||st==="active";
   const lib=(S.lib||[]).filter(l=>l&&l.id&&!l.video);
   const opts=lib.map(l=>`<option value="${esc(l.id)}">${esc(l.name||"Beat")}</option>`).join("");
-  const cur=s._pc.track_path?`<div class="row pcrow2">${pcTrackBtn(s.id,s._pc.track_path,s._pc.track_name,agreed)}<button class="pill sm" data-a="pcxtrackdl" data-id="${s.id}" data-path="${esc(s._pc.track_path)}" data-name="${esc(s._pc.track_name||"audio")}"${agreed?"":" disabled"}>${ic("down")}${pct("trackDownload")}</button>${canUp?`<button class="pill sm" data-a="pcxtrackrm" data-id="${s.id}">${pct("trackRemove")}</button>`:""}</div>`:`<p class="mut pcnote">${pct("trackNone")}</p>`;
+  const puedeQ=own||s._pc.track_by===UID,cur=s._pc.track_path?`<div class="row pcrow2">${pcTrackBtn(s.id,s._pc.track_path,s._pc.track_name,agreed)}<button class="pill sm" data-a="pcxtrackdl" data-id="${s.id}" data-path="${esc(s._pc.track_path)}" data-name="${esc(s._pc.track_name||"audio")}"${agreed?"":" disabled"}>${ic("down")}${pct("trackDownload")}</button>${canUp&&puedeQ?`<button class="pill sm" data-a="pcxtrackrm" data-id="${s.id}">${pct("trackRemove")}</button>`:""}</div>`:`<p class="mut pcnote">${pct("trackNone")}</p>`;
   const up=canUp&&lib.length?`<label class="fl">${pct("trackPick")}<select id="pctracksel-${s.id}">${opts}</select></label><div class="row pcrow2"><button class="pill" data-a="pcxtrackshare" data-id="${s.id}">${ic("send")}${s._pc.track_path?pct("trackChange"):pct("trackShare")}</button></div>`:"";
   const agree=(!own&&s._pc.track_path&&!s._pc.agreement_at)?pcAgreeHTML(s.id,null):((!own&&s._pc.agreement_at)?`<p class="mut pcnote pcagree-done">${pct("agreeDone")} · ${esc(new Date(s._pc.agreement_at).toLocaleDateString())}</p>`:"");
   if(!s._pc.track_path&&!canUp)return "";
@@ -12418,33 +12536,34 @@ window.pcCard=()=>{
   if(!pcSigned()||GUEST||LST())return"";
   if(!PC.loaded&&!PC._p)PC.load().then(()=>{if((V.name==="web"||V.name==="artist")&&!V.modal)render()});
   const inv=PC.inv||[],rows=(PC.rows||[]).filter(x=>x._pc.status==="pending"||x._pc.status==="active");
-  const invH=inv.map(i=>`<div class="pcrow"><span class="pcav">${avIn(pcOkPh(i.owner_photo)?i.owner_photo:"",i.owner_name||i.owner_handle,ic("user"))}</span><span class="sm1"><b>${esc(i.title||t("untitled"))}</b><span class="mut">@${esc(i.owner_handle)} ${pct("invFrom")}</span></span><span class="pcacts">${pcTrackBtn(i.id,i.track_path,i.track_name,!!i.agreement_at)}<button class="pill sm pri2" data-a="pcxacc" data-id="${i.id}"${i.agreement_at?"":" disabled"}>${pct("accept")}</button><button class="pill sm" data-a="pcxdec" data-id="${i.id}">${pct("decline")}</button></span>${pcAgreeHTML(i.id,i.agreement_at)}</div>`).join("");
+  const invH=inv.map(i=>`<div class="pcrow"><span class="pcav">${avIn(pcOkPh(i.owner_photo)?i.owner_photo:"",i.owner_name||i.owner_handle,ic("user"))}</span><span class="sm1"><b>${esc(i.title||t("untitled"))}</b><span class="mut">@${esc(i.owner_handle)} ${pct("invFrom")}</span>${i.gente&&i.gente.length?`<span class="mut">${pct("with")} ${esc(pcLista(i.gente.map(x=>"@"+x)))}</span>`:""}</span><span class="pcacts">${pcTrackBtn(i.id,i.track_path,i.track_name,!!i.agreement_at)}<button class="pill sm pri2" data-a="pcxacc" data-id="${i.id}"${i.agreement_at?"":" disabled"}>${pct("accept")}</button><button class="pill sm" data-a="pcxdec" data-id="${i.id}">${pct("decline")}</button></span>${pcAgreeHTML(i.id,i.agreement_at)}</div>`).join("");
   const rowH=rows.map(s=>{
     const o=pcOther(s),own=pcIsOwner(s),st=s._pc.status;
     let chip="";
-    if(st==="pending")chip=`<span class="pcchip">${pct("waitFor")} @${esc(o.handle)}</span>`;
+    if(st==="pending")chip=`<span class="pcchip">${pct("invY")}</span>`;
     else if(st==="ended")chip=`<span class="pcchip">${pct("ended")}</span>`;
     else if(st==="declined")chip=`<span class="pcchip">${pct("declined")}</span>`;
     else if(s._pc.published_song_id)chip=`<span class="pcchip on">${pct("published")}</span>`;
-    else if(s._pc.publish_requested_by&&s._pc.publish_requested_by!==UID)chip=`<span class="pcchip warn">${pct("propBy")}</span>`;
+    else if(s._pc.publish_requested_by&&(pcG(s,"active").find(m=>m.uid===UID)||{}).si!==s._pc.huella)chip=`<span class="pcchip warn">${pct("siYo")}</span>`;
     else chip=`<span class="pcchip">${pct("priv")}</span>`;
     const trackB=(st==="pending"||st==="active")?pcTrackBtn(s.id,s._pc.track_path,s._pc.track_name,own||!!s._pc.agreement_at):"";
     const acts=trackB+(st==="pending"?`<button class="pill sm" data-a="pcxend" data-id="${s.id}">${pct("cancelInv")}</button>`:((st==="ended"||st==="declined")?`<button class="pill sm" data-a="pcxdel" data-id="${s.id}">${ic("trash")}${pct("delEnded")}</button>`:""));
-    return `<div class="pcrow">${st==="declined"?`<span class="pcmain">`:`<button class="pcmain" data-a="pcxopen" data-id="${s.id}">`}<span class="pcav">${avIn(pcOkPh(o.photo)?o.photo:"",o.name||o.handle,ic("user"))}</span><span class="sm1"><b>${esc(s.title||t("untitled"))}</b><span class="mut">${own?pct("invTo"):pct("with")} @${esc(o.handle)}</span></span>${st==="declined"?"</span>":"</button>"}${chip}${acts}</div>`;
+    return `<div class="pcrow">${st==="declined"?`<span class="pcmain">`:`<button class="pcmain" data-a="pcxopen" data-id="${s.id}">`}<span class="pcav">${avIn(pcOkPh(o.photo)?o.photo:"",o.name||o.handle,ic("user"))}</span><span class="sm1"><b>${esc(s.title||t("untitled"))}</b><span class="mut">${own&&st==="pending"?pct("invTo"):pct("with")} ${esc(pcNoms(s))}</span></span>${st==="declined"?"</span>":"</button>"}${chip}${acts}</div>`;
   }).join("");
   const n=inv.length+rows.length;window.__pcStats={inv:inv.length,rows:rows.length,pending:rows.filter(x=>x._pc.status==="pending").length,active:rows.filter(x=>x._pc.status==="active").length};
   return `<div class="card pccard"><div class="sth"><h3>${ic("send")}${pct("sharedT")}</h3>${n?`<span class="pcnt">${n}</span>`:""}</div>${invH}${rowH}${n?"":`<p class="mut pcnote">${pct("empty")}</p>`}</div>`;
 };
+const pcEle=u=>((V.pcx||{}).sel||[]).some(p=>p.user_id===u),pcSelH=()=>((V.pcx||{}).sel||[]).map(p=>`<button class="pcse" data-a="pcxpick" data-id="${p.user_id}" aria-label="${esc(pct("cancel")+" @"+p.handle)}"><i class="pcgp" style="--q:#e0a765">${avIn(pcOkPh(p.photo)?p.photo:"",p.name||p.handle,ic("user"))}</i>@${esc(p.handle)}${ic("x")}</button>`).join("");
 function pcResH(){
   const X=V.pcx||{};
   if(X.searching)return `<p class="mut pcnote">${pct("searching")}</p>`;
   if(!X.q||X.q.length<2)return"";
   if(!X.res||!X.res.length)return `<p class="mut pcnote">${pct("noRes")}</p>`;
-  return X.res.map(p=>`<button class="pcres${X.sel===p.user_id?" on":""}" data-a="pcxpick" data-id="${p.user_id}"><span class="pcav">${avIn(pcOkPh(p.photo)?p.photo:"",p.name||p.handle,ic("user"))}</span><span class="sm1"><b>${esc(p.name||p.handle)}</b><span class="mut">@${esc(p.handle)}${p.genre?" · "+esc(p.genre):""}</span></span>${X.sel===p.user_id?`<span class="pcchip on">${pct("sel")}</span>`:""}</button>`).join("");
+  return X.res.map(p=>`<button class="pcres${pcEle(p.user_id)?" luce":""}" data-a="pcxpick" data-id="${p.user_id}"><span class="pcav">${avIn(pcOkPh(p.photo)?p.photo:"",p.name||p.handle,ic("user"))}</span><span class="sm1"><b>${esc(p.name||p.handle)}</b><span class="mut">@${esc(p.handle)}${p.genre?" · "+esc(p.genre):""}</span></span>${pcEle(p.user_id)?`<span class="pcchip on">${pct("sel")}</span>`:""}</button>`).join("");
 }
 function pcPaint(){
   const r=document.querySelector("#pcres");if(r){r.innerHTML=pcResH();r.scrollTop=0}
-  const b=document.querySelector("#pcsend");if(b)b.disabled=!(V.pcx&&V.pcx.sel);
+  const b=document.querySelector("#pcsend");if(b)b.disabled=!((V.pcx||{}).sel||[]).length||!!V.pcx.env;const z=document.querySelector("#pcsel");if(z){z.innerHTML=pcSelH();z.hidden=!z.innerHTML}
 }
 async function pcSearch(q){
   const X=V.pcx;if(!X||X.mode!=="invite")return;
@@ -12455,7 +12574,7 @@ async function pcSearch(q){
     const c=pcCli();
     let r=await c.from("profiles").select("user_id,handle,name,genre,photo,account_type").eq("is_public",true).or(`name.ilike.%${clean}%,handle.ilike.%${clean}%`).limit(12);
     if(r.error)r=await c.from("profiles").select("user_id,handle,name,genre,photo").eq("is_public",true).or(`name.ilike.%${clean}%,handle.ilike.%${clean}%`).limit(12);
-    let list=(r.data||[]).filter(p=>p.user_id!==UID&&p.handle&&(!p.account_type||p.account_type==="artist"));
+    let list=(r.data||[]).filter(p=>p.user_id!==UID&&p.handle&&(!p.account_type||p.account_type==="artist"));if(X.cid&&PC.get(X.cid)){const ya=new Set(pcG(PC.get(X.cid)).map(m=>m.uid));list=list.filter(p=>!ya.has(p.user_id))}
     try{if(!PC._blk){const rb=await c.from("user_blocks").select("blocked").eq("blocker",UID);PC._blk=new Set((rb.data||[]).map(x=>x.blocked))}list=list.filter(p=>!PC._blk.has(p.user_id))}catch(e){}
     X.res=list;
   }catch(e){X.res=[]}
@@ -12466,13 +12585,13 @@ window.pcxModal=m=>{
   const head=tt=>`<div class="row" style="justify-content:space-between"><b>${tt}</b><button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div>`;
   if(X.mode==="invites"){
     const inv=PC.inv||[];
-    m.innerHTML=`<div class="sheet">${head(pct("invitesT"))}${inv.length?inv.map(i=>`<div class="pcrow"><span class="pcav">${avIn(pcOkPh(i.owner_photo)?i.owner_photo:"",i.owner_name||i.owner_handle,ic("user"))}</span><span class="sm1"><b>${esc(i.title||t("untitled"))}</b><span class="mut">@${esc(i.owner_handle)} ${pct("invFrom")}</span></span><span class="pcacts">${pcTrackBtn(i.id,i.track_path,i.track_name,!!i.agreement_at)}<button class="pill sm pri2" data-a="pcxacc" data-id="${i.id}"${i.agreement_at?"":" disabled"}>${pct("accept")}</button><button class="pill sm" data-a="pcxdec" data-id="${i.id}">${pct("decline")}</button></span>${pcAgreeHTML(i.id,i.agreement_at)}</div>`).join(""):`<p class="mut pcnote">${pct("gone")}</p>`}<p class="mut pcnote">${pct("invNote")}</p></div>`;
+    m.innerHTML=`<div class="sheet">${head(pct("invitesT"))}${inv.length?inv.map(i=>`<div class="pcrow"><span class="pcav">${avIn(pcOkPh(i.owner_photo)?i.owner_photo:"",i.owner_name||i.owner_handle,ic("user"))}</span><span class="sm1"><b>${esc(i.title||t("untitled"))}</b><span class="mut">@${esc(i.owner_handle)} ${pct("invFrom")}</span>${i.gente&&i.gente.length?`<span class="mut">${pct("with")} ${esc(pcLista(i.gente.map(x=>"@"+x)))}</span>`:""}</span><span class="pcacts">${pcTrackBtn(i.id,i.track_path,i.track_name,!!i.agreement_at)}<button class="pill sm pri2" data-a="pcxacc" data-id="${i.id}"${i.agreement_at?"":" disabled"}>${pct("accept")}</button><button class="pill sm" data-a="pcxdec" data-id="${i.id}">${pct("decline")}</button></span>${pcAgreeHTML(i.id,i.agreement_at)}</div>`).join(""):`<p class="mut pcnote">${pct("gone")}</p>`}<p class="mut pcnote">${pct("invNote")}</p></div>`;
     return;
   }
   if(X.mode==="end"){
     const s=PC.get(X.cid);if(!s){m.innerHTML=`<div class="sheet">${head(pct("end"))}<p class="mut pcnote">${pct("gone")}</p></div>`;return}
     const own=pcIsOwner(s),pend=s._pc.status==="pending";
-    m.innerHTML=`<div class="pcconfirm" role="alertdialog" aria-label="${pend?pct("cancelInv"):pct("end")}"><div class="pcc-glow pcc-glow-l"></div><div class="pcc-glow pcc-glow-r"></div><b class="pcc-t">${pend?pct("cancelInv"):pct("end")}</b><p class="mut pcnote"><b>${esc(s.title||t("untitled"))}</b> — ${pend?pct("cancelQ"):(own?pct("endOwner"):pct("endGuest"))}</p>${pend?"":`<label class="pcc-copy"><span>${ic("copy")}${pct("keepCopy")}</span><input type="checkbox" id="pcccopy" checked><i></i></label>`}<div class="pcc-slide" id="pccslide"><button class="pcc-side pcc-keep" data-a="mclose">${pct("slideKeep")}</button><div class="pcc-knob" id="pccknob" role="slider" aria-label="${pend?pct("slideCancel"):pct("slideEnd")}">›</div><button class="pcc-side pcc-end" id="pccend">${pend?pct("slideCancel"):pct("slideEnd")}</button></div></div>`;
+    m.innerHTML=`<div class="pcconfirm" role="alertdialog" aria-label="${pend?pct("cancelInv"):pct(own?"end":"salir")}"><div class="pcc-glow pcc-glow-l"></div><div class="pcc-glow pcc-glow-r"></div><b class="pcc-t">${pend?pct("cancelInv"):pct(own?"end":"salir")}</b><p class="mut pcnote"><b>${esc(s.title||t("untitled"))}</b> — ${pend?pct("cancelQ"):(own?pct("endOwner"):pct("endGuest"))}</p>${pend?"":`<label class="pcc-copy"><span>${ic("copy")}${pct("keepCopy")}</span><input type="checkbox" id="pcccopy" checked><i></i></label>`}<div class="pcc-slide" id="pccslide"><button class="pcc-side pcc-keep" data-a="mclose">${pct("slideKeep")}</button><div class="pcc-knob" id="pccknob" role="slider" aria-label="${pend?pct("slideCancel"):pct(own?"slideEnd":"slideSal")}">›</div><button class="pcc-side pcc-end" id="pccend">${pend?pct("slideCancel"):pct(own?"slideEnd":"slideSal")}</button></div></div>`;
     const knob=m.querySelector("#pccknob"),track=m.querySelector("#pccslide");
     const finish=()=>{const cp=m.querySelector("#pcccopy");A.pcxend2(s.id,(!pend&&cp&&cp.checked)?"copy":"nocopy")};
     m.querySelector("#pccend").onclick=finish;
@@ -12499,10 +12618,10 @@ window.pcxModal=m=>{
 };
 function pcInviteOv(err){
   const X=V.pcx;if(!X)return;
-  const s=S.songs.find(x=>x.id===X.songId);
-  const O=window.ov("pcxv",pct("invT"),10003);PC._ov=O;
+  const s=X.cid?PC.get(X.cid):S.songs.find(x=>x.id===X.songId);
+  const O=window.ov("pcxv",pct(X.cid?"addArt":"invT"),10003);PC._ov=O;
   const backBtn=O.el.querySelector(".xovx");if(backBtn){backBtn.setAttribute("aria-label",t("back"));backBtn.style.visibility="visible"}
-  O.body.innerHTML=`<p class="mut pcnote"><b>${esc(s?s.title||t("untitled"):pct("gone"))}</b></p>${err?`<p class="mut pcnote" id="pcerr" role="alert">${esc(err)}</p>`:`<p class="mut pcnote" id="pcerr" role="alert" hidden></p>`}<div class="sbx exq">${ic("search")}<input id="pcq" class="q" type="search" placeholder="${pct("searchPh")}" value="${esc(X.q||"")}" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="${pct("searchPh")}"></div><div id="pcres">${pcResH()}</div><p class="mut pcnote">${pct("invNote")}</p><button class="pri pcfull" id="pcsend" data-a="pcxsend"${X.sel?"":" disabled"}>${ic("send")}${pct("send")}</button><button class="pill pcfull" id="pcback">${ic("back","flip")}${t("back")}</button>`;
+  O.body.innerHTML=`<p class="mut pcnote"><b>${esc(s?s.title||t("untitled"):pct("gone"))}</b></p>${err?`<p class="mut pcnote" id="pcerr" role="alert">${esc(err)}</p>`:`<p class="mut pcnote" id="pcerr" role="alert" hidden></p>`}<div class="sbx exq">${ic("search")}<input id="pcq" class="q" type="search" placeholder="${pct("searchPh")}" value="${esc(X.q||"")}" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="${pct("searchPh")}"></div><div id="pcsel"${X.sel.length?"":" hidden"}>${pcSelH()}</div><div id="pcres">${pcResH()}</div><p class="mut pcnote">${pct("invNote")}</p><button class="pri pcfull" id="pcsend" data-a="pcxsend"${X.sel.length?"":" disabled"}>${ic("send")}${pct("send")}</button><button class="pill pcfull" id="pcback">${ic("back","flip")}${t("back")}</button>`;
   const bb=O.body.querySelector("#pcback");if(bb)bb.onclick=()=>{O.close();if(PC._ov===O)PC._ov=null};
   const q=O.body.querySelector("#pcq");if(q&&!err)setTimeout(()=>q.focus(),340);
 }
@@ -12513,18 +12632,21 @@ async function pcAfter(id,openIt){
   if(V.name==="web")render();
 }
 Object.assign(A,{
-  pcxinv:id=>{V.pcx={mode:"invite",songId:id,q:"",res:[],sel:null};pcInviteOv()},
-  pcxpick:id=>{if(V.pcx){V.pcx.sel=id;pcPaint()}},
+  pcxinv:id=>{V.pcx={mode:"invite",songId:id,cid:PC.get(id)?id:null,q:"",res:[],sel:[]};pcInviteOv()},
+  pcxpick:id=>{const X=V.pcx;if(!X||!X.sel||X.env)return;const i=X.sel.findIndex(p=>p.user_id===id);if(i>=0)X.sel.splice(i,1);else{const p=(X.res||[]).find(p=>p.user_id===id);if(p&&X.sel.length<19)X.sel.push(p)}const r=document.querySelector("#pcres"),y=r?r.scrollTop:0;pcPaint();if(r)r.scrollTop=y},
+  pcxquit:async(id,v)=>{const s=PC.get(id);if(!s)return;if(V.pcq!==v){V.pcq=v;pcGPinta(s);setTimeout(()=>{if(V.pcq===v){V.pcq=null;pcGPinta(s)}},4000);return}V.pcq=null;try{await pcRpc("pc_quitar",{p_id:id,p_user:v});await pcAfter(id)}catch(e){msgErr(pcErr(e))}},
   pcxsend:async()=>{
-    const X=V.pcx;if(!X||!X.sel)return;
+    const X=V.pcx;if(!X||!X.sel||!X.sel.length||X.env)return;
+    if(X.cid){X.env=1;pcPaint();let mal=null;for(const p of [...X.sel]){try{await pcRpc("pc_sumar",{p_id:X.cid,p_guest:p.user_id});X.sel=X.sel.filter(q=>q!==p)}catch(e){mal=e}}X.env=0;await PC.load(true);
+      if(mal){pcPaint();const m=pcErr(mal),n=document.getElementById("pcerr");if(n){n.textContent=m;n.hidden=false}msgErr(m)}else{if(PC._ov){PC._ov.close();PC._ov=null}msgOk(pct("sent"))}if(V.name==="song"||V.name==="web")render();return}
     const s=S.songs.find(x=>x.id===X.songId);if(!s){msgErr(pct("gone"));return}
     const info={};["genre","key","date","producer","notes"].forEach(k=>{if(s.info&&s.info[k])info[k]=s.info[k]});
     try{
-      const nid=await pcRpc("pc_invite",{p_guest:X.sel,p_title:(s.title||t("untitled")).slice(0,120),p_lyrics:pcStrip(s.sheets).map(h=>Object.assign(h,{au:h.text.split("\n").map(l=>l.trim()?"o":"-").join("")})),p_info:info,p_color:s.color||null});
+      X.env=1;pcPaint();const nid=await pcRpc("pc_invitar",{p_guests:X.sel.map(p=>p.user_id),p_title:(s.title||t("untitled")).slice(0,120),p_lyrics:pcStrip(s.sheets).map(h=>Object.assign(h,{au:h.text.split("\n").map(l=>l.trim()?"o":"-").join("")})),p_info:info,p_color:s.color||null});
       const beatId=(s.beats||[]).find(b=>b&&(S.lib||[]).some(l=>l.id===b&&!l.video));
       if(nid&&beatId){try{await pcShareTrack(nid,beatId)}catch(e){if(window.lyricQuota&&lyricQuota.is(e))lyricQuota.hit()}}
       if(PC._ov){PC._ov.close();PC._ov=null}msgOk(pct("sent"));await PC.load(true);if(V.name==="web")render();
-    }catch(e){const m=pcErr(e);if(PC._ov&&document.getElementById("pcxv")){const n=document.getElementById("pcerr");if(n){n.textContent=m;n.hidden=false}else pcInviteOv(m)}else pcInviteOv(m);msgErr(m)}
+    }catch(e){const m=pcErr(e);if(PC._ov&&document.getElementById("pcxv")){const n=document.getElementById("pcerr");if(n){n.textContent=m;n.hidden=false}else pcInviteOv(m)}else pcInviteOv(m);msgErr(m)}finally{X.env=0;pcPaint()}
   },
   pcxacc:async id=>{
     try{await pcRpc("pc_respond",{p_id:id,p_accept:true});msgOk(pct("accepted"));if(V.modal==="pcx"){V.modal=null;modal()}await pcAfter(id,true)}
@@ -12570,7 +12692,7 @@ Object.assign(A,{
   },
   pcxopen:async id=>{await PC.load(true);if(!PC.get(id)){msgErr(pct("gone"));if(V.name==="web")render();return}openSong(id)},
   pcxprop:async id=>{try{const x=PC.get(id);if(x)await PC.flush(x);await pcRpc("pc_propose_publish",{p_id:id});await pcAfter(id)}catch(e){msgErr(pcErr(e))}},
-  pcxapp:async id=>{try{const x=PC.get(id);if(x)await PC.flush(x);await pcRpc("pc_approve_publish",{p_id:id});msgOk(pct("pubDone"));await pcAfter(id)}catch(e){msgErr(pcErr(e))}},
+  pcxapp:async id=>{try{const x=PC.get(id);if(!x)return;await PC.flush(x);if(pcSucia(x))throw new Error("");const r=await pcRpc("pc_approve_publish",{p_id:id,p_huella:x._pc.huella});msgOk(pct(r?"pubDone":"siOk"));await pcAfter(id)}catch(e){if(/pc_cambio/.test(String(e&&e.message)))await pcAfter(id);msgErr(pcErr(e))}},
   pcxrej:async id=>{try{await pcRpc("pc_reject_publish",{p_id:id});await pcAfter(id)}catch(e){msgErr(pcErr(e))}},
   pcxwd:async id=>{try{await pcRpc("pc_withdraw_publish",{p_id:id});await pcAfter(id)}catch(e){msgErr(pcErr(e))}},
   pcxunpub:id=>{V.pcx={mode:"unpub",cid:id};V.modal="pcx";modal()},
@@ -12580,8 +12702,11 @@ Object.assign(A,{
     const s=PC.get(id);
     const trackPath=s&&s._pc?s._pc.track_path:null;
     try{
-      if(v==="copy"&&s)pcSaveCopy(s);
+      if(s&&pcSucia(s))await PC.flush(s);
+      const own=s&&pcIsOwner(s),oc=s&&!own?s.sheets.filter(h=>h.oc):[];if(v==="copy"&&s)pcSaveCopy(s);
       await pcRpc("pc_end",{p_id:id});
+      /* mis hojas ocultas ya van en la copia; sin copia, pasan solas a mis canciones al recargar */
+      if(v==="copy")for(const h of oc)try{await pcRpc("pc_hoja_quitar",{p_id:id,p_hoja:h.id})}catch(e){}
       /* La pista asociada no debe quedar huérfana: se pide su borrado tras
          cerrar. Si la limpieza falla, el cierre sigue igual. */
       if(trackPath&&trackPath.includes("/pc-")&&window.r2Beat){
@@ -12589,7 +12714,7 @@ Object.assign(A,{
       }
       PC.rows=(PC.rows||[]).filter(x=>x.id!==id);PC.inv=(PC.inv||[]).filter(x=>x.id!==id);
       pcDropLocal(id);
-      V.modal=null;modal();msgOk(v==="copy"?pct("copied"):pct("ended"));
+      V.modal=null;modal();msgOk(v==="copy"?pct("copied"):pct(own?"ended":"saliste"));
       await PC.load(true);V.name="web";V.menu=false;render();scrollTo(0,0);
     }catch(e){msgErr(pcErr(e))}
   },
@@ -12623,7 +12748,7 @@ async function pcNotice(n){
   await PC.load(true);
   if(n.kind==="pc_invite"){V.pcx={mode:"invites"};V.modal="pcx";modal();return}
   const s=n.ref_id&&PC.get(n.ref_id);
-  if(s&&/^pc_(accept|publish|published|comment)$/.test(n.kind)){openSong(s.id);if(n.kind==="pc_comment"&&window.comMira)comMira(s,"").then(()=>{if(song()===s&&!V.modal)A.comlist()});return}
+  if(s&&/^pc_(accept|publish|published|comment|left|preject)$/.test(n.kind)){openSong(s.id);if(n.kind==="pc_comment"&&window.comMira)comMira(s,"").then(()=>{if(song()===s&&!V.modal)A.comlist()});return}
   V.name="web";V.menu=false;render();scrollTo(0,0);
 }
 try{

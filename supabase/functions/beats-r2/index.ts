@@ -334,20 +334,28 @@ async function canReadSong(uid: string | null, path: string): Promise<boolean> {
 }
 
 // uid null = visitante sin sesión (solo llega aquí para published/collab).
+// Quién participa en una colaboración privada (private_collab_miembros).
+async function miembro(collabId: string, uid: string): Promise<{ estado: string; acuerdo_at: string | null } | null> {
+  const { data } = await admin.from("private_collab_miembros")
+    .select("estado,acuerdo_at").eq("collab_id", collabId).eq("user_id", uid).maybeSingle();
+  return data ?? null;
+}
+
 async function canRead(uid: string | null, area: string, path: string): Promise<boolean> {
   const base = path.endsWith(".play.mp3") ? path.slice(0, -9) : path;
   if (uid && base.startsWith(uid + "/")) return true;
   if (area === "library") {
     if (!uid) return false;
     const { data } = await admin.from("private_collabs")
-      .select("owner_id,guest_id,status,agreement_at")
+      .select("id,owner_id,status")
       .eq("track_path", base)
       .in("status", ["pending", "active"])
       .limit(1);
     if (!data || !data.length) return false;
     const c = data[0];
-    if (uid === c.owner_id) return !(await blocked(c.owner_id, c.guest_id));
-    if (uid !== c.guest_id || !c.agreement_at) return false;
+    if (uid === c.owner_id) return true;
+    const m = await miembro(c.id, uid);
+    if (!m || !["pending", "active"].includes(m.estado) || !m.acuerdo_at) return false;
     return !(await blocked(c.owner_id, uid));
   }
   if (area === "published") {
@@ -397,7 +405,7 @@ async function canRead(uid: string | null, area: string, path: string): Promise<
 
 // ¿Puede borrarse esta ruta como audio anterior de esta colaboración?
 // Solo si es una copia pc- de esta colaboración en la carpeta del dueño
-// o del invitado, o un archivo pc- de la carpeta de quien pide. Nunca un
+// o de la primera persona invitada, o un archivo pc- de la carpeta de quien pide. Nunca un
 // beat de biblioteca (sin pc-) ni la pista de otra colaboración ajena.
 function pcPathAllowed(
   prev: string,
@@ -475,9 +483,9 @@ async function handle(req: Request): Promise<Response> {
   // Confirma el audio nuevo de una colaboración. El temporal se copia a
   // una ruta nueva, nunca encima del anterior: si algo falla, el audio
   // anterior sigue intacto y vigente. Solo tras actualizar la fila se
-  // borran el temporal y el anterior. Si lo sustituye el dueño, el
-  // acuerdo queda anulado y el invitado debe aceptar de nuevo; si lo
-  // sustituye el invitado, el acuerdo se conserva. La cuota de la copia
+  // borran el temporal y el anterior. Al
+  // cambiar la pista, la base de datos (pc_pista_nueva) anula el acuerdo de
+  // todo el grupo menos el de quien la pone. La cuota de la copia
   // nueva se carga a la carpeta donde vive: la del dueño.
   if (action === "pc-commit-track") {
     const collabId = String(body.collabId ?? "");
@@ -490,11 +498,12 @@ async function handle(req: Request): Promise<Response> {
     }
     if (!Number.isFinite(size) || size <= 0 || size > MAX_BYTES) return json({ error: "too_big" }, 413);
     const { data: c } = await admin.from("private_collabs")
-      .select("owner_id,guest_id,status,track_path,agreement_at").eq("id", collabId).maybeSingle();
-    if (!c || (uid !== c.owner_id && uid !== c.guest_id)) return json({ error: "forbidden" }, 403);
+      .select("owner_id,guest_id,status,track_path").eq("id", collabId).maybeSingle();
+    if (!c) return json({ error: "forbidden" }, 403);
+    if (uid !== c.owner_id && (await miembro(collabId, uid))?.estado !== "active") return json({ error: "forbidden" }, 403);
     if (c.status !== "pending" && c.status !== "active") return json({ error: "not_active" }, 409);
-    if (uid === c.guest_id && c.status !== "active") return json({ error: "not_active" }, 409);
-    if (await blocked(c.owner_id, c.guest_id)) return json({ error: "blocked" }, 403);
+    if (uid !== c.owner_id && c.status !== "active") return json({ error: "not_active" }, 409);
+    if (uid !== c.owner_id && (await blocked(c.owner_id, uid))) return json({ error: "blocked" }, 403);
 
     const tempHead = await head(`library/${temp}`);
     if (tempHead.status === 404) return json({ error: "not_found" }, 404);
@@ -586,10 +595,6 @@ async function handle(req: Request): Promise<Response> {
       track_path: slot, track_name: name, track_mime: mime,
       track_size: tempSize, track_by: uid,
     };
-    if (uid === c.owner_id) {
-      upd.agreement_at = null;
-      upd.agreement_version = null;
-    }
     const { error } = await admin.from("private_collabs").update(upd).eq("id", collabId);
     if (error) {
       await undoCopy();
@@ -633,7 +638,7 @@ async function handle(req: Request): Promise<Response> {
     }
     const { data } = await admin.from("private_collabs")
       .select("owner_id,guest_id,track_path").eq("id", collabId).maybeSingle();
-    if (!data || (uid !== data.owner_id && uid !== data.guest_id)) {
+    if (!data || (uid !== data.owner_id && !(await miembro(collabId, uid)))) {
       return json({ error: "forbidden" }, 403);
     }
     if (!pcPathAllowed(prev, collabId, data.owner_id, data.guest_id, uid)) {

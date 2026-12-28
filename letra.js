@@ -1,5 +1,5 @@
 /* La letra, a salvo. Dos cosas:
-   1) mezcla(): junta línea a línea lo que dos personas han escrito a la vez sobre la misma canción. Nunca tira lo que alguien
+   1) mezcla(): junta línea a línea lo que varias personas han escrito a la vez sobre la misma canción. Nunca tira lo que alguien
       ha escrito: si las dos cambiaron la misma línea, se quedan las dos versiones, una debajo de otra.
    2) historial: copias automáticas de cada texto en este dispositivo (hasta 90 días), para recuperar lo borrado. Las tres que
       viajan con la cuenta siguen en sheet.ver. No añade nada a lo que se sincroniza. */
@@ -40,7 +40,7 @@ function pasos(U,F,de,a,mueve){const u=[],f=[];U.forEach((t,i)=>{const x=mezcla(
 function lugar(de,a,c){const A=de.split("\n"),B=a.split("\n");let l=0,r=c;while(l<A.length-1&&r>A[l].length){r-=A[l].length+1;l++}
  let d=0,n=null;for(const h of trozos(A,B)){if(h.a1<=l)d=h.b1-h.a1;else if(h.a0<=l){const k=B.slice(h.b0,h.b1).indexOf(A[l]);n=k>=0?h.b0+k:Math.min(h.b0+(l-h.a0),Math.max(h.b0,h.b1-1));break}else break}
  if(n===null)n=l+d;n=Math.max(0,Math.min(n,B.length-1));let o=0;for(let i=0;i<n;i++)o+=B[i].length+1;return Math.min(a.length,o+Math.min(r,B[n].length))}
-/* quién ha escrito cada línea: una letra por línea (o = quien invita, g = quien fue invitado, - = no se sabe o está vacía).
+/* quién ha escrito cada línea: una letra por línea (cada persona del grupo tiene la suya; o = quien creó la canción, - = no se sabe o está vacía).
    Lo que no cambia conserva su letra; mover una línea de sitio no cambia de quién es; lo nuevo es de «yo». */
 function autores(base,ba,txt,yo,mem){const B=base.split("\n"),T=txt.split("\n"),A=ba&&ba.length===B.length?ba:"-".repeat(B.length),out=[];let p=0;
  if(mem)B.forEach((l,i)=>{if(A[i]!=="-")mem.set(l,A[i])});
@@ -81,14 +81,14 @@ if(GUEST)try{if(!localStorage.getItem("lyricist-guest"))histBorra("")}catch(e){}
    Una franja en el borde derecho, fuera del texto, con la foto o la inicial donde empieza cada tramo. */
 const ME={},memo=id=>ME[id]||(ME[id]=new Map());letra.memo=memo;
 window.autUI=()=>{const s=song(),g=$("#aut"),ta=$("#ta");if(!g||!ta||!s||!s._pc)return;
- const sh=sheet(),tx=ta.textContent,z=(s._b&&s._b.lyrics||[]).find(x=>x.id===sh.id),yo=s._pc.owner_id===UID?"o":"g",au=z?autores(z.text,z.au,tx,yo,memo(sh.id)):s._b?tx.split("\n").map(l=>l.trim()?yo:"-").join(""):"";
+ const sh=sheet(),tx=ta.textContent,z=pcBase(s,sh),yo=pcYo(s),au=z?autores(z.text,z.au,tx,yo,memo(sh.id)):s._b?tx.split("\n").map(l=>l.trim()?yo:"-").join(""):"";
  const T=tx.split("\n"),J=[];let o=0,u=null;T.forEach((l,i)=>{const a=o,e=l.trimEnd().length,m=l.length-l.trimStart().length;o+=l.length+1;if(!e||isTag(l))return;if(u&&u.q===au[i]){u.z=[a+m,a+e];return}J.push(u={q:au[i],a:[a+m,a+e],z:[a+m,a+e]})});
- const R=mkReader(ta),oy=ta.offsetTop,F=J.filter(x=>x.q==="o"||x.q==="g"),N=g.children;
+ const R=mkReader(ta),oy=ta.offsetTop,F=J.filter(x=>x.q&&x.q!=="-"),N=g.children;
  const P=F.map(x=>{if(x.z[1]>R.len)return null;const c=R.rects(x.a[0],x.a[1])[0],d=R.rects(x.z[0],x.z[1]).pop();return c&&d?[c.c+oy-9,d.c+oy+9]:null});
  while(N.length>F.length)g.lastChild.remove();
  F.forEach((x,i)=>{const y=P[i];let b=N[i];if(!b){b=document.createElement("button");b.type="button";b.tabIndex=-1;b.dataset.a="pcaut";g.appendChild(b)}if(!y){b.hidden=true;return}b.hidden=false;
-  const mi=x.q===yo,p=mi?S.artist||{}:s._pc.other,nm=mi?tx1("tu"):p.handle?"@"+p.handle:p.name||"",f=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.photo||"")?p.photo:"",k=x.q+"|"+nm+"|"+f.length+"|"+(p.name||"");
-  if(b._k!==k){b._k=k;b.className=mi?"yo":"";b.dataset.v=nm;b.setAttribute("aria-label",nm);b.innerHTML="<i>"+avIn(f,p.name||p.handle||nm,ic("user"))+"</i>"}
+  const mi=x.q===yo,p=mi?S.artist||{}:pcPor(s,x.q),nm=mi?tx1("tu"):pcNm(p),f=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.photo||"")?p.photo:"",k=x.q+"|"+nm+"|"+f.length+"|"+(p.name||"");
+  if(b._k!==k){b._k=k;b.className=mi?"yo":"";b.dataset.v=nm;b.style.setProperty("--q",pcColor(s,x.q));b.setAttribute("aria-label",nm);b.innerHTML="<i>"+avIn(f,p.name||p.handle||nm,ic("user"))+"</i>"}
   const t=y[0].toFixed(1),h=Math.max(18,y[1]-y[0]).toFixed(1);if(b._t!==t){b._t=t;b.style.transform="translateY("+t+"px)"}if(b._h!==h){b._h=h;b.style.height=h+"px"}})};
 const tx1=k=>tx(k);
 
