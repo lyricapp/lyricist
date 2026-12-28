@@ -5420,9 +5420,20 @@ input::-webkit-date-and-time-value{min-height:1.4em;margin:0;text-align:start}
 
 /* Filas que se deslizan de lado: el recorte de la fila no corta la sombra de las tarjetas (se le da aire por arriba y por abajo,
    compensado con el margen), sin velo fijo en el borde y con la primera tarjeta alineada con los títulos */
-html:root[data-theme] body #expv .exr:not(#_a){-webkit-mask-image:none!important;mask-image:none!important;padding-top:26px!important;margin-top:-24px!important;padding-bottom:64px!important;margin-bottom:-56px!important;scroll-padding-inline:16px;pointer-events:none}
+html:root[data-theme] body #expv .exr:not(#_a){-webkit-mask-image:none!important;mask-image:none!important;padding-top:26px!important;margin-top:-24px!important;padding-bottom:64px!important;margin-bottom:-56px!important;scroll-padding-inline:16px}
 html:root[data-theme] body #expv .exr:not(#_a):not(.lisr){padding-inline:16px!important}
-html:root[data-theme] body #expv .exr>*{pointer-events:auto}
 html:root[data-theme] body #expv .exs>.exh{position:relative;z-index:1}
 /* bajo el buscador, un fundido más largo: lo que sube se va perdiendo en vez de cortarse en una franja */
 html:root[data-theme] #expv .exhd{--fl:44px}html:root[data-theme="light"] #expv .exhd{--fl:34px}
+/* Deslizamiento de confort: la inercia es la del propio sistema, sin tope seco a cada tarjeta, que solo se posa si ya llega cerca.
+   Las que entran y salen por los lados se asientan poco a poco: lo mueve el dedo y lo pinta la gráfica, sin código por medio.
+   Donde el navegador no lo conoce, la fila se desliza igual y las tarjetas se quedan como están. */
+html:root[data-theme] body #expv .exr:not(#_a):not(.lisr){scroll-snap-type:x proximity}
+@supports (animation-timeline:view(inline)){@media (prefers-reduced-motion:no-preference){
+html:root[data-theme] body #expv .exr>*:not(#_a){animation:exEntra linear both,exSale linear both!important;animation-timeline:view(inline),view(inline)!important;animation-range:entry 0% entry 100%,exit 0% exit 100%!important}
+/* se encogen desde el borde en el que se posan: si no, el navegador mediría la parada con la tarjeta encogida y quedaría desviada */
+html:root[data-theme] body #expv .exr:not(#_a):not(.lisr)>*{transform-origin:0 50%!important}
+html:root[data-theme] body #expv[dir=rtl] .exr:not(#_a):not(.lisr)>*{transform-origin:100% 50%!important}
+@keyframes exEntra{from{scale:.93;opacity:.62}}
+@keyframes exSale{to{scale:.93;opacity:.62}}
+}}
