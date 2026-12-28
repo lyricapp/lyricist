@@ -47,6 +47,9 @@ const FOUNDER_ID = "3bc4c63b-08a4-4867-b89d-1e4f5282556e";
 // llama, y las demás reciben 403. No frena a un programa que mienta sobre su
 // origen; para eso están el archivo privado y los enlaces que caducan.
 const ORIGINS = new Set(["https://lyricist.es", "https://www.lyricist.es", "https://lyricist-go74.vercel.app"]);
+// La dirección antigua solo puede preguntar qué beats tiene ya guardados la
+// cuenta, para subir los que falten y mudarse a lyricist.es.
+const OLD_ORIGIN = "https://lyricapp.github.io";
 // El enlace de una canción entera caduca antes que el de un beat.
 const TTL = 3600, TTL_SONG = 1200;
 const CORS = {
@@ -414,7 +417,7 @@ function pcPathAllowed(
 }
 
 Deno.serve(async (req) => {
-  const origin = req.headers.get("Origin") ?? "", ok = ORIGINS.has(origin);
+  const origin = req.headers.get("Origin") ?? "", ok = ORIGINS.has(origin) || origin === OLD_ORIGIN;
   const r = ok ? await handle(req) : json({ error: "origin" }, 403);
   if (ok) r.headers.set("Access-Control-Allow-Origin", origin);
   r.headers.set("Vary", "Origin");
@@ -435,6 +438,7 @@ async function handle(req: Request): Promise<Response> {
   }
   const action = String(body.action ?? "");
   const area = String(body.area ?? "");
+  if (action !== "list" && req.headers.get("Origin") === OLD_ORIGIN) return json({ error: "origin" }, 403);
 
   // La sesión se comprueba aquí siempre: con verify_jwt=false la pasarela
   // deja pasar también la clave publicable del visitante sin sesión.

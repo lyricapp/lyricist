@@ -2228,6 +2228,10 @@ const audBlob=v=>v instanceof Blob?v:(v&&v.ab instanceof ArrayBuffer?new Blob([v
    puede generar en este dispositivo, se reproduce el original. Los
    beats antiguos que aún vivan en el almacenamiento anterior se siguen
    leyendo de allí como respaldo. */
+/* Dirección antigua (GitHub Pages): el almacén de beats no acepta subidas desde allí. Los beats que
+   solo estén en ese móvil suben a la carpeta privada de la cuenta, de donde lyricist.es los recoge. */
+const VIEJA=location.hostname==="lyricapp.github.io",MUD={hecho:false,ok:false,faltan:0,total:0};window.lyricMud=MUD;
+const r2Key=k=>isBeatKey(k)&&!VIEJA;
 const isBeatKey=k=>!!k&&k!=="snaps"&&k!=="cover-img"&&k.indexOf("take-")!==0;
 /* Tope de nube alcanzado: se avisa una vez por episodio y no se reintenta
    en bucle. El audio queda en el dispositivo. Un borrado o una subida que
@@ -2337,7 +2341,7 @@ window.r2Beat={put:r2Put,getUrl:r2GetUrl,download:r2Download,remove:r2Remove,upl
 let _audUpQ=Promise.resolve(),_audUpN=0,_audUpShown=false,_audUpT=null;
 function audCloudUp(k,v,force,quiet){
   const sb=audSB();if(!sb||k==="snaps")return;
-  if(quiet){_audUpQ=_audUpQ.then(async()=>{if(quotaBlocked())return;try{const b=audBlob(v);if(b&&b.size&&b.size<=52428800){if(isBeatKey(k))await r2UploadBeat("library",audPath(k),b);else{const r=await sb.storage.from("audios").upload(audPath(k),b,{contentType:b.type||"application/octet-stream",upsert:true,cacheControl:"604800"});if(r&&r.error)throw r.error;quotaClear()}}}catch(e){if(quotaErr(e)||(!isBeatKey(k)&&storageQuotaErr(e)))quotaHit(k!=="cover-img")}});return}
+  if(quiet){_audUpQ=_audUpQ.then(async()=>{if(quotaBlocked())return;try{const b=audBlob(v);if(b&&b.size&&b.size<=52428800){if(r2Key(k))await r2UploadBeat("library",audPath(k),b);else{const r=await sb.storage.from("audios").upload(audPath(k),b,{contentType:b.type||"application/octet-stream",upsert:true,cacheControl:"604800"});if(r&&r.error)throw r.error;quotaClear()}}}catch(e){if(quotaErr(e)||(!r2Key(k)&&storageQuotaErr(e)))quotaHit(k!=="cover-img")}});return}
   _audUpN++;
   if(_audUpN===1){clearTimeout(_audUpT);_audUpT=setTimeout(()=>{if(_audUpN>0){_audUpShown=true;try{msgProg(t("upCloud"))}catch(e){}}},1200)}
   _audUpQ=_audUpQ.then(async()=>{
@@ -2345,9 +2349,9 @@ function audCloudUp(k,v,force,quiet){
     if(quotaBlocked())quota=true;
     else try{
       const b=audBlob(v);if(!b||!b.size||b.size>52428800)ok=true;
-      else if(isBeatKey(k)){await r2UploadBeat("library",audPath(k),b);ok=true}
+      else if(r2Key(k)){await r2UploadBeat("library",audPath(k),b);ok=true}
       else{const r=await sb.storage.from("audios").upload(audPath(k),b,{contentType:b.type||"application/octet-stream",upsert:true,cacheControl:"604800"});if(r&&r.error)throw r.error;quotaClear();ok=true}
-    }catch(e){ok=false;quota=quotaErr(e)||(!isBeatKey(k)&&storageQuotaErr(e))}
+    }catch(e){ok=false;quota=quotaErr(e)||(!r2Key(k)&&storageQuotaErr(e))}
     _audUpN=Math.max(0,_audUpN-1);
     if(quota){_audUpShown=false;quotaHit(k!=="cover-img");return}
     if(!ok){try{window.lyricReport&&lyricReport("cloud","audup:fail")}catch(e){}
@@ -2425,9 +2429,9 @@ async function audSync(){
     await idbMigrate();
     const d=await idb();
     const keys=await idbKeys(d);
-    let cloud=new Set(),r2cloud=new Set(),listOk=true;
+    let cloud=new Set(),r2cloud=new Set(),listOk=true,r2Ok=true;
     try{const {data,error}=await sb.storage.from("audios").list(UID,{limit:1000});if(error)listOk=false;(data||[]).forEach(x=>x&&x.name&&cloud.add(x.name))}catch(e){listOk=false}
-    try{const d=await r2Call({action:"list"});(d.names||[]).forEach(n=>r2cloud.add(n))}catch(e){listOk=false}
+    try{const d=await r2Call({action:"list"});(d.names||[]).forEach(n=>r2cloud.add(n))}catch(e){listOk=r2Ok=false}
     /* si el listado falló (corte transitorio), un reintento diferido: la
        reconciliación no debe darse por hecha sin haber podido mirar */
     if(!listOk&&!_audSyncRetried){_audSyncRetried=true;setTimeout(()=>{_audSyncDone=false;audSync()},15000)}
@@ -2443,16 +2447,20 @@ async function audSync(){
     /* trabajo real según el listado: subir lo local que la nube no tiene y
        bajar lo que falta en local y consta en la nube o puede estar en
        beats. Sin trabajo no se muestra ningún progreso. */
-    const up=uniq.filter(k=>keys.includes(k)&&(isBeatKey(k)?!r2cloud.has(k):!cloud.has(k)));
+    const falta=k=>keys.includes(k)&&(isBeatKey(k)?!r2cloud.has(k)&&!(VIEJA&&cloud.has(k)):!cloud.has(k));
+    /* sin saber qué hay ya en la nube no se sube nada desde la dirección antigua: se duplicaría */
+    const up=VIEJA&&!listOk?[]:uniq.filter(falta);
+    MUD.total=uniq.filter(k=>isBeatKey(k)&&keys.includes(k)).length;MUD.faltan=up.length;
     const down=PREVIA?[]:uniq.filter(k=>!keys.includes(k)&&(cloud.has(k)||r2cloud.has(k)||libIds.has(k)));
     if(up.length||down.length)showT=setTimeout(()=>{shown=true;try{msgProg(t("audRec"))}catch(e){}},1200);
     let moved=0;
     for(const k of up){
       if(quotaBlocked())break;
       const v=await idbGet(d,k);if(v==null)continue;
-      try{const b=audBlob(v);if(!b||!b.size||b.size>52428800)continue;if(isBeatKey(k)){await r2UploadBeat("library",audPath(k),b);moved++}else{const r=await sb.storage.from("audios").upload(audPath(k),b,{contentType:b.type||"application/octet-stream",upsert:true,cacheControl:"604800"});if(r&&r.error)throw r.error;quotaClear();moved++}}
-      catch(e){if(quotaErr(e)||(!isBeatKey(k)&&storageQuotaErr(e))){quotaHit(k!=="cover-img");break}}
+      try{const b=audBlob(v);if(!b||!b.size||b.size>52428800)continue;if(r2Key(k)){await r2UploadBeat("library",audPath(k),b);moved++}else{const r=await sb.storage.from("audios").upload(audPath(k),b,{contentType:b.type||"application/octet-stream",upsert:true,cacheControl:"604800"});if(r&&r.error)throw r.error;quotaClear();moved++;cloud.add(k);MUD.faltan=up.filter(falta).length}}
+      catch(e){if(quotaErr(e)||(!r2Key(k)&&storageQuotaErr(e))){quotaHit(k!=="cover-img");break}}
     }
+    MUD.faltan=up.filter(falta).length;MUD.ok=listOk&&!MUD.faltan;MUD.hecho=listOk||_audSyncRetried;
     /* baja lo que falta en local: primero la copia privada y, si no está,
        el contenedor de beats publicados */
     for(const k of down){
@@ -2469,7 +2477,7 @@ async function audSync(){
          el árbitro de avisos oculta los avisos menores en escena */
       if(typeof sqBusy==="function"&&sqBusy()){let n=0;const iv=setInterval(()=>{if(!sqBusy()||++n>24){clearInterval(iv);showUpd()}},500)}else showUpd()}
     else if(shown){try{toastHide()}catch(e){}}
-  }catch(e){clearTimeout(showT)}
+  }catch(e){clearTimeout(showT);MUD.hecho=true}
 }
 async function aput(k,v){
   if(GUEST){GST_MEM.set(k,v);return true}
@@ -14925,6 +14933,7 @@ const g0=grpFit;grpFit=function(){if(!open)g0.apply(this,arguments)};
 const s0=grpSpacer;grpSpacer=function(){if(!open)s0.apply(this,arguments)};
 }catch(e){console.error(e)}})();
 </script>
+<script>if(VIEJA){const s=document.createElement("script");s.src="./mudanza.js";document.body.appendChild(s)}</script>
 <script src="./detecta.js"></script>
 <script src="./iconos.js"></script>
 <script src="./productor.js"></script>
