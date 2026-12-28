@@ -2070,7 +2070,7 @@ function tqArm(){if(TQIV||!TQ.length)return;TQIV=setInterval(()=>{if(!TQ.length)
 function tPaint(it){const e=$("#toast");if(!e)return;e._swClick=0;
   if(TCUR===it&&it.kind==="prog"){const tx=e.querySelector(".ttx");if(tx){tx.textContent=it.x;return}}
   e.className=it.kind||"";e.innerHTML="";
-  const icn=document.createElement("span");icn.className="tic";icn.innerHTML='<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+tal(TIC[it.kind]||TIC.info)+"</svg>";e.appendChild(icn);
+  const icn=document.createElement("span");icn.className="tic";icn.innerHTML=window.aic?aic({ok:"_ok",err:"aviso",prog:"_giro"}[it.kind]||"_info"):"";e.appendChild(icn);
   const bd=document.createElement("div");bd.className="tbd";
   const tx=document.createElement("div");tx.className="ttx";tx.textContent=it.x;bd.appendChild(tx);
   if(it.o.hint){const h=document.createElement("div");h.className="thint";h.textContent=it.o.hint;bd.appendChild(h)}
@@ -4675,7 +4675,7 @@ function saveFail(){
   svfShow()}
 function svfShow(){
   const el=document.createElement("div");el.id="svf";el.className="ovc warn";
-  el.innerHTML=`<div class="ovh"><b>${t("svT")}</b><button class="ib sm" id="svfx" aria-label="${t("clsT")}">${ic("x")}</button></div><p>${t("svSub")}</p><div class="bkb"><button class="pri" id="svfb">${ic("down")}${t("bkExport")}</button></div>`;
+  el.innerHTML=`<div class="ovh"><span class="adhs">${aic("aviso")}</span><b>${t("svT")}</b><button class="ib sm" id="svfx" aria-label="${t("clsT")}">${ic("x")}</button></div><p>${t("svSub")}</p><div class="bkb"><button class="pri" id="svfb">${ic("down")}${t("bkExport")}</button></div>`;
   document.body.appendChild(el);el.classList.add("in");
   const done=()=>{el.classList.remove("in");setTimeout(()=>el.remove(),500)};
   el.querySelector("#svfx").onclick=done;el.querySelector("#svfb").onclick=()=>{backupAll();done()};
@@ -4721,7 +4721,7 @@ function instShow(force){
   else if(k==="and")body=BIP?instBtnHTML():`<ol>${st("dotsv",t("instA1"))}${st("addhome",t("instA2"))}${st("tick",t("instA3"))}</ol>`;
   else if(k==="app")body=`<p>${t("instApp")}</p>${instCopyHTML()}`;else body=BIP?instBtnHTML():`<p>${t("instGen")}</p>`;
   const el=document.createElement("div");el.id="inst";el.className="ovc";
-  el.innerHTML=`<div class="ovh"><b>${t("instT")}</b><button class="ib sm" id="instx" aria-label="${t("clsT")}">${ic("x")}</button></div><div id="instbody">${body}</div><button class="lk" id="instno">${t("instNo")}</button>`;
+  el.innerHTML=`<div class="ovh"><span class="adhs">${aic("instalar")}</span><b>${t("instT")}</b><button class="ib sm" id="instx" aria-label="${t("clsT")}">${ic("x")}</button></div><div id="instbody">${body}</div><button class="lk" id="instno">${t("instNo")}</button>`;
   document.body.appendChild(el);el.classList.add("in");
   el.querySelector("#instx").onclick=instClose;el.querySelector("#instno").onclick=()=>{lsS("lyricist-inst","1");instClose()};
   instWire(el);
@@ -4741,7 +4741,7 @@ async function verCheck(){
 function verCard(v){
   if(document.getElementById("vup"))return;try{sqStage("ver")}catch(e){}
   const el=document.createElement("div");el.id="vup";el.className="ovc";
-  el.innerHTML=`<div class="ovh"><b>${t("verT")}</b></div><p>${t("verSub").replace("{v}",esc(v))}</p><div class="bkb"><button class="pill" id="vupx">${ic("down")}${t("bkExport")}</button><button class="pri" id="vupn">${t("verNow")}</button><button class="lk" id="vupl">${t("verLater")}</button></div>`;
+  el.innerHTML=`<div class="ovh"><span class="adhs">${aic("cohete")}</span><b>${t("verT")}</b></div><p>${t("verSub").replace("{v}",esc(v))}</p><div class="bkb"><button class="pill" id="vupx">${ic("down")}${t("bkExport")}</button><button class="pri" id="vupn">${t("verNow")}</button><button class="lk" id="vupl">${t("verLater")}</button></div>`;
   document.body.appendChild(el);el.classList.add("in");
   el.querySelector("#vupx").onclick=()=>backupAll();el.querySelector("#vupn").onclick=()=>location.reload();
   el.querySelector("#vupl").onclick=()=>{el.classList.remove("in");setTimeout(()=>el.remove(),500)};
@@ -4752,7 +4752,7 @@ function whatsNew(){
   const has=S.songs.length||S.lib.length;lsS("lyricist-lastver",VER);
   if(!has&&!last)return false;try{sqStage("wn")}catch(e){}
   const el=document.createElement("div");el.id="wn";el.className="ovc";
-  el.innerHTML=`<div class="ovh"><b>${t("wnT").replace("{v}",VER)}</b><button class="ib sm" id="wnx" aria-label="${t("clsT")}">${ic("x")}</button></div><ul class="wnl">${[1,2,3,4,5].map(i=>`<li>${t("wn"+i)}</li>`).join("")}</ul>`;
+  el.innerHTML=`<div class="ovh"><span class="adhs">${aic("novedad")}</span><b>${t("wnT").replace("{v}",VER)}</b><button class="ib sm" id="wnx" aria-label="${t("clsT")}">${ic("x")}</button></div><ul class="wnl">${[1,2,3,4,5].map(i=>`<li>${t("wn"+i)}</li>`).join("")}</ul>`;
   document.body.appendChild(el);el.classList.add("in");
   el.querySelector("#wnx").onclick=()=>{el.classList.remove("in");setTimeout(()=>el.remove(),500)};
   return true;
@@ -6616,7 +6616,7 @@ const HINTS=[["hold","h_hold","grip"],["khalf","kHalf","note"],["lab","h_lab","t
 let hT=0;function hintSoon(){clearTimeout(hT);hT=setTimeout(hintCheck,1400)}
 function hintOff(){const h=document.querySelector(".hnt");if(h){h.classList.add("out");setTimeout(()=>h.remove(),300)}}
 function hint(k,el){S.hints=S.hints||{};if(S.hints[k]||document.querySelector(".hnt,#guia")||V.modal||TB||!el||document.getElementById("tour")||document.querySelector(".ovc.in")||(typeof tBusy==="function"&&tBusy()))return false;const r=el.getBoundingClientRect();if(!r.width||r.bottom<60||r.top>innerHeight-140)return false;
-  S.hints[k]=1;save();const H=HINTS.find(x=>x[0]===k),h=document.createElement("div");h.className="hnt";h.dataset.hk=k;h.innerHTML=`<span>${ic("bulb")}</span><p>${t(H[1])}</p><button data-a="hntx">${t("gotIt")}</button>`;document.body.appendChild(h);
+  S.hints[k]=1;save();const H=HINTS.find(x=>x[0]===k),h=document.createElement("div");h.className="hnt";h.dataset.hk=k;h.innerHTML=`<span class="adhs">${aic("idea")}</span><p>${t(H[1])}</p><button data-a="hntx">${t("gotIt")}</button>`;document.body.appendChild(h);
   const hh=h.offsetHeight,w=h.offsetWidth,below=r.bottom+hh+14<innerHeight-(($("#bar")||{}).offsetHeight||0);h.style.left=Math.min(Math.max(12,r.left+r.width/2-w/2),innerWidth-w-12)+"px";h.style.top=(below?r.bottom+10:Math.max(12,r.top-hh-10))+"px";
   setTimeout(hintOff,8000);return true}
 function hintCheck(){if(typeof introState!=="undefined"&&introState!=="done"){hintSoon();return}if(sqBusy()){hintSoon();return}if(document.querySelector(".hnt")||V.modal)return;const H=S.hints||{};
@@ -6631,7 +6631,7 @@ function sug(x,lb,act){msg(x,act,lb)}
 const LN=8,TIP=()=>S.tip=Object.assign({on:true,how:"card",h:"10:00",sz:"s",last:""},S.tip||{});
 const dayIdx=()=>{const d=new Date();return Math.floor((d-new Date(d.getFullYear(),0,0))/864e5)%LN+1};
 const lglNote=()=>`<div class="lgl">${ic("scales")}<span>${t("disc")}</span></div>`;
-function tipCard(force){const T=TIP();if(!T.on&&!force)return"";const n=dayIdx();return `<div class="tipc ${T.sz}" ${force?"":`data-a="learntip"`} role="button"><span class="cap">${ic("bulb")}${t("tipDay")}</span><b>${t("lt"+n)}</b><p>${t("lb"+n)}</p></div>`}
+function tipCard(force){const T=TIP();if(!T.on&&!force)return"";const n=dayIdx();return `<div class="tipc ${T.sz}" ${force?"":`data-a="learntip"`} role="button"><span class="cap">${force?`<span class="adhs">${aic("idea")}</span>`:ic("bulb")}${t("tipDay")}</span><b>${t("lt"+n)}</b><p>${t("lb"+n)}</p></div>`}
 function learnCard(){return `<button class="card stcard lrn" data-a="learnopen"><span class="sti">${ic("book")}</span><span class="sm1"><b>${t("learn")}</b><span class="mut">${t("learnSub")}</span></span>${ic("next","flip")}</button>${TIP().on&&TIP().how==="card"?`<div style="margin:-8px 0 18px">${tipCard()}</div>`:""}`}
 
 /* ===== Aprende a usar Lyricist (Parte B) =====
@@ -7914,7 +7914,7 @@ function expBuild(box,all,colIds,rtIds){
   const goPb=`data-a="exgopb"`;
   const hero=GUEST?`<div class="exhero"><div class="exhs">${icn("compass")}</div><b>${t("gstExT")}</b><p>${t("gstExD")}</p><button class="pri" data-a="gstgo">${icn("user")}${t("gstGo")}</button></div>`
     :!A0.pub?`<div class="exhero"><div class="exhs">${icn("globe")}</div><b>${ex("heroT")}</b><p>${ex("heroD")}</p><button class="pri" ${goPb}>${icn("globe")}${ex("heroB")}</button></div>`
-    :`<div class="exhero sm"><div class="exhs">${icn("share")}</div><span class="sm1"><b>${ex("shT")}</b><p>${ex("shD")}</p></span><button class="pill xs on" data-a="pubshare">${ex("shB")}</button></div>`;
+    :`<div class="exhero sm"><div class="adhs">${aic("mundo")}</div><span class="sm1"><b>${ex("shT")}</b><p>${ex("shD")}</p></span><button class="pill xs on" data-a="pubshare">${ex("shB")}</button></div>`;
   const tune=GUEST?"":`<section class="exs exu"><div class="exh"><h3>${ex("tuneT")}</h3></div><div class="extl">
     <button class="extr" ${goPb}><span class="exti${myG?" ok":""}">${icn(myG?"check":"note")}</span><span class="sm1"><b>${ex("tStyle")}</b><small>${myG?E(A0.genre):ex("needG")}</small></span>${myG?"":`<em>${ex("tAdd")}</em>`}</button>
     <button class="extr" ${goPb}><span class="exti${mi.length?" ok":""}">${icn(mi.length?"check":"star")}</span><span class="sm1"><b>${ex("tInfl")}</b><small>${mi.length?E(String(A0.infl||"")):ex("needI")}</small></span>${mi.length?"":`<em>${ex("tAdd")}</em>`}</button>
@@ -7947,6 +7947,7 @@ function openExplore(){
   const parked=document.getElementById("expv");
   if(parked){ /* la capa se conserva: reaparece ya completa, sin recargar */
     if(!parked.hidden)return;
+    if(window.AD)AD.stay=false;
     parked._sy=window.scrollY||0;parked.hidden=false;document.documentElement.classList.add("pubopen");
     parked.classList.add("in");
     const bd=parked.querySelector("#expbody");
@@ -9255,12 +9256,15 @@ function adPaint(){waPaint();const slot=document.getElementById("expad");if(!slo
   const ad=(AD.list||[]).find(a=>!AD.off.has(a.id));
   if(!ad){if(slot.innerHTML)slot.innerHTML="";return}
   const cur=slot.querySelector(".adcard");
+  if((AD.stay||Date.now()-adT()<AD_GAP)&&!(cur&&!cur.classList.contains("out"))){if(slot.innerHTML)slot.innerHTML="";return}
   if(cur&&cur.dataset.adid===String(ad.id)&&!cur.classList.contains("out"))return;
   const go=ad.boton?`<button class="adgo" data-adgo="1"><span>${esc(ad.boton)}</span>${ic("next","flip")}</button>`:"";
   slot.innerHTML=`<div class="adcard" style="${aicCol(ad.icono)}" data-adid="${esc(ad.id)}"><span class="adhs">${aic(ad.icono)}</span><div class="adbd"><b dir="auto">${esc(ad.titulo)}</b><p dir="auto">${esc(ad.texto)}</p>${go}<span class="adgrab"></span></div><button class="adx" data-adx="1" aria-label="${esc(adx("adClose"))}">${ic("x")}</button></div>`;
   const gb=slot.querySelector("[data-adgo]");if(gb)gb.onclick=()=>adGo(ad);
   const xb=slot.querySelector("[data-adx]");if(xb)xb.onclick=()=>adDismiss(ad.id,slot.querySelector(".adcard"))}
-function adDismiss(id,el){adOffLoad();AD.off.add(id);adOffSave();
+/* tras cerrar un anuncio, el siguiente espera 10 minutos y a que se vuelva a entrar en Explorar: nunca sale en el hueco del anterior */
+const AD_GAP=6e5,adT=()=>{try{const v=+localStorage.getItem("lyricist_ads_t")||0;return v>Date.now()?0:v}catch(e){return AD.cerr||0}};
+function adDismiss(id,el){adOffLoad();AD.stay=true;AD.cerr=Date.now();try{localStorage.setItem("lyricist_ads_t",String(AD.cerr))}catch(e){}AD.off.add(id);adOffSave();
   if(!el){adPaint();return}
   const v=document.getElementById("expv"),y=v?v.scrollTop:0;
   el.style.height=el.offsetHeight+"px";

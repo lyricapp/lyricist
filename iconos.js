@@ -42,12 +42,17 @@ video:["#ff7272","#fff0e6","Vídeo|Video|视频|فيديو|Video|Vidéo",`<rect 
 foto:["#b98cff","#f1e6ff","Foto|Photo|照片|صورة|Foto|Photo",`<path class="f" d="M4.800 7h3l1.600-2.600h5.200L16.200 7h3A1.800 1.800 0 0121 8.800v9a1.800 1.800 0 01-1.800 1.800H4.800A1.800 1.800 0 013 17.800v-9A1.800 1.800 0 014.800 7z"/><circle class="c2" cx="12" cy="13" r="3.900" stroke-width="1.900"/><circle class="c2f g-pu" cx="12" cy="13" r="1.600"/><path class="c3 g-tw" d="M19.600 1.400v3.600M17.800 3.200h3.600"/>`],
 oferta:["#6ddc8c","#f0fff0","Oferta|Offer|优惠|عرض|Penawaran|Offre",`<g class="g-ring" ${o(6,6)}><path class="f" d="M3.600 4.800a1.200 1.200 0 011.200-1.200h7l8.600 8.600a1.700 1.700 0 010 2.400l-5.800 5.800a1.700 1.700 0 01-2.400 0L3.600 11.800z"/><circle class="ink" cx="7.400" cy="7.400" r="1.200" fill="currentColor"/><path class="ink" d="M10.400 15l4.400-4.400M10.800 11.200h.1M14.400 14.500h.1" stroke-width="1.900"/></g>`]
 };
+/* los de los avisos de la app: no salen en el selector */
+const X={
+_ok:["#6ddc8c","#f2fff4","",`<circle class="f" cx="12" cy="12" r="9"/><path class="c2 g-una" pathLength="10" d="M7.600 12.400l3 3 5.800-6.400" stroke-width="2.400"/>`],
+_info:["#ffc24d","#fff6dc","",`<circle class="f g-pu" cx="12" cy="12" r="9"/><path class="ink" d="M12 11.200v5M12 7.700v.1" stroke-width="2.300"/>`],
+_giro:["#6fb8ff","#e2f1ff","",`<circle class="k2" cx="12" cy="12" r="8.600" stroke-width="2.200" opacity=".35"/><path class="c2 g-vu" d="M12 3.400a8.600 8.600 0 018.600 8.600" stroke-width="2.400"/>`]};
 const VIEJOS={spark:"novedad",flame:"fuego",trophy:"trofeo",ban:"aviso",flag:"bandera",note:"nota",star:"estrella",globe:"mundo",compass:"brujula",addhome:"instalar"};
 const cod=k=>I[k]?k:VIEJOS[k]||"mega",lng=()=>{const n=S.lang|0;return n>=0&&n<6?n:0};
 const nom=k=>{const a=I[cod(k)][2].split("|");return a[lng()]||a[0]};
-const aic=k=>{const d=I[cod(k)];return `<svg class="mj aic" style="--mc:${d[0]};--m2:${d[1]}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d[3]}</svg>`};
+const aic=k=>{const d=X[k]||I[cod(k)];return `<svg class="mj aic" style="--mc:${d[0]};--m2:${d[1]}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d[3]}</svg>`};
 const TT=["Elige un icono","Choose an icon","选择图标","اختر أيقونة","Pilih ikon","Choisis une icône"];
-window.aic=aic;window.aicCol=k=>`--mc:${I[cod(k)][0]};--m2:${I[cod(k)][1]}`;
+window.aic=aic;window.aicCol=k=>`--mc:${/^#ff[c-e]/.test(I[cod(k)][0])?"#ffab45":I[cod(k)][0]};--m2:${I[cod(k)][1]}`;
 window.aicCampo=k=>{k=cod(k);return `<input type="hidden" id="adf-icono" value="${k}"><button type="button" class="aicb" data-a="adicopen" aria-haspopup="dialog">${aic(k)}<b>${esc(nom(k))}</b>${ic("down")}</button>`};
 window.aicModal=m=>{const c=cod((document.getElementById("adf-icono")||{}).value);
   m.innerHTML=`<div class="sheet moodsh aicsh"><div class="moodhd"><b>${TT[lng()]}</b><button class="mooda" data-a="mclose" aria-label="×">${ic("x")}</button></div><div class="mgr">${Object.keys(I).map((k,i)=>`<button class="mood${k===c?" on":""}" style="--rc:${I[k][0]};--mc:${I[k][0]};--i:${i%8}" data-a="adicset" data-v="${k}" aria-pressed="${k===c}"><span class="av">${aic(k)}</span><small class="t">${esc(nom(k))}</small></button>`).join("")}</div></div>`;
