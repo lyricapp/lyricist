@@ -3,6 +3,7 @@
    código suyo en la app. Las cifras son siempre de cada red: nunca se suman entre ellas. */
 (function(){
 const X=window.ECOX;if(!X)return;
+const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const T={
  t:["Ecosistema","Ecosystem","全平台","المنظومة","Ekosistem","Écosystème"],
  s:["Todo lo que hace {n}, en un sitio.","Everything {n} does, in one place.","{n} 的全部作品，尽在一处。","كل ما يقدّمه {n} في مكان واحد.","Semua karya {n}, di satu tempat.","Tout ce que fait {n}, au même endroit."],

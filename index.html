@@ -142,8 +142,8 @@ const mira=()=>{const B=D.body;if(!B)return;let e=i("gate");pon(B,"h-gate",!!e&&
  const o=ovc.length>0;pon(H,"h-ovc",o);e=i("modal");pon(H,"h-hoja",o||!!e&&!e.hidden);pon(B,"h-fscr",fs.length>0);pon(B,"h-tour",!!i("tour"));pon(B,"h-nbp",!!i("nbp"));
  pon(B,"h-xov",xi.length>0);e=i("drw");pon(B,"h-drw",!!e&&e.classList.contains("in"));const b=B.classList;pon(H,"h-edi",b.contains("edlock")||b.contains("kbo")||b.contains("lkb-on"));
  pon(H,"h-cved",!!i("cved"));pon(B,"h-pcc",pc.length>0);pon(H,"h-capa",!!(i("expv")||i("pubv")||i("chv"))||xo.length>0)};
-new MutationObserver(mira).observe(H,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden"]});mira()})()</script><meta name="theme-color" content="#462511"><script>/* Color de la barra de estado según el tema guardado, antes de pintar nada */
-(function(){try{var t=localStorage.getItem("cuaderno-theme")||"dark",c={dark:"#462511",light:"#f6e8d8",gray:"#584e45"}[t]||"#462511";
+new MutationObserver(mira).observe(H,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden"]});mira()})()</script><meta name="theme-color" content="#5d3419"><script>/* Color de la barra de estado según el tema guardado, antes de pintar nada */
+(function(){try{var t=localStorage.getItem("cuaderno-theme")||"dark",c={dark:"#5d3419",light:"#f8ede0",gray:"#5a6176"}[t]||"#5d3419";
 document.documentElement.setAttribute("data-theme",t in {dark:1,light:1,gray:1}?t:"dark");
 document.documentElement.style.backgroundColor={dark:"#0c0806",light:"#fffaf4",gray:"#2a2c35"}[t]||"#0c0806";
 document.querySelector('meta[name="theme-color"]').setAttribute("content",c);}catch(e){}})();</script><script>/* App instalada (standalone): iOS 26 mide las capas fijas contra el viewport visual, sin la zona de la hora; la clase stda deja anclar la barra al borde real de la pantalla (ver improvements.css) */(function(){try{
@@ -2344,6 +2344,8 @@ const audBlob=v=>v instanceof Blob?v:(v&&v.ab instanceof ArrayBuffer?new Blob([v
 /* Dirección antigua (GitHub Pages): el almacén de beats no acepta subidas desde allí. Los beats que
    solo estén en ese móvil suben a la carpeta privada de la cuenta, de donde lyricist.es los recoge. */
 const VIEJA=location.hostname==="lyricapp.github.io",MUD={hecho:false,ok:false,faltan:0,total:0};window.lyricMud=MUD;
+/* ¿la última revisión miró todos los audios que hay ahora? Si el cuaderno llegó de la nube después, no: se repite */
+MUD.cubre=()=>!!MUD.vistos&&audWant().every(k=>MUD.vistos.has(k));MUD.otra=()=>{_audSyncDone=false;MUD.hecho=MUD.ok=false;audSync()};
 const r2Key=k=>isBeatKey(k)&&!VIEJA;
 const isBeatKey=k=>!!k&&k!=="snaps"&&k!=="cover-img"&&k.indexOf("take-")!==0;
 /* Tope de nube alcanzado: se avisa una vez por episodio y no se reintenta
@@ -2529,6 +2531,17 @@ let _audRecN=0;
    nada por adelantado: cada audio llega cuando se usa (aget). Producción y la dirección fija, igual. */
 const PREVIA=/\.vercel\.app$/.test(location.hostname)&&location.hostname!=="lyricist-go74.vercel.app";
 let _audSyncDone=false,_audSyncRetried=false,_audSyncWait=0;
+/* audios que nombra el cuaderno: biblioteca, tomas, papelera y foto */
+function audWant(){
+  const want=[];
+  try{
+    (S.lib||[]).forEach(l=>l&&l.id&&want.push(l.id));
+    (S.songs||[]).forEach(s=>(s.takes||[]).forEach(t=>t&&t.id&&want.push("take-"+t.id)));
+    (S.trash||[]).forEach(it=>{if(!it||!it.data)return;if(it.kind==="audio"&&it.data.id)want.push(it.data.id);else if(it.kind==="take"&&it.data.id)want.push("take-"+it.data.id);else if(it.kind==="song")(it.data.takes||[]).forEach(t=>t&&t.id&&want.push("take-"+t.id))});
+    want.push("cover-img");
+  }catch(e){}
+  return [...new Set(want)];
+}
 async function audSync(){
   if(_audSyncDone||GUEST)return;
   /* abBoot corre antes de que el bloque de Supabase cree el cliente: sin
@@ -2548,14 +2561,7 @@ async function audSync(){
     /* si el listado falló (corte transitorio), un reintento diferido: la
        reconciliación no debe darse por hecha sin haber podido mirar */
     if(!listOk&&!_audSyncRetried){_audSyncRetried=true;setTimeout(()=>{_audSyncDone=false;audSync()},15000)}
-    const want=[];
-    try{
-      (S.lib||[]).forEach(l=>l&&l.id&&want.push(l.id));
-      (S.songs||[]).forEach(s=>(s.takes||[]).forEach(t=>t&&t.id&&want.push("take-"+t.id)));
-      (S.trash||[]).forEach(it=>{if(!it||!it.data)return;if(it.kind==="audio"&&it.data.id)want.push(it.data.id);else if(it.kind==="take"&&it.data.id)want.push("take-"+it.data.id);else if(it.kind==="song")(it.data.takes||[]).forEach(t=>t&&t.id&&want.push("take-"+t.id))});
-      want.push("cover-img");
-    }catch(e){}
-    const uniq=[...new Set(want)];
+    const uniq=audWant();
     const libIds=new Set((S.lib||[]).map(l=>l&&l.id).filter(Boolean));
     /* trabajo real según el listado: subir lo local que la nube no tiene y
        bajar lo que falta en local y consta en la nube o puede estar en
@@ -2573,7 +2579,7 @@ async function audSync(){
       try{const b=audBlob(v);if(!b||!b.size||b.size>52428800)continue;if(r2Key(k)){await r2UploadBeat("library",audPath(k),b);moved++}else{const r=await sb.storage.from("audios").upload(audPath(k),b,{contentType:b.type||"application/octet-stream",upsert:true,cacheControl:"604800"});if(r&&r.error)throw r.error;quotaClear();moved++;cloud.add(k);MUD.faltan=up.filter(falta).length}}
       catch(e){if(quotaErr(e)||(!r2Key(k)&&storageQuotaErr(e))){quotaHit(k!=="cover-img");break}}
     }
-    MUD.faltan=up.filter(falta).length;MUD.ok=listOk&&!MUD.faltan;MUD.hecho=listOk||_audSyncRetried;
+    MUD.faltan=up.filter(falta).length;MUD.vistos=new Set(uniq);MUD.ok=listOk&&!MUD.faltan;MUD.hecho=listOk||_audSyncRetried;
     /* baja lo que falta en local: primero la copia privada y, si no está,
        el contenedor de beats publicados */
     for(const k of down){
@@ -5703,7 +5709,8 @@ document.addEventListener("touchmove",e=>{
  new MutationObserver(busca).observe(app,{childList:true,subtree:false});busca();addEventListener("resize",med);
  const FIJ="#expv,#pcxv,.xov,.evov";
  document.addEventListener("scroll",e=>{const t=e.target;if(t===document||t&&t.id==="pg"){tick();return}
-  if(!t||!t.matches)return;if(t.matches(FIJ)){const h=t.querySelector(".exhd,.pubtop");if(h){const o=ve(t.scrollTop);if(h._ve!==o){if(h._ve==null){h.style.setProperty("--vt",getComputedStyle(h).top);h.style.setProperty("--vl",h.getBoundingClientRect().left-t.getBoundingClientRect().left-t.clientLeft+"px")}h._ve=o;h.style.setProperty("--ve",o)}}}
+  if(!t||!t.matches)return;if(t.matches(FIJ)){const h=t.querySelector(".exhd,.pubtop");if(h){const o=ve(t.scrollTop),r=h.getBoundingClientRect(),q=t.getBoundingClientRect(),y=(r.top-q.top).toFixed(1)+"px",x=(r.left-q.left).toFixed(1)+"px";
+    if(h._ve!==o)h.style.setProperty("--ve",h._ve=o);if(h._vy!==y)h.style.setProperty("--vt",h._vy=y);if(h._vx!==x)h.style.setProperty("--vl",h._vx=x)}}
   else if(t.matches("#pubv,#publ,#chv,#cxed,#rted"))document.documentElement.classList.toggle("sct",t.scrollTop>4)},{capture:true,passive:true})}
 /* Bloqueo de scroll de fondo con tarjetas/modales abiertas: el fondo no se
    desplaza ni un píxel (ni tocando la tarjeta ni su fondo); el scroll interno

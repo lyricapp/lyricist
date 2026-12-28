@@ -215,12 +215,7 @@ body.exon #expv .ext{font-size:1.6rem;font-weight:700;letter-spacing:-.02em;marg
 :root[data-theme="light"]{--stb:#fde6ce}
 :root[data-theme="gray"]{--stb:#535868}
 html{background:var(--bgtop);background-color:var(--g3)}
-/* Si iOS no deja dibujar bajo la barra (zona segura = 0), un fundido del mismo
-   color la une con el fondo. Si la deja, la altura queda en 0. */
 body::before{box-shadow:none}
-#app::before{content:"";position:fixed;top:0;left:0;right:0;z-index:41;pointer-events:none;
-  height:max(0px,calc(34px - env(safe-area-inset-top,0px) * 20));
-  background:linear-gradient(var(--stb),transparent)}
 
 /* Explorar: cabecera fija y opaca, mismo fondo que la app hasta el borde superior */
 #expv{background:var(--bgtop);padding-top:0!important;overflow-x:hidden;touch-action:pan-y}
@@ -501,9 +496,9 @@ body.dfrom #pcxv .pubtop>button:first-child,#pcxv .pubtop>button:first-child{vis
 /* ===================================================================   0.3.6 · Barra de estado: cada tema rellena la zona de la hora con su propio
    color y la funde con la app; la hora (blanca en iPhone) siempre se lee
    ========================================================================== */
-:root,:root[data-theme="dark"]{--stb:#462511}
-:root[data-theme="light"]{--stb:#f6e8d8}
-:root[data-theme="gray"]{--stb:#584e45}
+:root,:root[data-theme="dark"]{--stb:#5d3419}
+:root[data-theme="light"]{--stb:#f8ede0}
+:root[data-theme="gray"]{--stb:#5a6176}
 html{background:var(--bgtop);background-color:var(--g3)}
 body::after,body:not([data-view="home"])::after{display:block!important;content:""!important;position:fixed!important;top:0;left:0;right:0;z-index:10005!important;pointer-events:none;
   height:calc(env(safe-area-inset-top,0px) * 1.6)!important;
@@ -3715,7 +3710,7 @@ html:root[data-theme] body:not(#_a):not(#_b) .hnt{border-radius:20px!important}
    Calidez: la app debe dar ganas de crear, no penumbra. Más luz, no más color.
    ===================================================================== */
 :root,:root[data-theme="dark"]{
-  --g1:#6d3a1b;--g2:#321c10;--g3:#22130b;--stb:#4f2a14;
+  --g1:#6d3a1b;--g2:#321c10;--g3:#22130b;--stb:#5d3419;
   --dp-vig:rgba(30,12,4,.26);--dp-floor:rgba(30,12,4,.1);--dp-sh:rgba(40,16,4,.16);--dp-sh2:rgba(40,16,4,.1);
   --dp-lit:color-mix(in srgb,var(--ac) 27%,transparent);--glow2:rgba(255,142,84,.24);
   --pf1:color-mix(in srgb,var(--q1) 66%,#35190b);--pf2:color-mix(in srgb,var(--q4) 52%,#30160a)}
@@ -4619,7 +4614,7 @@ html:root:root[data-theme] body:not(#_a) #expv .exhd::before,html:root:root[data
  -webkit-mask-image:linear-gradient(to top,rgba(0,0,0,0) calc((var(--fl) + 6px)*0),rgba(0,0,0,0.04) calc((var(--fl) + 6px)*0.16),rgba(0,0,0,0.16) calc((var(--fl) + 6px)*0.34),rgba(0,0,0,0.4) calc((var(--fl) + 6px)*0.54),rgba(0,0,0,0.7) calc((var(--fl) + 6px)*0.74),rgba(0,0,0,0.92) calc((var(--fl) + 6px)*0.9),rgba(0,0,0,1) calc((var(--fl) + 6px)*1));mask-image:linear-gradient(to top,rgba(0,0,0,0) calc((var(--fl) + 6px)*0),rgba(0,0,0,0.04) calc((var(--fl) + 6px)*0.16),rgba(0,0,0,0.16) calc((var(--fl) + 6px)*0.34),rgba(0,0,0,0.4) calc((var(--fl) + 6px)*0.54),rgba(0,0,0,0.7) calc((var(--fl) + 6px)*0.74),rgba(0,0,0,0.92) calc((var(--fl) + 6px)*0.9),rgba(0,0,0,1) calc((var(--fl) + 6px)*1))}
 /* la hora: en las pantallas sin cabecera fija, el mismo fundido y solo si algo pasa por debajo */
 html:root:root[data-theme] body:not(#_a)::after,html:root:root[data-theme] body:not(#_a):not([data-view="home"])::after{height:calc(env(safe-area-inset-top,0px) + 14px)!important;opacity:0;transition:opacity .35s ease!important;
- -webkit-mask-image:linear-gradient(#000 calc(100% - 16px),transparent);mask-image:linear-gradient(#000 calc(100% - 16px),transparent)}
+ -webkit-mask-image:linear-gradient(#000 calc(100% - 16px),transparent)!important;mask-image:linear-gradient(#000 calc(100% - 16px),transparent)!important}
 html:root:root[data-theme].sct body:not(#_a)::after,html:root:root[data-theme].sct body:not(#_a):not([data-view="home"])::after{opacity:1}
 /* la letra tampoco se corta a filo al deslizarla: se disuelve por arriba y por abajo */
 .paper .tw:is(.dt,.db){--a:#000;--b:#000;-webkit-mask-image:linear-gradient(var(--a),#000 22px,#000 calc(100% - 30px),var(--b));mask-image:linear-gradient(var(--a),#000 22px,#000 calc(100% - 30px),var(--b))}
@@ -5159,6 +5154,7 @@ html:root body[data-view="artist"] .pfg>.pfx::before,html:root body[data-view="a
 .cms.mini .cml{grid-template-columns:1fr 1fr}
 .cmr{position:relative;min-width:0}
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) .cmr input.cmi{width:100%;box-sizing:border-box;margin:0;padding-inline-end:44px!important}
+html:root[data-theme][dir="rtl"] body:not(#_a):not(#_b):not(#_c):not(#_d) .cmr input.cmi[dir="ltr"]{padding-left:44px!important;padding-right:12px!important}
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) button.cmx{position:absolute;inset-block:0;inset-inline-end:2px;margin:auto 0;display:grid;place-items:center;width:40px;height:40px;min-height:0;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:inherit;opacity:.65}
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) button.cmx::before,html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) button.cmx::after{content:none!important}
 .cmx .i{width:15px;height:15px}.cmx[hidden],.cma[hidden]{display:none!important}
