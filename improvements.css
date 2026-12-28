@@ -5016,7 +5016,7 @@ html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f)
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) :is(.pill,.tgn):not(:is(.adcard,.banv,#toast,.hnt,#vup,#svf,#inst,.exhero.sm,#player,.nav,.stdial) *) .i{color:#f0b46a!important;opacity:1!important;filter:none!important}
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) :is(.pill.xs,.pill.sm,.tgn):not(:is(.adcard,.banv,#toast,.hnt,#vup,#svf,#inst,.exhero.sm,#player,.nav,.stdial) *){padding-inline:12px}
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .pill:is(.on,[aria-pressed="true"],[aria-selected="true"]):not(:is(.adcard,.banv,#toast,.hnt,#vup,#svf,#inst,.exhero.sm,#player,.nav,.stdial) *){background:color-mix(in srgb,#ef8f3c 34%,var(--clb))!important;color:#fff3df!important;box-shadow:inset 0 0 0 1.5px #f0b46a!important}
-html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) :is(.pri,.pri2,.pill.pri,.pill.pri2,.pubhero):not(:is(.adcard,.banv,#toast,.hnt,#vup,#svf,#inst,.exhero.sm,#player,.nav,.stdial) *){background:url(tex-latonliso-v1.webp) center/100% 100% no-repeat!important;color:#2b1607!important;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,244,220,.45),0 4px 10px -6px rgba(20,8,2,.6)!important}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) :is(.pri,.pri2,.pill.pri,.pill.pri2,.pubhero):not(:is(.adcard,.banv,#toast,.hnt,#vup,#svf,#inst,.exhero.sm,#player,.nav,.stdial) *){background:url(tex-latonliso-v2.webp) center/cover no-repeat!important;color:#2b1607!important;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,244,220,.45),0 4px 10px -6px rgba(20,8,2,.6)!important}
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) :is(.pri,.pri2,.pubhero):not(:is(.adcard,.banv,#toast,.hnt,#vup,#svf,#inst,.exhero.sm,#player,.nav,.stdial) *) .i{color:#2b1607!important}
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .pill.dgr:not(:is(.adcard,.banv,#toast,.hnt,#vup,#svf,#inst,.exhero.sm,#player,.nav,.stdial) *){color:#ffab9a!important}
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .pill.dgr:not(:is(.adcard,.banv,#toast,.hnt,#vup,#svf,#inst,.exhero.sm,#player,.nav,.stdial) *) .i{color:#ffab9a!important}
@@ -5466,3 +5466,35 @@ html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not
 html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) .cpan .cf2 input.cfon{box-shadow:inset 0 0 0 1.5px #f0b46a!important}
 /* selectores: palabra y rayita comparten centro */
 html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) :is(.seg2,.stseg,.pmseg)>button{text-align:center;justify-content:center}
+
+/* === Cristal que deja ver y refleja lo que tiene detrás ===
+   Vidrio grueso sin ninguna imagen dentro: lo que se ve es el fondo de la app. El centro va ahumado para que se lea el texto; el canto es
+   casi transparente y por ahí el fondo entra con más luz y color. La luz llega de arriba a la izquierda y sale por la esquina contraria.
+   Un solo desenfoque por pieza y solo en lo que flota sobre contenido; las tarjetas que van con la página no necesitan ninguno */
+:root{--gx:rgba(16,13,13,.12);--gfz:blur(9px) saturate(1.9) brightness(1.18)}
+/* móviles modestos (modo ligero): sin desenfoque, el centro va más denso para que no se cuele el texto de detrás */
+html.lite:root :is(#toast,.hnt,.tipf .tipc,#wn,#inst,#vup,#svf,#guia){--gx:rgba(24,19,18,.86)!important}
+:root[data-theme="light"]{--gx:rgba(38,25,17,.42);--gfz:blur(9px) saturate(1.9) brightness(.9)}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) :is(.adcard,.banv,#toast,.hnt,.tipf .tipc,#wn,#inst,#vup,#svf,#guia,.adwa,.exhero.sm){
+  background:radial-gradient(80% 46px at 50% calc(100% + 6px),color-mix(in srgb,var(--mc) 30%,transparent),transparent 76%),linear-gradient(152deg,rgba(255,244,230,.11),rgba(255,244,230,.03) 34%,transparent 58%),var(--gx)!important;
+  box-shadow:0 14px 28px -14px rgba(0,0,0,.6),0 2px 6px -2px rgba(0,0,0,.35)!important}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) :is(#toast,.hnt,.tipf .tipc,#wn,#inst,#vup,#svf,#guia){-webkit-backdrop-filter:var(--gfz)!important;backdrop-filter:var(--gfz)!important}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) :is(.adcard,.banv,#toast,.hnt,.tipf .tipc,#wn,#inst,#vup,#svf,#guia,.adwa,.exhero.sm)::before{border-image:url(tex-vidriocanto-v3.webp) 144 fill/36px stretch!important;background:none!important}
+/* las que van con la página: vidrio más limpio, porque su fondo es tranquilo y no hay texto que tapar. En claro, tostado */
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) :is(.adcard,.banv,.adwa,.exhero.sm){--gx:rgba(20,13,10,.16)}
+html:root[data-theme="gray"] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) :is(.adcard,.banv,.adwa,.exhero.sm){--gx:rgba(16,17,24,.2)}
+html:root[data-theme="light"] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) :is(.adcard,.banv,.adwa,.exhero.sm){--gx:rgba(92,45,16,.74)}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) :is(.adcard,.banv,.adwa,.exhero.sm)::before{border-image-source:url(tex-vidriofino-v1.webp)!important}
+/* el botón es otra pieza de vidrio, más clara: recoge la luz del aviso por abajo */
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) :is(.adcard .adgo,#toast .tact,.hnt button,:is(#vup,#svf,#inst) :is(.pri,.pill),.exhero.sm .pill){
+  background:radial-gradient(84% 70% at 50% 116%,color-mix(in srgb,var(--mc) 60%,transparent),transparent 82%),linear-gradient(180deg,rgba(255,250,242,.17),rgba(255,250,242,.05) 46%,rgba(255,250,242,.09))!important;
+  box-shadow:inset 0 0 0 1px rgba(255,248,238,.15),inset .5px 1.25px .5px rgba(255,250,242,.55),inset -.5px -1.25px 1px color-mix(in srgb,var(--mc) 62%,transparent),0 5px 12px -6px rgba(0,0,0,.6)!important}
+/* y el mismo vidrio en el resto de cristales de la app: fuera las manchas de luz pintadas */
+html:root[data-theme] #modal .moodsh.moodsh{background:linear-gradient(152deg,rgba(255,236,210,.1),transparent 46%),color-mix(in srgb,var(--mq1) 58%,transparent)!important;-webkit-backdrop-filter:var(--gfz);backdrop-filter:var(--gfz);isolation:isolate;
+  box-shadow:0 -14px 44px -12px rgba(0,0,0,.5)!important}
+html.lite:root[data-theme] #modal .moodsh.moodsh{background:linear-gradient(152deg,rgba(255,236,210,.1),transparent 46%),color-mix(in srgb,var(--mq1) 95%,transparent)!important}
+html:root #modal .moodsh.moodsh::before{content:"";position:absolute;inset:0;z-index:-1;box-sizing:border-box;pointer-events:none;background:none;border:36px solid transparent;border-radius:30px;border-image:url(tex-vidriofino-v1.webp) 144 fill/36px stretch}
+html:root .vt .vtc::after,html:root .vtm .vtc::after{border-image-source:url(tex-vidriofino-v1.webp);background:none}
+html:root[data-theme] .tpl.cvi .tpi{background:linear-gradient(180deg,rgba(255,250,242,.2),rgba(255,250,242,.03) 50%,rgba(255,250,242,.1)),rgba(14,10,8,.34);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.22),inset .5px 1px .5px rgba(255,255,255,.5),inset -.5px -1px .5px rgba(255,236,210,.28)}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) .card.glass:not(.on)::before{content:"";position:absolute;inset:0;box-sizing:border-box;pointer-events:none;border:36px solid transparent!important;border-radius:inherit;border-image:url(tex-vidriofino-v1.webp) 144 fill/36px stretch!important;background:none!important;opacity:.6!important}
+@media (prefers-reduced-transparency:reduce){:root,:root[data-theme]{--gx:#242021}}
