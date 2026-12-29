@@ -1,4 +1,4 @@
-/* Notas de voz en los comentarios. Solo se carga si VOZ está encendido en comenta.js; el servidor decide quién puede enviarlas.
+/* Notas de voz en los comentarios. El servidor decide quién puede enviarlas (Pro); escucharlas no depende del plan. Suenan en el reproductor.
    Se convierten siempre a MP3 mono: lo que graba un iPhone suena en Android y al revés. */
 (function(){
 "use strict";
@@ -22,7 +22,7 @@ async function prepara(blob){const C=window.AudioContext||window.webkitAudioCont
 function para(){if(!R)return;clearInterval(R.t);R.st&&R.st.getTracks().forEach(t=>t.stop());R.ctx&&R.ctx.close().catch(()=>{});R=null}
 function limpia(){para();calla0();const c=caja();if(!c)return;c.classList.remove("graba");const o=c.querySelector(".vco");o&&o.remove();vozMic(c.querySelector(".vcvz"));const t=c.querySelector("textarea");t&&t.oninput&&t.oninput()}
 const calla0=()=>{if(au){au.pause();au=null}if(sona){const b=document.querySelector(`[data-voz="${sona}"] button`);if(b)b.innerHTML=ic("play");sona=null}};
-async function suena(id,url){calla();if(sona===id&&au){if(au.paused){await au.play()}else au.pause();return}calla0();sona=id;const a=au=new Audio(url),p=()=>{const c=document.querySelector(`[data-voz="${id}"]`);if(!c)return;c.querySelector("button").innerHTML=ic(a.paused?"play":"pause");const I=c.querySelectorAll(".vcon i"),k=a.duration?a.currentTime/a.duration*I.length:0;I.forEach((x,i)=>x.classList.toggle("y",i<k))};
+async function suena(id,url){calla();if(sona===id&&au){if(au.paused){await au.play()}else au.pause();return}calla0();sona=id;const a=au=new Audio(url);mediaOwn(a,comTx("voz"));const p=()=>{const c=document.querySelector(`[data-voz="${id}"]`);if(!c)return;c.querySelector("button").innerHTML=ic(a.paused?"play":"pause");const I=c.querySelectorAll(".vcon i"),k=a.duration?a.currentTime/a.duration*I.length:0;I.forEach((x,i)=>x.classList.toggle("y",i<k))};
  ["play","pause","timeupdate"].forEach(e=>a.addEventListener(e,p));a.addEventListener("ended",()=>{a.currentTime=0;p()});await a.play()}
 Object.assign(A,{
  vozrec:async()=>{if(R)return;calla();calla0();const c=caja();R={};const yo=R;try{const st=await micStream(true);if(R!==yo||!c.isConnected){st.getTracks().forEach(t=>t.stop());return}const r=micRecorder(st,micMime()),ch=[];R.st=st;R.r=r;R.i=Date.now();
@@ -36,5 +36,5 @@ Object.assign(A,{
  vozenv:async()=>{const c=caja(),v=c&&c._v;if(!v)return;const b=c.querySelector("[data-a=vozenv]");b.disabled=true;if(await comManda({datos:await b64(v.blob),seg:v.seg,onda:v.onda})){c._v=null;limpia()}else b.disabled=false},
  vozplay:async(id,v)=>{try{if(v==="previa"){await suena(v,caja()._v.url);return}let u=mem.get(v);if(!u){const r=await pcCli().from("private_collab_voces").select("datos").eq("comentario_id",v).maybeSingle();if(r.error||!r.data)throw 0;const s=atob(r.data.datos),q=new Uint8Array(s.length);for(let i=0;i<s.length;i++)q[i]=s.charCodeAt(i);u=URL.createObjectURL(new Blob([q],{type:"audio/mpeg"}));mem.set(v,u)}await suena(v,u)}catch(e){msgErr(pct("trackFail"))}}
 });
-const m0=A.mclose;if(m0)A.mclose=function(){para();calla0();return m0.apply(this,arguments)};
+const m0=A.mclose;if(m0)A.mclose=function(){para();if(au&&au.paused)calla0();return m0.apply(this,arguments)};
 })();

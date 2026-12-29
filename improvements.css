@@ -5525,3 +5525,26 @@ html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f)
 
 /* === La tira de luz del reproductor, un poco más viva, también con el nogal: mismo tamaño, brillo cálido y halo corto que se apaga sin cortes === */
 #player.lqd .lqp #lqup i{background:linear-gradient(180deg,#fffaf0,#ffe9c8)!important;opacity:.94;box-shadow:0 0 5px rgba(255,214,150,.5),0 0 13px 1px rgba(255,186,104,.3)!important}
+/* ===== Grabación y mezcla de la voz ===== */
+/* con el panel de tomas o la maqueta abierto, el reproductor queda a la vista por encima: todo suena en él */
+body.pmod #player.lqd:not(.bub){z-index:10004!important}
+body.pmod #modal>.sheet{margin-bottom:calc(var(--ph,122px) + 38px)!important;max-height:calc(100dvh - var(--ph,122px) - var(--sbot,0px) - 108px)!important}
+/* nivel del micrófono: una tira de luces; la luz avanza y se apaga sin saltos */
+.gbm{--v:0;--h:0;position:relative;height:12px;margin:2px 0 8px;border-radius:7px;overflow:hidden;background:#150a04;box-shadow:inset 0 1px 3px rgba(0,0,0,.75),0 1px 0 rgba(255,226,184,.14)}
+.gbm::before,.gbm::after,.gbm i{content:"";position:absolute;inset:3px 5px;border-radius:3px;-webkit-mask:repeating-linear-gradient(90deg,#000 0 5px,transparent 5px 8px);mask:repeating-linear-gradient(90deg,#000 0 5px,transparent 5px 8px)}
+.gbm::before,.gbm i{background:linear-gradient(90deg,#b9712d,#eda650 48%,#ffd08a 78%,#ff8a5c 90%,#ff4f38)}
+.gbm::before{opacity:.13}
+.gbm i{clip-path:inset(0 calc(100% - var(--v)*100%) 0 0)}
+.gbm::after{background:#ffe6bd;clip-path:inset(0 calc(99% - var(--h)*99%) 0 calc(var(--h)*99% - 6px));opacity:min(.85,var(--h)*4)}
+[dir=rtl] .gbm{transform:scaleX(-1)}
+#gbt{margin:0 0 12px;min-height:1.35em}
+.gbm[data-e=sat]+#gbt{color:#ffb59c}
+html[data-theme=light] .gbm[data-e=sat]+#gbt{color:#a33113}
+.gbc{display:flex;align-items:center;gap:12px;margin:0 0 12px;min-width:0}.gbc .sm1{flex:1;min-width:0;display:grid;gap:2px}.gbc .mut{font-size:.84rem;line-height:1.35}.gbc .ib{flex:none}
+.gbb{display:flex;align-items:center;justify-content:center;gap:16px;margin:4px 0 12px}.gbb b{min-width:7ch;text-align:center;font-variant-numeric:tabular-nums}
+.gbam .seg2{flex:1 1 100%;display:flex}.gbam .seg2 button{flex:1;text-align:center;padding-inline:4px}
+.gbv{flex:1 1 100%;display:grid;gap:4px;margin-top:10px}.gbv .seg2{display:flex}.gbv .seg2 button{flex:1;text-align:center;padding-inline:4px}
+.mixr input[type=range].gbl::-webkit-slider-runnable-track,.mixr input[data-gb=rq]::-webkit-slider-runnable-track{background:rgba(255,226,192,.22)}
+#modal .li.tk{padding:12px;border-radius:16px}#modal .li.tk .sy{flex-wrap:wrap}
+[data-tkp][hidden]{display:none}
+#modal .li.tk .sm1 .mut{white-space:normal;overflow:visible}

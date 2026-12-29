@@ -2,8 +2,8 @@
    Cada comentario recuerda el verso (texto y línea): si el verso cambia, se busca el que más se le parece cerca de donde estaba. */
 (function(){
 "use strict";
-/* notas de voz: hechas y apagadas. Reservadas para Pro (el servidor manda: pc_puede_voz) */
-const VOZ=false;
+/* notas de voz: grabarlas es de Pro (el servidor manda: pc_puede_voz); escucharlas, de todos */
+const VOZ=()=>!!(window.esPro&&esPro());
 /* ---------- dónde está ahora el verso comentado ---------- */
 const nrm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
 const par=s=>{const m=new Map(),n=" "+nrm(s)+" ";for(let i=0;i<n.length-1;i++){const k=n.slice(i,i+2);m.set(k,(m.get(k)||0)+1)}return m};
@@ -94,7 +94,7 @@ window.comHoja=m=>{const s=song(),q=V.cm;if(!s||!s._pc||!q){V.modal=false;return
   m.innerHTML=`<div class="sheet vcs">${cab("",esc(tx("t")))}${H.length||IL?`<div class="vcl vci">${IL}${IL&&A.length?`<p class="dcap">${esc(tx("t"))}</p>`:""}${A.map(f).join("")}${Z.length?`<p class="dcap">${esc(tx("res"))}</p><div class="vcz">${Z.map(f).join("")}</div>`:""}</div>`:`<p class="mut vcv">${esc(tx("n0"))}</p>`}</div>`;return}
  const sh=s.sheets.find(x=>x.id===q.hoja),r=q.id&&de(s).rows.find(x=>x.id===q.id),v=(sh&&q.i>=0&&sh.text.split("\n")[q.i]||r&&r.verso||q.verso||"").trim();if(!q.verso)q.verso=v;
  m.innerHTML=`<div class="sheet vcs">${cab(q.volver?`<button class="ib" data-a="comlist" aria-label="${t("back")}">${ic("back","flip")}</button>`:"",esc(v))}<div class="vcl" hidden></div>${vivo(s)&&!pcCom(s)?"":vivo(s)?`<div class="vce"><textarea rows="1" maxlength="600" dir="auto" enterkeyhint="send" aria-label="${esc(tx("ph"))}">${esc(q.txt||"")}</textarea><span class="vcvz"></span><button class="vcg" data-a="comenv" aria-label="${esc(tx("env"))}" disabled>${ic("send")}</button></div><div class="vcpie">${window.ideaBot?ideaBot(s):""}<button class="pill vcok" data-a="comok" hidden></button></div>`:`<p class="mut">${esc(tx("fin"))}</p>`}</div>`;
- const ta=m.querySelector("textarea");if(ta){const f=()=>{q.txt=ta.value;ta.style.height="auto";ta.style.height=Math.min(132,ta.scrollHeight)+"px";m.querySelector(".vcg").disabled=!ta.value.trim()||!!q.env};ta.oninput=f;ta.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&matchMedia("(hover:hover)").matches){e.preventDefault();A.comenv()}};f();if(VOZ&&window.vozMic)vozMic(m.querySelector(".vcvz"))}
+ const ta=m.querySelector("textarea");if(ta){const f=()=>{q.txt=ta.value;ta.style.height="auto";ta.style.height=Math.min(132,ta.scrollHeight)+"px";m.querySelector(".vcg").disabled=!ta.value.trim()||!!q.env};ta.oninput=f;ta.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&matchMedia("(hover:hover)").matches){e.preventDefault();A.comenv()}};f();if(VOZ()&&window.vozMic)vozMic(m.querySelector(".vcvz"))}
  cuerpo();const c=m.querySelector(".vcl");c.scrollTop=1e6;if(ta&&c.hidden&&!q.volver&&!q.sinfoco)ta.focus({preventScroll:true})};
 const falla=e=>{const x=String((e&&e.message)||e||"");msgErr(!navigator.onLine||/fetch|network|load failed/i.test(x)?tx("red"):/pc_com_many|pc_voz_many/.test(x)?tx("many"):/pc_com_gone/.test(x)?tx("del"):pcErr(e))};
 /* voz (opcional): {datos,seg,onda} */
@@ -112,5 +112,6 @@ Object.assign(A,{
  comok:async(id,v)=>{const s=song(),q=V.cm;if(!q||q.env)return;q.env=1;try{for(const h of grupo(s))await pcRpc("pc_com_resolver",{p_com:h.r.id,p_si:!!v});await tras(s);if(v){if(q.volver)A.comlist();else{V.modal=false;modal()}}}catch(e){falla(e)}finally{q.env=0}},
  comdel:async(id,v)=>{const s=song(),q=V.cm;if(q.del!==v){q.del=v;cuerpo();setTimeout(()=>{if(q.del===v&&V.cm===q){q.del=null;cuerpo()}},4000);return}q.del=null;try{await pcRpc("pc_com_borrar",{p_com:v});await tras(s);if(!grupo(s).length&&V.cm===q){if(q.volver)A.comlist();else{V.modal=false;modal()}}}catch(e){falla(e)}}
 });
-if(VOZ){const e=document.createElement("script");e.src="./voznota.js";document.head.appendChild(e)}
+{const e=document.createElement("script");e.src="./voznota.js";document.head.appendChild(e)}
+window.comPinta=()=>{if(V.modal==="com")modal()};
 })();
