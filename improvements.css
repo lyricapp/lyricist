@@ -5062,11 +5062,12 @@ html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f)
 .esun i{background:url(tex-luna-v1.webp) 50%/100% 100% no-repeat,#0b0604}
 /* la corona no gira: respira. Dos tomas del mismo plasma se funden una en otra */
 .ecor{background:url(tex-corona-v1.webp) 50%/100% 100% no-repeat}
-.ecor.c2{background-image:url(tex-coronab-v1.webp)}
 .gate .ecor{animation:ecor 1.15s cubic-bezier(.16,1,.3,1) 1s both}
-.gate .ecor.c2{--co:0;animation:ecor 1.15s cubic-bezier(.16,1,.3,1) 1s both,plasma 9s ease-in-out 2.2s infinite alternate}
+.gate .ecor.c2{--co:0;animation:ecor 1.15s cubic-bezier(.16,1,.3,1) 1s both}
 .gate.tot .ecor,.gate.bye .ecor,.spw .ecor{animation:none;opacity:1}
-.gate.tot .ecor.c2,.gate.bye .ecor.c2{animation:plasma 9s ease-in-out infinite alternate}
+.gate.tot .ecor.c2,.gate.bye .ecor.c2{animation:none;opacity:0}
+/* la segunda toma se pide con la app ya leída y entra desde cero: no le quita paso a los botones de entrada */
+.gate .ecor.c2.ya{background-image:url(tex-coronab-v1.webp);animation:plasma 9s ease-in-out infinite alternate}
 .spw .ecor.c2{opacity:0}
 @keyframes plasma{0%{opacity:0;transform:scale(.985)}100%{opacity:.85;transform:scale(1.02)}}
 .erim{border:0;top:0;right:0;bottom:0;left:0;box-shadow:0 0 3px 1px #ffe9c4,0 0 12px 1px #ffb26280,inset 0 0 5px #ffb06a66}
@@ -5689,3 +5690,6 @@ html:root[data-theme] #res>.ucs .ucsb,html:root[data-theme] #res>.ucs .sm1 b{col
 .grb{grid-column:1/-1;height:8px;border-radius:4px;background:color-mix(in srgb,var(--fg) 10%,transparent)}.grb i{display:block;height:100%;border-radius:4px;background:var(--ac)}
 .grc{display:grid;gap:3px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--ac) 12%,transparent)}.grc span{font-size:.82rem;color:var(--mut)}.grc b{line-height:1.35}
 .grh{margin:8px 0 0!important;font-weight:700}.grp0{font-size:.82rem}
+
+/* Primera visita, mientras se lee la app: detrás de la entrada basta la pared pequeña que ya va dentro de esta hoja; la grande llega después. */
+html:root.lee:root,html:root.lee:root body::before,html:root.lee:root body::after,html:root.lee:root #velo,html:root.lee:root #bar::before{background-image:var(--esp)!important}
