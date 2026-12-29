@@ -1,4 +1,4 @@
--- Final de los retos: público → finalistas, jurado → resultado. NO APLICADA TODAVÍA.
+-- Final de los retos: público → finalistas, jurado → resultado. Aplicada el 29-12-2026.
 -- Nadie lee ni escribe estas tablas directamente: todo pasa por las funciones rf_*.
 -- Mientras reto_ajustes.abierto sea false, solo la ve y la usa la cuenta administradora.
 create table if not exists public.reto_ajustes (id boolean primary key default true check (id), abierto boolean not null default false);
@@ -320,8 +320,9 @@ begin
   if exists (select 1 from public.reto_finales where challenge_id = new.challenge_id and responsable = new.user_id and resp_ok)
     or exists (select 1 from public.reto_jurado where challenge_id = new.challenge_id and user_id = new.user_id and acepta) then raise exception 'rf_jurado'; end if;
   return new; end $f$;
-drop trigger if exists b_final_no_participa on public.challenge_entries;
-create trigger b_final_no_participa before insert on public.challenge_entries for each row execute function public.rf_no_participa();
+-- el nombre va detrás de entries_fill_trg a propósito: antes tiene que estar puesto quién envía
+drop trigger if exists final_no_participa on public.challenge_entries;
+create trigger final_no_participa before insert on public.challenge_entries for each row execute function public.rf_no_participa();
 
 do $d$ declare p record; begin
   for p in select oid::regprocedure s, proname from pg_proc where pronamespace = 'public'::regnamespace and proname like 'rf\_%' loop
