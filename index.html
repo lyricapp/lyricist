@@ -3299,10 +3299,15 @@ function kbLayer(on){const a=$("#app"),b=document.body;if(!a)return;KB.taR=null;
   if(on){kbFit();const w=document.querySelector(".tw"),v=window.visualViewport;if(w&&v&&v.offsetTop+v.height-w.getBoundingClientRect().top<96)b.classList.add("kbslim")}
   else{a.style.removeProperty("--vt");a.style.removeProperty("--vvh");KB._vt=KB._vh=null;clearTimeout(KB.ct);KB.cy=null}}
 function kbScroll(){}
+/* alto sin teclado, por cada ancho: al girar, iOS puede dar primero un alto a medias, y con él no se notaba que el teclado estaba abierto */
+const VHX={},vFull=()=>{const v=window.visualViewport,k=innerWidth,h=v&&v.scale<1.01?v.height+v.offsetTop:0;VHX[k]=Math.max(VHX[k]||0,innerHeight,Math.round(h));
+  /* el iPhone no parte la pantalla: su alto real manda (en Safari, menos sus barras). En otros, solo lo medido */
+  const sc=/iP(hone|od)/.test(navigator.userAgent)?(k>innerHeight?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height))-(document.documentElement.classList.contains("stda")?0:k>innerHeight?110:190):0;
+  return Math.max(W0===k?VH0:0,VHX[k],sc)};
 let kbtrT=0;
 function kbMode(){
   const v=window.visualViewport;if(!v)return;const ae=document.activeElement,b=document.body;
-  const on=!!(ae&&ae.id==="ta")&&V.name==="song"&&!b.classList.contains("lkb-on")&&VH0-v.height>90,was=b.classList.contains("kbo");
+  const on=!!(ae&&ae.id==="ta")&&V.name==="song"&&!b.classList.contains("lkb-on")&&vFull()-v.height>90,was=b.classList.contains("kbo");
   if(on!==was){b.classList.add("kbtr");clearTimeout(kbtrT);kbtrT=setTimeout(()=>b.classList.remove("kbtr"),280)}
   if(on){const cy=was?null:(KB.y!=null?KB.y:twOrg());if(!was){b.classList.add("kbo");if(scrollY>0)scrollTo(0,0);kbLayer(true);const sl=getSelection();KB.cy=(cy!=null&&sl.rangeCount)?{y:cy,n:sl.anchorNode,o:sl.anchorOffset}:null;clearTimeout(KB.ct);KB.ct=setTimeout(()=>{const s2=getSelection();if(KB.cy&&s2.rangeCount&&s2.anchorNode===KB.cy.n&&s2.anchorOffset===KB.cy.o)caretKeep(KB.cy.y);KB.cy=null},340)}else kbFit();requestAnimationFrame(()=>{kbFit();if(!was)kbLayer(true);mirror();if(!was||Math.abs(v.height-(KB.vh||0))>40)caretKeep(!was&&KB.cy?KB.cy.y:null);KB.vh=v.height;KB.y=null})}
   else if(was){b.classList.remove("kbo");kbLayer(false);const ta=$("#ta");if(ta){ta.style.overflowY="";grow(true)}}

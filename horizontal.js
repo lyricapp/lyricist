@@ -7,6 +7,8 @@ const f0=fit;fit=function(){const r=f0.apply(this,arguments);const h=HZ(),on=h&&
   /* la canción a la vista (no Explorar por encima): el reproductor va en la columna de los mandos */
   /* escuchando una canción pública: igual, bajo lo que suena */
   const pu=h&&B.classList.contains("xpov")&&!!document.querySelector("#publ:not([inert])");if(B.classList.contains("hzl")!==pu)B.classList.toggle("hzl",pu);
+  /* si suena el recuadro de una plataforma, sus mandos ya están a la vista: el nuestro no lo pisa */
+  const ex=pu&&!!(XT&&XT._ext)&&!!document.querySelector("#publ .pldk:not([hidden]) iframe");if(B.classList.contains("hzx")!==ex)B.classList.toggle("hzx",ex);
   const ed=h&&(pu||V.name==="song"&&!B.classList.contains("exon")||B.classList.contains("pmod"));if(B.classList.contains("edl")!==ed)B.classList.toggle("edl",ed);
   if(B.classList.contains("hzh")!==on)B.classList.toggle("hzh",on);
   if(h){const v=B.classList.contains("lqon")&&!on&&!ed?pl.offsetHeight+12:0,e=document.documentElement.style,a=document.getElementById("app").style;
