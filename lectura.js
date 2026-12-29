@@ -8,7 +8,7 @@ const RATO=6e5;let wl=null,pide=0,espera=0,toque=Date.now();
 const suena=()=>{try{return !!playing||!!(XT&&!XT.paused)}catch(e){return false}};
 const hace=()=>{if(document.hidden)return false;
   try{if(TK.rec||TK.cd)return true}catch(e){}
-  if(document.querySelector("#publ .publy"))return suena()||Date.now()-toque<RATO;
+  if(document.querySelector("#publ .publy,#atril"))return suena()||Date.now()-toque<RATO;
   return suena()&&(document.body.dataset.view==="song"||V.name==="song"||!!document.querySelector(".lyr.big"))};
 async function mira(){
   if(!navigator.wakeLock)return;const q=hace();
@@ -46,7 +46,7 @@ const rueda=e=>{for(e=e&&e.parentElement;e&&e!==document.body;e=e.parentElement)
 document.addEventListener("touchstart",e=>{
   if(e.touches.length!==2){g=null;return}
   const a=e.touches[0].target,q=a&&a.closest?a:a&&a.parentElement,b=e.touches[1].target;
-  const k=q&&q.closest(".publy,.krk.kfull,.lyr.big,#ta");
+  const k=q&&q.closest(".publy,.krk.kfull,.lyr.big,.atx,#ta");
   if(!k||!k.contains(b))return;
   const d=d2(e.touches);if(d<30)return;
   const ed=k.id==="ta",y=(e.touches[0].clientY+e.touches[1].clientY)/2;

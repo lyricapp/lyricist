@@ -89,7 +89,7 @@ const f0=IDM.clip;IDM.clip=m=>{f0(m);if(!guiada())return;const h=m.querySelector
  h.querySelector(".uct").textContent=x("fi");z.insertAdjacentHTML("beforeend",`<button class="pill" data-a="primfin">${x("ab")}</button>`)};
 const m0=modal;modal=function(){m0.apply(this,arguments);if(V.modal!=="prim"){if(G.au)suelta();if(G.lp){G.lp=0;setLoop(false)}G.v=null}if(!V.modal)G.on="";
  /* desde Componer, el reproductor baja al sitio del menú: la hoja cabe entera */
- const n=V.modal==="prim"&&V.name!=="song",c=document.body.classList;if(n!==!!G.nn){G.nn=n;if(n)c.add("nonav");else if(V.name!=="song")c.remove("nonav");xSync()}};
+ const n=V.modal==="prim"&&V.name!=="song",c=document.body.classList;if(n!==!!G.nn){G.nn=n;if(n)c.add("nonav");else if(V.name!=="song"&&!HZ())c.remove("nonav");xSync()}};
 
 const abre=p=>{const s=de();G.on=s?s.id:"";if(p<3){G.p=p;V.modal="prim";modal()}else if(p===3){if(playing)pause();/* se empieza dos compases antes de la voz */const d=(s.lt||{})[curId],l=S.lib.find(q=>q.id===curId);try{seekTo(d&&d.m.length&&d.m[0][0]===0&&l&&l.bpm?Math.max(0,d.m[0][1]-8*60/l.bpm):0)}catch(e){}A.takes();const k=(s.takes||[]).slice(-1)[0];if(k){CAB.nu=k.id;modal()}}
  else{const k=[...s.takes].reverse().find(q=>q.off!=null||q.beat);A.clip(k.id)}};

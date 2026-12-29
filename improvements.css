@@ -5780,3 +5780,44 @@ html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c) #drw .dft{background-
 @media(max-width:345px){html:root body[data-view="settings"]:not(#_a):not(#_b) .sgrp .sval{max-width:56%}}
 /* cabecera de Ajustes: en móvil, «sincronizada» es solo la marca verde y el nombre y el correo tienen sitio */
 @media(max-width:430px){html:root body:not(#_a):not(#_b) .shero .shok{font-size:0;gap:0;padding:0;width:28px;height:28px;min-width:28px;justify-content:center;border-radius:50%}html:root .shero .shok .i{width:15px;height:15px;margin:0}}
+/* Menú: la tarjeta empieza siempre por debajo del botón redondo, la lista se funde donde sigue y, si falta alto, aprovecha toda la pantalla */
+html:root #drw .dpn{padding-top:calc(clamp(68px,8dvh,78px) + env(safe-area-inset-top,0px))!important}
+html:root #drw .dcard:is(*,.dfit,.dscroll){display:flex;flex-direction:column;overflow:hidden!important}
+html:root #drw .dcard .dsl{flex:0 1 auto;min-height:0;overflow:hidden;scrollbar-width:none}
+html:root #drw .dcard .dsl::-webkit-scrollbar{display:none}
+html:root #drw .dcard .dsl>*{flex:none}
+html:root #drw .dcard.dscroll .dsl{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+html:root #drw .dcard.fb .dsl{-webkit-mask:linear-gradient(#000 calc(100% - 34px),transparent);mask:linear-gradient(#000 calc(100% - 34px),transparent)}
+html:root #drw .dcard.ft .dsl{-webkit-mask:linear-gradient(transparent,#000 34px);mask:linear-gradient(transparent,#000 34px)}
+html:root #drw .dcard.ft.fb .dsl{-webkit-mask:linear-gradient(transparent,#000 34px,#000 calc(100% - 34px),transparent);mask:linear-gradient(transparent,#000 34px,#000 calc(100% - 34px),transparent)}
+@media(max-height:760px){html:root #drw .dpn{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}}
+@media(orientation:landscape) and (max-height:520px){html:root #drw .dpn{flex-direction:row;align-items:flex-start!important;padding-top:calc(12px + env(safe-area-inset-top,0px))!important;padding-inline-start:var(--drx,76px)!important}
+ html:root #dback{left:calc(16px + env(safe-area-inset-left,0px))!important}html:root[dir="rtl"] #dback{left:auto!important;right:calc(16px + env(safe-area-inset-right,0px))!important}
+ html:root #drw :is(.dcard,.dft){flex:0 1 290px;width:290px;min-width:0}html:root #drw .dft{order:2;margin:auto 0 0!important}}
+/* === Atril === la letra en grande y sola, para cantar leyendo. Se abre desde la hoja con el móvil tumbado (horizontal.js) */
+html:root #atril.xov{--ah:calc(100dvh - 16px);z-index:10040!important;overflow:hidden!important;padding:0!important;background:var(--ubG),var(--bgtop)!important;background-size:var(--ubS)!important;background-position:var(--ubP)!important;background-blend-mode:var(--ubB)!important}
+@supports(width:round(down,1px,2px)){html:root #atril.xov{--ah:round(down,100dvh - 16px,2px)}}
+#atril .ats{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-y;
+ -webkit-mask-image:linear-gradient(transparent,#000 26%,#000 74%,transparent);mask-image:linear-gradient(transparent,#000 26%,#000 74%,transparent)}
+#atril .ats::-webkit-scrollbar{display:none}
+#atril .atx{box-sizing:border-box;min-height:100%;padding:44dvh max(28px,env(safe-area-inset-right,0px)) 50dvh;padding-inline-start:calc(max(8px,env(safe-area-inset-left,0px)) + 100px);font-size:calc(1.85rem*var(--lz,1));line-height:1.35;font-weight:650;letter-spacing:-.01em;text-align:center;text-wrap:balance}
+#atril .atx p{margin:0;padding:.17em 0;opacity:.4;overflow-wrap:break-word;transition:opacity .45s ease}
+#atril .atx p.va{opacity:1}
+#atril .atx p.sec{margin-top:1.1em;font-size:.5em;font-weight:700;letter-spacing:.06em;color:var(--ac);opacity:.9}
+html:root[data-theme="light"] #atril .atx p.sec{color:#8a4a16}
+#atril .atx hr{height:.75em;margin:0;border:0}
+/* los mandos: la misma pieza de nogal, de pie, en el sitio de la barra */
+#atril .atm{position:absolute;top:8px;inset-inline-start:max(8px,env(safe-area-inset-left,0px));width:66px;height:var(--ah);display:grid;grid-template-rows:repeat(5,minmax(0,1fr));place-items:center;color:#fff0dc;border-radius:26px;box-shadow:var(--mqsom)}
+#atril .atm::before,#atril .atm::after{content:"";position:absolute;top:50%;left:50%;width:var(--ah);height:66px;box-sizing:border-box;border:30px solid transparent;border-radius:26px;transform:translate(-50%,-50%) rotate(-90deg);pointer-events:none}
+#atril .atm::before{border-image:var(--mqbar) 120 fill/30px stretch}#atril .atm::after{border-image:url(tex-mqbarluzc-v2.webp) 120 fill/30px stretch}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #atril .atm button{all:unset;box-sizing:border-box;position:relative;z-index:1;display:grid;place-items:center;width:54px;height:min(100%,54px);border-radius:16px;color:#fff0dc;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #atril .atm button .i{width:26px;height:26px;color:inherit;filter:drop-shadow(1px 2.5px 1.4px rgba(12,4,0,.5));transition:scale .18s ease}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #atril .atm .atp .i{width:34px;height:34px;fill:currentColor}
+#atril .atm button:active .i{scale:.9}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #atril .atm button:focus-visible{outline:2px solid #ffe2b8;outline-offset:-3px}
+#atril .atm button[disabled]{opacity:.38}
+#atril .atm output{position:relative;z-index:1;font-size:.82rem;font-weight:650;font-variant-numeric:tabular-nums}
+/* de pie: los mandos, tumbados abajo */
+@media(orientation:portrait){#atril .atm{top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));inset-inline:16px;width:auto;height:63px;grid-template-rows:none;grid-template-columns:repeat(5,1fr)}
+ #atril .atm::before,#atril .atm::after{inset:0;width:auto;height:auto;transform:none}#atril .atx{padding-inline:24px}}
+@media(prefers-reduced-motion:reduce){#atril .atx p{transition:none}}

@@ -1705,7 +1705,7 @@ details.acc[open] .acv{transform:rotate(90deg)}
 .clsave #clsn{flex:1;min-width:0;padding:8px 12px;border-radius:12px;background:var(--surf);border:1px solid var(--line);color:var(--fg)}
 </style>
 
-<link rel="stylesheet" href="./improvements.css"><link rel="stylesheet" href="./teclado.css"><link rel="stylesheet" href="./productor.css"><link rel="stylesheet" href="./letra.css"><link rel="stylesheet" href="./avisos.css"><link rel="stylesheet" href="./comenta.css"><link rel="stylesheet" href="./llamada.css"><link rel="stylesheet" href="./ideas.css"><link rel="stylesheet" href="./ventas.css"><link rel="stylesheet" href="./strikes.css"><link rel="stylesheet" href="./guia.css"><link rel="stylesheet" href="./eco.css"><link rel="stylesheet" href="./banner.css"><link rel="stylesheet" href="./equipo.css"></head>
+<link rel="stylesheet" href="./improvements.css"><link rel="stylesheet" href="./horizontal.css" media="(orientation:landscape) and (min-width:560px) and (max-height:520px)"><link rel="stylesheet" href="./teclado.css"><link rel="stylesheet" href="./productor.css"><link rel="stylesheet" href="./letra.css"><link rel="stylesheet" href="./avisos.css"><link rel="stylesheet" href="./comenta.css"><link rel="stylesheet" href="./llamada.css"><link rel="stylesheet" href="./ideas.css"><link rel="stylesheet" href="./ventas.css"><link rel="stylesheet" href="./strikes.css"><link rel="stylesheet" href="./guia.css"><link rel="stylesheet" href="./eco.css"><link rel="stylesheet" href="./banner.css"><link rel="stylesheet" href="./equipo.css"></head>
 <body>
 <noscript><main style="max-width:640px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;color:#f5efe6;background:#14100c"><h1>Lyricist — tu cuaderno para componer</h1><p>Lyricist es una aplicación web gratuita y sin publicidad de terceros para escribir canciones: escribe tus letras con rimas y estructura, guarda tus notas de audio e ideas junto a cada letra para que no se pierdan entre notas genéricas del móvil, trabaja con beats y colabora con otros artistas. También puedes publicar una canción ya terminada con calidad junto a su letra.</p><p>Entra con Google o con un código enviado a tu correo, o explora como invitado. <a href="./que-es-lyricist.html" style="color:#f0b46a">Qué es Lyricist</a> · <a href="./privacidad.html" style="color:#f0b46a">Política de privacidad</a></p><p>Lyricist necesita JavaScript para funcionar: actívalo en tu navegador para componer.</p></main></noscript>
 <div id="pg"><div id="app"></div></div>
@@ -2182,13 +2182,13 @@ const newSheet=(ty)=>({id:uid(),type:ty||"lyric",text:"",style:{font:ty==="score
 const nacE=s=>Math.min(...[s.updated,...(s.takes||[]).map(x=>x&&x.created),...(s.sheets||[]).flatMap(h=>((h&&h.ver)||[]).map(v=>v.t))].filter(x=>+x>1.5e12),Date.now());
 /* La fecha que vale es la del servidor (tabla song_births): la pone él al recibir la canción y desde la app solo se lee. La
    de aquí se enseña mientras aún no ha llegado. previa: ya existía antes de haber fechas protegidas. */
-const NACS={u:"",t:0,tl:0,m:new Map(),p:new Map(),q:{}},nacU=()=>typeof UID!=="undefined"&&UID&&NACS.u===UID,nacS=id=>nacU()?NACS.m.get(id):null,nacP=id=>nacU()?NACS.p.get(id):null;
+const NACS={u:"",t:0,tl:0,ti:{},m:new Map(),p:new Map(),q:{}},nacU=()=>typeof UID!=="undefined"&&UID&&NACS.u===UID,nacS=id=>nacU()?NACS.m.get(id):null,nacP=id=>nacU()?NACS.p.get(id):null;
 /* Publicada fuera: manda la fecha que da la plataforma del enlace, y con varios enlaces la más antigua (song_release_dates). */
 const NACN={youtube:"YouTube",deezer:"Deezer",apple:"Apple Music"};
 const nacUI=()=>{const e=document.querySelector(".nac"),x=song();if(e&&x)e.textContent=nacTx(x);document.querySelectorAll("[data-nl]").forEach(n=>{n.textContent=nacLn(n.dataset.nl)})};
 /* la lista entera se pide al abrir y luego cada 10 minutos; si hay una canción nueva sin su fecha, al minuto */
 const nacCada=()=>S.songs.some(x=>x&&!x._pc&&!NACS.m.has(String(x.id)))?6e4:6e5;
-async function nacLoad(id,f){if(GUEST||typeof UID==="undefined"||!UID||!window.lyricSB||(!f&&NACS.u===UID&&(id?Date.now()-NACS.t<15000&&nacS(id):Date.now()-NACS.tl<nacCada())))return;const u=UID;if(NACS.u!==u){NACS.m=new Map();NACS.p=new Map();NACS.q={}}NACS.u=u;if(id)NACS.t=Date.now();else NACS.tl=Date.now();
+async function nacLoad(id,f){if(GUEST||typeof UID==="undefined"||!UID||!window.lyricSB||(!f&&NACS.u===UID&&(id?Date.now()-(NACS.ti[id]||0)<(nacS(id)?6e5:15000):Date.now()-NACS.tl<nacCada())))return;const u=UID;if(NACS.u!==u){NACS.m=new Map();NACS.p=new Map();NACS.q={};NACS.ti={}}NACS.u=u;if(id)NACS.ti[id]=Date.now();else NACS.tl=Date.now();
   try{const q=(n,c,o)=>{const z=window.lyricSB.from(n).select(c).eq("user_id",u);return id?z.eq("song_id",String(id)):z.order(o,{ascending:false}).limit(1000)};
     const [a,b]=await Promise.all([q("song_births","song_id,born_at,previa","born_at"),q("song_release_dates","song_id,plataforma,publicada,solo_dia","publicada")]);if(UID!==u)return;
     if(!a.error&&Array.isArray(a.data))a.data.forEach(r=>{const t=Date.parse(r.born_at);if(t)NACS.m.set(r.song_id,{t,p:!!r.previa})});
@@ -2726,6 +2726,8 @@ async function clearAudDBs(){
 let ctx,lo,mi,hi,bgn,vgn,buf=null,src=null,playing=false,pos=0,last=0,rate=1,loop=false,curId=null,mslot=0,peaks=[],vurl=null;
 /* XT: audio de otra parte de la app (mercado, colaboraciones…) que suena en el
    reproductor. XV: sus datos, solo mientras el reproductor se pinta. */
+/* móvil tumbado: la barra va de pie a un lado (horizontal.css). Un móvil derecho con el teclado abierto nunca llega a 560 de ancho */
+const HZQ=matchMedia("(orientation:landscape) and (min-width:560px) and (max-height:520px)"),HZ=()=>HZQ.matches;
 let XT=null,XV=null;
 const vid=$("#vid"),dur=()=>XV?XV.dur:buf?buf.duration:0,cur=()=>XV?XV.track:S.lib.find(x=>x.id===curId);
 const marks=()=>{const l=cur();return l?(l.marks=l.marks||[]):[]};
@@ -2986,7 +2988,7 @@ function xEnd(stop){const el=XT;if(!el)return;XT=null;cancelAnimationFrame(xRaf)
 /* con una pantalla abierta encima, el reproductor sube con ella */
 function xSync(){
   const b=document.body,was=b.classList.contains("xpov"),on=!!XT&&[...document.querySelectorAll("#pubv,#publ,#cxed,#rted,#chv,.xov")].some(e=>!e.inert);
-  b.classList.toggle("xt",!!XT);b.classList.toggle("pmod",(V.modal==="takes"||V.modal==="maq"||V.modal==="tked"||V.modal==="clip"||V.modal==="prim")&&!pl.hidden);b.classList.toggle("xpov",on);if(on)b.classList.add("nonav");else if(was)b.classList.toggle("nonav",V.name==="song");
+  b.classList.toggle("xt",!!XT);b.classList.toggle("pmod",(V.modal==="takes"||V.modal==="maq"||V.modal==="tked"||V.modal==="clip"||V.modal==="prim")&&!pl.hidden);b.classList.toggle("xpov",on);if(on)b.classList.add("nonav");else if(was)b.classList.toggle("nonav",V.name==="song"||HZ());
   fit();
 }
 /* pistas entre las que saltar: los beats de la canción o, si solo hay uno, la biblioteca */
@@ -3462,7 +3464,7 @@ document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.tar
 /* ---------- Pantallas ---------- */
 const NAV=[["home","home","compose"],["covers","image","covers"],null,["web","lib","library"],["artist","user","profile"]];
 function bar(){
-  const b=$("#bar");document.body.classList.toggle("nonav",V.name==="song");
+  const b=$("#bar");document.body.classList.toggle("nonav",V.name==="song"||HZ());
   if(V.name==="song")b.innerHTML="";else b.innerHTML=`${V.menu?`<div class="scr" data-a="menu"></div><div class="menu"><button class="pri" data-a="newsong">${ic("note")}${t("newsong")}</button><button data-a="newfolder">${ic("folder")}${t("newfolder")}</button><label class="mlbl">${ic("image")}${t("cimg")}<input type="file" accept="image/*" data-c="newcover" hidden></label></div>`:""}
     <nav class="nav">${NAV.map(n=>n?`<button class="nb1${V.name===n[0]?" on":""}" data-a="tab" data-v="${n[0]}">${ic(n[1])}<span>${t(n[2])}</span></button>`:`<button class="plus" data-a="menu" aria-label="+">${ic(V.menu?"x":"plus")}</button>`).join("")}</nav>`;
 }
@@ -5717,8 +5719,8 @@ const seen=e=>{if(!e||e.hidden)return null;const c=getComputedStyle(e),r=e.getBo
 let bajo=null;
 const tapa=(x,y,t)=>{const pl=document.getElementById("player"),nv=document.querySelector("#bar .nav");
   if(!t||!t.closest||t.closest("#player,#bar"))return false;const n=seen(nv),r=seen(pl);
-  if(n&&y>=n.top&&Z(t)<=Z(nv))return true;
-  if(r&&Z(t)<=Z(pl)){const pie=r.bottom>(n?n.top:innerHeight)-40;if(y>=r.top-4&&(pie||(y<=r.bottom+4&&x>=r.left-8&&x<=r.right+8)))return true}
+  if(n&&y>=n.top&&Z(t)<=Z(nv)&&(n.width>n.height||(x>=n.left-6&&x<=n.right+6)))return true;
+  if(r&&Z(t)<=Z(pl)){const pie=!HZ()&&r.bottom>(n?n.top:innerHeight)-40;if(y>=r.top-4&&(pie||(y<=r.bottom+4&&x>=r.left-8&&x<=r.right+8)))return true}
   return false};
 addEventListener("pointerdown",e=>{bajo=e.target.closest&&e.target.closest("#player,#bar")||(tapa(e.clientX,e.clientY,e.target)?1:null)},true);
 ["mousedown","click"].forEach(k=>addEventListener(k,e=>{if(!e.isTrusted||!e.detail)return;const t=e.target;
@@ -7133,7 +7135,20 @@ const hideSpin=()=>{if(spin)spin.hidden=true};
 const showExpired=()=>{const w=document.getElementById('gwarn');if(w){w.textContent=T.expired[LI];w.hidden=false}gate.classList.remove('gone');showLogin()};
 const showRestoreFail=()=>{const w=document.getElementById('gwarn');if(w){w.textContent=T.restoreFail[LI];w.hidden=false}gate.classList.remove('gone');showLogin()};
 const isDefinitiveAuthError=e=>{if(!e)return false;const st=e.status||e.code;const m=String(e.message||e.msg||e.error_description||'').toLowerCase();if(st===400||st===401||st===403)return true;return /invalid_grant|refresh token|already used|invalid refresh|session.*(not found|expired)|user.*not found/.test(m)};
-const sb=window.supabase&&window.supabase.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
+/* Dos piezas que piden lo mismo a la vez comparten una sola respuesta. Solo lecturas idénticas (misma dirección, misma sesión)
+   que siguen en camino y empezaron hace nada; en cuanto se escribe algo se olvidan, y nadie recibe un dato de antes de guardar. */
+const enCamino=new Map();
+const pideUna=(u,o)=>{
+  o=o||{};const url=typeof u==='string'?u:u&&u.url||String(u),m=String(o.method||'GET').toUpperCase();
+  if(m==='HEAD')return fetch(u,o);
+  if(m!=='GET'){enCamino.clear();return fetch(u,o).finally(()=>enCamino.clear())}
+  if(typeof u!=='string'||o.signal||url.indexOf(SUPABASE_URL+'/rest/v1/')!==0)return fetch(u,o);
+  const k=url+'\n'+[...new Headers(o.headers)].join('\n'),a=enCamino.get(k);
+  if(a&&Date.now()-a.t<2500)return a.p.then(r=>r.clone());
+  const x={t:Date.now(),p:fetch(u,o)},fin=()=>{if(enCamino.get(k)===x)enCamino.delete(k)};enCamino.set(k,x);
+  return x.p.then(r=>{fin();return r.clone()},e=>{fin();throw e});
+};
+const sb=window.supabase&&window.supabase.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true},global:{fetch:pideUna}}):null;
 window.lyricSB=sb;
 /* Una sesión guardada válida manda sobre el estado invitado: ante un refresco
    lento o un fallo transitorio se reintenta sin expulsar a invitado ni a la
@@ -9270,7 +9285,7 @@ Object.assign(A,{openfol:()=>{CM.tab="f";V.aacc="cm";render();setTimeout(()=>{co
 /* avisos: nuevos seguidores y reacciones */
 let actT=0;
 async function checkAct(){
-  if(!signed()||!cli()||!navigator.onLine)return;actT=Date.now();const s0=aSeen();
+  if(!signed()||!cli()||!navigator.onLine||Date.now()-actT<5000)return;actT=Date.now();const s0=aSeen();
   try{window.ixLoad&&ixLoad(false)}catch(e){}
   try{const c=cli(),since=new Date(s0||0).toISOString();
     const [f,r]=await Promise.all([c.from("follows").select("name,handle,created_at").eq("followee",UID).gt("created_at",since).order("created_at",{ascending:true}).limit(10),
@@ -10766,7 +10781,7 @@ const isOn=k=>k==="explore"?expOpen():expOpen()?false:pmOn()&&k==="home"?V.name=
 const pmOn=()=>!!(window.prodOn&&prodOn()),pmFol=()=>V.name==="web"&&!!V.alf&&!!V.afH;
 const lab=n=>n[0]==="home"&&pmOn()?"Beats":n[2]==="explore"||n[2]==="studio"?L(n[2]):t(n[2]);
 window.bar=function(){
-  const b=$("#bar");document.body.classList.toggle("nonav",V.name==="song");
+  const b=$("#bar");document.body.classList.toggle("nonav",V.name==="song"||HZ());
   /* La barra se actualiza en el sitio: recrear la nav en cada render perdía
      el estado de presión y repintaba fondo y luz (micro-parpadeo al cambiar
      de sección). La nav se construye una vez; luego solo cambian clases. */
@@ -10982,21 +10997,23 @@ drawerHTML=function(){
   </div></div>
   <div class="dft"><b>Lyricist</b> · v${esc(VER)}<br>© ${new Date().getFullYear()} ${esc(OWNER)}<br><span>Todos los derechos reservados</span></div></nav>`;
 };
-/* las filas se ajustan hasta 44 px, el mínimo táctil de iOS; si aun así no caben, la tarjeta se desplaza */
-const dFit=c=>{if(!c)return;const k=innerWidth+"|"+innerHeight+"|"+S.fs+"|"+document.documentElement.lang;if(c._k===k){if(c.scrollTop)c.scrollTop=0;return}c._k=k;let h=48;c.style.setProperty("--drh",h+"px");c.style.setProperty("--dcm","12px");
-  while(c.scrollHeight>c.clientHeight+1&&h>44){h-=2;c.style.setProperty("--drh",h+"px");c.style.setProperty("--dcm",Math.max(4,Math.round((h-34)*0.6+4))+"px")}
+/* las filas se ajustan hasta 44 px, el mínimo táctil de iOS; si aun así no caben, se desplaza la lista (.dsl) dentro de la tarjeta */
+const dFit=c=>{if(!c)return;const z=c.querySelector(".dsl");const k=innerWidth+"|"+innerHeight+"|"+S.fs+"|"+document.documentElement.lang;if(c._k===k){if(z.scrollTop)z.scrollTop=0;return}c._k=k;let h=48;c.style.setProperty("--drh",h+"px");c.style.setProperty("--dcm","12px");
+  while(z.scrollHeight>z.clientHeight+1&&h>44){h-=2;c.style.setProperty("--drh",h+"px");c.style.setProperty("--dcm",Math.max(4,Math.round((h-34)*0.6+4))+"px")}
 
-  c.scrollTop=0;c.classList.add("dfit");c.classList.toggle("dscroll",c.scrollHeight>c.clientHeight+1)};
-const dFade=c=>{if(!c)return;const m=c.scrollHeight-c.clientHeight;c.classList.toggle("ft",c.scrollTop>4);c.classList.toggle("fb",m>4&&c.scrollTop<m-4)};
+  z.scrollTop=0;c.classList.add("dfit");c.classList.toggle("dscroll",z.scrollHeight>z.clientHeight+1)};
+const dFade=c=>{if(!c)return;const z=c.querySelector(".dsl"),y=z.scrollTop,m=z.scrollHeight-z.clientHeight;c.classList.toggle("ft",y>4);c.classList.toggle("fb",m>4&&y<m-4)};
+/* en horizontal la tarjeta va al lado del botón redondo, no debajo */
+const dLado=()=>{const el=document.getElementById("drw"),b=document.getElementById("dback");if(!el||!b||innerHeight>520||innerWidth<innerHeight||!b.offsetWidth)return;const x=b.offsetLeft;el.style.setProperty("--drx",(document.documentElement.dir==="rtl"?innerWidth-x:x+b.offsetWidth)+12+"px")};
 {const u0=drawerUI;drawerUI=function(){const d0=document.getElementById("drw"),hm=d0&&d0.classList.contains("in")!==!!V.drawer&&document.querySelector(".hmb");dbR=hm?hm.getBoundingClientRect():null;if(d0)try{d0.inert=!(V.drawer&&V.name!=="song")}catch(e){}u0.apply(this,arguments);dbR=null;const el=document.getElementById("drw");if(!el)return;const on=el.classList.contains("in");document.documentElement.classList.toggle("dlock",on);try{slSync()}catch(e){}
   try{el.inert=!on}catch(e){}
-  const c=el.querySelector(".dcard");if(c&&!c._f){c._f=1;c.addEventListener("scroll",()=>dFade(c),{passive:true})}if(on&&c){c.scrollTop=0;requestAnimationFrame(()=>{dFit(c);dFade(c)})}
+  const c=el.querySelector(".dcard");if(c&&!c._f){c._f=1;c.querySelector(".dsl").addEventListener("scroll",()=>dFade(c),{passive:true})}if(on&&c){dLado();requestAnimationFrame(()=>{dFit(c);dFade(c)})}
   if(!el._tm){el._tm=1;el.addEventListener("touchmove",e=>{const k=e.target.closest&&e.target.closest(".dcard");if(!dedoQuieto()&&(!k||!k.classList.contains("dscroll")))e.preventDefault()},{passive:false})}}}
 /* el menú se deja montado y medido con la app quieta: al tocarlo solo tiene que salir */
 {const pre=()=>{if(ACT.size||performance.now()-actT<700){luego();return}const el=document.getElementById("drw");if(!el||V.drawer||V.name==="song"||document.hidden||el.classList.contains("in"))return;const h=drawerHTML();if(el._h!==h){el.innerHTML=el._h=h;dFit(el.querySelector(".dcard"))}};
  let q=0;const luego=()=>{clearTimeout(q);q=setTimeout(()=>window.requestIdleCallback?requestIdleCallback(pre,{timeout:3000}):pre(),1500)};
  addEventListener("load",luego);const b0=bar;bar=function(){b0.apply(this,arguments);luego()}}
-addEventListener("resize",()=>{const c=document.querySelector("#drw .dcard");if(document.querySelector("#drw.in"))dFit(c);dFade(c)});
+addEventListener("resize",()=>{const c=document.querySelector("#drw .dcard");if(document.querySelector("#drw.in")){dLado();dFit(c)}dFade(c)});
 
 /* ---- 3. Ajustes: portada con tu cuenta y secciones con su valor a la vista ---- */
 const FSN=["S","M","L","XL"];
@@ -12572,6 +12589,7 @@ const PC={rows:[],inv:[],_pf:{},loaded:false,_p:null,_tm:{},_fl:{},_ot:{},_uid:n
   async load(force){
     if(!pcSigned()||GUEST||!pcCli()){this.rows=[];this.inv=[];this.loaded=false;return}
     if(this._p&&!force)return this._p;
+    this._pu=UID;this._pt=Date.now();
     this._p=(async()=>{
       try{
         const c=pcCli();
@@ -13011,7 +13029,10 @@ addEventListener("pagehide",()=>PC.flushAll());
 addEventListener("online",()=>setTimeout(()=>PC.flushAll(true),600));
 document.addEventListener("visibilitychange",()=>{if(document.hidden)PC.flushAll();else PC.mira()});
 setInterval(()=>PC.mira(),1e4);
-setInterval(()=>{if(pcSigned()&&UID&&UID!==PC._uid)PC.load(true).then(()=>{if(V.name==="web"&&!V.modal)render()})},3000);
+/* al entrar o cambiar de cuenta. Si ya hay una carga en camino no se pide otra, y si falla se espera cada vez más (3 s … 1 min) */
+{let u="",n=0,z=0;setInterval(()=>{if(!pcSigned()||!UID||UID===PC._uid){n=z=0;return}if(u!==UID){u=UID;n=z=0}
+  if(!navigator.onLine||Date.now()<z||(PC._p&&PC._pu===UID&&Date.now()-PC._pt<25000))return;
+  z=Date.now()+Math.min(6e4,3000*2**n++);PC.load(true).then(()=>{if(V.name==="web"&&!V.modal)render()})},3000)}
 setTimeout(()=>PC.load(),1200);
 
 /* ---------- editor de textos legales (solo fundador) ---------- */
@@ -15628,7 +15649,7 @@ const s0=grpSpacer;grpSpacer=function(){if(!open)s0.apply(this,arguments)};
 }catch(e){console.error(e)}})();
 </script>
 <script>if(VIEJA){const s=document.createElement("script");s.src="./mudanza.js";document.body.appendChild(s)}</script>
-<script src="./lectura.js"></script>
+<script src="./lectura.js"></script><script src="./horizontal.js"></script>
 <script src="./detecta.js"></script>
 <script src="./iconos.js"></script>
 <script src="./productor.js"></script>
