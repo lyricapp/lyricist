@@ -13575,6 +13575,7 @@ function evDay(ev){
   let mon="",full="";
   try{mon=new Intl.DateTimeFormat(loc,{month:"short",timeZone:"UTC"}).format(d).replace(".","")}catch(e){}
   try{full=new Intl.DateTimeFormat(loc,{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(d)}catch(e){full=ev.dia}
+  full=full.charAt(0).toLocaleUpperCase()+full.slice(1);
   return{day:String(+m[3]),mon,full};
 }
 const evTime=ev=>String(ev.hora||"").slice(0,5);
@@ -13892,16 +13893,16 @@ async function evOpenEvent(idOrRow){
   const el=evOverlay("evpage",`
     <div class="pubtop"><button class="ib" id="evback" aria-label="${E(evx("back"))}">${icn("back","flip")}</button><b>${htt("evento")}</b>
     <button class="ib" id="evshare" aria-label="${E(evx("share"))}">${icn("share")}</button></div>
-    ${img?`<button type="button" class="evposter" id="evposter" aria-label="${E(evx("fullPoster"))}"><img${im.mainBlur?' class="evadopt" ':" "}src="${E(img)}" alt="${E(ev.titulo)}" width="800" height="232"></button>`:""}
+    <div class="evl">${img?`<button type="button" class="evposter" id="evposter" aria-label="${E(evx("fullPoster"))}"><img${im.mainBlur?' class="evadopt" ':" "}src="${E(img)}" alt="${E(ev.titulo)}" width="800" height="232"></button>`:""}
     <h2 class="evtitle" dir="auto">${E(ev.titulo)}</h2>
     <p class="evwhen">${icn("clock")}<span>${E(d.full)} · ${E(evTime(ev))}</span></p>
     <p class="evwhere">${icn("pin")}<span dir="auto">${E(venue)}</span></p>
     ${ev.direccion?`<p class="evaddr mut" dir="auto">${E(ev.direccion)}</p>`:""}
     ${ev.apertura?`<p class="evdoors">${E(evx("doors"))}: ${E(String(ev.apertura).slice(0,5))}</p>`:""}
     ${ev.organizador?`<p class="evorg mut" dir="auto">${E(evx("orgBy",{o:ev.organizador}))}</p>`:""}
-    ${ev.descripcion?`<p class="evdesc" dir="auto">${E(ev.descripcion)}</p>`:""}
+    </div><div class="evr">${ev.descripcion?`<p class="evdesc" dir="auto">${E(ev.descripcion)}</p>`:""}
     <div id="evarts"></div>
-    <div class="evticketwrap">${evTicketHTML(ev)}<p class="evnotice">${E(notice)}</p></div>`);
+    <div class="evticketwrap">${evTicketHTML(ev)}<p class="evnotice">${E(notice)}</p></div></div>`);
   el.querySelector("#evback").onclick=()=>evCloseOverlay(el);
   el.querySelector("#evshare").onclick=async()=>{
     const url="https://lyricist.es/#n=ev:"+ev.id;
