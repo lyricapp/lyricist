@@ -4657,7 +4657,7 @@ function ctxModal(m){
   const c=V.ctx,o=c&&roObj(c.k,c.id);if(!o){V.modal=false;modal();return}
   const nm=c.k==="s"?o.title:o.name;
   m.innerHTML=`<div class="sheet"><div class="row" style="justify-content:space-between"><b>${t("rnT")}</b><button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div>
-  <input class="nm" id="rnin" data-i="rn" value="${esc(nm||"")}" placeholder="${t(c.k==="s"?"untitled":"folders")}" style="margin-top:10px;width:100%">
+  <input class="nm" id="rnin" data-i="rn" aria-label="${t("rnT")}" value="${esc(nm||"")}" placeholder="${t(c.k==="s"?"untitled":"folders")}" style="margin-top:10px;width:100%">
   <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">${c.k==="s"?`<button class="pill" data-a="ctxopen">${ic("note")}${t("open")}</button>`:""}${c.k==="s"||c.k==="f"?`<button class="pill" data-a="ctxlab">${ic("pencil")}${t("labels")}</button>`:""}${c.k==="f"?`<button class="pill" data-a="ctxfadd">${ic("plus")}${t("faddT")}</button>`:""}<button class="pri" data-a="ctxok" style="margin-inline-start:auto">${t("okT")}</button></div></div>`;
   setTimeout(()=>{const i=$("#rnin");if(i&&V.modal==="ctx"){try{i.focus({preventScroll:true});i.select()}catch(e){}}},80);
 }
