@@ -662,20 +662,46 @@ html,body{max-width:100%;overflow-x:clip}
 .favr .favmain{flex:1;display:flex;align-items:center;gap:10px;background:none;border:0;color:inherit;text-align:start;cursor:pointer;padding:0;min-width:0}
 .favr .favmain .sm1{display:grid;min-width:0}
 #tch{position:fixed;top:0;right:0;bottom:0;left:0;z-index:10001;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 18px calc(22px + var(--sbot));box-sizing:border-box;background:radial-gradient(140% 90% at 50% 18%,var(--g1),var(--g2) 55%,var(--g3));opacity:0;transition:opacity .45s var(--ease)}
-#tch.in{opacity:1}
-.tchin{width:100%;max-width:420px;display:grid;gap:14px}
-.tchd{text-align:center;display:grid;gap:6px}
-.tchd b{font-size:1.35rem}
-.tchd p{margin:0;color:var(--mut);line-height:1.45}
-.tcc{display:grid;gap:6px;text-align:start;background:var(--g2);border:1.5px solid var(--line);border-radius:20px;padding:16px;color:var(--fg);cursor:pointer;font:inherit}
-
-.tcc b{font-size:1.08rem}
-.tcc span{color:var(--mut);line-height:1.45;font-size:.92rem}
-.tcc em{font-style:normal;color:var(--ac);font-weight:700;font-size:.8rem;letter-spacing:.03em;text-transform:uppercase}
-.tci{display:inline-flex;width:44px;height:44px;border-radius:14px;background:#f0b46a22;color:var(--ac);align-items:center;justify-content:center}
-.tci .i{width:24px;height:24px}
+#tch.in{opacity:1}#tch{overflow:hidden auto;overscroll-behavior:contain;justify-content:flex-start}
+.tchin{width:100%;max-width:420px;display:grid;gap:16px;margin:auto}
+.tchd{text-align:center;display:grid;gap:6px;padding-bottom:4px}
+.tchd b{font-size:1.5rem;letter-spacing:-.015em}
+.tchd p{margin:0 auto;max-width:310px;color:var(--mut);line-height:1.45;text-wrap:balance}
+/* una sola tarjeta de cristal con las dos opciones. Cada una son capas: habitación, dos fotos y la persona delante */
+.tcg{position:relative;isolation:isolate;display:grid;gap:16px;padding:26px 12px 6px;border-radius:30px;color:#fff1de;background:radial-gradient(120% 60% at 12% 0,rgba(255,214,160,.16),transparent 70%),linear-gradient(168deg,#64391f,#4a260f 82%);box-shadow:0 2px 4px rgba(20,8,2,.35),0 30px 50px -28px rgba(20,8,2,.9)}
+.tcg::before{content:"";position:absolute;inset:0;z-index:0;box-sizing:border-box;pointer-events:none;border:36px solid transparent;border-radius:inherit;border-image:url(tex-vidriofino-v1.webp) 144 fill/36px stretch;opacity:.75}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c) #tch .tcc{all:unset;box-sizing:border-box;position:relative;z-index:1;display:grid;width:100%;border-radius:20px;cursor:pointer;color:#fff1de;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:opacity .35s}
+#tch:not(.va) .tcc:disabled:not(.sel){opacity:.4!important}#tch .tcc:focus-visible{outline:2px solid #ffd9a2;outline-offset:2px}
+/* la caja sube 26 px por encima de la foto para que la cabeza asome; el fundido de abajo es de todo el conjunto, así ninguna capa se transparenta sobre otra */
+.tcf{position:relative;display:block;width:100%;height:calc(clamp(122px,20vh,196px) + 26px);margin-top:-26px;perspective:700px;-webkit-mask:linear-gradient(#000 62%,rgba(0,0,0,.55) 80%,transparent 97%);mask:linear-gradient(#000 62%,rgba(0,0,0,.55) 80%,transparent 97%)}
+.tcf img{position:absolute;display:block;max-width:none;pointer-events:none;user-select:none;-webkit-user-select:none;opacity:0;transition:opacity .5s,transform .7s var(--sp)}
+.tcf .c0{left:0;top:26px;width:100%;height:calc(100% - 26px);object-fit:cover;border-radius:20px 20px 0 0}
+.tcf .c1,.tcf .c2{top:37px;width:auto;height:76%;border-radius:12px;box-shadow:0 0 0 1px rgba(255,236,208,.34),0 10px 18px -6px rgba(16,6,1,.75)}
+.tcf .c1{left:10px;transform:translateX(18px) rotateY(24deg)}.tcf .c2{right:10px;transform:translateX(-18px) rotateY(-24deg)}
+.tcf .c3{left:50%;bottom:0;height:calc(100% - 8px);width:auto;transform:translate(-50%,14px) scale(.97);transform-origin:50% 100%}
+#tch.ok .tcf img{opacity:1}#tch.ok .c1{transform:rotateY(13deg)}#tch.ok .c2{transform:rotateY(-13deg)}#tch.ok .c3{transform:translate(-50%,0)}
+#tch .tcc:active .c3{transform:translate(-50%,2px) scale(.985);transition-duration:.12s}
+#tch .sel .c3{animation:tcbota .43s both}#tch.ok .sel .c1{transform:translateX(-3px) rotateY(20deg)}#tch.ok .sel .c2{transform:translateX(3px) rotateY(-20deg)}
+@keyframes tcbota{0%{transform:translate(-50%,0) scale(.985)}42%{transform:translate(-50%,-3px) scale(1.055)}72%{transform:translate(-50%,0) scale(1.012)}100%{transform:translate(-50%,-1px) scale(1.028)}}
+/* el paso a la app: las fotos se separan, la escena se aclara con luz cálida, sin llegar a blanco, y la página aparece debajo. Solo transform y opacity */
+.tpor{position:fixed;z-index:3;width:0;height:0;pointer-events:none}
+.tpor i{position:absolute;left:-150px;top:-150px;width:300px;height:300px;border-radius:50%;opacity:0;background:radial-gradient(closest-side,rgba(255,240,214,.95),rgba(255,222,172,.7) 26%,rgba(250,196,120,.36) 52%,rgba(240,170,90,.12) 76%,transparent)}
+#tch.va{pointer-events:none;overflow:hidden;animation:tcsale .74s .3s cubic-bezier(.45,0,.4,1) both}
+#tch.va :is(.tchd,.tchf,.tct){animation:tcsale .34s cubic-bezier(.4,0,.6,1) both}html:root[data-theme] body:not(#_a):not(#_b):not(#_c) #tch.va .tcc:not(.sel){animation:tcsale2 .38s cubic-bezier(.4,0,.6,1) both}
+#tch.va .sel{z-index:4}#tch.va .sel .tcf{animation:tcentra 1.04s cubic-bezier(.4,0,.5,1) both}
+#tch.ok.va .sel .c1{animation:tcizq 1s cubic-bezier(.4,0,.4,1) both}#tch.ok.va .sel .c2{animation:tcder 1s cubic-bezier(.4,0,.4,1) both}
+#tch.va .tpor i{animation:tcluz 1.04s cubic-bezier(.35,0,.35,1) both}
+@keyframes tcsale{to{opacity:0}}@keyframes tcsale2{from{opacity:.4}to{opacity:0}}
+@keyframes tcentra{to{transform:scale(1.22)}}
+@keyframes tcizq{from{transform:translateX(-3px) rotateY(20deg)}to{transform:translateX(-64px) rotateY(46deg);opacity:0}}
+@keyframes tcder{from{transform:translateX(3px) rotateY(-20deg)}to{transform:translateX(64px) rotateY(-46deg);opacity:0}}
+@keyframes tcluz{from{transform:scale(.5);opacity:0}50%{opacity:.62}to{transform:scale(4.4);opacity:.5}}
+.tct{display:grid;gap:3px;margin-top:-10px;padding:0 8px 12px;text-align:start;position:relative}
+.tct b{font-size:1.32rem;letter-spacing:-.01em;line-height:1.2}
+.tct em{font-style:normal;font-weight:600;font-size:.88rem;color:#ffd9a2}
+.tct>span{font-size:.88rem;line-height:1.42;color:#f0dcc4;text-wrap:pretty}
 .tchf{text-align:center;margin:0}
-@media (prefers-reduced-motion:reduce){#tch{transition:none}}
+@media (prefers-reduced-motion:reduce){#tch,.tcf img{transition:none}#tch .sel .c3{animation:none}}
 
 /* Botón de Google holgado en la puerta (petición de Ricardo, 2026-12-15) */
 .gate .glog{width:100%;box-sizing:border-box;padding:10px 20px 22px}

@@ -11251,28 +11251,37 @@ function typeChoice(){
   if(document.getElementById("tch"))return;
   const el=document.createElement("div");el.id="tch";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label",t("tcT"));
   el.innerHTML=`<div class="tchin"><div class="tchd"><b>${t("tcT")}</b><p>${t("tcD")}</p></div>
-  <button class="tcc" data-tc="artist"><span class="tci">${ic("note")}</span><b>${t("typeArt")}</b><span>${t("tcArtD")}</span><em>${t("tcArtB")}</em></button>
-  <button class="tcc" data-tc="listener"><span class="tci">${ic("compass")}</span><b>${t("typeLis")}</b><span>${t("tcLisD")}</span><em>${t("tcLisB")}</em></button>
+  <div class="tcg">${[["artist","typeArt","tcArtB","tcArtD"],["listener","typeLis","tcLisB","tcLisD"]].map(q=>`<button class="tcc" data-tc="${q[0]}"><span class="tcf" aria-hidden="true">${["fondo","foto","foto","persona"].map((c,i)=>`<img alt="" draggable="false" class="c${i}" src="tex-tipo${c}${q[0]==="artist"?"a":"o"}${i===1||i===2?i:""}-v1.webp">`).join("")}</span><span class="tct"><b>${t(q[1])}</b><em>${t(q[2])}</em><span>${t(q[3])}</span></span></button>`).join("")}</div>
   <p class="mut tchf">${t("tcFoot")}</p></div>`;
   document.body.appendChild(el);el.classList.add("in");
+  /* las capas entran juntas, cuando están todas listas */
+  Promise.race([Promise.all([...el.querySelectorAll("img")].map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,2500))]).then(()=>el.classList.add("ok"));
+  let toque=0;
+  const fuera=()=>{el.classList.remove("in");setTimeout(()=>el.remove(),350)};
+  /* el paso a la app: la página siguiente se dibuja antes y aquí solo se mueven y se funden capas ya pintadas */
+  const portal=v=>{
+    const f=el.querySelector(`[data-tc="${v}"] .tcf`);if(RMQ.matches||!f||!el.animate){fuera();return}
+    const q=f.getBoundingClientRect(),l=document.createElement("i");l.className="tpor";l.setAttribute("aria-hidden","true");l.append(document.createElement("i"));
+    l.style.left=q.left+q.width/2+"px";l.style.top=q.top+q.height*.45+"px";el.append(l);
+    setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{el.classList.add("va");setTimeout(()=>el.remove(),1080)})),Math.max(0,430-(performance.now()-toque)));
+  };
   const finish=v=>{
     try{localStorage.removeItem("lyricist-newacct:"+UID)}catch(e){}
     typeApply(v);save();
-    el.classList.remove("in");setTimeout(()=>el.remove(),350);
-    render();msg(t(v==="listener"?"typeDoneLis":"typeDoneArt"));
-    if(v==="listener")setTimeout(()=>{try{A.tab(null,"artist")}catch(e){}},450);
+    render();if(v==="listener")try{A.tab(null,"artist")}catch(e){}
+    portal(v);setTimeout(()=>msg(t(v==="listener"?"typeDoneLis":"typeDoneArt")),RMQ.matches?0:1500);
   };
   el.querySelectorAll("[data-tc]").forEach(b=>b.onclick=async()=>{
     const v=b.dataset.tc;
     if(!navigator.onLine){msg(t("typeOffline"));return}
-    el.querySelectorAll("[data-tc]").forEach(x=>x.disabled=true);
+    el.querySelectorAll("[data-tc]").forEach(x=>{x.disabled=true;x.classList.toggle("sel",x===b)});toque=performance.now();
     try{await typeChange(v)}
     catch(e){
       if(/espera_activa/.test(String((e&&e.message)||e||""))){
         const row=await typeRow().catch(()=>null);
         if(row&&(row.tipo==="artist"||row.tipo==="listener")){finish(row.tipo);await typeWaitMsg();return}
       }
-      el.querySelectorAll("[data-tc]").forEach(x=>x.disabled=false);
+      el.querySelectorAll("[data-tc]").forEach(x=>{x.disabled=false;x.classList.remove("sel")});
       msg(t(navigator.onLine?"typeFail":"typeOffline"));return;
     }
     finish(v);
