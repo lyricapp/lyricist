@@ -137,11 +137,12 @@
  /* con la app ya abierta y quieta se cuentan unos fotogramas: si la mitad tarda más de 40 ms, el próximo arranque será ligero */
  if(A&&!L)addEventListener("load",()=>setTimeout(()=>{if(document.hidden)return;const d=[];let a=0;const f=n=>{if(document.hidden)return;if(a)d.push(n-a);a=n;if(d.length<45)requestAnimationFrame(f);else if(d.sort((x,y)=>x-y)[22]>40)liteMal()};requestAnimationFrame(f)},5000))})()</script><script>/* Qué hay abierto, anotado como clases en html y body. Antes lo preguntaban los estilos con :has() y cada cambio mínimo
    de la página obligaba a recalcularla entera: en móviles modestos eso atascaba el arranque. */
-(()=>{const D=document,H=D.documentElement,c=n=>D.getElementsByClassName(n),i=n=>D.getElementById(n),ovc=c("ovc in"),fs=c("fscr"),xi=c("xov in"),xo=c("xov"),pc=c("pcconfirm"),E=new Map(),
+(()=>{const D=document,H=D.documentElement,c=n=>D.getElementsByClassName(n),i=n=>D.getElementById(n),ovc=c("ovc in"),fs=c("fscr"),xi=c("xov in"),xo=c("xov"),pc=c("pcconfirm"),stk=c("stk"),E=new Map(),
  pon=(e,k,v)=>{if(E.get(k)!==v){E.set(k,v);e.classList.toggle(k,v)}};
 const mira=()=>{const B=D.body;if(!B)return;let e=i("gate");pon(B,"h-gate",!!e&&!e.classList.contains("gone"));e=i("splash");pon(B,"h-spl",!!e&&!e.hidden);
  const o=ovc.length>0;pon(H,"h-ovc",o);e=i("modal");pon(H,"h-hoja",o||!!e&&!e.hidden);pon(B,"h-fscr",fs.length>0);pon(B,"h-tour",!!i("tour"));pon(B,"h-nbp",!!i("nbp"));
  pon(B,"h-xov",xi.length>0);e=i("drw");pon(B,"h-drw",!!e&&e.classList.contains("in"));const b=B.classList;pon(H,"h-edi",b.contains("edlock")||b.contains("kbo")||b.contains("lkb-on"));
+ e=i("app");if(e){const k=stk.length?[...e.querySelectorAll(":scope>.stk .pnl:not([hidden])")]:[];pon(e,"h-pnl",k.length>0);pon(e,"h-pnl2",k.some(x=>x.id==="p-info"||x.id==="p-sheets"))}
  pon(H,"h-cved",!!i("cved"));pon(B,"h-pcc",pc.length>0);pon(H,"h-capa",!!(i("expv")||i("pubv")||i("chv"))||xo.length>0)};
 new MutationObserver(mira).observe(H,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden"]});mira()})()</script><meta name="color-scheme" content="dark light"><meta name="theme-color" content="#5d3419"><script>/* Color de la barra de estado según el tema guardado, antes de pintar nada */
 /* Tono de pantalla (solo Android, se guarda en el aparato): compensa las pantallas que avivan los colores.
@@ -3881,6 +3882,8 @@ ${acc("pl","star","plan",`<p class="mut">${t("planFreeTxt")}</p><div class="row"
   ${""&&acc("bi","file","billing",`${f("b_name","billName","text","name")}${f("b_tax","taxId")}${f("b_addr","address","text","street-address")}${f("b_city","city","text","address-level2")}${f("b_zip","zip","text","postal-code")}<p class="mut">${t("billNote")}</p>`,a.b_name||"")}
   ${acc("pv","disk","privacy",`<p class="mut">${t("local")}</p><div class="row"><button class="pill" data-a="bk">${ic("down")}${t("backupAll")}</button><button class="pill dgr${V.cf==="wipe"?" on":""}" data-a="wipe">${ic("trash")}${V.cf==="wipe"?t("wipeSure"):t("wipe")}</button></div>${window.pubDel?pubDel():""}${UID&&NSX!==":guest"?`<div class="row" style="margin-top:10px"><button class="pill" data-a="blklist">${ic("ban")}${t("blkList")}</button></div><p class="mut" style="margin-top:10px">${t("acctDelNote")}</p><div class="row"><button class="pill dgr${V.cf==="acctdel"?" on":""}" data-a="acctdel">${ic("trash")}${V.cf==="acctdel"?t("acctDelSure"):t("acctDel")}</button></div>`:""}`,"")}</div>`;
   document.querySelectorAll("details.acc").forEach(d=>d.addEventListener("toggle",()=>{if(!d.isConnected)return;if(d.open){V.aacc=d.dataset.k;document.querySelectorAll("details.acc").forEach(o=>{if(o!==d&&o.open)o.open=false})}else if(V.aacc===d.dataset.k)V.aacc=null}));
+  /* un bloque con solo «Mis trofeos» (oyentes) va sin caja: se anota aquí y no con :has(), que rehacía la página a cada detalle */
+  document.querySelectorAll("#app>.pfg").forEach(e=>e.classList.toggle("solo",e.childElementCount<2));
 }
 async function takeFromFile(f){
   if(!f)return;const s=song();if(!s)return;
@@ -15569,10 +15572,11 @@ const s0=grpSpacer;grpSpacer=function(){if(!open)s0.apply(this,arguments)};
 <script defer src="./umami-loader.js"></script>
 <script>
 /* textos que se deslizan dentro de su caja: el borde por el que siguen se desvanece */
-(()=>{const Q="textarea.nt,.ovc textarea,.adbd p,.paper .tw",f=e=>{const m=e.scrollHeight-e.clientHeight;e.classList.toggle("dt",m>3&&e.scrollTop>3);e.classList.toggle("db",m>3&&e.scrollTop<m-3)};
+(()=>{const Q="textarea.nt,.ovc textarea,.adbd p,.paper .tw",f=e=>{if(e.closest("details:not([open])"))return; /* cerrado: medirlo obligaría a montarlo; se mira al abrir */
+ const m=e.scrollHeight-e.clientHeight;e.classList.toggle("dt",m>3&&e.scrollTop>3);e.classList.toggle("db",m>3&&e.scrollTop<m-3)};
 let q=0;const all=()=>{q=0;document.querySelectorAll(Q).forEach(f)},go=()=>{if(!q)q=requestAnimationFrame(all)};
 ["scroll","input","focusin"].forEach(k=>document.addEventListener(k,e=>{const t=e.target;if(t&&t.matches&&t.matches(Q))f(t)},{capture:true,passive:true}));
-addEventListener("resize",go);new MutationObserver(go).observe(document.body,{childList:true,subtree:true});go()})();
+addEventListener("resize",go);document.addEventListener("toggle",go,true);new MutationObserver(go).observe(document.body,{childList:true,subtree:true});go()})();
 </script>
 </body>
 </html>

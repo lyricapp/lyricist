@@ -3490,9 +3490,9 @@ html:root[data-theme] body[data-view="artist"] .pfg .colstat{background:none!imp
 html:root[data-theme="light"] body[data-view="artist"] :is(.pfh,.pfg,.gstcard){--mut:#f0dac3}
 html:root[data-theme] body[data-view="artist"] .pfh .role input::placeholder{color:var(--mut)!important;opacity:.85}
 /* un solo botón no necesita marco alrededor (modo invitado) */
-html:root[data-theme] body[data-view="artist"] .pfg:not(:has(>:nth-child(2))):has(>.trhero){background:none!important;box-shadow:none!important;overflow:visible}
-html:root[data-theme] body[data-view="artist"] .pfg:not(:has(>:nth-child(2))):has(>.trhero)::after{display:none}
-html:root body[data-view="artist"] .pfg:not(:has(>:nth-child(2)))>.trhero{width:100%;margin:0}
+html:root[data-theme] body[data-view="artist"] .pfg.solo.solo{background:none!important;box-shadow:none!important;overflow:visible}
+html:root[data-theme] body[data-view="artist"] .pfg.solo.solo::after{display:none}
+html:root body[data-view="artist"] .pfg.solo>.trhero{width:100%;margin:0}
 
 /* =====================================================================
    0.3.9 · UN SOLO MATERIAL EN TODA LA APP
@@ -3666,11 +3666,11 @@ html:root[data-theme="gray"]{--velo:rgba(30,28,36,.6)}
 html:root[data-theme] body:not(#_a):not(#_b) :is(#modal.mo,#drw .dsc,#bar .barmenu .scr,.fscr,#nbp .nbs),html:root.h-ovc.h-ovc::before{background:var(--velo)!important;-webkit-backdrop-filter:var(--velo-f);backdrop-filter:var(--velo-f)}
 /* el velo también para el toque: detrás de una hoja no se puede tocar nada */
 html:root.h-ovc.h-ovc::before{content:"";position:fixed;inset:0;z-index:var(--vz,89);pointer-events:auto;touch-action:none}
-html:root.h-ovc.h-ovc,#app:has(>.stk .pnl:not([hidden])){cursor:pointer}
+html:root.h-ovc.h-ovc,#app.h-pnl.h-pnl.h-pnl{cursor:pointer}
 /* el filtro se abre por encima del reproductor y de la barra */
 body.h-fscr .gfix.on{z-index:40}
 /* paneles del editor: lo de debajo se desenfoca; con Rimas, Estructura y Texto la letra sigue nítida */
-#app:has(>.stk .pnl:not([hidden]))>:not(.stk,.paper),#app:has(>.stk :is(#p-info,#p-sheets):not([hidden]))>.paper{filter:blur(9px) brightness(var(--velo-p,.8));transition:filter var(--t2) var(--ease);pointer-events:none;-webkit-user-select:none;user-select:none}
+#app.h-pnl.h-pnl.h-pnl>:not(.stk,.paper),#app.h-pnl2.h-pnl2:not(#_p)>.paper{filter:blur(9px) brightness(var(--velo-p,.8));transition:filter var(--t2) var(--ease);pointer-events:none;-webkit-user-select:none;user-select:none}
 /* la franja de la hora también queda detrás del velo */
 html:root[data-theme].h-hoja:not(#_h) body:not(#_a)::after{opacity:0!important}
 /* dentro de las piezas el texto secundario también gana luz */
