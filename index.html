@@ -3876,7 +3876,7 @@ const chDe=n=>{let k=0;CHP.forEach((v,i)=>{if(n>=v)k=i});return k},chOk=v=>Numbe
 /* Con cuenta, el metal y los méritos los dice el servidor (mi_chapa): cuenta días reales y no se fía del teléfono. Lo de aquí
    abajo sirve sin cuenta o mientras no haya respuesta. */
 const CHSV={u:"",v:null,t:0},chSv=()=>{if(GUEST||typeof UID==="undefined"||!UID)return null;if(CHSV.u!==UID){CHSV.u=UID;CHSV.t=0;CHSV.v=null;try{const z=JSON.parse(localStorage.getItem("lyricist-ch-"+UID));if(z&&Number.isInteger(z.p)&&z.m===chOk(z.m))CHSV.v=z}catch(e){}}return CHSV.v};
-async function chSrv(){chSv();if(GUEST||typeof UID==="undefined"||!UID||!window.lyricSB||Date.now()-CHSV.t<60000)return;const u=UID;CHSV.t=Date.now();
+async function chSrv(){chSv();if(GUEST||typeof UID==="undefined"||!UID||!window.lyricSB||Date.now()-CHSV.t<3e5)return;const u=UID;CHSV.t=Date.now();
   try{const {data,error}=await window.lyricSB.rpc("mi_chapa"),z=Array.isArray(data)?data[0]:data;if(error||!z||UID!==u||!Number.isInteger(z.puntos))return;CHSV.v={p:z.puntos,m:chOk(z.metal)};try{localStorage.setItem("lyricist-ch-"+u,JSON.stringify(CHSV.v))}catch(e){}chChk();const k=chMet();document.querySelectorAll(".rolch:not(.fijo)").forEach(c=>{c.dataset.m=k});const i=document.querySelector(".rolsh .chin");if(i)i.outerHTML=chInfo()}catch(e){}}
 const chMet=()=>{const z=chSv();return z?z.m:chLoc()},chLoc=()=>Math.max(chOk((S.st||{}).ch),chDe(chPt()));
 /* al subir de metal: se guarda y se avisa; la primera vez, en silencio */

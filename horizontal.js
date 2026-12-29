@@ -5,7 +5,9 @@ const B=document.body,pl=document.getElementById("player");
 /* espacio que ocupa la pieza: fuera, su alto; guardada o en una canción (va a un lado), nada */
 const f0=fit;fit=function(){const r=f0.apply(this,arguments);const h=HZ(),on=h&&!!S.phid&&!pl.hidden&&B.classList.contains("lqon");
   /* la canción a la vista (no Explorar por encima): el reproductor va en la columna de los mandos */
-  const ed=h&&(V.name==="song"&&!B.classList.contains("exon")||B.classList.contains("pmod"));if(B.classList.contains("edl")!==ed)B.classList.toggle("edl",ed);
+  /* escuchando una canción pública: igual, bajo lo que suena */
+  const pu=h&&B.classList.contains("xpov")&&!!document.querySelector("#publ:not([inert])");if(B.classList.contains("hzl")!==pu)B.classList.toggle("hzl",pu);
+  const ed=h&&(pu||V.name==="song"&&!B.classList.contains("exon")||B.classList.contains("pmod"));if(B.classList.contains("edl")!==ed)B.classList.toggle("edl",ed);
   if(B.classList.contains("hzh")!==on)B.classList.toggle("hzh",on);
   if(h){const v=B.classList.contains("lqon")&&!on&&!ed?pl.offsetHeight+12:0,e=document.documentElement.style,a=document.getElementById("app").style;
     if(fit.$pz!==v||e.getPropertyValue("--pd")!==v+"px"){fit.$pz=v;e.setProperty("--pd",v+"px")}
@@ -23,8 +25,10 @@ const gira=()=>{const tw=document.querySelector(".paper .tw"),k=tw&&tw.scrollHei
   requestAnimationFrame(()=>{try{fit();placeLit()}catch(e){}if(k!=null&&tw.isConnected)tw.scrollTop=k*(tw.scrollHeight-tw.clientHeight)});
   if(!RMQ.matches)["#bar","#player","#app"].forEach(q=>{const e=document.querySelector(q);if(e&&e.animate)e.animate([{opacity:0},{opacity:1}],{duration:260,easing:"ease-out"})})};
 HZQ.addEventListener?HZQ.addEventListener("change",gira):HZQ.addListener(gira);
-let ex="";new MutationObserver(()=>{const e=B.classList.contains("exon")+"|"+B.classList.contains("pmod");if(e===ex)return;ex=e;if(HZ())fit()}).observe(B,{attributes:true,attributeFilter:["class"]});
+let ex="";new MutationObserver(()=>{const e=B.classList.contains("exon")+"|"+B.classList.contains("pmod")+"|"+B.classList.contains("xpov");if(e===ex)return;ex=e;if(HZ())fit()}).observe(B,{attributes:true,attributeFilter:["class"]});
 if(HZ())gira();
+/* al abrir una plataforma, a la vista desde arriba */
+document.addEventListener("click",e=>{if(HZ()&&e.target.closest&&e.target.closest("#publ .plr[data-pl]"))document.getElementById("publ").scrollTo({top:0,behavior:RMQ.matches?"auto":"smooth"})});
 /* ---- Atril ----
    La letra sola y en grande, para cantar leyendo. Con beat, avanza al paso de la canción: del primer verso al último en lo que
    dura. Sin beat, a un paso tranquilo. El dedo manda siempre: al soltar sigue desde donde se deja. El tamaño, con dos dedos. */
