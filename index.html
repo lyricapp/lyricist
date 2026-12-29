@@ -2077,7 +2077,7 @@ const BANKS={
   sfx:[["Mixkit","https://mixkit.co/free-sound-effects/"],["Pixabay SFX","https://pixabay.com/sound-effects/"],["SoundBible","https://soundbible.com/"]],
   loop:[["Looperman","https://www.looperman.com/"],["Splice (gratis)","https://splice.com/sounds/free-samples"]]
 };
-const SCAT=[["acct","user","#d98a3d","sAcct"],["data","disk","#c99a3e","bkT"],["gen","globe","#7d8a99","sGen"],["teclado","kbd","#c9793f","sKbd"],["disp","screen","#4fa3c4","sDisp"],["play","play","#e8873c","sPlay"],["tips","bulb","#e0a040","sTips"],["help","help","#5aa0c8","sHelp"],["eventos","compass","#f0b46a","evT"],["miseventos","compass","#f0b46a","evMineT"],["ads","flag","#f0b46a","adsT"],["trofeos","trophy","#f0b46a","trophies"],["legal","file","#f0b46a","lgT"]];
+const SCAT=[["acct","user","#d98a3d","sAcct"],["data","disk","#c99a3e","bkT"],["gen","globe","#7d8a99","sGen"],["teclado","kbd","#c9793f","sKbd"],["disp","screen","#4fa3c4","sDisp"],["play","play","#e8873c","sPlay"],["tips","bulb","#e0a040","sTips"],["help","help","#5aa0c8","sHelp"],["eventos","compass","#f0b46a","evT"],["miseventos","compass","#f0b46a","evMineT"],["ads","flag","#f0b46a","adsT"],["trofeos","trophy","#f0b46a","trophies"],["legal","file","#f0b46a","lgT"],["primc","note","#f0b46a","primC"]];
 const SMAP={acct:"acct",push:"acct",lang:"gen",wlang:"gen",theme:"disp",text:"disp",player:"play",kbd:"teclado",backup:"data",tips:"tips",help:"help"};
 const SETK=[["acct","sAcct"],["tips","sTips"],["help","sHelp"],["lang","language"],["theme","theme"],["text","textsize"],["player","playermode"],["kbd","sKbd"],["wlang","wlang"],["backup","backup"],["push","pushT"]];
 const ACCEPT="audio/*,video/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.mp4,.mov,.webm,.mkv";
@@ -3909,7 +3909,7 @@ function setV(){
     const sub={tips:TIP().on?t("abOn"):t("abOff"),help:"",gen:LANGS[L],disp:t(TH),play:"",data:AB().on?t("abOn"):t("abOff"),acct:ACCT.email||"",ads:(window.adRevBadge?adRevBadge():""),legal:"",eventos:(window.evReviewBadge?window.evReviewBadge():""),trofeos:(window.lzRevBadge?window.lzRevBadge():"")};
     if(window.AD&&window.AD.admin===null&&typeof UID!=="undefined"&&UID&&typeof NSX!=="undefined"&&NSX!==":guest")window.adCheck();
     const li=(act,v,icn,c,lbl,val)=>`<button class="srow" data-a="${act}" data-v="${v}"><span class="sic" style="--c:${c}">${ic(icn)}</span><span class="sm1"><b>${t(lbl)}</b></span>${val?`<span class="mut sval">${esc(val)}</span>`:""}${ic("next","flip")}</button>`;
-    $("#app").innerHTML=head("settings")+`<div class="sgl${dir==="back"?" sback":""}"><div class="sgrp">${SCAT.filter(([k])=>(k!=="ads"||(window.adVe&&adVe()))&&(k!=="eventos"||(window.lgFounder&&window.lgFounder()))&&(k!=="miseventos"||(window.evIsManager&&window.evIsManager()))&&(k!=="legal"||(window.lgFounder&&window.lgFounder()))&&(k!=="trofeos"||(window.AD&&window.AD.admin===true))).map(([k,i,c,l])=>li("scat",k,i,c,l,sub[k])).join("")}</div>
+    $("#app").innerHTML=head("settings")+`<div class="sgl${dir==="back"?" sback":""}"><div class="sgrp">${SCAT.filter(([k])=>(k!=="ads"||(window.adVe&&adVe()))&&(k!=="eventos"||(window.lgFounder&&window.lgFounder()))&&(k!=="miseventos"||(window.evIsManager&&window.evIsManager()))&&(k!=="legal"&&k!=="primc"||(window.lgFounder&&window.lgFounder()))&&(k!=="trofeos"||(window.AD&&window.AD.admin===true))).map(([k,i,c,l])=>li("scat",k,i,c,l,sub[k])).join("")}</div>
     <div class="sgrp">${li("tab","artist","user","#e8667d","artist",S.artist.name||"")}${li("trash","","trash","#8a8078","trash",S.trash.length?String(S.trash.length):"")}</div></div>`+legal();
     V.flash=null;return;
   }
@@ -3928,6 +3928,7 @@ function setV(){
     return `<div class="card bkc"><p>${ACCT.email?t("acIn")+" <b>"+esc(ACCT.email)+"</b>":t("acNone")}</p><p class="mut bkl">${t("acSep")}</p>${swR("keept","",t("acKeep"),"",kp)}${V.cf==="lgo"?`<p>${t("lgoWarn")}</p><div class="bkb"><button class="pill" data-a="bk">${ic("down")}${t("bkExport")}</button><button class="pri" data-a="lgoGo">${ic("out")}${t("lgo")}</button></div>`:`<div class="bkb"><button class="pill" data-a="lgo">${ic("out")}${t("lgo")}</button></div>`}</div>`+typeCard+(LST()?"":stkCard())+(window.evPremiumCard?window.evPremiumCard():"")+(window.pushCard?pushCard():"");};  C2.help=()=>`<div class="card"><b>${t("helpGest")}</b><div class="hlp">${HINTS.map(([k,l,icn])=>`<div class="hli">${ic(icn)}<span>${t(l)}</span></div>`).join("")}</div><div class="row"><button class="pill" data-a="hintsreset">${ic("bulb")}${t("hintsReset")}</button></div></div><button class="card stcard" data-a="fb">${ic("pencil")}<span class="sm1"><b>${t("fbT")}</b><span class="mut">${t("fbSub")}</span></span>${ic("next","flip")}</button><button class="card stcard lrn" data-a="scat" data-v="data"><span class="sti">${ic("disk")}</span><span class="sm1"><b>${t("bkT")}</b><span class="mut">${t("bkHelp")}</span></span>${ic("next","flip")}</button><button class="card stcard" data-a="learnopen">${ic("book")}<span class="sm1"><b>${t("learn")}</b><span class="mut">${t("learnSub")}</span></span>${ic("next","flip")}</button>`;
   C2.data=()=>`<div class="card bkc"><p>${t("bkWhat")}</p><p class="mut">${t("bkIncl")}</p>${iosSafariTab()?`<p class="bkw">${t("bkIOS")}</p>`:""}<p class="mut bkl" id="stq"></p><div class="bkb"><button class="pri" data-a="bk">${ic("down")}${t("bkExport")}</button><label class="pill">${ic("plus")}${t("bkImport")}<input type="file" accept=".zip,application/zip" data-c="restore" hidden></label></div><p class="mut bkl">${t("bkLast")}: ${abFmt(ABM.file)}</p></div>${abUI()}`;
   C2.ads=()=>{if(!window.adVe||!adVe())return `<div class="card"><p class="mut">${window.adx?window.adx("none"):""}</p></div>`;return window.adPagina?adPagina():""};
+  C2.primc=()=>window.primPanel?primPanel():"";
   C2.legal=()=>window.lgPanel?window.lgPanel():`<div class="card"><p class="mut">${t("lgT")}</p></div>`;
   C2.trofeos=()=>{if(!window.AD||window.AD.admin!==true)return `<div class="card"><p class="mut">${window.lzx?lzx("eNoPermitido"):""}</p></div>`;return window.lzFounderPanel?window.lzFounderPanel():`<div class="card"><p class="mut">${t("trophies")}</p></div>`};
   C2.eventos=()=>window.evAdminPanel?window.evAdminPanel():`<div class="card"><p class="mut">${t("evT")}</p></div>`;
@@ -10951,7 +10952,7 @@ const FSN=["S","M","L","XL"];
   ${window.evIsManager&&window.evIsManager()?grp(t("evMineT"),row("scat","miseventos","compass","#f0b46a",t("evMineT"),"")):""}
   ${window.adVe&&adVe()?grp(t("adsT"),row("scat","ads","flag","#f0b46a",t("adsT"),window.adRevBadge?adRevBadge():"")):""}
   ${window.AD&&window.AD.admin===true?grp(t("trophies"),row("scat","trofeos","trophy","#f0b46a",window.lzx?lzx("revT"):t("trophies"),window.lzRevBadge?window.lzRevBadge():"")):""}
-  ${window.lgFounder&&window.lgFounder()?grp(t("lgT"),row("scat","legal","file","#f0b46a",t("lgT"),"")):""}
+  ${window.lgFounder&&window.lgFounder()?grp(t("lgT"),row("scat","legal","file","#f0b46a",t("lgT"),"")+row("scat","primc","note","#f0b46a",t("primC"),"")):""}
   </div>`+legal();
   V.flash=null;
 }}
@@ -12939,6 +12940,7 @@ setTimeout(()=>PC.load(),1200);
    cuenta del fundador; aquí solo se decide si la sección se muestra.
    Si la red falla, la sección usa los textos incluidos en el código. */
 Object.assign(D,{
+primC:"Recuento de la guía|Guide figures|引导统计|أرقام الدليل|Angka panduan|Chiffres du guide",
 lgT:"Textos legales|Legal texts|法律文本|النصوص القانونية|Teks hukum|Textes juridiques",
 lgEdit:"Editar|Edit|编辑|تحرير|Ubah|Modifier",
 lgTitle:"Título|Title|标题|العنوان|Judul|Titre",

@@ -42,13 +42,21 @@ const de=()=>S.songs.find(s=>s.id===(S.prim||{}).s),lin=s=>s.sheets[0].text.spli
 const paso=s=>!s||!beatDe(s)?1:lin(s).length<4?2:!(s.takes||[]).some(k=>k.off!=null||k.beat)?3:4;
 const cab=(p,d)=>`<div class="uch"><div class="ucg" role="img" aria-label="${x("pa",p)}">${[1,2,3,4].map(i=>`<i${i<=p?' class="on"':""}></i>`).join("")}</div><button class="ib" data-a="mclose" aria-label="${x("ce")}">${ic("x")}</button></div><h3 class="uct">${x("t"+p)}</h3>${d?`<p class="ucd">${d}</p>`:""}`;
 
+/* ---------- recuento: solo «un móvil más ha llegado aquí», una vez por móvil; nunca quién, ni la letra, ni la voz ---------- */
+const RK="lyricist-guia",rl=()=>{try{const r=JSON.parse(localStorage.getItem(RK));if(r&&Array.isArray(r.r)&&Array.isArray(r.q))return r}catch(e){}return{r:[],q:[]}},rs=r=>{try{localStorage.setItem(RK,JSON.stringify(r))}catch(e){}};
+const noMide=()=>navigator.doNotTrack==="1"||navigator.globalPrivacyControl===true||!!(window.lgFounder&&lgFounder());
+let env=false;const manda=async()=>{const q=rl().q,c=window.lyricSB;if(env||!q.length||!c||!navigator.onLine||noMide())return;env=true;
+ try{const e=await c.rpc("guia_contar",{p_pasos:q});if(!e.error){const r=rl();r.q=r.q.filter(k=>!q.includes(k));rs(r)}}catch(e){}env=false};
+const cuenta=(n,b)=>{if(noMide())return;const r=rl(),k=[];for(let i=1;i<=n;i++)k.push(""+i);if(b&&!r.r.some(q=>q[0]==="b"))k.push("b-"+b);const f=k.filter(q=>!r.r.includes(q));if(!f.length)return;r.r.push(...f);r.q.push(...f);rs(r);manda()};
+setTimeout(manda,9000);
+
 /* ---------- 1: el beat ---------- */
 const suelta=()=>{const a=G.au;G.au=null;G.b="";if(a){a.pause();if(XT===a)xEnd();a.removeAttribute("src");a.load()}};
 const iconos=()=>document.querySelectorAll("#modal [data-a=primoye]").forEach(b=>{const on=!!G.au&&G.b===b.dataset.v&&!G.au.paused;b.innerHTML=ic(on?"pause":"play");b.setAttribute("aria-pressed",on);b.closest(".ucb").classList.toggle("on",G.b===b.dataset.v)});
 const uno=()=>cab(1,x("d1"))+`<div class="ucl">${B.map(b=>`<div class="ucb"><button class="ib" data-a="primoye" data-v="${b.id}" aria-label="${t("play")||"▶"}: ${gn(b)}">${ic("play")}</button><span class="sm1"><b>${gn(b)}</b><span class="mut">${x("ej")}<i class="ucq"> · ${b.bpm} BPM</i></span></span><button class="pill" data-a="primel" data-v="${b.id}"${G.ca?" disabled":""}>${G.ca===b.id?`<i class="ucw"></i>`:""}${x("el")}</button></div>`).join("")}</div><p class="ucn2">${x("us")}</p><button class="pill ucm" data-a="primmio"${G.ca?" disabled":""}>${ic("plus")}${x("mi")}</button>`;
 async function monta(l,n,en){const s=de()||{id:uid(),title:x("t"),folder:"",color:"",beats:[null,null,null],sheets:[newSheet()],created:Date.now(),updated:Date.now()};
  if(!S.songs.includes(s))S.songs.push(s);s.beats[0]=l.id;s.lt=s.lt||{};delete s.lt[l.id];if(n)s.lt[l.id]={n,m:[[0,en,""]]};
- S.prim={s:s.id};G.on=s.id;save();suelta();openSong(s.id);await loadTrack(l.id,true,false);G.p=2;V.modal="prim";modal();if(!loop){G.lp=1;setLoop(true)}try{start()}catch(e){}}
+ S.prim={s:s.id};G.on=s.id;const lb=S.lib.find(q=>q.id===l.id);cuenta(2,(lb&&lb.credit&&lb.credit.prim)||"propio");save();suelta();openSong(s.id);await loadTrack(l.id,true,false);G.p=2;V.modal="prim";modal();if(!loop){G.lp=1;setLoop(true)}try{start()}catch(e){}}
 
 /* ---------- 2: los versos ---------- */
 const val=()=>[0,1,2,3].map(i=>{const e=document.getElementById("prv"+i);return e?e.value.replace(/\s+/g," ").trim():""});
@@ -67,16 +75,16 @@ const guarda=()=>{const s=de();if(!s||!document.getElementById("prv0"))return;co
 document.addEventListener("input",e=>{if(e.target.id&&/^prv/.test(e.target.id))guarda()});
 document.addEventListener("keydown",e=>{const q=e.target;if(e.key!=="Enter"||!q.id||!/^prv/.test(q.id))return;e.preventDefault();const n=q.dataset.prv!=null&&+q.dataset.prv<3?document.getElementById("prv"+(+q.dataset.prv+1)):null;n?n.focus():q.blur()});
 
-window.IDM=Object.assign(window.IDM||{},{prim:m=>{const p=G.p===2&&de()?2:1;m.innerHTML=`<div class="sheet prim" aria-label="${x("t")}">${p===1?uno():dos()}</div>`;instWire(m);if(p===1)iconos()}});
+window.IDM=Object.assign(window.IDM||{},{prim:m=>{const p=G.p===2&&de()?2:1;m.innerHTML=`<div class="sheet prim" aria-label="${x("t")}">${p===1?uno():dos()}</div>`;instWire(m);if(p===1){iconos();cuenta(1)}}});
 
 /* ---------- 3 y 4: la cabina y el vídeo, con esta cabecera ---------- */
 const guiada=()=>G.on&&V.name==="song"&&V.id===G.on&&de();
 const c0=window.cabHoja;window.cabHoja=m=>{const g=guiada();if(g){V.tkt="g";if(!TK.wb&&!TK.rec&&!TK.cd)TK.wb=true}c0(m);if(!g)return;
  const h=m.querySelector(".sheet.cab");if(!h)return;h.classList.add("prim");if(TK.rec||TK.cd)return;const k=h.querySelector(".zku");
  h.querySelector(".zkt").outerHTML=cab(3,x(k?"d3b":"d3"));const r=h.querySelector(".rmode");if(r)r.remove();const z=h.querySelector("#zkh");if(z&&k)z.remove();
- const id=k&&k.querySelector("[data-id]").dataset.id;if(id)k.insertAdjacentHTML("afterend",`<button class="pri ucn" data-a="primvid" data-v="${id}"><span>${x("n3")}</span></button>`)};
+ const id=k&&k.querySelector("[data-id]").dataset.id;if(id)cuenta(4);if(id)k.insertAdjacentHTML("afterend",`<button class="pri ucn" data-a="primvid" data-v="${id}"><span>${x("n3")}</span></button>`)};
 const f0=IDM.clip;IDM.clip=m=>{f0(m);if(!guiada())return;const h=m.querySelector(".sheet.clip");if(!h)return;h.classList.add("prim");h.firstElementChild.outerHTML=cab(4);
- const z=h.querySelector(".clz");if(!h.querySelector("[data-a=clipsh]"))return;const pr=S.prim;if(!pr.f){pr.f=Date.now();save()}
+ const z=h.querySelector(".clz");if(!h.querySelector("[data-a=clipsh]"))return;const pr=S.prim;if(!pr.f){pr.f=Date.now();save();cuenta(5)}
  h.querySelector(".uct").textContent=x("fi");z.insertAdjacentHTML("beforeend",`<button class="pill" data-a="primfin">${x("ab")}</button>`)};
 const m0=modal;modal=function(){m0.apply(this,arguments);if(V.modal!=="prim"){if(G.au)suelta();if(G.lp){G.lp=0;setLoop(false)}G.v=null}if(!V.modal)G.on="";
  /* desde Componer, el reproductor baja al sitio del menú: la hoja cabe entera */
@@ -98,7 +106,7 @@ Object.assign(A,{
     l={id:n,folder:"",name:nom(b)+" (prod. Lyricist)",bpm:b.bpm,key:b.key,dur:d.duration,pk:mkPeaks(d).filter((_,i)=>i%5===0).map(q=>+q.toFixed(2)),video:false,mime:"audio/mpeg",marks:[],color:"",created:Date.now(),credit:{by:"",name:"Lyricist",prim:v}};S.lib.push(l);if(!ok)msg(t("notsaved"))}
    G.ca="";await monta(l,b.n,+(b.en*60/b.bpm).toFixed(2))}catch(e){console.warn("prim",e);G.ca="";if(V.modal==="prim")modal();msgErr(x("no"))}},
  primmio:()=>pickFile(ACCEPT,async f=>{const n=S.lib.length;suelta();G.ca="-";modal();await upload({target:{files:[f]}});G.ca="";if(S.lib.length>n&&V.modal==="prim")await monta(S.lib[S.lib.length-1],0,0);else if(V.modal==="prim")modal()}),
- primgraba:()=>{guarda();const v=val(),i=v.findIndex(q=>!q);if(i>=0){document.getElementById("prv"+i).focus();return}if(document.activeElement)document.activeElement.blur();save();render();abre(3)},
+ primgraba:()=>{guarda();const v=val(),i=v.findIndex(q=>!q);if(i>=0){document.getElementById("prv"+i).focus();return}if(document.activeElement)document.activeElement.blur();save();cuenta(3);render();abre(3)},
  primvid:(id,v)=>A.clip(v),
  primfin:()=>A.mclose()});
 const cb=A.clipb;A.clipb=()=>guiada()?abre(3):cb();
@@ -115,4 +123,29 @@ let esp=0;window.primEspera=()=>esp>0;
 const w0=welEnd;welEnd=function(done){const v=!!WLC;w0.apply(this,arguments);if(!v||!done||S.songs.length)return;clearInterval(esp);let n=0;
  esp=setInterval(()=>{const fin=()=>{clearInterval(esp);esp=0};if(++n>400||S.songs.length||LST())return fin();
   if(!GUEST&&!S.acctType||document.querySelector("#wel,#tch,#tour,.ovc.in")||V.modal||V.name!=="home")return;fin();if(apto())A.prim()},300)};
+
+/* ---------- panel del recuento, solo para la cuenta del dueño ---------- */
+const Q={
+ i:["Móviles que llegan a cada paso de «Tu primera canción».","Phones that reach each step of “Your first song”.","到达“你的第一首歌”每一步的手机数。","الهواتف التي تصل إلى كل خطوة من «أغنيتك الأولى».","Ponsel yang sampai ke tiap langkah “Lagu pertamamu”.","Téléphones qui atteignent chaque étape de « Ta première chanson »."],
+ p1:["Ven la guía","See the guide","看到引导","يرون الدليل","Melihat panduan","Voient le guide"],p2:["Eligen beat","Pick a beat","选择伴奏","يختارون إيقاعًا","Memilih beat","Choisissent un beat"],p3:["Escriben los versos","Write the lines","写好歌词","يكتبون الأسطر","Menulis baris","Écrivent les vers"],p4:["Graban su voz","Record their voice","录制人声","يسجلون صوتهم","Merekam suara","Enregistrent leur voix"],p5:["Terminan el vídeo","Finish the video","完成视频","ينهون الفيديو","Menyelesaikan video","Terminent la vidéo"],
+ d:["{n} días","{n} days","{n} 天","{n} يومًا","{n} hari","{n} jours"],
+ c:["Donde más gente se queda","Where most people stop","最多人停下的地方","حيث يتوقف أكثر الناس","Tempat paling banyak berhenti","Là où le plus de gens s’arrêtent"],
+ ca:["{a}: solo {b} de {n}","{a}: only {b} of {n}","{a}：{n} 人中仅 {b} 人","{a}: {b} فقط من {n}","{a}: hanya {b} dari {n}","{a} : seulement {b} sur {n}"],
+ b:["Beat que eligen","Beat they pick","选择的伴奏","الإيقاع الذي يختارونه","Beat yang dipilih","Beat choisi"],bp:["Un beat suyo","Their own beat","自己的伴奏","إيقاع خاص بهم","Beat sendiri","Leur propre beat"],
+ v:["Aún no hay datos. Empezarán a salir cuando alguien abra la guía.","No figures yet. They’ll show up once someone opens the guide.","暂无数据。有人打开引导后就会显示。","لا توجد أرقام بعد. ستظهر عندما يفتح أحدهم الدليل.","Belum ada data. Akan muncul saat ada yang membuka panduan.","Pas encore de chiffres. Ils apparaîtront quand quelqu’un ouvrira le guide."],
+ po:["Con menos de 20 móviles, tómalo solo como una pista.","With fewer than 20 phones, treat this only as a hint.","少于 20 部手机时，仅供参考。","مع أقل من 20 هاتفًا، اعتبرها مجرد إشارة.","Dengan kurang dari 20 ponsel, anggap ini hanya petunjuk.","Avec moins de 20 téléphones, ce n’est qu’un indice."],
+ e:["No se ha podido cargar.","Couldn’t load.","无法加载。","تعذّر التحميل.","Tidak bisa dimuat.","Chargement impossible."],re:["Reintentar","Try again","重试","إعادة المحاولة","Coba lagi","Réessayer"],
+ n:["Solo totales: no se guarda quién es nadie. Tu cuenta no cuenta, ni quien pide que no se le mida.","Totals only: nobody is identified. Your account isn’t counted, nor anyone who asks not to be measured.","仅为总数，不记录任何人的身份。不计入你的账户，也不计入要求不被统计的人。","مجاميع فقط: لا يُسجَّل من يكون أي شخص. لا يُحتسب حسابك ولا من يطلب عدم قياسه.","Hanya total: tidak mencatat siapa pun. Akunmu tidak dihitung, begitu juga yang meminta tidak diukur.","Seulement des totaux : personne n’est identifié. Ton compte n’est pas compté, ni ceux qui refusent la mesure."]};
+const y=(k,o)=>Q[k][li()].replace(/\{(\w)\}/g,(m,c)=>o&&o[c]!=null?o[c]:m),R={d:30,D:{},e:0,j:0};
+const trae=async()=>{const d=R.d,j=++R.j;R.e=0;try{const r=await window.lyricSB.rpc("guia_resumen",{p_dias:d});if(r.error)throw r.error;const o={};(r.data||[]).forEach(q=>o[q.paso]=+q.n);R.D[d]=o}catch(e){if(j===R.j)R.e=1}
+ if(j===R.j){const c=document.getElementById("grc");if(c)c.innerHTML=cuerpo()}};
+const num=n=>n.toLocaleString(typeof LC!=="undefined"?LC[L]:undefined),barra=(l,n,max,s)=>`<div class="grf"><span class="grl">${l}</span><span class="grn"><b>${num(n)}</b>${s?`<small>${s}</small>`:""}</span><span class="grb"><i style="width:${max?Math.round(n/max*1000)/10:0}%"></i></span></div>`;
+const cuerpo=()=>{const o=R.D[R.d];if(R.e&&!o)return`<p class="mut">${y("e")}</p><button class="pill" data-a="primrec" data-v="${R.d}">${y("re")}</button>`;if(!o)return`<p class="mut grw"><i class="ucw"></i></p>`;
+ const v=[1,2,3,4,5].map(i=>o[i]||0),t0=v[0];if(!t0)return`<p class="mut">${y("v")}</p>`;
+ let pe=-1,mx=0;for(let i=1;i<5;i++){const q=v[i-1]-v[i];if(q>mx){mx=q;pe=i}}
+ const bs=[...B.map(b=>[gn(b),o["b-"+b.id]||0]),[y("bp"),o["b-propio"]||0]].sort((a,b)=>b[1]-a[1]),bt=bs.reduce((a,b)=>a+b[1],0);
+ return (pe>0?`<div class="grc"><span>${y("c")}</span><b>${y("ca",{a:y("p"+(pe+1)),b:num(v[pe]),n:num(v[pe-1])})}</b></div>`:"")+v.map((n,i)=>barra(y("p"+(i+1)),n,t0,Math.round(n/t0*100)+" %")).join("")+(t0<20?`<p class="mut">${y("po")}</p>`:"")+(bt?`<p class="grh">${y("b")}</p>`+bs.map(([l,n])=>barra(l,n,bs[0][1],"")).join(""):"")};
+window.primPanel=()=>{if(!(window.lgFounder&&lgFounder()))return"";setTimeout(trae,0);
+ return`<div class="card bkc"><p>${y("i")}</p><div class="row grd" role="group">${[7,30,180].map(d=>`<button class="pill${d===R.d?" on":""}" data-a="primrec" data-v="${d}" aria-pressed="${d===R.d}">${y("d",{n:num(d)})}</button>`).join("")}</div><div id="grc" class="grx" aria-live="polite">${cuerpo()}</div><p class="mut grp0">${y("n")}</p></div>`};
+A.primrec=(id,v)=>{R.d=+v;document.querySelectorAll(".grd .pill").forEach(b=>{const on=b.dataset.v===v;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});const c=document.getElementById("grc");R.e=0;if(c)c.innerHTML=cuerpo();trae()};
 })();
