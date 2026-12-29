@@ -7415,7 +7415,7 @@ function join(row,first){
 async function push(){
   if(!ready||!ok()||busy){pend=true;return}
   if(!navigator.onLine){pend=true;return}
-  busy=true;pend=false;
+  busy=true;pend=false;desde=0;ulti=Date.now();
   try{
     /* Solo se escribe si la cuenta sigue como la vimos. Si otro dispositivo la
        cambió, primero se une y luego se sube: nunca se pisa a ciegas. */
@@ -7427,13 +7427,13 @@ async function push(){
       const at=new Date(mt).toISOString(),b=snap(S),v={data:S,updated_at:at};let hit=false;
       if(cv){const {data,error}=await sb().from("user_data").update(v).eq("user_id",UID).eq("updated_at",cv).select("updated_at");if(error)throw error;hit=!!(data&&data.length)}
       else{const {error}=await sb().from("user_data").insert(Object.assign({user_id:UID},v));if(error&&error.code!=="23505")throw error;hit=!error}
-      if(hit){cv=at;base=b;S._sy=mt;try{localStorage.setItem(K2,JSON.stringify(S))}catch(e){}done=true;break}
+      if(hit){cv=at;base=b;S._sy=mt;const tx=JSON.stringify(S);peso=tx.length;try{localStorage.setItem(K2,tx)}catch(e){}done=true;break}
       const r=await row1();if(r){if(!join(r)){done=true;break}}else{if(!(await sess()))throw 0;cv=null}
     }
     if(!done)throw 0;
     fails=0;if(failMsg){failMsg=false;try{msg(TX.ok[li()])}catch(e){}}
   }catch(e){pend=true;fails++;if(!failMsg){failMsg=true;try{msg(TX.fail[li()])}catch(x){}}}
-  busy=false;if(pend&&navigator.onLine){clearTimeout(tmr);tmr=setTimeout(push,fails?Math.min(60000,8000*Math.pow(2,Math.min(fails,3))):1500)}
+  busy=false;if(pend&&navigator.onLine){clearTimeout(tmr);tmr=setTimeout(push,fails?Math.min(60000,8000*Math.pow(2,Math.min(fails,3))):espera(1500))}
 }
 /* Al volver a la app: si otro dispositivo cambió la cuenta, se une antes de seguir. */
 let seenAt=0;
@@ -7443,7 +7443,11 @@ async function peek(){
   try{const {data,error}=await sb().from("user_data").select("updated_at").eq("user_id",UID).maybeSingle();
     if(!error&&data&&Date.parse(data.updated_at)!==Date.parse(cv||0)){const r=await row1();if(r)up=join(r)}}catch(e){}
   busy=false;if(up||pend)push()}
-window.lyricPush=now=>{pend=true;clearTimeout(tmr);if(now)return push();tmr=setTimeout(push,3000)};
+/* Se sube tras 3 s de pausa. Con la canción abierta y una cuenta pesada las subidas se separan más (hasta 15 s), y quien
+   escribe sin parar sube igual cada 20 s. Al salir de la app o cerrar sesión se sube en el acto. */
+let peso=0,ulti=0,desde=0;
+const espera=min=>{const n=Date.now(),g=typeof V!=="undefined"&&V.name==="song"&&peso>4e4?Math.min(15000,Math.round(peso/10)):0;if(!desde)desde=n;return Math.max(0,Math.max(Math.min(n+min,desde+20000),ulti+g)-n)};
+window.lyricPush=now=>{pend=true;clearTimeout(tmr);if(now)return push();tmr=setTimeout(push,espera(3000))};
 async function start(){
   if(started||!ok())return;if(!navigator.onLine)return;started=true;
   if(!(await sess())){started=false;return}
