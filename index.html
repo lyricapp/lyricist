@@ -2383,7 +2383,7 @@ const audBlob=v=>v instanceof Blob?v:(v&&v.ab instanceof ArrayBuffer?new Blob([v
    solo estén en ese móvil suben a la carpeta privada de la cuenta, de donde lyricist.es los recoge. */
 const VIEJA=location.hostname==="lyricapp.github.io",MUD={hecho:false,ok:false,faltan:0,total:0};window.lyricMud=MUD;
 /* ¿la última revisión miró todos los audios que hay ahora? Si el cuaderno llegó de la nube después, no: se repite */
-MUD.cubre=()=>!!MUD.vistos&&audWant().every(k=>MUD.vistos.has(k));MUD.otra=()=>{_audSyncDone=false;MUD.hecho=MUD.ok=false;audSync()};
+MUD.cubre=()=>!!MUD.vistos&&audWant().every(k=>MUD.vistos.has(k));MUD.otra=()=>{audRev.quita();_audSyncDone=false;MUD.hecho=MUD.ok=false;audSync()};
 const r2Key=k=>isBeatKey(k)&&!VIEJA;
 const isBeatKey=k=>!!k&&k!=="snaps"&&k!=="cover-img"&&k.indexOf("take-")!==0;
 /* Tope de nube alcanzado: se avisa una vez por episodio y no se reintenta
@@ -2498,16 +2498,16 @@ function audCloudUp(k,v,force,quiet){
   _audUpN++;
   if(_audUpN===1){clearTimeout(_audUpT);_audUpT=setTimeout(()=>{if(_audUpN>0){_audUpShown=true;try{msgProg(t("upCloud"))}catch(e){}}},1200)}
   _audUpQ=_audUpQ.then(async()=>{
-    let ok=false,quota=false;
+    let ok=false,quota=false,por="";
     if(quotaBlocked())quota=true;
     else try{
       const b=audBlob(v);if(!b||!b.size||b.size>52428800)ok=true;
       else if(r2Key(k)){await r2UploadBeat("library",audPath(k),b);ok=true}
       else{const r=await sb.storage.from("audios").upload(audPath(k),b,{contentType:b.type||"application/octet-stream",upsert:true,cacheControl:"604800"});if(r&&r.error)throw r.error;quotaClear();ok=true}
-    }catch(e){ok=false;quota=quotaErr(e)||(!r2Key(k)&&storageQuotaErr(e))}
+    }catch(e){ok=false;por=String(e&&(e.statusCode||e.status||e.code||e.name)||"").replace(/[^\w.-]/g,"").slice(0,24);quota=quotaErr(e)||(!r2Key(k)&&storageQuotaErr(e))}
     _audUpN=Math.max(0,_audUpN-1);
     if(quota){_audUpShown=false;quotaHit(k!=="cover-img");return}
-    if(!ok){try{window.lyricReport&&lyricReport("cloud","audup:fail")}catch(e){}
+    if(!ok){try{window.lyricReport&&lyricReport("cloud","audup:fail"+(por?" "+por:""))}catch(e){}
       _audUpShown=false;try{msgErr(t("upCloudErr"),()=>audCloudUp(k,v,true),t("retry"))}catch(e){}return}
     if(_audUpN===0&&_audUpShown){_audUpShown=false;try{msgOk(t("upCloudOk"))}catch(e){}}
   });
@@ -2568,6 +2568,8 @@ let _audRecN=0;
    guardado, y al entrar bajaba la biblioteca entera de Supabase, unos 40 MB cada vez. Aquí no se baja
    nada por adelantado: cada audio llega cuando se usa (aget). Producción y la dirección fija, igual. */
 const PREVIA=/\.vercel\.app$/.test(location.hostname)&&location.hostname!=="lyricist-go74.vercel.app";
+/* cuántas veces se ha guardado un audio en esta visita */
+let audToca=0;
 let _audSyncDone=false,_audSyncRetried=false,_audSyncWait=0;
 /* audios que nombra el cuaderno: biblioteca, tomas, papelera y foto */
 function audWant(){
@@ -2580,6 +2582,13 @@ function audWant(){
   }catch(e){}
   return [...new Set(want)];
 }
+/* Revisión de audios ya hecha: si todo lo del cuaderno estaba en la nube y desde entonces no se ha tocado ningún audio, no se
+   vuelve a listar la nube en cada apertura; basta una vez al día. Cualquier audio nuevo, cambiado o que falte aquí la reabre. */
+const audRev={k:()=>"lyricist-audok-"+UID,
+  h:l=>{let h=5381;for(const c of l.slice().sort().join("|"))h=(h*33^c.charCodeAt(0))>>>0;return l.length+"."+h},
+  pon(l){try{localStorage.setItem(this.k(),JSON.stringify({t:Date.now(),h:this.h(l)}))}catch(e){}},
+  quita(){try{localStorage.removeItem(this.k())}catch(e){}},
+  vale(l,aqui){try{const z=JSON.parse(localStorage.getItem(this.k())),d=z?Date.now()-z.t:-1;return d>=0&&d<864e5&&z.h===this.h(l)&&l.every(k=>k==="cover-img"||aqui.has(k))}catch(e){return false}}};
 async function audSync(){
   if(_audSyncDone||GUEST)return;
   /* abBoot corre antes de que el bloque de Supabase cree el cliente: sin
@@ -2588,11 +2597,12 @@ async function audSync(){
   if(!sb){if(_audSyncWait<10){_audSyncWait++;setTimeout(()=>audSync(),3000)}return}
   if(!navigator.onLine){addEventListener("online",()=>audSync(),{once:true});return}
   _audSyncDone=true;
-  let shown=false,showT=null;
+  let shown=false,showT=null;const toca0=audToca;
   try{
     await idbMigrate();
     const d=await idb();
     const keys=await idbKeys(d);
+    if(!VIEJA&&!PREVIA){const l=audWant();if(audRev.vale(l,new Set(keys))){MUD.total=l.filter(k=>isBeatKey(k)).length;MUD.faltan=0;MUD.vistos=new Set(l);MUD.ok=MUD.hecho=true;return}}
     let cloud=new Set(),r2cloud=new Set(),listOk=true,r2Ok=true;
     try{const {data,error}=await sb.storage.from("audios").list(UID,{limit:1000});if(error)listOk=false;(data||[]).forEach(x=>x&&x.name&&cloud.add(x.name))}catch(e){listOk=false}
     try{const d=await r2Call({action:"list"});(d.names||[]).forEach(n=>r2cloud.add(n))}catch(e){listOk=r2Ok=false}
@@ -2627,6 +2637,7 @@ async function audSync(){
         if(MISS.has(k)){MISS.delete(k);if(k===curId)loadTrack(k,true)}}
     }
     clearTimeout(showT);
+    if(MUD.ok&&r2Ok&&audToca===toca0&&!PREVIA){const ya=new Set(await idbKeys(d));if(uniq.every(k=>k==="cover-img"||ya.has(k)))audRev.pon(uniq)}
     /* Un solo aviso final, y solo si de verdad se movió algo: en arranques
        sin nada que recuperar no se repite ningún aviso. */
     if(moved>0){const showUpd=()=>{try{msgOk(t("audUpd"))}catch(e){}};
@@ -2638,6 +2649,7 @@ async function audSync(){
 }
 async function aput(k,v){
   if(GUEST){GST_MEM.set(k,v);return true}
+  if(k!=="snaps"){audToca++;audRev.quita()}
   try{
     await idbMigrate();
     const d=await idb();const ok=await idbPut(d,k,v);
