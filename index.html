@@ -7309,7 +7309,13 @@ const applyState=()=>{norm();try{if(S.last&&typeof MISS!=="undefined"&&MISS.has(
   try{if(typeof V!=="undefined"&&V.name==="song"){
       /* canción abierta: se redibuja solo si la cuenta trae una versión más nueva */
       const o=openObj,n=song();openObj=null;if(o&&o===n)return;if(n&&n._pc)return;if(!n){V.name="home";V.id=null}
-      if(typeof render==="function")render();return}
+      if(typeof render!=="function")return;
+      /* si solo cambia la letra o el título, se pone al día en su sitio: ni el cursor ni el teclado se mueven */
+      const ta=$("#ta"),so=x=>J(Object.assign({},x,{title:0,updated:0,rbest:0,sheets:(x.sheets||[]).map(h=>Object.assign({},h,{text:0,fmt:0,upd:0,ver:0,hc:0,pc:0}))}));
+      if(o&&n&&o.id===n.id&&ta&&!ta.classList.contains("ro")&&window.pcPinta&&so(o)===so(n)){pcPinta(n,sheet(),false);return}
+      const de=ta?ta.value:null,on=ta&&document.activeElement===ta,sel=(on&&edSel())||ED.sel,y=window.scrollY||0,vs=V.sheet;render();
+      const tb=$("#ta");if(n&&on&&tb&&de!=null&&V.sheet===vs){tb.focus({preventScroll:true});if(sel)edSet(...sel.map(q=>typeof letra!=="undefined"?letra.lugar(de,tb.value,q):Math.min(q,tb.value.length)));window.scrollTo(0,y)}
+      return}
     const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;
     const y=window.scrollY||0;if(typeof render==="function")render();window.scrollTo(0,y)}catch(e){}};
 async function sess(){try{const r=await sb().auth.getSession();const u=r&&r.data&&r.data.session&&r.data.session.user;return u&&u.id===UID}catch(e){return false}}
@@ -12404,7 +12410,7 @@ function pcRebase(s,r){
   return {doble,cambia};
 }
 /* la hoja abierta se pone al día sin mover el cursor ni la página */
-function pcPinta(s,act,otra){
+window.pcPinta=pcPinta;function pcPinta(s,act,otra){
   const ta=$("#ta"),bc=document.body.classList,sh=sheet();if(!ta)return;
   if(otra){render();return}
   const de=ta.value;if(de!==sh.text){const sel=(document.activeElement===ta&&edSel())||ED.sel,y=window.scrollY,c=ta.parentElement,cy=c?c.scrollTop:0,q=sel&&sel.map(p=>letra.lugar(de,sh.text,p));edRender(null);if(q)edSet(q[0],q[1]);uh();uhUI();lm();grow(true);if(c)c.scrollTop=cy;if(!bc.contains("kbo")&&window.scrollY!==y)scrollTo(0,y)}

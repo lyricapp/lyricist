@@ -9,6 +9,7 @@ const N="https://lyricist.es/",T={
  v:["Dirección antigua","Old address","旧地址","العنوان القديم","Alamat lama","Ancienne adresse"],
  l1:["Letras","Lyrics","歌词","الكلمات","Lirik","Paroles"],l2:["Beats","Beats","伴奏","الإيقاعات","Beat","Beats"],
  g1:["Guardadas","Saved","已保存","محفوظة","Tersimpan","Enregistrées"],g2:["Guardados","Saved","已保存","محفوظة","Tersimpan","Enregistrés"],
+ pe:["Sin guardar","Not saved","未保存","غير محفوظة","Belum tersimpan","Non enregistré"],
  gu:["Guardando…","Saving…","保存中…","جارٍ الحفظ…","Menyimpan…","Enregistrement…"],de:["{a} de {b}","{a} of {b}","{a}/{b}","{a} من {b}","{a} dari {b}","{a} sur {b}"],
  au:["Automático","Automatic","自动","تلقائي","Otomatis","Automatique"],
  ni:["Pon el icono nuevo","Add the new icon","添加新图标","أضف الأيقونة الجديدة","Pasang ikon baru","Mets la nouvelle icône"],
@@ -59,8 +60,8 @@ const pinta=m=>{const M=window.lyricMud||{},n=M.faltan||0,to=M.total||0,le=alDia
   if(!el){el=document.createElement("div");el.id="mud";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-labelledby","mudt");document.body.appendChild(el);
     el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.className==="x"){fuera=true;clearInterval(iv);clearTimeout(salto);el.remove()}else location.reload()})}
   el.dir=li()===3?"rtl":"ltr";const guia=m==="ok"&&icono,fin=m==="ok";
-  const be=to||n?`<div><span>${x("l2")}</span><b>${n?x("de").replace("{a}",Math.max(0,to-n)).replace("{b}",Math.max(to,n)):x(M.hecho&&M.ok?"g2":"gu")}</b></div>`:"";
-  const lis=`<div class="lis" aria-live="polite"><div><span>${x("l1")}</span><b>${le?x("g1"):x("gu")}</b></div>${be}${m==="no"?"":`<div><span>lyricist.es</span><i>${x("au")}</i></div>`}</div>`;
+  const be=to||n?`<div><span>${x("l2")}</span><b>${n?x("de").replace("{a}",Math.max(0,to-n)).replace("{b}",Math.max(to,n)):x(M.hecho&&M.ok?"g2":m==="no"?"pe":"gu")}</b></div>`:"";
+  const lis=`<div class="lis" aria-live="polite"><div><span>${x("l1")}</span><b>${le?x("g1"):x(m==="no"?"pe":"gu")}</b></div>${be}${m==="no"?"":`<div><span>lyricist.es</span><i>${x("au")}</i></div>`}</div>`;
   el.innerHTML=`<div><h2 id="mudt">${x(guia?"ni":"t")}</h2><p${m==="no"?' class="al"':""} aria-live="polite">${x(guia?"ns":fin?"ok":m)}</p>${guia?`<ol>${paso(ios?DB.sh:DB.me,x(ios?"a1":"b1"),x(ios?"a2":"b2"))}${paso(`<span class="fi">${DB.ad}${x("c0")}</span>`,x("c1"),x("c2"))}${paso(`<span class="pa"><span>${IM}</span><span class="vi">${IM}</span></span>`,x("d1"),x("d2"))}</ol>`:via(fin?1:m==="s"?(to?Math.max(.12,.9*(to-n)/to):.4):.12)+(m==="g"?"":lis)}<div class="pi">${fin?`<a class="p" href="${N}"${guia?' target="_blank" rel="noopener"':""}>${x("go")}</a>`:m==="no"?`<button class="p" type="button">${x("re")}</button>`:""}${fin&&!guia?"":`<button class="x" type="button">${x("x")}</button>`}</div></div>`;
   /* pasa solo, y vuelve a mirar justo antes: si algo ha dejado de estar guardado, no salta */
   clearTimeout(salto);if(fin&&!icono)salto=setTimeout(()=>{if(!fuera&&listo())location.replace(N);else modo=""},1600)};
