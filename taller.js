@@ -94,10 +94,12 @@ window.lpTramo=()=>{const l=cur();if(!l||!buf||!TK.wb||!MIX().lp)return null;con
  const r=abL[curId],L=Math.min(D,60/(+l.bpm||90)*16),a=r&&r.b!=null?r.a:Math.min(pos,Math.max(0,D-L)),b=r&&r.b!=null?r.b:a+L;return l.bu={a:+a.toFixed(2),b:+Math.max(b,Math.min(D,a+2)).toFixed(2)}};
 window.lpFila=()=>{if(!TK.wb||!buf)return"";const r=lpTramo();return swR("mixlp",r?0:1,x("lp"),x("lpD"),!!r)+(r?tramo("trlp",r.a,r.b,+buf.duration.toFixed(2),peaks):"")};
 /* una grabación larga → una toma por vuelta, cada una en su sitio de la canción */
-window.lpParte=async(blob,s,off,inf)=>{const {a,b}=inf.lp,R=inf.rate||1,lat=(inf.io||0)/1000,B=await decAudio(await blob.arrayBuffer()),sr=B.sampleRate,d=B.getChannelData(0),V=(b-a)/R,t1=(a-off)/R+lat,inf2={...inf};delete inf2.lp;delete inf2.loop;let n=0;s.takes=s.takes||[];const num=s.takes.length+1;
+window.lpParte=async(blob,s,off,inf)=>{const {a,b}=inf.lp,R=inf.rate||1,lat=(inf.io||0)/1000,B=await decAudio(await blob.arrayBuffer()),sr=B.sampleRate,d=B.getChannelData(0),V=(b-a)/R,t1=(a-off)/R+lat,inf2={...inf};delete inf2.lp;delete inf2.loop;let n=0,mal=0;s.takes=s.takes||[];const num=s.takes.length+1;
  for(let i=0;i<12;i++){const t0=t1+i*V,pre=.25,ini=Math.max(0,t0-pre),fin=Math.min(B.duration,t0+V+.35);if(B.duration-t0<V*.7)break;let e=0,q=0;for(let j=Math.floor(t0*sr);j<fin*sr;j+=3){e+=(d[j]||0)**2;q++}if(Math.sqrt(e/Math.max(1,q))<.0025)continue;
   const c=d.slice(Math.floor(ini*sr),Math.floor(fin*sr)),f=Math.round(sr*.01);for(let j=0;j<f&&j<c.length;j++){c[j]*=j/f;c[c.length-1-j]*=j/f}
-  if(await nueva(s,caja([c],sr),t("take")+" "+num+" · "+x("vu")+" "+(i+1),{off:a-(t0-ini)*R+lat*R,...inf2}))n++}
+  if(await nueva(s,caja([c],sr),t("take")+" "+num+" · "+x("vu")+" "+(i+1),{off:a-(t0-ini)*R+lat*R,...inf2}))n++;else mal++}
+ /* alguna vuelta no se guardó: quien llama conserva la grabación entera */
+ if(mal)throw new Error("sin guardar");
  msg(n?x("lpN",n):x("lp0"));return n};
 async function nueva(s,b,name,o){const id=uid(),w=await tkWav(b),ok=await aput("take-"+id,{ab:await w.arrayBuffer(),type:"audio/wav"});if(!ok){msg(t("notsaved"));return null}
  const k={id,name,dur:b.duration,created:Date.now(),off:null,...o,mime:"audio/wav",chosen:false};if(k.off!=null)k.off=Math.round(k.off*1000)/1000;s.takes.push(k);s.updated=Date.now();save();return k}

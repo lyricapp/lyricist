@@ -195,7 +195,7 @@ async function abrir(id,vuelve){const O=ov("vtx",t2("compra"),10012);let c=null,
     on("lic",()=>licencia(c));
     const trozo=async()=>{const w=await window.r2Beat.download("venta",c.archivo,false);return w.blob()},ext=()=>(c.archivo.match(/\.(\w+)$/)||[])[1]||"mp3";
     on("baja",async x=>{x.disabled=true;msgProg(t2("cargando"));try{const b=await trozo();await saveFile(safeN(c.titulo)+"."+ext(),b);msgOk(t2("guardado"))}catch(e){err(e)}x.disabled=false});
-    on("lib",async x=>{x.disabled=true;msgProg(t2("cargando"));try{await window.beatEntra(await trozo(),{title:c.titulo,handle:"",name:c.productor_nombre,id:c.beat_id});x.innerHTML=icono("check")+t2("guardado")}catch(e){err(e);x.disabled=false}});
+    on("lib",async x=>{x.disabled=true;msgProg(t2("cargando"));try{if(!await window.beatEntra(await trozo(),{title:c.titulo,handle:"",name:c.productor_nombre,id:c.beat_id}))throw new Error(t("notsaved"));x.innerHTML=icono("check")+t2("guardado")}catch(e){err(e);x.disabled=false}});
     const vv=B.querySelector("[data-ver]");if(vv)vv.onclick=async()=>{const m=B.querySelector(".vtim");if(!m.hidden){m.hidden=true;return}vv.disabled=true;try{const b=await(await window.r2Beat.download("prueba",vv.dataset.ver,false)).blob();if(b.type==="application/pdf")await saveFile(safeN(c.codigo)+".pdf",new Blob([b],{type:"application/pdf"}));else{m.innerHTML=`<img alt="${E(t2("ver"))}">`;const i=m.firstChild,u=URL.createObjectURL(b);i.onload=i.onerror=()=>URL.revokeObjectURL(u);i.src=u;m.hidden=false}}catch(e){err(e)}vv.disabled=false}};
   await trae(1);tic=setInterval(()=>{if(!O.el.isConnected){clearInterval(tic);return}if(!document.hidden&&navigator.onLine)trae()},20000)}
 window.vtaAbrir=abrir;

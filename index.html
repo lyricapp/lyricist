@@ -1448,6 +1448,7 @@ html.pubopen,html.pubopen body{overflow:hidden} html.pubopen.h-capa:not(#_h) #ap
 #wn::after,#inst::after,#vup::after,#svf::after{content:"";position:absolute;left:50%;bottom:6px;width:36px;height:4px;margin-left:-18px;border-radius:99px;background:var(--line)}
 .ovc .ovh .ib{width:40px;height:40px;margin:-8px -8px -8px 0}
 .ovc .lk{min-height:40px;padding:8px 10px}
+.rcf{z-index:10060}.rcf .ovh{justify-content:flex-start;gap:10px}.rcf .bkb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rcf .bkb button{width:100%;margin:0;min-height:46px;justify-content:center;white-space:normal;line-height:1.2}.rcf .bkb .pri{grid-column:1/-1}
 .ovc.warn{border-color:#e5484d66;box-shadow:0 18px 44px -14px rgba(0,0,0,.55),0 0 0 1px #e5484d33}
 .bkw{margin:0;padding:10px 12px;border-radius:14px;font-size:.84rem;line-height:1.45;background:#f0b46a1f;color:var(--fg)}
 .ovc.in{opacity:1;transform:none;pointer-events:auto}
@@ -2108,7 +2109,9 @@ const K2="cuaderno-v2"+NSX,KAB="cuaderno-abt"+NSX,IDN="cuaderno"+NSX;
 /* ---------- Estado y persistencia (localStorage) ---------- */
 let S={folders:[],songs:[],lib:[]};
 if(GUEST){try{localStorage.removeItem(K2);localStorage.removeItem(KAB);localStorage.removeItem(KAB+":pre");indexedDB.deleteDatabase(IDN)}catch(e){}}
-else try{const r=localStorage.getItem(K2);if(r)S=JSON.parse(r)}catch(e){}
+else{let r=null;try{r=localStorage.getItem(K2);if(r)S=JSON.parse(r)}catch(e){/* ilegible: se aparta antes de que el próximo guardado lo pise */try{if(r)localStorage.setItem(K2+":ilegible",r)}catch(x){}}}
+/* Guardar en el móvil. Si no cabe, primero se sueltan las copias de paso, que son prescindibles; las letras no. */
+const guardaS=x=>{for(let i=0;i<2;i++){try{localStorage.setItem(K2,typeof x==="string"?x:JSON.stringify(x));return true}catch(e){if(i)return false;try{[K2+":antes-sync",KAB+":pre","lyricist-bext"].forEach(k=>localStorage.removeItem(k))}catch(z){}}}return false};
 S.artist=S.artist||{};S.trash=S.trash||[];S.libFolders=S.libFolders||[];S.eq=S.eq||[0,0,0];if(S.fs==null)S.fs=1;
 if(S.lang==null){let v=null;try{v=localStorage.getItem("cuaderno-lang")}catch(e){}S.lang=v!=null?+v:({es:0,en:1,zh:2,ar:3,id:4,fr:5}[(navigator.language||"es").slice(0,2)]??0)}
 if(NSX!==":guest")try{localStorage.setItem("cuaderno-lang",String(S.lang))}catch(e){}
@@ -2150,7 +2153,7 @@ function dlClean(X){const n=Date.now(),d=X.dl=X.dl||{};let ch=false;
 function dlKeep(X,alive){const old=S.dl||{};
   if(!alive){X.dl=dlJoin(X.dl||{},old);dlClean(X);return}
   X.dl={};dlClean(X);const n=Date.now();dlIds(X).forEach(id=>{X.dl[id]=-n});X.dl=dlJoin(old,X.dl)}
-var abDirty=false;const save=()=>{S._mt=Date.now();if(GUEST)return;try{dlTrack()}catch(e){}try{localStorage.setItem(K2,JSON.stringify(S))}catch(e){try{saveFail()}catch(x){}}abDirty=true;trQ();try{window.lyricPush&&window.lyricPush()}catch(e){}try{window.lyricPubQ&&window.lyricPubQ()}catch(e){}};
+var abDirty=false;const save=()=>{S._mt=Date.now();if(GUEST)return;try{dlTrack()}catch(e){}if(!guardaS(S))try{saveFail()}catch(x){}abDirty=true;trQ();try{window.lyricPush&&window.lyricPush()}catch(e){}try{window.lyricPubQ&&window.lyricPubQ()}catch(e){}};
 var FR={
 acctDel:"Supprimer mon compte et toutes mes données",acctDelSure:"Touche encore : tout sera supprimé, sans retour possible",acctDelNote:"Supprime tes chansons synchronisées, ton profil, tes beats, tes collabs, tes fichiers et les autres données de ton compte sur le serveur, ainsi que celles de cet appareil.",
 songs:"Chansons",audios:"Audios",artist:"Artiste",settings:"Réglages",search:"Chercher chansons, dossiers, réglages",filters:"Filtres",color:"Couleur",order:"Ordre",recent:"Plus récentes",old:"Plus anciennes",az:"A–Z",status:"État",any:"Tous",all:"Toutes",none:"Sans dossier",clear:"Effacer",folders:"Dossiers",newsong:"Nouvelle chanson",newfolder:"Nouveau dossier",empty:"Aucune chanson pour l’instant. Touche + pour créer la première.",nomatch:"Rien ne correspond à ta recherche.",open:"Ouvrir",del:"Supprimer",beat:"Beat",add:"Ajouter",sheet:"Feuille",delsheet:"Supprimer la feuille",untitled:"Sans titre",lyric:"Écris tes paroles ici…",tagsHint:"Les sections que tu insères apparaîtront ici.",
@@ -2344,12 +2347,15 @@ const idbOpen=name=>new Promise((ok,no)=>{
   let done=false;const fin=(f,v)=>{if(!done){done=true;f(v)}};
   const r=indexedDB.open(name,1);
   r.onupgradeneeded=()=>{try{r.result.createObjectStore("a")}catch(e){}};
-  r.onsuccess=()=>{const d=r.result;d.onversionchange=()=>{try{d.close()}catch(e){}if(name===AUD_DB)_idbP=null};fin(ok,d)};
+  r.onsuccess=()=>{const d=r.result;d.onversionchange=()=>{try{d.close()}catch(e){}if(name===AUD_DB)_idbP=null};d.onclose=()=>{d._rota=1;if(name===AUD_DB)_idbP=null};fin(ok,d)};
   r.onerror=()=>fin(no,r.error);
   r.onblocked=()=>setTimeout(()=>fin(no,new Error("blocked")),4000);
 });
 const idb=()=>{if(!_idbP)_idbP=idbOpen(AUD_DB).catch(e=>{_idbP=null;throw e});return _idbP};
-const idbGet=(d,k)=>new Promise(ok=>{try{const q=d.transaction("a").objectStore("a").get(k);q.onsuccess=()=>ok(q.result===undefined?null:q.result);q.onerror=()=>ok(null)}catch(e){ok(null)}});
+/* En iPhone el sistema puede cortar esta conexión con la app en segundo plano: d._rota lo marca y se abre otra. Antes, desde
+   ese momento, ni se guardaba ni se encontraba ningún audio hasta recargar. */
+const idbOtra=d=>{try{d&&d.close()}catch(e){}_idbP=null;return idb()};
+const idbGet=(d,k)=>new Promise(ok=>{try{const q=d.transaction("a").objectStore("a").get(k);q.onsuccess=()=>ok(q.result===undefined?null:q.result);q.onerror=()=>{d._rota=1;ok(null)}}catch(e){d._rota=1;ok(null)}});
 const idbPut=(d,k,v)=>new Promise(ok=>{try{const x=d.transaction("a","readwrite");x.objectStore("a").put(v,k);x.oncomplete=()=>ok(true);x.onerror=()=>ok(false);x.onabort=()=>ok(false)}catch(e){ok(false)}});
 const idbKeys=d=>new Promise(ok=>{try{const q=d.transaction("a").objectStore("a").getAllKeys();q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>ok([])}catch(e){ok([])}});
 async function legacyDBs(){
@@ -2658,22 +2664,31 @@ async function audSync(){
     else if(shown){try{toastHide()}catch(e){}}
   }catch(e){clearTimeout(showT);MUD.hecho=true}
 }
+async function audSubeYa(k,v){
+  const sb=audSB();if(!sb||!navigator.onLine||quotaBlocked())return false;
+  try{const b=audBlob(v);if(!b||!b.size||b.size>52428800)return false;
+    const sube=r2Key(k)?r2UploadBeat("library",audPath(k),b):sb.storage.from("audios").upload(audPath(k),b,{contentType:b.type||"application/octet-stream",upsert:true,cacheControl:"604800"}).then(r=>{if(r&&r.error)throw r.error});
+    await Promise.race([sube,new Promise((_,n)=>setTimeout(()=>n(new Error("tope")),6e4))]);return true}catch(e){return false}
+}
 async function aput(k,v){
   if(GUEST){GST_MEM.set(k,v);return true}
   if(k!=="snaps"){audToca++;audRev.quita()}
   try{
     await idbMigrate();
-    const d=await idb();const ok=await idbPut(d,k,v);
+    let d=await idb(),ok=await idbPut(d,k,v);
+    if(!ok)try{d=await idbOtra(d);ok=await idbPut(d,k,v)}catch(e){}
+    /* no cabe en el móvil, pero sí en la copia de la cuenta: se guarda allí y suena desde allí */
+    if(!ok&&k!=="snaps")return await audSubeYa(k,v);
     if(ok){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}audCloudUp(k,v)}
     return ok;
-  }catch(e){return false}
+  }catch(e){return k==="snaps"?false:audSubeYa(k,v)}
 }
 async function aget(k){
   if(GUEST)return GST_MEM.has(k)?GST_MEM.get(k):null;
   try{
     await idbMigrate();
-    const d=await idb();
-    let v=await idbGet(d,k);
+    let d=await idb(),v=await idbGet(d,k);
+    if(v==null&&d._rota)try{d=await idbOtra(d);v=await idbGet(d,k)}catch(e){}
     if(v!=null)return v;
     /* autorreparación: buscar en las bases heredadas */
     for(const name of await legacyDBs()){
@@ -3432,10 +3447,10 @@ async function upload(e){
   try{
     const ab=await f.arrayBuffer(),b=await decAudio(ab);
     const id=uid();
-    const saved=await aput(id,ab),an=await dtTodo(ab,f.name,b);
+    const saved=await aput(id,ab);if(!saved){msgErr(t("notsaved"),()=>upload({target:{files:[f]}}),t("retry"));return}const an=await dtTodo(ab,f.name,b);
     S.lib.push({id,folder:(V.alf&&V.alf!=="none")?V.alf:"",name:f.name.replace(/\.[^.]+$/,""),...an,dur:b.duration,pk:mkPeaks(b).filter((_,i)=>i%5===0).map(v=>+v.toFixed(2)),video:/^video\//.test(f.type)||/\.(mp4|mov|m4v|webm|mkv|avi)$/i.test(f.name),mime:f.type,marks:[],color:"",created:Date.now()});
-    save();if(!saved)msgErr(t("notsaved"),()=>pickFile(ACCEPT,ff=>upload({target:{files:[ff]}})),t("retry"));
-    if(V.modal==="slot")assign(id);else if(V.modal==="play")pickTrack(id);else{render();if(saved)msgOk(t("added"))}
+    save();
+    if(V.modal==="slot")assign(id);else if(V.modal==="play")pickTrack(id);else{render();msgOk(t("added"))}
   }catch(err){msgErr(t("badfmt"),()=>pickFile(ACCEPT,ff=>upload({target:{files:[ff]}})),t("reup"),t("badfmtHint"))}
 }
 function assign(id){song().beats[mslot]=id;V.pw=mslot;touch();V.modal=false;render();loadTrack(id)}
@@ -3886,7 +3901,7 @@ async function chSrv(){chSv();if(GUEST||typeof UID==="undefined"||!UID||!window.
   try{const {data,error}=await window.lyricSB.rpc("mi_chapa"),z=Array.isArray(data)?data[0]:data;if(error||!z||UID!==u||!Number.isInteger(z.puntos))return;CHSV.v={p:z.puntos,m:chOk(z.metal)};try{localStorage.setItem("lyricist-ch-"+u,JSON.stringify(CHSV.v))}catch(e){}chChk();const k=chMet();document.querySelectorAll(".rolch:not(.fijo)").forEach(c=>{c.dataset.m=k});const i=document.querySelector(".rolsh .chin");if(i)i.outerHTML=chInfo()}catch(e){}}
 const chMet=()=>{const z=chSv();return z?z.m:chLoc()},chLoc=()=>Math.max(chOk((S.st||{}).ch),chDe(chPt()));
 /* al subir de metal: se guarda y se avisa; la primera vez, en silencio */
-function chChk(){stInit();const k=chMet(),a=S.st.ch;if(a===k||a>k)return;S.st.ch=k;S._mt=Date.now();if(!GUEST){try{localStorage.setItem(K2,JSON.stringify(S))}catch(e){}abDirty=true;try{window.lyricPush&&window.lyricPush()}catch(e){}}
+function chChk(){stInit();const k=chMet(),a=S.st.ch;if(a===k||a>k)return;S.st.ch=k;S._mt=Date.now();if(!GUEST){guardaS(S);abDirty=true;try{window.lyricPush&&window.lyricPush()}catch(e){}}
   if(a!=null&&k>a){const L=rolL();msg(CHX.u[L].replace("{m}",CHM[k][L].toLowerCase()))}
   document.querySelectorAll(".rolch:not(.fijo)").forEach(c=>{c.dataset.m=k})}
 /* quien produce lee también cómo se gana produciendo */
@@ -4264,6 +4279,18 @@ function recStop(){
   const r=TK.rec;if(!r)return;clearInterval(TK.tm);TK.dur=(performance.now()-TK.t0)/1000;
   try{if(r.state!=="inactive")r.stop()}catch(e){}
 }
+/* La toma recién grabada no cabe en ningún sitio: no se tira. La tarjeta se queda hasta que se guarde, se descargue o se descarte. */
+const RCT=[["Tu grabación sigue aquí","Your recording is still here","你的录音还在","تسجيلك ما زال هنا","Rekamanmu masih ada","Ton enregistrement est toujours là"],
+  ["No se ha podido guardar en este dispositivo. Libera espacio y vuelve a intentarlo, o guarda el archivo.","It couldn’t be saved on this device. Free up some space and try again, or save the file.","无法保存到此设备。请释放空间后重试，或保存文件。","تعذّر حفظه على هذا الجهاز. حرّر بعض المساحة وحاول مجددًا، أو احفظ الملف.","Tidak bisa disimpan di perangkat ini. Kosongkan ruang lalu coba lagi, atau simpan berkasnya.","Impossible de l’enregistrer sur cet appareil. Libère de l’espace et réessaie, ou enregistre le fichier."],
+  ["Volver a intentarlo","Try again","重试","حاول مجددًا","Coba lagi","Réessayer"],["Guardar el archivo","Save the file","保存文件","حفظ الملف","Simpan berkas","Enregistrer le fichier"],["Descartar","Discard","放弃","تجاهل","Buang","Supprimer"]];
+function tomaRescate(blob,titulo,mete){
+  const z=i=>RCT[i][S.lang|0]||RCT[i][0],el=document.createElement("div");el.className="ovc warn rcf";el.setAttribute("role","alertdialog");el.setAttribute("aria-label",z(0));
+  el.innerHTML=`<div class="ovh"><span class="adhs">${aic("aviso")}</span><b>${z(0)}</b></div><p>${z(1)}</p><div class="bkb"><button class="pri" data-r="1">${z(2)}</button><button class="pill" data-r="2">${z(3)}</button><button class="pill dgr" data-r="3">${z(4)}</button></div>`;
+  document.body.appendChild(el);el.classList.add("in");const B=[...el.querySelectorAll("button")],fin=()=>{el.classList.remove("in");setTimeout(()=>el.remove(),500)};let cf=0;
+  B[0].onclick=async()=>{B.forEach(b=>b.disabled=true);const ok=await mete().catch(()=>false);B.forEach(b=>b.disabled=false);if(ok){fin();msgOk(t("added"));if(V.name==="song")render()}else msgErr(t("notsaved"))};
+  B[1].onclick=async()=>{const e=/mp4|aac/.test(blob.type)?"m4a":/wav/.test(blob.type)?"wav":/ogg/.test(blob.type)?"ogg":"webm";if(await saveFile((String(titulo||"").replace(/[\\/:*?"<>|]/g,"").trim().slice(0,60)||"lyricist")+"."+e,blob)!==false)fin()};
+  B[2].onclick=()=>{if(!cf){cf=1;B[2].textContent=t("sure");setTimeout(()=>{cf=0;B[2].textContent=z(4)},4000);return}fin()};
+}
 async function recDone(type){
   if(TK.stream)TK.stream.getTracks().forEach(x=>x.stop());
   const dur=TK.dur,off=TK.off,s=S.songs.find(x=>x.id===TK.sid),chunks=TK.chunks;TK.rec=null;TK.stream=null;
@@ -4272,9 +4299,9 @@ async function recDone(type){
   /* en bucle: una toma por vuelta. Si algo falla, se guarda la grabación entera */
   if(LP&&blob.size&&s){try{await lpParte(blob,s,off,TK.inf);hecho=true}catch(e){}delete TK.inf.lp;if(hecho)cabNueva(null,true)}
   if(!hecho&&blob.size&&s){
-    const id=uid(),ab=await blob.arrayBuffer(),ok=await aput("take-"+id,{ab,type});
-    if(!ok)msg(t("notsaved"));
-    else{s.takes=s.takes||[];s.takes.push({id,name:t("take")+" "+(s.takes.length+1),dur,created:Date.now(),off,...(off!=null&&TK.inf||{}),...(sat?{sat:1}:{}),...(capas?{mz:true,rol:1}:{}),mime:type,chosen:false});s.updated=Date.now();save();cabNueva(id);if(sat)msg(gbx("satM"))}
+    const id=uid(),ab=await blob.arrayBuffer(),inf=TK.inf;
+    const mete=async()=>{if(!await aput("take-"+id,{ab,type}))return false;const s=S.songs.find(x=>x.id===sid)||s0;s.takes=s.takes||[];s.takes.push({id,name:t("take")+" "+(s.takes.length+1),dur,created:Date.now(),off,...(off!=null&&inf||{}),...(sat?{sat:1}:{}),...(capas?{mz:true,rol:1}:{}),mime:type,chosen:false});s.updated=Date.now();save();cabNueva(id);if(sat)msg(gbx("satM"));return true},sid=s.id,s0=s;
+    if(!await mete())tomaRescate(blob,s.title,mete);
   }
   if(V.name==="song")render();else if(V.modal==="takes")modal();
 }
@@ -4417,13 +4444,13 @@ async function restoreBackup(f){
     if(!confirm(t("restoreWarn")))return;
     await abSnap(true,"pre-restore");
     const meta={};S2.songs.forEach(s=>(s.takes||[]).forEach(k=>meta[k.id]=k));(S2.trash||[]).forEach(it=>{if(it.kind==="take")meta[it.data.id]=it.data;if(it.kind==="song")(it.data.takes||[]).forEach(k=>meta[k.id]=k)});
-    for(const k in z){
-      if(k.startsWith("audio/"))await aput(k.slice(6),z[k].buffer);
-      else if(k.startsWith("take/")){const id=k.slice(5);await aput("take-"+id,{ab:z[k].buffer,type:(meta[id]&&meta[id].mime)||"audio/webm"})}
+    let mal=0;for(const k in z){
+      if(k.startsWith("audio/")){if(!await aput(k.slice(6),z[k].buffer))mal++}
+      else if(k.startsWith("take/")){const id=k.slice(5);if(!await aput("take-"+id,{ab:z[k].buffer,type:(meta[id]&&meta[id].mime)||"audio/webm"}))mal++}
     }
     if(z["cover/img"])await aput("cover-img",{ab:z["cover/img"].buffer,type:z["cover/type"]?TD.decode(z["cover/type"]):"image/png"});
     delete S2.bk;if(THEMES.includes(BK.theme))try{localStorage.setItem("cuaderno-theme",BK.theme)}catch(e){}
-    dlKeep(S2,true);S2._mt=Date.now();S2._sy=0;localStorage.setItem(K2,JSON.stringify(S2));S=S2;dlBase();try{window.lyricSyncFlush&&await window.lyricSyncFlush()}catch(e){}msg(t("restored2"));setTimeout(()=>location.reload(),600);
+    dlKeep(S2,true);S2._mt=Date.now();S2._sy=0;if(!guardaS(S2))throw 0;S=S2;dlBase();try{window.lyricSyncFlush&&await window.lyricSyncFlush()}catch(e){}if(mal)msgErr(["Letras restauradas, pero no ha cabido todo el audio ({n}). Conserva el archivo de la copia.","Lyrics restored, but some audio didn’t fit ({n}). Keep the backup file.","歌词已恢复，但部分音频空间不足（{n}）。请保留备份文件。","استُعيدت الكلمات، لكن بعض الصوت لم يتّسع له المكان ({n}). احتفظ بملف النسخة.","Lirik dipulihkan, tapi sebagian audio tidak muat ({n}). Simpan berkas cadangannya.","Paroles restaurées, mais une partie de l’audio n’a pas tenu ({n}). Garde le fichier de sauvegarde."][S.lang|0].replace("{n}",mal));else msg(t("restored2"));setTimeout(()=>location.reload(),mal?6000:600);
   }catch(e){msg(t("badBackup"))}
 }
 function purgeItem(it){
@@ -4812,7 +4839,7 @@ function trChk(){
      sigue concediendo como antes, nunca se quita nada. */
   const close=GUEST||(window.__syncReady&&window.__syncReady());
   if(close)S.st.trEnd=1;
-  if(nw.length||silent||close){S._mt=Date.now();if(!GUEST){try{localStorage.setItem(K2,JSON.stringify(S))}catch(e){}abDirty=true;try{window.lyricPush&&window.lyricPush()}catch(e){}}}
+  if(nw.length||silent||close){S._mt=Date.now();if(!GUEST){guardaS(S);abDirty=true;try{window.lyricPush&&window.lyricPush()}catch(e){}}}
   if(nw.length&&!silent){rxPop(TXP*nw.length,false);setTimeout(()=>msg(t("trNew")+" · "+nw.map(x=>t("tr_"+x)).join(", ")),450)}
   return R;
 }
@@ -6104,7 +6131,7 @@ async function abRestore(i,ask){
   const o=(await aget("snaps"))||{list:[]},x=(o.list||[])[i];if(!x)return;
   if(ask&&!confirm(t("abRestoreQ")))return;
   await abSnap(true,"pre-restore");
-  try{const S2=JSON.parse(x.j);if(!S2||!Array.isArray(S2.songs))throw 0;dlKeep(S2,ask);S2._mt=Date.now();S2._sy=0;localStorage.setItem(K2,JSON.stringify(S2));S=S2;dlBase();try{window.lyricSyncFlush&&await window.lyricSyncFlush()}catch(e){}msg(t("restored2"));setTimeout(()=>location.reload(),500)}catch(e){msg(t("badBackup"))}
+  try{const S2=JSON.parse(x.j);if(!S2||!Array.isArray(S2.songs))throw 0;dlKeep(S2,ask);S2._mt=Date.now();S2._sy=0;if(!guardaS(S2))throw 0;S=S2;dlBase();try{window.lyricSyncFlush&&await window.lyricSyncFlush()}catch(e){}msg(t("restored2"));setTimeout(()=>location.reload(),500)}catch(e){msg(t("badBackup"))}
 }
 function msgAct(text,label,fn){toastShow("info",text,{act:fn,lb:label})}
 let abRemShown=false;
@@ -7064,7 +7091,7 @@ function tipCheck(){const T=TIP();if(!T.on)return;const d=new Date(),k=dayK(d),[
   if(T.how==="notif"&&"Notification" in window&&Notification.permission==="granted"){try{const o={body:t("lb"+n),tag:"lyr-tip",icon:(document.querySelector('link[rel="apple-touch-icon"]')||{}).href};if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(t("lt"+n),o));else new Notification(t("lt"+n),o);return}catch(e){}}
   const f=document.createElement("div");f.className="tipf";f.innerHTML=`<div style="position:relative">${tipCard(true)}<button class="ib sm x" data-a="tipx" aria-label="×">${ic("x")}</button></div>`;f.querySelector(".tipc").setAttribute("data-a","learntip");document.body.appendChild(f);setTimeout(()=>{if(f.isConnected)A.tipx()},14000)}
 document.addEventListener("click",e=>{const f=e.target.closest&&e.target.closest(".tipf .tipc");if(f)setTimeout(()=>A.tipx(),0)},true);
-if(GUEST){purgeTrash();save()}else try{localStorage.setItem(K2,JSON.stringify(S))}catch(e){}
+if(GUEST){purgeTrash();save()}else guardaS(S);
 render();intro();setTimeout(tipCheck,2500);abBoot();Object.assign(A,EDA,EDB,EDC,STA,ROA);setTimeout(()=>{try{trChk()}catch(e){}},1500);slKick();karKick();
 if(S.last&&S.lib.some(l=>l.id===S.last)){const id=S.last;
   if(!PREVIA)loadTrack(id,true);
@@ -7346,7 +7373,7 @@ let ready=false,busy=false,pend=false,tmr=null,started=false,fails=0,failMsg=fal
 const sb=()=>window.lyricSB||null;
 const ok=()=>typeof UID!=="undefined"&&UID&&typeof NSX!=="undefined"&&NSX!==":guest"&&sb();
 const has=x=>x&&((x.songs||[]).length||(x.folders||[]).length||(x.lib||[]).length);
-const write=x=>{try{localStorage.setItem(K2,JSON.stringify(x));return true}catch(e){return false}};
+const write=guardaS;
 /* La base de datos reordena las claves: se compara siempre con las claves en orden. */
 const J=x=>JSON.stringify(x,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.keys(v).sort().reduce((o,q)=>(o[q]=v[q],o),{}):v);
 /* Foto de lo último que coincidía con la cuenta, para saber qué cambió aquí. */
@@ -7436,7 +7463,7 @@ async function push(){
       const at=new Date(mt).toISOString(),b=snap(S),v={data:S,updated_at:at};let hit=false;
       if(cv){const {data,error}=await sb().from("user_data").update(v).eq("user_id",UID).eq("updated_at",cv).select("updated_at");if(error)throw error;hit=!!(data&&data.length)}
       else{const {error}=await sb().from("user_data").insert(Object.assign({user_id:UID},v));if(error&&error.code!=="23505")throw error;hit=!error}
-      if(hit){cv=at;base=b;S._sy=mt;const tx=JSON.stringify(S);peso=tx.length;try{localStorage.setItem(K2,tx)}catch(e){}done=true;break}
+      if(hit){cv=at;base=b;S._sy=mt;const tx=JSON.stringify(S);peso=tx.length;guardaS(tx);done=true;break}
       const r=await row1();if(r){if(!join(r)){done=true;break}}else{if(!(await sess()))throw 0;cv=null}
     }
     if(!done)throw 0;
@@ -10492,14 +10519,14 @@ async function playBeat(b,list){
 }
 window.lyricPlayAu=playBeat;window.lyricAuFree=()=>{const a=AU.a;AU.tk=(AU.tk||0)+1;AU.a=AU.id=null;if(a){a.pause();a.removeAttribute("src");a.load()}auSync()};window.lyricAuNow=id=>AU.a&&AU.id===id?AU.a:null;window.lyricAuSync=()=>auSync();window.lyricAuPause=()=>{if(AU.a&&!AU.a.paused)AU.a.pause()};
 const beatUrl=async path=>{try{if(window.cxSign)return await window.cxSign("beats",path)}catch(e){}return""};
-const beatEntra=window.beatEntra=async(blob,b)=>{const ab=await blob.arrayBuffer(),buf=await decAudio(ab),id=uid(),ch=buf.getChannelData(0),savedOk=await aput(id,ab);
+const beatEntra=window.beatEntra=async(blob,b)=>{const ab=await blob.arrayBuffer(),buf=await decAudio(ab),id=uid(),ch=buf.getChannelData(0),savedOk=await aput(id,ab);if(!savedOk)return false;
     S.lib.push({id,folder:"",name:`${b.title} (prod. ${b.handle?"@"+b.handle:b.name||""})`,bpm:b.bpm||detectBPM(ch,buf.sampleRate),key:b.music_key||detectKey(ch,buf.sampleRate),dur:buf.duration,pk:mkPeaks(buf).filter((_,i)=>i%5===0).map(v=>+v.toFixed(2)),video:false,mime:blob.type||"audio/mpeg",marks:[],color:"",created:Date.now(),credit:{by:b.handle||"",name:b.name||"",beat:b.id}});
     save();return savedOk};
 async function importBeat(b){
   if(b.beat_tienda&&window.vtaComprar)return vtaComprar(b);
   msg(tx("loading"));
   try{let r=null;try{r=await window.r2Beat.download("published",b.path,false)}catch(e){const bu=await beatUrl(b.path);if(!bu)throw 0;r=await fetch(bu);if(!r.ok)throw 0}const savedOk=await beatEntra(await r.blob(),b);
-    if(signed())cli().from("beat_uses").insert({beat_id:b.id,user_id:UID}).then(r=>{if(r&&!r.error)try{window.pushPing&&pushPing(b.user_id,"beat",b.title,b.id,"./#n=beat")}catch(e){}},()=>{});
+    if(savedOk&&signed())cli().from("beat_uses").insert({beat_id:b.id,user_id:UID}).then(r=>{if(r&&!r.error)try{window.pushPing&&pushPing(b.user_id,"beat",b.title,b.id,"./#n=beat")}catch(e){}},()=>{});
     msg(savedOk?tx("used")+" @"+(b.handle||""):t("notsaved"));if(typeof V!=="undefined"&&V.name==="web")render()}catch(e){msg(tx("fail"))}
 }
 const BMOODS=["dark","sad","chill","happy","hype","love","epic"];
@@ -11959,7 +11986,7 @@ Object.assign(A,{
   atgo:()=>atRun(),
   atcancel:()=>{AT.cancel=true},
   atdl:async()=>{if(AT.res)await saveFile(AT.res.name,AT.res.blob)},
-  atbeat:async()=>{if(!AT.res||!AT.buf)return;try{const ab=await AT.res.blob.arrayBuffer();const id=uid();const saved=await aput(id,ab);const b=AT.buf,an=await dtTodo(ab,AT.res.name,b);S.lib.push({id,folder:"",name:AT.res.name.replace(/\.[^.]+$/,""),...an,dur:b.duration,pk:mkPeaks(b).filter((_,i)=>i%5===0).map(v=>+v.toFixed(2)),video:false,mime:AT.res.blob.type,marks:[],color:"",created:Date.now()});save();msg(saved?t("atInLib"):t("notsaved"))}catch(e){msg(t("atErr"))}},
+  atbeat:async()=>{if(!AT.res||!AT.buf)return;try{const ab=await AT.res.blob.arrayBuffer();const id=uid();if(!await aput(id,ab)){msgErr(t("notsaved"),()=>A.atbeat(),t("retry"));return}const b=AT.buf,an=await dtTodo(ab,AT.res.name,b);S.lib.push({id,folder:"",name:AT.res.name.replace(/\.[^.]+$/,""),...an,dur:b.duration,pk:mkPeaks(b).filter((_,i)=>i%5===0).map(v=>+v.toFixed(2)),video:false,mime:AT.res.blob.type,marks:[],color:"",created:Date.now()});save();msg(t("atInLib"))}catch(e){msg(t("atErr"))}},
   atagain:()=>{if(AT.busy)return;AT.file=null;AT.buf=null;AT.res=null;AT.err="";AT.mp4=null;AT.mp4data=null;render()}
 });
 document.addEventListener("change",e=>{const x=e.target;if(!x.dataset)return;if(x.dataset.c==="atfile"){const f=x.files[0];x.value="";atPick(f,false)}else if(x.dataset.c==="atvfile"){const f=x.files[0];x.value="";atPick(f,true)}});
