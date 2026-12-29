@@ -5530,17 +5530,20 @@ html[data-barra] #bar#bar .nav .nb1:not(.nbme).on::before{opacity:0}
 html[data-barra] #bar#bar .nav .nb1{color:var(--bti)}html[data-barra] #bar#bar .nav .nb1>span{opacity:.86;text-shadow:var(--bts)}html[data-barra] #bar#bar .nav .nb1.on>span{opacity:1}
 html[data-barra]:not([data-barra="marfil"]) #bar#bar .nav .nb1.on>span{text-shadow:0 -1px .6px rgba(0,0,0,.55),0 0 9px rgba(255,190,110,.55)}
 /* luz ambiente del reproductor: hereda levemente el color de la barra. Nace abajo, donde está la barra, y se apaga sola hacia arriba */
-html[data-barra="terciopelo"]{--amb:226,26,30}
-html[data-barra="marfil"]{--amb:255,226,184}
-html[data-barra="grafito"]{--amb:164,172,198}
-html[data-barra="medianoche"]{--amb:30,84,238}
-html[data-barra="esmeralda"]{--amb:16,190,112}
-html[data-barra="cuero"]{--tela:url("./tex-telacuero-v1.webp");--sello:url("./tex-sellocuero-v1.webp");--lampara:url("./tex-lamparacuero-v1.webp");--telac:#4a2817;--amb:232,132,62;--ambo:.34}
-html[data-barra="piano"]{--tela:url("./tex-telapiano-v1.webp");--sello:url("./tex-sellopiano-v1.webp");--lampara:url("./tex-lamparapiano-v1.webp");--telac:#171412;--amb:255,236,212;--ambo:.17}
+html[data-barra="terciopelo"]{--luzbar:92,26,20}
+html[data-barra="marfil"]{--luzbar:70,58,42}
+html[data-barra="grafito"]{--luzbar:56,54,62}
+html[data-barra="medianoche"]{--luzbar:34,48,150}
+html[data-barra="esmeralda"]{--luzbar:24,76,44}
+html[data-barra="cuero"]{--tela:url("./tex-telacuero-v1.webp");--sello:url("./tex-sellocuero-v1.webp");--lampara:url("./tex-lamparacuero-v1.webp");--telac:#4a2817;--luzbar:86,48,22}
+html[data-barra="piano"]{--tela:url("./tex-telapiano-v1.webp");--sello:url("./tex-sellopiano-v1.webp");--lampara:url("./tex-lamparapiano-v1.webp");--telac:#171412;--luzbar:62,50,36}
 .lqamb{position:absolute;inset:0;z-index:-1;clip-path:inset(5.5px round 20.5px);pointer-events:none;opacity:0;transition:opacity .6s ease}
 /* la luz es una foto de estudio (4K) de ese mismo nogal alumbrado solo desde la barra: se engancha en la veta y en el barniz. La foto dice dónde da la luz; el color lo pone la tela */
-html[data-barra] .lqamb{opacity:var(--ambo,.42);background:rgb(var(--amb));-webkit-mask:url(./tex-luzbarra-v1.webp) 50% 100%/100% auto no-repeat;mask:url(./tex-luzbarra-v1.webp) 50% 100%/100% auto no-repeat}
-html[data-barra="marfil"]{--ambo:.3}html[data-barra="grafito"]{--ambo:.32}html[data-barra="medianoche"]{--ambo:.36}html[data-barra="terciopelo"]{--ambo:.3}html[data-barra="esmeralda"]{--ambo:.26}
+/* luz de verdad, no un velo: «color-dodge» multiplica la madera, así la veta sigue nítida. Abajo, el color de la barra (--luzbar); al subir, luz cálida */
+html[data-barra] .lqamb{opacity:1;mix-blend-mode:color-dodge;background:linear-gradient(0deg,rgb(var(--luzbar)) 6%,#482c14 58%);-webkit-mask:url(./tex-luzbarra-v1.webp) 50% 100%/100% auto no-repeat;mask:url(./tex-luzbarra-v1.webp) 50% 100%/100% auto no-repeat}
+/* un punto más oscuro en el centro: la tira de luz del medio manda */
+html[data-barra] .lqamb.som{mix-blend-mode:normal;-webkit-mask:none;mask:none;background:radial-gradient(104px 40px at 50% calc(100% - 13px),rgba(14,6,2,.32),rgba(14,6,2,.2) 36%,rgba(14,6,2,.06) 70%,transparent)}
+
 /* selector: cada muestra es un trozo real de la barra, a su tamaño, bajo el mismo cristal. La elegida lleva un filo de oro por dentro: nada cambia de tamaño */
 .brm>b{display:block}.brm>small{display:block;margin:3px 0 12px;color:var(--mut);font-size:.8rem;line-height:1.4}
 .brg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
