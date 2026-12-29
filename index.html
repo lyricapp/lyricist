@@ -2123,6 +2123,8 @@ function dlClean(X){const n=Date.now(),d=X.dl=X.dl||{};let ch=false;
     const keep=d[id]<0?-d[id]>=(e.ts||0):kd==="song"?(x.updated||0)>(e.ts||0):kd==="audio"?A("songs").some(g=>(g.beats||[]).includes(id)):A("songs").some(g=>g.folder===id);
     if(keep){d[e.id]=n;out.add(e.id)}else{X[LK[kd]]=L.filter(y=>y.id!==id);d[id]=n;e.ts=n}ch=true}));
   const keepT=A("trash").filter(e=>T.includes(e)&&!out.has(e.id));set("trash",keepT);
+  /* una toma borrada en un dispositivo no vuelve desde la copia de otro */
+  A("songs").forEach(g=>{if(g&&Array.isArray(g.takes)&&g.takes.some(k=>k&&d[k.id]>0)){g.takes=g.takes.filter(k=>!(k&&d[k.id]>0));ch=true}});
   /* referencias a cosas que ya no existen */
   A("songs").forEach(g=>{if(g.folder&&d[g.folder]>0){g.folder="";ch=true}if(Array.isArray(g.beats))g.beats.forEach((b,i)=>{if(b&&d[b]>0){g.beats[i]=null;ch=true}})});
   A("lib").forEach(l=>{if(l.folder&&d[l.folder]>0){l.folder="";ch=true}});
@@ -6399,9 +6401,9 @@ function restoreTrash(id){
   else if(it.kind==="folder"){S.folders.push(d);(it.songIds||[]).forEach(sid=>{const s=S.songs.find(x=>x.id===sid);if(s)s.folder=d.id})}
   else if(it.kind==="audio"){S.lib.push(d);(it.links||[]).forEach(([sid,sl])=>{const s=S.songs.find(x=>x.id===sid);if(s&&!s.beats[sl])s.beats[sl]=d.id})}
   else if(it.kind==="take"){
-    let s=S.songs.find(x=>x.id===it.songId);
+    let s=S.songs.find(x=>x.id===it.songId)||(window.PC&&PC.get&&PC.get(it.songId))||null;(S.dl=S.dl||{})[d.id]=-Date.now();
     if(!s){s={id:uid(),title:t("restored"),folder:"",color:"",beats:[null,null,null],sheets:[newSheet()],created:Date.now(),updated:Date.now()};S.songs.push(s)}
-    s.takes=s.takes||[];s.takes.splice(Math.min(it.idx||0,s.takes.length),0,d);s.updated=Date.now();
+    s.takes=s.takes||[];s.takes.splice(Math.min(it.idx||0,s.takes.length),0,d);s.updated=Date.now();if(s._pc&&window.pcSaveLocal)pcSaveLocal(s);
   }
   else if(it.kind==="sheet"&&window.PC&&PC.get(it.songId)&&PC.get(it.songId)._pc.status==="active"){const s=PC.get(it.songId);pcDeVuelta(s,d,Math.min(it.idx||0,s.sheets.length))}
   else if(it.kind==="sheet"){
@@ -6645,7 +6647,7 @@ location.reload()},
   tplay:id=>window.takePlay(id,false),
   tplayb:id=>window.takePlay(id,true),
   tbest:(id)=>{const s=song();(s.takes||[]).forEach(k=>k.chosen=k.id===id&&!k.chosen);touch();modal()},
-  tkdel:(id)=>{const s=song(),i=(s.takes||[]).findIndex(k=>k.id===id);if(i<0)return;if(TK.pid===id)stopTake();const k=s.takes.splice(i,1)[0],e=toTrash("take",k,{songId:s.id,idx:i});touch();render();msg(t("movedTrash"),()=>restoreTrash(e.id))},
+  tkdel:(id)=>{const s=song(),i=(s.takes||[]).findIndex(k=>k.id===id);if(i<0)return;if(TK.pid===id||TK.pb)stopTake();mqQuita(id);const k=s.takes.splice(i,1)[0],e=toTrash("take",k,{songId:s.id,idx:i});(S.dl=S.dl||{})[id]=Date.now();touch();if(s._pc)save();render();msg(t("movedTrash"),()=>restoreTrash(e.id))},
   expdf:()=>exAsk("expdf"),
   expb:(id,v)=>{const k=V.exk,l=S.lib.find(x=>x.id===v);V.modal=false;modal();exRun(k,l)},
   expzip:()=>exportZip(),
@@ -11867,17 +11869,18 @@ async function mqWork(j){
     if(old)old.pause();if(u)URL.revokeObjectURL(u);
     /* el mismo reproductor en cada cambio: el iPhone solo deja sonar solo al que ya se tocó */
     const au=old||new Audio();if(!old){MQ.au=au;mediaOwn(au,(song().title||t("maqT")));au._xt={name:t("maqT")+" · "+(song().title||""),cover:cov(song())};["play","pause","ended","timeupdate","loadedmetadata"].forEach(e=>au.addEventListener(e,mqTime))}
-    au._pk=MQ.pk;au.src=MQ.url;if(p&&p<m.duration)au.currentTime=p;if(on)au.play().catch(()=>{});
+    au._pk=MQ.pk;au._tk=[k.id].concat(tkCapas(k,MQ.beat).map(q=>q.id));au.src=MQ.url;if(p&&p<m.duration)au.currentTime=p;if(on)au.play().catch(()=>{});
     mqPaint();
     const mp=await atMp3(m,256);if(!ok())return;
     MQ.mp3=new Blob([mqTag(song().title||t("maqT"),S.artist.name||""),mp],{type:"audio/mpeg"});MQ.ph="ok";mqPaint();
   }catch(e){if(!ok()||(e&&e.message==="cancel"))return;console.error(e);MQ.ph="err";mqPaint()}
 }
+window.mqQuita=id=>{const a=MQ.au||XT;if(!a||!a._tk||!a._tk.includes(id))return;if(MQ.k)mqEnd();if(MQ.sig)MQ.sig()};
 const mqRun=ms=>{const j=++MQ.job;AT.cancel=true;clearTimeout(MQ.tm);MQ.tm=setTimeout(()=>{MQ.q=MQ.q.then(()=>mqWork(j)).catch(()=>{})},ms||0)};
 function mqEnd(){
   if(!MQ.k)return;MQ.job++;clearTimeout(MQ.tm);AT.cancel=true;const a=MQ.au;MQ.au=null;MQ.k=null;
   /* si está sonando, sigue en el reproductor aunque se cierre el panel */
-  if(a){const u=MQ.url,fin=()=>{MQ.sig=null;a.pause();a.removeAttribute("src");a.load();if(XT===a)xEnd();if(mOwn===a)mOwn=bel;if(u)URL.revokeObjectURL(u)};if(a.paused)fin();else{MQ.sig=fin;a.addEventListener("ended",()=>{if(MQ.sig===fin)fin()})}}
+  if(a){const u=MQ.url,fin=()=>{MQ.sig=null;a.pause();a.removeAttribute("src");a.load();if(XT===a)xEnd();if(mOwn===a)mOwn=bel;if(u)URL.revokeObjectURL(u)};if(a.paused)fin();else{MQ.sig=fin;/* al terminar o al pararla, el reproductor vuelve al beat */["ended","pause"].forEach(e=>a.addEventListener(e,()=>setTimeout(()=>{if(MQ.sig===fin&&a.paused)fin()})))}}
   else if(MQ.url)URL.revokeObjectURL(MQ.url);MQ.url="";MQ.wav=MQ.mp3=MQ.vb=MQ.bb=MQ.pk=null;MQ.ph="";
 }
 const mqTime=()=>{const a=MQ.au,r=$("#mqr");if(!a||!r)return;const p=a.currentTime||0,d=MQ.dur||1;if(!r._d)r.value=p;r.parentNode.style.setProperty("--p",(+r.value/d*100).toFixed(2)+"%");$("#mqt").textContent=fmt(+r.value)+" / "+fmt(d);

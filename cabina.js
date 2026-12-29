@@ -57,7 +57,7 @@ const esCual=mx=>ES.findIndex(e=>mx.f===e.f&&mx.rv===e.rv&&Math.abs(mx.rq-e.rq)<
 /* ---------- pantalla ---------- */
 const boton=()=>{const on=TK.rec||TK.cd;return `<button class="recb${on?" on":""}" data-a="rec" aria-label="${t(on?"stopRec":"rec")}">${on?'<i class="sq"></i>':ic("mic")}</button>`};
 const suena=k=>TK.pid===k.id&&TK.au&&!TK.au.paused&&!TK.busy;
-const oyeFila=(k,tx,wb)=>`<div class="zku"><span class="sm1"><b>${tx}</b><span class="mut">${esc(k.name)} · ${fmt(k.dur)}</span><span class="mut" data-tkp="${k.id}" role="status"${TK.busy&&TK.pid===k.id?"":" hidden"}>${gbx("prep")}</span></span><button class="ib${TK.pid===k.id&&TK.au?" on":""}" data-a="${wb?"tplayb":"tplay"}" data-id="${k.id}" aria-label="${tx}">${ic(suena(k)?"pause":wb?"wave":"play")}</button></div>`;
+const oyeFila=(k,tx,wb,del)=>`<div class="zku"><span class="sm1"><b>${tx}</b><span class="mut">${esc(k.name)} · ${fmt(k.dur)}</span><span class="mut" data-tkp="${k.id}" role="status"${TK.busy&&TK.pid===k.id?"":" hidden"}>${gbx("prep")}</span></span><button class="ib${TK.pid===k.id&&TK.au?" on":""}" data-a="${wb?"tplayb":"tplay"}" data-id="${k.id}" aria-label="${tx}">${ic(suena(k)?"pause":wb?"wave":"play")}</button>${del?`<button class="ib" data-a="tkdel" data-id="${k.id}" aria-label="${t("del")}">${ic("trash")}</button>`:""}</div>`;
 function hoja(m){const s=song();if(!s){V.modal=false;modal();return}
  if(C.sid!==s.id+"|"+(V.sheet|0)){C.sid=s.id+"|"+(V.sheet|0);C.sel=null;C.nu=null}
  const ts=s.takes||[],mx=MIX(),on=!!(TK.rec||TK.cd);let T=V.tkt;if(T!=="m"&&T!=="t"||on)T="g";V.tkt=T;
@@ -69,7 +69,7 @@ function hoja(m){const s=song();if(!s){V.modal=false;modal();return}
   +(C.op&&!on?`<div class="zko">${C.L.length?`<div class="mixr"><span class="mut">${x("ve")}</span>${seg("cbpas",[[2,x("v2")],[4,x("v4")],[8,x("v8")]],d.n)}</div>${d.m.length>1?`<button class="pill" data-a="cbolv">${x("re")}</button>`:""}`:""}${gbOpc()}<p class="mut hn">${t(TK.wb?"hintBeat":"hintAcap")}</p></div>`
   :`<div class="zkw"><div class="zkl" id="zkl" tabindex="-1">${R.map(q=>q.k==="b"?"<i></i>":q.k==="t"?`<small dir="auto">${esc(q.s)}</small>`:`<button dir="auto" data-a="cblin" data-v="${q.i}">${esc(q.s)}</button>`).join("")}</div></div>
   <p class="mut hn zkh" id="zkh">${C.L.length?x(vivo()?"tap2":"tap"):x("no")}</p>`
-  +(k&&!on?oyeFila(k,x("ul"),k.off!=null&&beatOk(s)):""))
+  +(k&&!on?oyeFila(k,x("ul"),k.off!=null&&beatOk(s),true):""))
   +`<div class="zkf">${gbNivel()}<div class="zkb"><span class="rtm" id="rtm">${TK.rec?fmt((performance.now()-TK.t0)/1000):"0:00"}</span>${boton()}${on?"<span></span>":`<button class="ib${C.op?" on":""}" data-a="cbop" aria-expanded="${C.op}" aria-label="${x("op")}">${ic("eq")}</button>`}</div></div>`}
  else if(T==="m"){const k=ts.find(q=>q.id===TK.pid&&TK.au)||ts.find(q=>q.id===C.nu)||ts.find(q=>q.chosen)||ts[ts.length-1];
   h=(k?oyeFila(k,x("oi"),k.off!=null?beatOk(s):true):`<p class="mut">${x("pr")}</p>`)

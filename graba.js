@@ -158,7 +158,9 @@ const SIL="data:audio/wav;base64,UklGRkQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAg
 const iconos=()=>{if(V.modal!=="takes")return;document.querySelectorAll('#modal [data-a="tplay"],#modal [data-a="tplayb"]').forEach(b=>{const w=b.dataset.a==="tplayb",y=TK.pid===b.dataset.id&&!!TK.pb===w,on=y&&TK.au&&!TK.au.paused&&!TK.busy;b.classList.toggle("on",!!y);const k=on?"pause":w?"wave":"play";if(b._k!==k){b._k=k;b.innerHTML=ic(k)}});
  document.querySelectorAll("#modal [data-tkp]").forEach(e=>e.hidden=!(TK.busy&&TK.pid===e.dataset.tkp))};
 window.tkIconos=iconos;
-const oye=au=>{["play","pause"].forEach(e=>au.addEventListener(e,()=>{if(TK.au===au)iconos()}));au.addEventListener("ended",()=>{if(TK.au===au&&!TK.busy){stopTake();iconos()}})};
+const oye=au=>{["play","pause"].forEach(e=>au.addEventListener(e,()=>{if(TK.au===au)iconos()}));au.addEventListener("ended",()=>{if(TK.au===au&&!TK.busy){stopTake();iconos()}});
+ /* con el panel ya cerrado, al pararla se suelta: el reproductor vuelve al beat */
+ au.addEventListener("pause",()=>setTimeout(()=>{if(TK.au===au&&au.paused&&!TK.busy&&!V.modal){stopTake();iconos();if(XT===au)xEnd()}},60))};
 const clv=k=>JSON.stringify([k.id,tkLat(k),k.rate,k.off,MIX(),S.eq,k.beat,tnDe(k.beat||curId),esPro(),curId,tkVoz(k),k.off==null?0:tkCapas(k,k.beat||curId).map(q=>[q.id,tkLat(q),tkVoz(q)])]);
 const beatDe=k=>{if(k.off==null)return"";const b=[k.beat,curId].concat((song()||{}).beats||[]).find(b=>b&&S.lib.some(l=>l.id===b));return b||""};
 async function mezcla(k,j){const key=clv(k);if(MZ.key===key&&MZ.url)return true;const ok=()=>j===MZ.job,b=beatDe(k),m=await tkMix(k,ok,{beat:b,part:"cut"});if(!m||!ok())return false;
