@@ -16,6 +16,8 @@ const P={
  t1:["Elige un beat","Pick a beat","选一个伴奏","اختر إيقاعًا","Pilih beat","Choisis un beat"],
  d1:["Escúchalos y quédate con el que te mueva la cabeza.","Listen and keep the one that makes you nod.","听一听，选那个让你点头的。","استمع واختر ما يحرّك رأسك.","Dengarkan dan ambil yang bikin kamu mengangguk.","Écoute-les et garde celui qui te fait bouger la tête."],
  el:["Elegir","Pick","选择","اختر","Pilih","Choisir"],mi:["Usar un beat mío","Use my own beat","使用我的伴奏","استخدم إيقاعي","Pakai beat-ku","Utiliser mon beat"],
+ ej:["Beat de ejemplo","Sample beat","示例伴奏","إيقاع تجريبي","Contoh beat","Beat d’exemple"],
+ us:["Beats de Lyricist. Úsalos gratis en tus canciones, también comercialmente.","Beats by Lyricist. Use them free in your songs, commercially too.","Lyricist 原创伴奏。可免费用于你的歌曲，包括商业用途。","إيقاعات من Lyricist. استخدمها مجانًا في أغانيك، حتى تجاريًا.","Beat milik Lyricist. Gratis untuk lagumu, juga untuk komersial.","Des beats de Lyricist. Utilise-les gratuitement dans tes chansons, même à des fins commerciales."],
  no:["No se pudo cargar el beat. Revisa la conexión.","The beat couldn’t load. Check your connection.","伴奏加载失败，请检查网络。","تعذّر تحميل الإيقاع. تحقق من الاتصال.","Beat gagal dimuat. Periksa koneksimu.","Le beat n’a pas pu se charger. Vérifie ta connexion."],
  t2:["Escribe cuatro versos","Write four lines","写四句歌词","اكتب أربعة أسطر","Tulis empat baris","Écris quatre vers"],
  d2:["Contesta con tus palabras. No hace falta que rime.","Answer in your own words. It doesn’t have to rhyme.","用自己的话回答，不必押韵。","أجب بكلماتك. لا يلزم أن تكون مقفّاة.","Jawab dengan kata-katamu. Tidak harus berima.","Réponds avec tes mots. Pas besoin que ça rime."],
@@ -31,12 +33,9 @@ const P={
  fi:["Ya tienes tu primera canción","You’ve got your first song","你的第一首歌完成了","أصبحت لديك أغنيتك الأولى","Lagu pertamamu sudah jadi","Tu as ta première chanson"],
  ab:["Abrir mi canción","Open my song","打开我的歌","افتح أغنيتي","Buka laguku","Ouvrir ma chanson"]};
 const li=()=>{const i=S.lang|0;return i>=0&&i<6?i:0},x=(k,n)=>{const q=P[k][li()];return n==null?q:q.replace("{n}",n)};
-/* beats propios, hechos para Lyricist. en: segundo en que entra la voz; n: pulsos por verso */
-const B=[
- {id:"luz",f:"prim-luz-v1.mp3",t:"Luz de calle",g:["R&B tranquilo","Slow R&B","慢板 R&B","آر أند بي هادئ","R&B santai","R&B posé"],bpm:84,key:"Am",n:8},
- {id:"neon",f:"prim-neon-v1.mp3",t:"Neón",g:["Trap","Trap","Trap","تراب","Trap","Trap"],bpm:130,key:"Fm",n:8},
- {id:"marea",f:"prim-marea-v1.mp3",t:"Marea",g:["Afro","Afro","Afro","أفرو","Afro","Afro"],bpm:100,key:"Gm",n:8},
- {id:"vinilo",f:"prim-vinilo-v1.mp3",t:"Vinilo",g:["Boom bap","Boom bap","Boom bap","بوم باب","Boom bap","Boom bap"],bpm:90,key:"Dm",n:8}];
+/* beats de ejemplo, hechos para Lyricist y libres de usar, también comercialmente. en: pulso en que entra la voz; n: pulsos por verso */
+const B=[["reggaeton",["Reggaetón","Reggaeton","雷鬼顿","ريغيتون","Reggaeton","Reggaeton"],94,"C",16],["hiphop",["Hip hop","Hip hop","嘻哈","هيب هوب","Hip hop","Hip-hop"],92,"F",16],["trap",["Trap","Trap","Trap","تراب","Trap","Trap"],132,"G",32],["afrobeat",["Afrobeat","Afrobeat","非洲节拍","أفروبيت","Afrobeat","Afrobeat"],104,"D",16]].map(([id,g,bpm,key,en])=>({id,f:"prim-"+id+"-v1.mp3",g,bpm,key,en,n:8}));
+const gn=b=>b.g[li()],nom=b=>x("ej")+" · "+gn(b);
 const G={on:"",p:0,au:null,b:"",job:0,ca:"",id:0};window.PRIM=G;
 const de=()=>S.songs.find(s=>s.id===(S.prim||{}).s),lin=s=>s.sheets[0].text.split("\n").map(q=>q.trim()).filter(q=>q&&!isTag(q)),beatDe=s=>(s.beats||[]).find(b=>b&&S.lib.some(l=>l.id===b));
 /* en qué paso va de verdad: se mira la canción, no lo que se apuntó */
@@ -46,7 +45,7 @@ const cab=(p,d)=>`<div class="uch"><div class="ucg" role="img" aria-label="${x("
 /* ---------- 1: el beat ---------- */
 const suelta=()=>{const a=G.au;G.au=null;G.b="";if(a){a.pause();if(XT===a)xEnd();a.removeAttribute("src");a.load()}};
 const iconos=()=>document.querySelectorAll("#modal [data-a=primoye]").forEach(b=>{const on=!!G.au&&G.b===b.dataset.v&&!G.au.paused;b.innerHTML=ic(on?"pause":"play");b.setAttribute("aria-pressed",on);b.closest(".ucb").classList.toggle("on",G.b===b.dataset.v)});
-const uno=()=>cab(1,x("d1"))+`<div class="ucl">${B.map(b=>`<div class="ucb"><button class="ib" data-a="primoye" data-v="${b.id}" aria-label="${t("play")||"▶"}: ${b.t}">${ic("play")}</button><span class="sm1"><b>${b.t}</b><span class="mut">${b.g[li()]} · ${b.bpm} BPM</span></span><button class="pill" data-a="primel" data-v="${b.id}"${G.ca?" disabled":""}>${G.ca===b.id?`<i class="ucw"></i>`:""}${x("el")}</button></div>`).join("")}</div><button class="pill ucm" data-a="primmio"${G.ca?" disabled":""}>${ic("plus")}${x("mi")}</button>`;
+const uno=()=>cab(1,x("d1"))+`<div class="ucl">${B.map(b=>`<div class="ucb"><button class="ib" data-a="primoye" data-v="${b.id}" aria-label="${t("play")||"▶"}: ${gn(b)}">${ic("play")}</button><span class="sm1"><b>${gn(b)}</b><span class="mut">${x("ej")} · ${b.bpm} BPM</span></span><button class="pill" data-a="primel" data-v="${b.id}"${G.ca?" disabled":""}>${G.ca===b.id?`<i class="ucw"></i>`:""}${x("el")}</button></div>`).join("")}</div><p class="ucn2">${x("us")}</p><button class="pill ucm" data-a="primmio"${G.ca?" disabled":""}>${ic("plus")}${x("mi")}</button>`;
 async function monta(l,n,en){const s=de()||{id:uid(),title:x("t"),folder:"",color:"",beats:[null,null,null],sheets:[newSheet()],created:Date.now(),updated:Date.now()};
  if(!S.songs.includes(s))S.songs.push(s);s.beats[0]=l.id;s.lt=s.lt||{};delete s.lt[l.id];if(n)s.lt[l.id]={n,m:[[0,en,""]]};
  S.prim={s:s.id};G.on=s.id;save();suelta();openSong(s.id);await loadTrack(l.id,true,false);G.p=2;V.modal="prim";modal();if(!loop){G.lp=1;setLoop(true)}try{start()}catch(e){}}
@@ -83,7 +82,7 @@ const m0=modal;modal=function(){m0.apply(this,arguments);if(V.modal!=="prim"){if
  /* desde Componer, el reproductor baja al sitio del menú: la hoja cabe entera */
  const n=V.modal==="prim"&&V.name!=="song",c=document.body.classList;if(n!==!!G.nn){G.nn=n;if(n)c.add("nonav");else if(V.name!=="song")c.remove("nonav");xSync()}};
 
-const abre=p=>{const s=de();G.on=s?s.id:"";if(p<3){G.p=p;V.modal="prim";modal()}else if(p===3){if(playing)pause();try{seekTo(0)}catch(e){}A.takes();const k=(s.takes||[]).slice(-1)[0];if(k){CAB.nu=k.id;modal()}}
+const abre=p=>{const s=de();G.on=s?s.id:"";if(p<3){G.p=p;V.modal="prim";modal()}else if(p===3){if(playing)pause();/* se empieza dos compases antes de la voz */const d=(s.lt||{})[curId],l=S.lib.find(q=>q.id===curId);try{seekTo(d&&d.m.length&&d.m[0][0]===0&&l&&l.bpm?Math.max(0,d.m[0][1]-8*60/l.bpm):0)}catch(e){}A.takes();const k=(s.takes||[]).slice(-1)[0];if(k){CAB.nu=k.id;modal()}}
  else{const k=[...s.takes].reverse().find(q=>q.off!=null||q.beat);A.clip(k.id)}};
 const nueva=()=>{G.on="";G.p=1;G.ca="";V.modal="prim";modal()};
 Object.assign(A,{
@@ -91,13 +90,13 @@ Object.assign(A,{
   openSong(s.id);const b=beatDe(s);if(curId!==b||!buf)await loadTrack(b,true,false);abre(p)},
  primx:()=>{(S.prim=S.prim||{}).x=Date.now();save();res()},
  primoye:(id,v)=>{const b=B.find(q=>q.id===v);if(G.b===v&&G.au){G.au.paused?G.au.play().catch(()=>{}):G.au.pause();return}suelta();
-  const a=new Audio("./"+b.f);G.au=a;G.b=v;mediaOwn(a,b.t);a._xt={name:b.t+" · Lyricist",bpm:b.bpm,key:b.key,cover:typeof LOGO!=="undefined"?LOGO:"icon-512.PNG"};
+  const a=new Audio("./"+b.f);G.au=a;G.b=v;mediaOwn(a,nom(b));a._xt={name:nom(b),bpm:b.bpm,key:b.key,cover:typeof LOGO!=="undefined"?LOGO:"icon-512.PNG"};
   a._step=d=>A.primoye("",B[(B.indexOf(b)+d+B.length)%B.length].id);["play","pause","ended"].forEach(e=>a.addEventListener(e,()=>{if(G.au===a)iconos()}));
   a.play().catch(e=>{if(G.au!==a||e&&e.name==="AbortError")return;suelta();iconos();msgErr(x("no"))});iconos()},
  primel:async(id,v)=>{if(G.ca)return;const b=B.find(q=>q.id===v),j=++G.job;if(G.au&&G.b!==v){suelta()}G.ca=v;modal();
   try{let l=S.lib.find(q=>q.credit&&q.credit.prim===v&&!MISS.has(q.id));if(!l||!await aget(l.id)){const r=await fetch("./"+b.f);if(!r.ok)throw 0;const ab=await r.arrayBuffer(),k=ab.slice(0),d=await decAudio(ab),n=uid();const ok=await aput(n,k);if(j!==G.job||V.modal!=="prim"){adel(n);G.ca="";return}
-    l={id:n,folder:"",name:b.t+" (prod. Lyricist)",bpm:b.bpm,key:b.key,dur:d.duration,pk:mkPeaks(d).filter((_,i)=>i%5===0).map(q=>+q.toFixed(2)),video:false,mime:"audio/mpeg",marks:[],color:"",created:Date.now(),credit:{by:"",name:"Lyricist",prim:v}};S.lib.push(l);if(!ok)msg(t("notsaved"))}
-   G.ca="";await monta(l,b.n,+(8*60/b.bpm).toFixed(2))}catch(e){console.warn("prim",e);G.ca="";if(V.modal==="prim")modal();msgErr(x("no"))}},
+    l={id:n,folder:"",name:nom(b)+" (prod. Lyricist)",bpm:b.bpm,key:b.key,dur:d.duration,pk:mkPeaks(d).filter((_,i)=>i%5===0).map(q=>+q.toFixed(2)),video:false,mime:"audio/mpeg",marks:[],color:"",created:Date.now(),credit:{by:"",name:"Lyricist",prim:v}};S.lib.push(l);if(!ok)msg(t("notsaved"))}
+   G.ca="";await monta(l,b.n,+(b.en*60/b.bpm).toFixed(2))}catch(e){console.warn("prim",e);G.ca="";if(V.modal==="prim")modal();msgErr(x("no"))}},
  primmio:()=>pickFile(ACCEPT,async f=>{const n=S.lib.length;suelta();G.ca="-";modal();await upload({target:{files:[f]}});G.ca="";if(S.lib.length>n&&V.modal==="prim")await monta(S.lib[S.lib.length-1],0,0);else if(V.modal==="prim")modal()}),
  primgraba:()=>{guarda();const v=val(),i=v.findIndex(q=>!q);if(i>=0){document.getElementById("prv"+i).focus();return}if(document.activeElement)document.activeElement.blur();save();render();abre(3)},
  primvid:(id,v)=>A.clip(v),
