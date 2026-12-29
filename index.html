@@ -7731,7 +7731,7 @@ lock:'<rect x="5.5" y="10.5" width="13" height="9.5" rx="2.2"/><path d="M8.5 10.
   try{
     const h=handle||"";
     try{window.blkSocial&&window.blkSocial(uid,h,nowBlocked)}catch(e){}
-    if(nowBlocked){
+    if(nowBlocked){try{expOlvida()}catch(e){}
       try{if(typeof EXC!=="undefined"&&EXC.list)EXC.list=EXC.list.filter(x=>x.user_id!==uid)}catch(e){}
       if(h){try{document.querySelectorAll('[data-h="'+h.replace(/"/g,"")+'"]').forEach(el=>{const c=el.closest(".bkx,.cmi,.exk,.exch")||el;if(c)c.remove()});
         const g=document.querySelector("#expres .exgrid");if(g&&!g.children.length){const r=document.getElementById("expres");if(r)r.innerHTML='<p class="mut pubmsg">'+px("noRes")+"</p>"}}catch(e){}}
@@ -8211,7 +8211,7 @@ nearOn:["Aparecer en Artistas cerca de ti","Appear in Artists near you","出现�
 needC:["Escribe tu ciudad en tu perfil público para ver quién está cerca","Write your city in your public profile to see who’s nearby","在公开主页填写城市,看看谁在附近","اكتب مدينتك في ملفك العام لترى من بالقرب","Tulis kotamu di profil publik untuk melihat siapa yang dekat","Écris ta ville sur ton profil public pour voir qui est près"],
 needPub:["Activa tu perfil público para aparecer y descubrir artistas cerca","Turn on your public profile to appear and find artists nearby","开启公开主页即可出现并发现附近的艺术家","فعّل ملفك العام لتظهر وتكتشف فنانين قريبين","Aktifkan profil publik untuk muncul dan menemukan artis di dekatmu","Active ton profil public pour apparaître et trouver des artistes près de toi"]};
 const ex=k=>{const a=EXX[k];if(!a)return k;const i=lng();return a[i>=0&&i<6?i:0]||a[0]};
-const EXC={t:0,list:null,col:null,rt:null,xt:0,sig:""};
+const EXC={t:0,list:null,col:null,rt:null,xt:0,sig:"",ok:false};
 const nrm=v=>String(v||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
 /* Las fotos de perfil van aparte: se guardan en el aparato y solo se vuelve a bajar la de quien ha cambiado su perfil. Vale para
    Explorar, la comunidad y las colaboraciones; solo entran perfiles públicos. Con «poda» (la lista de Explorar) sale de la copia
@@ -8275,6 +8275,7 @@ async function lisLoad(){
     for(const a of ks){const m=ok.has(a.path)&&krTm(a,a.path),d=m&&krDemo(m);if(!d)continue;let x=L.find(z=>z.user_id===a.user_id&&z.song_id===a.song_id);
       if(!x){const q=await c.from("public_songs").select("user_id,song_id,title,cover").eq("user_id",a.user_id).eq("song_id",a.song_id).maybeSingle();if(q.error||!q.data)continue;x=Object.assign(q.data,{k:[]});L.unshift(x)}
       x.k=["ly",...x.k];x.au={path:a.path,demo:d,style:a.style}}
+    try{await expProfiles()}catch(e){}
     const m=new Map((EXC.list||[]).map(x=>[x.user_id,x])),no=[...new Set(L.map(x=>x.user_id).filter(u=>!m.has(u)))];
     if(no.length){const q=await c.from("profiles").select("user_id,handle,name").in("user_id",no);(q.data||[]).forEach(x=>m.set(x.user_id,x))}
     LIS.l=L.map(x=>Object.assign(x,{p:m.get(x.user_id)})).filter(x=>x.p&&x.p.handle);LIS.t=Date.now()}catch(e){}
@@ -8304,25 +8305,35 @@ function lisBind(box){const l=lisList(),r=box.querySelector(".lisr");if(!r)retur
     if(x.au&&!b.dataset.dm){lisDemo(b,x);return}dmStop();lisReset(b);lisOpen(b,x)});
   r.addEventListener("scroll",()=>{const b=r.querySelector("[data-dm]");if(b&&!lisMid(r,b)){dmStop();lisReset(b)}},{passive:true})}
 function expFilter(list){const me=typeof UID!=="undefined"?UID:null;return (list||[]).filter(x=>x.user_id!==me&&x.account_type!=="listener"&&!BLK.has(x.user_id))}
-function expSig(all,colIds,rtIds){return all.map(x=>x.user_id+":"+(x.open_collab?1:0)+":"+(x.near_ok?1:0)+":"+(x.city||"")+":"+(x.roles||[]).join("/")).join(",")+"|"+[...colIds].sort().join(",")+"|"+(rtIds?[...rtIds].sort().join(","):"-")+"|"+(window.evSigPart?window.evSigPart():"")+"|"+lisSig()}
+function expSig(all,colIds,rtIds){const A0=S.artist||{};return [lng(),GUEST?1:0,A0.pub?1:0,A0.nearok?1:0,A0.genre,A0.infl,A0.city].join("~")+"|"+all.map(x=>x.user_id+":"+(x.updated_at||"")+":"+(x.open_collab?1:0)+":"+(x.near_ok?1:0)+":"+(x.city||"")+":"+(x.roles||[]).join("/")).join(",")+"|"+[...colIds].sort().join(",")+"|"+(rtIds?[...rtIds].sort().join(","):"-")+"|"+(window.evSigPart?window.evSigPart():"")+"|"+lisSig()}
+/* Todo lo de Explorar se pide a la vez y se pinta de una: nada entra después empujando lo que ya se ve. */
+let expD=null;
+const expDatos=()=>expD||(expD=(async()=>{const ev=(async()=>{try{if(window.evFetch)await window.evFetch()}catch(e){}})(),bl=(async()=>{try{await blkEnsure()}catch(e){}})();
+  await Promise.all([expProfiles(),expExtra(),lisLoad(),ev,bl]);EXC.ok=true;expGuarda()})().finally(()=>{expD=null}));
+/* La última vista queda en el aparato, junto a las fotos (que ya se guardaban): al volver se abre al momento y se pone al día
+   por detrás. Son solo datos públicos, sin la gente bloqueada, y caduca a los 7 días. */
+const expU=()=>"/_explorar?"+(typeof UID!=="undefined"&&UID||"-");let expC=null,expAt=0;
+async function expGuarda(){try{const g=window.__ev&&__ev.EV,u=expU(),sin=x=>{const y=Object.assign({},x);delete y.photo;return y},lis=x=>{const y=Object.assign({},x);y.p={user_id:x.user_id,handle:x.p.handle,name:x.p.name};return y};
+  const o={at:Date.now(),list:EXC.list.filter(x=>!BLK.has(x.user_id)).map(sin),col:[...(EXC.col||[])],rt:EXC.rt?[...EXC.rt]:null,lis:lisList().map(lis),ev:g?{l:g.list,p:g.listPais||"",any:g.any}:null};
+  expAt=o.at;const c=await caches.open("lyr-fotos");if(u===expU())await c.put(u,new Response(JSON.stringify(o),{headers:{"content-type":"application/json"}}))}catch(e){}}
+const expCopia=()=>expC||(expC=(async()=>{if(EXC.ok)return;const u=expU();try{const c=await caches.open("lyr-fotos"),[a,f]=await Promise.all([c.match(u),c.match("/_fotos-perfil")]);if(!a)return;const o=await a.json(),m=f?await f.json()||{}:{};
+  if(EXC.ok||u!==expU()||!o||!Array.isArray(o.list)||!(Date.now()-o.at<6048e5))return;
+  o.list.forEach(x=>{x.photo=Object.prototype.hasOwnProperty.call(m,x.user_id)?m[x.user_id].p||"":""});
+  if(!EXC.list)EXC.list=o.list;if(!EXC.col){EXC.col=new Set(o.col||[]);EXC.rt=o.rt?new Set(o.rt):null}if(!LIS.t)LIS.l=o.lis||[];
+  const g=window.__ev&&__ev.EV;if(g&&o.ev){if(!g.list&&o.ev.l){g.list=o.ev.l.filter(x=>Date.parse(x.termina_at)>Date.now());g.listPais=o.ev.p}if(g.any===null)g.any=o.ev.any}
+  expAt=o.at;EXC.ok=true}catch(e){}})());
+const expOlvida=window.expOlvida=()=>{expAt=0;try{caches.open("lyr-fotos").then(c=>c.delete(expU())).catch(()=>{})}catch(e){}};
 async function expRender(box){
-  const A0=S.artist||{};
   const keep=!!box.querySelector(".exs,.exstart");
-  const hasCache=!!EXC.list;
+  if(!EXC.ok)await expCopia();
+  const hasCache=EXC.ok,pinta=()=>{const all=expFilter(EXC.list),col=EXC.col||new Set(),sig=expSig(all,col,EXC.rt);
+    if(sig===EXC.sig&&box.querySelector(".exs,.exstart"))return;EXC.sig=sig;const ev=box.closest("#expv"),y=ev?ev.scrollTop:0;expBuild(box,all,col,EXC.rt);if(ev&&y)ev.scrollTop=y};
   /* Contenido ya conocido: se pinta al instante, sin estado de carga.
      El refresco de datos ocurre después, en silencio. */
-  if(hasCache)expBuild(box,expFilter(EXC.list),EXC.col||new Set(),EXC.rt);
+  if(hasCache)pinta();
   else if(!keep)box.innerHTML=`<p class="mut pubmsg">${px("loading")}</p>`;
   if(!cli()||!navigator.onLine){if(!hasCache&&!keep)box.innerHTML=`<p class="mut pubmsg">${px("offline")}</p>`;return}
-  try{
-    try{await blkEnsure()}catch(e){}
-    const evP=(async()=>{try{if(window.evFetch)await window.evFetch()}catch(e){}})();
-    const all=expFilter(await expProfiles());
-    const [ex2]=await Promise.all([expExtra(),lisLoad()]);
-    await evP;
-    const sig=expSig(all,ex2.col,ex2.rt);
-    if(sig!==EXC.sig){EXC.sig=sig;const y=box.closest("#expv")?box.closest("#expv").scrollTop:0;expBuild(box,all,ex2.col,ex2.rt);const ev=box.closest("#expv");if(ev&&y)ev.scrollTop=y}
-  }catch(e){if(!hasCache)box.innerHTML=`<p class="mut pubmsg">${px("fail")}</p>`}
+  try{await expDatos();pinta()}catch(e){if(!hasCache&&!keep)box.innerHTML=`<p class="mut pubmsg">${px("fail")}</p>`}
 }
 function expBuild(box,all,colIds,rtIds){
   const _sl={};box.querySelectorAll(".exs").forEach(sc=>{const r=sc.querySelector(".exr");if(r&&sc.dataset.k)_sl[sc.dataset.k]=r.scrollLeft});
@@ -8401,12 +8412,12 @@ function openExplore(){
       res.querySelectorAll(".exch").forEach(b=>b.onclick=()=>openPub(b.dataset.h,false))}catch(e){if(my===seq)res.innerHTML=`<p class="mut pubmsg">${px("fail")}</p>`}
   },280)});
   window._expRefresh=()=>{const sw=body.querySelector(".exsw");if(sw){const on=!!(S.artist||{}).nearok;sw.classList.toggle("on",on);sw.setAttribute("aria-checked",on?"true":"false")}
-    const y=el.scrollTop;EXC.t=LIS.t=0;Promise.resolve(expRender(body)).then(()=>{el.scrollTop=y})};
+    const y=el.scrollTop;Promise.resolve(expD).catch(()=>{}).then(()=>{EXC.t=LIS.t=0;return expRender(body)}).then(()=>{el.scrollTop=y})};
 }
 window.openExplore=openExplore;
-/* Explorar se adelanta para que abra al momento, pero solo a quien ya ha entrado: en la puerta no se pide nada */
-const expAdel=()=>{try{const g=document.getElementById("gate");if(document.hidden||(g&&!g.classList.contains("gone"))){setTimeout(expAdel,4000);return}if(cli()&&navigator.onLine&&!EXC.list)expProfiles().then(()=>expExtra()).catch(()=>{})}catch(e){}};
-setTimeout(expAdel,4000);
+/* Explorar se adelanta para que abra al momento (de la copia; solo se pide si falta o tiene más de 12 h), pero solo a quien ya ha entrado: en la puerta no se pide nada */
+const expAdel=()=>{try{const g=document.getElementById("gate");if(document.hidden||(g&&!g.classList.contains("gone"))){setTimeout(expAdel,4000);return}expCopia().then(()=>{if(cli()&&navigator.onLine&&Date.now()-expAt>432e5)return expDatos()}).catch(()=>{})}catch(e){}};
+setTimeout(expAdel,1500);
 async function fillSimilar(p,box){
   if(!box)return;try{const all=await expProfiles(),me=typeof UID!=="undefined"?UID:null;
     try{await blkEnsure()}catch(e){} const L0=all.filter(x=>x.user_id!==p.user_id&&x.user_id!==me&&!BLK.has(x.user_id)).map(x=>[x,simScore(p,x)]).filter(z=>z[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,12).map(z=>z[0]);
@@ -9692,12 +9703,14 @@ function adOffSave(){if(!adSigned())return;try{localStorage.setItem("lyricist_ad
 async function adLoad(){if(AD.busy||!adCli()||!navigator.onLine){adPaint();return}AD.busy=true;
   try{const now=new Date().toISOString();
     const r=await adCli().from("anuncios").select("id,titulo,texto,boton,destino,icono,empieza_at,termina_at,created_at").eq("activo",true).eq("estado","aprobado").lte("empieza_at",now).or("termina_at.is.null,termina_at.gt."+now).order("created_at",{ascending:false}).limit(5);
-    if(r.error)throw r.error;AD.list=r.data||[];AD.t=Date.now();
+    if(r.error)throw r.error;AD.list=r.data||[];AD.t=Date.now();try{localStorage.setItem("lyricist_ads_l",JSON.stringify({at:AD.t,l:AD.list}))}catch(e){}
   }catch(e){if(!AD.list)AD.list=[]}
   AD.busy=false;adPaint()}
 function waPaint(){const w=document.getElementById("expwa");if(!w||w.firstChild)return;
   w.innerHTML=`<a class="adwa" href="https://whatsapp.com/channel/0029Vb9S7jz4Y9lktAskFi2Y" target="_blank" rel="noopener"><span class="adhs">${ic("wa")}</span><span class="sm1"><b>${esc(adx("waT"))}</b><p>${esc(adx("waD"))}</p></span>${ic("next","flip")}</a>`}
 function adPaint(){waPaint();const slot=document.getElementById("expad");if(!slot)return;adOffLoad();
+  /* mientras llega la lista se enseña la última, para que el anuncio no entre después empujando lo de abajo */
+  if(!AD.list)try{const o=JSON.parse(localStorage.getItem("lyricist_ads_l"));if(o&&Array.isArray(o.l)&&Date.now()-o.at<6048e5)AD.list=o.l.filter(a=>!a.termina_at||Date.parse(a.termina_at)>Date.now())}catch(e){}
   const ad=(AD.list||[]).find(a=>!adFuera(a.id));
   if(!ad){if(slot.innerHTML)slot.innerHTML="";return}
   const cur=slot.querySelector(".adcard");

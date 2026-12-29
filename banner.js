@@ -46,13 +46,15 @@ const llama=async b=>{const c=window.lyricSB;if(!c)throw Error("sb");const r=awa
 /* ---- Explorar ---- */
 /* anuncios fijos: no se pueden cerrar. Si hay varios, cada entrada en Explorar enseña el siguiente, empezando por el más nuevo */
 const B={l:null,t:0,b:0,n:-1};let io=null;try{localStorage.removeItem("lyricist_ban_off")}catch(e){}
+/* la última lista guarda el sitio mientras llega la nueva. Los enlaces valen un día largo: pasadas 20 h solo queda el hueco */
+try{const o=JSON.parse(localStorage.getItem("lyricist_ban_l")),e=o?Date.now()-o.at:1/0;if(e<6048e5&&Array.isArray(o.l))B.l=e<72e6?o.l:o.l.map(x=>({...x,video:"",poster:""}))}catch(e){}
 const quieto=()=>matchMedia("(prefers-reduced-motion:reduce)").matches||!!(navigator.connection&&navigator.connection.saveData);
 /* una sola pieza, la misma en Explorar y en la vista previa */
 function pieza(x){const e=document.createElement("div");e.className="banv";e.setAttribute("role","group");e.setAttribute("aria-label",x.titulo||"");
  e.innerHTML=`<div class="banm"><img alt="" draggable="false"><video muted loop playsinline webkit-playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div><button class="banp" aria-label="${esc(t("pl"))}">${I.pl}</button>${x.boton&&x.destino?`<button class="bang"><span dir="auto">${esc(x.boton)}</span>${ic("next","flip")}</button>`:""}${x.sonido?`<button class="bans" aria-pressed="false" aria-label="${esc(t("son"))}">${I.sil}</button>`:""}`;
- const v=e.querySelector("video"),im=e.querySelector("img"),pb=e.querySelector(".banp"),sb=e.querySelector(".bans");v.muted=true;im.src=x.poster||"";
+ const v=e.querySelector("video"),im=e.querySelector("img"),pb=e.querySelector(".banp"),sb=e.querySelector(".bans");v.muted=true;if(x.poster)im.src=x.poster;else im.remove();
  let ve=false,manual=false;const calla=()=>{v.muted=true;if(sb){sb.innerHTML=I.sil;sb.setAttribute("aria-pressed","false");sb.setAttribute("aria-label",t("son"))}};
- const va=()=>{if(!ve||document.hidden||(quieto()&&!manual))return;if(!v.src)v.src=x.video;const p=v.play();p&&p.catch(()=>{if(v.paused&&ve)e.classList.add("para")})},para=()=>{v.pause();calla()};
+ const va=()=>{if(!ve||!x.video||document.hidden||(quieto()&&!manual))return;if(!v.src)v.src=x.video;const p=v.play();p&&p.catch(()=>{if(v.paused&&ve)e.classList.add("para")})},para=()=>{v.pause();calla()};
  v.addEventListener("playing",()=>{e.classList.add("va");e.classList.remove("para")});v.addEventListener("timeupdate",()=>{if(!v.muted&&playing)calla()});v.addEventListener("error",()=>{if(v.src){e.classList.remove("va");e.classList.add("mal")}});
  im.addEventListener("error",()=>im.remove());if(quieto())e.classList.add("para");
  pb.onclick=()=>{manual=true;va()};
@@ -61,10 +63,10 @@ function pieza(x){const e=document.createElement("div");e.className="banv";e.set
 document.addEventListener("visibilitychange",()=>document.querySelectorAll(".banv").forEach(e=>{if(document.hidden)e.querySelector("video").pause(),e._calla();else e._ver&&e.dataset.ve==="1"&&e._ver(true)}));
 function mira(e){if(!io)io=new IntersectionObserver(a=>a.forEach(z=>{const s=z.isIntersecting&&z.intersectionRatio>=.55;if((z.target.dataset.ve==="1")!==s){z.target.dataset.ve=s?"1":"";z.target._ver(s)}}),{threshold:[0,.55]});io.observe(e)}
 function pinta(){const h=$id("expvid");if(!h)return;const l=B.l||[],x=l[Math.max(0,B.n)%(l.length||1)],c=h.firstElementChild;
- if(!x){h.innerHTML="";return}if(c&&c.dataset.id===x.id)return;
- h.innerHTML="";const e=pieza(x);e.dataset.id=x.id;h.append(e);mira(e);
+ if(!x){h.innerHTML="";return}if(c&&c.dataset.id===x.id&&(c._p||!x.poster))return;
+ h.innerHTML="";const e=pieza(x);e.dataset.id=x.id;e._p=x.poster;h.append(e);mira(e);
  const g=e.querySelector(".bang");if(g)g.onclick=()=>adGo(x);}
-async function carga(){B.n++;pinta();if(B.b||Date.now()-B.t<6e5||!navigator.onLine)return;B.b=1;try{B.l=(await llama({accion:"activos"})).lista||[];B.t=Date.now()}catch(e){B.t=Date.now()-54e4}B.b=0;pinta()}
+async function carga(){B.n++;pinta();if(B.b||Date.now()-B.t<6e5||!navigator.onLine)return;B.b=1;try{B.l=(await llama({accion:"activos"})).lista||[];B.t=Date.now();try{localStorage.setItem("lyricist_ban_l",JSON.stringify({at:B.t,l:B.l}))}catch(e){}}catch(e){B.t=Date.now()-54e4}B.b=0;pinta()}
 
 /* ---- Ajustes > Anuncios ---- */
 const P={f:null,url:"",poster:null,purl:"",seg:0,son:false,ed:null,l:null,on:true,sube:0};
