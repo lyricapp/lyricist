@@ -80,15 +80,19 @@ if(GUEST)try{if(!localStorage.getItem("lyricist-guest"))histBorra("")}catch(e){}
 /* ---------- colaboración: quién ha escrito cada parte ----------
    Una franja en el borde derecho, fuera del texto, con la foto o la inicial donde empieza cada tramo. */
 const ME={},memo=id=>ME[id]||(ME[id]=new Map());letra.memo=memo;
+/* una letra por línea (vacía si aún no se sabe) y la cara, el nombre y el color de cada persona: para la franja de la hoja y para el Atril */
+window.autDe=(s,sh,tx)=>{const z=pcBase(s,sh),yo=pcYo(s);return z?autores(z.text,z.au,tx,yo,memo(sh.id)):s._b?tx.split("\n").map(l=>l.trim()?yo:"-").join(""):""};
+window.autCara=(s,q)=>{const mi=q===pcYo(s),p=mi?S.artist||{}:pcPor(s,q),nm=mi?tx1("tu"):pcNm(p),f=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.photo||"")?p.photo:"";
+ return{mi,nm,k:q+"|"+nm+"|"+f.length+"|"+(p.name||""),col:pcColor(s,q),av:()=>avIn(f,p.name||p.handle||nm,ic("user"))}};
 window.autUI=()=>{const s=song(),g=$("#aut"),ta=$("#ta");if(!g||!ta||!s||!s._pc)return;
- const sh=sheet(),tx=ta.textContent,z=pcBase(s,sh),yo=pcYo(s),au=z?autores(z.text,z.au,tx,yo,memo(sh.id)):s._b?tx.split("\n").map(l=>l.trim()?yo:"-").join(""):"";
+ const sh=sheet(),tx=ta.textContent,au=autDe(s,sh,tx);
  const T=tx.split("\n"),J=[];let o=0,u=null;T.forEach((l,i)=>{const a=o,e=l.trimEnd().length,m=l.length-l.trimStart().length;o+=l.length+1;if(!e||isTag(l))return;if(u&&u.q===au[i]){u.z=[a+m,a+e];return}J.push(u={q:au[i],a:[a+m,a+e],z:[a+m,a+e]})});
  const R=mkReader(ta),oy=ta.offsetTop,F=J.filter(x=>x.q&&x.q!=="-"),N=g.children;
  const P=F.map(x=>{if(x.z[1]>R.len)return null;const c=R.rects(x.a[0],x.a[1])[0],d=R.rects(x.z[0],x.z[1]).pop();return c&&d?[c.c+oy-9,d.c+oy+9]:null});
  while(N.length>F.length)g.lastChild.remove();
  F.forEach((x,i)=>{const y=P[i];let b=N[i];if(!b){b=document.createElement("button");b.type="button";b.tabIndex=-1;b.dataset.a="pcaut";g.appendChild(b)}if(!y){b.hidden=true;return}b.hidden=false;
-  const mi=x.q===yo,p=mi?S.artist||{}:pcPor(s,x.q),nm=mi?tx1("tu"):pcNm(p),f=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.photo||"")?p.photo:"",k=x.q+"|"+nm+"|"+f.length+"|"+(p.name||"");
-  if(b._k!==k){b._k=k;b.className=mi?"yo":"";b.dataset.v=nm;b.style.setProperty("--q",pcColor(s,x.q));b.setAttribute("aria-label",nm);b.innerHTML="<i>"+avIn(f,p.name||p.handle||nm,ic("user"))+"</i>"}
+  const c=autCara(s,x.q);
+  if(b._k!==c.k){b._k=c.k;b.className=c.mi?"yo":"";b.dataset.v=c.nm;b.style.setProperty("--q",c.col);b.setAttribute("aria-label",c.nm);b.innerHTML="<i>"+c.av()+"</i>"}
   const t=y[0].toFixed(1),h=Math.max(18,y[1]-y[0]).toFixed(1);if(b._t!==t){b._t=t;b.style.transform="translateY("+t+"px)"}if(b._h!==h){b._h=h;b.style.height=h+"px"}})};
 const tx1=k=>tx(k);
 
