@@ -3123,8 +3123,9 @@ function clamp(){if(bAnim||dr)return;const r=plBox();pl.style.left=Math.min(Math
 function fit(){
   const rt=document.documentElement.style,nv=$("#bar").offsetHeight,dock=!pl.hidden&&S.dock&&!S.bub,ph=dock?pl.offsetHeight:0;
   if(!fit._ro&&window.ResizeObserver){fit._ro=1;let lph=-1;try{new ResizeObserver(()=>{const h=(!pl.hidden&&S.dock&&!S.bub)?pl.offsetHeight:0;if(Math.abs(h-lph)>1){lph=h;fit()}}).observe(pl)}catch(e){}}
-  rt.setProperty("--nv",$("#bar").getBoundingClientRect().height+"px");rt.setProperty("--pd",ph+"px");
-  $("#app").style.paddingBottom=(nv+ph+14)+"px";try{grpFit()}catch(e){}try{const dv=document.querySelector(".dispv");if(dv){const top=dv.getBoundingClientRect().top+scrollY;const mh=Math.max(0,Math.round((window.__fullH?__fullH():innerHeight)-top-nv-ph-14));if(Math.abs((parseFloat(dv.style.minHeight)||0)-mh)>1)dv.style.minHeight=mh+"px"}}catch(e){}
+  /* --pd lo pone quien envuelve a fit (la pieza): escribirlo también aquí lo cambiaba y descambiaba, y cada vez se recalculaba la app entera */
+  {const v=$("#bar").getBoundingClientRect().height+"px";if(fit.$nv!==v||!rt.getPropertyValue("--nv")){fit.$nv=v;rt.setProperty("--nv",v)}if(!fit.$lq){rt.setProperty("--pd",ph+"px");$("#app").style.paddingBottom=(nv+ph+14)+"px"}}
+  try{grpFit()}catch(e){}try{const dv=document.querySelector(".dispv");if(dv){const top=dv.getBoundingClientRect().top+scrollY;const mh=Math.max(0,Math.round((window.__fullH?__fullH():innerHeight)-top-nv-ph-14));if(Math.abs((parseFloat(dv.style.minHeight)||0)-mh)>1)dv.style.minHeight=mh+"px"}}catch(e){}
   if(!pl.hidden&&!S.bub&&!S.dock&&pl.style.left)clamp();
   if(!pl.hidden&&S.bub)bubPlace(false);
 }
@@ -6503,7 +6504,9 @@ function render(){setTimeout(stqFill,0);
   catch(err){console.error(err)}finally{RR=0}
   if(RQ){RQ=0;render()}
 }
-function openSong(id){if(V.name!=="song"){V.ret=V.name;V._sy=window.scrollY||0}V.name="song";V.id=id;V.sheet=0;V.open=null;V.menu=false;V.info=false;V.pn="";render();scrollTo(0,0);if(!curId){const b=song().beats.find(Boolean);if(b)loadTrack(b)}}
+function openSong(id){if(V.name!=="song"){V.ret=V.name;V._sy=window.scrollY||0}V.name="song";V.id=id;V.sheet=0;V.open=null;V.menu=false;V.info=false;V.pn="";render();scrollTo(0,0);
+  /* primero se ve la hoja; el beat se carga en cuanto está pintada */
+  if(!curId)setTimeout(()=>{if(curId||V.name!=="song"||V.id!==id)return;const b=song().beats.find(Boolean);if(b)loadTrack(b)},40)}
 
 /* ---------- Acciones ---------- */
 const A={
@@ -10090,8 +10093,12 @@ const signed=()=>typeof UID!=="undefined"&&UID&&typeof NSX!=="undefined"&&NSX!==
 const me=()=>{const a=S.artist||{};return {name:String(a.name||"").trim().slice(0,60)||null,handle:String(a.handle||"").toLowerCase().replace(/^@/,"").replace(/[^a-z0-9._-]/g,"").slice(0,30)||null}};
 const errMsg=e=>{const m=String((e&&e.message)||e||"");return /not_your_turn/.test(m)?ix("turn"):/chain_full/.test(m)?ix("full"):/chain_closed|request_closed/.test(m)?ix("closed"):/duplicate|23505/.test(m)||(e&&e.code==="23505")?ix("already"):/row-level security|own_request/.test(m)?ix("signIn"):ix("fail")};
 const IX={t:0,busy:false,chains:[],reqs:[],notes:{},notices:[],draft:{},cf:null,pend:{},showArch:false};
+/* lo que llega de la red solo repinta el Perfil si trae algo distinto, una vez para todo lo que llegue junto, y nunca con un dedo
+   puesto ni a mitad de una palabra. Antes la primera entrada lo construía tres veces seguidas. */
+let rpT=0;const repPerfil=window.repPerfil=()=>{clearTimeout(rpT);rpT=setTimeout(()=>{if(V.name!=="artist")return;const a=document.activeElement;
+  if(ACT.size||performance.now()-actT<250||a&&a.matches("input:not([type=checkbox]),textarea")&&a.closest("#app")){repPerfil();return}render()},90)};
 async function ixLoad(force){
-  if(!signed()||!cli()||!navigator.onLine||IX.busy)return;if(!force&&Date.now()-IX.t<60000)return;IX.busy=true;
+  if(!signed()||!cli()||!navigator.onLine||IX.busy)return;if(!force&&Date.now()-IX.t<60000)return;IX.busy=true;const fir=()=>JSON.stringify([IX.chains,IX.reqs,IX.notices]),f0=fir();
   try{const c=cli();const [r1,r2,r3]=await Promise.all([
       c.from("chains").select("id,title,closed,created_at,chain_verses(count)").eq("user_id",UID).order("created_at",{ascending:false}).limit(30),
       c.from("opinion_requests").select("id,song_title,section,excerpt,open,expires_at,created_at,opinion_notes(id,name,handle,note,created_at)").eq("user_id",UID).order("created_at",{ascending:false}).limit(20),
@@ -10099,7 +10106,7 @@ async function ixLoad(force){
     IX.chains=r1.data||[];IX.reqs=r2.data||[];IX.notices=r3.data||[];IX.t=Date.now();
     /* Archivados antiguos guardados solo en el dispositivo: se suben a la columna archived */
     try{const ar0=notArchSet();const legacy=IX.notices.filter(n=>!n.archived&&ar0.has(n.id));if(legacy.length){legacy.forEach(n=>n.archived=true);c.from("notices").update({archived:true}).in("id",legacy.map(n=>n.id)).eq("user_id",UID).then(()=>{},()=>{})}}catch(e){}}catch(e){}
-  IX.busy=false;try{window.lyricBellUI&&lyricBellUI()}catch(e){}if(typeof V!=="undefined"&&V.name==="artist")render();
+  IX.busy=false;try{window.lyricBellUI&&lyricBellUI()}catch(e){}if(typeof V!=="undefined"&&V.name==="artist"){if(force)render();else if(fir()!==f0)repPerfil()}
 }
 window.ixLoad=ixLoad;
 try{P.arch='<path d="M4 13h4l1.5 2h5L16 13h4v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M12 3v8M8.5 7.5L12 11l3.5-3.5"/>'}catch(e){}
@@ -10505,14 +10512,14 @@ const todayStr=()=>new Date().toISOString().slice(0,10);
 const wordToday=()=>{const l=WORDS[LCX[S.lang|0]]||WORDS.es;return l[(dayIdx()*7+3)%l.length]};
 const X={t:0,busy:false,words:[],duels:[],colls:[],ment:[],draft:{},cf:null};
 async function xLoad(force){
-  if(!signed()||!cli()||!navigator.onLine||X.busy)return;if(!force&&Date.now()-X.t<60000)return;X.busy=true;
+  if(!signed()||!cli()||!navigator.onLine||X.busy)return;if(!force&&Date.now()-X.t<60000)return;X.busy=true;const fir=()=>JSON.stringify([X.words,X.duels,X.colls,X.ment]),f0=fir();
   try{const c=cli(),d=todayStr();const [r1,r2,r3,r4]=await Promise.all([
       c.from("word_bars").select("id,user_id,name,handle,word,bars,created_at").eq("day",d).order("created_at",{ascending:false}).limit(30),
       c.from("duels").select("id,challenger,ch_name,ch_handle,opponent,op_name,op_handle,title,status,ends_at,created_at").or(`challenger.eq.${UID},opponent.eq.${UID}`).order("created_at",{ascending:false}).limit(20),
       c.from("collections").select("id,title,is_public,created_at,collection_items(count)").eq("user_id",UID).order("created_at",{ascending:false}).limit(30),
       c.from("opinion_requests").select("id,user_id,song_title,section,excerpt,created_at,opinion_notes(id,user_id)").eq("mentor_id",UID).eq("open",true).order("created_at",{ascending:false}).limit(20)]);
     X.words=r1.data||[];X.duels=r2.data||[];X.colls=r3.data||[];X.ment=r4.data||[];X.t=Date.now()}catch(e){X.t=Date.now()-3e4/* sin esto, un error repintaba el perfil en bucle */}
-  X.busy=false;if(typeof V!=="undefined"&&V.name==="artist")render();
+  X.busy=false;if(typeof V!=="undefined"&&V.name==="artist"){if(force)render();else if(fir()!==f0)repPerfil()}
 }
 const duelState=d=>d.status==="pending"?tx("pending"):d.status==="declined"?tx("declined"):(new Date(d.ends_at)>new Date()?tx("endsIn")+" "+Math.max(1,Math.ceil((new Date(d.ends_at)-Date.now())/3.6e6))+" "+tx("h"):tx("finished"));
 const dIn=(k,ph,rows,max)=>rows?`<textarea class="nt" data-x2="${k}" rows="${rows}" maxlength="${max}" placeholder="${E(ph)}">${E(X.draft[k]||"")}</textarea>`:`<label class="fl"><input data-x2="${k}" maxlength="${max}" placeholder="${E(ph)}" value="${E(X.draft[k]||"")}"></label>`;
@@ -10754,7 +10761,7 @@ const meIc=()=>`<i class="nbav">${avIn((S.artist||{}).photo,(S.artist||{}).name|
 /* Cada botón tiene su lamparita detrás del cristal. Al cambiar de sección una se apaga despacio y la otra se enciende: la luz no viaja
    y solo cambia de opacidad, que es lo más barato de pintar */
 function placeLit(){const nav=document.querySelector("#bar .nav");if(!nav)return;
-  nav.querySelectorAll(".nlit").forEach(l=>{const b=nav.querySelector(`.nb1[data-v="${l.dataset.l}"]`);if(!b)return;const x=b.offsetLeft+b.offsetWidth/2;if(x&&l._x!==x){l._x=x;l.style.left=x+"px";{const i=b.querySelector("svg,.nbav"),q=i&&i.getBoundingClientRect(),z=b.getBoundingClientRect();if(q&&q.height){l.style.setProperty("--lb",(nav.offsetHeight-b.offsetTop-(q.top-z.top)-q.height/2-66).toFixed(2)+"px");b.style.setProperty("--icy",(q.top-z.top).toFixed(2)+"px");b.style.setProperty("--ich",q.height.toFixed(2)+"px")}}}l.classList.toggle("luce",b.classList.contains("on"))})}
+  nav.querySelectorAll(".nlit").forEach(l=>{const b=nav.querySelector(`.nb1[data-v="${l.dataset.l}"]`);if(!b)return;const k=innerWidth+"|"+innerHeight+document.documentElement.lang+document.documentElement.dir+(document.fonts?document.fonts.status:""),x=l._k===k&&l._b===b?l._x:b.offsetLeft+b.offsetWidth/2;if(x){l._k=k;l._b=b}if(x&&(l._x!==x||b._l!==l)){l._x=x;b._l=l;l.style.left=x+"px";{const i=b.querySelector("svg,.nbav"),q=i&&i.getBoundingClientRect(),z=b.getBoundingClientRect();if(q&&q.height){l.style.setProperty("--lb",(nav.offsetHeight-b.offsetTop-(q.top-z.top)-q.height/2-66).toFixed(2)+"px");b.style.setProperty("--icy",(q.top-z.top).toFixed(2)+"px");b.style.setProperty("--ich",q.height.toFixed(2)+"px")}}}l.classList.toggle("luce",b.classList.contains("on"))})}
 addEventListener("resize",placeLit);
 /* Explorar como pestaña: la barra queda por encima del explorador */
 const sync=()=>{const on=expOpen()&&!document.querySelector(OVL);const was=document.body.classList.contains("exon");document.body.classList.toggle("exon",on);if(on!==was||expOpen()!==sync.e){sync.e=expOpen();if(V.name!=="song")bar()}};
@@ -15341,13 +15348,18 @@ let sink=null,rise=null;const PS={nn:null,top:0,vis:false},glide=()=>{const nn=d
     const d=a0-top();if(vis&&Math.abs(d)>1)pl.animate([{transform:`translateY(${d}px)`},{transform:"none"}],{duration:420,easing:"cubic-bezier(.33,0,.18,1)"})}
   PS.vis=vis;if(vis)PS.top=top()};
 /* espacio que ocupa la pieza: la app lo lee en --pd para no tapar nada */
-{const f0=fit;fit=function(){f0.apply(this,arguments);const kb=document.documentElement.classList.contains("kbup")||document.body.classList.contains("kbo")||document.body.classList.contains("lkb-on")||document.body.classList.contains("lkb-field");const shown=!pl.hidden&&pl.getClientRects().length>0&&(kb||document.body.classList.contains("lqhid")||getComputedStyle(pl).visibility!=="hidden");document.body.classList.toggle("lqon",shown);if(!shown){document.body.classList.remove("lqrest","lqhid","lqtabon");return}
-  const rt={setProperty(k,v){if(fit["$"+k]!==v){fit["$"+k]=v;document.documentElement.style.setProperty(k,v)}}},bar=$("#bar"),nv=bar.offsetHeight,ph=box.offsetHeight||140,nav=bar.querySelector(".nav"),free=document.body.classList.contains("nonav")||!nav||nv<30;
+{const f0=fit;fit=function(){const B=document.body,C=B.classList,cl=(k,v)=>{if(C.contains(k)!==v)C.toggle(k,v)};
+  /* medir todo → escribir todo: alternarlo hacía recalcular la pantalla entera tres veces por cada canción que se abría */
+  const kb=document.documentElement.classList.contains("kbup")||C.contains("kbo")||C.contains("lkb-on")||C.contains("lkb-field"),bar=$("#bar"),nv=bar.offsetHeight,nav=bar.querySelector(".nav"),free=C.contains("nonav")||!nav||nv<30;
+  const shown=!pl.hidden&&pl.getClientRects().length>0&&(kb||C.contains("lqhid")||getComputedStyle(pl).visibility!=="hidden"),ph=shown&&box.offsetHeight||140,pb=shown&&!free?parseFloat(getComputedStyle(bar).paddingBottom)||0:0,d0=!pl.hidden&&S.dock&&!S.bub?pl.offsetHeight:0;
+  fit.$lq=1;f0.apply(this,arguments);
+  const rt={setProperty(k,v){if(fit["$"+k]!==v){fit["$"+k]=v;document.documentElement.style.setProperty(k,v)}}},pad=v=>{const a=$("#app").style;if(a.paddingBottom!==v+"px")a.paddingBottom=v+"px"};
+  cl("lqon",shown);if(!shown){C.remove("lqrest","lqhid","lqtabon");rt.setProperty("--pd",d0+"px");pad(nv+d0+14);return}
   if(tab.parentNode!==bar)bar.append(tab);
-  const hid=!!S.phid&&!free;if(!hmv||free){document.body.classList.toggle("lqhid",hid);document.body.classList.toggle("lqtabon",hid)}
-  document.body.classList.toggle("lqrest",!!S.prest&&!free&&!hid);rt.setProperty("--ph",ph+"px");if(free){rt.setProperty("--pd",ph+"px");return}
-  const pb=parseFloat(getComputedStyle(bar).paddingBottom)||0;rt.setProperty("--lqb",pb+"px");
-  const occ=hid?nv:nv+ph-18;rt.setProperty("--pd",Math.max(0,occ-nv)+"px");$("#app").style.paddingBottom=(occ+14)+"px"};
+  const hid=!!S.phid&&!free;if(!hmv||free){cl("lqhid",hid);cl("lqtabon",hid)}
+  cl("lqrest",!!S.prest&&!free&&!hid);rt.setProperty("--ph",ph+"px");if(free){rt.setProperty("--pd",ph+"px");pad(nv+d0+14);return}
+  rt.setProperty("--lqb",pb+"px");
+  const occ=hid?nv:nv+ph-18;rt.setProperty("--pd",Math.max(0,occ-nv)+"px");pad(occ+14)};
  const f1=fit;fit=function(){f1.apply(this,arguments);try{glide()}catch(e){}}}
 /* deslizar: abajo la tapa cierra sobre la barra, arriba la descubre.
    Al soltar corre hasta el tope más cercano, sin rebote;
