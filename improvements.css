@@ -5824,9 +5824,31 @@ html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #atril .atm .atp 
 #atril .atm button:active .i{scale:.9}
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #atril .atm button:focus-visible{outline:2px solid #ffe2b8;outline-offset:-3px}
 #atril .atm button[disabled]{opacity:.38}
-#atril .atm output{position:relative;z-index:1;font-size:.82rem;font-weight:650;font-variant-numeric:tabular-nums}
+/* la velocidad: el número cambia entre los botones y el deslizante; debajo, en pequeño, lo que hay al otro lado */
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #atril .atm .atv{align-content:center;gap:5px;width:58px}
+#atril .atv b{font-size:.86rem;font-weight:650;line-height:1;font-variant-numeric:tabular-nums}
+#atril .atv i{position:relative;width:24px;height:8px;opacity:.72}
+#atril .atv i::before{content:"";position:absolute;inset:3.25px 0;border-radius:2px;background:currentColor}#atril .atv i::after{content:"";position:absolute;inset:0 8.5px;border-radius:2.5px;background:currentColor}
+#atril .ds .atv i::before{inset:3.25px 15px 3.25px 0}#atril .ds .atv i::after{inset:0;border-radius:0;background:linear-gradient(currentColor,currentColor) 100% 50%/9px 1.5px no-repeat,linear-gradient(currentColor,currentColor) calc(100% - 3.75px) 50%/1.5px 8px no-repeat}
+#atril .atm.ds .atf,#atril .atm:not(.ds) .atr{display:none!important}
+#atril .atm.ds{grid-template-rows:54px minmax(0,1fr) 46px 54px;padding-block:6px;box-sizing:border-box}#atril .ds .atv{order:1!important}#atril .ds .atp{order:2!important}
+/* el deslizante: carril hundido con sus marcas y un mando macizo de latón cepillado, con estrías para el dedo */
+#atril .atr{position:relative;z-index:1;display:grid;place-items:center;width:54px;height:100%;outline:0;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#atril .atr:active{cursor:grabbing}#atril .atr>i{grid-area:1/1;pointer-events:none}
+#atril .atl{position:relative;width:8px;height:calc(100% - 18px);border-radius:5px;overflow:hidden;background:linear-gradient(90deg,#0b0401,#241007);box-shadow:inset 0 0 0 1px rgba(0,0,0,.55),0 0 0 1px rgba(255,214,160,.16)}
+#atril .atl s{position:absolute;inset:0;background:linear-gradient(90deg,#f7c98c,#d98f45);transform:scaleY(0)}
+#atril .atr::before{content:"";grid-area:1/1;width:28px;height:calc(100% - 38px);opacity:.42;pointer-events:none;--k:currentColor;background:linear-gradient(var(--k),var(--k)) 0 0/100% 1.5px,linear-gradient(var(--k),var(--k)) 0 50%/100% 1.5px,linear-gradient(var(--k),var(--k)) 0 100%/100% 1.5px;background-repeat:no-repeat;-webkit-mask:linear-gradient(90deg,#000 6px,#0000 6px 22px,#000 22px);mask:linear-gradient(90deg,#000 6px,#0000 6px 22px,#000 22px)}
+#atril .atk{position:relative;width:42px;height:38px;border-radius:11px;will-change:transform;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,rgba(60,26,6,.05) 1px 2px),linear-gradient(180deg,#ffe3b6,#e6b06c 42%,#c98a43 78%,#a96b2c);box-shadow:0 7px 12px -3px rgba(8,2,0,.7),0 2px 3px rgba(8,2,0,.5),inset 0 1.5px 0 rgba(255,250,236,.85),inset 0 -2px 1px rgba(88,42,10,.5),inset 0 0 0 1px rgba(120,66,22,.35)}
+#atril .atk::before{content:"";position:absolute;left:10px;right:10px;top:50%;height:13px;transform:translateY(-50%);background:repeating-linear-gradient(180deg,rgba(74,34,8,.72) 0 1.5px,rgba(255,240,210,.75) 1.5px 2.5px,transparent 2.5px 5.5px)}
+#atril .atk::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(80% 70% at 30% 0,rgba(255,255,255,.4),transparent);opacity:.6;transition:opacity .2s ease}#atril .atr.ag .atk::after{opacity:1}
+#atril .atr:focus-visible .atk{outline:2px solid #ffe2b8;outline-offset:2px}
 /* de pie: los mandos, tumbados abajo */
 @media(orientation:portrait){#atril .atm{top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));inset-inline:16px;width:auto;height:63px;grid-template-rows:none;grid-template-columns:repeat(5,1fr)}
+ #atril .atm:not(.ds)>[data-d="-1"]{order:1!important}#atril .atm:not(.ds)>.atv{order:2!important}#atril .atm:not(.ds)>[data-d="1"]{order:3!important}#atril .atm:not(.ds)>.atp{order:4!important}
+ #atril .atm.ds{grid-template-rows:none;grid-template-columns:54px minmax(0,1fr) 58px 54px;padding:0 8px}
+ #atril .atr{width:100%;height:54px}#atril .atl{width:calc(100% - 18px);height:8px;background:linear-gradient(#0b0401,#241007)}#atril .atl s{background:linear-gradient(#f7c98c,#d98f45);transform:scaleX(0)}
+ #atril .atr::before{width:calc(100% - 38px);height:28px;background:linear-gradient(var(--k),var(--k)) 0 0/1.5px 100%,linear-gradient(var(--k),var(--k)) 50% 0/1.5px 100%,linear-gradient(var(--k),var(--k)) 100% 0/1.5px 100%;background-repeat:no-repeat;-webkit-mask:linear-gradient(#000 6px,#0000 6px 22px,#000 22px);mask:linear-gradient(#000 6px,#0000 6px 22px,#000 22px)}
+ #atril .atk{width:38px;height:42px}#atril .atk::before{left:50%;right:auto;top:11px;bottom:11px;height:auto;width:13px;transform:translateX(-50%);background:repeating-linear-gradient(90deg,rgba(74,34,8,.72) 0 1.5px,rgba(255,240,210,.75) 1.5px 2.5px,transparent 2.5px 5.5px)}
  #atril .atm::before,#atril .atm::after{inset:0;width:auto;height:auto;transform:none}#atril .atx{padding-inline:24px}
  /* la letra se apaga antes de llegar a los mandos: nada asoma por debajo */
  #atril .ats{--am:linear-gradient(#0000 calc(env(safe-area-inset-top,0px) + 6px),#000 20%,#000 calc(100% - 190px - env(safe-area-inset-bottom,0px)),#0000 calc(100% - 82px - env(safe-area-inset-bottom,0px)));-webkit-mask-image:var(--am);mask-image:var(--am)}}

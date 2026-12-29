@@ -35,18 +35,19 @@ document.addEventListener("click",e=>{if(HZ()&&e.target.closest&&e.target.closes
    La letra sola y en grande, para cantar leyendo. Con beat, avanza al paso de la canción: del primer verso al último en lo que
    dura. Sin beat, a un paso tranquilo. El dedo manda siempre: al soltar sigue desde donde se deja. El tamaño, con dos dedos. */
 const TX={n:["Atril","Prompter","提词器","الملقّن","Prompter","Prompteur"],no:["Escribe algo y aquí podrás cantarlo en grande.","Write something and sing it big here.","先写点歌词，就能在这里放大演唱。","اكتب شيئًا لتغنّيه هنا بخط كبير.","Tulis sesuatu, lalu nyanyikan di sini dengan huruf besar.","Écris quelque chose et chante-le ici en grand."],
+ v:["Velocidad","Speed","速度","السرعة","Kecepatan","Vitesse"],cd:["Cambiar a deslizante","Switch to slider","切换为滑块","التبديل إلى شريط التمرير","Ganti ke penggeser","Passer au curseur"],cb:["Cambiar a botones","Switch to buttons","切换为按钮","التبديل إلى الأزرار","Ganti ke tombol","Passer aux boutons"],
  p:["Reproducir o pausar","Play or pause","播放或暂停","تشغيل أو إيقاف مؤقت","Putar atau jeda","Lecture ou pause"]},x=k=>TX[k][S.lang|0]||TX[k][0];
 const abre=()=>{if(document.getElementById("atril"))return;const s=song(),h=sheet(),R=(h.text||"").split("\n").map(q=>q.trim());
   if(!R.some(q=>q&&!isTag(q))){msg(x("n")+": "+x("no"));return}
   const el=document.createElement("div");el.id="atril";el.className="xov";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label",x("n"));if((S.lang|0)===3)el.dir="rtl";
   el.innerHTML=`<div class="ats"><div class="atx">${R.map(q=>!q?"<hr>":isTag(q)?`<p class="sec" dir="auto">${esc(q.slice(1,-1))}</p>`:`<p class="v" dir="auto">${esc(q)}</p>`).join("")}</div></div>
-<div class="atm"><button type="button" class="xovx" aria-label="${esc(t("back"))}">${ic("x")}</button><button type="button" class="atf" data-d="1" aria-label="${esc(t("kFast"))}">${ic("plus")}</button><output></output><button type="button" class="atf" data-d="-1" aria-label="${esc(t("kSlow"))}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" class="atp" aria-label="${esc(x("p"))}">${ic("play")}</button></div>`;
+<div class="atm"><button type="button" class="xovx" aria-label="${esc(t("back"))}">${ic("x")}</button><button type="button" class="atf" data-d="1" aria-label="${esc(t("kFast"))}">${ic("plus")}</button><button type="button" class="atv"><b></b><i aria-hidden="true"></i></button><button type="button" class="atf" data-d="-1" aria-label="${esc(t("kSlow"))}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><div class="atr" role="slider" tabindex="0" aria-label="${esc(x("v"))}" aria-valuemin="0.5" aria-valuemax="2"><i class="atl"><s></s></i><i class="atk"></i></div><button type="button" class="atp" aria-label="${esc(x("p"))}">${ic("play")}</button></div>`;
   document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add("in"));
-  const sc=el.querySelector(".ats"),P=[...el.querySelectorAll("p.v")],bp=el.querySelector(".atp"),out=el.querySelector("output"),beat=()=>s.beats.findIndex(b=>b&&S.lib.some(l=>l.id===b)),mio=()=>!!curId&&s.beats.includes(curId);
+  const sc=el.querySelector(".ats"),P=[...el.querySelectorAll("p.v")],bp=el.querySelector(".atp"),at=el.querySelector(".atm"),out=el.querySelector(".atv"),rl=el.querySelector(".atr"),kn=rl.querySelector(".atk"),lz=rl.querySelector("s"),beat=()=>s.beats.findIndex(b=>b&&S.lib.some(l=>l.id===b)),mio=()=>!!curId&&s.beats.includes(curId);
   let solo=false,y=0,t0=0,dedo=0,lt=now(),on=-1,raf=0,pint=null,ini=0;
   const va=()=>beat()>=0?playing&&mio():solo,
    vel=()=>{const m=P[P.length-1].offsetTop-P[0].offsetTop,d=mio()&&dur()||P.length*4;return m/Math.max(12,d)*(s.ksp||1)},
-   rot=()=>{out.textContent=(s.ksp||1).toFixed(2).replace(/0$/,"")+"×";el.querySelector('[data-d="1"]').disabled=(s.ksp||1)>=2;el.querySelector('[data-d="-1"]').disabled=(s.ksp||1)<=.5},
+   rot=()=>{const n=(s.ksp||1).toFixed(2).replace(/0$/,"")+"×";if(out.firstChild.textContent!==n){out.firstChild.textContent=n;rl.setAttribute("aria-valuenow",s.ksp||1);rl.setAttribute("aria-valuetext",n)}el.querySelector('[data-d="1"]').disabled=(s.ksp||1)>=2;el.querySelector('[data-d="-1"]').disabled=(s.ksp||1)<=.5},
    luz=()=>{const c=sc.scrollTop+sc.clientHeight*.5;let i=P.findIndex(p=>p.offsetTop+p.offsetHeight>c);if(i<0)i=P.length-1;if(i!==on){if(P[on])P[on].classList.remove("va");P[i].classList.add("va");on=i}},
    paso=ts=>{if(!el.isConnected||el.inert)return;raf=requestAnimationFrame(paso);const dt=t0?Math.min(.1,(ts-t0)/1000):0;t0=ts;const v=va();
     if(v!==pint){pint=v;bp.innerHTML=ic(v?"pause":"play");bp.setAttribute("aria-pressed",v)}
@@ -57,6 +58,30 @@ const abre=()=>{if(document.getElementById("atril"))return;const s=song(),h=shee
   rot();raf=requestAnimationFrame(paso);
   sc.addEventListener("touchstart",()=>{dedo=1},{passive:true});["touchend","touchcancel"].forEach(k=>sc.addEventListener(k,e=>{if(!e.touches.length){dedo=0;ini=performance.now()+250}},{passive:true}));
   el.querySelectorAll(".atf").forEach(b=>b.onclick=()=>{s.ksp=Math.round(Math.max(.5,Math.min(2,(s.ksp||1)+b.dataset.d*.25))*100)/100;save();rot();try{hap("paso")}catch(e){}});
+  /* el deslizante: 1× en el centro, la mitad y el doble en los extremos. El mando pesa: sigue al dedo amortiguado, sin rebote, se
+     asienta en las marcas (cada 0,25) y al soltar se queda en el 0,05 más cercano. Dos toques lo devuelven a 1×. */
+  const pq=v=>(Math.log2(v)+1)/2,qv=q=>Math.pow(2,q*2-1),MA=[.5,.75,1,1.25,1.5,1.75,2].map(pq);
+  let q=pq(s.ksp||1),me=q,vq=0,mv=0,tq0=0,ag=null,rk=null,ul=0;
+  const mide=()=>{const w=rl.clientWidth,h=rl.clientHeight,ve=h>w;rk={ve,l:(ve?h-kn.offsetHeight:w-kn.offsetWidth),g:ve?-1:getComputedStyle(rl).direction==="rtl"?-1:1}},
+   pone=()=>{if(!rk||rk.l<=0)return;const o=(rk.g<0?1-q:q)-.5,p=o*rk.l;kn.style.transform=rk.ve?`translateY(${p}px)`:`translateX(${p}px)`;lz.style.transform=rk.ve?`translateY(${o*50}%) scaleY(${Math.abs(o)})`:`translateX(${o*50}%) scaleX(${Math.abs(o)})`},
+   muesca=(a,b)=>MA.some(m=>(a<m)!==(b<m)),
+   anda=ts=>{const dt=tq0?Math.min(.032,(ts-tq0)/1000):.016;tq0=ts;const a=q;if(RMQ.matches){q=me;vq=0}else for(let i=0;i<4;i++){vq+=((me-q)*190-vq*28)*dt/4;q+=vq*dt/4}
+     q=Math.max(0,Math.min(1,q));const quieto=Math.abs(me-q)<.0008&&Math.abs(vq)<.004;if(quieto){q=me;vq=0}
+     if(muesca(a,q))try{hap("paso")}catch(e){}
+     s.ksp=Math.round(qv(q)*(quieto&&!ag?20:100))/(quieto&&!ag?20:100);pone();rot();
+     if(quieto&&!ag){mv=0;save()}else if(quieto)mv=0;else mv=requestAnimationFrame(anda)},
+   va2=p=>{me=Math.max(0,Math.min(1,p));if(!mv){tq0=0;mv=requestAnimationFrame(anda)}},
+   iman=p=>{const m=MA.reduce((a,b)=>Math.abs(b-p)<Math.abs(a-p)?b:a);return Math.abs(m-p)<.014?m:p},
+   fino=p=>pq(Math.max(.5,Math.min(2,Math.round(qv(Math.max(0,Math.min(1,p)))*20)/20))),
+   dedoEn=e=>{const r=rl.getBoundingClientRect(),k=rk.ve?(e.clientY-r.top-kn.offsetHeight/2)/rk.l:(e.clientX-r.left-kn.offsetWidth/2)/rk.l;return rk.g<0?1-k:k};
+  rl.addEventListener("pointerdown",e=>{if(ag||e.button>0)return;mide();const p=dedoEn(e),cerca=Math.abs(p-q)*rk.l<30;ag={id:e.pointerId,d:cerca?q-p:0,x:e.clientX,y:e.clientY,m:0};try{rl.setPointerCapture(e.pointerId)}catch(z){}rl.classList.add("ag");if(!cerca)va2(iman(p))});
+  rl.addEventListener("pointermove",e=>{if(!ag||e.pointerId!==ag.id)return;if(Math.hypot(e.clientX-ag.x,e.clientY-ag.y)>6)ag.m=1;if(ag.m)va2(iman(dedoEn(e)+ag.d))});
+  ["pointerup","pointercancel","lostpointercapture"].forEach(k=>rl.addEventListener(k,e=>{if(!ag||e.pointerId!==ag.id)return;const m=ag.m;ag=null;rl.classList.remove("ag");const h=performance.now();
+    if(k==="pointerup"&&!m&&h-ul<330){ul=0;va2(pq(1))}else{ul=m?0:h;va2(fino(me))}}));
+  rl.addEventListener("keydown",e=>{const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];if(!d&&e.key!=="Home"&&e.key!=="End")return;e.preventDefault();e.stopPropagation();va2(d?fino(pq(Math.max(.5,Math.min(2,Math.round((qv(me)+d*.05)*20)/20)))):e.key==="Home"?0:1)});
+  const modo=()=>{const d=!!S.atd;at.classList.toggle("ds",d);out.setAttribute("aria-label",x(d?"cb":"cd"));if(d){q=me=pq(s.ksp||1);vq=0;mide();pone()}};
+  out.onclick=()=>{S.atd=S.atd?0:1;cancelAnimationFrame(mv);mv=0;ag=null;s.ksp=Math.round((s.ksp||1)*20)/20;save();modo();rot();if(!RMQ.matches)at.querySelectorAll(".atf,.atr,.atv").forEach(b=>b.animate&&b.animate([{opacity:0},{opacity:1}],{duration:240,easing:"ease-out"}))};
+  modo();if(window.ResizeObserver)new ResizeObserver(()=>{if(S.atd){mide();pone()}}).observe(rl);
   bp.onclick=()=>{const i=beat();if(i<0){solo=!solo;return}if(mio())A.play();else A.beat(s.id,i)};
   el.querySelector(".xovx").onclick=()=>{cancelAnimationFrame(raf);scrOut(el)};
   bp.focus({preventScroll:true})};
