@@ -3593,6 +3593,7 @@ function gas(dt){
   return anim;
 }
 function res(){
+  {const g=document.querySelector("#app>.gfix");if(g&&V.name==="home"&&g.classList.contains("solo")!==hSolo()){home();return}}
   const q=V.q.trim().toLowerCase(),Ls=vSongs();let h="",extra=0;
   if(q){
     const F=S.folders.filter(f=>f.name.toLowerCase().includes(q)),G=SETK.filter(([k,l])=>t(l).toLowerCase().includes(q));extra=F.length+G.length;
@@ -3657,12 +3658,14 @@ function filterPanel(){
   <button class="pill" data-a="fclear">${t("clearF")}</button></div>`;
 }
 const hdTop=()=>`<div class="hdtop">${hmb()}<h1 class="wm${introState!=="done"?" pre":""}" dir="ltr" lang="en" aria-label="Lyricist">${HL}</h1><div class="row" style="margin:0;flex-wrap:nowrap">${(()=>{const mo=moodOf(),rb=mo?'<b class="rb"></b>':"";return `<span class="duo dh" style="--rc:${mo?mo[1]:"var(--ac)"}"><i class="rgl gw"><b class="ra"></b>${rb}</i><i class="rgl"><b class="ra"></b>${rb}</i><button class="ib avbtn" data-a="tab" data-v="artist" aria-label="${t("profile")}"${avStyle()}>${myAvIn()}</button>${mo?`<i class="mbd sm" data-a="moodcycle" data-lp="mood:0" style="--rc:${mo[1]}">${mji(mo[0])}</i>`:""}</span>`})()}</div></div>`;
+/* sin canciones ni carpetas no hay nada que buscar ni filtrar: Componer enseña solo por dónde empezar */
+const hSolo=()=>!S.songs.length&&!S.folders.length;
 function home(){
   const n=(V.color?1:0)+(V.ord!=="recent"&&V.ord!=="man"?1:0)+(V.st!==""?1:0)+(V.gen?1:0)+(V.fold?1:0)+(V.aud?1:0)+(V.qf?1:0);
   const gf=true;
-  const top=`<div class="gsp${gf?" on":""}" aria-hidden="true" style="height:${window.__gspH||0}px"></div><div class="gfix${gf?" on":""}"><div class="hd">${hdTop()}${S.artist.name?`<div class="artwrap"><span class="artnm2"><i class="artdot"></i><b class="artname">${esc(S.artist.name)}</b></span>${hkey()}</div>`:""}
-  <div class="row sr"><div class="sbx">${ic("search")}<input class="q" data-i="search" placeholder="${t("search")}" value="${esc(V.q)}" aria-label="${t("search")}"><button class="ib fbtn${V.fp||n?" on":""}" data-a="fp" aria-label="${t("filters")}">${ic("filter")}${n?`<i class="bd">${n}</i>`:""}</button></div>${V.fp?`<div class="fscr" data-a="fp"></div>`+filterPanel():""}</div></div>
-  ${qfRow()}</div>`;
+  const top=`<div class="gsp${gf?" on":""}" aria-hidden="true" style="height:${window.__gspH||0}px"></div><div class="gfix${gf?" on":""}${hSolo()?" solo":""}"><div class="hd">${hdTop()}${S.artist.name?`<div class="artwrap"><span class="artnm2"><i class="artdot"></i><b class="artname">${esc(S.artist.name)}</b></span>${hkey()}</div>`:""}
+  ${hSolo()?"</div>":`<div class="row sr"><div class="sbx">${ic("search")}<input class="q" data-i="search" placeholder="${t("search")}" value="${esc(V.q)}" aria-label="${t("search")}"><button class="ib fbtn${V.fp||n?" on":""}" data-a="fp" aria-label="${t("filters")}">${ic("filter")}${n?`<i class="bd">${n}</i>`:""}</button></div>${V.fp?`<div class="fscr" data-a="fp"></div>`+filterPanel():""}</div></div>
+  ${qfRow()}`}</div>`;
   /* La lista vive entre pintados: si ya está en la página se queda donde está; si se guardó al
      salir, vuelve entera. res() cambia solo las tarjetas que son distintas. */
   const ap=$("#app"),st=PGK.home&&PGK.home.nodes,r0=ap.querySelector(":scope>#res")||(st&&st.find(n=>n.id==="res"));
@@ -4218,7 +4221,7 @@ function rsrc(){
 let rhT=0;const rhQ=()=>{clearTimeout(rhT);rhT=setTimeout(rhUpd,120)};
 /* Tomas de voz */
 let TK={rec:null,stream:null,chunks:[],t0:0,off:null,tm:0,bs:false,au:null,url:null,pid:null,pb:false,wb:true,sid:null,dur:0};
-const tkBtn=s=>{const n=(s.takes||[]).length,e=!s.beats.some(b=>S.lib.some(y=>y.id===b));return `<button class="rkm rkt${e?" e1":""}" data-a="takes" aria-label="${n?t("takes")+": "+n:t("rec")}"><i class="sok">${ic("mic")}</i>${n||e?`<b>${n||t("rec")}</b>`:""}</button>`};
+const tkBtn=s=>{const n=(s.takes||[]).length,e=!s.beats.some(b=>S.lib.some(y=>y.id===b));return `<button class="rkm rkt${e?" e1":""}" data-a="takes" aria-label="${n?t("takes")+": "+n:t("rec")}"><i class="sok">${ic("mic")}</i><b${n?"":' class="gr"'}>${n||t("rec")}</b></button>`};
 function recStop(){
   const r=TK.rec;if(!r)return;clearInterval(TK.tm);TK.dur=(performance.now()-TK.t0)/1000;
   try{if(r.state!=="inactive")r.stop()}catch(e){}

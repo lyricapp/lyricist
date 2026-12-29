@@ -12,6 +12,7 @@ const P={
  q2:["Te falta escribir los versos","You still have to write the lines","还差写歌词","بقي أن تكتب الأسطر","Tinggal menulis barisnya","Il te reste à écrire les vers"],
  q3:["Te falta grabar tu voz","You still have to record your voice","还差录音","بقي أن تسجّل صوتك","Tinggal merekam suaramu","Il te reste à enregistrer ta voix"],
  q4:["Te falta crear el vídeo","You still have to create the video","还差制作视频","بقي أن تنشئ الفيديو","Tinggal membuat videonya","Il te reste à créer la vidéo"],
+ qv:["Ya tienes letra y beat. Te falta tu voz.","You have lyrics and a beat. Only your voice is missing.","词和伴奏都有了，只差你的声音。","لديك الكلمات والإيقاع. لم يبقَ سوى صوتك.","Lirik dan beat sudah ada. Tinggal suaramu.","Tu as les paroles et le beat. Il ne manque que ta voix."],
  pa:["Paso {n} de 4","Step {n} of 4","第 {n} 步，共 4 步","الخطوة {n} من 4","Langkah {n} dari 4","Étape {n} sur 4"],
  t1:["Elige un beat","Pick a beat","选一个伴奏","اختر إيقاعًا","Pilih beat","Choisis un beat"],
  d1:["Escúchalos y quédate con el que te mueva la cabeza.","Listen and keep the one that makes you nod.","听一听，选那个让你点头的。","استمع واختر ما يحرّك رأسك.","Dengarkan dan ambil yang bikin kamu mengangguk.","Écoute-les et garde celui qui te fait bouger la tête."],
@@ -97,6 +98,7 @@ Object.assign(A,{
  prim:async()=>{if(TK.rec||TK.cd)return;const s=de();if(!s||S.prim.f){nueva();return}const p=paso(s);if(p===1){nueva();return}
   openSong(s.id);const b=beatDe(s);if(curId!==b||!buf)await loadTrack(b,true,false);abre(p)},
  primx:()=>{(S.prim=S.prim||{}).x=Date.now();save();res()},
+ primvoz:async id=>{if(TK.rec||TK.cd)return;const s=S.songs.find(q=>q.id===id);if(!s)return;const b=beatDe(s);openSong(id);if(b&&(curId!==b||!buf))await loadTrack(b,true,false);if(V.name!=="song"||V.id!==id||V.modal)return;if(playing)pause();TK.wb=true;A.takes()},
  primoye:(id,v)=>{const b=B.find(q=>q.id===v);if(G.b===v&&G.au){G.au.paused?G.au.play().catch(()=>{}):G.au.pause();return}suelta();
   const a=new Audio("./"+b.f);G.au=a;G.b=v;mediaOwn(a,nom(b));a._xt={name:nom(b),bpm:b.bpm,key:b.key,cover:typeof LOGO!=="undefined"?LOGO:"icon-512.PNG"};
   a._step=d=>A.primoye("",B[(B.indexOf(b)+d+B.length)%B.length].id);["play","pause","ended"].forEach(e=>a.addEventListener(e,()=>{if(G.au===a)iconos()}));
@@ -116,8 +118,11 @@ const dg=A.dgo;A.dgo=function(id,v){const r=dg.apply(this,arguments);if(v==="pri
 const apto=()=>!LST()&&!(window.prodOn&&prodOn());
 window.primVacia=()=>apto()?`<div class="ucc"><b>${x("t")}</b><p>${x("d")}</p><div class="emb"><button class="pri" data-a="prim">${x("go")}</button><button class="pill" data-a="newsong">${x("bl")}</button></div></div>`:"";
 /* cerrado con la X, vuelve a los tres días, como los demás avisos */
-window.primSigue=()=>{const q=S.prim||{},s=de();if(!s||q.f||!apto()||q.x&&Date.now()-q.x<2592e5)return"";const p=paso(s);if(p===1)return"";
- return `<div class="ucs"><button class="ucsb" data-a="prim"><span class="sm1"><b>${esc(s.title)}</b><span class="mut">${x("q"+p)}</span></span><span class="ucgo">${x("sg")}${ic("next","flip")}</span></button><button class="ib" data-a="primx" aria-label="${x("ce")}">${ic("x")}</button></div>`};
+const aviso=(a,id,tit,q,bt)=>`<div class="ucs"><button class="ucsb" data-a="${a}" data-id="${id}"><span class="sm1"><b>${esc(tit)}</b><span class="mut">${q}</span></span><span class="ucgo">${bt}${ic("next","flip")}</span></button><button class="ib" data-a="primx" aria-label="${x("ce")}">${ic("x")}</button></div>`;
+/* la última canción con letra y beat a la que le falta la voz. Solo hasta la primera grabación: después ya se sabe el camino */
+const sinVoz=()=>S.songs.some(s=>(s.takes||[]).length)?null:S.songs.filter(s=>!s.pcDe&&!s._pc&&(+((s.info||{}).status)||0)<3&&beatDe(s)&&(s.sheets||[]).some(h=>(h.text||"").split("\n").filter(q=>q.trim()&&!isTag(q.trim())).length>=4)).sort((a,b)=>(b.updated||0)-(a.updated||0))[0];
+window.primSigue=()=>{const q=S.prim||{},s=de();if(!apto()||q.x&&Date.now()-q.x<2592e5)return"";const p=s&&!q.f?paso(s):1;
+ if(p>1)return aviso("prim",s.id,s.title,x("q"+p),x("sg"));const v=sinVoz();return v?aviso("primvoz",v.id,v.title||t("untitled"),x("qv"),t("rec")):""};
 window.primNom=()=>apto()?x("t"):"";
 let esp=0;window.primEspera=()=>esp>0;
 const w0=welEnd;welEnd=function(done){const v=!!WLC;w0.apply(this,arguments);if(!v||!done||S.songs.length)return;clearInterval(esp);let n=0;
