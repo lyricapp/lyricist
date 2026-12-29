@@ -9345,7 +9345,7 @@ beat:["Beat del reto","Challenge beat","挑战节拍","إيقاع التحدي",
 join:["Participar","Take part","参加","شارك","Ikut","Participer"],edit:["Editar mi versión","Edit my version","编辑我的版本","تعديل نسختي","Ubah versiku","Modifier ma version"],
 mine:["Tu versión","Your version","你的版本","نسختك","Versimu","Ta version"],
 vers:["Versiones","Versions","版本","النسخ","Versi","Versions"],noVers:["Todavía no hay versiones. ¡Sé el primero!","No versions yet. Be the first!","还没有版本，快来第一个！","لا توجد نسخ بعد. كن الأول!","Belum ada versi. Jadilah yang pertama!","Pas encore de versions. Sois le premier !"],
-demo:["Probar la final","Try the final","试用决赛","جرّب النهائي","Coba final","Essayer la finale"],newCh:["Crear reto","Create challenge","创建挑战","إنشاء تحدٍّ","Buat tantangan","Créer un défi"],endNow:["Terminar reto","End challenge","结束挑战","إنهاء التحدي","Akhiri tantangan","Terminer le défi"],sure:["¿Seguro? Toca otra vez","Sure? Tap again","确定吗？再点一次","متأكد؟ المس مرة أخرى","Yakin? Ketuk lagi","Sûr ? Touche encore"],
+newCh:["Crear reto","Create challenge","创建挑战","إنشاء تحدٍّ","Buat tantangan","Créer un défi"],endNow:["Terminar reto","End challenge","结束挑战","إنهاء التحدي","Akhiri tantangan","Terminer le défi"],sure:["¿Seguro? Toca otra vez","Sure? Tap again","确定吗？再点一次","متأكد؟ المس مرة أخرى","Yakin? Ketuk lagi","Sûr ? Touche encore"],
 from:["Partir de una canción","Start from a song","从歌曲开始","ابدأ من أغنية","Mulai dari lagu","Partir d’une chanson"],blank:["Escribir aquí","Write here","在这里写","اكتب هنا","Tulis di sini","Écrire ici"],
 title:["Título","Title","标题","العنوان","Judul","Titre"],lyr:["Tu letra","Your lyrics","你的歌词","كلماتك","Liriknya","Tes paroles"],
 send:["Enviar mi versión","Submit my version","提交我的版本","إرسال نسختي","Kirim versiku","Envoyer ma version"],sent:["Versión enviada","Version submitted","版本已提交","تم إرسال النسخة","Versi terkirim","Version envoyée"],
@@ -9762,14 +9762,13 @@ function rtBody(){
   }
   /* la final (votación, jurado y resultado) de este reto y de los que acaban de cerrar */
   if(cur&&rfSi())h+=[cur,...(RT.prev||[])].map(x=>`<div class="rfh" data-ch="${E(x.id)}" data-n="${E(x.title)}"${x===cur?"":` data-t="${E(x.title)}"`}></div>`).join("");
-  if(RT.admin)h+=`<div class="row rtadm"><button class="pill" id="rtnew"${open?" disabled":""}>${icn("plus")}${sx("newCh")}</button>${open?`<button class="pill dgr" id="rtend">${icn("x")}${sx("endNow")}</button>`:""}<button class="pill" id="rtdemo">${icn("trophy")}${sx("demo")}</button></div>`;
+  if(RT.admin)h+=`<div class="row rtadm"><button class="pill" id="rtnew"${open?" disabled":""}>${icn("plus")}${sx("newCh")}</button>${open?`<button class="pill dgr" id="rtend">${icn("x")}${sx("endNow")}</button>`:""}</div>`;
   return h;
 }
 function paintRT(){
   const box=document.getElementById("rtbox");if(!box)return;box.innerHTML=rtBody();
   const sub=document.getElementById("rtsub");if(sub)sub.textContent=RT.ch?RT.ch.title:"";
   try{window.cxBind&&window.cxBind(box)}catch(e){}
-  const dm=box.querySelector("#rtdemo");if(dm)dm.onclick=async()=>{dm.disabled=true;try{await rfCarga();if(!window.rfDemo)await new Promise((ok,no)=>{const s=document.createElement("script");s.src="./retoprueba.js";s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)});rfAbre("demo",sx("demo"))}catch(e){toast(sx("fail"))}dm.disabled=false};
   if(box.querySelector(".rfh"))rfCarga().then(()=>rfPinta(box),()=>{});
   box.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>openPub(b.dataset.h));
   box.querySelectorAll(".rteb").forEach(b=>b.onclick=()=>{const x=RT.entries[+b.dataset.i];if(!x||!window.lyricOpenLyric)return;
