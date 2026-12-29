@@ -2700,6 +2700,8 @@ async function clearAudDBs(){
     await new Promise(ok=>{try{const q=indexedDB.open(name,1);q.onsuccess=()=>{try{const x=q.result.transaction("a","readwrite");x.objectStore("a").clear();x.oncomplete=()=>{try{q.result.close()}catch(e){}ok()};x.onerror=()=>ok()}catch(e){ok()}};q.onerror=()=>ok()}catch(e){ok()}});
   }
   _idbP=null;
+  /* y la copia de las fotos de perfil */
+  try{await caches.delete("lyr-fotos")}catch(e){}
 }
 
 
@@ -8164,16 +8166,21 @@ needPub:["Activa tu perfil público para aparecer y descubrir artistas cerca","T
 const ex=k=>{const a=EXX[k];if(!a)return k;const i=lng();return a[i>=0&&i<6?i:0]||a[0]};
 const EXC={t:0,list:null,col:null,rt:null,xt:0,sig:""};
 const nrm=v=>String(v||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
-/* Las fotos de perfil van aparte: se guardan en el aparato y solo se vuelve a bajar la de quien ha cambiado su perfil. Aquí
-   quedan solo las de la lista pública de ahora; quien deja de ser público desaparece también de esta copia. */
-async function expFotos(l){
-  const K="lyr-fotos",U="/_fotos-perfil",n={};let c=null,m={};
+/* Las fotos de perfil van aparte: se guardan en el aparato y solo se vuelve a bajar la de quien ha cambiado su perfil. Vale para
+   Explorar, la comunidad y las colaboraciones; solo entran perfiles públicos. Con «poda» (la lista de Explorar) sale de la copia
+   quien ya no está en ella. De una en una: dos pantallas a la vez comparten lo bajado. */
+let fotQ=Promise.resolve();
+const fotosDe=window.fotosDe=(l,poda)=>fotQ=fotQ.then(()=>fotosPon(l||[],poda)).catch(()=>{});
+async function fotosPon(l,poda){
+  if(!l.length)return;
+  const K="lyr-fotos",U="/_fotos-perfil",n={},hay=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);let c=null,m={};
   try{c=await caches.open(K);const r=await c.match(U);if(r)m=await r.json()||{}}catch(e){}
-  const de=x=>Object.prototype.hasOwnProperty.call(m,x.user_id)?m[x.user_id]:null,falta=l.filter(x=>{const z=de(x);return !z||z.u!==x.updated_at}).map(x=>x.user_id),g=new Map(),T=[];
+  if(!poda)Object.assign(n,m);
+  const de=x=>hay(m,x.user_id)?m[x.user_id]:null,falta=[...new Set(l.filter(x=>{const z=de(x);return !z||z.u!==x.updated_at}).map(x=>x.user_id))],g=new Map(),T=[];
   for(let i=0;i<falta.length;i+=30)T.push(cli().from("profiles").select("user_id,photo").eq("is_public",true).in("user_id",falta.slice(i,i+30)).then(r=>{if(!r.error)(r.data||[]).forEach(z=>g.set(z.user_id,z.photo||""))},()=>{}));
   await Promise.all(T);
   l.forEach(x=>{const z=de(x);if(g.has(x.user_id))n[x.user_id]={u:x.updated_at,p:g.get(x.user_id)};else if(z)n[x.user_id]=z;x.photo=(n[x.user_id]||{}).p||""});
-  if(c&&(falta.length||Object.keys(m).length!==Object.keys(n).length))c.put(U,new Response(JSON.stringify(n),{headers:{"content-type":"application/json"}})).catch(()=>{});
+  if(c&&(g.size||Object.keys(m).length!==Object.keys(n).length))await c.put(U,new Response(JSON.stringify(n),{headers:{"content-type":"application/json"}})).catch(()=>{});
 }
 /* si ya se está pidiendo, se espera a esa misma respuesta */
 let expP=null;
@@ -8184,7 +8191,7 @@ async function expTrae(){
   let _q=await _s(",roles");if(_q.error)_q=await _s("");
   if(_q.error)_q=await cli().from("profiles").select("user_id,handle,name,genre,influences,open_collab,near_ok,created_at,updated_at,mentor_ok,mood").eq("is_public",true).order("updated_at",{ascending:false}).limit(120);
   const {data,error}=_q;
-  if(error)throw error;const L=(data||[]).filter(x=>x.handle),fo=expFotos(L).catch(()=>{});
+  if(error)throw error;const L=(data||[]).filter(x=>x.handle),fo=fotosDe(L,true);
   try{const ids=L.filter(x=>x.near_ok).map(x=>x.user_id);
     if(ids.length){const r=await cli().rpc("profile_cities",{p_users:ids});const m=new Map((r.data||[]).map(z=>[z.user_id,z.city]));L.forEach(x=>{x.city=m.get(x.user_id)||null})}
   }catch(e){}
@@ -8963,8 +8970,10 @@ window.collabAcc=()=>{
   return `<details class="card acc" data-k="cx"${V.aacc==="cx"?" open":""}><summary>${icn("wave")}<span class="sm1"><b>${cx("colT")}</b><span class="mut" id="cxsub">${E(subTxt())}</span></span>${icn("next","acv")}</summary><div class="accb">${body}</div></details>`;
 };
 /* avisos de nuevos interesados */
+/* al volver a la app, como mucho una vez por minuto */
+let joiT=0;
 async function checkJoins(){
-  if(!signed()||!cli()||!navigator.onLine||!(S.artist||{}).pub)return;
+  if(!signed()||!cli()||!navigator.onLine||!(S.artist||{}).pub)return;joiT=Date.now();
   let seen=0;try{seen=+localStorage.getItem(SEENK())||0}catch(e){}
   try{const c=cli();const mine=await c.from("collabs").select("id,title").eq("user_id",UID).gt("expires_at",new Date().toISOString());const ids=(mine.data||[]).map(x=>x.id);if(!ids.length)return;
     const j=await c.from("collab_joins").select("name,handle,collab_id,created_at").in("collab_id",ids).gt("created_at",new Date(seen||0).toISOString()).order("created_at",{ascending:true});
@@ -8976,7 +8985,7 @@ async function checkJoins(){
   }catch(e){}
 }
 setTimeout(checkJoins,8000);
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(checkJoins,1500)});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-joiT>6e4)setTimeout(checkJoins,1500)});
 
 /* ---------- editor ---------- */
 function openEditor(mode){
@@ -9175,7 +9184,7 @@ async function loadCM(){
   if(CM.busy||!signed()||!cli()||!navigator.onLine)return;CM.busy=true;
   try{const c=cli();
     const fr=await c.from("follows").select("followee,created_at").eq("follower",UID);const ids=(fr.data||[]).map(x=>x.followee);
-    let profs=[];if(ids.length){const pr=await c.from("profiles").select("user_id,handle,name,photo,genre").in("user_id",ids).eq("is_public",true);profs=pr.data||[]}
+    let profs=[];if(ids.length){const pr=await c.from("profiles").select("user_id,handle,name,updated_at,genre").in("user_id",ids).eq("is_public",true);profs=pr.data||[];await fotosDe(profs)}
     const P=Object.fromEntries(profs.map(p=>[p.user_id,p]));CM.fol=profs.sort((a,b)=>String(a.name||a.handle).localeCompare(String(b.name||b.handle)));
     let feed=[];
     if(profs.length){const live=profs.map(p=>p.user_id),since=new Date(Date.now()-30*864e5).toISOString();
@@ -9190,7 +9199,8 @@ async function loadCM(){
     CM.feed=feed;
     try{const fz=await c.from("follows").select("follower,name,handle,created_at").eq("followee",UID).order("created_at",{ascending:false}).limit(500);
       const L=fz.data||[],fi=[...new Set(L.map(x=>x.follower))];let pp=[];
-      for(let k=0;k<fi.length;k+=100){const pr=await c.from("profiles").select("user_id,handle,name,photo,genre").in("user_id",fi.slice(k,k+100)).eq("is_public",true);pp=pp.concat(pr.data||[])}
+      for(let k=0;k<fi.length;k+=100){const pr=await c.from("profiles").select("user_id,handle,name,updated_at,genre").in("user_id",fi.slice(k,k+100)).eq("is_public",true);pp=pp.concat(pr.data||[])}
+      await fotosDe(pp);
       const PP=Object.fromEntries(pp.map(p=>[p.user_id,p])),mine=new Set(ids);
       CM.fers=L.map(x=>({id:x.follower,p:PP[x.follower]||null,n:x.name,h:x.handle,d:x.created_at,me:mine.has(x.follower)}));CM.nFing=ids.length;
     }catch(e){CM.fers=CM.fers||[]}
@@ -9500,7 +9510,7 @@ async function bellOpen(){
 }
 addEventListener("keydown",e=>{if(e.key==="Escape")bellClose()});
 {const app=document.getElementById("app");if(app)new MutationObserver(()=>{bellUI();if(V.name!=="home")bellClose()}).observe(app,{childList:true});setTimeout(bellUI,0)}
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(checkAct,2500)});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-actT>6e4)setTimeout(checkAct,2500)});
 
 /* ---------- reto semanal ---------- */
 let RT={ch:null,last:null,entries:null,mine:null,admin:false,busy:false,loaded:false};
@@ -12582,7 +12592,10 @@ const PC={rows:[],inv:[],_pf:{},loaded:false,_p:null,_tm:{},_fl:{},_ot:{},_uid:n
     return this._p;
   },
   /* nombres y fotos de quien participa */
-  async _perf(G){const f=[...new Set(G.map(m=>m.user_id).filter(u=>u&&!this._pf[u]))];if(f.length)try{const q=await pcCli().from("profiles").select("user_id,handle,name,photo,account_type").in("user_id",f);(q.data||[]).forEach(p=>this._pf[p.user_id]=p)}catch(e){}},
+  async _perf(G){const f=[...new Set(G.map(m=>m.user_id).filter(u=>u&&!this._pf[u]))];if(f.length)try{const q=await pcCli().from("profiles").select("user_id,handle,name,updated_at,is_public,account_type").in("user_id",f),L=q.data||[],no=L.filter(p=>!p.is_public);
+    /* quien no es público no entra en la copia del aparato: su foto se pide aparte */
+    await Promise.all([fotosDe(L.filter(p=>p.is_public)),no.length?pcCli().from("profiles").select("user_id,photo").in("user_id",no.map(p=>p.user_id)).then(z=>(z.data||[]).forEach(y=>{const p=no.find(k=>k.user_id===y.user_id);if(p)p.photo=y.photo}),()=>{}):0]);
+    L.forEach(p=>this._pf[p.user_id]=p)}catch(e){}},
   /* ya no estoy en esa canción, pero mis hojas ocultas siguen siendo mías: pasan a mis canciones y entonces se quitan del servidor */
   async _suelta(O){if(this._su||!O.length||!S.songs)return;this._su=1;try{for(const id of new Set(O.map(o=>o.collab_id))){const q=await pcCli().from("private_collabs").select("id").eq("id",id).maybeSingle();if(q.error||q.data)continue;
     const L=O.filter(o=>o.collab_id===id).sort((a,b)=>a.pos-b.pos),k="pc:"+id;if(!S.songs.some(x=>x.pcDe===k)){S.songs.unshift({id:uid(),pcDe:k,title:(L[0].titulo||t("untitled"))+pct("recS"),color:"",folder:"",beats:[null,null,null],sheets:pcStrip(L.map(o=>o.datos||{})).map(h=>Object.assign(h,{id:uid(),ver:[]})),info:{status:1},takes:[],created:Date.now(),updated:Date.now()});save();msg(pct("recM").replace("{q}",L[0].titulo||t("untitled")))}
