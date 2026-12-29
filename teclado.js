@@ -37,6 +37,31 @@ var KT={
  hold:["Mantén pulsada una tecla para ver sus acentos, números y signos; desliza hasta el que quieras y suelta.","Hold a key to see its accents, numbers and symbols; slide to the one you want and let go.","长按按键可查看重音、数字和符号；滑到所需字符后松开。","اضغط مطولًا على مفتاح لرؤية التشكيلات والأرقام والرموز، ثم مرّر إلى ما تريد وارفع إصبعك.","Tahan tombol untuk melihat aksen, angka, dan simbol; geser ke yang kamu mau lalu lepas.","Maintiens une touche pour voir ses accents, chiffres et signes ; glisse vers celui que tu veux et relâche."],
  toPhone:["Usar el teclado del teléfono","Use the phone’s keyboard","使用手机键盘","استخدام لوحة مفاتيح الهاتف","Pakai papan ketik ponsel","Utiliser le clavier du téléphone"],
  toPhoneD:["Para volver: Ajustes, Teclado","To switch back: Settings, Keyboard","恢复方法：设置 → 键盘","للعودة: الإعدادات، لوحة المفاتيح","Untuk kembali: Pengaturan, Papan ketik","Pour revenir : Réglages, Clavier"],
+ kEst:["Estructura","Structure","结构","البنية","Struktur","Structure"],
+ kVoz:["Voz","Voice","录音","الصوت","Suara","Voix"],
+ kSol:["Solfeo","Solfège","唱名","الصولفيج","Solfegio","Solfège"],
+ kOcu:["ocultar","hide","收起","إخفاء","tutup","masquer"],
+ kOcuA:["Ocultar teclado","Hide keyboard","收起键盘","إخفاء لوحة المفاتيح","Sembunyikan papan ketik","Masquer le clavier"],
+ kSet:["Ajustes del teclado","Keyboard settings","键盘设置","إعدادات لوحة المفاتيح","Pengaturan papan ketik","Réglages du clavier"],
+ kVer:["verso","line","换行","سطر","baris","vers"],
+ kCom:["compás","bar","小节","مازورة","birama","mesure"],
+ kRim:["rimas","rhymes","押韵","القوافي","rima","rimes"],
+ kMin:["Minimizar rimas","Minimise rhymes","收起押韵","تصغير القوافي","Kecilkan rima","Réduire les rimes"],
+ kMod:["Rimas consonantes o asonantes","Perfect or slant rhymes","全韵或近韵","قوافٍ تامة أو ناقصة","Rima sempurna atau tak sempurna","Rimes parfaites ou assonantes"],
+ kCon:["conso","full","全韵","تامة","penuh","riche"],
+ kAso:["aso","slant","近韵","ناقصة","dekat","asson."],
+ kNue:["nueva","new","新词","جديدة","baru","nouveau"],
+ kRep:["repetida","repeated","重复","مكررة","berulang","répété"],
+ kRpq:["repite {q}","repeats {q}","与 {q} 重复","تكرر {q}","mengulang {q}","répète {q}"],
+ kNueA:["«{w}» es nueva en la hoja","“{w}” is new on this sheet","“{w}”在本页是新词","«{w}» جديدة في هذه الورقة","“{w}” baru di lembar ini","« {w} » est nouveau sur cette feuille"],
+ kRepA:["«{w}» ya está en la hoja","“{w}” is already on this sheet","“{w}”已在本页出现","«{w}» موجودة في هذه الورقة","“{w}” sudah ada di lembar ini","« {w} » est déjà sur cette feuille"],
+ kSil:["sílabas","syllables","个音节","مقاطع","suku kata","syllabes"],
+ kMay:["Mayúsculas","Shift","大写","أحرف كبيرة","Huruf besar","Majuscules"],
+ kBor:["Borrar","Delete","删除","حذف","Hapus","Effacer"],
+ kInt:["Intro","Enter","回车","إدخال","Enter","Entrée"],
+ kOct:["Octava","Octave","八度","أوكتاف","Oktaf","Octave"],
+ kOcm:["Octava menos","Octave down","降八度","أوكتاف أدنى","Oktaf turun","Octave plus basse"],
+ kOcM:["Octava más","Octave up","升八度","أوكتاف أعلى","Oktaf naik","Octave plus haute"],
  close:["Cerrar","Close","关闭","إغلاق","Tutup","Fermer"]};
 function kt(k){var i=0;try{i=S.lang|0}catch(e){}return KT[k][i]||KT[k][0]}
 function ta(){return document.getElementById("ta")}
@@ -328,24 +353,24 @@ function paintSug(){
   var inEditor=target&&target.id==="ta";
   box.style.display=inEditor?"":"none";
   if(mode!=="letras"||!inEditor){box.innerHTML="";fitDock();restoreText(sn,false);return}
-  if(!showRimas){box.innerHTML='<button class="asa" data-k="showrimas">rimas</button>';fitDock();restoreText(sn,false);return}
+  if(!showRimas){box.innerHTML='<button class="asa" data-k="showrimas">'+kt("kRim")+'</button>';fitDock();restoreText(sn,false);return}
   var s=rhymeSugs();
   /* La rima, protagonista y entera: sin repetir consonante/asonante
      en cada píldora (eso ya lo dice el interruptor); las sílabas, si
      caben, solo como superíndice diminuto. */
   var cells=s.map(function(o,i){
     var syl="";try{if(typeof sylLine==="function")syl=sylLine(o.w,"es")}catch(e){}
-    return '<button data-k="sug" data-v="'+esc(o.w)+'" class="rpill'+(i===0?" hot":"")+'" aria-label="'+esc(o.w)+(syl?", "+syl+" sílabas":"")+'"><b>'+esc(o.w)+(syl?'<sup>'+esc(syl)+'</sup>':"")+'</b></button>';
+    return '<button data-k="sug" data-v="'+esc(o.w)+'" class="rpill'+(i===0?" hot":"")+'" aria-label="'+esc(o.w)+(syl?", "+syl+" "+kt("kSil"):"")+'"><b>'+esc(o.w)+(syl?'<sup>'+esc(syl)+'</sup>':"")+'</b></button>';
   }).join("");
   var gw=s.word||"",gr=(s.repeated&&s.repWord&&s.repWord!==gw.toLowerCase())?s.repWord:"";
-  var gstate=s.repeated?(gr?"repite "+gr:"repetida"):"nueva";
-  var gtitle=gw?(s.repeated?"Red flag: «"+gw+"» ya se repitió en la hoja"+(gr?", rima con «"+gr+"» ya escrita":"")+" (×"+s.repCount+")":"Green flag: «"+gw+"» es nueva en la hoja"):"";
-  var guide='<span class="rguide '+(s.repeated?"red":"green")+'" title="'+esc(gtitle)+'" aria-label="'+esc(gtitle)+'"><i></i><span class="rword"><b>'+esc(gw)+'</b><small>'+esc(gstate)+'</small></span>'+(s.repeated&&s.repCount>1?'<sup aria-label="aparece '+s.repCount+' veces">×'+s.repCount+'</sup>':"")+'</span>'+
-    '<button data-k="rimamode" class="rmodekb" role="switch" aria-checked="'+(rimaMode==="a")+'" aria-label="Rimas consonantes o asonantes"><span class="rico" aria-hidden="true">⇄</span><span class="rseg"><span class="'+(rimaMode==="c"?"on":"")+'">conso</span><span class="'+(rimaMode==="a"?"on":"")+'">aso</span></span></button>';
+  var gstate=s.repeated?(gr?kt("kRpq").replace("{q}",()=>gr):kt("kRep")):kt("kNue");
+  var gtitle=gw?kt(s.repeated?"kRepA":"kNueA").replace("{w}",()=>gw)+(s.repeated?(gr?" ("+gr+")":"")+" ×"+s.repCount:""):"";
+  var guide='<span class="rguide '+(s.repeated?"red":"green")+'" title="'+esc(gtitle)+'" aria-label="'+esc(gtitle)+'"><i></i><span class="rword"><b>'+esc(gw)+'</b><small>'+esc(gstate)+'</small></span>'+(s.repeated&&s.repCount>1?'<sup>×'+s.repCount+'</sup>':"")+'</span>'+
+    '<button data-k="rimamode" class="rmodekb" role="switch" aria-checked="'+(rimaMode==="a")+'" aria-label="'+kt("kMod")+'"><span class="rico" aria-hidden="true">⇄</span><span class="rseg"><span class="'+(rimaMode==="c"?"on":"")+'">'+kt("kCon")+'</span><span class="'+(rimaMode==="a"?"on":"")+'">'+kt("kAso")+'</span></span></button>';
   /* Un solo cierre de rimas: el ⌄ fijo a la derecha de la tira. Sin
      sugerencias, el guión es solo un hueco, nunca otro botón. */
   box.innerHTML='<div class="sugrow"><div class="sug">'+guide+(cells||'<span class="rempty" aria-hidden="true">—</span>')+
-    '</div><button data-k="hidrimas" class="rhide" aria-label="Minimizar rimas"><b>⌄</b></button></div>';
+    '</div><button data-k="hidrimas" class="rhide" aria-label="'+kt("kMin")+'"><b>⌄</b></button></div>';
   fitDock();restoreText(sn,false);
 }
 var sugT=0;
@@ -565,19 +590,19 @@ function keysHtml(){
            '<div class="krow solrow"><button data-k="alt" data-v="♯" class="'+(alt==="♯"?"on":"")+'">♯</button>'+
            '<button data-k="alt" data-v="♭" class="'+(alt==="♭"?"on":"")+'">♭</button>'+
            '<button data-k="alt" data-v="♮" class="'+(alt==="♮"?"on":"")+'">♮</button>'+
-           '<button data-k="oct" data-v="-1" aria-label="Octava menos">−</button><button data-k="octshow" class="on" aria-label="Octava">'+oct+'</button><button data-k="oct" data-v="1" aria-label="Octava más">+</button>'+
-           '<button data-k="bar" class="bar">compás</button><button data-k="del" aria-label="Borrar">⌫</button><button data-k="verso" class="verso">verso</button></div>';
+           '<button data-k="oct" data-v="-1" aria-label="'+kt("kOcm")+'">−</button><button data-k="octshow" class="on" aria-label="'+kt("kOct")+'">'+oct+'</button><button data-k="oct" data-v="1" aria-label="'+kt("kOcM")+'">+</button>'+
+           '<button data-k="bar" class="bar">'+kt("kCom")+'</button><button data-k="del" aria-label="'+kt("kBor")+'">⌫</button><button data-k="verso" class="verso">'+kt("kVer")+'</button></div>';
   }
   var rows=mode==="letras"?LAYOUTS[lang].concat([["123","☺","ESPACIO",".","verso"]]):mode==="emoji"?[EMOJI.slice(0,8),EMOJI.slice(8,16),EMOJI.slice(16,24),EMOJI.slice(24,32).concat(["⌫"]),["ABC",",","ESPACIO",".","verso"]]:ROWS[mode];
   return rows.map(function(row){
     return '<div class="krow">'+row.map(function(k){
-      if(k==="MAY")return '<button data-k="may" class="wide'+(may||mayLock?" on":"")+'" aria-label="Mayúsculas">'+(mayLock?"⇪":"⇧")+'</button>';
-      if(k==="⌫")return '<button data-k="del" class="wide" aria-label="Borrar">⌫</button>';
+      if(k==="MAY")return '<button data-k="may" class="wide'+(may||mayLock?" on":"")+'" aria-label="'+kt("kMay")+'">'+(mayLock?"⇪":"⇧")+'</button>';
+      if(k==="⌫")return '<button data-k="del" class="wide" aria-label="'+kt("kBor")+'">⌫</button>';
       if(k==="☺")return '<button data-k="layer" data-v="emoji" class="wide" aria-label="Emoji">☺</button>';
       if(k==="123"||k==="ABC"||k==="#+=")return '<button data-k="layer" data-v="'+k+'" class="wide">'+k+'</button>';
       if(k==="ESPACIO")return '<button data-k="space" class="space"><span class="wm2">Lyricist</span></button>';
-      if(k==="verso")return isMulti(target)?'<button data-k="verso" class="verso">verso</button>'
-                                            :'<button data-k="enter" class="verso" aria-label="Intro">↵</button>';
+      if(k==="verso")return isMulti(target)?'<button data-k="verso" class="verso">'+kt("kVer")+'</button>'
+                                            :'<button data-k="enter" class="verso" aria-label="'+kt("kInt")+'">↵</button>';
       if(k==="."&&target&&/^(email|url)$/.test((target.getAttribute("type")||"").toLowerCase()))
         return '<button data-k="ch" data-v="@" class="acc">@</button>';
       var ch=may||mayLock?k.toUpperCase():k;
@@ -589,11 +614,11 @@ var KBICO='<svg class="i kbico" viewBox="0 0 24 24" aria-hidden="true"><path d="
 function toolsHtml(){
   /* En el editor, sus herramientas. En cualquier otro campo, solo
      idioma y ocultar: nada que apunte a paneles que no están. */
-  var t=isEditor(target)?[["tags","Estructura"],["voz","Voz"],["solfeo","Solfeo"],["lang",lang.toUpperCase()],["kbset",KBICO],["hide","⌄ ocultar"]]
-                        :[["lang",lang.toUpperCase()],["kbset",KBICO],["hide","⌄ ocultar"]];
+  var t=isEditor(target)?[["tags",kt("kEst")],["voz",kt("kVoz")],["solfeo",kt("kSol")],["lang",lang.toUpperCase()],["kbset",KBICO],["hide","⌄ "+kt("kOcu")]]
+                        :[["lang",lang.toUpperCase()],["kbset",KBICO],["hide","⌄ "+kt("kOcu")]];
   return '<div class="tools">'+t.map(function(x){
     var hot=(x[0]==="solfeo"&&mode==="solfeo")||(x[0]==="texto"&&showFmt)||(x[0]==="kbset"&&kbSet.open);
-    return '<button data-k="tool" data-v="'+x[0]+'" class="'+(hot?"on":"")+(x[0]==="hide"?" hidekb":"")+'"'+(x[0]==="hide"?' aria-label="Ocultar teclado"':x[0]==="kbset"?' aria-label="Ajustes del teclado" aria-expanded="'+kbSet.open+'"':"")+(x[0]==="texto"?' aria-pressed="'+showFmt+'"':"")+'>'+x[1]+'</button>';
+    return '<button data-k="tool" data-v="'+x[0]+'" class="'+(hot?"on":"")+(x[0]==="hide"?" hidekb":"")+'"'+(x[0]==="hide"?' aria-label="'+kt("kOcuA")+'"':x[0]==="kbset"?' aria-label="'+kt("kSet")+'" aria-expanded="'+kbSet.open+'"':"")+(x[0]==="texto"?' aria-pressed="'+showFmt+'"':"")+'>'+x[1]+'</button>';
   }).join("")+'</div>';
 }
 /* Texto vive en el teclado: el botón Texto despliega su sección como

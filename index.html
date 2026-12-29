@@ -8119,8 +8119,8 @@ function openFind(){
     if(v.length<2){res.innerHTML=`<p class="mut">${px("findHint")}</p>`;return}
     if(!cli()||!navigator.onLine){res.innerHTML=`<p class="mut">${px("offline")}</p>`;return}
     res.innerHTML=`<p class="mut">${px("loading")}</p>`;
-    try{const {data,error}=await cli().from("profiles").select("handle,name,genre,tagline,photo").eq("is_public",true).or(`name.ilike.*${v}*,handle.ilike.*${v}*`).order("name").limit(20);
-      if(error)throw error;if(my!==seq)return;
+    try{const {data,error}=await cli().from("profiles").select("user_id,handle,name,genre,tagline,updated_at").eq("is_public",true).or(`name.ilike.*${v}*,handle.ilike.*${v}*`).order("name").limit(20);
+      if(error)throw error;if(my!==seq)return;await fotosDe(data||[]);if(my!==seq)return;
       res.innerHTML=(data&&data.length)?data.map(p=>`<button class="pubres" data-h="${E(p.handle)}"><i${p.photo&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.photo)?` style="background-image:url(${p.photo})"`:""}></i><span class="sm1"><b>${E(p.name||p.handle)}</b><span class="mut">@${E(p.handle)}${p.genre?" · "+E(p.genre):""}</span></span></button>`).join(""):`<p class="mut">${px("noRes")}</p>`;
       res.querySelectorAll(".pubres").forEach(b=>b.onclick=()=>openPub(b.dataset.h,false));
     }catch(e){if(my===seq)res.innerHTML=`<p class="mut">${px("fail")}</p>`}
@@ -8346,8 +8346,8 @@ function openExplore(){
     const v=q.value.normalize("NFC").replace(/[^\p{L}\p{N} ._-]/gu,"").trim().slice(0,40);const my=++seq;
     if(v.length<2){res.hidden=true;body.hidden=false;return}
     res.hidden=false;body.hidden=true;if(!res.querySelector(".exgrid"))res.innerHTML=`<p class="mut pubmsg">${px("loading")}</p>`;
-    try{const bN=k=>cli().from("profiles").select("handle,name,genre,photo"+k).eq("is_public",true).or(`name.ilike.*${v}*,handle.ilike.*${v}*`).order("name").limit(24);
-      let r=await bN(",roles");if(r.error)r=await bN("");if(r.error)throw r.error;if(my!==seq)return;
+    try{const bN=k=>cli().from("profiles").select("user_id,handle,name,genre,updated_at"+k).eq("is_public",true).or(`name.ilike.*${v}*,handle.ilike.*${v}*`).order("name").limit(24);
+      let r=await bN(",roles");if(r.error)r=await bN("");if(r.error)throw r.error;if(my!==seq)return;await fotosDe(r.data||[]);if(my!==seq)return;
       /* por rol: se mira en los perfiles que Explorar ya tiene cargados */
       let data=r.data||[];const nv=nrm(v);if(nv.length>1){let L=[];try{L=expFilter(await expProfiles())}catch(e){}if(my!==seq)return;const hs=new Set(data.map(x=>x.handle));data=data.concat(L.filter(x=>!hs.has(x.handle)&&rolHay(x,y=>nrm(y).includes(nv)))).slice(0,40)}
       res.innerHTML=data.length?`<div class="exgrid">${data.map(chip).join("")}</div>`:`<p class="mut pubmsg">${px("noRes")}</p>`;
@@ -8693,7 +8693,7 @@ const lk=(Array.isArray(p.links)?p.links:[]).map(safeUrl).filter(u=>u&&!(window.
 const rb=mo?'<b class="rb"></b>':"";
 const head=`<div class="card pfh hc pubhd" style="--rc:${col}"><span class="cbw pban${ph?"":" nop"}">${ph?`<i style="background-image:url(${ph})"></i>`:"<i></i>"}</span>
   <span class="avw duo dp" style="--rc:${col}"><i class="rgl gw"><b class="ra"></b>${rb}</i><i class="rgl"><b class="ra"></b>${rb}</i><span class="av big" style="--rc:${col}">${avIn(ph,p.name||p.handle,icn("user"))}</span>${mo?`<i class="mbd mbig pubmood" style="--rc:${col}" role="img" aria-label="${E(t("m_"+mo[0]))}">${mji(mo[0])}</i>`:""}</span>
-  <b class="pfn">${E(p.name||p.handle)}</b>${rolFija(p)}<div class="pfm"><span>@${E(p.handle)}</span>${p.account_type==="listener"?`<span class="lstbd">${t("lstBadge")}</span>`:""}${p.genre?`<span>${E(p.genre)}</span>`:""}${mo?`<span>${E(t("m_"+mo[0]))}</span>`:""}</div>
+  <b class="pfn">${E(p.name||p.handle)}</b>${rolFija(p)}<div class="pfm${(p.handle+(p.genre||"")+(mo?t("m_"+mo[0]):"")).length>30?" pfl":""}"><span>@${E(p.handle)}</span>${p.account_type==="listener"?`<span class="lstbd">${t("lstBadge")}</span>`:""}${p.genre?`<span>${E(p.genre)}</span>`:""}${mo?`<span>${E(t("m_"+mo[0]))}</span>`:""}</div>
   ${p.tagline?`<p class="pubtag">${E(p.tagline)}</p>`:""}
   ${(p.open_collab||p.city||p.wlang)?`<div class="pbdg">${p.open_collab?`<span class="pbd on" style="--rc:${col}"><i></i>${px2("opencol")}</span>`:""}${p.city?`<span class="pbd">${icn("pin")}${E(p.city)}</span>`:""}${p.wlang?`<span class="pbd">${icn("globe")}${E(p.wlang)}</span>`:""}</div>`:""}
   ${p.writing?`<p class="pwr"><span class="mut">${px2("writing")}</span> ${E(p.writing)}</p>`:""}
@@ -12796,11 +12796,11 @@ async function pcSearch(q){
   X.searching=true;pcPaint();
   try{
     const c=pcCli();
-    let r=await c.from("profiles").select("user_id,handle,name,genre,photo,account_type").eq("is_public",true).or(`name.ilike.%${clean}%,handle.ilike.%${clean}%`).limit(12);
-    if(r.error)r=await c.from("profiles").select("user_id,handle,name,genre,photo").eq("is_public",true).or(`name.ilike.%${clean}%,handle.ilike.%${clean}%`).limit(12);
+    let r=await c.from("profiles").select("user_id,handle,name,genre,updated_at,account_type").eq("is_public",true).or(`name.ilike.%${clean}%,handle.ilike.%${clean}%`).limit(12);
+    if(r.error)r=await c.from("profiles").select("user_id,handle,name,genre,updated_at").eq("is_public",true).or(`name.ilike.%${clean}%,handle.ilike.%${clean}%`).limit(12);
     let list=(r.data||[]).filter(p=>p.user_id!==UID&&p.handle);if(X.cid&&PC.get(X.cid)){const ya=new Set(pcG(PC.get(X.cid)).map(m=>m.uid));list=list.filter(p=>!ya.has(p.user_id))}
     try{if(!PC._blk){const rb=await c.from("user_blocks").select("blocked").eq("blocker",UID);PC._blk=new Set((rb.data||[]).map(x=>x.blocked))}list=list.filter(p=>!PC._blk.has(p.user_id))}catch(e){}
-    X.res=list;
+    await fotosDe(list);X.res=list;
   }catch(e){X.res=[]}
   X.searching=false;pcPaint();
 }

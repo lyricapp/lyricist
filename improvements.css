@@ -5705,3 +5705,9 @@ html:root[data-theme] body:not(#_a):not(#_b) .cmi .cmain{padding:2px 8px}
 html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c) .stk .pr .pill.lb.on .sn b{color:inherit!important}
 /* tres botones en fila: «Imagen» se lee entero */
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) .pill.lb:is([data-a="lyimg"],[data-a="expdf"],[data-a="expzip"]){padding-inline:8px!important;gap:6px}
+
+/* Ventanas a pantalla completa: un nombre largo se corta con puntos suspensivos; la ventana nunca es más ancha que la pantalla */
+.pvin{grid-template-columns:minmax(0,1fr)}
+.pcres .sm1{flex:1;min-width:0}.pcres .sm1>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* usuario y estilo largos: uno por línea, sin un punto suelto entre medias */
+.pfm.pfl{flex-direction:column;align-items:center;gap:3px}.pfm.pfl span+span::before{content:none}
