@@ -6516,7 +6516,7 @@ function pgKeep(){
 function render(){setTimeout(stqFill,0);
   if(introState==="run"){introRQ=1;return}
   if(RR){RQ=1;return}RR=1;DV++;slKick();karKick();
-  try{document.body.classList.toggle("mnu",!!V.menu);document.body.classList.toggle("edlock",V.name==="song");KB.taR=null;KB.taST=null;document.body.dataset.view=V.name;pgStash();VIEWS[V.name]();hsGroup();pgKeep();vtx();bar();try{drawerUI()}catch(e){}statics();pUI();modal();mkUI();fit();lcdFit();V.pw=null;gas(0);gKick();foldPhys();asy();hintSoon()}
+  try{document.body.classList.toggle("mnu",!!V.menu);document.body.classList.toggle("edlock",V.name==="song");KB.taR=null;KB.taST=null;document.body.dataset.view=V.name;document.body.dataset.sub=V.name==="web"?(V.stats?"stats":V.learn?"learn":"est"):"";pgStash();VIEWS[V.name]();hsGroup();pgKeep();vtx();bar();try{drawerUI()}catch(e){}statics();pUI();modal();mkUI();fit();lcdFit();V.pw=null;gas(0);gKick();foldPhys();asy();hintSoon()}
   catch(err){console.error(err)}finally{RR=0}
   if(RQ){RQ=0;render()}
 }
@@ -11040,7 +11040,7 @@ const FSN=["S","M","L","XL"];
   const dir=V.sdir;V.sdir=null;
   const a=S.artist||{},ph=a.photo?`style="background-image:url('${String(a.photo).replace(/'/g,"%27")}')"`:"",nm=a.name||t("artist");
   const row=(act,v,icn,c,lbl,val)=>`<button class="srow" data-a="${act}" data-v="${v}"><span class="sic" style="--c:${c}">${ic(icn)}</span><span class="sm1"><b>${lbl}</b></span>${val?`<span class="mut sval">${esc(val)}</span>`:""}${ic("next","flip")}</button>`;
-  const grp=(cap,rows)=>`<p class="scap">${cap}</p><div class="sgrp scard">${rows}</div>`;
+  const grp=(cap,rows)=>`<div class="sgw"><p class="scap">${cap}</p><div class="sgrp scard">${rows}</div></div>`;
   $("#app").innerHTML=head("settings")+`<div class="sgl s2${dir==="back"?" sback":""}">
   <button class="shero" data-a="scat" data-v="acct"><span class="shav${ph?" has":""}">${avIn(a.photo,nm,ic("user"))}</span><span class="shtx"><b>${esc(nm)}</b><span>${esc(ACCT&&ACCT.email||(GUEST?t("gstOn"):nx("noAcct")))}</span></span>${ACCT&&ACCT.email?`<span class="shok">${ic("check")}${nx("synced")}</span>`:""}${ic("next","flip")}</button>
   ${grp(nx("cApp"),row("scat","disp","screen","#4fa3c4",t("sDisp"),t(TH)+" · "+FSN[S.fs|0])+row("scat","teclado","kbd","#c9793f",t("sKbd"),window.lyricKb?lyricKb.name():"")+row("scat","play","play","#e8873c",t("sPlay"),"")+row("scat","gen","globe","#7d8a99",nx("lang"),LANGS[S.lang|0])+row("scat","tips","bulb","#e0a040",t("sTips"),TIP().on?t("abOn"):t("abOff")))}
