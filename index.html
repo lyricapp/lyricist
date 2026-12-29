@@ -14660,14 +14660,32 @@ const evRandom=()=>{
   const a=new Uint8Array(15);crypto.getRandomValues(a);
   return[...a].map(b=>"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"[b%62]).join("");
 };
+/* si el guardado falla después de subir un archivo, al repetir se aprovecha el ya subido */
+const EVUP=new WeakMap();
 async function evUpload(id,file,kind){
+  const ya=EVUP.get(file);if(ya&&ya.k===id+kind)return ya.p;
   const blob=await evResize(file,kind);
   const ext=blob.type==="image/png"?"png":"jpg";
   const path=id+"/"+evRandom()+"."+ext;
   const r=await cli().storage.from("eventos").upload(path,blob,
     {contentType:blob.type,upsert:false,cacheControl:"604800"});
   if(r.error)throw r.error;
+  EVUP.set(file,{k:id+kind,p:path});
   return path;
+}
+/* Crear el evento una sola vez aunque se corte la red: si no llegó respuesta, se mira si el borrador ya está antes de crear otro */
+async function evCrea(row){
+  const p=evPayload(row,"borrador"),k=p.titulo+"|"+p.dia+"|"+p.hora,tope=(q,ms)=>Promise.race([q,new Promise((_,n)=>setTimeout(()=>n(new Error("tope")),ms))]);
+  const busca=async()=>{const r=await tope(cli().from("eventos").select(EV_COLS).eq("estado","borrador").eq("titulo",p.titulo).gt("updated_at",new Date(EV.duda.t).toISOString()).order("updated_at",{ascending:false}).limit(5),12e3);
+    if(r.error)throw r.error;return(r.data||[]).find(x=>[x.titulo,x.dia,x.hora].every((v,i)=>String(v||"").slice(0,i===2?5:99)===String([p.titulo,p.dia,p.hora][i]||"").slice(0,i===2?5:99)))||null};
+  if(EV.duda&&EV.duda.k===k){const y=await busca();if(y){EV.duda=null;return y}}
+  const t=Date.now()-36e5;let r;
+  try{r=await tope(cli().from("eventos").insert(p).select(EV_COLS).single(),3e4)}catch(e){r={error:e}}
+  if(!r.error){EV.duda=null;return r.data}
+  if(r.error.code)throw r.error;
+  EV.duda={k,t};await new Promise(z=>setTimeout(z,900));
+  const y=await busca().catch(()=>null);if(y){EV.duda=null;return y}
+  throw r.error;
 }
 function evPayload(row,estado){
   return{estado,titulo:row.titulo,descripcion:row.descripcion,organizador:row.organizador,
@@ -14690,9 +14708,8 @@ async function evSaveFlow(target,mode){
   const oldPoster=EV.editRow.cartel_path||null,oldFondo=EV.editRow.fondo_path||null,oldQr=EV.editRow.pago_qr_path||null;
   let id=EV.editRow.id;
   if(!id){
-    const r=await cli().from("eventos").insert(evPayload(row,"borrador")).select(EV_COLS).single();
-    if(r.error)throw r.error;
-    id=r.data.id;EV.editRow=Object.assign({},r.data);
+    const n=await evCrea(row);
+    id=n.id;EV.editRow=Object.assign({},n);
   }else{
     const keep=target==="publicado"||target==="revision"||target==="cancelado"
       ?(EV.editRow.estado==="publicado"&&target==="cancelado"?"publicado":EV.editRow.estado)
@@ -14789,9 +14806,13 @@ function evBindForm(mode){
     if(auto&&(!tz.value||Object.values(EV_TZ_AUTO).includes(tz.value)))tz.value=auto;
   };
   const on=(id,fn)=>{const b=document.getElementById(id);if(b)b.onclick=()=>fn(b)};
+  /* mientras guarda, un segundo toque no hace nada (antes creaba dos eventos) */
   const run=async(target,okMsg)=>{
+    if(EV.va)return;EV.va=1;
+    const bs=[...document.querySelectorAll('[id^="evact-"],#evpubyes,#evpubno')].filter(b=>!b.disabled);bs.forEach(b=>{b.disabled=true});
     try{const r=await evSaveFlow(target,mode);if(r)evAfterSave(okMsg,mode)}
     catch(e){msgErr(e.message==="imgBad"?evx("imgBad"):e.message==="imgBig"?evx("imgBig"):evErr(e))}
+    finally{EV.va=0;bs.forEach(b=>{b.disabled=false})}
   };
   on("evact-draft",async()=>{
     if(mode==="manager"&&EV.editRow.estado==="revision"){
