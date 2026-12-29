@@ -39,7 +39,7 @@ const T={
 const L=()=>typeof S!=="undefined"&&S.lang|0||0,t=(k,o)=>{let x=(T[k]||[k])[L()]||(T[k]||[k])[0];for(const q in o||{})x=x.split("{"+q+"}").join(o[q]);return x},
  E=x=>String(x==null?"":x).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),I=n=>{try{return ic(n)}catch(e){return""}},LO=["es","en","zh","ar","id","fr"],
  cu=d=>{try{return new Date(d).toLocaleString(LO[L()],{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}catch(e){return""}},nu=x=>x==null?"–":Number(x).toLocaleString(LO[L()],{minimumFractionDigits:1,maximumFractionDigits:1}),
- rpc=async(f,a)=>{const r=await window.lyricSB.rpc(f,a);if(r.error)throw r.error;return r.data},
+ rpc=async(f,a)=>{if(window.rfDemo&&/^demo/.test(a.p_reto||a.p_entry))return rfDemo(f,a);const r=await window.lyricSB.rpc(f,a);if(r.error)throw r.error;return r.data},
  /* dentro de la pantalla y junto a lo que se tocó: los avisos flotantes esperan a que se cierre */
  err=(e,cerca)=>{const m=String(e&&e.message||"").match(/rf_[a-z_]+/),x=document.querySelector("#rted.rfc");if(!x)return;x.querySelectorAll(".rfer").forEach(q=>q.remove());const p=document.createElement("p");p.className="rfer";p.setAttribute("role","alert");p.textContent=t(m&&T[m[0]]?m[0]:"mal");
   const c=cerca&&cerca.isConnected&&(cerca.closest(".rfl,.card")||cerca),v=x.querySelector(".rfct");if(c&&c.matches(".rfok,.rfmas"))c.after(p);else if(c)c.append(p);else(v||x.querySelector(".rfde").firstChild||x.querySelector(".rfiz").lastChild).after(p);const g=cerca&&cerca.dataset&&cerca.dataset.ir?x.querySelector("#"+cerca.dataset.ir):0;if(g)g.closest("label").before(p);p.scrollIntoView({block:g?"start":"center"});setTimeout(()=>p.remove(),7000)},
@@ -90,10 +90,10 @@ async function rfAbre(ch,nombre){
       if(e.resp)b+=`<div class="card">${lj}<p class="mut rfd">${t("jurD")}</p>${J.filter(x=>x.ok!==false).length<5?pide("rfjur","invita"):""}</div>`;else if(e.responsable)b+=`<div class="card">${lj}</div>`}
     if(F==="escribir"&&!nota)nota=`<b>${t("hasta")} ${E(cu(e.escribir))}</b>`;
     const val={};el.querySelectorAll("input[id]").forEach(x=>val[x.id]=x.value);
-    const juz=F==="jurado"&&e.juez;iz.innerHTML=(juz?"":"")+a.replace("</div>",`</div>${nota?`<p class="mut rf0">${nota}</p>`:""}${jl}${invit()}`)+(juz?"":reglas());de.innerHTML=b;
+    const juz=F==="jurado"&&e.juez;iz.innerHTML=(juz?"":"")+a.replace("</div>",`</div>${nota?`<p class="mut rf0">${nota}</p>`:""}${jl}${invit()}`)+(juz?"":reglas());de.innerHTML=b;if(ch==="demo")rfDemoBarra(el,e,carga);
     Object.keys(val).forEach(i=>{const x=el.querySelector("#"+i);if(x&&!x.value)x.value=val[i]});ata()};
   const ata=()=>{const q=(s,f)=>el.querySelectorAll(s).forEach(f);
-    q("[data-h]",x=>x.onclick=()=>{if(x.dataset.h&&window.lyricOpenPub)lyricOpenPub(x.dataset.h)});
+    q("[data-h]",x=>x.onclick=()=>{if(x.dataset.h&&ch!=="demo"&&window.lyricOpenPub)lyricOpenPub(x.dataset.h)});
     q("[data-rs]",x=>x.onclick=()=>haz(x,"rf_responder",{p_reto:ch,p_papel:x.dataset.rs,p_si:!!x.dataset.si}));
     q("[data-ir]",x=>{const i=el.querySelector("#"+x.dataset.ir),va=()=>{const v=i.value.trim();if(v.replace("@","").length<3)return i.focus();const j=i.id==="rfjur";haz(x,j?"rf_jurado":"rf_designar",j?{p_reto:ch,p_handle:v,p_si:true}:{p_reto:ch,p_handle:v},()=>{i.value="";carga()})};x.onclick=va;i.onkeydown=z=>{if(z.key==="Enter"){z.preventDefault();va()}}});
     q("[data-qj]",x=>x.onclick=()=>haz(x,"rf_jurado",{p_reto:ch,p_handle:x.dataset.qj,p_si:false}));
