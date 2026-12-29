@@ -27,12 +27,15 @@ const datos=mk=>{const s=song(),k=clave();if(!s)return{n:4,m:[]};if(!s.lt||!s.lt
 /* cada ancla recuerda el texto de su verso: si la letra cambia, se busca; si ya no está, no cuenta */
 const anclas=d=>{let u=-1;return d.m.map(([i,t,s])=>{if(C.L[i]!==s){let b=-1;C.L.forEach((q,j)=>{if(q===s&&(b<0||Math.abs(j-i)<Math.abs(b-i)))b=j});i=b}return[i,t,s]}).filter(q=>q[0]>=0&&q[0]>u&&((u=q[0]),true))};
 const paso=d=>{const l=con()&&cur();return l&&+l.bpm>0?d.n*gbPulso(+l.bpm):d.n*.7};
-function tiempos(){const d=datos(),m=anclas(d),p=paso(d),T=[];if(!m.length)return C.L.map((_,i)=>i*p);
+function tiempos(d=datos(),p=paso(d),ini=0){const m=anclas(d),T=[];if(!m.length)return C.L.map((_,i)=>ini+i*p);
  let q=p;if(m.length>1){const a=m[m.length-2],b=m[m.length-1],v=(b[1]-a[1])/(b[0]-a[0]);if(v>p*.45&&v<p*2.3)q=v}
  for(let i=0,j=0;i<C.L.length;i++){while(j<m.length-1&&m[j+1][0]<=i)j++;const a=m[j],b=m[j+1];T[i]=i<a[0]?a[1]-(a[0]-i)*p:b?a[1]+(b[1]-a[1])*(i-a[0])/(b[0]-a[0]):a[1]+(i-a[0])*q}return T}
 function ancla(i,t){const d=datos(true);t=Math.round(t*100)/100;d.m=anclas(d).filter(([j,u])=>j<i?u<t-.2:j>i&&u>t+.2);d.m.push([i,t,C.L[i]]);d.m.sort((a,b)=>a[0]-b[0]);if(d.m.length>200)d.m=d.m.slice(0,200);touch()}
 const vivo=()=>TK.rec||TK.cd?1:con()&&playing&&!XT?2:0;
 const reloj=()=>con()?now():TK.rec?(performance.now()-TK.t0)/1000:0;
+
+/* para el vídeo: versos y segundos sobre un beat concreto; sin nada aprendido, la letra entra con la voz */
+window.cabTiempos=(b,ini)=>{lineas();const d=(song().lt||{})[b]||{n:4,m:[]},l=S.lib.find(q=>q.id===b);return{L:C.L.slice(),T:tiempos(d,l&&+l.bpm>0?d.n*gbPulso(+l.bpm):2.4,ini||0)}};
 
 /* ---------- mover la letra ---------- */
 const lista=()=>document.getElementById("zkl");
@@ -70,7 +73,7 @@ function hoja(m){const s=song();if(!s){V.modal=false;modal();return}
   +`<div class="zkf">${gbNivel()}<div class="zkb"><span class="rtm" id="rtm">${TK.rec?fmt((performance.now()-TK.t0)/1000):"0:00"}</span>${boton()}${on?"<span></span>":`<button class="ib${C.op?" on":""}" data-a="cbop" aria-expanded="${C.op}" aria-label="${x("op")}">${ic("eq")}</button>`}</div></div>`}
  else if(T==="m"){const k=ts.find(q=>q.id===TK.pid&&TK.au)||ts.find(q=>q.id===C.nu)||ts.find(q=>q.chosen)||ts[ts.length-1];
   h=(k?oyeFila(k,x("oi"),k.off!=null?beatOk(s):true):`<p class="mut">${x("pr")}</p>`)
-  +`<div class="zke"><b>${x("es")}</b>${seg("cbest",[0,1,2,3].map(i=>[i,x("p"+i)]),esCual(mx),x("es"))}<p class="mut hn">${x("pd")}</p></div>
+  +(k&&s.beats.some(b=>b&&S.lib.some(l=>l.id===b))?clipFila(k.id):"")+`<div class="zke"><b>${x("es")}</b>${seg("cbest",[0,1,2,3].map(i=>[i,x("p"+i)]),esCual(mx),x("es"))}<p class="mut hn">${x("pd")}</p></div>
   <div class="mixc"><div class="mixr"><span class="mut">${t("mixF")}</span>${seg("mixf",[[0,t("fOff")],[1,t("fSoft")],[2,t("fPro")]],mx.f)}</div>${rvFilas()}${vozFilas(k&&k.beat||curId||(s.beats||[]).find(Boolean))}<div class="mixr"><span class="mut">${t("mixBal")}</span><input type="range" min="0" max="100" value="${Math.round(mx.bal*100)}" data-i="mixbal" aria-label="${t("mixBal")}"></div></div>`}
  else h=`<div class="row zki"><label class="pill">${ic("plus")}${t("importVoice")}<input type="file" accept="audio/*" data-c="takein" hidden></label></div>${ts.length?ts.map(takeRow).join(""):`<p class="mut">${t("noTakes")}</p>`}`;
  const o=m.querySelector(".sheet.cab"),y=o&&o.dataset.t===T&&T!=="g"?o.scrollTop:0,l0=lista(),ly=l0?l0.scrollTop:null;
