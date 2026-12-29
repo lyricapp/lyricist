@@ -9350,6 +9350,7 @@ from:["Partir de una canción","Start from a song","从歌曲开始","ابدأ �
 title:["Título","Title","标题","العنوان","Judul","Titre"],lyr:["Tu letra","Your lyrics","你的歌词","كلماتك","Liriknya","Tes paroles"],
 send:["Enviar mi versión","Submit my version","提交我的版本","إرسال نسختي","Kirim versiku","Envoyer ma version"],sent:["Versión enviada","Version submitted","版本已提交","تم إرسال النسخة","Versi terkirim","Version envoyée"],
 needPub:["Activa tu perfil público para participar","Turn on your public profile to take part","开启公开主页后才能参加","فعّل ملفك العام للمشاركة","Aktifkan profil publikmu untuk ikut","Active ton profil public pour participer"],
+rtMas:["Ver más versiones","Show more versions","查看更多版本","عرض المزيد من النسخ","Lihat versi lainnya","Voir plus de versions"],
 closed:["El reto ya ha terminado","The challenge has ended","挑战已结束","انتهى التحدي","Tantangan sudah berakhir","Le défi est terminé"],
 fail:["No se pudo completar. Prueba otra vez.","Couldn’t complete. Try again.","操作失败，请重试。","تعذّر الإكمال. حاول مجددًا.","Gagal. Coba lagi.","Impossible. Réessaie."],
 empty:["Escribe algo antes de enviar","Write something before sending","发送前请先写点内容","اكتب شيئًا قبل الإرسال","Tulis sesuatu sebelum mengirim","Écris quelque chose avant d’envoyer"],
@@ -9720,31 +9721,40 @@ addEventListener("keydown",e=>{if(e.key==="Escape")bellClose()});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-actT>6e4)setTimeout(checkAct,2500)});
 
 /* ---------- reto semanal ---------- */
-let RT={ch:null,last:null,entries:null,mine:null,admin:false,busy:false,loaded:false};
+let RT={ch:null,last:null,entries:null,mine:null,admin:false,busy:false,loaded:false,n:0,d:0};
+/* La hora de cierre la marca el servidor: si el reloj del móvil va mal, aquí se corrige */
+let relT=0;const rtHora=()=>Date.now()+RT.d,rtReloj=async()=>{if(relT&&Date.now()-relT<18e5)return;const a=Date.now(),ac=new AbortController(),k=setTimeout(()=>ac.abort(),3500);
+  try{const r=await fetch("./",{method:"HEAD",cache:"no-store",signal:ac.signal}),h=Date.parse(r.headers.get("date")||""),b=Date.now();if(h){const d=h+500-(a+b)/2;RT.d=Math.abs(d)<5e3?0:Math.round(d);relT=b}}catch(e){}clearTimeout(k)};
+const RTE="id,user_id,name,handle,title,lyrics,created_at,updated_at",rtMas=(id,de)=>cli().from("challenge_entries").select(RTE,{count:"exact"}).eq("challenge_id",id).order("created_at",{ascending:false}).order("id").range(de,de+49),
+  rtMia=async id=>bien(await cli().from("challenge_entries").select(RTE).eq("challenge_id",id).eq("user_id",UID).limit(1))[0]||null;
+let rtFin=0;
 async function loadRT(){
-  if(RT.busy||!cli()||!navigator.onLine)return;RT.busy=true;
-  try{const c=cli(),now=new Date().toISOString();
-    const [a,ad]=await Promise.all([c.from("challenges").select("id,title,prompt,beat_path,frag_secs,bpm,music_key,starts_at,ends_at,created_by").lte("starts_at",now).order("starts_at",{ascending:false}).limit(2),
-      signed()?c.from("app_admins").select("user_id").eq("user_id",UID).maybeSingle():null]);
-    const L=bien(a),ch=L.find(x=>x.ends_at>now)||null,last=ch?null:(L[0]||null),cur=ch||last;let en=[];
-    if(cur){const e=await c.from("challenge_entries").select("id,user_id,name,handle,title,lyrics,updated_at").eq("challenge_id",cur.id).order("updated_at",{ascending:false}).limit(100);en=bien(e)}
-    RT.ch=ch;RT.last=last;RT.entries=en;RT.mine=signed()&&en.find(x=>x.user_id===UID)||null;if(signed()&&!(ad&&ad.error))RT.admin=!!(ad&&ad.data);RT.loaded=true;RT.mal=0
+  if(!cli()||!navigator.onLine)return;if(RT.busy){RT.otra=1;return}RT.busy=true;RT.t=Date.now();const u=signed()?UID:null;
+  try{const c=cli();
+    const [a,ad]=await Promise.all([c.from("challenges").select("id,title,prompt,beat_path,frag_secs,bpm,music_key,starts_at,ends_at,created_by").order("starts_at",{ascending:false}).limit(8),
+      u?c.from("app_admins").select("user_id").eq("user_id",u).maybeSingle():null,rtReloj()]);
+    const now=rtHora(),L=bien(a).filter(x=>Date.parse(x.starts_at)<=now),ch=L.find(x=>Date.parse(x.ends_at)>now)||null,last=ch?null:(L[0]||null),cur=ch||last;let en=[],n=0,mia=null;
+    /* la propia se pide aparte: aunque haya cientos, la app siempre sabe si ya participas */
+    if(cur){const [e,m]=await Promise.all([rtMas(cur.id,0),u?rtMia(cur.id):null]);en=bien(e);n=Math.max(e.count||0,en.length);mia=m}
+    if((signed()?UID:null)===u){RT.ch=ch;RT.last=last;RT.entries=en;RT.n=n;RT.mine=mia;if(!u)RT.admin=false;else if(!(ad&&ad.error))RT.admin=!!(ad&&ad.data);RT.loaded=true;RT.mal=0;
+      clearTimeout(rtFin);if(ch){const q=Date.parse(ch.ends_at)-now+1500;if(q<864e5)rtFin=setTimeout(loadRT,q)}}
   }catch(e){RT.mal=1}
-  RT.busy=false;paintRT();
+  RT.busy=false;paintRT();if(RT.otra){RT.otra=0;loadRT()}
 }
+const rtCuando=d=>{try{return new Date(d).toLocaleString(["es","en","zh","ar","id","fr"][lng()],{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}catch(e){return dstr(d)}};
 function rtBody(){
   if(!RT.loaded&&!RT.entries)return `<p class="mut">${sx(RT.mal?"fail":"loading")}</p>`;
   const cur=RT.ch||RT.last,open=!!RT.ch;let h="";
   if(!cur)h+=`<p class="mut">${sx("rtNone")}</p>`;
   else{
     if(!open)h+=`<p class="mut">${sx("rtNone")}</p><b class="rtk">${sx("rtLast")}</b>`;
-    h+=`<div class="rth"><b class="rtt">${E(cur.title)}</b><span class="mut">${[cur.bpm?cur.bpm+" BPM":"",cur.music_key,(open?sx("rtEnds"):sx("rtEnded"))+" "+dstr(cur.ends_at)].filter(Boolean).map(E).join(" · ")}</span></div>
+    h+=`<div class="rth"><b class="rtt">${E(cur.title)}</b><span class="mut">${[cur.bpm?cur.bpm+" BPM":"",cur.music_key,(open?sx("rtEnds"):sx("rtEnded"))+" "+rtCuando(cur.ends_at)].filter(Boolean).map(E).join(" · ")}</span></div>
     ${cur.prompt?`<p class="rtp">${E(cur.prompt)}</p>`:""}
     ${window.cxPlayerRow?window.cxPlayerRow(cur.beat_path,sx("beat")):""}
     ${open&&signed()&&!LST()?`<div class="row">${RT.mine?`<span class="mut rtmine">${sx("mine")}: «${E(RT.mine.title||"…")}»</span>`:""}<button class="pri" id="rtjoin">${icn(RT.mine?"pencil":"plus")}${sx(RT.mine?"edit":"join")}</button></div>`:""}
-    <b class="rtk">${sx("vers")} · ${(RT.entries=RT.entries||[]).length}</b>
+    <b class="rtk">${sx("vers")} · ${Math.max(RT.n,(RT.entries=RT.entries||[]).length)}</b>
     ${RT.entries.length?RT.entries.map((x,i)=>{const pv=String(x.lyrics||"").split("\n").map(z=>z.trim()).filter(z=>z&&!/^\[.*\]$/.test(z)).slice(0,2);
-      return `<div class="rte"><button class="rteb" data-i="${i}"><span class="sm1"><b>${E(x.title||"…")}</b><span class="mut">${E(x.name||x.handle||"")} · @${E(x.handle||"")} · ${E(ago(x.updated_at))}</span>${pv.length?`<span class="rtpv">${pv.map(E).join("<br>")}</span>`:""}</span>${icn("next","flip")}</button><button class="ib sm" data-h="${E(x.handle||"")}" aria-label="${E(sx("profile"))}">${icn("user")}</button></div>`}).join(""):`<p class="mut">${sx("noVers")}</p>`}`;
+      return `<div class="rte"><button class="rteb" data-i="${i}"><span class="sm1"><b>${E(x.title||"…")}</b><span class="mut">${E(x.name||x.handle||"")} · @${E(x.handle||"")} · ${E(ago(x.created_at))}</span>${pv.length?`<span class="rtpv">${pv.map(E).join("<br>")}</span>`:""}</span>${icn("next","flip")}</button><button class="ib sm" data-h="${E(x.handle||"")}" aria-label="${E(sx("profile"))}">${icn("user")}</button></div>`}).join("")+(RT.entries.length<RT.n?`<div class="row" style="justify-content:center"><button class="pill" id="rtmas">${sx("rtMas")}</button></div>`:""):`<p class="mut">${sx("noVers")}</p>`}`;
   }
   if(RT.admin)h+=`<div class="row rtadm"><button class="pill" id="rtnew"${open?" disabled":""}>${icn("plus")}${sx("newCh")}</button>${open?`<button class="pill dgr" id="rtend">${icn("x")}${sx("endNow")}</button>`:""}</div>`;
   return h;
@@ -9756,21 +9766,27 @@ function paintRT(){
   box.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>openPub(b.dataset.h));
   box.querySelectorAll(".rteb").forEach(b=>b.onclick=()=>{const x=RT.entries[+b.dataset.i];if(!x||!window.lyricOpenLyric)return;
     window.lyricOpenLyric({title:x.title,lyrics:x.lyrics,by:(x.name||"")+" · @"+(x.handle||""),cover:"",genre:"",music_key:(RT.ch||RT.last||{}).music_key,bpm:(RT.ch||RT.last||{}).bpm},col(),lng()===3?"rtl":"",{owner:x.user_id,sid:"ch:"+x.id,title:x.title})});
-  const j=box.querySelector("#rtjoin");if(j)j.onclick=openEntry;
+  const j=box.querySelector("#rtjoin");if(j)j.onclick=()=>openEntry(j);
+  const ms=box.querySelector("#rtmas");if(ms)ms.onclick=async()=>{const cur=RT.ch||RT.last;if(ms.disabled||!cur)return;ms.disabled=true;
+    try{const q=await rtMas(cur.id,RT.entries.length),L=bien(q);if((RT.ch||RT.last)!==cur)return;const y=new Set(RT.entries.map(x=>x.id));RT.entries=RT.entries.concat(L.filter(x=>!y.has(x.id)));RT.n=L.length?Math.max(q.count||0,RT.entries.length):RT.entries.length;paintRT()}catch(e){ms.disabled=false;toast(sx("fail"))}};
   const n=box.querySelector("#rtnew");if(n)n.onclick=()=>window.cxEditor&&window.cxEditor("ch");
   const en=box.querySelector("#rtend");if(en)en.onclick=async()=>{if(!en.dataset.s){en.dataset.s="1";en.innerHTML=icn("x")+sx("sure");setTimeout(()=>{if(en.isConnected){delete en.dataset.s;en.innerHTML=icn("x")+sx("endNow")}},4000);return}
-    en.disabled=true;try{const r=await cli().from("challenges").update({ends_at:new Date(Math.max(Date.parse(RT.ch.starts_at)+6e4,Date.now())).toISOString()}).eq("id",RT.ch.id);if(r.error)throw r.error;RT.loaded=false;loadRT()}catch(e){en.disabled=false;toast(sx("fail"))}};
+    en.disabled=true;try{const r=await cli().from("challenges").update({ends_at:new Date(Math.max(Date.parse(RT.ch.starts_at)+6e4,rtHora())).toISOString()}).eq("id",RT.ch.id);if(r.error)throw r.error;RT.loaded=false;loadRT()}catch(e){en.disabled=false;toast(sx("fail"))}};
 }
 function rtAcc(){
-  if(!RT.loaded&&!RT.busy)setTimeout(loadRT,0);else setTimeout(paintRT,0);
+  if((!RT.loaded||Date.now()-(RT.t||0)>12e4)&&!RT.busy)setTimeout(loadRT,0);else setTimeout(paintRT,0);
   return `<details class="card acc" data-k="rt"${V.aacc==="rt"?" open":""}><summary>${icn("trophy")}<span class="sm1"><b>${sx("rtT")}</b><span class="mut" id="rtsub">${RT.ch?E(RT.ch.title):""}</span></span>${icn("next","acv")}</summary><div class="accb"><div id="rtbox">${rtBody()}</div></div></details>`;
 }
-function openEntry(){
-  if(!RT.ch||document.getElementById("rted"))return;const ch=RT.ch;
+async function openEntry(j){
+  if(!RT.ch||document.getElementById("rted")||j&&j.disabled)return;const ch=RT.ch;
+  /* antes de editar se lee lo que hay en el servidor: puede haberse cambiado desde otro aparato */
+  if(j)j.disabled=true;if(navigator.onLine)await Promise.race([rtMia(ch.id).then(m=>{if(RT.ch===ch)RT.mine=m},()=>{}),new Promise(z=>setTimeout(z,2500))]);
+  if(j)j.disabled=false;if(document.getElementById("rted"))return;
   const songs=S.songs.filter(s=>(s.sheets||[]).some(x=>(x.type||"lyric")!=="score"&&x.text&&x.text.trim()));
   const el=document.createElement("div");el.id="rted";el.className="cxlayer";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");if(lng()===3)el.dir="rtl";
   el.innerHTML=`<div class="pvin"><div class="pubtop"><button class="ib" id="rtx" aria-label="${sx("back")}">${icn("back","flip")}</button><b>${E(ch.title)}</b><span style="width:40px"></span></div>
   ${ch.prompt?`<p class="rtp" style="text-align:center">${E(ch.prompt)}</p>`:""}
+  <p class="mut" style="text-align:center;margin:0 0 10px">${E(sx("rtEnds")+" "+rtCuando(ch.ends_at))}</p>
   <div class="card">${window.cxPlayerRow?window.cxPlayerRow(ch.beat_path,sx("beat")):""}</div>
   <div class="card">${songs.length?`<label class="fl">${sx("from")}<select id="rtsrc"><option value="">${sx("blank")}</option>${songs.map(s=>`<option value="${E(s.id)}">${E(s.title||t("untitled"))}</option>`).join("")}</select></label>`:""}
   <label class="fl">${sx("title")}<input id="rttl" maxlength="120" value="${E(RT.mine?RT.mine.title||"":"")}"></label>
@@ -9780,6 +9796,7 @@ function openEntry(){
   try{window.cxBind&&window.cxBind(el)}catch(e){}
   const close=()=>{try{window.collabStop&&window.collabStop()}catch(e){}document.documentElement.classList.remove("pubopen");scrOut(el);if(el._sy!=null)window.scrollTo(0,el._sy)};
   el.querySelector("#rtx").onclick=close;txGuarda(el.querySelector("#rtly"),"reto:"+ch.id,el.querySelector("#rtm"));txGuarda(el.querySelector("#rttl"),"retot:"+ch.id);
+  if(!(S.artist||{}).pub&&!el.querySelector("#rtm").textContent)el.querySelector("#rtm").textContent=sx("needPub");
   const src=el.querySelector("#rtsrc");if(src)src.onchange=()=>{const s=S.songs.find(x=>x.id===src.value);if(!s)return;const sh=(s.sheets||[]).find(x=>(x.type||"lyric")!=="score"&&x.text&&x.text.trim());el.querySelector("#rtly").value=(sh&&sh.text||"").slice(0,8000);if(!el.querySelector("#rttl").value.trim())el.querySelector("#rttl").value=(s.title||"").slice(0,120);["#rtly","#rttl"].forEach(q=>{const x=el.querySelector(q);x._gt&&x._gt()})};
   el.querySelector("#rtgo").onclick=async()=>{const m=el.querySelector("#rtm"),ly=el.querySelector("#rtly").value.trim();if(!ly){m.textContent=sx("empty");return}
     if(!navigator.onLine||!cli()){m.textContent=sx("offline");return}
@@ -9787,7 +9804,8 @@ function openEntry(){
     try{let {error}=await cli().from("challenge_entries").upsert({challenge_id:ch.id,user_id:UID,title:el.querySelector("#rttl").value.trim().slice(0,120)||null,lyrics:ly.slice(0,8000)},{onConflict:"challenge_id,user_id"});
       /* sin respuesta: se lee lo guardado; si es justo esto, la entrada llegó */
       if(error&&!error.code)try{const g=await cli().from("challenge_entries").select("title,lyrics").eq("challenge_id",ch.id).eq("user_id",UID).maybeSingle();if(g.data&&g.data.lyrics===ly.slice(0,8000)&&(g.data.title||"")===el.querySelector("#rttl").value.trim().slice(0,120))error=null}catch(e){}
-      if(error){if(/need_public_profile/.test(error.message||"")){m.textContent=sx("needPub");b.disabled=false;return}if(/row-level security/.test(error.message||"")){m.textContent=sx("closed");b.disabled=false;return}throw error}
+      if(error){if(/need_public_profile/.test(error.message||"")){m.textContent=sx("needPub");b.disabled=false;return}if(error.code==="42501"){/* se mira la hora de cierre real antes de decir que ha terminado; lo escrito no se borra */
+        const f=await cli().from("challenges").select("ends_at").eq("id",ch.id).maybeSingle();if(!f.error&&(!f.data||Date.parse(f.data.ends_at)<=rtHora())){m.textContent=sx("closed");b.disabled=false;loadRT();return}}throw error}
       txFin("reto:"+ch.id,"retot:"+ch.id);toast(sx("sent"));close();RT.loaded=false;loadRT()}
     catch(e){b.disabled=false;m.textContent=sx("fail")}};
 }
