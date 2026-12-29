@@ -43,7 +43,9 @@ document.addEventListener("touchstart",function(e){
   if(!t||t.closest("l-h")||t.closest("#lkb .keys"))return;var b=pieza(t);if(!b)return;
   /* dentro de lo tocado, para que quien pregunte qué se tocó reciba la misma respuesta */
   var h=document.createElement("l-h");h.setAttribute("aria-hidden","true");
-  h.style.cssText="right:auto;bottom:auto;width:1px;height:1px";t.appendChild(h);
+  /* con !important: hay botones cuyo estilo coloca a todos sus hijos en fila, y sin esto la pieza empujaba el contenido fuera */
+  h.style.cssText="position:absolute!important;display:block!important;z-index:9!important;margin:0!important;padding:0!important;border:0!important;flex:none!important;max-width:none!important;transform:none!important;right:auto;bottom:auto;width:1px;height:1px";/* nunca la última: muchas filas dan estilo a su flecha por ser «la última» */
+  t.insertBefore(h,t.childElementCount>1?t.lastElementChild:null);
   var q=b.getBoundingClientRect(),r=h.getBoundingClientRect();
   h.style.left=(q.left-r.left)+"px";h.style.top=(q.top-r.top)+"px";h.style.width=q.width+"px";h.style.height=q.height+"px";
   cur=h;x0=e.touches[0].clientX;y0=e.touches[0].clientY},{capture:true,passive:true});

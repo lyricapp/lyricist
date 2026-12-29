@@ -165,7 +165,15 @@ document.querySelector('meta[name="theme-color"]').setAttribute("content",TONO.c
     de.style.setProperty("--fullh",fh+"px");de.style.setProperty("--fbot",fb+"px");
     if(fb>0)de.style.setProperty("--sbot","34px");else de.style.removeProperty("--sbot")};
   fitFull();addEventListener("resize",fitFull);addEventListener("orientationchange",function(){setTimeout(fitFull,60)});
-}catch(e){}})();</script><script>/* iOS: si un dedo cae mientras la PÁGINA aún va con impulso, el sistema se lo queda
+}catch(e){}})();</script><script>/* Arranque firme: hasta que la app está lista (código cargado, portada y entrada terminadas) ningún arrastre mueve la página.
+   Va aquí arriba porque las demás protecciones llegan con el código grande, y antes de él un roce dejaba la app corrida.
+   Un gesto que empezó durante la carga sigue sin efecto hasta levantar el dedo. La puerta con el acceso a la vista ya es app. */
+(function(){var D=document,no=false,ya=false,cargando=function(){if(ya)return false;if(!window.LYOK)return true;
+  var g=D.getElementById("gate");if(g&&!g.classList.contains("gone"))return !g.classList.contains("show-login");
+  if(D.getElementById("splash"))return true;ya=true;return false};
+ addEventListener("touchstart",function(e){no=cargando()||no&&e.touches.length>1},{capture:true,passive:true});
+ addEventListener("touchmove",function(e){if(no&&e.cancelable)e.preventDefault()},{capture:true,passive:false});
+})();</script><script>/* iOS: si un dedo cae mientras la PÁGINA aún va con impulso, el sistema se lo queda
    para frenarla y no avisa a la web, aunque caiga sobre el reproductor o la barra.
    Por eso en iOS la página no se desliza: lo hace #pg, y todo lo que flota queda
    fuera de él y recibe su toque desde el primer instante. */
@@ -181,6 +189,12 @@ document.querySelector('meta[name="theme-color"]').setAttribute("content",TONO.c
   window.scrollTo=window.scroll=mv(nTo,"scrollTo");window.scrollBy=mv(nBy,"scrollBy");
   window.pgMax=function(){var e=pg();return e?e.scrollHeight-e.clientHeight:de.scrollHeight-innerHeight};
   addEventListener("scroll",function(e){if(el&&e.target===el){last=performance.now();window.dispatchEvent(new Event("scroll"))}},{capture:true,passive:true});
+  /* La página en sí nunca se mueve (se mueve la lista): si algo la deja corrida, en cuanto no hay dedo vuelve a su sitio.
+     Con un campo activo no interviene: ahí el teléfono la sube a propósito para enseñar lo que se escribe. */
+  var ded=0,mov=0,recto=function(){var a=document.activeElement;if(ded||!mov||!pg()||a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a&&a.isContentEditable)return;mov=0;if(nY()||window.pageXOffset)nTo.call(window,0,0)};
+  ["touchstart","touchend","touchcancel"].forEach(function(k){addEventListener(k,function(e){ded=e.touches.length;if(!ded)setTimeout(recto,0)},{capture:true,passive:true})});
+  document.addEventListener("scroll",function(e){if(e.target===document){mov=1;recto()}},{capture:true,passive:true});
+  ["load","pageshow","orientationchange"].forEach(function(k){addEventListener(k,function(){mov=1;setTimeout(recto,60)})});addEventListener("focusout",function(){setTimeout(recto,60)});
   /* el teclado del teléfono puede dejar la página corrida: al cerrarse vuelve a su sitio */
   if(window.visualViewport)visualViewport.addEventListener("resize",function(){if(pg()&&nY()>0&&visualViewport.height>innerHeight-90)nTo.call(window,0,0)});
   /* tocar la propia lista en marcha solo la frena: no pulsa ni levanta tarjetas */
@@ -286,7 +300,7 @@ button:focus-visible{outline:none;box-shadow:0 0 0 2px var(--onb)}
 .avbtn{width:66px;height:66px}
 .avbtn .i{width:2.05rem;height:2.05rem}
 .pri{background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--acf);border-color:transparent;font-weight:600}
-@property --h{syntax:"<number>";inherits:true;initial-value:38}
+@property --h{syntax:"<number>";inherits:true;initial-value:38}@property --hp{syntax:"<number>";inherits:false;initial-value:38}
 :root{--cl:72%;--ecl:rgba(0,0,0,.5);--rule:rgba(255,255,255,.042);--pp1:rgba(255,255,255,.05);--pp2:rgba(255,255,255,.018);--sp:cubic-bezier(.22,1,.36,1);--t1:.18s;--t2:.28s;--t3:.44s}
 :root[data-theme="light"]{--cl:46%;--ecl:rgba(24,30,90,.1);--rule:rgba(30,35,80,.09);--pp1:rgba(255,255,255,.95);--pp2:rgba(255,255,255,.7)}
 :root[data-theme="gray"]{--cl:74%;--ecl:rgba(0,0,0,.4);--rule:rgba(255,255,255,.08);--pp1:rgba(255,255,255,.1);--pp2:rgba(255,255,255,.05)}
@@ -380,7 +394,7 @@ body.mnu .pl:not(.bub){opacity:0;transform:translateY(26px) scale(.94);pointer-e
 .menu button,.menu .mlbl{animation:none}
 .menu button+button{animation-delay:.05s}
 .paper{position:relative;margin:14px 0 0;border-radius:22px;border:1px solid var(--line);background:linear-gradient(180deg,var(--pp1),var(--pp2));overflow:hidden;box-shadow:0 22px 44px -30px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.06)}
-.paper::before{content:"";position:absolute;top:0;bottom:0;inset-inline-start:28px;width:1px;background:linear-gradient(180deg,transparent,hsl(var(--h) 80% var(--cl)/.34) 10%,hsl(var(--h) 80% var(--cl)/.34) 90%,transparent);pointer-events:none}
+.paper::before{--hp:inherit;content:"";position:absolute;top:0;bottom:0;inset-inline-start:28px;width:1px;background:linear-gradient(180deg,transparent,hsl(var(--hp) 80% var(--cl)/.34) 10%,hsl(var(--hp) 80% var(--cl)/.34) 90%,transparent);pointer-events:none}
 .paper #ta{padding-block:12px 44px;padding-inline:46px 44px;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--lh,32px) - 1px),var(--rule) calc(var(--lh,32px) - 1px),var(--rule) var(--lh,32px));background-position:0 12px;background-repeat:repeat-y;background-origin:padding-box}
 .pl.dock{left:0!important;right:0;top:auto!important;bottom:calc(var(--nv) + var(--kb));width:100%!important;border-radius:24px 24px 0 0;box-shadow:0 -10px 30px -12px rgba(0,0,0,.5)}
 .pl.min .pb,.pl.min .rz,.pl.dock .rz{display:none}
@@ -411,7 +425,7 @@ body.mnu .pl:not(.bub){opacity:0;transform:translateY(26px) scale(.94);pointer-e
 #toast.in{opacity:1;pointer-events:auto}
 #toast .tx{flex:none;align-self:center;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--surf2);border:1px solid var(--line);color:var(--mut);padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #toast .tx .i{width:16px;height:16px}
-#toast .tx:active{filter:brightness(.9)}
+
 #toast .tgrab{display:block;width:36px;height:4px;border-radius:99px;background:var(--line);position:absolute;bottom:7px;left:calc(50% - 18px)}
 .dragging{transition:none!important}
 #toast[hidden]{display:none}
@@ -427,7 +441,7 @@ body.mnu .pl:not(.bub){opacity:0;transform:translateY(26px) scale(.94);pointer-e
 [dir="rtl"] #toast .tbar i{transform-origin:right}
 @keyframes tprog{from{transform:scaleX(.18)}to{transform:scaleX(.82)}}
 #toast .tact{flex:none;order:3;margin-inline-start:45px}
-#toast .tact:active{filter:brightness(.9)}
+
 input:not([type=range]):not([type=color]):not(.ti),select,textarea:not(#ta){font-size:max(16px,1rem)!important}
 .ti{font-size:max(16px,1.15rem)}
 .pc{flex:none;min-width:176px;justify-content:flex-start;padding:10px;border-radius:14px;text-align:start}
@@ -685,8 +699,8 @@ img,svg,canvas{-webkit-user-drag:none;user-drag:none}
 .fld .ffr::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.1),transparent 40%);pointer-events:none}
 .fld .ffr .tile{background:rgba(0,0,0,.22);color:var(--fc)}
 .fld .ffr>.i:last-child{opacity:.6;flex:none;margin-inline-start:auto}
-.fld:active .ffr{transform:rotateX(-7deg) translateY(1px)}
-.fld:active .fpp.p0{transform:translateY(-3px) rotate(-1.2deg)}
+
+
 .fld.opening .ffr{transform:rotateX(-32deg)}
 .fld.opening .fpp.p0{transform:translateY(-13px) rotate(-2.2deg)}.fld.opening .fpp.p1{transform:translateY(-8px) rotate(1.8deg)}.fld.opening .fpp.p2{transform:translateY(-4px) rotate(-.9deg)}
 .fld.emp .ffr{background:linear-gradient(180deg,var(--fb),transparent),var(--g2)}
@@ -694,7 +708,7 @@ img,svg,canvas{-webkit-user-drag:none;user-drag:none}
 /* tarjetas compactas */
 .gas{height:62px!important;margin:-6px 0 -12px!important}
 .card.glass[data-a]{cursor:pointer;transition:transform .4s var(--sp)}
-.card.glass[data-a].prs{transform:scale(.985)}
+
 .card .bnr{margin:2px 0 0}
 .scx{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .scx .row{margin:0;gap:8px;flex-wrap:nowrap}
@@ -739,7 +753,7 @@ img,svg,canvas{-webkit-user-drag:none;user-drag:none}
 .fld.sm.emp .ffr{top:0;border-radius:14px}
 .fld.sm .ffr .tile{width:30px;height:30px}
 .ughost{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;margin:2px 0 14px;border-radius:14px;background:rgba(255,255,255,.03);border:1px dashed rgba(255,255,255,.14);color:var(--mut);cursor:pointer}
-.ughost:active{background:rgba(255,255,255,.06)}
+
 .ughost .tile{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;color:var(--mut);flex:none}
 .ughost b{color:var(--fg);font-weight:600;font-size:.9rem}
 .ughost .i:last-child{opacity:.5;margin-inline-start:auto;flex:none}
@@ -938,7 +952,7 @@ body.mlock{overflow:hidden}
 .sgrp{border-radius:18px;background:var(--surf);border:1px solid var(--line);overflow:hidden;margin:0 0 18px}
 .srow{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color var(--t1) var(--ease)}
 .srow+.srow{border-top:1px solid var(--line)}
-.srow:active{background:rgba(255,255,255,.05)}
+
 .srow .sm1 b{font-weight:500}
 .sic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--c);color:#fff;flex:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
 .sic .i{width:1.05rem;height:1.05rem}
@@ -1277,7 +1291,7 @@ body.kbo.edlock .tw #ta::after,body.kbo.edlock .mir::after{content:"";display:bl
 .pubfr{max-height:min(50vh,420px);max-height:min(50dvh,420px);overflow-y:auto;margin-top:8px;overscroll-behavior:contain;}
 #pubf input{display:block;width:100%;box-sizing:border-box;font-size:16px}
 .pubres{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:10px 8px;background:none;border:0;color:inherit;font:inherit;border-radius:12px;cursor:pointer}
-.pubres:active{background:var(--surf2)}.pubres i{width:42px;height:42px;border-radius:50%;flex:none;background:var(--surf2) center/cover no-repeat}.pubres .sm1{display:flex;flex-direction:column;min-width:0}
+.pubres i{width:42px;height:42px;border-radius:50%;flex:none;background:var(--surf2) center/cover no-repeat}.pubres .sm1{display:flex;flex-direction:column;min-width:0}
 html.pubopen,html.pubopen body{overflow:hidden} html.pubopen.h-capa:not(#_h) #app{visibility:hidden}
 #pubv{position:fixed;top:0;right:0;bottom:0;left:0;z-index:10001;overflow-y:auto;overscroll-behavior:contain;background:radial-gradient(120% 70% at 50% 0%,var(--g1),var(--g2) 55%,var(--g3));color:var(--fg);padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(var(--sbot) + 32px);box-sizing:border-box;opacity:.99} #pubv .pvin{opacity:1;transform:none;transition:none} #pubv.in .pvin{opacity:1;transform:none}
 /* todas las pantallas que se abren encima entran con el mismo fundido */
@@ -1293,7 +1307,7 @@ html.pubopen,html.pubopen body{overflow:hidden} html.pubopen.h-capa:not(#_h) #ap
 .pfsoc[hidden]{display:none}
 .pfsoc b{color:var(--fg);font-weight:600}
 .pfsoc i{width:3px;height:3px;border-radius:50%;background:var(--mut);opacity:.6}
-.pfsoc:active{background:rgba(255,255,255,.06)}
+
 .cmfn{margin:0 0 6px}.cmfn b{color:var(--fg)}
 .cmmu{display:inline-flex;align-items:center;gap:4px;font-size:.72rem;flex:none}.cmmu .i{width:12px;height:12px;color:var(--ac)}
 .cmfb[disabled]{cursor:default;opacity:1}
@@ -1344,7 +1358,7 @@ html.pubopen,html.pubopen body{overflow:hidden} html.pubopen.h-capa:not(#_h) #ap
 .cmtabs{margin:4px 0 12px}.cmtabs .pill{position:relative;min-width:0;flex:1}
 .cmdot{position:absolute;top:6px;inset-inline-end:8px;width:8px;height:8px;border-radius:50%;background:var(--ac);box-shadow:0 0 8px var(--ac)}
 .cmi{display:flex;align-items:center;gap:10px;width:100%;text-align:start;background:none;border:0;color:inherit;font:inherit;border-radius:12px;padding:10px 6px;cursor:pointer;box-sizing:border-box;transition:background-color var(--t1) var(--ease)}
-.cmi:active{background:var(--surf2)}.cmi .sm1{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.cmi.nw{background:rgba(240,180,106,.08)}
+.cmi .sm1{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.cmi.nw{background:rgba(240,180,106,.08)}
 .cmav{width:40px;height:40px;border-radius:50%;flex:none;background:var(--surf2) center/cover no-repeat;display:grid;place-items:center;color:var(--mut)}.cmav.cmk{color:var(--ac)}.cmav.cmk svg{width:22px;height:22px}
 .cmq{font-style:italic;color:var(--fg);opacity:.9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cmf{cursor:default}.cmfb{all:unset;display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer}.cmfb .sm1{display:flex;flex-direction:column;min-width:0}
@@ -1602,7 +1616,7 @@ details.acc[open] .acv{transform:rotate(90deg)}
 .exgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px 8px;margin-top:12px}
 .exch{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:92px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;scroll-snap-align:start;-webkit-tap-highlight-color:transparent}
 .exch i{width:64px;height:64px;border-radius:50%;background:center/cover var(--surf2);display:flex;align-items:center;justify-content:center;color:var(--mut);box-shadow:0 0 0 1px var(--line),0 8px 22px -10px rgba(0,0,0,.6);transition:transform var(--t1) var(--sp,var(--ease)),box-shadow var(--t2) var(--ease)}
-.exch:active i{box-shadow:0 0 0 1px var(--line),0 0 20px -2px rgba(240,180,106,.45)}
+
 .exch b{font-size:.82rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .exch small{font-size:.72rem;color:var(--mut);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .exe{margin:0;font-size:.88rem}
@@ -1875,6 +1889,11 @@ let W0=innerWidth,VH0=innerHeight;document.documentElement.style.setProperty("--
    la etiqueta viewport. */
 ["gesturestart","gesturechange","gestureend"].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
 document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+/* Un dedo nunca apoya quieto del todo. Hasta 6 px sigue siendo un toque: ninguna capa anula el gesto antes, porque en iPhone eso
+   se come la pulsación. Pasados los 6 px es un arrastre y ya no vuelve a contar como toque hasta levantar el dedo. */
+let dqX=0,dqY=0,dqT=false;const dedoQuieto=()=>dqT;
+addEventListener("touchstart",e=>{dqT=e.touches.length===1;dqX=e.touches[0].clientX;dqY=e.touches[0].clientY},{capture:true,passive:true});
+addEventListener("touchmove",e=>{if(dqT&&(e.touches.length>1||Math.hypot(e.touches[0].clientX-dqX,e.touches[0].clientY-dqY)>6))dqT=false},{capture:true,passive:true});
 const VM=document.querySelector('meta[name=viewport]'),VC=VM.getAttribute("content");
 function lockZoom(){VM.setAttribute("content",VC.replace("maximum-scale=1,","maximum-scale=1.0001,"));requestAnimationFrame(()=>VM.setAttribute("content",VC))}
 document.addEventListener("focusout",()=>setTimeout(()=>{if(window.visualViewport&&visualViewport.scale>1.01)lockZoom()},150));
@@ -3271,15 +3290,18 @@ const rz=$("#rz");
 rz.onpointerdown=e=>{rzOn=true;TL.on=true;document.body.classList.add("tlock");rx=e.clientX;rw=pl.offsetWidth;rz.setPointerCapture(e.pointerId)};
 rz.onpointermove=e=>{if(rzOn)setW(rw+(e.clientX-rx))};
 rz.onpointerup=rz.onpointercancel=()=>{rzOn=false;TL.on=false;document.body.classList.remove("tlock")};
-/* pulsación Lyricist: solo cambia la luz, nunca el tamaño. Con el dedo espera un instante: si es para desplazar la página, el botón ni se inmuta */
-const PZ_SEL="button,.pill,label.mlbl,a.psoc,.srow,.pubres,.pfsoc,.cmi .cmain,.ixnt .ixb,.tcc,.gguest,.extr,.thc";
-const PZ_NO="input,select,textarea,label.sw,.exsw,#rz,#wave,canvas,#splash,#lkb .keys";
+/* pulsación Lyricist, la única de toda la app: la luz baja un poco y vuelve, una sola vez. Nunca cambia el tamaño ni el sitio, y ningún
+   estilo suelto (:active) añade otra por su cuenta. Con el dedo espera un instante: si es para desplazar la página, el botón ni se inmuta */
+const PZ_SEL="button,.pill,label.mlbl,a.psoc,.srow,.pubres,.pfsoc,.cmi .cmain,.ixnt .ixb,.tcc,.gguest,.extr,.thc,.card.glass[data-a],[data-a]:not(.scr,.mo,.dsc,.menu,.ovc)";
+const PZ_NO="input,select,textarea,label.sw,.exsw,#rz,#wave,canvas,#splash,#lkb .keys,.lyr,.lyk,.scx";
 let pzEl=null,pzA=null,pzX=0,pzY=0,pzT=0;
 const PZ_L={filter:"brightness(.9)"},PZ_0={filter:"brightness(1)"};
 function pzRel(e){
   if(!pzEl)return;const el=pzEl,a=pzA,tap=pzT&&e&&e.type==="pointerup";clearTimeout(pzT);pzT=0;pzEl=pzA=null;
   if(!a&&!tap)return;
-  try{const k=a?{filter:getComputedStyle(el).filter}:PZ_L;if(a)a.cancel();const b=el.animate(k.filter==="none"?[PZ_0,PZ_0]:[k,PZ_0],{duration:300,easing:"cubic-bezier(.2,.7,.25,1)"});b.onfinish=()=>b.cancel()}catch(_){}
+  try{const k=a&&{filter:getComputedStyle(el).filter};if(a)a.cancel();if(k&&k.filter==="none")return;
+    /* toque rápido: una sola onda, baja y vuelve; mantenido: solo vuelve, desde donde esté */
+    const b=el.animate(k?[k,PZ_0]:[PZ_0,{...PZ_L,offset:.3},PZ_0],{duration:RMQ.matches?1:260,easing:"ease-out"});b.onfinish=()=>b.cancel()}catch(_){}
 }
 document.addEventListener("pointerdown",e=>{
   if(e.button>0)return;pzRel();
@@ -5705,7 +5727,7 @@ document.addEventListener("touchmove",e=>{
   if(TL.on){e.preventDefault();return}
   const L=tlL;if(!L)return;
   if(L.matches(".lyr")){if(kd||L.classList.contains("big"))e.preventDefault();return}
-  if(tlOK)return;
+  if(tlOK||dedoQuieto())return;
   e.preventDefault();
 },{passive:false});
 /* Velo: las cabeceras son transparentes y lo que sube por debajo se disuelve en una sola copia de la pared, puesta detrás de
@@ -5823,7 +5845,7 @@ document.addEventListener("touchstart",e=>{
 document.addEventListener("touchmove",e=>{
   if(!SLK.on||e.touches.length!==1)return;
   const dx=e.touches[0].clientX-slX0,dy=e.touches[0].clientY-slY0;
-  if(Math.abs(dx)<2&&Math.abs(dy)<2)return;
+  if(dedoQuieto())return;
   if(slField){
     /* Campo enfocado: sin escape. Se permite el gesto solo si extiende una
        selección, si es horizontal (cursor) o si el propio campo puede
@@ -6755,10 +6777,6 @@ function hkey(){try{const st=stStreak();if(st>=2)return `<button class="hkd" dat
   const n=S.songs.length;return n?`<button class="hkd" data-a="tab" data-v="web">${ic("note")}${n} ${t("songs").toLowerCase()}</button>`:""}
 /* animaciones de fondo: mismo reloj siempre, así un toque no las reinicia */
 function asy(root){try{if(typeof CSSAnimation==="undefined")return;(root?root.getAnimations({subtree:true}):document.getAnimations()).forEach(a=>{if(a instanceof CSSAnimation&&a.playState!=="paused"&&a.startTime!==0){const tm=a.effect&&a.effect.getTiming();if(tm&&tm.iterations===Infinity)a.startTime=0}})}catch(e){}}
-/* presión de tarjeta: solo si el toque abre/cierra la propia tarjeta */
-document.addEventListener("pointerdown",e=>{const c=e.target.closest&&e.target.closest(".card.glass[data-a]");if(!c)return;const x=e.target.closest("button,input,select,label,textarea,a,.lyr,.lyk,[data-lp],.scx");if(x&&x!==c)return;
-  c.classList.add("prs");const x0=e.clientX,y0=e.clientY,off=()=>{c.classList.remove("prs");removeEventListener("pointerup",off,true);removeEventListener("pointercancel",off,true);removeEventListener("pointermove",mv,true)},mv=ev=>{if(Math.hypot(ev.clientX-x0,ev.clientY-y0)>8)off()};
-  addEventListener("pointerup",off,true);addEventListener("pointercancel",off,true);addEventListener("pointermove",mv,true)},true);
 /* karaoke: con la tarjeta cerrada solo arrastra la mitad izquierda */
 function kHalf(el,x){const r=el.getBoundingClientRect(),rtl=document.documentElement.dir==="rtl";return rtl?x>r.left+r.width/2:x<r.left+r.width/2}
 /* teclado: el cursor se mantiene donde lo tocaste */
@@ -6838,9 +6856,14 @@ addEventListener("touchcancel",e=>{if(!e.touches.length){ACT.clear();setTimeout(
 document.addEventListener("visibilitychange",()=>{if(document.hidden){ACT.clear();unlockAll()}else tipCheck()});
 document.addEventListener("visibilitychange",()=>{document.body.classList.toggle("docoff",document.hidden)});
 /* Tono de los brillos (--h): 38 → 12 → 50 → -14 en 36 s y vuelta. Como animación CSS en la raíz obligaba a recalcular toda la página en cada fotograma. */
-{const K=[[0,38],[.33,12],[.66,50],[1,-14]],hue=()=>{if(document.hidden||RMQ.matches)return;
+{const K=[[0,38],[.33,12],[.66,50],[1,-14]],hue=()=>{if(document.hidden||RMQ.matches||ACT.size||performance.now()-actT<700)return; /* con un dedo en la pantalla, lo decorativo espera */
   let p=performance.now()/36e3%2;if(p>1)p=2-p;const i=p<.33?0:p<.66?1:2,[a,x]=K[i],[b,y]=K[i+1];
-  document.documentElement.style.setProperty("--h",(x+(y-x)*(p-a)/(b-a)).toFixed(1))};
+  H=(x+(y-x)*(p-a)/(b-a)).toFixed(1);document.querySelectorAll(Q).forEach(pon)};
+ /* Va directo a las piezas que lo llevan, no a la raíz: allí, cada 2 s, se recalculaba la app entera y el toque que caía justo entonces esperaba.
+    Los paneles del editor tienen su tono fijo. El papel lo recibe aparte (--hp), que no se hereda, para no tocar la letra. */
+ const Q=".on:not(.gfix,.pill,.nb1,.socsw,.exsw),.sht,.plb,.paper,.pl.bub,.rc.p,.li.tk.ch";let H="38";
+ const pon=e=>{const k=e.matches(".paper")?"--hp":"--h";if(k==="--h"&&e.closest(".pnl"))return;if(e.style.getPropertyValue(k)!==H)e.style.setProperty(k,H)};
+ new MutationObserver(l=>{for(const m of l){if(m.type==="attributes"){if(m.target.matches(Q))pon(m.target)}else for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches(Q))pon(n);n.querySelectorAll(Q).forEach(pon)}}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
  setInterval(hue,2000)}/* B3: pausa las animaciones decorativas con la app no visible */
 document.addEventListener("focusin",()=>{if(!ACT.size&&TL.on)unlockAll()});
 setInterval(()=>{if(TL.on&&!ACT.size&&performance.now()-actT>900)unlockAll()},1000);
@@ -9285,7 +9308,7 @@ async function bellOpen(){
   document.body.appendChild(o);requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add("in")));
   document.querySelectorAll(".nbell").forEach(b=>b.setAttribute("aria-expanded","true"));
   o.querySelector(".nbs").onclick=bellClose;o.querySelector(".nbx").onclick=bellClose;
-  o.addEventListener("touchmove",e=>{const l=e.target.closest&&e.target.closest(".nbl");if((!l||l.scrollHeight<=l.clientHeight+1)&&e.cancelable)e.preventDefault()},{passive:false});
+  o.addEventListener("touchmove",e=>{const l=e.target.closest&&e.target.closest(".nbl");if((!l||l.scrollHeight<=l.clientHeight+1)&&e.cancelable&&!dedoQuieto())e.preventDefault()},{passive:false});
   const L=o.querySelector(".nbl"),TL=o.querySelector(".nbtools"),FT=o.querySelector(".nbf");
   let nbAll=false,nbSt=0,nbNtAll=false,nbNtSt=0,nbOpen=null;const NB_N=6;const ntCache={};
   const nbNewIds=new Set((window.ixList?ixList():[]).filter(n=>!n.read).map(n=>n.id));
@@ -9697,7 +9720,7 @@ function drawerUI(){
   let el=document.getElementById("drw");const on=!!V.drawer&&V.name!=="song";
   if(!el){el=document.createElement("div");el.id="drw";el.setAttribute("aria-hidden","true");document.body.appendChild(el)}
   document.body.classList.toggle("drwo",on);
-  if(on){if(!el.classList.contains("in")){el.innerHTML=drawerHTML();void el.offsetWidth;el.classList.add("in");el.setAttribute("aria-hidden","false");const f=el.querySelector(".srow");if(f)setTimeout(()=>{try{f.focus({preventScroll:true})}catch(e){}},60)}}
+  if(on){if(!el.classList.contains("in")){const h=drawerHTML();if(el._h!==h){el.innerHTML=el._h=h;void el.offsetWidth}el.classList.add("in");el.setAttribute("aria-hidden","false");const f=el.querySelector(".srow");if(f)setTimeout(()=>{try{f.focus({preventScroll:true})}catch(e){}},60)}}
   else if(el.classList.contains("in")){el.classList.remove("in");el.setAttribute("aria-hidden","true")}
   document.querySelectorAll(".hmb").forEach(b=>b.setAttribute("aria-expanded",on?"true":"false"));
   dbackUI();
@@ -9708,7 +9731,7 @@ function dbackClose(){
   if(document.getElementById("tour"))tourEnd();
   if(V.modal){V.modal=false;modal()}
 }
-let dbTok=0;
+let dbTok=0,dbR=null,dbQ=null;
 function dbackUI(){
   let b=document.getElementById("dback");
   if(!b){b=document.createElement("button");b.id="dback";b.type="button";b.innerHTML=`<span class="da">${ic("back","flip")}</span><span class="db">${ic("burger")}</span>`;b.addEventListener("click",()=>A.dback());document.body.appendChild(b)}
@@ -9717,7 +9740,7 @@ function dbackUI(){
   const was=!b.hidden;
   const h=document.querySelector(".hmb");
   const tok=++dbTok;
-  if(show){b.hidden=false;b.getAnimations().forEach(a=>a.cancel())}
+  b.style.pointerEvents=show?"":"none";if(show){b.hidden=false;b.getAnimations().forEach(a=>a.cancel())}
   b.classList.toggle("turn",!!V.drawer);
   b.setAttribute("aria-label",V.drawer&&window.nx?nx("closeM"):t("back"));
   document.body.classList.toggle("dfrom",dest);
@@ -9726,7 +9749,7 @@ function dbackUI(){
     /* el botón vuela desde/hacia la posición de las tres rayas de la cabecera, sin aparecer de golpe.
        La salida se cierra con token + oncancel + temporizador: si la animación se cancela o se
        sustituye, el botón nunca queda atrapado visible ni invisible. */
-    const r=h.getBoundingClientRect(),q=b.getBoundingClientRect();
+    const r=dbR||h.getBoundingClientRect(),k=innerWidth+"|"+innerHeight+document.documentElement.dir,q=dbQ&&dbQ.k===k?dbQ:b.getBoundingClientRect();if(q!==dbQ&&q.width)dbQ={k,left:q.left,top:q.top,width:q.width};
     if(r.width&&q.width){
       const from=`translate(${r.left-q.left}px,${r.top-q.top}px) scale(${r.width/q.width})`;
       if(show){b.animate([{transform:from,opacity:0},{transform:"none",opacity:1}],{duration:MO.n,easing:MO.sp})}
@@ -10672,11 +10695,12 @@ document.addEventListener("touchmove",e=>{if(e.touches.length!==1)return;const c
       }
     }}
   }
-  if(e.cancelable){const dy=cy-gy0,dx=cx-gx0;if(dy>4&&Math.abs(dy)>Math.abs(dx)&&(window.scrollY||document.scrollingElement.scrollTop)<=0&&!scrollable(e.target))e.preventDefault()}
+  if(e.cancelable&&!dedoQuieto()){const dy=cy-gy0,dx=cx-gx0;if(dy>4&&Math.abs(dy)>Math.abs(dx)&&(window.scrollY||document.scrollingElement.scrollTop)<=0&&!scrollable(e.target))e.preventDefault()}
 },{passive:false});
 document.addEventListener("touchend",()=>{release();y0=null;lock=0},{passive:true});
 document.addEventListener("touchcancel",()=>{release();y0=null;lock=0},{passive:true});
 })();
+window.LYOK=true;
 </script>
 <script>/* 0.3.1: barra inferior Componer · Explorar · + · Estudio · Perfil */
 (function(){
@@ -10909,15 +10933,19 @@ drawerHTML=function(){
   <div class="dft"><b>Lyricist</b> · v${esc(VER)}<br>© ${new Date().getFullYear()} ${esc(OWNER)}<br><span>Todos los derechos reservados</span></div></nav>`;
 };
 /* las filas se ajustan hasta 44 px, el mínimo táctil de iOS; si aun así no caben, la tarjeta se desplaza */
-const dFit=c=>{if(!c)return;let h=48;c.style.setProperty("--drh",h+"px");c.style.setProperty("--dcm","12px");
+const dFit=c=>{if(!c)return;const k=innerWidth+"|"+innerHeight+"|"+S.fs+"|"+document.documentElement.lang;if(c._k===k){if(c.scrollTop)c.scrollTop=0;return}c._k=k;let h=48;c.style.setProperty("--drh",h+"px");c.style.setProperty("--dcm","12px");
   while(c.scrollHeight>c.clientHeight+1&&h>44){h-=2;c.style.setProperty("--drh",h+"px");c.style.setProperty("--dcm",Math.max(4,Math.round((h-34)*0.6+4))+"px")}
 
   c.scrollTop=0;c.classList.add("dfit");c.classList.toggle("dscroll",c.scrollHeight>c.clientHeight+1)};
 const dFade=c=>{if(!c)return;const m=c.scrollHeight-c.clientHeight;c.classList.toggle("ft",c.scrollTop>4);c.classList.toggle("fb",m>4&&c.scrollTop<m-4)};
-{const u0=drawerUI;drawerUI=function(){u0.apply(this,arguments);const el=document.getElementById("drw");if(!el)return;const on=el.classList.contains("in");document.documentElement.classList.toggle("dlock",on);try{slSync()}catch(e){}
+{const u0=drawerUI;drawerUI=function(){const d0=document.getElementById("drw"),hm=d0&&d0.classList.contains("in")!==!!V.drawer&&document.querySelector(".hmb");dbR=hm?hm.getBoundingClientRect():null;if(d0)try{d0.inert=!(V.drawer&&V.name!=="song")}catch(e){}u0.apply(this,arguments);dbR=null;const el=document.getElementById("drw");if(!el)return;const on=el.classList.contains("in");document.documentElement.classList.toggle("dlock",on);try{slSync()}catch(e){}
   try{el.inert=!on}catch(e){}
   const c=el.querySelector(".dcard");if(c&&!c._f){c._f=1;c.addEventListener("scroll",()=>dFade(c),{passive:true})}if(on&&c){c.scrollTop=0;requestAnimationFrame(()=>{dFit(c);dFade(c)})}
-  if(!el._tm){el._tm=1;el.addEventListener("touchmove",e=>{const k=e.target.closest&&e.target.closest(".dcard");if(!k||!k.classList.contains("dscroll"))e.preventDefault()},{passive:false})}}}
+  if(!el._tm){el._tm=1;el.addEventListener("touchmove",e=>{const k=e.target.closest&&e.target.closest(".dcard");if(!dedoQuieto()&&(!k||!k.classList.contains("dscroll")))e.preventDefault()},{passive:false})}}}
+/* el menú se deja montado y medido con la app quieta: al tocarlo solo tiene que salir */
+{const pre=()=>{if(ACT.size||performance.now()-actT<700){luego();return}const el=document.getElementById("drw");if(!el||V.drawer||V.name==="song"||document.hidden||el.classList.contains("in"))return;const h=drawerHTML();if(el._h!==h){el.innerHTML=el._h=h;dFit(el.querySelector(".dcard"))}};
+ let q=0;const luego=()=>{clearTimeout(q);q=setTimeout(()=>window.requestIdleCallback?requestIdleCallback(pre,{timeout:3000}):pre(),1500)};
+ addEventListener("load",luego);const b0=bar;bar=function(){b0.apply(this,arguments);luego()}}
 addEventListener("resize",()=>{const c=document.querySelector("#drw .dcard");if(document.querySelector("#drw.in"))dFit(c);dFade(c)});
 
 /* ---- 3. Ajustes: portada con tu cuenta y secciones con su valor a la vista ---- */
@@ -15374,7 +15402,7 @@ const rest=(v,vy=0,op=false)=>{const a=pl.getBoundingClientRect().top;pl.style.t
  tab.addEventListener("pointerdown",e=>{y0=e.clientY;try{tab.setPointerCapture(e.pointerId)}catch(_){}});tab.addEventListener("pointermove",e=>{if(y0!=null&&y0-e.clientY>12){y0=null;show()}});["pointerup","pointercancel"].forEach(k=>tab.addEventListener(k,()=>{y0=null}))}
 /* ni la barra ni la pieza desplazan la página: el gesto sobre ellas
    no se convierte en scroll (Safari a veces ignora touch-action) */
-[$("#bar"),box].forEach(el=>{if(el)el.addEventListener("touchmove",e=>e.preventDefault(),{passive:false})});
+[$("#bar"),box].forEach(el=>{if(el)el.addEventListener("touchmove",e=>{if(!dedoQuieto())e.preventDefault()},{passive:false})});
 {let g=null,eat=0;const free=()=>document.body.classList.contains("nonav"),rng=()=>{if(free())return 0;const b=$("#bar"),pb=parseFloat(getComputedStyle(b).paddingBottom)||0;return b.offsetHeight-18-pb};
  box.addEventListener("pointerdown",e=>{if(e.button)return;pl.getAnimations().forEach(a=>a.cancel());g={x:e.clientX,y:e.clientY,id:e.pointerId,on:false,op:pl.classList.contains("open"),s:[{y:e.clientY,t:e.timeStamp}]}},true);
  addEventListener("pointermove",e=>{if(!g||e.pointerId!==g.id)return;g.s.push({y:e.clientY,t:e.timeStamp});while(g.s.length>2&&e.timeStamp-g.s[0].t>120)g.s.shift();const dx=e.clientX-g.x;let dy=e.clientY-g.y;
