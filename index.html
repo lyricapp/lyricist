@@ -21,7 +21,7 @@
 
     function send(kind, message, source, line, col, stack) {
       try {
-        if (sent >= MAX || typeof fetch !== "function") return;
+        if (sent >= MAX || typeof fetch !== "function" || /^(localhost|127\.|\[::1\])/.test(location.host || "")) return; // las pruebas en local no cuentan
         if (navigator.onLine === false) return; // sin conexión no puede llegar: no gasta uno de los envíos
         message = cut(limpia(message), 500);
         if (!message || message.indexOf("ResizeObserver loop") === 0) return;
@@ -114,6 +114,7 @@
         if (!url) return;
         var hostPath = url;
         try { var u = new URL(url); hostPath = u.host + u.pathname; } catch (x) {}
+        if (/(^|\.)umami\.is\//.test(hostPath)) return; // la estadística frenada por un bloqueador de anuncios no es un fallo de la app
         send("error", "resource:" + tag.toLowerCase(), hostPath, null, null, "");
       } catch (x) {}
     }, true);
@@ -2170,11 +2171,13 @@ const newSheet=(ty)=>({id:uid(),type:ty||"lyric",text:"",style:{font:ty==="score
 const nacE=s=>Math.min(...[s.updated,...(s.takes||[]).map(x=>x&&x.created),...(s.sheets||[]).flatMap(h=>((h&&h.ver)||[]).map(v=>v.t))].filter(x=>+x>1.5e12),Date.now());
 /* La fecha que vale es la del servidor (tabla song_births): la pone él al recibir la canción y desde la app solo se lee. La
    de aquí se enseña mientras aún no ha llegado. previa: ya existía antes de haber fechas protegidas. */
-const NACS={u:"",t:0,m:new Map(),p:new Map(),q:{}},nacU=()=>typeof UID!=="undefined"&&UID&&NACS.u===UID,nacS=id=>nacU()?NACS.m.get(id):null,nacP=id=>nacU()?NACS.p.get(id):null;
+const NACS={u:"",t:0,tl:0,m:new Map(),p:new Map(),q:{}},nacU=()=>typeof UID!=="undefined"&&UID&&NACS.u===UID,nacS=id=>nacU()?NACS.m.get(id):null,nacP=id=>nacU()?NACS.p.get(id):null;
 /* Publicada fuera: manda la fecha que da la plataforma del enlace, y con varios enlaces la más antigua (song_release_dates). */
 const NACN={youtube:"YouTube",deezer:"Deezer",apple:"Apple Music"};
 const nacUI=()=>{const e=document.querySelector(".nac"),x=song();if(e&&x)e.textContent=nacTx(x);document.querySelectorAll("[data-nl]").forEach(n=>{n.textContent=nacLn(n.dataset.nl)})};
-async function nacLoad(id,f){if(GUEST||typeof UID==="undefined"||!UID||!window.lyricSB||(!f&&NACS.u===UID&&Date.now()-NACS.t<15000&&(!id||nacS(id))))return;const u=UID;if(NACS.u!==u){NACS.m=new Map();NACS.p=new Map();NACS.q={}}NACS.u=u;NACS.t=Date.now();
+/* la lista entera se pide al abrir y luego cada 10 minutos; si hay una canción nueva sin su fecha, al minuto */
+const nacCada=()=>S.songs.some(x=>x&&!x._pc&&!NACS.m.has(String(x.id)))?6e4:6e5;
+async function nacLoad(id,f){if(GUEST||typeof UID==="undefined"||!UID||!window.lyricSB||(!f&&NACS.u===UID&&(id?Date.now()-NACS.t<15000&&nacS(id):Date.now()-NACS.tl<nacCada())))return;const u=UID;if(NACS.u!==u){NACS.m=new Map();NACS.p=new Map();NACS.q={}}NACS.u=u;if(id)NACS.t=Date.now();else NACS.tl=Date.now();
   try{const q=(n,c,o)=>{const z=window.lyricSB.from(n).select(c).eq("user_id",u);return id?z.eq("song_id",String(id)):z.order(o,{ascending:false}).limit(1000)};
     const [a,b]=await Promise.all([q("song_births","song_id,born_at,previa","born_at"),q("song_release_dates","song_id,plataforma,publicada,solo_dia","publicada")]);if(UID!==u)return;
     if(!a.error&&Array.isArray(a.data))a.data.forEach(r=>{const t=Date.parse(r.born_at);if(t)NACS.m.set(r.song_id,{t,p:!!r.previa})});
@@ -8145,17 +8148,31 @@ needPub:["Activa tu perfil público para aparecer y descubrir artistas cerca","T
 const ex=k=>{const a=EXX[k];if(!a)return k;const i=lng();return a[i>=0&&i<6?i:0]||a[0]};
 const EXC={t:0,list:null,col:null,rt:null,xt:0,sig:""};
 const nrm=v=>String(v||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
-async function expProfiles(){
+/* Las fotos de perfil van aparte: se guardan en el aparato y solo se vuelve a bajar la de quien ha cambiado su perfil. Aquí
+   quedan solo las de la lista pública de ahora; quien deja de ser público desaparece también de esta copia. */
+async function expFotos(l){
+  const K="lyr-fotos",U="/_fotos-perfil",n={};let c=null,m={};
+  try{c=await caches.open(K);const r=await c.match(U);if(r)m=await r.json()||{}}catch(e){}
+  const de=x=>Object.prototype.hasOwnProperty.call(m,x.user_id)?m[x.user_id]:null,falta=l.filter(x=>{const z=de(x);return !z||z.u!==x.updated_at}).map(x=>x.user_id),g=new Map(),T=[];
+  for(let i=0;i<falta.length;i+=30)T.push(cli().from("profiles").select("user_id,photo").eq("is_public",true).in("user_id",falta.slice(i,i+30)).then(r=>{if(!r.error)(r.data||[]).forEach(z=>g.set(z.user_id,z.photo||""))},()=>{}));
+  await Promise.all(T);
+  l.forEach(x=>{const z=de(x);if(g.has(x.user_id))n[x.user_id]={u:x.updated_at,p:g.get(x.user_id)};else if(z)n[x.user_id]=z;x.photo=(n[x.user_id]||{}).p||""});
+  if(c&&(falta.length||Object.keys(m).length!==Object.keys(n).length))c.put(U,new Response(JSON.stringify(n),{headers:{"content-type":"application/json"}})).catch(()=>{});
+}
+/* si ya se está pidiendo, se espera a esa misma respuesta */
+let expP=null;
+const expProfiles=()=>expP||(expP=expTrae().finally(()=>{expP=null}));
+async function expTrae(){
   if(EXC.list&&Date.now()-EXC.t<120000)return EXC.list;
-  const _s=k=>cli().from("profiles").select("user_id,handle,name,genre,photo,influences,open_collab,near_ok,created_at,mentor_ok,mood,account_type"+k).eq("is_public",true).order("updated_at",{ascending:false}).limit(120);
+  const _s=k=>cli().from("profiles").select("user_id,handle,name,genre,influences,open_collab,near_ok,created_at,updated_at,mentor_ok,mood,account_type"+k).eq("is_public",true).order("updated_at",{ascending:false}).limit(120);
   let _q=await _s(",roles");if(_q.error)_q=await _s("");
-  if(_q.error)_q=await cli().from("profiles").select("user_id,handle,name,genre,photo,influences,open_collab,near_ok,created_at,mentor_ok,mood").eq("is_public",true).order("updated_at",{ascending:false}).limit(120);
+  if(_q.error)_q=await cli().from("profiles").select("user_id,handle,name,genre,influences,open_collab,near_ok,created_at,updated_at,mentor_ok,mood").eq("is_public",true).order("updated_at",{ascending:false}).limit(120);
   const {data,error}=_q;
-  if(error)throw error;EXC.list=(data||[]).filter(x=>x.handle);
-  try{const ids=EXC.list.filter(x=>x.near_ok).map(x=>x.user_id);
-    if(ids.length){const r=await cli().rpc("profile_cities",{p_users:ids});const m=new Map((r.data||[]).map(z=>[z.user_id,z.city]));EXC.list.forEach(x=>{x.city=m.get(x.user_id)||null})}
+  if(error)throw error;const L=(data||[]).filter(x=>x.handle),fo=expFotos(L).catch(()=>{});
+  try{const ids=L.filter(x=>x.near_ok).map(x=>x.user_id);
+    if(ids.length){const r=await cli().rpc("profile_cities",{p_users:ids});const m=new Map((r.data||[]).map(z=>[z.user_id,z.city]));L.forEach(x=>{x.city=m.get(x.user_id)||null})}
   }catch(e){}
-  EXC.t=Date.now();return EXC.list;
+  await fo;EXC.list=L;EXC.t=Date.now();return L;
 }
 const okPh=v=>v&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
 const chip=x=>`<button class="exch" data-h="${E(x.handle)}"><i>${avIn(okPh(x.photo)?x.photo:"",x.name||x.handle,icn("user"))}</i><b>${E(x.name||x.handle)}</b><small>${E(rolCon(x,"@"+x.handle))}</small></button>`;
@@ -8317,7 +8334,9 @@ function openExplore(){
     const y=el.scrollTop;EXC.t=LIS.t=0;Promise.resolve(expRender(body)).then(()=>{el.scrollTop=y})};
 }
 window.openExplore=openExplore;
-setTimeout(()=>{try{if(cli()&&navigator.onLine&&!EXC.list)expProfiles().then(()=>expExtra()).catch(()=>{})}catch(e){}},4000);
+/* Explorar se adelanta para que abra al momento, pero solo a quien ya ha entrado: en la puerta no se pide nada */
+const expAdel=()=>{try{const g=document.getElementById("gate");if(document.hidden||(g&&!g.classList.contains("gone"))){setTimeout(expAdel,4000);return}if(cli()&&navigator.onLine&&!EXC.list)expProfiles().then(()=>expExtra()).catch(()=>{})}catch(e){}};
+setTimeout(expAdel,4000);
 async function fillSimilar(p,box){
   if(!box)return;try{const all=await expProfiles(),me=typeof UID!=="undefined"?UID:null;
     try{await blkEnsure()}catch(e){} const L0=all.filter(x=>x.user_id!==p.user_id&&x.user_id!==me&&!BLK.has(x.user_id)).map(x=>[x,simScore(p,x)]).filter(z=>z[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,12).map(z=>z[0]);
@@ -9213,8 +9232,9 @@ window.socialAcc=()=>{
 };
 Object.assign(A,{openfol:()=>{CM.tab="f";V.aacc="cm";render();setTimeout(()=>{const d=document.querySelector('details.acc[data-k="cm"]');if(d){d.open=true;try{d.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}}cmTab("f")},60)}});
 /* avisos: nuevos seguidores y reacciones */
+let actT=0;
 async function checkAct(){
-  if(!signed()||!cli()||!navigator.onLine)return;const s0=aSeen();
+  if(!signed()||!cli()||!navigator.onLine)return;actT=Date.now();const s0=aSeen();
   try{window.ixLoad&&ixLoad(false)}catch(e){}
   try{const c=cli(),since=new Date(s0||0).toISOString();
     const [f,r]=await Promise.all([c.from("follows").select("name,handle,created_at").eq("followee",UID).gt("created_at",since).order("created_at",{ascending:true}).limit(10),
@@ -9226,7 +9246,7 @@ async function checkAct(){
     if(L.length!==was&&typeof V!=="undefined"&&V.name==="artist")render();
   }catch(e){}
 }
-setTimeout(checkAct,3000);setTimeout(checkAct,9500);
+setTimeout(checkAct,3000);setTimeout(()=>{if(!actT)checkAct()},9500);
 /* 0.3.6: campana de avisos junto al logo; al entrar ya no salen avisos repetidos */
 const BX={t:["Avisos","Notifications","通知","الإشعارات","Notifikasi","Notifications"],
 none:["Todavía no hay avisos. Cuando alguien te siga o reaccione a tus versos, lo verás aquí.","No notifications yet. When someone follows you or reacts to your lines, you’ll see it here.","还没有通知。有人关注你或回应你的歌词时，会显示在这里。","لا إشعارات بعد. عندما يتابعك أحد أو يتفاعل مع أبياتك ستراه هنا.","Belum ada notifikasi. Saat ada yang mengikutimu atau bereaksi pada baitmu, akan muncul di sini.","Pas encore de notifications. Quand quelqu’un te suit ou réagit à tes vers, tu le verras ici."],
