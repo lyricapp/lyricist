@@ -2108,10 +2108,13 @@ const GUEST=NSX===":guest";const LST=()=>typeof S!=="undefined"&&!!S&&S.acctType
 const K2="cuaderno-v2"+NSX,KAB="cuaderno-abt"+NSX,IDN="cuaderno"+NSX;
 /* ---------- Estado y persistencia (localStorage) ---------- */
 let S={folders:[],songs:[],lib:[]};
+/* K2R: lo último que esta pestaña leyó o guardó en el móvil. Si lo guardado ya no es eso, otra pestaña ha escrito (ver lyricPest).
+   K2X: otra pestaña ha vaciado el dispositivo; aquí ya no se guarda nada. */
+let K2R=null,K2X=false,K20=null;/* K20: lo guardado al abrir */
 if(GUEST){try{localStorage.removeItem(K2);localStorage.removeItem(KAB);localStorage.removeItem(KAB+":pre");indexedDB.deleteDatabase(IDN)}catch(e){}}
-else{let r=null;try{r=localStorage.getItem(K2);if(r)S=JSON.parse(r)}catch(e){/* ilegible: se aparta antes de que el próximo guardado lo pise */try{if(r)localStorage.setItem(K2+":ilegible",r)}catch(x){}}}
+else{let r=null;try{r=localStorage.getItem(K2);if(r)S=JSON.parse(r);K2R=K20=r}catch(e){/* ilegible: se aparta antes de que el próximo guardado lo pise */try{if(r)localStorage.setItem(K2+":ilegible",r)}catch(x){}}}
 /* Guardar en el móvil. Si no cabe, primero se sueltan las copias de paso, que son prescindibles; las letras no. */
-const guardaS=x=>{for(let i=0;i<2;i++){try{localStorage.setItem(K2,typeof x==="string"?x:JSON.stringify(x));return true}catch(e){if(i)return false;try{[K2+":antes-sync",KAB+":pre","lyricist-bext"].forEach(k=>localStorage.removeItem(k))}catch(z){}}}return false};
+const guardaS=x=>{if(K2X)return true;const j=typeof x==="string"?x:JSON.stringify(x);for(let i=0;i<2;i++){try{localStorage.setItem(K2,j);K2R=j;return true}catch(e){if(i)return false;try{[K2+":antes-sync",KAB+":pre","lyricist-bext",K2+":base"].forEach(k=>localStorage.removeItem(k))}catch(z){}}}return false};
 S.artist=S.artist||{};S.trash=S.trash||[];S.libFolders=S.libFolders||[];S.eq=S.eq||[0,0,0];if(S.fs==null)S.fs=1;
 if(S.lang==null){let v=null;try{v=localStorage.getItem("cuaderno-lang")}catch(e){}S.lang=v!=null?+v:({es:0,en:1,zh:2,ar:3,id:4,fr:5}[(navigator.language||"es").slice(0,2)]??0)}
 if(NSX!==":guest")try{localStorage.setItem("cuaderno-lang",String(S.lang))}catch(e){}
@@ -2153,7 +2156,8 @@ function dlClean(X){const n=Date.now(),d=X.dl=X.dl||{};let ch=false;
 function dlKeep(X,alive){const old=S.dl||{};
   if(!alive){X.dl=dlJoin(X.dl||{},old);dlClean(X);return}
   X.dl={};dlClean(X);const n=Date.now();dlIds(X).forEach(id=>{X.dl[id]=-n});X.dl=dlJoin(old,X.dl)}
-var abDirty=false;const save=()=>{S._mt=Date.now();if(GUEST)return;try{dlTrack()}catch(e){}if(!guardaS(S))try{saveFail()}catch(x){}abDirty=true;trQ();try{window.lyricPush&&window.lyricPush()}catch(e){}try{window.lyricPubQ&&window.lyricPubQ()}catch(e){}};
+var abDirty=false;const guardaMia=()=>{try{window.lyricPest&&lyricPest(1)}catch(e){}return guardaS(S)};
+const save=()=>{if(!GUEST)try{window.lyricPest&&lyricPest(1)}catch(e){}S._mt=Date.now();if(GUEST)return;try{dlTrack()}catch(e){}if(!guardaS(S))try{saveFail()}catch(x){}abDirty=true;trQ();try{window.lyricPush&&window.lyricPush()}catch(e){}try{window.lyricPubQ&&window.lyricPubQ()}catch(e){}};
 var FR={
 acctDel:"Supprimer mon compte et toutes mes données",acctDelSure:"Touche encore : tout sera supprimé, sans retour possible",acctDelNote:"Supprime tes chansons synchronisées, ton profil, tes beats, tes collabs, tes fichiers et les autres données de ton compte sur le serveur, ainsi que celles de cet appareil.",
 songs:"Chansons",audios:"Audios",artist:"Artiste",settings:"Réglages",search:"Chercher chansons, dossiers, réglages",filters:"Filtres",color:"Couleur",order:"Ordre",recent:"Plus récentes",old:"Plus anciennes",az:"A–Z",status:"État",any:"Tous",all:"Toutes",none:"Sans dossier",clear:"Effacer",folders:"Dossiers",newsong:"Nouvelle chanson",newfolder:"Nouveau dossier",empty:"Aucune chanson pour l’instant. Touche + pour créer la première.",nomatch:"Rien ne correspond à ta recherche.",open:"Ouvrir",del:"Supprimer",beat:"Beat",add:"Ajouter",sheet:"Feuille",delsheet:"Supprimer la feuille",untitled:"Sans titre",lyric:"Écris tes paroles ici…",tagsHint:"Les sections que tu insères apparaîtront ici.",
@@ -3901,7 +3905,7 @@ async function chSrv(){chSv();if(GUEST||typeof UID==="undefined"||!UID||!window.
   try{const {data,error}=await window.lyricSB.rpc("mi_chapa"),z=Array.isArray(data)?data[0]:data;if(error||!z||UID!==u||!Number.isInteger(z.puntos))return;CHSV.v={p:z.puntos,m:chOk(z.metal)};try{localStorage.setItem("lyricist-ch-"+u,JSON.stringify(CHSV.v))}catch(e){}chChk();const k=chMet();document.querySelectorAll(".rolch:not(.fijo)").forEach(c=>{c.dataset.m=k});const i=document.querySelector(".rolsh .chin");if(i)i.outerHTML=chInfo()}catch(e){}}
 const chMet=()=>{const z=chSv();return z?z.m:chLoc()},chLoc=()=>Math.max(chOk((S.st||{}).ch),chDe(chPt()));
 /* al subir de metal: se guarda y se avisa; la primera vez, en silencio */
-function chChk(){stInit();const k=chMet(),a=S.st.ch;if(a===k||a>k)return;S.st.ch=k;S._mt=Date.now();if(!GUEST){guardaS(S);abDirty=true;try{window.lyricPush&&window.lyricPush()}catch(e){}}
+function chChk(){stInit();const k=chMet(),a=S.st.ch;if(a===k||a>k)return;S.st.ch=k;S._mt=Date.now();if(!GUEST){guardaMia();abDirty=true;try{window.lyricPush&&window.lyricPush()}catch(e){}}
   if(a!=null&&k>a){const L=rolL();msg(CHX.u[L].replace("{m}",CHM[k][L].toLowerCase()))}
   document.querySelectorAll(".rolch:not(.fijo)").forEach(c=>{c.dataset.m=k})}
 /* quien produce lee también cómo se gana produciendo */
@@ -4839,7 +4843,7 @@ function trChk(){
      sigue concediendo como antes, nunca se quita nada. */
   const close=GUEST||(window.__syncReady&&window.__syncReady());
   if(close)S.st.trEnd=1;
-  if(nw.length||silent||close){S._mt=Date.now();if(!GUEST){guardaS(S);abDirty=true;try{window.lyricPush&&window.lyricPush()}catch(e){}}}
+  if(nw.length||silent||close){S._mt=Date.now();if(!GUEST){guardaMia();abDirty=true;try{window.lyricPush&&window.lyricPush()}catch(e){}}}
   if(nw.length&&!silent){rxPop(TXP*nw.length,false);setTimeout(()=>msg(t("trNew")+" · "+nw.map(x=>t("tr_"+x)).join(", ")),450)}
   return R;
 }
@@ -7379,16 +7383,44 @@ const J=x=>JSON.stringify(x,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Obj
 /* Foto de lo último que coincidía con la cuenta, para saber qué cambió aquí. */
 const LS1=["songs","folders","lib","libFolders","trash","favs"],SKIP=new Set([...LS1,"_mt","_sy","dl","st","xp","artist"]);
 let base=null,cv=null;
+/* BC: cómo estaba cada canción la última vez que coincidió con la cuenta, para cuando se escribe sin conexión, se cierra la app y al
+   abrirla otro aparato también la ha cambiado. Al salir se guardan solo las canciones que quedan sin subir. */
+let BC={},bcG=false;
+if(!GUEST)try{const x=K20&&JSON.parse(K20);if(x&&x._sy&&x._mt===x._sy)(x.songs||[]).forEach(e=>{if(e)BC[e.id]=J(e)});else BC=JSON.parse(localStorage.getItem(K2+":base")||"{}")||{};bcG=localStorage.getItem(K2+":base")!=null}catch(e){BC={}}
+K20=null;
+const bcPon=()=>{if(GUEST||K2X)return;try{const o={};if((S._mt||0)!==(S._sy||0))(S.songs||[]).forEach(e=>{const z=base?base.it["songs"+e.id]:BC[e.id];if(z&&z!==J(e))o[e.id]=z});
+  if(Object.keys(o).length){localStorage.setItem(K2+":base",JSON.stringify(o));bcG=true}else bcQuita()}catch(e){}},
+  bcQuita=()=>{if(bcG)try{localStorage.removeItem(K2+":base");bcG=false}catch(e){}};
+window.addEventListener("pagehide",bcPon);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")bcPon()});
+/* sin nada en común con qué comparar: lo que se queda fuera pasa al historial de versiones */
+const pierde=(g,p)=>{try{(p.sheets||[]).forEach(h=>{const q=(g.sheets||[]).find(x=>x.id===h.id);if(h.text&&(!q||letra.faltan(h.text,q.text||"").size))histDe(g.id,q||h,h.text)})}catch(e){}};
 const snap=x=>{const b={top:{},it:{},ord:{},art:J(x.artist||{})};Object.keys(x).forEach(k=>{if(!SKIP.has(k))b.top[k]=J(x[k])});
   LS1.forEach(k=>{b.ord[k]=(x[k]||[]).map(e=>{if(e)b.it[k+e.id]=J(e);return e&&e.id}).join()});return b};
+/* La misma canción cambiada en dos sitios. z: lo último en común; w: la más reciente; p: la otra. Las letras se juntan línea a línea
+   (letra.mezcla) y del resto se queda lo que haya cambiado cada una; si las dos cambiaron lo mismo, manda la más reciente. */
+const tresS=(z,w,p)=>{const obj=x=>x&&typeof x==="object"&&!Array.isArray(x),
+  campos=(z,w,p,no)=>{const o={};new Set([...Object.keys(w),...Object.keys(p)]).forEach(k=>{const v=!no.includes(k)&&J(w[k])===J(z[k])?p[k]:w[k];if(v!==undefined)o[k]=v});return o},
+  lista=(z,w,p,junta)=>{const m=x=>new Map((x||[]).filter(Boolean).map(e=>[e.id,e])),Z=m(z),W=m(w),P=m(p),o=[];
+    W.forEach((e,id)=>{const q=P.get(id),b=Z.get(id);if(q)o.push(junta(b||{},e,q));else if(!b||J(b)!==J(e))o.push(e)});
+    [...P.values()].forEach((e,i)=>{if(!W.has(e.id)&&(!Z.has(e.id)||J(Z.get(e.id))!==J(e)))o.splice(Math.min(i,o.length),0,e)});return o},
+  hoja=(b,h,q)=>{const o=campos(b,h,q,["text","fmt","ver"]),x=letra.mezcla(b.text||"",h.text||"",q.text||"").texto,f=(e,t)=>{const m=fmtMove(e||[],t||"",x);return m.length?fmtNorm(m,x.length):e};
+    o.text=x;o.fmt=J(h.fmt)!==J(b.fmt)?f(h.fmt,h.text):f(q.fmt,q.text);if(o.fmt===undefined)delete o.fmt;
+    [h,q].forEach(e=>{if(e.text&&letra.faltan(e.text,x).size)try{histDe(w.id,h,e.text)}catch(y){}});return o};
+  const o=campos(z,w,p,["sheets","takes","beats","info","updated"]);
+  o.sheets=lista(z.sheets,w.sheets,p.sheets,hoja);if(!o.sheets.length)o.sheets=w.sheets;
+  if(w.takes||p.takes)o.takes=lista(z.takes,w.takes,p.takes,(b,e,q)=>campos(b,e,q,[]));
+  if(w.beats||p.beats)o.beats=[...Array(Math.max((w.beats||[]).length,(p.beats||[]).length))].map((_,i)=>{const g=x=>(x.beats||[])[i]||null;return g(w)===g(z)?g(p):g(w)});
+  if(obj(w.info)&&obj(p.info))o.info=campos(z.info||{},w.info,p.info,[]);
+  o.updated=Math.max(w.updated||0,p.updated||0);if(J(o)!==J(w))o.updated++;return o};
 /* Une la cuenta (R) con este dispositivo (L). Los borrados de los dos mandan
    sobre la unión; en lo demás gana quien haya cambiado algo. */
 function merge(R,L,B){const o=Object.assign({},R);
   LS1.forEach(k=>{const r=(R[k]||[]).filter(Boolean),l=(L[k]||[]).filter(Boolean),lm=new Map(l.map(x=>[x.id,x])),rm=new Map(r.map(x=>[x.id,x]));
     const pick=id=>{const a=rm.get(id),b=lm.get(id),w=pick0(id);if(k!=="songs"||!a||!b)return w;const c=Math.min(+a.created||1/0,+b.created||1/0),z=Math.min(+a.cb||1/0,+b.cb||1/0),x={};
       if(c<1/0&&w.created!==c)x.created=c;if(c===1/0&&z<1/0&&w.cb!==z)x.cb=z;return Object.keys(x).length?Object.assign({},w,x):w};
-    const pick0=id=>{const a=rm.get(id),b=lm.get(id);if(!a||!b)return a||b;const jb=J(b);if(J(a)===jb)return b;
-      if(k==="songs"&&(a.updated||0)!==(b.updated||0))return (b.updated||0)>(a.updated||0)?b:a;
+    const pick0=id=>{const a=rm.get(id),b=lm.get(id);if(!a||!b)return a||b;const jb=J(b),ja=J(a);if(ja===jb)return b;
+      const z=k==="songs"&&(B?B.it[k+id]:BC[id]);if(z&&z!==ja&&z!==jb)try{return tresS(JSON.parse(z),...((b.updated||0)>(a.updated||0)?[b,a]:[a,b]))}catch(e){}
+      if(k==="songs"&&(a.updated||0)!==(b.updated||0)){const g=(b.updated||0)>(a.updated||0)?b:a;if(!B&&!z)pierde(g,g===a?b:a);return g}
       return B&&B.it[k+id]!==jb?b:a};
     const first=B&&B.ord[k]!==l.map(x=>x.id).join()?[l,r]:[r,l];
     o[k]=[...new Set([...first[0],...first[1]].map(x=>x.id))].map(pick)});
@@ -7421,7 +7453,7 @@ const applyState=()=>{norm();try{if(S.last&&typeof MISS!=="undefined"&&MISS.has(
   try{if(typeof applyFs==="function")applyFs()}catch(e){}
   try{if(typeof V!=="undefined"&&V.name==="song"){
       /* canción abierta: se redibuja solo si la cuenta trae una versión más nueva */
-      const o=openObj,n=song();openObj=null;if(o&&o===n)return;if(n&&n._pc)return;if(!n){V.name="home";V.id=null}
+      const o=openObj,n=song();openObj=null;if(o&&o===n)return;if(n)(n.sheets||[]).forEach(h=>{FT[h.id]=h.text});if(n&&n._pc)return;if(!n){V.name="home";V.id=null}
       if(typeof render!=="function")return;
       /* si solo cambia la letra o el título, se pone al día en su sitio: ni el cursor ni el teclado se mueven */
       const ta=$("#ta"),so=x=>J(Object.assign({},x,{title:0,updated:0,rbest:0,sheets:(x.sheets||[]).map(h=>Object.assign({},h,{text:0,fmt:0,upd:0,ver:0,hc:0,pc:0}))}));
@@ -7431,10 +7463,35 @@ const applyState=()=>{norm();try{if(S.last&&typeof MISS!=="undefined"&&MISS.has(
       return}
     const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;
     const y=window.scrollY||0;if(typeof render==="function")render();window.scrollTo(0,y)}catch(e){}};
+/* Dos pestañas o ventanas abiertas: cada una tiene su copia de S y comparten lo guardado. Antes de escribir, y en cuanto la otra guarda,
+   se une lo suyo con lo de aquí; nunca se pisa. Las canciones conservan su objeto: quien ya lo tenga en la mano sigue con el bueno.
+   ya: quien llama va a guardar a continuación. */
+window.lyricPest=ya=>{
+  if(GUEST||K2X||K2R==null)return false;const raw=localStorage.getItem(K2);if(raw==null||raw===K2R)return false;
+  let R,Z;try{R=JSON.parse(raw);Z=JSON.parse(K2R)}catch(e){return false}if(!R||!Array.isArray(R.songs))return false;
+  try{dlTrack()}catch(e){}
+  const cl=x=>{const o=Object.assign({},x);delete o._mt;delete o._sy;return J(o)},de=cl(S),zr=cl(R),ab=typeof V!=="undefined"&&V.name==="song"?song():null,jo=ab&&J(ab),
+    mt=R._mt||0,sy=Math.max(+S._sy||0,+R._sy||0),old=new Map((S.songs||[]).map(x=>[x.id,x])),M=merge(R,S,snap(Z));
+  const en=(d,x)=>{Object.keys(d).forEach(k=>{if(!(k in x))delete d[k]});return Object.assign(d,x)};
+  M.songs=M.songs.map(n=>{const d=old.get(n.id);if(!d||d===n)return n;const hs=new Map((d.sheets||[]).map(h=>[h.id,h])),x=Object.assign({},n);x.sheets=(n.sheets||[]).map(h=>{const g=hs.get(h.id);return g&&g!==h?en(g,h):h});return en(d,x)});
+  const zm=cl(M),mia=zm!==zr;M._sy=sy;M._mt=mia?Math.max(Date.now(),mt+1):mt;
+  S=M;dlBase();K2R=raw;
+  if(mia&&!ya){guardaS(S);try{window.lyricPush()}catch(e){}}
+  if(zm!==de){const pinta=()=>{openObj=ab&&song()===ab&&J(ab)!==jo?JSON.parse(jo):V.name==="song"?song():null;applyState()};ya?queueMicrotask(pinta):pinta()}
+  return true};
+{let pt=0;const pest=()=>{clearTimeout(pt);pt=0;try{lyricPest()}catch(e){}};
+window.addEventListener("storage",e=>{if(GUEST)return;
+  /* la otra pestaña ha vaciado el dispositivo o borrado la cuenta: aquí tampoco queda nada */
+  if(e.key===null){K2X=true;location.reload();return}
+  /* de fondo no se redibuja nada: se une al volver o al guardar */
+  if(e.key===K2&&document.visibilityState==="visible"&&!pt)pt=setTimeout(pest,150)});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pest()});
+window.addEventListener("pageshow",e=>{if(e.persisted)pest()})}
 async function sess(){try{const r=await sb().auth.getSession();const u=r&&r.data&&r.data.session&&r.data.session.user;return u&&u.id===UID}catch(e){return false}}
 const row1=async()=>{const {data,error}=await sb().from("user_data").select("data,updated_at").eq("user_id",UID).maybeSingle();if(error)throw error;return data};
 /* Trae la cuenta y la une con lo de aquí. Devuelve si queda algo por subir. */
 function join(row,first){
+  try{lyricPest(1)}catch(e){}
   const R=row.data&&typeof row.data==="object"?row.data:{},had=has(S)||Object.keys(S.dl||{}).length>0;
   const un=(S._mt||0)!==(S._sy||0)&&has(S);
   try{dlTrack()}catch(e){}
@@ -7457,13 +7514,14 @@ async function push(){
        cambió, primero se une y luego se sube: nunca se pisa a ciegas. */
     let done=false;
     for(let n=0;n<4&&!done;n++){
+      try{lyricPest()}catch(e){}
       let mt=S._mt||Date.now();
       /* nada nuevo desde la última subida confirmada */
       if(cv&&mt===Date.parse(cv)){if(S._sy===mt){done=true;break}mt=S._mt=mt+1}
       const at=new Date(mt).toISOString(),b=snap(S),v={data:S,updated_at:at};let hit=false;
       if(cv){const {data,error}=await sb().from("user_data").update(v).eq("user_id",UID).eq("updated_at",cv).select("updated_at");if(error)throw error;hit=!!(data&&data.length)}
       else{const {error}=await sb().from("user_data").insert(Object.assign({user_id:UID},v));if(error&&error.code!=="23505")throw error;hit=!error}
-      if(hit){cv=at;base=b;S._sy=mt;const tx=JSON.stringify(S);peso=tx.length;guardaS(tx);done=true;break}
+      if(hit){cv=at;base=b;S._sy=mt;bcQuita();try{lyricPest()}catch(e){}const tx=JSON.stringify(S);peso=tx.length;guardaS(tx);done=true;break}
       const r=await row1();if(r){if(!join(r)){done=true;break}}else{if(!(await sess()))throw 0;cv=null}
     }
     if(!done)throw 0;
@@ -7493,6 +7551,7 @@ async function start(){
   const R=row&&row.data&&typeof row.data==="object"?row.data:null;try{if(!R)localStorage.setItem("lyricist-newacct:"+UID,"1")}catch(e){}
   if(!R){cv=row?row.updated_at:null;ready=true;if(has(S)){S._mt=S._mt||Date.now();push()}return}
   let up=false;
+  try{lyricPest()}catch(e){}
   if((Date.parse(row.updated_at)||1)===(S._sy||0)){
     /* nadie más ha tocado la cuenta desde nuestra última subida */
     cv=row.updated_at;base=snap(R);
