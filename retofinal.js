@@ -42,7 +42,7 @@ const L=()=>typeof S!=="undefined"&&S.lang|0||0,t=(k,o)=>{let x=(T[k]||[k])[L()]
  rpc=async(f,a)=>{const r=await window.lyricSB.rpc(f,a);if(r.error)throw r.error;return r.data},
  /* dentro de la pantalla y junto a lo que se tocó: los avisos flotantes esperan a que se cierre */
  err=(e,cerca)=>{const m=String(e&&e.message||"").match(/rf_[a-z_]+/),x=document.querySelector("#rted.rfc");if(!x)return;x.querySelectorAll(".rfer").forEach(q=>q.remove());const p=document.createElement("p");p.className="rfer";p.setAttribute("role","alert");p.textContent=t(m&&T[m[0]]?m[0]:"mal");
-  const c=cerca&&cerca.isConnected&&(cerca.closest(".rfl,.card")||cerca),v=x.querySelector(".rfct");if(c&&c.matches(".rfok,.rfmas"))c.after(p);else if(c)c.append(p);else(v||x.querySelector(".rfde").firstChild||x.querySelector(".rfiz").lastChild).after(p);p.scrollIntoView({block:"center"});setTimeout(()=>p.remove(),7000)},
+  const c=cerca&&cerca.isConnected&&(cerca.closest(".rfl,.card")||cerca),v=x.querySelector(".rfct");if(c&&c.matches(".rfok,.rfmas"))c.after(p);else if(c)c.append(p);else(v||x.querySelector(".rfde").firstChild||x.querySelector(".rfiz").lastChild).after(p);const g=cerca&&cerca.dataset&&cerca.dataset.ir?x.querySelector("#"+cerca.dataset.ir):0;if(g)g.closest("label").before(p);p.scrollIntoView({block:g?"start":"center"});setTimeout(()=>p.remove(),7000)},
  tit=x=>x.t||x.title||"…",FA={escribir:0,votar:1,espera:2,jurado:2,fin:3};
 const EST=new Map();
 /* sin la base de datos preparada, la función no existe: no se enseña nada */
