@@ -5797,6 +5797,11 @@ html:root #drw .dcard.ft.fb .dsl{-webkit-mask:linear-gradient(transparent,#000 3
 @media(orientation:landscape) and (max-height:520px){html:root #drw .dpn{flex-direction:row;align-items:flex-start!important;padding-top:calc(12px + env(safe-area-inset-top,0px))!important;padding-inline-start:var(--drx,76px)!important}
  html:root #dback{left:calc(16px + env(safe-area-inset-left,0px))!important}html:root[dir="rtl"] #dback{left:auto!important;right:calc(16px + env(safe-area-inset-right,0px))!important}
  html:root #drw :is(.dcard,.dft){flex:0 1 290px;width:290px;min-width:0}html:root #drw .dft{order:2;margin:auto 0 0!important}}
+/* puerta al Atril: en la esquina de la hoja, a la altura de «Estructura»; de pie y tumbado */
+html:root:root[data-theme] body:not(#_a) #app>.paper>.atb{display:inline-flex!important;position:absolute;z-index:3;top:7px;inset-inline-end:12px;margin:0;align-items:center;gap:5px;height:30px;min-height:0;padding:0 12px!important;font-size:.76rem;font-weight:650;border-radius:10px}
+.atb::after{content:"";position:absolute;inset:-7px -3px}html:root:root body .atb .i{width:.95rem;height:.95rem}
+html:root:root body:not(#_a):not(.kbo):not(.lkb-on) .paper.catb>.phd .lmn{margin-inline-end:var(--atb,96px)!important}
+html:root:root body:not(#_a):is(.kbo,.lkb-on) #app>.paper>.atb{visibility:hidden}
 /* === Atril === la letra en grande y sola, para cantar leyendo. Se abre desde la hoja con el móvil tumbado (horizontal.js) */
 html:root #atril.xov{--ah:calc(100dvh - 16px);z-index:10040!important;overflow:hidden!important;padding:0!important;background:var(--ubG),var(--bgtop)!important;background-size:var(--ubS)!important;background-position:var(--ubP)!important;background-blend-mode:var(--ubB)!important}
 @supports(width:round(down,1px,2px)){html:root #atril.xov{--ah:round(down,100dvh - 16px,2px)}}
@@ -5822,7 +5827,9 @@ html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #atril .atm butto
 #atril .atm output{position:relative;z-index:1;font-size:.82rem;font-weight:650;font-variant-numeric:tabular-nums}
 /* de pie: los mandos, tumbados abajo */
 @media(orientation:portrait){#atril .atm{top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));inset-inline:16px;width:auto;height:63px;grid-template-rows:none;grid-template-columns:repeat(5,1fr)}
- #atril .atm::before,#atril .atm::after{inset:0;width:auto;height:auto;transform:none}#atril .atx{padding-inline:24px}}
+ #atril .atm::before,#atril .atm::after{inset:0;width:auto;height:auto;transform:none}#atril .atx{padding-inline:24px}
+ /* la letra se apaga antes de llegar a los mandos: nada asoma por debajo */
+ #atril .ats{--am:linear-gradient(#0000 calc(env(safe-area-inset-top,0px) + 6px),#000 20%,#000 calc(100% - 190px - env(safe-area-inset-bottom,0px)),#0000 calc(100% - 82px - env(safe-area-inset-bottom,0px)));-webkit-mask-image:var(--am);mask-image:var(--am)}}
 @media(prefers-reduced-motion:reduce){#atril .atx p{transition:none}}
 /* letra de otra persona: del mismo tamaño que la propia, y crece también con dos dedos (se quedaba en 13 px) */
 .publy .rxl{font-size:1em;font-weight:500}

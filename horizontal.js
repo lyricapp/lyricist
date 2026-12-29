@@ -60,8 +60,8 @@ const abre=()=>{if(document.getElementById("atril"))return;const s=song(),h=shee
   bp.onclick=()=>{const i=beat();if(i<0){solo=!solo;return}if(mio())A.play();else A.beat(s.id,i)};
   el.querySelector(".xovx").onclick=()=>{cancelAnimationFrame(raf);scrOut(el)};
   bp.focus({preventScroll:true})};
-/* la puerta: solo se ve tumbado (horizontal.css) y en hojas de letra */
+/* la puerta: en hojas de letra, de pie y tumbado (improvements.css) */
 const v0=VIEWS.song;VIEWS.song=function(){const r=v0.apply(this,arguments);try{const p=document.querySelector("#app>.paper");if(p&&sheet().type!=="score"&&!p.querySelector(".atb")){p.classList.add("catb");
-  p.insertAdjacentHTML("beforeend",`<button type="button" class="tgn atb" hidden>${ic("expand")}<span>${esc(x("n"))}</span></button>`);p.lastElementChild.onclick=abre}}catch(e){console.error(e)}return r};
+  p.insertAdjacentHTML("beforeend",`<button type="button" class="tgn atb" hidden>${ic("expand")}<span>${esc(x("n"))}</span></button>`);p.lastElementChild.onclick=abre;const at=p.lastElementChild;requestAnimationFrame(()=>{if(at.offsetWidth)p.style.setProperty("--atb",at.offsetWidth+20+"px")})}}catch(e){console.error(e)}return r};
 if(V.name==="song")VIEWS.song();
 }catch(e){console.error(e)}})();
