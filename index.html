@@ -7873,8 +7873,8 @@ setTimeout(()=>{try{if(S&&S.artist&&(S.artist.pub||hget()!=null))publish(false)}
    Si el servidor aún no tiene la tabla, nada de esto se muestra. */
 const SA={ok:false,open:false,uid:null,busy:false,m:new Map(),st:{}};
 async function saLoad(){
-  if(SA.busy||SA.uid===UID||GUEST||typeof UID==="undefined"||!UID||!cli()||LST())return;SA.busy=true;const me=UID;
-  try{const [r,kr]=await Promise.all([cli().from("song_audio").select("song_id,path,dur,hidden").eq("user_id",me),cli().from("song_karaoke").select(KRC).eq("user_id",me)]);KR.ok=!kr.error;KR.m=new Map((kr.data||[]).map(x=>[x.song_id,x]));krPaint();SA.uid=me;SA.ok=!r.error;const o=SA.ok?await cli().rpc("puede_subir_cancion"):null;SA.open=!!(o&&!o.error&&o.data===true);SA.m=new Map((r.data||[]).map(x=>[x.song_id,x]))}catch(e){SA.uid=me;SA.ok=false}
+  if(SA.busy||SA.uid===UID&&!(SA.mal&&Date.now()-SA.mal>2e4)||GUEST||typeof UID==="undefined"||!UID||!cli()||LST())return;SA.busy=true;const me=UID;
+  try{const [r,kr]=await Promise.all([cli().from("song_audio").select("song_id,path,dur,hidden").eq("user_id",me),cli().from("song_karaoke").select(KRC).eq("user_id",me)]);KR.ok=!kr.error;KR.m=new Map((kr.data||[]).map(x=>[x.song_id,x]));krPaint();SA.uid=me;SA.ok=!r.error;SA.mal=r.error||kr.error?Date.now():0;const o=SA.ok?await cli().rpc("puede_subir_cancion"):null;SA.open=!!(o&&!o.error&&o.data===true);SA.m=new Map((r.data||[]).map(x=>[x.song_id,x]))}catch(e){SA.uid=me;SA.ok=false;SA.mal=Date.now()}
   SA.busy=false;if(SA.ok)saPaint()}
 const saMin=d=>Math.floor(d/60)+":"+String(Math.round(d%60)).padStart(2,"0");
 const saBtn=(id,cls)=>`<button type="button" class="ib xplay bplay ${cls||""}" data-bp="song-${E(id)}" aria-pressed="false" aria-label="${E(px("saHere"))}">${icn("play")}</button>`;
@@ -8289,7 +8289,7 @@ async function lisOpen(b,x){
       c.from("song_audio").select("path,dur,hidden").eq("user_id",x.user_id).eq("song_id",x.song_id).maybeSingle().then(v=>v&&!v.error&&v.data||null).catch(()=>null)]);
     if(r.error||!r.data)throw 0;const so=r.data;if(a&&a.path&&!a.hidden)so.audio={path:a.path,dur:a.dur};so.by=x.p.name||"@"+x.p.handle;
     const v=document.getElementById("expv");if(v&&!v.hidden)openLyric(so,HEX,lng()===3?"rtl":"",{owner:x.user_id,sid:so.song_id,title:so.title,handle:x.p.handle,name:x.p.name})
-  }catch(e){toast(px("fail"))}delete b.dataset.w;b.removeAttribute("aria-busy")}
+  }catch(e){toast(noCarga())}delete b.dataset.w;b.removeAttribute("aria-busy")}
 /* Dos toques: el primero, la demo con sus versos; el segundo, la canción entera.
    Sin audio en Lyricist no hay demo: el primer toque ya abre la canción. */
 const lisMid=(r,b)=>{const a=r.getBoundingClientRect(),z=b.getBoundingClientRect();return Math.abs(a.left+a.width/2-z.left-z.width/2)<z.width/2};
@@ -8333,7 +8333,7 @@ async function expRender(box){
   if(hasCache)pinta();
   else if(!keep)box.innerHTML=`<p class="mut pubmsg">${px("loading")}</p>`;
   if(!cli()||!navigator.onLine){if(!hasCache&&!keep)box.innerHTML=`<p class="mut pubmsg">${px("offline")}</p>`;return}
-  try{await expDatos();pinta()}catch(e){if(!hasCache&&!keep)box.innerHTML=`<p class="mut pubmsg">${px("fail")}</p>`}
+  try{await expDatos();pinta()}catch(e){if(!hasCache&&!keep)box.innerHTML=`<p class="mut pubmsg">${noCarga()}</p>`}
 }
 function expBuild(box,all,colIds,rtIds){
   const _sl={};box.querySelectorAll(".exs").forEach(sc=>{const r=sc.querySelector(".exr");if(r&&sc.dataset.k)_sl[sc.dataset.k]=r.scrollLeft});
@@ -8409,7 +8409,7 @@ function openExplore(){
       /* por rol: se mira en los perfiles que Explorar ya tiene cargados */
       let data=r.data||[];const nv=nrm(v);if(nv.length>1){let L=[];try{L=expFilter(await expProfiles())}catch(e){}if(my!==seq)return;const hs=new Set(data.map(x=>x.handle));data=data.concat(L.filter(x=>!hs.has(x.handle)&&rolHay(x,y=>nrm(y).includes(nv)))).slice(0,40)}
       res.innerHTML=data.length?`<div class="exgrid">${data.map(chip).join("")}</div>`:`<p class="mut pubmsg">${px("noRes")}</p>`;
-      res.querySelectorAll(".exch").forEach(b=>b.onclick=()=>openPub(b.dataset.h,false))}catch(e){if(my===seq)res.innerHTML=`<p class="mut pubmsg">${px("fail")}</p>`}
+      res.querySelectorAll(".exch").forEach(b=>b.onclick=()=>openPub(b.dataset.h,false))}catch(e){if(my===seq)res.innerHTML=`<p class="mut pubmsg">${noCarga()}</p>`}
   },280)});
   window._expRefresh=()=>{const sw=body.querySelector(".exsw");if(sw){const on=!!(S.artist||{}).nearok;sw.classList.toggle("on",on);sw.setAttribute("aria-checked",on?"true":"false")}
     const y=el.scrollTop;Promise.resolve(expD).catch(()=>{}).then(()=>{EXC.t=LIS.t=0;return expRender(body)}).then(()=>{el.scrollTop=y})};
@@ -8668,6 +8668,8 @@ rtPub:["Retos","Challenges","挑战","التحديات","Tantangan","Défis"],
 rtEmpty:["Aún no ha participado en ningún reto","Hasn’t taken part in any challenge yet","尚未参加任何挑战","لم يشارك في أي تحدٍّ بعد","Belum ikut tantangan apa pun","N’a encore participé à aucun défi"],
 rtTro:["Reto","Challenge","挑战","تحدٍّ","Tantangan","Défi"],
 keepTr:["Tus trofeos se quedan guardados en tu cuenta aunque borres el perfil.","Your trophies stay saved in your account even if you delete the profile.","即使删除主页,你的奖杯仍保存在账户中。","تبقى جوائزك محفوظة في حسابك حتى لو حذفت الملف.","Trofimu tetap tersimpan di akunmu meski profil dihapus.","Tes trophées restent dans ton compte même si tu supprimes le profil."]};
+/* un único texto para «esto no ha llegado», distinto de «no hay nada» */
+window.noCarga=()=>["No se pudo cargar. Prueba otra vez.","Couldn’t load. Try again.","无法加载，请重试。","تعذّر التحميل. حاول مجددًا.","Gagal memuat. Coba lagi.","Chargement impossible. Réessaie."][lng()]||"No se pudo cargar. Prueba otra vez.";
 const px2=k=>{const a=PX2[k];if(!a)return k;const i=lng();return a[i>=0&&i<6?i:0]||a[0]};
 
 const trList=()=>{try{stInit()}catch(e){}return(typeof TROS!=="undefined"?TROS:[]).filter(x=>S.st&&S.st.tr&&S.st.tr[x[0]])};
@@ -8681,7 +8683,7 @@ function pubTrEditor(){
      vitrina, compartiendo el máximo de 5 con los de Primera etapa. */
   const relWon=((window.LZST&&LZST.tro)||[]).filter(x=>x.estado==="ganado"&&(window.LZREL||[]).some(r=>r[0]===x.trofeo));
   if(window.lzLoad&&!relWon.length)lzLoad(false);
-  if(!L0.length&&!relWon.length)return `<div id="pbtr"><b>${px2("trT")}</b><p class="mut" style="margin:2px 0 0">${px2("trNone")}</p></div>`;
+  if(!L0.length&&!relWon.length)return `<div id="pbtr"><b>${px2("trT")}</b><p class="mut" style="margin:2px 0 0">${window.LZST&&LZST.err&&!LZST.ya?noCarga():px2("trNone")}</p></div>`;
   const relRows=relWon.map(x=>{const id=x.trofeo,ft=T.feat.includes(id),meta=(window.LZREL||[]).find(r=>r[0]===id);
     return `<div class="trsr${ft?" ft":""}"><span class="trsi vtn">${trFoto(id)||icn("trophy")}</span><span class="sm1"><b>${E(window.lzx?lzx(id):id)}</b><span class="mut">${E(window.lzx?lzx("rel"):"Lanzamientos")}</span></span><button class="ib sm trst${ft?" on":""}" data-a="lzfeat" data-v="${E(id)}" aria-pressed="${ft}" aria-label="${E(px2("feat"))}">${ic("star")}</button></div>`}).join("");
   return `<div id="pbtr"><b>${px2("trT")}</b><p class="mut" style="margin:2px 0 6px">${px2("trNote")}</p><div class="trsel">${relRows}${L0.map(([id])=>{const sh=T.shown.includes(id),ft=T.feat.includes(id);
@@ -8697,7 +8699,8 @@ function pubTrPayload(){const ok=new Set(trList().map(x=>x[0])),T=trSel();
   const feat=[...new Set(T.feat.filter(x=>ok.has(x)||relKnown.has(x)))].slice(0,5);
   const shown=[...new Set(T.shown.filter(x=>ok.has(x)).concat(feat.filter(x=>ok.has(x))))].slice(0,40);
   const at={};shown.forEach(id=>{at[id]=S.st.tr[id]||0});const eco=window.ecoPay&&ecoPay(S.artist||{});return Object.assign({shown,feat,at,tex:texPayload(),mt:chMet()},eco?{eco}:null)}
-function pubExtraHTML(p,ents,ctr,col,relt){
+function pubExtraHTML(p,ents,ctr,col,relt,nl){
+  nl=nl||{};const nada=(mal,k)=>`<p class="mut pubmsg">${mal?noCarga():px2(k)}</p>`,sinT=nl.c||nl.r;
   const T=(p.trophies&&typeof p.trophies==="object")?p.trophies:{},known=id=>!!trMeta(id);
   const shown=(Array.isArray(T.shown)?T.shown:[]).filter(known);
   const relMeta=id=>(window.LZREL||[]).find(r=>r[0]===id);
@@ -8712,9 +8715,9 @@ function pubExtraHTML(p,ents,ctr,col,relt){
   const tex=ownTex?texSaved():((tex0&&p.is_public&&typeof LGXF!=="undefined"&&p.user_id===LGXF)?T.tex:"grafito");
   const ownA=ownTex?' data-texown="1"':"";
   const vit=feat.length?`<div class="card pvit" data-tex="${tex}"${ownA} style="--rc:${col}"><b>${px2("vit")}</b><div class="pvr">${feat.map(pTro).join("")}</div></div>`:"";
-  const tro=`<details class="card acc pdet"><summary>${icn("trophy")}<span class="sm1"><b>${px2("trPub")}</b></span><span class="pcnt">${nT}</span>${icn("next","acv")}</summary><div class="accb">${nT?`${relWon.length?`<div class="ptrg" data-tex="${tex}"${ownA}>${relWon.map(pTro).join("")}</div>`:""}${(ctr.length||shown.length)?`${shown.length&&relWon.length?`<p class="mut" style="margin:4px 0 0;text-align:start">${E(window.lzx?lzx("primera"):"Primera etapa")}</p>`:""}<div class="ptrg" data-tex="${tex}"${ownA}>${ctr.map(cTro).join("")}${shown.map(pTro).join("")}</div>`:""}`:`<p class="mut pubmsg">${px2("trEmpty")}</p>`}</div></details>`;
-  const rts=`<details class="card acc pdet"><summary>${icn("flame")}<span class="sm1"><b>${px2("rtPub")}</b></span><span class="pcnt">${ents.length}</span>${icn("next","acv")}</summary><div class="accb">${ents.length?ents.map((e,i)=>{const prev=String(e.lyrics||"").split("\n").map(z=>z.trim()).filter(z=>z&&!/^\[.*\]$/.test(z)).slice(0,2);
-    return `<button class="card glass pubsc prt" data-ri="${i}"><span class="sh"><span class="tile" style="background:${col}2e;color:${col}">${icn("flame")}</span><span class="sm1"><span class="sttl">${E(e.title||(e.challenges&&e.challenges.title)||"")}</span><span class="mut">${E(px2("rtTro"))} · ${E((e.challenges&&e.challenges.title)||"")}</span></span></span>${prev.length?`<span class="pubprev">${prev.map(E).join("<br>")}</span>`:""}</button>`}).join(""):`<p class="mut pubmsg">${px2("rtEmpty")}</p>`}</div></details>`;
+  const tro=`<details class="card acc pdet"><summary>${icn("trophy")}<span class="sm1"><b>${px2("trPub")}</b></span><span class="pcnt">${sinT?"–":nT}</span>${icn("next","acv")}</summary><div class="accb">${nT?`${relWon.length?`<div class="ptrg" data-tex="${tex}"${ownA}>${relWon.map(pTro).join("")}</div>`:""}${(ctr.length||shown.length)?`${shown.length&&relWon.length?`<p class="mut" style="margin:4px 0 0;text-align:start">${E(window.lzx?lzx("primera"):"Primera etapa")}</p>`:""}<div class="ptrg" data-tex="${tex}"${ownA}>${ctr.map(cTro).join("")}${shown.map(pTro).join("")}</div>`:""}`:nada(sinT,"trEmpty")}</div></details>`;
+  const rts=`<details class="card acc pdet"><summary>${icn("flame")}<span class="sm1"><b>${px2("rtPub")}</b></span><span class="pcnt">${nl.e?"–":ents.length}</span>${icn("next","acv")}</summary><div class="accb">${ents.length?ents.map((e,i)=>{const prev=String(e.lyrics||"").split("\n").map(z=>z.trim()).filter(z=>z&&!/^\[.*\]$/.test(z)).slice(0,2);
+    return `<button class="card glass pubsc prt" data-ri="${i}"><span class="sh"><span class="tile" style="background:${col}2e;color:${col}">${icn("flame")}</span><span class="sm1"><span class="sttl">${E(e.title||(e.challenges&&e.challenges.title)||"")}</span><span class="mut">${E(px2("rtTro"))} · ${E((e.challenges&&e.challenges.title)||"")}</span></span></span>${prev.length?`<span class="pubprev">${prev.map(E).join("<br>")}</span>`:""}</button>`}).join(""):nada(nl.e,"rtEmpty")}</div></details>`;
   return vit+tro+rts;
 }
 const PUBC=new Map();
@@ -8740,7 +8743,7 @@ async function openPub(h,linkMode){
   if(stop){body.innerHTML=`${knH}<div class="card pvneed"><span class="i0">${icn("globe")}</span><p>${pvx("need")}</p>${pvEnd()?`<p class="mut">${E(pvMsg())}</p>`:`<button class="pri" data-a="exgopb">${pvx("go")}</button>`}</div>`;const g=body.querySelector("[data-a=exgopb]");if(g)g.addEventListener("click",()=>setTimeout(close,0));return}
   if(!okH(h)||!cli()){nf();return}
   const c=cli();let p,songs,ENTS,CTR,CO,RELT=[],XT={},painted=false,sig="";
-  const sigOf=()=>{try{return [p&&p.updated_at,p&&p.trophies&&p.trophies.tex,(songs||[]).length,(songs||[]).map(z=>z.song_id+":"+(z.updated_at||"")).join(","),(ENTS||[]).length,(CTR||[]).length,CO?CO.n:0,(RELT||[]).map(z=>z.trofeo).join(","),JSON.stringify([XT.i,XT.i2,XT.n]).replace(/https?:[^"]+/g,"")].join("|")}catch(e){return ""}};
+  const sigOf=()=>{try{return [p&&p.updated_at,p&&p.trophies&&p.trophies.tex,(songs||[]).length,(songs||[]).map(z=>z.song_id+":"+(z.updated_at||"")).join(","),(ENTS||[]).length,(CTR||[]).length,CO?CO.n:0,(RELT||[]).map(z=>z.trofeo).join(","),JSON.stringify([XT.i,XT.i2,XT.n,XT.nl]).replace(/https?:[^"]+/g,"")].join("|")}catch(e){return ""}};
   const paint=()=>{
     if(!el.isConnected||!p)return;
 const mo=(typeof MOODS!=="undefined"&&p.mood)?MOODS.find(m=>m[0]===p.mood):null,col=mo?mo[1]:HEX;
@@ -8767,7 +8770,7 @@ const mus=(hr.length&&music.length?`<h4 class="pubh4">${px("oA")}</h4>`:"")+hr.m
   return `<button class="card glass pubsc pubes hc" data-i="${i}"><span class="cbw"><i style="background-image:url(${cov(z)})"></i></span><span class="sh"><span class="tile" style="background:center/cover url(${cov(z)})"></span><span class="sm1"><span class="sttl">${E(z.title||t("untitled"))}</span><span class="mut">${E([...new Set(n)].join(" · "))}</span></span><span class="pubpl" style="color:${col}">${icn("play")}</span></span></button>`}).join("")+(music.length?`<h4 class="pubh4">${px("oB")}</h4>`+music.map(playerHTML).join(""):hr.length?"":`<p class="mut pubmsg">${px("noMusic")}</p>`);
 const own=typeof UID!=="undefined"&&UID===p.user_id;
 const isLst=p.account_type==="listener";
-body.innerHTML=head+(isLst?"":`<div id="peco"></div><div class="hsg pdg">`)+(isLst?`<div class="card lstpub"><b>${t("lstBadge")}</b><p class="mut">${t("lstPubD")}</p></div>`:pubExtraHTML(p,ENTS,CTR,col,RELT))+`<div id="pix"></div><div id="pix2"></div>`+(isLst?"":"</div>")+(isLst?`<div class="pubtabs" hidden></div><div class="pubpanes"></div>`:`<div class="pubtabs" role="tablist"><button class="pill on" role="tab" aria-selected="true" data-t="l">${icn("note")}${px("tabL")}</button><button class="pill" role="tab" aria-selected="false" data-t="m">${icn("play")}${px("escT")}</button>${CO?`<button class="pill" role="tab" aria-selected="false" data-t="c">${icn("wave")}${E(CO.label)}</button>`:""}</div>
+body.innerHTML=head+(isLst?"":`<div id="peco"></div><div class="hsg pdg">`)+(isLst?`<div class="card lstpub"><b>${t("lstBadge")}</b><p class="mut">${t("lstPubD")}</p></div>`:pubExtraHTML(p,ENTS,CTR,col,RELT,XT.nl))+`<div id="pix"></div><div id="pix2"></div>`+(isLst?"":"</div>")+(isLst?`<div class="pubtabs" hidden></div><div class="pubpanes"></div>`:`<div class="pubtabs" role="tablist"><button class="pill on" role="tab" aria-selected="true" data-t="l">${icn("note")}${px("tabL")}</button><button class="pill" role="tab" aria-selected="false" data-t="m">${icn("play")}${px("escT")}</button>${CO?`<button class="pill" role="tab" aria-selected="false" data-t="c">${icn("wave")}${E(CO.label)}</button>`:""}</div>
 <div class="pubpanes"><div class="pubpane act" role="tabpanel" data-t="l">${cards}</div><div class="pubpane" role="tabpanel" data-t="m">${mus}</div>${CO?`<div class="pubpane" role="tabpanel" data-t="c">${CO.html}</div>`:""}</div>`)+`<div id="psim"></div>${own?"":`<div class="pubrp"><button class="lk" id="pubblkb">${icn("ban")}${px("blk")}</button><button class="lk" id="pubrpb">${icn("flag")}${px("report")}</button><div id="pubrpf" hidden><textarea id="pubrpt" maxlength="1000" placeholder="${E(px("reportPh"))}"></textarea><div class="row"><button class="pri" id="pubrps">${px("reportSend")}</button></div></div><p class="mut" id="pubrpm" aria-live="polite"></p></div>`}`;
 body.querySelectorAll(".pubtabs [data-t]").forEach(b=>b.onclick=()=>{const k=b.dataset.t;body.querySelectorAll(".pubtabs [data-t]").forEach(o=>{const on=o===b;o.classList.toggle("on",on);o.setAttribute("aria-selected",on?"true":"false")});body.querySelectorAll(".pubpane").forEach(pn=>pn.classList.toggle("act",pn.dataset.t===k))});
 {const bb=body.querySelector("#pubblkb");if(bb){let armed=false,armT=null;const disarm=()=>{armed=false;clearTimeout(armT);if(bb.isConnected)bb.innerHTML=icn("ban")+px("blk")};bb.onclick=async()=>{const m=body.querySelector("#pubrpm");if(!armed){const me=await blkSession();if(!me){if(m)m.textContent=px("blkLogin");toast(px("blkLogin"));return}armed=true;bb.innerHTML=icn("ban")+px("blkSure");clearTimeout(armT);armT=setTimeout(disarm,8000);return}clearTimeout(armT);armed=false;bb.disabled=true;await blkEnsure();const r=await blkDo(p.user_id,p.name,p.handle);if(r===true){body.innerHTML=`<p class="mut pubmsg">${px("notFound")}</p>`}else{bb.disabled=false;bb.innerHTML=icn("ban")+px("blk");if(r==="nosession"&&m)m.textContent=px("blkLogin")}}}} fillSimilar(p,body.querySelector("#psim"));
@@ -8810,26 +8813,31 @@ if(rbn){const f=body.querySelector("#pubrpf"),m=body.querySelector("#pubrpm");
     const [blkR,cityR,songR,entR,ctrR,coR,relR,auR,iR,i2R,nR,sR]=await D;
     if(BLK.has(np.user_id))return null;
     np.city=cityR;
-    p=np;songs=((songR&&songR.data)||[]).filter(z=>(z.lyrics||"").trim()||(z.title||"").trim());
+    /* lo que no haya llegado se queda como estaba o como «–»: nunca como cero */
+    if(!songR||songR.error||!songR.data)throw new Error("red");const a0=p&&p.user_id===np.user_id&&painted;
+    const NL={};const de=(k,v,antes)=>{if(v&&!v.error&&v.data)return v.data;if(a0&&antes&&!((XT.nl||{})[k]))return antes;NL[k]=1;return[]};
+    const xi=(v,antes)=>v&&!v.mal?v:a0&&antes&&!antes.mal?antes:v,mal=[entR,ctrR,relR].some(v=>!v||v.error||!v.data)||[iR,i2R].some(v=>!v||v.mal)||auR.mal||coR&&coR.mal;
+    p=np;songs=songR.data.filter(z=>(z.lyrics||"").trim()||(z.title||"").trim());
     songs.forEach(z=>{const x=auR.find(q=>q.song_id===z.song_id&&!q.hidden);if(x)z.audio={path:x.path,dur:x.dur}});
-    ENTS=((entR&&entR.data)||[]).filter(z=>(z.lyrics||"").trim());CTR=(ctrR&&ctrR.data)||[];CO=coR||null;RELT=relR||[];XT={i:iR,i2:i2R,n:nR,s:sR};
-    PUBC.set(h,{p,songs,ENTS,CTR,CO,RELT,XT,t:Date.now()});
+    ENTS=de("e",entR,ENTS).filter(z=>(z.lyrics||"").trim());CTR=de("c",ctrR,CTR);CO=coR&&coR.mal?(a0?CO:null):coR||null;RELT=de("r",relR,RELT);
+    XT={i:xi(iR,XT.i),i2:xi(i2R,XT.i2),n:nR==null&&a0?XT.n:nR,s:sR==null?XT.s:sR,...(Object.keys(NL).length?{nl:NL}:{})};
+    PUBC.set(h,{p,songs,ENTS,CTR,CO,RELT,XT,t:mal?0:Date.now()});
     return true;
   };
   const resto=np=>Promise.all([
       blkEnsure().catch(()=>null),
       c.rpc("profile_city",{p_user:np.user_id}).then(v=>(v&&v.data)||null).catch(()=>null),
       c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,link,links,updated_at,dedicated_to,coauthor_handle,coauthor_name,coautores").eq("user_id",np.user_id).order("updated_at",{ascending:false})
-        .then(async v=>v.error?c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,link,updated_at,dedicated_to").eq("user_id",np.user_id).order("updated_at",{ascending:false}):v).catch(()=>({data:[]})),
-      c.from("challenge_entries").select("id,title,lyrics,created_at,challenges(title)").eq("user_id",np.user_id).order("created_at",{ascending:false}).limit(60).then(v=>v).catch(()=>({data:[]})),
-      c.from("challenge_trophies").select("challenge_id,title,earned_at").eq("user_id",np.user_id).order("earned_at",{ascending:false}).then(v=>v).catch(()=>({data:[]})),
-      window.collabPublic?window.collabPublic(np,HEX).catch(()=>null):Promise.resolve(null),
-      c.rpc("trofeos_de",{p_user:np.user_id}).then(v=>(v&&!v.error&&v.data)||[]).catch(()=>[]),
+        .then(async v=>v.error?c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,link,updated_at,dedicated_to").eq("user_id",np.user_id).order("updated_at",{ascending:false}):v).catch(()=>null),
+      c.from("challenge_entries").select("id,title,lyrics,created_at,challenges(title)").eq("user_id",np.user_id).order("created_at",{ascending:false}).limit(60).then(v=>v).catch(()=>null),
+      c.from("challenge_trophies").select("challenge_id,title,earned_at").eq("user_id",np.user_id).order("earned_at",{ascending:false}).then(v=>v).catch(()=>null),
+      window.collabPublic?window.collabPublic(np,HEX).catch(()=>({mal:1})):Promise.resolve(null),
+      c.rpc("trofeos_de",{p_user:np.user_id}).then(v=>v).catch(()=>null),
       c.from("song_audio").select("song_id,path,dur,hidden").eq("user_id",np.user_id).then(v=>(v&&!v.error&&v.data)||[]).catch(()=>[]),
       window.ixPublicDatos?ixPublicDatos(np).catch(()=>null):null,
       window.ix2PublicDatos?ix2PublicDatos(np).catch(()=>null):null,
       c.rpc("follower_count",{h}).then(v=>v&&!v.error?v.data:null).catch(()=>null),
-      typeof UID!=="undefined"&&UID&&!GUEST&&UID!==np.user_id?c.from("follows").select("followee").eq("follower",UID).eq("followee",np.user_id).maybeSingle().then(v=>!!(v&&v.data)).catch(()=>false):false
+      typeof UID!=="undefined"&&UID&&!GUEST&&UID!==np.user_id?c.from("follows").select("followee").eq("follower",UID).eq("followee",np.user_id).maybeSingle().then(v=>v&&!v.error?!!v.data:null).catch(()=>null):false
     ]);
   try{
     if(cc){
@@ -8850,7 +8858,7 @@ if(rbn){const f=body.querySelector("#pubrpf"),m=body.querySelector("#pubrpm");
       const a=S.artist;
       p={user_id:UID,handle:h,name:a.name||"",tagline:a.tagline||"",genre:a.genre||"",photo:a.photo||"",links:linksOf(a),music:musicOf(a),mood:a.mood||null,is_public:true,trophies:pubTrPayload(),open_collab:!!a.opencol,writing:a.writing||null,influences:String(a.infl||"").split(",").map(z=>z.trim()).filter(Boolean).slice(0,4),roles:rolPub(),city:a.city||null,wlang:a.wlang||null,mentor_ok:!!a.mentor,mentor_note:a.mnote||null,account_type:S.acctType||null};
       songs=(typeof LST==="function"&&LST())?[]:S.songs.filter(z=>z.pub&&isRel(z)).map(z=>({song_id:String(z.id),title:z.title||"",lyrics:lyrText(z),genre:(z.info||{}).genre||"",cover:z.cover||"",bpm:null,music_key:null,link:songLinks(a["pl_"+z.id])[0]||null,links:songLinks(a["pl_"+z.id]),audio:(x=>x&&!x.hidden?{path:x.path,dur:x.dur}:undefined)(SA.m.get(String(z.id))),dedicated_to:slug(a["dd_"+z.id]||"")||null}));
-      ENTS=[];CTR=[];CO=null;RELT=((window.LZST&&LZST.tro)||[]).filter(x=>x.estado==="ganado");if(window.lzLoad)lzLoad(false);
+      ENTS=[];CTR=[];CO=null;XT.nl={e:1,c:1,r:1};RELT=((window.LZST&&LZST.tro)||[]).filter(x=>x.estado==="ganado");if(window.lzLoad)lzLoad(false);
       paint();
       const y0=el.scrollTop;
       if(await fetchAll()&&sigOf()!==sig){paint();el.scrollTop=y0}
@@ -8858,7 +8866,7 @@ if(rbn){const f=body.querySelector("#pubrpf"),m=body.querySelector("#pubrpm");
     }
     if(!(await fetchAll())){nf();return}
     paint();
-  }catch(e){if(!painted&&el.isConnected)body.innerHTML=`<p class="mut pubmsg">${px("fail")}</p>`}
+  }catch(e){if(!painted&&el.isConnected)body.innerHTML=`<p class="mut pubmsg">${noCarga()}</p>`}
 }
 window.lyricOpenPub=openPub;
 try{const qa=new URLSearchParams(location.search).get("a");if(qa){if(new URLSearchParams(location.search).get("eco"))window.ecoIr=1;openPub(qa,true)}}catch(e){}
@@ -8995,16 +9003,16 @@ function renderFrag(ac,buf,start,len,onp){
 async function smallImg(src,max,q){try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});const m=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.naturalWidth*m));c.height=Math.max(1,Math.round(im.naturalHeight*m));c.getContext("2d").drawImage(im,0,0,c.width,c.height);return c.toDataURL("image/jpeg",q)}catch(e){return null}}
 
 /* ---------- mis colaboraciones (privado) ---------- */
-let MINE=null,MLOAD=false;
+let MINE=null,MLOAD=false,MMAL=0;
 const SEENK=()=>"lyricist-cjseen:"+(signed()?UID:"");
 async function loadMine(){
   if(MLOAD)return;if(!signed()||!cli()||!navigator.onLine)return;MLOAD=true;
   try{const c=cli();const r=await c.from("collabs").select("id,title,note,mood_img,audio_path,voice_path,frag_secs,bpm,music_key,created_at,expires_at").eq("user_id",UID).order("created_at",{ascending:false});
     if(r.error)throw r.error;const all=r.data||[],now=Date.now(),old=all.filter(x=>Date.parse(x.expires_at)<=now),act=all.filter(x=>Date.parse(x.expires_at)>now);
     if(old.length){const paths=old.flatMap(x=>[x.audio_path,x.voice_path].filter(Boolean));try{if(paths.length)await c.storage.from("collab").remove(paths)}catch(e){}try{for(const x of old)if(x.audio_path&&window.r2Beat)await window.r2Beat.remove("collab",x.audio_path)}catch(e){}try{await c.from("collabs").delete().in("id",old.map(x=>x.id))}catch(e){}}
-    let joins=[];if(act.length){const j=await c.from("collab_joins").select("id,collab_id,name,handle,message,created_at").in("collab_id",act.map(x=>x.id)).order("created_at",{ascending:false});joins=j.data||[]}
-    act.forEach(x=>x.joins=joins.filter(j=>j.collab_id===x.id));MINE=act;
-  }catch(e){}
+    let joins=[];if(act.length){const j=await c.from("collab_joins").select("id,collab_id,name,handle,message,created_at").in("collab_id",act.map(x=>x.id)).order("created_at",{ascending:false});if(j.error)throw j.error;joins=j.data||[]}
+    act.forEach(x=>x.joins=joins.filter(j=>j.collab_id===x.id));MINE=act;MMAL=0;
+  }catch(e){MMAL=1}
   MLOAD=false;const box=document.getElementById("cxmine");if(box)box.innerHTML=mineHTML(),bindMine(box);
   const sub=document.getElementById("cxsub");if(sub)sub.textContent=subTxt();
   window.__cxStats={open:MINE?MINE.length:null,joins:MINE?MINE.reduce((n,x)=>n+((x.joins||[]).length),0):null};try{window.__colStatsPaint&&__colStatsPaint()}catch(e){}
@@ -9012,7 +9020,7 @@ async function loadMine(){
 setTimeout(()=>{try{loadMine()}catch(e){}},3000); /* limpia collabs caducados al abrir la app */
 const subTxt=()=>MINE&&MINE.length?MINE.length+" "+cx(MINE.length===1?"act1":"act"):"";
 function mineHTML(){
-  if(!MINE)return `<p class="mut">…</p>`;if(!MINE.length)return `<p class="mut">${cx("none")}</p>`;
+  if(!MINE)return `<p class="mut">${MMAL?cx("fail"):"…"}</p>`;if(!MINE.length)return `<p class="mut">${cx("none")}</p>`;
   return MINE.map(x=>`<div class="cxm"><div class="cxmh">${x.mood_img?`<i class="cxth" style="background-image:url(${x.mood_img})"></i>`:`<i class="cxth">${icn("wave")}</i>`}<span class="sm1"><b>${E(x.title||"")}</b><span class="mut">${[x.bpm?x.bpm+" BPM":"",x.music_key,x.frag_secs?x.frag_secs+" s":"",cx("until")+" "+dstr(x.expires_at)].filter(Boolean).map(E).join(" · ")}</span></span></div>
   ${playerRow(x.audio_path,cx("frag"))}
   <b class="cxjt">${cx("joins")} · ${x.joins.length}</b>${x.joins.length?x.joins.map(j=>`<button class="cxj" data-h="${E(j.handle||"")}"><span class="sm1"><b>${E(j.name||j.handle||"")}</b><span class="mut">&lrm;@${E(j.handle||"")} · ${E(dstr(j.created_at))}</span>${j.message?`<span class="cxjm">${E(j.message)}</span>`:""}</span>${icn("next","flip")}</button>`).join(""):`<p class="mut">${cx("noJoins")}</p>`}
@@ -9144,7 +9152,7 @@ window.collabStop=()=>{try{AU.pause();if(AUb)auIcon(AUb,false);AUb=null}catch(e)
 window.collabPublic=async function(p,col){
   const c=cli();if(!c)return null;
   try{const r=await c.from("collabs").select("id,title,note,mood_img,audio_path,voice_path,frag_secs,bpm,music_key,expires_at").eq("user_id",p.user_id).gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false});
-    const L=(r.data||[]).filter(x=>x.audio_path);if(!L.length)return null;
+    if(r.error)throw r.error;const L=(r.data||[]).filter(x=>x.audio_path);if(!L.length)return null;
     const okImg=v=>v&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
     const own=typeof UID!=="undefined"&&UID===p.user_id;
     const html=L.map(x=>`<div class="card hc cxpub" data-id="${E(x.id)}">${okImg(x.mood_img)?`<span class="cbw"><i style="background-image:url(${x.mood_img})"></i></span><div class="cximg big"><i style="background-image:url(${x.mood_img})"></i></div>`:""}
@@ -9162,7 +9170,7 @@ window.collabPublic=async function(p,col){
             out.textContent=cx("joined");j.querySelector("textarea").hidden=true;b.hidden=true}
           catch(e){b.disabled=false;out.textContent=cx("joinFail")}}})
     }};
-  }catch(e){return null}
+  }catch(e){return{mal:1}}
 };
 })();
 </script>
@@ -9333,6 +9341,7 @@ async function checkAct(){
   try{const c=cli(),since=new Date(s0||0).toISOString();
     const [f,r]=await Promise.all([c.from("follows").select("name,handle,created_at").eq("followee",UID).gt("created_at",since).order("created_at",{ascending:true}).limit(10),
       c.from("reactions").select("name,handle,kind,created_at").eq("target_user",UID).gt("created_at",since).order("created_at",{ascending:true}).limit(10)]);
+    if(f.error||r.error)throw f.error||r.error;/* si no, un corte daría por vistos avisos que nadie ha visto */
     const L=actVisible([...(f.data||[]).map(x=>({k:"fol",h:x.handle,n:x.name,t:(x.name||(x.handle?"@"+x.handle:sx("someone")))+" "+sx("folYou"),d:x.created_at})),...(r.data||[]).map(x=>({k:"rx",h:x.handle,n:x.name,rk:x.kind,t:(x.name||(x.handle?"@"+x.handle:sx("someone")))+" "+sx("rx_"+x.kind),d:x.created_at}))]).sort((a,b)=>Date.parse(a.d)-Date.parse(b.d));
     if(!s0){aMark(L.length?Date.parse(L[L.length-1].d):Date.now());CM.newA=0;bellUI();return}
     const was=CM.newA|0;CM.newA=L.length;if(L.length!==was){CM.act=null;CM.rec=1;cmAct()}
@@ -10206,7 +10215,7 @@ async function ixLoad(force){
       c.from("chains").select("id,title,closed,created_at,chain_verses(count)").eq("user_id",UID).order("created_at",{ascending:false}).limit(30),
       c.from("opinion_requests").select("id,song_title,section,excerpt,open,expires_at,created_at,opinion_notes(id,name,handle,note,created_at)").eq("user_id",UID).order("created_at",{ascending:false}).limit(20),
       c.from("notices").select("id,kind,from_name,from_handle,ref,ref_id,read,archived,created_at").eq("user_id",UID).order("created_at",{ascending:false}).limit(40)]);
-    if(!r1.error)IX.chains=r1.data||[];if(!r2.error)IX.reqs=r2.data||[];if(!r3.error)IX.notices=r3.data||[];if(!r1.error&&!r2.error&&!r3.error)IX.t=Date.now();
+    if(!r1.error)IX.chains=r1.data||[];if(!r2.error)IX.reqs=r2.data||[];if(!r3.error)IX.notices=r3.data||[];IX.t=!r1.error&&!r2.error&&!r3.error?Date.now():Date.now()-3e4;
     /* Archivados antiguos guardados solo en el dispositivo: se suben a la columna archived */
     try{const ar0=notArchSet();const legacy=IX.notices.filter(n=>!n.archived&&ar0.has(n.id));if(legacy.length){legacy.forEach(n=>n.archived=true);c.from("notices").update({archived:true}).in("id",legacy.map(n=>n.id)).eq("user_id",UID).then(()=>{},()=>{})}}catch(e){}}catch(e){}
   IX.busy=false;IX.ya=1;try{window.lyricBellUI&&lyricBellUI()}catch(e){}if(IX.espera){IX.espera=0;try{window.__nbPaint&&window.__nbPaint()}catch(e){}}if(typeof V!=="undefined"&&V.name==="artist"){if(force)render();else if(fir()!==f0)repPerfil()}
@@ -10310,7 +10319,7 @@ async function openChain(id){
   const draw=async()=>{
     if(!cli()){b.innerHTML=`<p class="mut pubmsg">${ix("offline")}</p>`;return}
     let ch,vs;try{const c=cli();const [r1,r2]=await Promise.all([c.from("chains").select("id,user_id,name,handle,title,closed,created_at").eq("id",id).maybeSingle(),c.from("chain_verses").select("id,user_id,name,handle,bars,is_public,removed,created_at").eq("chain_id",id).order("created_at")]);
-      ch=r1.data;vs=r2.data||[];if(!ch){b.innerHTML=`<p class="mut pubmsg">${ix("lost")}</p>`;return}}catch(e){b.innerHTML=`<p class="mut pubmsg">${ix("fail")}</p>`;return}
+      if(r1.error||r2.error)throw r1.error||r2.error;ch=r1.data;vs=r2.data||[];if(!ch){b.innerHTML=`<p class="mut pubmsg">${ix("lost")}</p>`;return}}catch(e){b.innerHTML=`<p class="mut pubmsg">${ix("fail")}</p>`;return}
     const mine=signed()&&UID===ch.user_id,last=vs.length?vs[vs.length-1]:null,myTurn=signed()&&!ch.closed&&(!last||last.user_id!==UID)&&vs.length<24;
     const who=v=>v.user_id===(signed()?UID:"")?ix("mine"):(v.name||("@"+(v.handle||"")));
     b.innerHTML=`<div class="card chh"><span class="mut">${ix("chT")}${ch.closed?" · "+ix("closed"):""}</span><h2>${E(ch.title)}</h2><button class="lk" data-h="${E(ch.handle||"")}">${E(ch.name||("@"+(ch.handle||"")))}</button></div>
@@ -10331,13 +10340,13 @@ async function openChain(id){
 window.ixOpenChain=openChain;
 
 /* Secciones en el perfil público de cualquier artista */
-window.ixPublicDatos=async p=>{let started=[],contrib=[],reqs=[];
+window.ixPublicDatos=async p=>{let started=[],contrib=[],reqs=[],mal=0;
   try{const c=cli();const [r1,r2,r3]=await Promise.all([
       c.from("chains").select("id,title,closed,created_at,chain_verses(count)").eq("user_id",p.user_id).order("created_at",{ascending:false}).limit(20),
       c.from("chain_verses").select("id,chain_id,chain_title,chain_owner,bars,created_at").eq("user_id",p.user_id).eq("removed",false).eq("is_public",true).order("created_at",{ascending:false}).limit(30),
       c.from("opinion_requests").select("id,song_title,section,excerpt,expires_at").eq("user_id",p.user_id).eq("open",true).gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(5)]);
-    started=r1.data||[];contrib=(r2.data||[]).filter(v=>v.chain_owner!==p.user_id);reqs=r3.data||[]}catch(e){}
-  return {started,contrib,reqs}};
+    mal=r1.error||r2.error||r3.error?1:0;started=r1.data||[];contrib=(r2.data||[]).filter(v=>v.chain_owner!==p.user_id);reqs=r3.data||[]}catch(e){mal=1}
+  return {started,contrib,reqs,...(mal?{mal}:{})}};
 window.ixPublic=(p,col,box,d)=>{
   if(!box||!d)return;const {started,contrib,reqs}=d;
   const own=signed()&&UID===p.user_id,n=started.length+contrib.length;
@@ -10630,7 +10639,7 @@ async function xLoad(force){
       c.from("duels").select("id,challenger,ch_name,ch_handle,opponent,op_name,op_handle,title,status,ends_at,created_at").or(`challenger.eq.${UID},opponent.eq.${UID}`).order("created_at",{ascending:false}).limit(20),
       c.from("collections").select("id,title,is_public,created_at,collection_items(count)").eq("user_id",UID).order("created_at",{ascending:false}).limit(30),
       c.from("opinion_requests").select("id,user_id,song_title,section,excerpt,created_at,opinion_notes(id,user_id)").eq("mentor_id",UID).eq("open",true).order("created_at",{ascending:false}).limit(20)]);
-    X.words=r1.data||[];X.duels=r2.data||[];X.colls=r3.data||[];X.ment=r4.data||[];X.t=Date.now()}catch(e){X.t=Date.now()-3e4/* sin esto, un error repintaba el perfil en bucle */}
+    if(!r1.error)X.words=r1.data||[];if(!r2.error)X.duels=r2.data||[];if(!r3.error)X.colls=r3.data||[];if(!r4.error)X.ment=r4.data||[];X.t=r1.error||r2.error||r3.error||r4.error?Date.now()-3e4:Date.now()}catch(e){X.t=Date.now()-3e4/* sin esto, un error repintaba el perfil en bucle */}
   X.busy=false;if(typeof V!=="undefined"&&V.name==="artist"){if(force)render();else if(fir()!==f0)repPerfil()}
 }
 const duelState=d=>d.status==="pending"?tx("pending"):d.status==="declined"?tx("declined"):(new Date(d.ends_at)>new Date()?tx("endsIn")+" "+Math.max(1,Math.ceil((new Date(d.ends_at)-Date.now())/3.6e6))+" "+tx("h"):tx("finished"));
@@ -10684,7 +10693,7 @@ async function openDuel(id){
     const ya=!!O.body.querySelector(".dlg"),mal=()=>{if(ya)msg(tx("fail"));else O.body.innerHTML=`<p class="mut pubmsg">${tx("fail")}</p>`};if(!ya)O.body.innerHTML=`<p class="mut pubmsg">${tx("loading")}</p>`;
     let d,bars=[],res=null,myVote=null;
     try{const c=cli();const [r,r2,r3,r4]=await Promise.all([c.from("duels").select("*").eq("id",id).maybeSingle(),c.from("duel_bars").select("user_id,bars,updated_at").eq("duel_id",id),c.rpc("duel_result",{d_id:id}),signed()?c.from("duel_votes").select("pick").eq("duel_id",id).eq("voter",UID).maybeSingle():Promise.resolve({data:null})]);
-      d=r.data;if(!d){mal();return}bars=r2.data||[];res=(r3.data&&r3.data[0])||null;myVote=r4.data&&r4.data.pick}catch(e){mal();return}
+      if(r.error||r2.error||r4.error||r3.error&&signed())throw 0;d=r.data;if(!d){mal();return}bars=r2.data||[];res=(r3.data&&r3.data[0])||null;myVote=r4.data&&r4.data.pick}catch(e){mal();return}
     const uid0=signed()?UID:null,part=uid0===d.challenger||uid0===d.opponent,active=d.status==="active"&&new Date(d.ends_at)>new Date(),ended=d.status==="active"&&!active;
     const side=(u,nm,hd,cnt,win)=>{const b=bars.find(x=>x.user_id===u);return `<div class="card dls${win?" win":""}"><button class="lk dln" data-h="${E(hd||"")}">${E(u===uid0?tx("mine"):(nm||"@"+(hd||"")))}</button>${b?`<p>${br(b.bars)}</p>`:`<p class="mut">${tx("notYet")}</p>`}${ended&&res&&res.final?`<span class="dlc">${cnt} ${tx("votes")}</span>`:""}${active&&signed()&&!part&&!myVote&&(S.artist||{}).pub?`<button class="pill" data-vote="${E(u)}">${tx("vote")}</button>`:""}</div>`};
     let winTxt="";if(ended&&res&&res.final){winTxt=res.ch_votes===res.op_votes?tx("tie"):tx("wins")+" "+(res.ch_votes>res.op_votes?(d.ch_name||d.ch_handle):(d.op_name||d.op_handle))}
@@ -10712,9 +10721,9 @@ async function openColl(id){
   const draw=async()=>{
     const ya=!!O.body.querySelector(".chh");if(!ya)O.body.innerHTML=`<p class="mut pubmsg">${tx("loading")}</p>`;
     let c,items=[],songs=[];
-    try{const k=cli();const [r,r2]=await Promise.all([k.from("collections").select("id,user_id,title,is_public").eq("id",id).maybeSingle(),k.from("collection_items").select("song_user,song_id,title,handle,created_at").eq("collection_id",id).order("created_at",{ascending:false})]);c=r.data;if(!c){O.body.innerHTML=`<p class="mut pubmsg">${tx("coGone")}</p>`;return}
+    try{const k=cli();const [r,r2]=await Promise.all([k.from("collections").select("id,user_id,title,is_public").eq("id",id).maybeSingle(),k.from("collection_items").select("song_user,song_id,title,handle,created_at").eq("collection_id",id).order("created_at",{ascending:false})]);if(r.error||r2.error)throw 0;c=r.data;if(!c){O.body.innerHTML=`<p class="mut pubmsg">${tx("coGone")}</p>`;return}
       items=r2.data||[];
-      if(items.length){const ids=[...new Set(items.map(x=>x.song_user))];const r3=await k.from("public_songs").select("user_id,song_id,title,lyrics").in("user_id",ids);songs=r3.data||[]}}catch(e){if(ya)msg(tx("fail"));else O.body.innerHTML=`<p class="mut pubmsg">${tx("fail")}</p>`;return}
+      if(items.length){const ids=[...new Set(items.map(x=>x.song_user))];const r3=await k.from("public_songs").select("user_id,song_id,title,lyrics").in("user_id",ids);if(r3.error)throw 0;songs=r3.data||[]}}catch(e){if(ya)msg(tx("fail"));else O.body.innerHTML=`<p class="mut pubmsg">${tx("fail")}</p>`;return}
     const own=signed()&&UID===c.user_id;
     O.body.innerHTML=`<div class="card chh"><span class="mut">${tx("coT")} · ${tx(c.is_public?"pub":"priv")}</span><h2>${E(c.title)}</h2></div>
       ${items.length?items.map((x,i)=>{const so=songs.find(z=>z.user_id===x.song_user&&z.song_id===x.song_id);const prev=so?String(so.lyrics||"").split("\n").map(z=>z.trim()).filter(z=>z&&!/^\[.*\]$/.test(z)).slice(0,3):[];
@@ -10736,7 +10745,7 @@ window.ix2LyricHook=(el,s,ctx)=>{
   const w=document.createElement("div");w.className="card clsave";w.innerHTML=`<button class="pill" id="cls">${I("plus")}${tx("coSave")}</button><div id="clsl" hidden></div>`;
   host.appendChild(w);
   w.querySelector("#cls").onclick=async()=>{const l=w.querySelector("#clsl");l.hidden=!l.hidden;if(l.hidden)return;l.innerHTML=`<p class="mut">${tx("loading")}</p>`;
-    let cs=[];try{const r=await cli().from("collections").select("id,title").eq("user_id",UID).order("created_at",{ascending:false});cs=r.data||[]}catch(e){}
+    let cs=[];try{const r=await cli().from("collections").select("id,title").eq("user_id",UID).order("created_at",{ascending:false});if(r.error)throw 0;cs=r.data||[]}catch(e){l.innerHTML=`<p class="mut">${tx("fail")}</p>`;return}
     l.innerHTML=`${cs.map(c=>`<button class="pill xs" data-c="${E(c.id)}">${E(c.title)}</button>`).join("")}<div class="row"><input id="clsn" maxlength="60" placeholder="${E(tx("coNew"))}"><button class="pill xs" id="clsc">${tx("coCreate")}</button></div><p class="mut" id="clsm" aria-live="polite"></p>`;
     const add=async(cid,title)=>{try{const r=await cli().from("collection_items").insert({collection_id:cid,song_user:ctx.owner,song_id:String(ctx.sid),title:String(ctx.title||s.title||"").slice(0,120),handle:ctx.handle||null});if(r.error&&r.error.code!=="23505")throw r.error;l.querySelector("#clsm").textContent=tx("coDone")+" "+title;X.t=0}catch(e){l.querySelector("#clsm").textContent=tx("fail")}};
     l.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>add(b.dataset.c,b.textContent));
@@ -10744,14 +10753,14 @@ window.ix2LyricHook=(el,s,ctx)=>{
 };
 
 /* Secciones en el perfil público */
-window.ix2PublicDatos=async p=>{let beats=[],words=[],duels=[],colls=[];
+window.ix2PublicDatos=async p=>{let beats=[],words=[],duels=[],colls=[],mal=0;
   try{const c=cli();const [r1,r2,r3,r4]=await Promise.all([
       beatExt().catch(()=>false).then(bx=>(q=>bx?q.eq("status","published"):q)(c.from("beats").select(BCOLS+extCols(bx)).eq("user_id",p.user_id)).order("created_at",{ascending:false}).limit(20)),
       c.from("word_bars").select("id,word,bars,day").eq("user_id",p.user_id).order("day",{ascending:false}).limit(10),
       c.from("duels").select("id,challenger,ch_name,ch_handle,opponent,op_name,op_handle,title,status,ends_at").or(`challenger.eq.${p.user_id},opponent.eq.${p.user_id}`).eq("status","active").order("created_at",{ascending:false}).limit(10),
       c.from("collections").select("id,title,collection_items(count)").eq("user_id",p.user_id).eq("is_public",true).order("created_at",{ascending:false}).limit(10)]);
-    beats=r1.data||[];words=r2.data||[];duels=r3.data||[];colls=r4.data||[]}catch(e){}
-  return {beats,words,duels,colls}};
+    mal=r1.error||r2.error||r3.error||r4.error?1:0;beats=r1.data||[];words=r2.data||[];duels=r3.data||[];colls=r4.data||[]}catch(e){mal=1}
+  return {beats,words,duels,colls,...(mal?{mal}:{})}};
 window.ix2Public=(p,col,box,d)=>{
   if(!box||!d)return;const {beats,words,duels,colls}=d;
   const own=signed()&&UID===p.user_id;
@@ -12659,7 +12668,7 @@ const PC={rows:[],inv:[],_pf:{},loaded:false,_p:null,_tm:{},_fl:{},_ot:{},_uid:n
         if(r1.error||r3.error)throw r1.error||r3.error;
         const rows=r1.data||[],G=r3.data||[],O=r4.error?null:r4.data||[];
         await this._perf(G);
-        rows.forEach(r=>{r._g=G.filter(m=>m.collab_id===r.id);r._r=(r5.data||[]).filter(m=>m.collab_id===r.id);if(O)r._oc=O.filter(o=>o.collab_id===r.id)});
+        rows.forEach(r=>{r._g=G.filter(m=>m.collab_id===r.id);r._r=r5.error?((this.get(r.id)||{})._pc||{}).partes||[]:(r5.data||[]).filter(m=>m.collab_id===r.id);if(O)r._oc=O.filter(o=>o.collab_id===r.id)});
         if(O)this._suelta(O.filter(o=>!rows.some(r=>r.id===o.collab_id)));
         const pe=pcPend();
         this.rows=rows.map(r=>{const o=this.get(r.id),x=pe[r.id];
@@ -12668,9 +12677,9 @@ const PC={rows:[],inv:[],_pf:{},loaded:false,_p:null,_tm:{},_fl:{},_ot:{},_uid:n
           const n=pcMap(r);
           if(x&&x.u===UID&&(r.status==="active"||(r.status==="ended"&&r.owner_id===UID))){try{n.title=x.d.title;n.color=x.d.color||"";n.info=x.d.info;n.sheets=[...x.d.lyrics.map(h=>Object.assign({ver:[]},h)),...(x.o||[]).map(q=>Object.assign({ver:[],oc:1,_hb:q.b,_hat:q.at},q.h))];n._b=x.b;n._pc.at=x.at;pcRebase(n,r);if(pcSucia(n))setTimeout(()=>this.saveSoon(n),300);else setTimeout(()=>pcPendPon(n),0)}catch(e){return pcMap(r)}}
           return n});
-        this.inv=(r2&&!r2.error&&r2.data)||[];
-        this.loaded=true;this._uid=UID;
-      }catch(e){this.loaded=false}
+        if(r2&&!r2.error)this.inv=r2.data||[];
+        this.loaded=true;this._uid=UID;this.mal=0;
+      }catch(e){this.loaded=false;this.mal=Date.now()}
       this._p=null;
     })();
     return this._p;
@@ -12841,7 +12850,7 @@ function pcTrackSec(s){
 window.pcInviteBtn=s=>(pcSigned()&&!GUEST&&!LST())?`<button class="pill" data-a="pcxinv" data-id="${s.id}">${ic("send")}${pct("invite")}</button>`:"";
 window.pcCard=()=>{
   if(!pcSigned()||GUEST)return"";
-  if(!PC.loaded&&!PC._p)PC.load().then(()=>{if((V.name==="web"||V.name==="artist")&&!V.modal)render()});
+  if(!PC.loaded&&!PC._p&&!(PC.mal&&Date.now()-PC.mal<1e4))PC.load().then(()=>{if((V.name==="web"||V.name==="artist")&&!V.modal)render()});
   const inv=PC.inv||[],rows=(PC.rows||[]).filter(x=>x._pc.status==="pending"||x._pc.status==="active");
   const invH=inv.map(i=>`<div class="pcrow"><span class="pcav">${avIn(pcOkPh(i.owner_photo)?i.owner_photo:"",i.owner_name||i.owner_handle,ic("user"))}</span><span class="sm1"><b>${esc(i.title||t("untitled"))}</b><span class="mut">&lrm;@${esc(i.owner_handle)} ${pct("invFrom")}</span><span class="pcpq">${pct("pt_"+(i.permiso||"escribe"))}</span>${i.gente&&i.gente.length?`<span class="mut">${pct("with")} ${esc(pcLista(i.gente.map(x=>"@"+x)))}</span>`:""}</span><span class="pcacts">${pcTrackBtn(i.id,i.track_path,i.track_name,!!i.agreement_at)}<button class="pill sm pri2" data-a="pcxacc" data-id="${i.id}"${i.agreement_at?"":" disabled"}>${pct("accept")}</button><button class="pill sm" data-a="pcxdec" data-id="${i.id}">${pct("decline")}</button></span>${pcAgreeHTML(i.id,i.agreement_at)}</div>`).join("");
   const rowH=rows.map(s=>{
@@ -12858,7 +12867,7 @@ window.pcCard=()=>{
     return `<div class="pcrow">${st==="declined"?`<span class="pcmain">`:`<button class="pcmain" data-a="pcxopen" data-id="${s.id}">`}<span class="pcav">${avIn(pcOkPh(o.photo)?o.photo:"",o.name||o.handle,ic("user"))}</span><span class="sm1"><b>${esc(s.title||t("untitled"))}</b><span class="mut">${own&&st==="pending"?pct("invTo"):pct("with")} ${esc(pcNoms(s))}</span></span>${st==="declined"?"</span>":"</button>"}${chip}${acts}</div>`;
   }).join("");
   const n=inv.length+rows.length;if(!n&&LST())return"";window.__pcStats={inv:inv.length,rows:rows.length,pending:rows.filter(x=>x._pc.status==="pending").length,active:rows.filter(x=>x._pc.status==="active").length};
-  return `<div class="card pccard"><div class="sth"><h3>${ic("send")}${pct("sharedT")}</h3>${n?`<span class="pcnt">${n}</span>`:""}</div>${invH}${rowH}${n?"":`<p class="mut pcnote">${pct("empty")}</p>`}</div>`;
+  return `<div class="card pccard"><div class="sth"><h3>${ic("send")}${pct("sharedT")}</h3>${n?`<span class="pcnt">${n}</span>`:""}</div>${invH}${rowH}${n?"":`<p class="mut pcnote">${!PC.loaded&&PC.mal?noCarga():pct("empty")}</p>`}</div>`;
 };
 const pcEle=u=>((V.pcx||{}).sel||[]).some(p=>p.user_id===u),pcSelH=()=>{const S0=(V.pcx||{}).sel||[];return S0.length?`<p class="mut pcnote">${pct("perA")}</p>${S0.map(p=>`<div class="pcsp"><div class="pcs1"><i class="pcgp" style="--q:#e0a765">${avIn(pcOkPh(p.photo)?p.photo:"",p.name||p.handle,ic("user"))}</i><b dir="auto">@${esc(p.handle)}</b><button class="pcgx" data-a="pcxpick" data-id="${p.user_id}" aria-label="${esc(pct("cancel")+" @"+p.handle)}">${ic("x")}</button></div>${pcSegP(p.per,p.account_type==="listener",`data-a="pcxpp" data-id="${p.user_id}"`)}<small>${pct("pd_"+p.per)}</small></div>`).join("")}${S0.some(p=>p.account_type==="listener")?`<p class="mut pcnote">${pct("perL")}</p>`:""}`:""};
 const PCPER=["lee","comenta","escribe"],pcSegP=(v,ls,a)=>`<div class="stseg pcsg" role="radiogroup">${PCPER.map(k=>`<button role="radio" aria-checked="${k===v}" class="${k===v?"on":""}" ${a} data-v="${k}"${ls&&k==="escribe"?" disabled":""}>${pct("p_"+k)}</button>`).join("")}</div>`;
@@ -12866,7 +12875,7 @@ function pcResH(){
   const X=V.pcx||{};
   if(X.searching)return `<p class="mut pcnote">${pct("searching")}</p>`;
   if(!X.q||X.q.length<2)return"";
-  if(!X.res||!X.res.length)return `<p class="mut pcnote">${pct("noRes")}</p>`;
+  if(!X.res||!X.res.length)return `<p class="mut pcnote">${X.mal?noCarga():pct("noRes")}</p>`;
   return X.res.map(p=>`<button class="pcres${pcEle(p.user_id)?" luce":""}" data-a="pcxpick" data-id="${p.user_id}"><span class="pcav">${avIn(pcOkPh(p.photo)?p.photo:"",p.name||p.handle,ic("user"))}</span><span class="sm1"><b>${esc(p.name||p.handle)}</b><span class="mut">&lrm;@${esc(p.handle)}${p.genre?" · "+esc(p.genre):""}</span></span>${p.account_type==="listener"?`<span class="pcls">${pct("lsn")}</span>`:""}${pcEle(p.user_id)?`<span class="pcchip on">${pct("sel")}</span>`:""}</button>`).join("");
 }
 function pcPaint(){
@@ -12881,11 +12890,11 @@ async function pcSearch(q){
   try{
     const c=pcCli();
     let r=await c.from("profiles").select("user_id,handle,name,genre,updated_at,account_type").eq("is_public",true).or(`name.ilike.%${clean}%,handle.ilike.%${clean}%`).limit(12);
-    if(r.error)r=await c.from("profiles").select("user_id,handle,name,genre,updated_at").eq("is_public",true).or(`name.ilike.%${clean}%,handle.ilike.%${clean}%`).limit(12);
+    if(r.error)r=await c.from("profiles").select("user_id,handle,name,genre,updated_at").eq("is_public",true).or(`name.ilike.%${clean}%,handle.ilike.%${clean}%`).limit(12);if(r.error)throw r.error;
     let list=(r.data||[]).filter(p=>p.user_id!==UID&&p.handle);if(X.cid&&PC.get(X.cid)){const ya=new Set(pcG(PC.get(X.cid)).map(m=>m.uid));list=list.filter(p=>!ya.has(p.user_id))}
-    try{if(!PC._blk){const rb=await c.from("user_blocks").select("blocked").eq("blocker",UID);PC._blk=new Set((rb.data||[]).map(x=>x.blocked))}list=list.filter(p=>!PC._blk.has(p.user_id))}catch(e){}
-    await fotosDe(list);X.res=list;
-  }catch(e){X.res=[]}
+    try{if(!PC._blk){const rb=await c.from("user_blocks").select("blocked").eq("blocker",UID);if(rb.error)throw rb.error;PC._blk=new Set((rb.data||[]).map(x=>x.blocked))}list=list.filter(p=>!PC._blk.has(p.user_id))}catch(e){}
+    await fotosDe(list);X.res=list;X.mal=0;
+  }catch(e){X.res=[];X.mal=1}
   X.searching=false;pcPaint();
 }
 window.pcxModal=m=>{
@@ -14054,7 +14063,7 @@ async function evStatsLoad(det){
       .eq("evento_id",id).order("dia",{ascending:true}).limit(1000);
     if(r.error)throw r.error;
     det._rows=r.data||[];
-  }catch(e){det._rows=[]}
+  }catch(e){delete det.dataset.loaded;if(box.isConnected)box.innerHTML=`<p class="mut">${E(noCarga())}</p>`;return}
   if(!box.isConnected)return;
   const sel=det.querySelector(".evstatkind");
   evStatsPaint(box,det._rows,sel?sel.value:"trafico");
@@ -14165,12 +14174,12 @@ async function evAdminLoad(){
     const up=(r.data||[]).filter(x=>!x.termina_at||Date.parse(x.termina_at)>now);
     const past=(r.data||[]).filter(x=>x.termina_at&&Date.parse(x.termina_at)<=now).reverse();
     EV.rows=up.concat(past);EV.rowsT=Date.now();
-    EV.revCount=(r.data||[]).filter(x=>x.estado==="revision").length;
-  }catch(e){EV.rows=EV.rows||[]}
+    EV.revCount=(r.data||[]).filter(x=>x.estado==="revision").length;EV.rowsMal=0;
+  }catch(e){EV.rowsMal=1}
   if(box&&box.isConnected)box.innerHTML=evAdminListHTML(),evBindAdminList(box);
 }
 function evAdminListHTML(){
-  if(!EV.rows||!EV.rows.length)return `<p class="mut">${E(evx("noEventsPanel"))}</p>`;
+  if(!EV.rows||!EV.rows.length)return `<p class="mut">${E(EV.rowsMal?noCarga():evx("noEventsPanel"))}</p>`;
   return EV.rows.map(ev=>{
     const st=evStatus(ev),d=evDay(ev);
     return `<div class="evprow"><span class="sm1"><b dir="auto">${E(ev.titulo||evx("untitledEv"))}</b>
@@ -14741,7 +14750,7 @@ async function evMgrLoad(id){
     const r=await cli().rpc("gestores_evento",{p_evento:id});
     if(r.error)throw r.error;
     EV.mgrs=r.data||[];
-  }catch(e){EV.mgrs=[]}
+  }catch(e){/* sin la lista no se toca quién organiza */if(box.isConnected)box.innerHTML=`<p class="mut">${E(noCarga())}</p>`;return}
   if(EV.orgMode==="user"&&EV.orgSel&&!EV.orgDirty){
     const m=EV.mgrs.find(x=>String(x.handle||"").toLowerCase()===EV.orgSel.handle);
     if(m){EV.orgSel={handle:m.handle,user_id:m.user_id,name:m.name||EV.orgSel.name};evOrgSync()}
@@ -14779,7 +14788,7 @@ function evIsManager(){
         const [g,st]=await Promise.all([
           cli().from("evento_gestores").select("evento_id").eq("user_id",UID).limit(100),
           cli().from("evento_stats_acceso").select("evento_id").eq("user_id",UID).limit(100)]);
-        if(g.error&&st.error)return;
+        if(g.error||st.error)return;
         const ids=[...new Set([...(g.data||[]),...(st.data||[])].map(x=>x.evento_id))];
         let v=false;
         if(ids.length){
@@ -14801,7 +14810,7 @@ async function evMineLoad(){
     const [g,st]=await Promise.all([
       cli().from("evento_gestores").select("evento_id").eq("user_id",UID).limit(100),
       cli().from("evento_stats_acceso").select("evento_id").eq("user_id",UID).limit(100)]);
-    if(g.error&&st.error)throw g.error;
+    if(g.error||st.error)throw g.error||st.error;EV.mineMal=0;
     const gestorIds=new Set((g.data||[]).map(x=>x.evento_id));
     const statsIds=new Set((st.data||[]).map(x=>x.evento_id));
     const ids=[...new Set([...gestorIds,...statsIds])];
@@ -14813,8 +14822,8 @@ async function evMineLoad(){
       EV.mine=(r.data||[]).filter(evActiveMine)
         .map(x=>Object.assign({},x,{_gestor:gestorIds.has(x.id),_stats:statsIds.has(x.id)}));
     }
-  }catch(e){EV.mine=EV.mine||[]}
-  EV.isManager=!!(EV.mine&&EV.mine.length);
+  }catch(e){EV.mineMal=1}
+  if(EV.mine)EV.isManager=!!EV.mine.length;
   if(box&&box.isConnected){box.innerHTML=evMineListHTML();evBindMineList(box);evBindStats(box,false);
     const want=EV.mineOpenId;EV.mineOpenId=null;
     const row=want?(EV.mine||[]).find(x=>x.id===want)
@@ -14825,7 +14834,7 @@ async function evMineLoad(){
 }
 window.evMineLoad=evMineLoad;
 function evMineListHTML(){
-  if(!EV.mine||!EV.mine.length)return `<p class="mut">${E(evx("noMine"))}</p>`;
+  if(!EV.mine||!EV.mine.length)return `<p class="mut">${E(EV.mineMal?noCarga():evx("noMine"))}</p>`;
   return EV.mine.map(ev=>{
     const st=evStatus(ev),d=evDay(ev);
     return `<div class="evprow"><span class="sm1"><b dir="auto">${E(ev.titulo||evx("untitledEv"))}</b>
@@ -15057,8 +15066,8 @@ function errTxt(e){const m=String((e&&e.message)||e||"");
   return lzx("eGenerico")}
 window.lzErrTxt=errTxt;
 async function lzLoad(force){
-  if(ST.loading)return;if(ST.loaded&&!force)return;
-  if(isGuest()||isListener()||!signed()||!cli2()){ST.loaded=true;ST.err=false;return}
+  if(ST.loading)return;if(ST.loaded&&!force&&!(ST.err&&Date.now()-ST.errT>2e4))return;
+  if(isGuest()||isListener()||!signed()||!cli2()){ST.ya=1;ST.loaded=true;ST.err=false;return}
   ST.loading=true;
   try{
     const c=cli2();
@@ -15069,9 +15078,9 @@ async function lzLoad(force){
       c.from("challenge_trophies").select("challenge_id,title,earned_at").eq("user_id",UID).order("earned_at",{ascending:false})
     ]);
     if(a.error||b.error||d.error)throw (a.error||b.error||d.error);
-    ST.lanz=a.data||[];ST.enl=b.data||[];ST.tro=d.data||[];ST.ctr=(f&&!f.error&&f.data)||[];
-    ST.loaded=true;ST.err=false;
-  }catch(e){ST.loaded=true;ST.err=true}
+    ST.lanz=a.data||[];ST.enl=b.data||[];ST.tro=d.data||[];if(f&&!f.error)ST.ctr=f.data||[];
+    ST.loaded=true;ST.err=false;ST.ya=1;
+  }catch(e){ST.loaded=true;ST.err=true;ST.errT=Date.now()}
   ST.loading=false;
   if(typeof V!=="undefined"&&V.name==="trophies"&&typeof render==="function")render();
 }
@@ -15090,7 +15099,7 @@ function relGrid(tx){
   return `<div class="trg" data-tex="${E2(tx)}">${REL.map(([id,icn,g])=>{
     const r=troRow(id),won=r&&r.estado==="ganado",rev=r&&r.estado==="revision",rej=r&&r.estado==="rechazado";
     const cur=id==="plat2"?p.plat:p.n,pc=Math.max(0,Math.min(100,g?cur/g*100:0));
-    const st=won?lzx("won"):rev?lzx("inRev"):rej?lzx("stRechazado"):(id==="plat2"?lzx("progPlat",{n:Math.min(cur,g)}):(g===1?lzx("progSong1",{n:Math.min(cur,g)}):lzx("progSongs",{n:Math.min(cur,g),g})));
+    const st=won?lzx("won"):rev?lzx("inRev"):rej?lzx("stRechazado"):!ST.ya?"–":(id==="plat2"?lzx("progPlat",{n:Math.min(cur,g)}):(g===1?lzx("progSong1",{n:Math.min(cur,g)}):lzx("progSongs",{n:Math.min(cur,g),g})));
     return trVit(id,E2(lzx(id)),E2(lzx(id+"d")),`${won?"":`<span class="vtb" aria-hidden="true"><i style="width:${pc}%"></i></span>`}<span class="vte${won?" lzok":""}">${won?ic("check"):""}${E2(st)}</span>`,won?"":rev?"vtoff vtrev":"vtoff");
   }).join("")}</div>`;
 }
@@ -15313,8 +15322,8 @@ async function lzLinksOf(userId){
   ST.linksOf[userId]=null;
   try{
     const r=await cli2().rpc("enlaces_de_cuenta",{p_user:userId});
-    ST.linksOf[userId]=(r&&!r.error&&r.data)||[];
-  }catch(e){ST.linksOf[userId]=[]}
+    if(!r||r.error)throw 0;ST.linksOf[userId]=r.data||[];
+  }catch(e){ST.linksOf[userId]=0}
   if(typeof V!=="undefined"&&V.name==="settings"&&V.sset==="trofeos"&&typeof render==="function")render();
 }
 function revWho(r){
@@ -15327,7 +15336,7 @@ window.lzFounderPanel=function(){
   let h=`<div class="card lzwarn"><p class="mut" style="margin:0;text-align:start">${E2(lzx("revReminder"))}</p></div>`;
   if(ST.rev===null)return h+`<div class="card"><p class="mut" style="margin:0">${E2(lzx("loading"))}</p></div>`;
   if(ST.revErr)h+=`<div class="card"><p class="mut" style="margin:0 0 10px">${E2(lzx("loadErr"))}</p><button class="pill" data-a="lzrevretry">${E2(lzx("retry"))}</button></div>`;
-  if(!ST.rev.length)return h+`<div class="card"><p class="mut" style="margin:0">${E2(lzx("revNone"))}</p></div>`;
+  if(!ST.rev.length)return ST.revErr?h:h+`<div class="card"><p class="mut" style="margin:0">${E2(lzx("revNone"))}</p></div>`;
   h+=ST.rev.map(r=>{
     if(r.tipo==="enlace"){
       const url=/^https:\/\//.test(String(r.url||""))?r.url:"";
@@ -15342,7 +15351,7 @@ window.lzFounderPanel=function(){
     }
     const links=ST.linksOf[r.user_id];
     if(links===undefined)lzLinksOf(r.user_id);
-    const linksHTML=links==null?`<p class="mut">${E2(lzx("loading"))}</p>`
+    const linksHTML=links===0?`<p class="mut">${E2(lzx("loadErr"))}</p>`:links==null?`<p class="mut">${E2(lzx("loading"))}</p>`
       :`<p class="mut"><b>${E2(lzx("verifiedSongs"))}</b></p>`+(links.length?links.map(e=>{
           const url=/^https:\/\//.test(String(e.url||""))?e.url:"";
           return `<div class="lzlink"><span class="sm1"><b>${E2(e.titulo||"")}</b><span class="mut">${E2(PLAT[e.plataforma]||e.plataforma||"")}</span></span>
