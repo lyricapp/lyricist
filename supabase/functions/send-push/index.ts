@@ -268,6 +268,13 @@ async function verify(kind: string, sender: string, to: string | null, refId: st
   }
 }
 
+// Motivo del rechazo, sin la dirección ni nada de la persona: estado y la palabra que devuelve el servicio.
+const motivo = (e: unknown) => {
+  const x = e as { statusCode?: number; body?: string; message?: string };
+  const m = String(x.body || x.message || "").match(/"(?:reason|message|error)"\s*:\s*"([^"]{1,60})"/);
+  return (x.statusCode ?? 0) + " " + (m ? m[1] : "sin motivo").replace(/https?:\S+/g, "");
+};
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "method" }, 405);
@@ -409,7 +416,7 @@ Deno.serve(async (req) => {
         const status = (e as { statusCode?: number }).statusCode;
         if (status === 404 || status === 410) {
           await admin.from("push_subscriptions").delete().eq("id", s.id);
-        }
+        } else console.error("aviso rechazado", new URL(s.endpoint).host, motivo(e));
       }
     }
   }

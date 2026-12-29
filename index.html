@@ -2300,7 +2300,7 @@ document.addEventListener("click",e=>{const el=e.target.closest&&e.target.closes
 
 /* ---------- Idioma, tema y tamaño de texto ---------- */
 function applyLang(){L=S.lang;document.documentElement.lang=LC[L];document.documentElement.dir=L===3?"rtl":"ltr";document.title=t("title")}
-function applyFs(){document.documentElement.style.setProperty("--fs",FS[S.fs])}
+function applyFs(){const h=document.documentElement;h.style.setProperty("--fs",FS[S.fs]);h.dataset.fs=S.fs}
 let TH="dark",col={ac:"#f0b46a",ac2:"#e2896a",wave:"rgba(255,255,255,.2)",fg:"#f6efe6",w1:"#ff9d8a",w2:"#ffd39a",w3:"#86cdb8"};
 addEventListener("resize",()=>{GG++;gKick()});
 /* Los lienzos de las tarjetas se pintan al entrar en pantalla vía
@@ -9755,7 +9755,7 @@ t3:["Menú de tres rayas","Three-line menu","三横线菜单","قائمة الخ
 d3:["Ajustes, cuenta, copias de seguridad, papelera, ayuda y enviar ideas o fallos están aquí, arriba a la izquierda.","Settings, account, backups, trash, help and sending ideas or bugs live here, top left.","设置、账户、备份、回收站、帮助以及发送想法或问题都在左上角这里。","الإعدادات والحساب والنسخ الاحتياطية والسلة والمساعدة وإرسال الأفكار أو الأعطال هنا، أعلى اليسار.","Pengaturan, akun, cadangan, sampah, bantuan, dan kirim ide atau bug ada di sini, kiri atas.","Réglages, compte, sauvegardes, corbeille, aide et envoi d’idées ou de bugs sont ici, en haut à gauche."]};
 const dxl=k=>{const i=S.lang|0;const a=DRX[k];return a?(a[i>=0&&i<6?i:0]||a[0]):k};
 function drawerHTML(){
-  const li=(v,icn,c,lbl,val)=>`<button class="srow" data-a="dgo" data-v="${v}"><span class="sic" style="--c:${c}">${ic(icn)}</span><span class="sm1"><b>${lbl}</b></span>${val?`<span class="mut sval">${esc(val)}</span>`:""}${ic("next","flip")}</button>`;
+  const li=(v,icn,c,lbl,val)=>`<button class="srow" data-a="dgo" data-v="${v}"><span class="sic" style="--c:${c}">${ic(icn)}</span><span class="sm1"><b>${lbl}</b>${val?`<span class="mut dval">${esc(val)}</span>`:""}</span>${ic("next","flip")}</button>`;
   return `<div class="dsc" data-a="drawer"></div><nav class="dpn" aria-label="${dxl("menu")}">
   <div class="sgrp">${li("explore","compass","#4fa3c4",dxl("explore"))}${li("market","wave","#e8873c",dxl("market"))}${li("settings","set","#7d8a99",t("settings"))}${li("acct","user","#d98a3d",t("sAcct"),ACCT&&ACCT.email||"")}${li("data","disk","#c99a3e",t("bkT"))}${li("trash","trash","#8a8078",t("trash"),S.trash.length?String(S.trash.length):"")}</div>
   <div class="sgrp"><button class="srow" data-a="trophies" data-v="star"><span class="sic" style="--c:#e8b84a">${ic("star")}</span><span class="sm1"><b>Trofeos</b></span>${ic("next","flip")}</button></div>
@@ -10967,7 +10967,7 @@ window.navBack=navBack;
 
 /* ---- 2. Menú: una sola tarjeta quieta; solo se desliza lo de dentro ---- */
 drawerHTML=function(){
-  const li=(v,icn,c,lbl,val)=>`<button class="srow" data-a="dgo" data-v="${v}"><span class="sic" style="--c:${c}">${ic(icn)}</span><span class="sm1"><b>${lbl}</b></span>${val?`<span class="mut sval">${esc(val)}</span>`:""}${ic("next","flip")}</button>`;
+  const li=(v,icn,c,lbl,val)=>`<button class="srow" data-a="dgo" data-v="${v}"><span class="sic" style="--c:${c}">${ic(icn)}</span><span class="sm1"><b>${lbl}</b>${val&&v==="acct"?`<span class="mut dval">${esc(val)}</span>`:""}</span>${val&&v!=="acct"?`<span class="mut sval">${esc(val)}</span>`:""}${ic("next","flip")}</button>`;
   const da=S.artist||{},dnm=da.name||t("artist"),dsub=da.handle?"@"+String(da.handle).replace(/^@/,""):(ACCT&&ACCT.email||(GUEST?t("gstOn"):""));
   return `<div class="dsc" data-a="drawer"></div><nav class="dpn" aria-label="${dxl("menu")}">
   <div class="sgrp dcard"><div class="dsl">

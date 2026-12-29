@@ -49,6 +49,13 @@ const T: Record<string, { t: string[]; p: string[][]; url: string }> = {
 };
 const PUSH_ENDPOINT = /^https:\/\/(fcm\.googleapis\.com|android\.googleapis\.com|updates\.push\.services\.mozilla\.com|([a-z0-9-]+\.)+push\.apple\.com|([a-z0-9-]+\.)+notify\.windows\.com)(:443)?\/[!-~]+$/;
 
+// Motivo del rechazo, sin la dirección ni nada de la persona: estado y la palabra que devuelve el servicio.
+const motivo = (e: unknown) => {
+  const x = e as { statusCode?: number; body?: string; message?: string };
+  const m = String(x.body || x.message || "").match(/"(?:reason|message|error)"\s*:\s*"([^"]{1,60})"/);
+  return (x.statusCode ?? 0) + " " + (m ? m[1] : "sin motivo").replace(/https?:\S+/g, "");
+};
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "method" }, 405);
   const clave = req.headers.get("x-resumen") ?? "";
@@ -79,7 +86,10 @@ Deno.serve(async (req) => {
       } catch (e) {
         const status = (e as { statusCode?: number }).statusCode;
         if (status === 404 || status === 410) await admin.from("push_subscriptions").delete().eq("id", s.id);
-        else failed++;
+        else {
+          failed++;
+          console.error("aviso rechazado", new URL(s.endpoint).host, motivo(e));
+        }
       }
     }
   }
