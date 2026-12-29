@@ -2950,7 +2950,7 @@ function xEnd(stop){const el=XT;if(!el)return;XT=null;cancelAnimationFrame(xRaf)
 /* con una pantalla abierta encima, el reproductor sube con ella */
 function xSync(){
   const b=document.body,was=b.classList.contains("xpov"),on=!!XT&&[...document.querySelectorAll("#pubv,#publ,#cxed,#rted,#chv,.xov")].some(e=>!e.inert);
-  b.classList.toggle("xt",!!XT);b.classList.toggle("pmod",(V.modal==="takes"||V.modal==="maq"||V.modal==="tked"||V.modal==="clip")&&!pl.hidden);b.classList.toggle("xpov",on);if(on)b.classList.add("nonav");else if(was)b.classList.toggle("nonav",V.name==="song");
+  b.classList.toggle("xt",!!XT);b.classList.toggle("pmod",(V.modal==="takes"||V.modal==="maq"||V.modal==="tked"||V.modal==="clip"||V.modal==="prim")&&!pl.hidden);b.classList.toggle("xpov",on);if(on)b.classList.add("nonav");else if(was)b.classList.toggle("nonav",V.name==="song");
   fit();
 }
 /* pistas entre las que saltar: los beats de la canción o, si solo hay uno, la biblioteca */
@@ -3601,7 +3601,8 @@ function res(){
   if(grouped){[1,0,2,3].forEach(st=>{const G=Ls.filter(s=>(+((s.info||{}).status)||0)===st);if(!G.length)return;const w=G.reduce((n,s)=>n+sWords(s),0),off=!!(V.shelfOff&&V.shelfOff[st]);
     h+=`<section class="shsec${off?" off":""}" data-st="${st}"><button class="shelf" data-a="shelf" data-v="${st}" aria-expanded="${!off}" aria-label="${t("st"+st)}"><span class="badge" style="color:${STC[st]};background:${STC[st]}24">${fase(st)}${t("st"+st)}</span><b>${G.length} ${G.length===1?t("oneSong"):t("songs")}</b><span class="mut">${w} ${t("words")}</span><span class="chv${off?"":" on"}">${ic("next")}</span></button><div class="shbody"><div class="shbin">${listWrap(G)}</div></div></section>`})}
   else h+=listWrap(Ls);
-  if(!Ls.length&&!extra)h+=((q||fAny())?`<div class="card emptyres">${ic("search")}<p class="mut">${t("nomatch")}</p>${fAny()?`<button class="pill" data-a="fclear">${t("clearF")}</button>`:""}</div>`:emptyCard(t("empty"),true));
+  if(!Ls.length&&!extra)h+=((q||fAny())?`<div class="card emptyres">${ic("search")}<p class="mut">${t("nomatch")}</p>${fAny()?`<button class="pill" data-a="fclear">${t("clearF")}</button>`:""}</div>`:(window.primVacia&&primVacia())||emptyCard(t("empty"),true));
+  if(!q&&!fAny()&&window.primSigue)h=primSigue()+h;
   const el=$("#res");el.classList.toggle("grp",!!grouped);
   /* La cabecera de Componer no cambia de capa ni de fondo al filtrar o
      quedarse sin resultados: siempre la misma capa fija con su espaciador,
@@ -5062,7 +5063,7 @@ function sqTourIn(){sqTourOn=true;sqStage("tour")}
 function sqTourOut(){sqTourOn=false;sqLastFree=Date.now();if(!sqCur)setTimeout(sqKick,900);try{tqPump()}catch(e){}sqIdle()}
 function sqManual(key){sqStage(key)}
 function sqTour(){let n=0;const go=()=>{if(lsG("lyricist-tour")===TOUR_ID)return false;
-  if(V.modal||V.name==="song"||(typeof tBusy==="function"&&tBusy())){if(n++<40)setTimeout(()=>sqPush(1,go,()=>!!document.getElementById("tour"),"tour"),1500);return false}
+  if(V.modal||V.name==="song"||window.primEspera&&primEspera()||(typeof tBusy==="function"&&tBusy())){if(n++<40)setTimeout(()=>sqPush(1,go,()=>!!document.getElementById("tour"),"tour"),1500);return false}
   tourStart(false);return !!document.getElementById("tour")};return go()}
 function sqStart(){if(sqBooted)return;sqBooted=true;sqArm();
   sqPush(1,()=>welcomeMaybe(),()=>!!document.getElementById("wel"),"wel");
@@ -6742,7 +6743,7 @@ let DFc=null,DFl=-1;const DFm=()=>{if(DFl!==L){DFl=L;DFc=new Intl.DateTimeFormat
 function smeta(s){const I=s.info||{},g=(I.genre||"").trim();let d="";try{const iso=/^\d{4}-\d{2}-\d{2}$/.test(I.date||"");d=I.date?(iso?DFm().format(new Date(I.date+"T12:00")):String(I.date)):(p=>p?DFm().format(new Date(p.t)):relT(s.updated||Date.now()))(nacP(s.id))}catch(e){}
   return (g||d)?`<span class="smeta">${g?`<i class="gch">${ic("disc")}${esc(g)}</i>`:""}${d?`<span class="sdt">${esc(d)}</span>`:""}</span>`:""}
 function hkey(){try{const st=stStreak();if(st>=2)return `<button class="hkd" data-a="stats">${ic("flame")}${st} · ${t("stStreak").toLowerCase()}</button>`}catch(e){}
-  const n=S.songs.length;return n?`<button class="hkd" data-a="tab" data-v="web">${ic("note")}${n} ${t("songs").toLowerCase()}</button>`:""}
+  const n=S.songs.length;return n?`<button class="hkd" data-a="tab" data-v="web">${ic("note")}${n} ${t(n===1?"oneSong":"songs").toLowerCase()}</button>`:""}
 /* animaciones de fondo: mismo reloj siempre, así un toque no las reinicia */
 function asy(root){try{if(typeof CSSAnimation==="undefined")return;(root?root.getAnimations({subtree:true}):document.getAnimations()).forEach(a=>{if(a instanceof CSSAnimation&&a.playState!=="paused"&&a.startTime!==0){const tm=a.effect&&a.effect.getTiming();if(tm&&tm.iterations===Infinity)a.startTime=0}})}catch(e){}}
 /* karaoke: con la tarjeta cerrada solo arrastra la mitad izquierda */
@@ -9681,7 +9682,7 @@ function drawerHTML(){
   return `<div class="dsc" data-a="drawer"></div><nav class="dpn" aria-label="${dxl("menu")}">
   <div class="sgrp">${li("explore","compass","#4fa3c4",dxl("explore"))}${li("market","wave","#e8873c",dxl("market"))}${li("settings","set","#7d8a99",t("settings"))}${li("acct","user","#d98a3d",t("sAcct"),ACCT&&ACCT.email||"")}${li("data","disk","#c99a3e",t("bkT"))}${li("trash","trash","#8a8078",t("trash"),S.trash.length?String(S.trash.length):"")}</div>
   <div class="sgrp"><button class="srow" data-a="trophies" data-v="star"><span class="sic" style="--c:#e8b84a">${ic("star")}</span><span class="sm1"><b>Trofeos</b></span>${ic("next","flip")}</button></div>
-  <div class="sgrp">${li("help","help","#5aa0c8",t("sHelp"))}${li("fb","pencil","#e0a040",t("fbT"))}${li("tour","star","#e8873c",dxl("tour"))}${li("wel","bulb","#e2896a",dxl("wel"))}</div>
+  <div class="sgrp">${li("help","help","#5aa0c8",t("sHelp"))}${li("fb","pencil","#e0a040",t("fbT"))}${window.primNom&&primNom()?li("prim","note","#c98a4a",primNom()):""}${li("tour","star","#e8873c",dxl("tour"))}${li("wel","bulb","#e2896a",dxl("wel"))}</div>
   <div class="dft"><b>Lyricist</b> · v${esc(VER)}<br>© ${new Date().getFullYear()} ${esc(OWNER)}<br><span>Todos los derechos reservados</span></div></nav>`;
 }
 function drawerUI(){
@@ -10900,7 +10901,7 @@ drawerHTML=function(){
   <p class="dcap">${nx("cMine")}</p>
   ${li("settings","set","#7d8a99",t("settings"))}${li("acct","user","#d98a3d",t("sAcct"),ACCT&&ACCT.email||"")}${li("data","disk","#c99a3e",t("bkT"))}${li("trash","trash","#8a8078",t("trash"),S.trash.length?String(S.trash.length):"")}
   <p class="dcap">${nx("cHelp")}</p>
-  ${li("help","help","#5aa0c8",t("sHelp"))}${li("fb","pencil","#e0a040",t("fbT"))}${li("tour","star","#e8873c",dxl("tour"))}${li("wel","bulb","#e2896a",dxl("wel"))}
+  ${li("help","help","#5aa0c8",t("sHelp"))}${li("fb","pencil","#e0a040",t("fbT"))}${window.primNom&&primNom()?li("prim","note","#c98a4a",primNom()):""}${li("tour","star","#e8873c",dxl("tour"))}${li("wel","bulb","#e2896a",dxl("wel"))}
   </div></div>
   <div class="dft"><b>Lyricist</b> · v${esc(VER)}<br>© ${new Date().getFullYear()} ${esc(OWNER)}<br><span>Todos los derechos reservados</span></div></nav>`;
 };
@@ -15542,7 +15543,7 @@ const s0=grpSpacer;grpSpacer=function(){if(!open)s0.apply(this,arguments)};
 <script src="./banner.js"></script>
 <script src="./strikes.js"></script>
 <script src="./guia.js"></script>
-<script src="./afina.js"></script><script src="./graba.js"></script><script src="./taller.js"></script><script src="./cabina.js"></script><script src="./clip.js"></script>
+<script src="./afina.js"></script><script src="./graba.js"></script><script src="./taller.js"></script><script src="./cabina.js"></script><script src="./clip.js"></script><script src="./prim.js"></script>
 <script src="./inclina.js"></script>
 <script src="./barra.js"></script>
 <script defer src="./tacto.js"></script><script defer src="./teclado.js"></script>
