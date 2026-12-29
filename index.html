@@ -278,7 +278,9 @@ document.querySelector('meta[name="theme-color"]').setAttribute("content",TONO.c
   ]
 }
 </script>
-<link rel="stylesheet" href="./fonts-v2.css">
+<link rel="preload" as="image" href="tex-sol-v1.webp" fetchpriority="high"><link rel="preload" as="image" href="tex-luna-v1.webp" fetchpriority="high"><link rel="preload" as="image" href="tex-corona-v1.webp" fetchpriority="high">
+<!-- solo las usan las letras de las canciones: no frenan la primera imagen -->
+<link rel="stylesheet" href="./fonts-v2.css" media="print" onload="this.media='all'">
 <style>
 :root{--g1:#3a2418;--g2:#17110d;--g3:#0a0705;--surf:rgba(255,255,255,.05);--surf2:rgba(255,255,255,.085);--line:rgba(255,255,255,.1);--fg:#f6efe6;--mut:#a1968b;--ac:#f0b46a;--ac2:#e2896a;--acf:#1d1008;--wave:rgba(255,255,255,.2);--onb:rgba(240,180,106,.55);--pl:rgba(26,19,15,.97);--pls:#1a130f;--fs:1;--nv:84px;--pd:0px;--kb:0px;--ease:cubic-bezier(.2,.8,.2,1);--w1:#ff9d8a;--w2:#ffd39a;--w3:#86cdb8;color-scheme:only dark}
 :root[data-theme="light"]{--g1:#f3e6d3;--g2:#f7f0e6;--g3:#fcf8f1;--surf:rgba(255,255,255,.72);--surf2:rgba(255,255,255,.95);--line:rgba(30,35,80,.11);--fg:#2a1d14;--mut:#7d6e60;--ac:#b4531c;--ac2:#d98a3d;--acf:#fff;--wave:rgba(30,35,80,.2);--onb:rgba(180,83,28,.5);--pl:rgba(255,252,247,.98);--pls:#fffcf7;--w1:#f2705c;--w2:#e8a23c;--w3:#2f9c85;color-scheme:only light}
@@ -1729,7 +1731,7 @@ window.LWM=(()=>{const l="M450 318V590C450 652 500 664 548 630C592 598 612 560 6
  E:g(`<path pathLength="1" d="${l}" transform="translate(-13 77) scale(.9)" stroke="#fff1dc" stroke-width="50"/>`)}})();
 (()=>{const gt=document.getElementById("gate"),q=s=>gt.querySelector(s);q(".emk").innerHTML=LWM.E;q(".gword").innerHTML=LWM.W;
 /* tras entrar en la cuenta la página se recarga: el eclipse sigue en la totalidad, no empieza otra vez */
-try{if(+sessionStorage.getItem("lyricist_swap_n")||/access_token=|code=/.test(location.hash+location.search))gt.classList.add("tot")}catch(e){}
+try{if(+sessionStorage.getItem("lyricist_swap_n")||/access_token=|code=/.test(location.hash+location.search)||/* la escena entera, una vez al día; después se entra por la totalidad */localStorage.getItem("lyricist-esc")===new Date().toDateString())gt.classList.add("tot")}catch(e){}
 /* Universo por capas: fondo lejano, nebulosa media, nebulosa cercana y polvo. Se dibuja una sola vez, a resolución
    completa, con la luz del eclipse, la lente que curva el espacio a su alrededor y el polvo estirado hacia fuera. Después
    la tarjeta gráfica se suelta y cada capa solo se acerca y se aleja según su distancia: lo mueve la pantalla, sin código. */
@@ -7078,8 +7080,8 @@ const say=txt=>{dtx=txt;ggr.textContent=txt;requestAnimationFrame(()=>requestAni
 say(rnd(T.gr[LI][band],'lyricist-gr',band));
 let keep=false;try{keep=localStorage.getItem(KEEP_KEY)==='true';keepChk.checked=keep}catch(e){}
 let fired=false,booted=false;
-const hideGate=()=>{gate.classList.add('gone');try{window.lyricSyncStart&&window.lyricSyncStart()}catch(e){}if(!fired){fired=true;setTimeout(()=>{try{window.afterGate&&window.afterGate()}catch(e){}},500)}};
-const showLogin=()=>{gate.classList.remove('gone','bye');gate.classList.add('show-login');const c=gate.querySelector('.gcore');if(c)c.scrollTop=0};
+const hideGate=()=>{try{if(!gate.classList.contains('tot'))localStorage.setItem('lyricist-esc',new Date().toDateString())}catch(e){}gate.classList.add('gone');try{window.lyricSyncStart&&window.lyricSyncStart()}catch(e){}if(!fired){fired=true;setTimeout(()=>{try{window.afterGate&&window.afterGate()}catch(e){}},500)}};
+const showLogin=()=>{try{localStorage.removeItem('lyricist-esc')}catch(e){}gate.classList.remove('gone','bye');gate.classList.add('show-login');const c=gate.querySelector('.gcore');if(c)c.scrollTop=0};
 const stored=()=>{try{const r=JSON.parse(localStorage.getItem(SBK)||'null');if(!r)return null;const s=r.user?r:(r.currentSession||r.session||null);return s&&(s.user||s.refresh_token||s.access_token)?s:null}catch(e){return null}};
 const clearGuest=()=>{try{localStorage.removeItem('lyricist-guest')}catch(e){}};
 const markExpired=()=>{try{sessionStorage.setItem('lyricist_expired','1')}catch(e){}};
@@ -7131,7 +7133,7 @@ async function boot(){
   let pre=null;try{if(session&&session.user&&typeof UID!=="undefined"&&UID===session.user.id&&window.lyricSyncPre)pre=window.lyricSyncPre()}catch(e){}
   try{await window.__gsP}catch(e){}
   await delay(Math.max(0,(gate.classList.contains('tot')?900:2800)-(Date.now()-(window.__gsT||t0))));
-  if(pre)try{await Promise.race([pre,delay(Math.max(0,5000-(Date.now()-t0)))])}catch(e){}
+  if(pre)try{await Promise.race([pre,delay(Math.max(0,(gate.classList.contains('tot')?3000:5000)-(Date.now()-t0)))])}catch(e){}
   booted=true;hideSpin();
   if(session){
     clearGuest();
