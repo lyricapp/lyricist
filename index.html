@@ -151,7 +151,7 @@
  pon=(e,k,v)=>{if(E.get(k)!==v){E.set(k,v);e.classList.toggle(k,v)}};
 const mira=()=>{const B=D.body;if(!B)return;let e=i("gate");pon(B,"h-gate",!!e&&!e.classList.contains("gone"));e=i("splash");pon(B,"h-spl",!!e&&!e.hidden);
  const o=ovc.length>0;pon(H,"h-ovc",o);e=i("modal");pon(H,"h-hoja",o||!!e&&!e.hidden);pon(B,"h-fscr",fs.length>0);pon(B,"h-tour",!!i("tour"));pon(B,"h-nbp",!!i("nbp"));
- pon(B,"h-xov",xi.length>0);e=i("drw");pon(B,"h-drw",!!e&&e.classList.contains("in"));const b=B.classList;pon(H,"h-edi",b.contains("edlock")||b.contains("kbo")||b.contains("lkb-on"));
+ pon(B,"h-xov",xi.length>0);pon(B,"h-pub",["pubv","publ","cxed","rted","chv"].some(n=>{const x=i(n);return !!x&&!x.hidden})||c("evov").length>0);e=i("drw");pon(B,"h-drw",!!e&&e.classList.contains("in"));const b=B.classList;pon(H,"h-edi",b.contains("edlock")||b.contains("kbo")||b.contains("lkb-on"));
  e=i("app");if(e){const k=stk.length?[...e.querySelectorAll(":scope>.stk .pnl:not([hidden])")]:[];pon(e,"h-pnl",k.length>0);pon(e,"h-pnl2",k.some(x=>x.id==="p-info"||x.id==="p-sheets"))}
  pon(H,"h-cved",!!i("cved"));pon(B,"h-pcc",pc.length>0);pon(H,"h-capa",!!(i("expv")||i("pubv")||i("chv"))||xo.length>0)};
 new MutationObserver(mira).observe(H,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden"]});mira()})()</script><meta name="color-scheme" content="dark light"><meta name="theme-color" content="#5d3419"><script>/* Color de la barra de estado según el tema guardado, antes de pintar nada */
