@@ -6836,7 +6836,10 @@ function kbTop(){const v=window.visualViewport,k=$("#lkb");let y=v?v.offsetTop+v
 /* en apaisado el teclado deja un hueco pequeño y el teléfono desplaza la vista: la ventana se ajusta siempre a ese hueco */
 const kbTumb=()=>{const v=window.visualViewport,a=document.activeElement,k=$("#lkb");return !!(HZ()&&v&&a&&a.id!=="ta"&&a.matches("input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]),textarea,[contenteditable]")&&(vFull()-v.height>90||k&&!k.hidden))};
 /* el campo en el que se escribe, dentro del hueco visible */
-function verCampo(){if(!kbTumb())return;const a=document.activeElement,v=window.visualViewport,y0=v.offsetTop+8,y1=kbTop()-8,q=a.getBoundingClientRect();let s=a.parentElement;
+function verCampo(){if(!kbTumb())return;const a=document.activeElement,v=window.visualViewport,y0=v.offsetTop+8,y1=kbTop()-8;let q=a.getBoundingClientRect(),s=a.parentElement;
+  /* si cabe, se ve también el botón que envía lo que se está escribiendo */
+  const pb=a.matches("textarea")&&a.parentElement.querySelector(":scope>.row .pri");if(pb&&pb.offsetWidth){const z=pb.getBoundingClientRect().bottom;if(z>q.bottom&&z-q.top<=y1-y0)q={top:q.top,bottom:z,height:z-q.top}}
+
   while(s&&s!==document.body&&!(s.scrollHeight>s.clientHeight+1&&/auto|scroll/.test(getComputedStyle(s).overflowY)))s=s.parentElement;if(!s||s===document.body)return;
   if(q.top<y0||q.height>y1-y0)s.scrollTop+=q.top-y0;else if(q.bottom>y1)s.scrollTop+=q.bottom-y1}
 function shKb(){const top=kbTop(),v=window.visualViewport,m=$("#modal"),tumb=kbTumb(),fit=(el,bot,s)=>{
@@ -6845,7 +6848,10 @@ function shKb(){const top=kbTop(),v=window.visualViewport,m=$("#modal"),tumb=kbT
     if(el.classList.contains("kbon")!==on){el.classList.toggle("kbon",on);const c=on&&tumb&&s.querySelector(".vcl:not(.vci)");if(c)requestAnimationFrame(()=>c.scrollTop=1e6)}
     const a=document.activeElement;if(on&&s.contains(a)&&s.scrollHeight>s.clientHeight+1){const r=a.getBoundingClientRect(),b=s.getBoundingClientRect(),d=r.bottom-b.bottom+16,u=r.top-b.top-16;if(d>0)s.scrollTop+=d;else if(u<0)s.scrollTop+=u}};
   const s=m&&!m.hidden&&!m.inert&&m.querySelector(":scope>.sheet");if(s)fit(m,m.getBoundingClientRect().bottom,s);
-  document.querySelectorAll(".ovc.in").forEach(o=>fit(o,o.offsetTop+o.offsetHeight+(parseFloat(getComputedStyle(o).bottom)||0),o));if(tumb)requestAnimationFrame(verCampo)}
+  document.querySelectorAll(".ovc.in").forEach(o=>fit(o,o.offsetTop+o.offsetHeight+(parseFloat(getComputedStyle(o).bottom)||0),o));
+  /* hojas a pantalla completa: mientras se escribe, sin cabecera y con el campo a la medida del hueco */
+  const ae=document.activeElement;document.querySelectorAll("#chv,#cxed,#rted,.xov:not(#cved,#mkv,#atril)").forEach(o=>{const on=tumb&&o.contains(ae);if(on){o.style.setProperty("--kbv",Math.round(top-(v?v.offsetTop:0))+"px");o.style.setProperty("--kbo",Math.max(0,Math.round(o.getBoundingClientRect().bottom-top))+"px")}if(o.classList.contains("kbon")!==on)o.classList.toggle("kbon",on)});
+  if(tumb)requestAnimationFrame(verCampo)}
 if(window.visualViewport){visualViewport.addEventListener("resize",shKb);visualViewport.addEventListener("scroll",shKb)}
 /* una sola regla para los dos teclados. soft: deslizando, cuando lo provoca un toque y no la escritura */
 function caretKeep(y0,soft){const ta=$("#ta"),bc=document.body.classList;if(!ta||!(bc.contains("kbo")||bc.contains("lkb-on"))||performance.now()<KB.go)return;
