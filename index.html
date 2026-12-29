@@ -14,14 +14,16 @@
     var MAX = 10, sent = 0, seen = {};
 
     function cut(s, n) { s = (s == null ? "" : String(s)); return s.length > n ? s.slice(0, n) : s; }
-    function noQuery(s) { s = cut(s, 500); var i = s.indexOf("?"); return i < 0 ? s : s.slice(0, i); }
+    /* ni consulta ni lo que va tras «#»: al entrar con Google, ahí viaja la llave de la sesión */
+    function noQuery(s) { return cut(String(s == null ? "" : s).split(/[?#]/)[0], 500); }
+    function limpia(s) { return String(s == null ? "" : s).replace(/(https?:\/\/[^\s?#)]*)[?#][^\s):]*/g, "$1").replace(/\beyJ[\w-]{8,}(\.[\w-]*)*/g, "*"); }
     function version() { try { return typeof VER === "string" ? cut(VER, 500) : null; } catch (e) { return null; } }
 
     function send(kind, message, source, line, col, stack) {
       try {
         if (sent >= MAX || typeof fetch !== "function") return;
         if (navigator.onLine === false) return; // sin conexión no puede llegar: no gasta uno de los envíos
-        message = cut(message, 500);
+        message = cut(limpia(message), 500);
         if (!message || message.indexOf("ResizeObserver loop") === 0) return;
         source = noQuery(source || "");
         var key = kind + "|" + message + "|" + source + "|" + line + "|" + col;
@@ -43,7 +45,7 @@
             source: source || null,
             line: (typeof line === "number" && line >= 0) ? line : null,
             col: (typeof col === "number" && col >= 0) ? col : null,
-            stack: stack ? cut(stack, 4000) : null,
+            stack: stack ? cut(limpia(stack), 4000) : null,
             page: noQuery((location.host || "") + (location.pathname || "")),
             user_agent: cut(navigator.userAgent || "", 500),
             app_version: version()
@@ -2912,6 +2914,8 @@ async function loadTrack(id,quiet,go){
   if(!ab){MISS.add(id);pUI();
     if(quiet){curId=null;if(S.last===id){S.last=null;save()}pUI();return}
     msgErr(t("gone"),()=>reUp(id),t("reup"));return}
+  /* con la red lenta, la app se ve antes de que lleguen todas sus piezas: el beat las espera */
+  if(document.readyState==="loading"){await new Promise(r=>document.addEventListener("DOMContentLoaded",r,{once:true}));if(curId!==id)return}
   MISS.delete(id);S.last=id;save();
   const l=cur();trRaw(ab,l);if(go&&TR.ok){bel.play().catch(()=>{})}
   if(l&&l.video){try{vurl=URL.createObjectURL(new Blob([ab.slice(0)],{type:l.mime||"video/mp4"}));vid.src=vurl;vid.hidden=false}catch(e){}}

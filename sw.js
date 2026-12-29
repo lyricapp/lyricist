@@ -1,9 +1,10 @@
-const C="lyricist-0.4.0-353";
+const C="lyricist-0.4.0-354";
 /* Archivos con versión en el nombre (fonts-v2.css, tex-…-v1.webp): su contenido no cambia nunca,
    así que se conservan al publicar. Si uno cambia, debe estrenar nombre (v2). */
 const F="lyricist-fijos",FIJO=/\/(fonts-v\d+\.css|tex-[a-z]+-v\d+\.webp|fcov\/[a-z0-9-]+-v\d+\.woff2)$/;
+const deCopia=new Set();
 const wait=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("t")),ms))]);
-self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.allSettled(["./","./index.html","./improvements.css","./teclado.css","./teclado.js","./tacto.js","./barra.js","./lectura.js","./graba.js","./taller.js","./dsp.js","./cabina.js","./clip.js","./prim.js","./voznota.js","./productor.css","./productor.js","./eco.css","./eco.js","./banner.css","./banner.js","./equipo.css","./equipo.js","./letra.js","./letra.css","./comenta.js","./llamada.js","./ideas.js","./ideas.css","./avisos.js","./tono.js","./tex-vidriocanto-v3.webp","./tex-vidriofino-v1.webp","./avisos.css","./ventas.js","./ventas.css","./comenta.css","./llamada.css","./strikes.css","./strikes.js","./guia.css","./guia.js","./detecta.js","./iconos.js","./afina.js","./inclina.js","./manifest.webmanifest","./mp3enc.js","./umami-loader.js","./que-es-lyricist.html","./icon-192.PNG","./icon-512.PNG"].map(u=>c.add(u)))).then(()=>caches.open(F)).then(c=>c.match("./fonts-v2.css").then(m=>m||c.add("./fonts-v2.css"))).catch(()=>{}))});
+self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.allSettled(["./index.html","./improvements.css","./teclado.css","./teclado.js","./tacto.js","./barra.js","./lectura.js","./graba.js","./taller.js","./dsp.js","./cabina.js","./clip.js","./prim.js","./voznota.js","./productor.css","./productor.js","./eco.css","./eco.js","./banner.css","./banner.js","./equipo.css","./equipo.js","./letra.js","./letra.css","./comenta.js","./llamada.js","./ideas.js","./ideas.css","./avisos.js","./tono.js","./tex-vidriocanto-v3.webp","./tex-vidriofino-v1.webp","./avisos.css","./ventas.js","./ventas.css","./comenta.css","./llamada.css","./strikes.css","./strikes.js","./guia.css","./guia.js","./detecta.js","./iconos.js","./afina.js","./inclina.js","./manifest.webmanifest","./mp3enc.js","./umami-loader.js","./que-es-lyricist.html","./icon-192.PNG","./icon-512.PNG"].map(u=>c.add(u)))).then(()=>caches.open(F)).then(c=>c.match("./fonts-v2.css").then(m=>m||c.add("./fonts-v2.css"))).catch(()=>{}))});
 /* Al activar una versión nueva solo se retiran las cachés antiguas de
    Lyricist. Los datos del usuario (IndexedDB y localStorage) no se tocan
    nunca: una actualización no debe perder audios ni canciones. */
@@ -21,7 +22,18 @@ self.addEventListener("fetch",e=>{
      dirección: si se guardaran como index.html, al abrir la app sin conexión
      podría servirse la página de privacidad en lugar de Lyricist. */
   const appNav=r.mode==="navigate"&&(u.pathname==="/"||/\/index\.html$/.test(u.pathname));
-  e.respondWith(wait(fetch(r,{cache:"no-cache"}),3500).then(res=>{if(res&&res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(appNav?"./index.html":r,cp))}return res}).catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||(appNav?caches.match("./index.html"):Response.error()))));
+  /* Lo último de la red. Si tarda más de 3,5 s se abre la copia guardada; si no hay copia, se sigue esperando:
+     una red lenta no es un fallo, y dar el archivo por perdido dejaba la app a medias. Lo que llega tarde se guarda. */
+  const red=fetch(r,{cache:"no-cache"}).then(res=>{if(res&&res.status===200){const cp=res.clone();e.waitUntil(caches.open(C).then(c=>c.put(appNav?"./index.html":r,cp)).catch(()=>{}))}return res});
+  const copia=()=>appNav?caches.match("./index.html"):caches.match(r,{ignoreSearch:true});
+  e.waitUntil(red.catch(()=>{}));
+  e.respondWith((async()=>{
+    /* si la página salió de la copia, sus piezas también: así nunca se mezclan dos versiones */
+    if(!appNav&&deCopia.has(e.clientId)){const m=await copia();if(m)return m}
+    try{const res=await wait(red,3500);if(res.status<500)return res}catch(_){}
+    const m=await copia();if(m&&appNav&&e.resultingClientId){if(deCopia.size>20)deCopia.clear();deCopia.add(e.resultingClientId)}
+    return m||red;
+  })());
 });
 /* Notificaciones push: muestra el aviso y, al tocarlo, abre Lyricist en la
    pantalla del evento (enlace profundo ./#n=... que la app enruta al abrir). */
