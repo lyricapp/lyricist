@@ -25,7 +25,9 @@ html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f)
 .eqop summary small{color:var(--mut);font-weight:400;margin-inline-start:auto}.eqop summary .i{width:16px;height:16px;transition:transform .25s ease}.eqop[open] summary .i{transform:rotate(180deg)}.eqop[open] summary small{visibility:hidden}
 html .adform textarea.nt{height:96px;min-height:96px}.adform>.row:last-child{justify-content:space-between}
 /* las tres pestañas, siempre en una fila */
-html:root[data-theme] body:not(#_a):not(#_b) .stseg.eqtb{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
-html:root[data-theme] body:not(#_a):not(#_b) .stseg.eqtb>button{padding-inline:4px!important;min-width:0!important;width:auto!important;gap:5px}
+html:root[data-theme] body:not(#_a):not(#_b) .stseg.eqtb{display:grid!important;grid-template-columns:repeat(3,minmax(max-content,1fr))!important}
+/* en pantallas estrechas ninguna palabra se sale de su pestaña */
+@media (max-width:360px){.stseg.eqtb>button span{font-size:.78rem}}
+html:root[data-theme] body:not(#_a):not(#_b) .stseg.eqtb>button{padding-inline:8px!important;min-width:0!important;width:auto!important;gap:5px}
 .eqtb span{white-space:nowrap}
 [dir=rtl] .eqab b{text-align:right}
