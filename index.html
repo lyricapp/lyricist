@@ -2700,6 +2700,7 @@ async function adel(k){
    Lo usan «borrar datos del dispositivo» y el borrado de cuenta; antes
    solo se limpiaba la base con el nombre de la sesión (IDN), así que los
    audios de la base canónica sobrevivían en el móvil. */
+let acctB=0;/* borrado de cuenta en marcha */
 async function clearAudDBs(){
   const names=new Set([AUD_DB,IDN,"cuaderno","lyricist-letras"]);
   try{if(indexedDB.databases){const all=await indexedDB.databases();all.forEach(x=>{if(x&&x.name&&x.name.indexOf("cuaderno")===0)names.add(x.name)})}}catch(e){}
@@ -3843,7 +3844,7 @@ function trophiesV(){
     const v=b.dataset.tex;
     if(!pro)return;
     texSet(v);
-    try{const cc=PUBC.get(slug(S.artist.handle));if(cc&&cc.p){cc.p.trophies=Object.assign({},cc.p.trophies,{tex:v});cc.t=Date.now()}}catch(e){}
+    try{const cc=window.pubCopia&&pubCopia(S.artist.handle);if(cc&&cc.p){cc.p.trophies=Object.assign({},cc.p.trophies,{tex:v});cc.t=Date.now()}}catch(e){}
     if(window.lyricPublish)window.lyricPublish(true);
   }));
 }
@@ -3930,7 +3931,7 @@ function artistV(){
   <div class="pfg">${acc("me","lock","oDat",`${GUEST&&window.idFields?idFields():""}${f("email","email","email","email")}${f("phone","phone","tel","tel")}${f("contact","contact")}${String(a.social||"").trim()?f("social","social"):""}${String(a.country||"").trim()?f("country","country","text","country-name"):""}<label class="fl">${t("bio")}<textarea class="nt" data-i="art:bio">${esc(a.bio||"")}</textarea>${window.pfHint?pfHint("bio"):""}</label>`,a.email||(window.pfTx?pfTx("oDatS"):""))}
 ${acc("pl","star","plan",`${window.planFila?planFila():""}<p class="mut">${pro?gbx("pro1"):t("planFreeTxt")}</p><div class="row">${pro?"":`<button class="pri" data-a="upsell">${t("upsell")}</button>`}<button class="pill" data-a="managesub">${t("manageSub")}</button><button class="pill" data-a="restorebuy">${t("restoreBuy")}</button></div><p class="mut">${t("payNote")}</p>`,t(pro?"planPro":"planFree"))}
   ${""&&acc("bi","file","billing",`${f("b_name","billName","text","name")}${f("b_tax","taxId")}${f("b_addr","address","text","street-address")}${f("b_city","city","text","address-level2")}${f("b_zip","zip","text","postal-code")}<p class="mut">${t("billNote")}</p>`,a.b_name||"")}
-  ${acc("pv","disk","privacy",`<p class="mut">${t("local")}</p><div class="row"><button class="pill" data-a="bk">${ic("down")}${t("backupAll")}</button><button class="pill dgr${V.cf==="wipe"?" on":""}" data-a="wipe">${ic("trash")}${V.cf==="wipe"?t("wipeSure"):t("wipe")}</button></div>${window.pubDel?pubDel():""}${UID&&NSX!==":guest"?`<div class="row" style="margin-top:10px"><button class="pill" data-a="blklist">${ic("ban")}${t("blkList")}</button></div><p class="mut" style="margin-top:10px">${t("acctDelNote")}</p><div class="row"><button class="pill dgr${V.cf==="acctdel"?" on":""}" data-a="acctdel">${ic("trash")}${V.cf==="acctdel"?t("acctDelSure"):t("acctDel")}</button></div>`:""}`,"")}</div>`;
+  ${acc("pv","disk","privacy",`<p class="mut">${t("local")}</p><div class="row"><button class="pill" data-a="bk">${ic("down")}${t("backupAll")}</button><button class="pill dgr${V.cf==="wipe"?" on":""}" data-a="wipe">${ic("trash")}${V.cf==="wipe"?t("wipeSure"):t("wipe")}</button></div>${window.pubDel?pubDel():""}${UID&&NSX!==":guest"?`<div class="row" style="margin-top:10px"><button class="pill" data-a="blklist">${ic("ban")}${t("blkList")}</button></div><p class="mut" style="margin-top:10px">${t("acctDelNote")}</p><div class="row"><button class="pill dgr${V.cf==="acctdel"?" on":""}" data-a="acctdel"${acctB?" disabled":""}>${ic("trash")}${V.cf==="acctdel"?t("acctDelSure"):t("acctDel")}</button></div>`:""}`,"")}</div>`;
   document.querySelectorAll("details.acc").forEach(d=>d.addEventListener("toggle",()=>{if(!d.isConnected)return;if(d.open){V.aacc=d.dataset.k;document.querySelectorAll("details.acc").forEach(o=>{if(o!==d&&o.open)o.open=false})}else if(V.aacc===d.dataset.k)V.aacc=null}));
   /* un bloque con solo «Mis trofeos» (oyentes) va sin caja: se anota aquí y no con :has(), que rehacía la página a cada detalle */
   document.querySelectorAll("#app>.pfg").forEach(e=>e.classList.toggle("solo",e.childElementCount<2));
@@ -6554,33 +6555,18 @@ const A={
   restorebuy:()=>msg(t("noBuys")),
   managesub:()=>{const u=/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&!/Android/.test(navigator.userAgent)?"https://apps.apple.com/account/subscriptions":"https://play.google.com/store/account/subscriptions";try{window.open(u,"_blank")}catch(e){}},
   wipe:async()=>{if(V.cf!=="wipe"){V.cf="wipe";render();return}try{await clearAudDBs()}catch(e){}try{localStorage.clear()}catch(e){}location.reload()},
-acctdel:async()=>{if(V.cf!=="acctdel"){V.cf="acctdel";render();clearTimeout(A.acctdel.t);A.acctdel.t=setTimeout(()=>{if(V.cf==="acctdel"){V.cf=null;render()}},8000);return}V.cf=null;if(!navigator.onLine||!cli()||!UID||NSX===":guest"){msg(t("needConn"));render();return}
-try{const c=cli(),me=UID;
-try{const r=await c.from("collabs").select("audio_path,voice_path").eq("user_id",me);const ps=(r.data||[]).flatMap(x=>[x.audio_path,x.voice_path].filter(Boolean));if(ps.length)await c.storage.from("collab").remove(ps)}catch(e){}
-try{const r=await c.from("beats").select("path").eq("user_id",me);const ps=(r.data||[]).map(x=>x.path).filter(Boolean);if(ps.length)await c.storage.from("beats").remove(ps)}catch(e){}
-for(const b of ["collab","beats","audios","portadas"]){try{const l=await c.storage.from(b).list(me,{limit:1000});const ps=(l.data||[]).map(x=>me+"/"+x.name);if(ps.length)await c.storage.from(b).remove(ps)}catch(e){}}
-const del=async(t,col)=>{try{await c.from(t).delete().eq(col,me)}catch(e){}};
-await del("collab_joins","user_id");await del("collabs","user_id");await del("beats","user_id");
-await del("push_subscriptions","user_id");await del("public_songs","user_id");await del("private_collabs","owner_id");await del("collections","user_id");await del("collection_items","song_user");
-await del("chains","user_id");await del("chain_verses","user_id");await del("challenge_entries","user_id");await del("challenge_trophies","user_id");await del("word_bars","user_id");
-try{await c.from("duels").delete().eq("challenger",me).eq("status","pending")}catch(e){}
-await del("duel_bars","user_id");await del("duel_votes","voter");
-await del("follows","follower");await del("follows","followee");
-await del("reactions","user_id");await del("reactions","target_user");
-await del("notices","user_id");await del("notices","from_user");
-await del("opinion_requests","user_id");await del("opinion_notes","user_id");
-await del("reports","reporter");await del("feedback","user_id");await del("songs","user_id");
-await del("beat_uses","user_id");await del("push_sends","sender");await del("push_sends","recipient");
-await del("collection_items","coll_owner");await del("entitlements","user_id");
-await del("profiles","user_id");await del("user_data","user_id");
-/* Borrado completo en el servidor: limpia lo que el cliente no puede tocar
-   y elimina también el registro de acceso. Si la función no respondiera,
-   los datos ya están borrados y queda la vía por correo de la política. */
-try{await c.functions.invoke("delete-account")}catch(e){}
-}catch(e){}
+acctdel:async()=>{if(V.cf!=="acctdel"){V.cf="acctdel";render();clearTimeout(A.acctdel.t);A.acctdel.t=setTimeout(()=>{if(V.cf==="acctdel"){V.cf=null;render()}},8000);return}V.cf=null;if(acctB)return;if(!navigator.onLine||!window.lyricSB||!UID||NSX===":guest"){msg(t("needConn"));render();return}
+/* Lo borra todo el servidor (datos, archivos y registro de acceso) en una sola llamada. Este dispositivo solo se limpia cuando
+   el servidor lo confirma; si la respuesta se pierde por el camino, se le pregunta si la cuenta sigue existiendo. */
+acctB=1;render();const X=["Borrando tu cuenta…|Deleting your account…|正在删除你的账户…|جارٍ حذف حسابك…|Menghapus akunmu…|Suppression de ton compte…","No se ha podido confirmar el borrado. En este dispositivo no se ha borrado nada. Prueba otra vez.|We couldn’t confirm the deletion. Nothing was deleted on this device. Try again.|无法确认删除。此设备上未删除任何内容。请重试。|تعذّر تأكيد الحذف. لم يُحذف شيء من هذا الجهاز. حاول مجددًا.|Penghapusan belum bisa dipastikan. Tidak ada yang dihapus di perangkat ini. Coba lagi.|Suppression non confirmée. Rien n’a été supprimé sur cet appareil. Réessaie."].map(x=>{const a=x.split("|");return a[S.lang|0]||a[0]});
+msgProg(X[0]);let ya=false;const c=window.lyricSB,tope=(p,ms)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error("tope")),ms))]);
+try{const r=await tope(c.functions.invoke("delete-account"),9e4);ya=!!(r&&!r.error&&r.data&&r.data.ok)}catch(e){}
+if(!ya)try{const r=await tope(c.auth.getUser(),15e3);ya=!!(r&&r.error&&r.error.code==="user_not_found")}catch(e){}
+if(!ya){acctB=0;msgErr(X[1]);render();return}
 try{await clearAudDBs()}catch(e){}
 try{localStorage.clear()}catch(e){}
-try{if(window.lyricSB)await window.lyricSB.auth.signOut()}catch(e){}
+try{await tope(c.auth.signOut({scope:"local"}),4e3)}catch(e){}
+try{localStorage.clear()}catch(e){}
 location.reload()},
   tab:(id,v)=>{V.dfrom=false;if(v===V.name&&!V.menu&&((v==="settings"&&!V.sset)||(v==="web"&&!V.lf&&!V.stats&&!V.learn&&!V.alf)||(v!=="settings"&&v!=="web"))){scrollTo({top:0,behavior:RMQ.matches?"auto":"smooth"});return}if(v==="settings")V.sset=null;if(v==="web")V.learn=false;if(v==="web")V.stats=false;if(v==="artist"&&V.name!=="artist"){V.pfrom=V.name;if(V.aacc==="pb")V.aacc=null}if(v==="web")V.lf=null;V.name=v;V.menu=false;render();scrollTo(0,0)},
   fold:(id,v)=>{V.q="";V.folder=v;V.menu=false;render()},
@@ -7086,7 +7072,8 @@ if(S.last&&S.lib.some(l=>l.id===S.last)){const id=S.last;
 aget("cover-img").then(o=>o&&o.ab?csetImg(new Blob([o.ab],{type:o.type})).then(()=>cshow()):0).catch(()=>{});
 </script>
 <script>(function(){
-const SUPABASE_URL='https://rzlyaklxfxfuwuocfemr.supabase.co',SUPABASE_KEY='sb_publishable_acmN9ncqKat1bEBT7CGMzg_Drq7jVkr',KEEP_KEY='lyricist_keep_session',ALIVE_KEY='lyricist_tab_alive';
+window.SB_URL='https://rzlyaklxfxfuwuocfemr.supabase.co';/* la usan también los carteles de los eventos */
+const SUPABASE_URL=window.SB_URL,SUPABASE_KEY='sb_publishable_acmN9ncqKat1bEBT7CGMzg_Drq7jVkr',KEEP_KEY='lyricist_keep_session',ALIVE_KEY='lyricist_tab_alive';
 const gate=document.getElementById('gate'),keepChk=document.getElementById('keep'),googleBtn=document.getElementById('googleBtn'),ggr=document.getElementById('ggr');
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 const LI=typeof L==="number"?L:0;
@@ -8720,7 +8707,7 @@ function pubExtraHTML(p,ents,ctr,col,relt,nl){
     return `<button class="card glass pubsc prt" data-ri="${i}"><span class="sh"><span class="tile" style="background:${col}2e;color:${col}">${icn("flame")}</span><span class="sm1"><span class="sttl">${E(e.title||(e.challenges&&e.challenges.title)||"")}</span><span class="mut">${E(px2("rtTro"))} · ${E((e.challenges&&e.challenges.title)||"")}</span></span></span>${prev.length?`<span class="pubprev">${prev.map(E).join("<br>")}</span>`:""}</button>`}).join(""):nada(nl.e,"rtEmpty")}</div></details>`;
   return vit+tro+rts;
 }
-const PUBC=new Map();
+const PUBC=new Map();window.pubCopia=h=>PUBC.get(slug(h));
 /* Carga del perfil público: la raíz de la lentitud era esperar en serie
    perfil, bloqueos, ciudad, canciones, retos y colaboraciones antes de
    pintar nada. Ahora: (1) si hay copia en memoria se pinta al instante
@@ -12135,7 +12122,7 @@ const pIos=()=>{try{return instKind()==="ios"}catch(e){return /iphone|ipad|ipod/
 const pStand=()=>{try{return isStandalone()}catch(e){return false}};
 const pSup=()=>("serviceWorker" in navigator)&&("PushManager" in window)&&("Notification" in window);
 const pSigned=()=>typeof UID!=="undefined"&&!!UID&&(typeof NSX==="undefined"||NSX!==":guest");
-const pCli=()=>{try{return cli()}catch(e){return window.lyricSB||null}};
+const pCli=()=>window.lyricSB||null;
 window.pushMe=()=>{try{const a=S.artist||{};return String(a.handle||"").toLowerCase().replace(/^@/,"").replace(/[^a-z0-9._-]/g,"").slice(0,30)}catch(e){return ""}};
 const u8=b64=>{const pad="=".repeat((4-(b64.length%4))%4);const raw=atob((b64+pad).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(raw,c=>c.charCodeAt(0))};
 
@@ -13592,7 +13579,7 @@ try{Object.assign(A,{evcountry:()=>evOpenCountry()})}catch(e){}
    ese país, primero los de tu ciudad. Un fallo al pedir eventos
    nunca rompe ni retrasa las secciones de artistas. */
 const evNrm=v=>String(v||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
-const evImgUrl=p=>/^[0-9a-f-]{36}\/[A-Za-z0-9_-]{8,64}\.(jpg|png|webp)$/.test(String(p||""))?SUPABASE_URL+"/storage/v1/object/public/eventos/"+p:"";
+const evImgUrl=p=>/^[0-9a-f-]{36}\/[A-Za-z0-9_-]{8,64}\.(jpg|png|webp)$/.test(String(p||""))?window.SB_URL+"/storage/v1/object/public/eventos/"+p:"";
 /* Dos zonas, imagen distinta en cada una: cartel e imagen de
    fondo. Si una está vacía adopta la otra en blur. */
 function evImgs(ev){

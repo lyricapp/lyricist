@@ -39,12 +39,13 @@ async function del(table: string, column: string, uid: string, fails: string[]):
 }
 
 // Borra todos los archivos de la carpeta del usuario en un contenedor,
-// paginando el listado (1000 por página) hasta agotarlo.
+// de 1000 en 1000. Siempre se pide la primera página: lo ya borrado deja
+// de salir, y avanzar la página se saltaría archivos.
 async function delBucket(bucket: string, uid: string, fails: string[]): Promise<void> {
-  for (let offset = 0; ; offset += 1000) {
+  for (let vuelta = 0; vuelta < 100; vuelta++) {
     const { data: files, error: listErr } = await admin.storage
       .from(bucket)
-      .list(uid, { limit: 1000, offset });
+      .list(uid, { limit: 1000 });
     if (listErr) { fails.push(`storage.${bucket}.list`); return; }
     const paths = (files ?? []).map((f) => `${uid}/${f.name}`);
     if (!paths.length) return;
@@ -52,6 +53,7 @@ async function delBucket(bucket: string, uid: string, fails: string[]): Promise<
     if (error) { fails.push(`storage.${bucket}`); return; }
     if (paths.length < 1000) return;
   }
+  fails.push(`storage.${bucket}.resto`);
 }
 
 // Borrado en R2: los beats del usuario viven en library/, published/ y
@@ -216,8 +218,11 @@ Deno.serve(async (req) => {
     .eq("challenger", uid).eq("status", "pending");
   if (duelErr) fails.push("duels.challenger");
 
-  // Por último, el registro de acceso. Si esto falla, los datos ya están
-  // borrados y el usuario puede pedir el resto por correo (30 días).
+  // Si algo no se pudo borrar, la cuenta sigue viva para poder repetirlo:
+  // sin registro de acceso nadie podría volver a pedir lo que quedó.
+  if (fails.length) return json({ ok: false, stage: "data", fails }, 500);
+
+  // Por último, el registro de acceso, que arrastra lo que quede ligado a él.
   const { error: authErr } = await admin.auth.admin.deleteUser(uid);
   if (authErr) return json({ ok: false, stage: "auth", fails }, 500);
 

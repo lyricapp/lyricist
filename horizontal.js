@@ -23,8 +23,8 @@ const apa=()=>{const q=HZ()&&V.name==="song"&&/^(style|tags|rhyme|sheets)$/.test
 {const p0=A.pn;A.pn=function(){const r=p0.apply(this,arguments);apa();return r};const r0=render;render=function(){const r=r0.apply(this,arguments);apa();return r}}
 /* girar: barra, reproductor y cabecera cambian de sitio juntos, con un fundido corto; la hoja no pierde el verso por el que iba */
 const gira=()=>{const tw=document.querySelector(".paper .tw"),k=tw&&tw.scrollHeight>tw.clientHeight?tw.scrollTop/(tw.scrollHeight-tw.clientHeight):null;
-  try{bar()}catch(e){}try{fit()}catch(e){}try{placeLit()}catch(e){}apa();dispatchEvent(new Event("resize"));
-  requestAnimationFrame(()=>{try{fit();placeLit()}catch(e){}if(k!=null&&tw.isConnected)tw.scrollTop=k*(tw.scrollHeight-tw.clientHeight)});
+  try{bar()}catch(e){}try{fit()}catch(e){}apa();dispatchEvent(new Event("resize"));
+  requestAnimationFrame(()=>{try{fit()}catch(e){}if(k!=null&&tw.isConnected)tw.scrollTop=k*(tw.scrollHeight-tw.clientHeight)});
   if(!RMQ.matches)["#bar","#player","#app"].forEach(q=>{const e=document.querySelector(q);if(e&&e.animate)e.animate([{opacity:0},{opacity:1}],{duration:260,easing:"ease-out"})})};
 HZQ.addEventListener?HZQ.addEventListener("change",gira):HZQ.addListener(gira);
 let ex="";new MutationObserver(()=>{const e=B.classList.contains("exon")+"|"+B.classList.contains("pmod")+"|"+B.classList.contains("xpov");if(e===ex)return;ex=e;if(HZ())fit()}).observe(B,{attributes:true,attributeFilter:["class"]});
