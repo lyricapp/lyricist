@@ -5806,7 +5806,7 @@ let velT=null;
 addEventListener("pointerdown",e=>{velT=e.target},true);
 addEventListener("click",e=>{const t=e.target;if(t!==velT||!t.matches||!t.matches("html,body,#app,#vovc"))return;
   const h=hojaTop();
-  if(h){if(t!==document.documentElement||[...h.querySelectorAll("textarea,input:not([type=checkbox]):not([type=radio]):not([type=hidden])")].some(x=>x.value))return;
+  if(h){if(t.id!=="vovc"||[...h.querySelectorAll("textarea,input:not([type=checkbox]):not([type=radio]):not([type=hidden])")].some(x=>x.value))return;
     e.stopPropagation();const x=h.querySelector(".ovh .ib,#vupl");if(x)x.click();return}
   if(typeof V!=="undefined"&&V.name==="song"&&V.pn&&!V.modal){const k=document.querySelector("#app>.stk");if(k&&e.clientY>k.getBoundingClientRect().top){e.stopPropagation();A.pn(0,V.pn)}}},true);
 function slSync(){
