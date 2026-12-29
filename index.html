@@ -5786,6 +5786,8 @@ function slAnyOpen(){
    Estructura y Texto la letra sigue viva, porque esos paneles trabajan sobre ella). Las hojas
    .ovc llevan su velo, siempre justo por debajo de ellas. */
 const FON=new Set();
+/* el velo de las hojas vive junto a ellas: con una canción abierta el cuerpo de la página es una capa aparte, y un velo fuera de él las tapaba */
+{const v=document.createElement("div");v.id="vovc";v.setAttribute("aria-hidden","true");document.body.append(v)}
 const hojaTop=()=>[...document.querySelectorAll(".ovc.in")].filter(e=>!e.inert).pop();
 function fondo(){
   const app=document.getElementById("app"),k=app&&app.querySelector(":scope>.stk>.pnl:not([hidden])"),want=new Set(),a=document.activeElement;
@@ -5802,7 +5804,7 @@ function fondo(){
 /* tocar fuera cierra lo desplegado y nada más; una hoja con algo ya escrito no se cierra sola */
 let velT=null;
 addEventListener("pointerdown",e=>{velT=e.target},true);
-addEventListener("click",e=>{const t=e.target;if(t!==velT||!t.matches||!t.matches("html,body,#app"))return;
+addEventListener("click",e=>{const t=e.target;if(t!==velT||!t.matches||!t.matches("html,body,#app,#vovc"))return;
   const h=hojaTop();
   if(h){if(t!==document.documentElement||[...h.querySelectorAll("textarea,input:not([type=checkbox]):not([type=radio]):not([type=hidden])")].some(x=>x.value))return;
     e.stopPropagation();const x=h.querySelector(".ovh .ib,#vupl");if(x)x.click();return}
@@ -6831,13 +6833,19 @@ function kbTop(){const v=window.visualViewport,k=$("#lkb");let y=v?v.offsetTop+v
   if(k&&!k.hidden){const r=k.getBoundingClientRect(),m=getComputedStyle(k).transform;y=Math.min(y,r.top-(m&&m!=="none"?new DOMMatrix(m).m42:0))}return y}
 /* las ventanas que suben desde abajo se posan sobre el teclado que haya. Se mide dónde acaba la capa y
    dónde empieza el teclado, así vale igual en Safari, instalada y con cualquiera de los dos */
-function shKb(){const top=kbTop(),v=window.visualViewport,m=$("#modal"),fit=(el,bot,s)=>{
-    const k=Math.round(bot-top),on=k>150;
+/* en apaisado el teclado deja un hueco pequeño y el teléfono desplaza la vista: la ventana se ajusta siempre a ese hueco */
+const kbTumb=()=>{const v=window.visualViewport,a=document.activeElement,k=$("#lkb");return !!(HZ()&&v&&a&&a.id!=="ta"&&a.matches("input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]),textarea,[contenteditable]")&&(vFull()-v.height>90||k&&!k.hidden))};
+/* el campo en el que se escribe, dentro del hueco visible */
+function verCampo(){if(!kbTumb())return;const a=document.activeElement,v=window.visualViewport,y0=v.offsetTop+8,y1=kbTop()-8,q=a.getBoundingClientRect();let s=a.parentElement;
+  while(s&&s!==document.body&&!(s.scrollHeight>s.clientHeight+1&&/auto|scroll/.test(getComputedStyle(s).overflowY)))s=s.parentElement;if(!s||s===document.body)return;
+  if(q.top<y0||q.height>y1-y0)s.scrollTop+=q.top-y0;else if(q.bottom>y1)s.scrollTop+=q.bottom-y1}
+function shKb(){const top=kbTop(),v=window.visualViewport,m=$("#modal"),tumb=kbTumb(),fit=(el,bot,s)=>{
+    const k=Math.round(bot-top),on=k>150||tumb&&k>-6;
     if(on){el.style.setProperty("--kbo",k+"px");el.style.setProperty("--kbv",Math.round(top-(v?v.offsetTop:0))+"px")}
-    if(el.classList.contains("kbon")!==on)el.classList.toggle("kbon",on);
+    if(el.classList.contains("kbon")!==on){el.classList.toggle("kbon",on);const c=on&&tumb&&s.querySelector(".vcl:not(.vci)");if(c)requestAnimationFrame(()=>c.scrollTop=1e6)}
     const a=document.activeElement;if(on&&s.contains(a)&&s.scrollHeight>s.clientHeight+1){const r=a.getBoundingClientRect(),b=s.getBoundingClientRect(),d=r.bottom-b.bottom+16,u=r.top-b.top-16;if(d>0)s.scrollTop+=d;else if(u<0)s.scrollTop+=u}};
   const s=m&&!m.hidden&&!m.inert&&m.querySelector(":scope>.sheet");if(s)fit(m,m.getBoundingClientRect().bottom,s);
-  document.querySelectorAll(".ovc.in").forEach(o=>fit(o,o.offsetTop+o.offsetHeight+(parseFloat(getComputedStyle(o).bottom)||0),o))}
+  document.querySelectorAll(".ovc.in").forEach(o=>fit(o,o.offsetTop+o.offsetHeight+(parseFloat(getComputedStyle(o).bottom)||0),o));if(tumb)requestAnimationFrame(verCampo)}
 if(window.visualViewport){visualViewport.addEventListener("resize",shKb);visualViewport.addEventListener("scroll",shKb)}
 /* una sola regla para los dos teclados. soft: deslizando, cuando lo provoca un toque y no la escritura */
 function caretKeep(y0,soft){const ta=$("#ta"),bc=document.body.classList;if(!ta||!(bc.contains("kbo")||bc.contains("lkb-on"))||performance.now()<KB.go)return;
