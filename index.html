@@ -114,8 +114,15 @@
         if (!url) return;
         var hostPath = url;
         try { var u = new URL(url); hostPath = u.host + u.pathname; } catch (x) {}
-        if (/(^|\.)umami\.is\//.test(hostPath)) return; // la estadística frenada por un bloqueador de anuncios no es un fallo de la app
+        if (/(^|\.)umami\.is\/|\/umami-loader\.js$/.test(hostPath)) return; // la estadística frenada por un bloqueador de anuncios no es un fallo de la app
         send("error", "resource:" + tag.toLowerCase(), hostPath, null, null, "");
+        /* Una pieza propia que no llega al arrancar deja la app a medias: se vuelve a cargar sola, una vez cada
+           10 minutos como mucho, y nunca si ya hay algo escribiéndose. */
+        var ae = document.activeElement;
+        if (new URL(url).origin === location.origin && document.readyState !== "complete" && !document.getElementById("ta") && !(ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName))) {
+          var k = "lyr-pieza", z = +sessionStorage.getItem(k) || 0;
+          if (Date.now() - z > 6e5) { sessionStorage.setItem(k, Date.now()); setTimeout(function () { location.reload(); }, 900); }
+        }
       } catch (x) {}
     }, true);
 
@@ -2748,6 +2755,8 @@ const applyEq=()=>{if(ctx)[lo,mi,hi].forEach((n,i)=>n.gain.value=S.eq[i]);trLive
 function volOut(){if(vgn)vgn.gain.setTargetAtTime(volM?0:volG,ctx.currentTime,.02);bel.muted=volM||!!src&&!!src._on;if(VOLOK)bel.volume=volG}
 function setVol(g,m){volM=m||g<=0;if(g>0)volG=g;volOut();if(!VOLOK)trLive()}
 /* qué versión toca: "" es el archivo original, sin tocar */
+/* si taller.js no hubiera llegado, el beat suena en su tono original */
+window.tnDe=window.tnDe||(()=>0);
 const trKey=()=>{const eq=S.eq.some(v=>+v),g=VOLOK?1:+volG.toFixed(3),d=dur(),reps=loop&&d&&d<90?Math.ceil(180/d):1;return !buf||(TR.ok&&!eq&&g===1&&reps===1&&!tnDe(curId))?"":JSON.stringify([curId,S.eq,g,reps,tnDe(curId)])};
 const trSoon=()=>{clearTimeout(TR.tm);TR.tm=setTimeout(trSync,live?600:160)};
 /* algo cambia: lo que se estuviera preparando ya no vale */
@@ -2940,7 +2949,7 @@ async function loadTrack(id,quiet,go){
   MISS.delete(id);S.last=id;save();
   const l=cur();trRaw(ab,l);if(go&&TR.ok){bel.play().catch(()=>{})}
   if(l&&l.video){try{vurl=URL.createObjectURL(new Blob([ab.slice(0)],{type:l.mime||"video/mp4"}));vid.src=vurl;vid.hidden=false}catch(e){}}
-  try{const b0=await decAudio(ab),b=window.tnBuf?await tnBuf(id,b0):b0;if(curId===id){buf=b;peaks=mkPeaks(b);const sv=pposAll()[id];if(sv>1&&sv<b.duration-1&&!go)pos=sv;if(go){if(!bel.paused)pos=natNow();start()}else trSync();setTimeout(()=>{if(curId===id)dtRevisa(l,ab,b0)},1500);if(window.tnPinta)tnPinta()}}catch(e){bel.pause();msgErr(t("badfmt"),null,null,t("badfmtHint"))}
+  try{const b0=await decAudio(ab),b=window.tnBuf?await tnBuf(id,b0):b0;if(curId===id){buf=b;peaks=mkPeaks(b);const sv=pposAll()[id];if(sv>1&&sv<b.duration-1&&!go)pos=sv;if(go){if(!bel.paused)pos=natNow();start()}else trSync();setTimeout(()=>{if(curId===id&&window.dtRevisa)dtRevisa(l,ab,b0)},1500);if(window.tnPinta)tnPinta()}}catch(e){bel.pause();msgErr(t("badfmt"),null,null,t("badfmtHint"))}
   pUI();fit();
 }
 
@@ -9130,6 +9139,7 @@ rx_touch:["sintió tu verso","was touched by your line","被你的歌词打动",
 rx_fire:["le dio fuego a tu verso","gave your line fire","为你的歌词点火","أشعل بيتك","memberi api pada baitmu","a mis le feu à ton vers"],
 rx_same:["se identifica con tu verso","relates to your line","对你的歌词有共鸣","يتماهى مع بيتك","relate dengan baitmu","se retrouve dans ton vers"],
 inS:["en «{t}»","in “{t}”","于「{t}」","في «{t}»","di «{t}»","dans « {t} »"],
+nNew1:["nueva","new","条新","جديدة","baru","nouvelle"],
 nNew:["nuevas","new","条新","جديدة","baru","nouvelles"],
 login:["Inicia sesión para usar la comunidad","Sign in to use the community","登录后使用社区","سجّل الدخول لاستخدام المجتمع","Masuk untuk memakai komunitas","Connecte-toi pour utiliser la communauté"],
 loading:["Cargando…","Loading…","加载中…","جارٍ التحميل…","Memuat…","Chargement…"],
@@ -9237,7 +9247,7 @@ function paintCM(){
   const box=document.getElementById("cmbox");if(!box)return;
   const set=(id,h)=>{const e=box.querySelector(id);if(e&&e._h!==h){e._h=h;e.innerHTML=h}};
   set("#cmN",feedHTML());set("#cmF",fersHTML());set("#cmS",folHTML());paintFolStat();
-  const sub=document.getElementById("cmsub");if(sub)sub.textContent=CM.newA?CM.newA+" "+sx("nNew"):"";
+  const sub=document.getElementById("cmsub");if(sub)sub.textContent=CM.newA?CM.newA+" "+sx(CM.newA===1?"nNew1":"nNew"):"";
   box.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>openPub(b.dataset.h));
   box.querySelectorAll("[data-fb]").forEach(b=>b.onclick=async()=>{if(window.pvStop&&pvStop())return;b.disabled=true;try{const r=await cli().from("follows").insert({followee:b.dataset.fb});if(r.error)throw r.error;CM.feed=null;CM.fol=null;const f=(CM.fers||[]).find(x=>x.id===b.dataset.fb);if(f)f.me=true;CM.nFing=(CM.nFing||0)+1;paintCM();setTimeout(loadCM,400)}catch(e){b.disabled=false;toast(sx("fail"))}});
   box.querySelectorAll("[data-unf]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await cli().from("follows").delete().eq("follower",UID).eq("followee",b.dataset.unf);if(r.error)throw r.error;CM.fol=CM.fol.filter(p=>p.user_id!==b.dataset.unf);CM.nFing=Math.max(0,(CM.nFing||1)-1);(CM.fers||[]).forEach(x=>{if(x.id===b.dataset.unf)x.me=false});CM.feed=(CM.feed||[]).filter(x=>x.u!==b.dataset.unf);paintCM()}catch(e){b.disabled=false;toast(sx("fail"))}});
@@ -9254,7 +9264,7 @@ window.socialAcc=()=>{
   const body=ok?`<div id="cmbox"><div class="pubtabs cmtabs" role="tablist">${tb("n","tN","star")}${tb("f","tF","user")}${tb("s","tS","check")}</div>
     <div class="pubpanes"><div class="pubpane cmpane${CM.tab==="n"?" act":""}" data-p="n" id="cmN">${feedHTML()}</div><div class="pubpane cmpane${CM.tab==="f"?" act":""}" data-p="f" id="cmF">${fersHTML()}</div><div class="pubpane cmpane${CM.tab==="s"?" act":""}" data-p="s" id="cmS">${folHTML()}</div></div></div>`:`<p class="mut">${sx("login")}</p>`;
   setTimeout(()=>{const box=document.getElementById("cmbox");if(!box)return;box.querySelectorAll("[data-cmt]").forEach(b=>b.onclick=()=>cmTab(b.dataset.cmt));paintCM()},0);
-  return `<details class="card acc" data-k="cm"${V.aacc==="cm"?" open":""}><summary>${icn("globe")}<span class="sm1"><b>${sx("cmT")}</b><span class="mut" id="cmsub">${CM.newA?CM.newA+" "+sx("nNew"):""}</span></span>${icn("next","acv")}</summary><div class="accb">${body}</div></details>`+rtAcc();
+  return `<details class="card acc" data-k="cm"${V.aacc==="cm"?" open":""}><summary>${icn("globe")}<span class="sm1"><b>${sx("cmT")}</b><span class="mut" id="cmsub">${CM.newA?CM.newA+" "+sx(CM.newA===1?"nNew1":"nNew"):""}</span></span>${icn("next","acv")}</summary><div class="accb">${body}</div></details>`+rtAcc();
 };
 Object.assign(A,{openfol:()=>{CM.tab="f";V.aacc="cm";render();setTimeout(()=>{const d=document.querySelector('details.acc[data-k="cm"]');if(d){d.open=true;try{d.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}}cmTab("f")},60)}});
 /* avisos: nuevos seguidores y reacciones */

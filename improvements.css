@@ -78,8 +78,9 @@ body:not([data-view="home"])::after{
 
 /* Pestañas de Comunidad: caben siempre en una fila y se deslizan si hace falta */
 #cmbox{min-width:0;max-width:100%}
-.cmtabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;width:100%;box-sizing:border-box}
-.cmtabs .pill{min-width:0!important;width:100%;justify-content:center;padding:8px 2px;font-size:.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
+/* cada pestaña ocupa lo que su palabra y entre todas llenan la fila */
+.cmtabs{display:flex!important;flex-wrap:nowrap!important;gap:5px;width:100%;box-sizing:border-box}
+.cmtabs .pill{min-width:0!important;width:auto;flex:1 1 auto;justify-content:center;padding:8px 2px;font-size:.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
 .cmtabs .pill>.i{display:none}
 
 /* Fila superior: menú · logotipo · avatar, con medidas compactas */
@@ -4951,7 +4952,7 @@ html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) .rolch i{width:7p
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) :is(.stdial,.hs,.ssg) button{border:0!important;border-radius:10px!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;filter:none}
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) :is(.stdial,.hs,.ssg) button:is(::before,::after){content:none!important}
 .ssg{display:flex;gap:2px}
-html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) .ssg button{all:unset;position:relative;box-sizing:border-box;flex:1 1 auto;min-width:40px;min-height:44px;display:grid;place-items:center;padding:2px 6px 8px;font-size:.84rem;font-weight:600;white-space:nowrap;text-align:center;color:var(--fg);opacity:.62;cursor:pointer;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent;transition:opacity .2s;
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) .ssg button{all:unset;position:relative;box-sizing:border-box;flex:1 1 auto;min-width:40px;min-height:44px;display:grid;place-items:center;padding:2px 6px 8px;font-size:.84rem;font-weight:600;white-space:nowrap;text-align:center;color:var(--fg);opacity:.82;cursor:pointer;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent;transition:opacity .2s;
  background:linear-gradient(rgba(20,8,2,.55),rgba(20,8,2,.55)) 50% calc(100% - 5px)/18px 3px no-repeat!important}
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) .ssg button.on{opacity:1;background:radial-gradient(closest-side,rgba(255,190,96,.55),transparent) 50% 100%/46px 13px no-repeat,linear-gradient(90deg,#ffb74f,#ffe7b8 50%,#ffb74f) 50% calc(100% - 5px)/18px 3px no-repeat!important}
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) .ssg button:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
@@ -5711,3 +5712,18 @@ html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) .pill.lb:is([data
 .pcres .sm1{flex:1;min-width:0}.pcres .sm1>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* usuario y estilo largos: uno por línea, sin un punto suelto entre medias */
 .pfm.pfl{flex-direction:column;align-items:center;gap:3px}.pfm.pfl span+span::before{content:none}
+
+/* Legibilidad: lo que no está elegido se distingue por su marca, no por costar leerlo */
+html:root:root[data-theme] body:not(#_a):not(#_b) .aptabs button:not(.on){color:#f3dcc2!important}
+html[data-barra] #bar#bar .nav .nb1>span{opacity:.96}
+/* «Guardar mi copia»: icono y texto en línea, con su aire */
+.pcc-copy>span{display:flex;align-items:center;gap:10px;min-width:0}.pcc-copy>span>.i{flex:none;margin:0}
+/* fotos de autor y globos de comentario: se ven igual, pero el dedo los acierta */
+.aut>button::after{content:"";position:absolute;inset:-7px -8px -7px -12px}
+.com .vcx::after{content:"";position:absolute;inset:-3px -8px -3px -6px}
+/* «Comentario nuevo» y demás estados de la colaboración: enteros, en dos líneas si hace falta */
+[data-pcsv]{white-space:normal!important;overflow:visible!important;line-height:1.25;text-wrap:pretty}
+/* colaboración en móviles estrechos: el botón cede sitio al nombre, y en los más pequeños baja a su propia línea */
+@media(max-width:380px){.pcbar .pcacts .pill>.i{display:none}html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) .pcbar .pcacts .pill{padding-inline:8px!important}.pcbar{column-gap:8px}.pcbar .sm1 b{font-size:.94rem}}
+@media(max-width:350px){.pcbar{flex-wrap:wrap}.pcbar .sm1{flex:1 1 calc(100% - 60px)}.pcbar .pcacts{flex:1 1 100%;display:flex}.pcbar .pcacts>*{flex:1 1 auto;justify-content:center}}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) .cmtabs .pill{padding-inline:4px!important}
