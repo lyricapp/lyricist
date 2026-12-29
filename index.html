@@ -3914,7 +3914,7 @@ function artistV(){
   <div class="card pfh hc glassedge" style="--rc:${mo?mo[1]:"var(--ac)"}"><span class="cbw pban${a.photo?"":" nop"}">${a.photo?`<i style="background-image:url(${a.photo})"></i>`:"<i></i>"}</span>
   <span class="avw duo dp" style="--rc:${mo?mo[1]:"var(--ac)"}"><i class="rgl gw"><b class="ra"></b><b class="rb"></b></i><i class="rgl"><b class="ra"></b><b class="rb"></b></i><span class="av big" style="--rc:${mo?mo[1]:"transparent"}">${myAvIn()}</span><button class="ib mbd mbig" data-a="moodcycle" data-lp="mood:0" aria-label="${t("moodT")}" style="--rc:${mo?mo[1]:"var(--ac)"}">${mo?mji(mo[0]):ic("pencil")}</button></span>
   <b class="pfn">${esc(a.name||t("noName"))}</b>${rolChapa()}
-  <div class="pfm">${a.handle?`<span>@${esc(a.handle.replace(/^@/,""))}</span>`:""}${LST()?`<span class="lstbd">${t("lstBadge")}</span>`:""}${mo?`<span>${t("m_"+mo[0])}</span>`:""}</div>
+  <div class="pfm">${a.handle?`<span>&lrm;@${esc(a.handle.replace(/^@/,""))}</span>`:""}${LST()?`<span class="lstbd">${t("lstBadge")}</span>`:""}${mo?`<span>${t("m_"+mo[0])}</span>`:""}</div>
   ${LST()?`<div class="pfs"><span><b>${(S.favs||[]).length}</b>${t("favT")}</span><span><b>${nS}</b>${t("songs")}</span></div>`:window.prodOn&&prodOn()?pmStats():`<div class="pfs"><span><b>${nS}</b>${t("songs")}</span><span><b>${nD}</b>${t("st2")}</span><span><b>${nP}</b>${t("st3")}</span></div>`}
   ${window.folStat?window.folStat():""}
   <div class="row pfp">${GUEST||!window.pfTx?"":`<button type="button" class="pill" data-a="appub">${ic("pencil")}${pfTx("oFiB")}</button>`}<label class="${GUEST||!window.pfTx?"pill":"ib sm"}" aria-label="${t(a.photo?"photoChange":"photoAdd")}">${ic("camera")}${GUEST||!window.pfTx?t(a.photo?"photoChange":"photoAdd"):""}<input type="file" accept="image/*" data-c="photo" hidden></label>${a.photo?`<button class="ib sm" data-a="photodel" aria-label="${t("photoDel")}">${ic("trash")}</button>`:""}</div></div>
@@ -8168,7 +8168,7 @@ function openFind(){
     res.innerHTML=`<p class="mut">${px("loading")}</p>`;
     try{const {data,error}=await cli().from("profiles").select("user_id,handle,name,genre,tagline,updated_at").eq("is_public",true).or(`name.ilike.*${v}*,handle.ilike.*${v}*`).order("name").limit(20);
       if(error)throw error;if(my!==seq)return;await fotosDe(data||[]);if(my!==seq)return;
-      res.innerHTML=(data&&data.length)?data.map(p=>`<button class="pubres" data-h="${E(p.handle)}"><i${p.photo&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.photo)?` style="background-image:url(${p.photo})"`:""}></i><span class="sm1"><b>${E(p.name||p.handle)}</b><span class="mut">@${E(p.handle)}${p.genre?" · "+E(p.genre):""}</span></span></button>`).join(""):`<p class="mut">${px("noRes")}</p>`;
+      res.innerHTML=(data&&data.length)?data.map(p=>`<button class="pubres" data-h="${E(p.handle)}"><i${p.photo&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.photo)?` style="background-image:url(${p.photo})"`:""}></i><span class="sm1"><b>${E(p.name||p.handle)}</b><span class="mut">&lrm;@${E(p.handle)}${p.genre?" · "+E(p.genre):""}</span></span></button>`).join(""):`<p class="mut">${px("noRes")}</p>`;
       res.querySelectorAll(".pubres").forEach(b=>b.onclick=()=>openPub(b.dataset.h,false));
     }catch(e){if(my===seq)res.innerHTML=`<p class="mut">${px("fail")}</p>`}
   },280)});
@@ -8245,10 +8245,10 @@ async function expTrae(){
   await fo;EXC.list=L;EXC.t=Date.now();return L;
 }
 const okPh=v=>v&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
-const chip=x=>`<button class="exch" data-h="${E(x.handle)}"><i>${avIn(okPh(x.photo)?x.photo:"",x.name||x.handle,icn("user"))}</i><b>${E(x.name||x.handle)}</b><small>${E(rolCon(x,"@"+x.handle))}</small></button>`;
+const chip=x=>`<button class="exch" data-h="${E(x.handle)}"><i>${avIn(okPh(x.photo)?x.photo:"",x.name||x.handle,icn("user"))}</i><b>${E(x.name||x.handle)}</b><small>${E(rolCon(x,"\u200e@"+x.handle))}</small></button>`;
 const mcol=m=>{try{const x=MOODS.find(z=>z[0]===m);return x?x[1]:"#f0b46a"}catch(e){return "#f0b46a"}};
 const card=x=>{const ph=okPh(x.photo)?x.photo:"",tag=x.open_collab?`<em class="exkt on"><i></i>${E(ex("tagCol"))}</em>`:(x.near_ok&&x.city)?`<em class="exkt">${icn("pin")}${E(x.city)}</em>`:"";
-  return `<button class="exk" data-h="${E(x.handle)}" style="--rc:${mcol(x.mood)}"><span class="exkb"${ph?` style="background-image:url(${ph})"`:""}></span><i class="exka">${avIn(ph,x.name||x.handle,icn("user"))}</i><b>${E(x.name||x.handle)}</b><small>${E(rolCon(x,"@"+x.handle))}</small>${tag}</button>`};
+  return `<button class="exk" data-h="${E(x.handle)}" style="--rc:${mcol(x.mood)}"><span class="exkb"${ph?` style="background-image:url(${ph})"`:""}></span><i class="exka">${avIn(ph,x.name||x.handle,icn("user"))}</i><b>${E(x.name||x.handle)}</b><small>${E(rolCon(x,"\u200e@"+x.handle))}</small>${tag}</button>`};
 const ghost=(msg,act)=>`<div class="exg"><p>${E(msg)}</p>${act||""}</div>`;
 const exRow=(k,list,empty,extra,act)=>{const n=list&&list.length||0;return `<section class="exs" data-k="${k}"><div class="exh"><h3>${ex(k)}</h3>${n?`<span class="pcnt">${n}</span>`:""}</div>${extra||""}${n?`<div class="exr">${list.slice(0,16).map(card).join("")}</div>`:empty?ghost(empty,act):""}</section>`};
 const myInfl=()=>String((S.artist||{}).infl||"").split(",").map(nrm).filter(Boolean);
@@ -8322,7 +8322,7 @@ const expCopia=()=>expC||(expC=(async()=>{if(EXC.ok)return;const u=expU();try{co
   if(!EXC.list)EXC.list=o.list;if(!EXC.col){EXC.col=new Set(o.col||[]);EXC.rt=o.rt?new Set(o.rt):null}if(!LIS.t)LIS.l=o.lis||[];
   const g=window.__ev&&__ev.EV;if(g&&o.ev){if(!g.list&&o.ev.l){g.list=o.ev.l.filter(x=>Date.parse(x.termina_at)>Date.now());g.listPais=o.ev.p}if(g.any===null)g.any=o.ev.any}
   expAt=o.at;EXC.ok=true}catch(e){}})());
-const expOlvida=window.expOlvida=()=>{expAt=0;try{caches.open("lyr-fotos").then(c=>c.delete(expU())).catch(()=>{})}catch(e){}};
+const expOlvida=window.expOlvida=()=>{expAt=0;try{window.mkOlvida&&mkOlvida()}catch(e){}try{caches.open("lyr-fotos").then(c=>c.delete(expU())).catch(()=>{})}catch(e){}};
 async function expRender(box){
   const keep=!!box.querySelector(".exs,.exstart");
   if(!EXC.ok)await expCopia();
@@ -8731,7 +8731,7 @@ async function openPub(h,linkMode){
   const el=document.createElement("div");el.id="pubv";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");
   const dir=lng()===3?"rtl":"";if(dir)el.dir=dir;
   const top=`<div class="pubtop">${linkMode?`<span class="pubbrand">Lyricist</span><button class="pri" id="pubgo">${px("open")}</button>`:`<button class="ib" id="pubx" aria-label="${px("close")}">${icn("x")}</button><b>${t("profile")}</b><span></span>`}</div>`;
-  const kn=!cc&&(typeof EXC!=="undefined"?(EXC.list||[]).find(x=>x.handle===h):null);const knH=kn?`<div class="card pfh hc pubhd"><span class="avw duo dp"><span class="av big">${avIn(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(kn.photo||"")?kn.photo:"",kn.name||kn.handle,icn("user"))}</span></span><b class="pfn">${E(kn.name||kn.handle)}</b><div class="pfm"><span>@${E(kn.handle)}</span>${kn.genre?`<span>${E(kn.genre)}</span>`:""}</div></div>`:"";el.innerHTML=`<div class="pvin">${top}<div id="pubbody">${cc?"":(knH||`<p class="mut pubmsg">${px("loading")}</p>`)}</div></div>`;
+  const kn=!cc&&(typeof EXC!=="undefined"?(EXC.list||[]).find(x=>x.handle===h):null);const knH=kn?`<div class="card pfh hc pubhd"><span class="avw duo dp"><span class="av big">${avIn(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(kn.photo||"")?kn.photo:"",kn.name||kn.handle,icn("user"))}</span></span><b class="pfn">${E(kn.name||kn.handle)}</b><div class="pfm"><span>&lrm;@${E(kn.handle)}</span>${kn.genre?`<span>${E(kn.genre)}</span>`:""}</div></div>`:"";el.innerHTML=`<div class="pvin">${top}<div id="pubbody">${cc?"":(knH||`<p class="mut pubmsg">${px("loading")}</p>`)}</div></div>`;
   el._sy=window.scrollY||0;document.body.appendChild(el);el.classList.add("in");document.documentElement.classList.add("pubopen");
   const close=()=>{try{window.collabStop&&window.collabStop()}catch(e){}const l=document.getElementById("publ");if(l)l.remove();document.documentElement.classList.remove("pubopen");scrOut(el);if(el._sy!=null)window.scrollTo(0,el._sy)};
   const x=el.querySelector("#pubx");if(x)x.onclick=close;
@@ -8739,8 +8739,8 @@ async function openPub(h,linkMode){
   const body=el.querySelector("#pubbody"),nf=()=>{if(el.isConnected)body.innerHTML=`<p class="mut pubmsg">${px("notFound")}</p>`};
   if(stop){body.innerHTML=`${knH}<div class="card pvneed"><span class="i0">${icn("globe")}</span><p>${pvx("need")}</p>${pvEnd()?`<p class="mut">${E(pvMsg())}</p>`:`<button class="pri" data-a="exgopb">${pvx("go")}</button>`}</div>`;const g=body.querySelector("[data-a=exgopb]");if(g)g.addEventListener("click",()=>setTimeout(close,0));return}
   if(!okH(h)||!cli()){nf();return}
-  const c=cli();let p,songs,ENTS,CTR,CO,RELT=[],painted=false,sig="";
-  const sigOf=()=>{try{return [p&&p.updated_at,p&&p.trophies&&p.trophies.tex,(songs||[]).length,(songs||[]).map(z=>z.song_id+":"+(z.updated_at||"")).join(","),(ENTS||[]).length,(CTR||[]).length,CO?CO.n:0,(RELT||[]).map(z=>z.trofeo).join(",")].join("|")}catch(e){return ""}};
+  const c=cli();let p,songs,ENTS,CTR,CO,RELT=[],XT={},painted=false,sig="";
+  const sigOf=()=>{try{return [p&&p.updated_at,p&&p.trophies&&p.trophies.tex,(songs||[]).length,(songs||[]).map(z=>z.song_id+":"+(z.updated_at||"")).join(","),(ENTS||[]).length,(CTR||[]).length,CO?CO.n:0,(RELT||[]).map(z=>z.trofeo).join(","),JSON.stringify([XT.i,XT.i2,XT.n]).replace(/https?:[^"]+/g,"")].join("|")}catch(e){return ""}};
   const paint=()=>{
     if(!el.isConnected||!p)return;
 const mo=(typeof MOODS!=="undefined"&&p.mood)?MOODS.find(m=>m[0]===p.mood):null,col=mo?mo[1]:HEX;
@@ -8751,7 +8751,7 @@ const lk=(Array.isArray(p.links)?p.links:[]).map(safeUrl).filter(u=>u&&!(window.
 const rb=mo?'<b class="rb"></b>':"";
 const head=`<div class="card pfh hc pubhd" style="--rc:${col}"><span class="cbw pban${ph?"":" nop"}">${ph?`<i style="background-image:url(${ph})"></i>`:"<i></i>"}</span>
   <span class="avw duo dp" style="--rc:${col}"><i class="rgl gw"><b class="ra"></b>${rb}</i><i class="rgl"><b class="ra"></b>${rb}</i><span class="av big" style="--rc:${col}">${avIn(ph,p.name||p.handle,icn("user"))}</span>${mo?`<i class="mbd mbig pubmood" style="--rc:${col}" role="img" aria-label="${E(t("m_"+mo[0]))}">${mji(mo[0])}</i>`:""}</span>
-  <b class="pfn">${E(p.name||p.handle)}</b>${rolFija(p)}<div class="pfm${(p.handle+(p.genre||"")+(mo?t("m_"+mo[0]):"")).length>30?" pfl":""}"><span>@${E(p.handle)}</span>${p.account_type==="listener"?`<span class="lstbd">${t("lstBadge")}</span>`:""}${p.genre?`<span>${E(p.genre)}</span>`:""}${mo?`<span>${E(t("m_"+mo[0]))}</span>`:""}</div>
+  <b class="pfn">${E(p.name||p.handle)}</b>${rolFija(p)}<div class="pfm${(p.handle+(p.genre||"")+(mo?t("m_"+mo[0]):"")).length>30?" pfl":""}"><span>&lrm;@${E(p.handle)}</span>${p.account_type==="listener"?`<span class="lstbd">${t("lstBadge")}</span>`:""}${p.genre?`<span>${E(p.genre)}</span>`:""}${mo?`<span>${E(t("m_"+mo[0]))}</span>`:""}</div>
   ${p.tagline?`<p class="pubtag">${E(p.tagline)}</p>`:""}
   ${(p.open_collab||p.city||p.wlang)?`<div class="pbdg">${p.open_collab?`<span class="pbd on" style="--rc:${col}"><i></i>${px2("opencol")}</span>`:""}${p.city?`<span class="pbd">${icn("pin")}${E(p.city)}</span>`:""}${p.wlang?`<span class="pbd">${icn("globe")}${E(p.wlang)}</span>`:""}</div>`:""}
   ${p.writing?`<p class="pwr"><span class="mut">${px2("writing")}</span> ${E(p.writing)}</p>`:""}
@@ -8771,20 +8771,20 @@ body.innerHTML=head+(isLst?"":`<div id="peco"></div><div class="hsg pdg">`)+(isL
 <div class="pubpanes"><div class="pubpane act" role="tabpanel" data-t="l">${cards}</div><div class="pubpane" role="tabpanel" data-t="m">${mus}</div>${CO?`<div class="pubpane" role="tabpanel" data-t="c">${CO.html}</div>`:""}</div>`)+`<div id="psim"></div>${own?"":`<div class="pubrp"><button class="lk" id="pubblkb">${icn("ban")}${px("blk")}</button><button class="lk" id="pubrpb">${icn("flag")}${px("report")}</button><div id="pubrpf" hidden><textarea id="pubrpt" maxlength="1000" placeholder="${E(px("reportPh"))}"></textarea><div class="row"><button class="pri" id="pubrps">${px("reportSend")}</button></div></div><p class="mut" id="pubrpm" aria-live="polite"></p></div>`}`;
 body.querySelectorAll(".pubtabs [data-t]").forEach(b=>b.onclick=()=>{const k=b.dataset.t;body.querySelectorAll(".pubtabs [data-t]").forEach(o=>{const on=o===b;o.classList.toggle("on",on);o.setAttribute("aria-selected",on?"true":"false")});body.querySelectorAll(".pubpane").forEach(pn=>pn.classList.toggle("act",pn.dataset.t===k))});
 {const bb=body.querySelector("#pubblkb");if(bb){let armed=false,armT=null;const disarm=()=>{armed=false;clearTimeout(armT);if(bb.isConnected)bb.innerHTML=icn("ban")+px("blk")};bb.onclick=async()=>{const m=body.querySelector("#pubrpm");if(!armed){const me=await blkSession();if(!me){if(m)m.textContent=px("blkLogin");toast(px("blkLogin"));return}armed=true;bb.innerHTML=icn("ban")+px("blkSure");clearTimeout(armT);armT=setTimeout(disarm,8000);return}clearTimeout(armT);armed=false;bb.disabled=true;await blkEnsure();const r=await blkDo(p.user_id,p.name,p.handle);if(r===true){body.innerHTML=`<p class="mut pubmsg">${px("notFound")}</p>`}else{bb.disabled=false;bb.innerHTML=icn("ban")+px("blk");if(r==="nosession"&&m)m.textContent=px("blkLogin")}}}} fillSimilar(p,body.querySelector("#psim"));
-(async()=>{try{const fr=await c.rpc("follower_count",{h:p.handle});const n=fr&&!fr.error?fr.data:null;if(typeof n!=="number")return;const g=body.querySelector(".pubhd .pfs");if(!g)return;
+(()=>{try{const n=XT.n;if(typeof n!=="number")return;const g=body.querySelector(".pubhd .pfs");if(!g)return;
   const sp=document.createElement("span");sp.innerHTML=`<b>${n}</b>${E(px2(n===1?"follower1":"followers"))}`;g.appendChild(sp);
   if(g.classList.contains("pfs2"))g.classList.remove("pfs2");else g.classList.add("pfs4")}catch(e){}})();
 try{window.ecoPinta&&ecoPinta(p,body.querySelector("#peco"))}catch(e){}
-try{window.ixPublic&&window.ixPublic(p,col,body.querySelector("#pix"))}catch(e){}
-try{window.ix2Public&&window.ix2Public(p,col,body.querySelector("#pix2"))}catch(e){}
+try{window.ixPublic&&window.ixPublic(p,col,body.querySelector("#pix"),XT.i)}catch(e){}
+try{window.ix2Public&&window.ix2Public(p,col,body.querySelector("#pix2"),XT.i2)}catch(e){}
 body.querySelectorAll(".prt").forEach(b=>b.onclick=()=>{const e=ENTS[+b.dataset.ri];if(e)openLyric({title:e.title||(e.challenges&&e.challenges.title)||"",lyrics:e.lyrics},col,dir,null)});
 body.querySelectorAll(".pubsc:not(.prt)").forEach(b=>b.onclick=()=>{const so=songs[+b.dataset.i];openLyric(so,col,dir,{owner:p.user_id,sid:so.song_id,title:so.title,handle:p.handle,name:p.name});if(b.classList.contains("pubes")){const d=document.querySelector("#publ .plst:not(.sol)");if(d)d.open=true}});
 {const e=body.querySelector(".pubesb");if(e)e.onclick=()=>{const q=body.querySelector('.pubtabs [data-t="m"]');q.click();q.parentNode.scrollIntoView({block:"start",behavior:RMQ.matches?"auto":"smooth"})}}
 const fb=body.querySelector("#pubfol");try{window.llPerfil&&llPerfil(p,fb)}catch(e){}
-if(fb){let on=false;const paint=()=>{fb.classList.toggle("on",on);fb.setAttribute("aria-pressed",on?"true":"false");fb.innerHTML=icn(on?"check":"plus")+px(on?"following":"follow")};paint();
-  (async()=>{try{const ses=(await c.auth.getSession()).data.session;if(!ses)return;const r=await c.from("follows").select("followee").eq("follower",ses.user.id).eq("followee",p.user_id).maybeSingle();on=!!(r&&r.data);paint()}catch(e){}})();
+if(fb){let on=!!XT.s;const paint=()=>{fb.classList.toggle("on",on);fb.setAttribute("aria-pressed",on?"true":"false");fb.innerHTML=icn(on?"check":"plus")+px(on?"following":"follow")};paint();
+  (async()=>{try{const ses=(await c.auth.getSession()).data.session;if(!ses)return;const r=await c.from("follows").select("followee").eq("follower",ses.user.id).eq("followee",p.user_id).maybeSingle();const v=!!(r&&r.data);if(r&&!r.error&&v!==on){on=v;paint()}XT.s=on}catch(e){}})();
   fb.onclick=async()=>{let ses=null;try{ses=(await c.auth.getSession()).data.session}catch(e){}if(!ses){toast(px("followLogin"));const m=body.querySelector("#pubfolm");if(m)m.textContent=px("followLogin");return}
-    if(!on&&pvStop())return;fb.disabled=true;try{if(on){const r=await c.from("follows").delete().eq("follower",ses.user.id).eq("followee",p.user_id);if(r.error)throw r.error;on=false}else{const r=await c.from("follows").insert({followee:p.user_id});if(r.error&&r.error.code!=="23505")throw r.error;on=true}paint();try{window.socialRefresh&&window.socialRefresh()}catch(e){}}catch(e){toast(px("fail"))}fb.disabled=false}}
+    if(!on&&pvStop())return;fb.disabled=true;try{if(on){const r=await c.from("follows").delete().eq("follower",ses.user.id).eq("followee",p.user_id);if(r.error)throw r.error;on=false}else{const r=await c.from("follows").insert({followee:p.user_id});if(r.error&&r.error.code!=="23505")throw r.error;on=true}XT.s=on;paint();try{window.socialRefresh&&window.socialRefresh()}catch(e){}}catch(e){toast(px("fail"))}fb.disabled=false}}
 if(CO)CO.bind(body);
 const rbn=body.querySelector("#pubrpb");
 if(rbn){const f=body.querySelector("#pubrpf"),m=body.querySelector("#pubrpm");
@@ -8801,33 +8801,39 @@ if(rbn){const f=body.querySelector("#pubrpf"),m=body.querySelector("#pubrpm");
   };
   const fetchAll=async()=>{
     const sP=k=>c.from("profiles").select("user_id,handle,name,tagline,genre,photo,links,music,mood,is_public,trophies,open_collab,writing,influences,wlang,mentor_ok,mentor_note,account_type,updated_at"+k).eq("handle",h).maybeSingle();
-    let r=await sP(",roles");if(r.error)r=await sP("");
+    const pP=(async()=>{let r=await sP(",roles");if(r.error)r=await sP("");
     if(r.error)r=await c.from("profiles").select("user_id,handle,name,tagline,genre,photo,links,music,mood,is_public,trophies,open_collab,writing,influences,wlang,mentor_ok,mentor_note").eq("handle",h).maybeSingle();
-    if(r.error)throw r.error;const np=r.data;if(!np||(!np.is_public&&np.user_id!==UID))return null;
-    const mo0=(typeof MOODS!=="undefined"&&np.mood)?MOODS.find(m=>m[0]===np.mood):null;
-    /* Todo lo que depende solo del perfil viaja en paralelo. */
-    const [blkR,cityR,songR,entR,ctrR,coR,relR,auR]=await Promise.all([
+    if(r.error)throw r.error;const x=r.data;return !x||(!x.is_public&&x.user_id!==UID)?null:x})();
+    /* Si ya se sabe de quién es (viene de Explorar o de una visita anterior), todo viaja a la vez que el perfil; si no, justo después. */
+    const sab=kn||(p&&p.user_id?p:null);let np=null,D=sab?resto(sab):null;if(D)D.catch(()=>{});
+    np=await pP;if(!np)return null;if(!D||sab.user_id!==np.user_id)D=resto(np);
+    const [blkR,cityR,songR,entR,ctrR,coR,relR,auR,iR,i2R,nR,sR]=await D;
+    if(BLK.has(np.user_id))return null;
+    np.city=cityR;
+    p=np;songs=((songR&&songR.data)||[]).filter(z=>(z.lyrics||"").trim()||(z.title||"").trim());
+    songs.forEach(z=>{const x=auR.find(q=>q.song_id===z.song_id&&!q.hidden);if(x)z.audio={path:x.path,dur:x.dur}});
+    ENTS=((entR&&entR.data)||[]).filter(z=>(z.lyrics||"").trim());CTR=(ctrR&&ctrR.data)||[];CO=coR||null;RELT=relR||[];XT={i:iR,i2:i2R,n:nR,s:sR};
+    PUBC.set(h,{p,songs,ENTS,CTR,CO,RELT,XT,t:Date.now()});
+    return true;
+  };
+  const resto=np=>Promise.all([
       blkEnsure().catch(()=>null),
       c.rpc("profile_city",{p_user:np.user_id}).then(v=>(v&&v.data)||null).catch(()=>null),
       c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,link,links,updated_at,dedicated_to,coauthor_handle,coauthor_name,coautores").eq("user_id",np.user_id).order("updated_at",{ascending:false})
         .then(async v=>v.error?c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,link,updated_at,dedicated_to").eq("user_id",np.user_id).order("updated_at",{ascending:false}):v).catch(()=>({data:[]})),
       c.from("challenge_entries").select("id,title,lyrics,created_at,challenges(title)").eq("user_id",np.user_id).order("created_at",{ascending:false}).limit(60).then(v=>v).catch(()=>({data:[]})),
       c.from("challenge_trophies").select("challenge_id,title,earned_at").eq("user_id",np.user_id).order("earned_at",{ascending:false}).then(v=>v).catch(()=>({data:[]})),
-      window.collabPublic?window.collabPublic(np,mo0?mo0[1]:HEX).catch(()=>null):Promise.resolve(null),
+      window.collabPublic?window.collabPublic(np,HEX).catch(()=>null):Promise.resolve(null),
       c.rpc("trofeos_de",{p_user:np.user_id}).then(v=>(v&&!v.error&&v.data)||[]).catch(()=>[]),
-      c.from("song_audio").select("song_id,path,dur,hidden").eq("user_id",np.user_id).then(v=>(v&&!v.error&&v.data)||[]).catch(()=>[])
+      c.from("song_audio").select("song_id,path,dur,hidden").eq("user_id",np.user_id).then(v=>(v&&!v.error&&v.data)||[]).catch(()=>[]),
+      window.ixPublicDatos?ixPublicDatos(np).catch(()=>null):null,
+      window.ix2PublicDatos?ix2PublicDatos(np).catch(()=>null):null,
+      c.rpc("follower_count",{h}).then(v=>v&&!v.error?v.data:null).catch(()=>null),
+      typeof UID!=="undefined"&&UID&&!GUEST&&UID!==np.user_id?c.from("follows").select("followee").eq("follower",UID).eq("followee",np.user_id).maybeSingle().then(v=>!!(v&&v.data)).catch(()=>false):false
     ]);
-    if(BLK.has(np.user_id))return null;
-    np.city=cityR;
-    p=np;songs=((songR&&songR.data)||[]).filter(z=>(z.lyrics||"").trim()||(z.title||"").trim());
-    songs.forEach(z=>{const x=auR.find(q=>q.song_id===z.song_id&&!q.hidden);if(x)z.audio={path:x.path,dur:x.dur}});
-    ENTS=((entR&&entR.data)||[]).filter(z=>(z.lyrics||"").trim());CTR=(ctrR&&ctrR.data)||[];CO=coR||null;RELT=relR||[];
-    PUBC.set(h,{p,songs,ENTS,CTR,CO,RELT,t:Date.now()});
-    return true;
-  };
   try{
     if(cc){
-      ({p,songs,ENTS,CTR,CO}=cc);RELT=cc.RELT||[];
+      ({p,songs,ENTS,CTR,CO}=cc);RELT=cc.RELT||[];XT=cc.XT||{};
       if(BLK.has(p.user_id)){nf();return}
       paint();
       if(hasCC)return;
@@ -9009,7 +9015,7 @@ function mineHTML(){
   if(!MINE)return `<p class="mut">…</p>`;if(!MINE.length)return `<p class="mut">${cx("none")}</p>`;
   return MINE.map(x=>`<div class="cxm"><div class="cxmh">${x.mood_img?`<i class="cxth" style="background-image:url(${x.mood_img})"></i>`:`<i class="cxth">${icn("wave")}</i>`}<span class="sm1"><b>${E(x.title||"")}</b><span class="mut">${[x.bpm?x.bpm+" BPM":"",x.music_key,x.frag_secs?x.frag_secs+" s":"",cx("until")+" "+dstr(x.expires_at)].filter(Boolean).map(E).join(" · ")}</span></span></div>
   ${playerRow(x.audio_path,cx("frag"))}
-  <b class="cxjt">${cx("joins")} · ${x.joins.length}</b>${x.joins.length?x.joins.map(j=>`<button class="cxj" data-h="${E(j.handle||"")}"><span class="sm1"><b>${E(j.name||j.handle||"")}</b><span class="mut">@${E(j.handle||"")} · ${E(dstr(j.created_at))}</span>${j.message?`<span class="cxjm">${E(j.message)}</span>`:""}</span>${icn("next","flip")}</button>`).join(""):`<p class="mut">${cx("noJoins")}</p>`}
+  <b class="cxjt">${cx("joins")} · ${x.joins.length}</b>${x.joins.length?x.joins.map(j=>`<button class="cxj" data-h="${E(j.handle||"")}"><span class="sm1"><b>${E(j.name||j.handle||"")}</b><span class="mut">&lrm;@${E(j.handle||"")} · ${E(dstr(j.created_at))}</span>${j.message?`<span class="cxjm">${E(j.message)}</span>`:""}</span>${icn("next","flip")}</button>`).join(""):`<p class="mut">${cx("noJoins")}</p>`}
   <div class="row"><button class="pill dgr" data-cxdel="${E(x.id)}">${icn("trash")}${cx("close")}</button></div></div>`).join("");
 }
 function bindMine(box){
@@ -9272,13 +9278,13 @@ async function loadCM(){
 }
 const av=p=>`<i class="cmav">${avIn(p&&okImg(p.photo)?p.photo:"",p?(p.name||p.handle||""):"",icn("user"))}</i>`;
 function feedHTML(){if(!CM.feed)return `<p class="mut">${sx("loading")}</p>`;if(!CM.feed.length)return `<p class="mut">${sx("nNone")}</p><div class="row"><button class="pill" data-a="pubfind">${icn("search")}${sx("find")}</button></div>`;
-  return CM.feed.map(x=>`<button class="cmi" data-h="${E(x.p.handle)}">${av(x.p)}<span class="sm1"><span><b>${E(x.p.name||x.p.handle)}</b> ${E(sx(x.k).replace("{t}",x.t||"…"))}</span><span class="mut">@${E(x.p.handle)} · ${E(ago(x.d))}</span></span>${icn("next","flip")}</button>`).join("")}
+  return CM.feed.map(x=>`<button class="cmi" data-h="${E(x.p.handle)}">${av(x.p)}<span class="sm1"><span><b>${E(x.p.name||x.p.handle)}</b> ${E(sx(x.k).replace("{t}",x.t||"…"))}</span><span class="mut">&lrm;@${E(x.p.handle)} · ${E(ago(x.d))}</span></span>${icn("next","flip")}</button>`).join("")}
 function actItemHTML(x,s0){const who=x.n||(x.h?"@"+x.h:sx("someone"));const txt=x.k==="fol"?sx("folYou"):sx("rx_"+x.rk);
   const prof=(CM.fol||[]).find(p=>p.handle===x.h)||((CM.fers||[]).find(f=>f.h===x.h)||{}).p||((CM.feed||[]).find(f=>f.p&&f.p.handle===x.h)||{}).p||null;
   const kindI=x.k==="fol"?icn("user"):(()=>{try{return mji(x.rk==="touch"?"love":x.rk==="fire"?"fire":"music")}catch(e){return ""}})();
   return `<div class="cmi swr swr-act${Date.parse(x.d)>s0?" nw":""}" data-swact="${E(actKey(x))}"><div class="swacts"><button type="button" class="swact arch" data-side="r" data-swarchact="${E(actKey(x))}" aria-label="${E(bx("arch"))}">${icn("arch")}<span>${E(bx("arch"))}</span></button></div><div class="swface"><button type="button" class="cmain"${x.h?` data-h="${E(x.h)}"`:""}><i class="cmav">${avIn(prof&&okImg(prof.photo)?prof.photo:"",who,kindI)}<b class="cmk2" aria-hidden="true">${kindI}</b></i><span class="sm1"><span><b>${E(who)}</b> ${E(txt)}</span>${x.line?`<span class="cmq">«${E(x.line)}»</span>`:""}<span class="mut">${x.st?E(sx("inS").replace("{t}",x.st))+" · ":""}${E(ago(x.d))}</span></span>${x.h?icn("next","flip"):""}</button><button type="button" class="nx" data-nx="${E(actKey(x))}" aria-label="${E(bx("rm"))}">${icn("x")}</button></div></div>`}
 function folHTML(){if(!CM.fol)return `<p class="mut">${sx("loading")}</p>`;if(!CM.fol.length)return `<p class="mut">${sx("sNone")}</p><div class="row"><button class="pill" data-a="pubfind">${icn("search")}${sx("find")}</button></div>`;
-  return CM.fol.map(p=>`<div class="cmi cmf"><button class="cmfb" data-h="${E(p.handle)}">${av(p)}<span class="sm1"><b>${E(p.name||p.handle)}</b><span class="mut">@${E(p.handle)}${p.genre?" · "+E(p.genre):""}</span></span></button><button class="pill xs" data-unf="${E(p.user_id)}">${sx("unf")}</button></div>`).join("")}
+  return CM.fol.map(p=>`<div class="cmi cmf"><button class="cmfb" data-h="${E(p.handle)}">${av(p)}<span class="sm1"><b>${E(p.name||p.handle)}</b><span class="mut">&lrm;@${E(p.handle)}${p.genre?" · "+E(p.genre):""}</span></span></button><button class="pill xs" data-unf="${E(p.user_id)}">${sx("unf")}</button></div>`).join("")}
 function fersHTML(){if(!CM.fers)return `<p class="mut">${sx("loading")}</p>`;
   const n=CM.fers.length;const head=`<p class="mut cmfn"><b>${n}</b> ${E(sx(n===1?"nFer1":"nFers"))} · ${E(sx("fNote"))}</p>`;
   if(!n)return head+`<p class="mut">${sx("fNone")}</p>`;
@@ -9435,7 +9441,7 @@ async function bellOpen(){
     const who=n.from_name||(n.from_handle?"@"+n.from_handle:sx("someone"));
     let photo="";
     try{if(c&&n.from_handle){const rp=await c.from("profiles").select("photo").eq("handle",n.from_handle).maybeSingle();if(rp&&rp.data&&/^data:image\/(jpeg|png|webp);base64,/.test(rp.data.photo||""))photo=rp.data.photo}}catch(e){}
-    const head=`<div class="ntwho"><span class="av">${avIn(photo,who,icn("user"))}</span><span class="sm1"><b>${E(who)}</b>${n.from_handle?`<span class="mut">@${E(n.from_handle)}</span>`:""}<span class="mut">${E(ago(n.created_at))}${ntDate(n)?" · "+E(ntDate(n)):""}</span></span></div>`;
+    const head=`<div class="ntwho"><span class="av">${avIn(photo,who,icn("user"))}</span><span class="sm1"><b>${E(who)}</b>${n.from_handle?`<span class="mut">&lrm;@${E(n.from_handle)}</span>`:""}<span class="mut">${E(ago(n.created_at))}${ntDate(n)?" · "+E(ntDate(n)):""}</span></span></div>`;
     const profBtn=n.from_handle?`<button type="button" class="pill xs" data-nact="prof">${bx("vProf")}</button>`:"";
     const goneH=head+`<p class="mut">${bx("gone")}</p><div class="row ntact">${profBtn}</div>`;
     try{
@@ -10322,14 +10328,15 @@ async function openChain(id){
 window.ixOpenChain=openChain;
 
 /* Secciones en el perfil público de cualquier artista */
-window.ixPublic=async(p,col,box)=>{
-  if(!box||!cli())return;
-  let started=[],contrib=[],reqs=[];
+window.ixPublicDatos=async p=>{let started=[],contrib=[],reqs=[];
   try{const c=cli();const [r1,r2,r3]=await Promise.all([
       c.from("chains").select("id,title,closed,created_at,chain_verses(count)").eq("user_id",p.user_id).order("created_at",{ascending:false}).limit(20),
       c.from("chain_verses").select("id,chain_id,chain_title,chain_owner,bars,created_at").eq("user_id",p.user_id).eq("removed",false).eq("is_public",true).order("created_at",{ascending:false}).limit(30),
       c.from("opinion_requests").select("id,song_title,section,excerpt,expires_at").eq("user_id",p.user_id).eq("open",true).gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(5)]);
     started=r1.data||[];contrib=(r2.data||[]).filter(v=>v.chain_owner!==p.user_id);reqs=r3.data||[]}catch(e){}
+  return {started,contrib,reqs}};
+window.ixPublic=(p,col,box,d)=>{
+  if(!box||!d)return;const {started,contrib,reqs}=d;
   const own=signed()&&UID===p.user_id,n=started.length+contrib.length;
   const chRow=c=>{const k=(c.chain_verses&&c.chain_verses[0]&&c.chain_verses[0].count)||0;return `<button class="card glass pubsc ixpc" data-ch="${E(c.id)}"><span class="sh"><span class="tile" style="background:${col}2e;color:${col}">${I("structure")}</span><span class="sm1"><span class="sttl">${E(c.title)}</span><span class="mut">${k} ${ix("verses")}${c.closed?" · "+ix("closed"):""}</span></span></span></button>`};
   const vRow=v=>`<button class="card glass pubsc ixpc" ${v.chain_id?`data-ch="${E(v.chain_id)}"`:`data-vv="${E(v.id)}"`}><span class="sh"><span class="tile" style="background:${col}2e;color:${col}">${I("rhyme")}</span><span class="sm1"><span class="sttl">${E(v.chain_title||"")}</span><span class="mut">${v.chain_id?ix("chT"):ix("lost")}</span></span></span><span class="pubprev">${E(String(v.bars||"").split("\n").slice(0,2).join("\n")).replace(/\n/g,"<br>")}</span></button>`;
@@ -10467,7 +10474,7 @@ async function importBeat(b){
 }
 const BMOODS=["dark","sad","chill","happy","hype","love","epic"];
 const beatCard=(b,own,fav)=>{const st=b.status||"published",tags=Array.isArray(b.tags)?b.tags:[];
-  return `<div class="card bkx" data-bk="${E(b.id)}"><span class="bkcv">${covHTML(b)}<button type="button" class="ib xplay bplay" aria-pressed="${auOn(b.id)}" data-bp="${E(b.id)}" aria-label="${E(tx("mkPlay")+": "+b.title)}">${I(auOn(b.id)?"pause":"play")}</button></span><span class="sm1"><b>${E(b.title)}</b><span class="mut"><button class="lk" data-h="${E(b.handle||"")}">${E(b.name||("@"+(b.handle||"")))}</button>&nbsp;· ${[b.genre,b.music_key,b.bpm?b.bpm+" BPM":"",BMOODS.includes(b.mood)?tx("md_"+b.mood):"",(b.uses||0)+" "+tx("uses")].filter(Boolean).map((x,i,l)=>`<span class="bkd">${E(x)}${i<l.length-1?" ·":""}</span>`).join(" ")}</span>${tags.length?`<span class="mut bktags">${tags.map(x=>"#"+E(x)).join(" ")}</span>`:""}</span>${own&&b.status?`<span class="bkst s-${E(st)}">${tx("st_"+st)}</span>`:""}${fav?`<button type="button" class="ib bkfav${fav.has(b.id)?" on":""}" data-bfav="${E(b.id)}" aria-pressed="${fav.has(b.id)}" aria-label="${E(tx("mkFavA"))}">${I("star")}</button>`:""}<span class="bkact">${own?`<button class="pill xs" data-bedit="${E(b.id)}">${tx("mkEdit")}</button>${b.status&&!(b.beat_tienda&&b.beat_tienda.vendido)?`<button class="pill xs" data-bst="${E(b.id)}">${tx(st==="published"?"mkPause":"mkPub")}</button>`:""}<button class="pill xs dgr" data-bdel="${E(b.id)}">${tx("del")}</button>${window.vtaBoton?vtaBoton(b,1):""}`:`${b.beat_tienda&&window.vtaBoton?vtaBoton(b):`<button class="pill xs" data-buse="${E(b.id)}">${I("plus")}${tx("use")}</button>`}<button type="button" class="ib bkrp" data-brep="${E(b.id)}" aria-label="${E(lyricPx("report")+": "+b.title)}">${I("flag")}</button>`}</span></div>`};
+  return `<div class="card bkx" data-bk="${E(b.id)}"><span class="bkcv">${covHTML(b)}<button type="button" class="ib xplay bplay" aria-pressed="${auOn(b.id)}" data-bp="${E(b.id)}" aria-label="${E(tx("mkPlay")+": "+b.title)}">${I(auOn(b.id)?"pause":"play")}</button></span><span class="sm1"><b>${E(b.title)}</b><span class="mut bkds"><button class="lk" data-h="${E(b.handle||"")}">${E(b.name||("\u200e@"+(b.handle||"")))}</button>${[b.genre,b.music_key,b.bpm?b.bpm+" BPM":"",BMOODS.includes(b.mood)?tx("md_"+b.mood):"",(b.uses||0)+" "+(b.uses===1?["uso","use","次使用","استخدام","pemakaian","utilisation"][S.lang|0]||tx("uses"):tx("uses"))].filter(Boolean).map(x=>`<span class="bkd">${E(x)}</span>`).join("")}</span>${tags.length?`<span class="mut bktags">${tags.map(x=>"#"+E(x)).join(" ")}</span>`:""}</span>${own&&b.status?`<span class="bkst s-${E(st)}">${tx("st_"+st)}</span>`:""}${fav?`<button type="button" class="ib bkfav${fav.has(b.id)?" on":""}" data-bfav="${E(b.id)}" aria-pressed="${fav.has(b.id)}" aria-label="${E(tx("mkFavA"))}">${I("star")}</button>`:""}<span class="bkact">${own?`<button class="pill xs" data-bedit="${E(b.id)}">${tx("mkEdit")}</button>${b.status&&!(b.beat_tienda&&b.beat_tienda.vendido)?`<button class="pill xs" data-bst="${E(b.id)}">${tx(st==="published"?"mkPause":"mkPub")}</button>`:""}<button class="pill xs dgr" data-bdel="${E(b.id)}">${tx("del")}</button>${window.vtaBoton?vtaBoton(b,1):""}`:`${b.beat_tienda&&window.vtaBoton?vtaBoton(b):`<button class="pill xs" data-buse="${E(b.id)}">${I("plus")}${tx("use")}</button>`}<button type="button" class="ib bkrp" data-brep="${E(b.id)}" aria-label="${E(lyricPx("report")+": "+b.title)}">${I("flag")}</button>`}</span></div>`};
 function wireBeats(box,list,after){
   box.querySelectorAll("[data-bp]").forEach(x=>x.onclick=()=>{const b=list.find(z=>z.id===x.dataset.bp);if(b)playBeat(b,list)});
   box.querySelectorAll("[data-buse]").forEach(x=>x.onclick=()=>{const b=list.find(z=>z.id===x.dataset.buse);if(b)importBeat(b)});
@@ -10485,7 +10492,9 @@ function wireBeats(box,list,after){
    (supabase/migracion-mercado-beats.sql)? Si no, el mercado funciona sin ellos. */
 let BEXT=null; /* 3 también venta (supabase/migracion-venta-beats.sql) · 0 nada · 1 estado, ánimo y etiquetas · 2 también portada (supabase/migracion-portadas-beats.sql) */
 const beatExt=async()=>{if(BEXT!==null)return BEXT;
-  for(const [n,c] of [...(window.vtaBoton?[[3,"status,cover_path,beat_tienda(precio,moneda,licencia,vendido,archivo)"]]:[]),[2,"status,cover_path"],[1,"status"]]){const r=await cli().from("beats").select(c).limit(1);if(!r.error)return BEXT=n;if(!/^(42703|PGRST20[04])$/.test(r.error.code||""))throw r.error}
+  /* una vez vista la versión completa no se vuelve a preguntar en cada arranque */
+  try{if(window.vtaBoton&&localStorage.getItem("lyricist-bext")==="3")return BEXT=3}catch(e){}
+  for(const [n,c] of [...(window.vtaBoton?[[3,"status,cover_path,beat_tienda(precio,moneda,licencia,vendido,archivo)"]]:[]),[2,"status,cover_path"],[1,"status"]]){const r=await cli().from("beats").select(c).limit(1);if(!r.error){if(n===3)try{localStorage.setItem("lyricist-bext","3")}catch(e){}return BEXT=n}if(!/^(42703|PGRST20[04])$/.test(r.error.code||""))throw r.error}
   return BEXT=0};
 const extCols=x=>(x?",status,mood,tags":"")+(x>1?",cover_path":"")+(x>2?",beat_tienda(precio,moneda,licencia,vendido,archivo)":"");
 /* Portada: cuadrada, 512 px, JPG. Se recorta y reduce aquí antes de subirla. */
@@ -10509,6 +10518,8 @@ const beatFields=(b,ext)=>`${ext>1?`<div class="bkcp"><span class="bkcv"></span>
 const readFields=(box,ext)=>{const v=k=>{const x=box.querySelector(`[data-f="${k}"]`);return x?String(x.value||"").trim():""},n=Math.round(+v("bpm")||0);
   const o={title:(v("title")||"Beat").slice(0,80),genre:v("genre").slice(0,40)||null,bpm:n>=20&&n<=400?n:null,music_key:v("music_key").slice(0,12)||null};
   if(ext){o.mood=v("mood")||null;o.tags=beatTags(v("tags"))}return o};
+/* la última lista de «Explorar beats»: al volver se ve al momento y se pone al día por detrás */
+let MKC=null,vtaYa=false;window.mkOlvida=()=>{MKC=null};
 function openMarket(tab,nav,pre){
   const O=ov("mkv",tx("mkT"),10002);let cur=tab||"ex",drawTok=0;
   const F={q:"",genre:"",key:"",mood:"",bpm:"",pr:"",sort:"new",fav:false};
@@ -10516,24 +10527,28 @@ function openMarket(tab,nav,pre){
   const withTimeout=p=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),8000))]);
   const fail=(box,k)=>{box.innerHTML=`<p class="mut pubmsg">${tx(k||"fail")}</p>`};
   const go=k=>{cur=k;draw().catch(()=>{const x=O.body.querySelector("#mkb");if(x)fail(x)})};
+  const pest=()=>{const w=O.body.querySelector(".pubtabs");if(!w)return;w.innerHTML=["ex","up","mine",...(BEXT>2&&window.vtaVe?["vta"]:[])].map(k=>`<button class="pill${cur===k?" on":""}" data-tb="${k}" role="tab" aria-selected="${cur===k}">${k==="vta"?vtaT("tab"):tx(k==="ex"?"tabEx":k==="up"?"tabUp":"tabMine")}</button>`).join("");
+    w.querySelectorAll("[data-tb]").forEach(b=>b.onclick=()=>go(b.dataset.tb))};
   const draw=async()=>{
     const tok=++drawTok,gone=()=>tok!==drawTok||!O.el.isConnected;
-    O.body.innerHTML=`<p class="mut" style="text-align:center;margin:0 0 10px">${tx("mkSub")}</p><div class="pubtabs" role="tablist">${["ex","up","mine",...(BEXT>2&&window.vtaVe?["vta"]:[])].map(k=>`<button class="pill${cur===k?" on":""}" data-tb="${k}" role="tab" aria-selected="${cur===k}">${k==="vta"?vtaT("tab"):tx(k==="ex"?"tabEx":k==="up"?"tabUp":"tabMine")}</button>`).join("")}</div><div id="mkb"><p class="mut pubmsg">${tx("loading")}</p></div>`;
-    O.body.querySelectorAll("[data-tb]").forEach(b=>b.onclick=()=>go(b.dataset.tb));
+    O.body.innerHTML=`<p class="mut" style="text-align:center;margin:0 0 10px">${tx("mkSub")}</p><div class="pubtabs" role="tablist"></div><div id="mkb"><p class="mut pubmsg">${tx("loading")}</p></div>`;pest();
     const box=O.body.querySelector("#mkb");
     if(!cli()||!navigator.onLine)return fail(box,"offline");
     if(cur!=="ex"){
       if(LST()){box.innerHTML=`<p class="mut pubmsg">${t("lstNoPub")}</p><div class="row" style="justify-content:center"><button class="pill" data-a="acctgo">${t("typeChg")}</button></div>`;return}
       if(!signed()||cur!=="vta"&&!(S.artist||{}).pub)return fail(box,"needPub")}
-    let ext=false,list=[],fav=null;
-    try{const bx0=BEXT;ext=await withTimeout(beatExt());if(gone())return;if(bx0===null&&ext>2){await vtaEstado();if(gone())return;if(window.vtaVe)return draw()}
+    let ext=false,list=[],fav=null;const ex=cur==="ex",mc=ex&&MKC&&MKC.u===UID?MKC:null;if(!ex)MKC=null;
+    if(mc){drawEx(box,mc.list,mc.ext,mc.fav);if(Date.now()-mc.t<60000)return}
+    try{ext=await withTimeout(beatExt());if(gone())return;
+      if(!vtaYa&&ext>2){const ve=vtaEstado().then(()=>{vtaYa=true;if(!gone()&&window.vtaVe)pest()});if(!ex)await ve;else ve.catch(()=>{});if(gone())return}
       if(cur==="vta"){await withTimeout(vtaLista(box));return}
       if(cur!=="up"){let q=cli().from("beats").select(BCOLS+extCols(ext));
         if(cur==="mine")q=q.eq("user_id",UID);else if(ext)q=q.eq("status","published");
-        const r=await withTimeout(q.order("created_at",{ascending:false}).limit(200));if(gone())return;if(r.error)throw r.error;list=r.data||[];
-        if(cur==="ex"&&ext&&signed()){const f=await withTimeout(cli().from("beat_favs").select("beat_id").eq("user_id",UID));if(gone())return;if(!f.error)fav=new Set((f.data||[]).map(x=>x.beat_id))}}
-    }catch(e){if(!gone())fail(box,navigator.onLine?"fail":"offline");return}
-    if(cur==="ex")return drawEx(box,list,ext,fav);
+        const [r,f]=await withTimeout(Promise.all([q.order("created_at",{ascending:false}).limit(200),ex&&ext&&signed()?cli().from("beat_favs").select("beat_id").eq("user_id",UID):null]));if(gone())return;if(r.error)throw r.error;list=r.data||[];
+        if(f&&!f.error)fav=new Set((f.data||[]).map(x=>x.beat_id))}
+    }catch(e){try{localStorage.removeItem("lyricist-bext")}catch(x){}if(!gone()&&!mc)fail(box,navigator.onLine?"fail":"offline");return}
+    if(ex){const j=(l,f)=>JSON.stringify([l,f?[...f].sort():0]),same=mc&&j(mc.list,mc.fav)===j(list,fav);MKC={u:UID,ext,list,fav:same?mc.fav:fav,t:Date.now()};
+      if(same||mc&&box.contains(document.activeElement)&&document.activeElement.matches("input,select"))return;const y=O.el.scrollTop;drawEx(box,list,ext,fav);if(mc)O.el.scrollTop=y;return}
     if(cur==="up")return drawUp(box,ext);
     drawMine(box,list,ext)};
   const drawEx=(box,list,ext,fav)=>{
@@ -10700,7 +10715,7 @@ async function openColl(id){
     const own=signed()&&UID===c.user_id;
     O.body.innerHTML=`<div class="card chh"><span class="mut">${tx("coT")} · ${tx(c.is_public?"pub":"priv")}</span><h2>${E(c.title)}</h2></div>
       ${items.length?items.map((x,i)=>{const so=songs.find(z=>z.user_id===x.song_user&&z.song_id===x.song_id);const prev=so?String(so.lyrics||"").split("\n").map(z=>z.trim()).filter(z=>z&&!/^\[.*\]$/.test(z)).slice(0,3):[];
-        return `<div class="card glass pubsc"><span class="sh"><span class="tile" style="background:center/cover url(${cov(so||x)})"></span><span class="sm1"><span class="sttl">${E((so&&so.title)||x.title||"")}</span><span class="mut"><button class="lk" data-h="${E(x.handle||"")}">@${E(x.handle||"")}</button></span></span>${own?`<button class="pill xs" data-rm="${i}">${tx("remove")}</button>`:""}</span>${so?`<span class="pubprev">${prev.map(E).join("<br>")}</span>`:`<span class="mut">${tx("coGone")}</span>`}</div>`}).join(""):`<p class="mut pubmsg">${tx("coNone")}</p>`}
+        return `<div class="card glass pubsc"><span class="sh"><span class="tile" style="background:center/cover url(${cov(so||x)})"></span><span class="sm1"><span class="sttl">${E((so&&so.title)||x.title||"")}</span><span class="mut"><button class="lk" data-h="${E(x.handle||"")}">&lrm;@${E(x.handle||"")}</button></span></span>${own?`<button class="pill xs" data-rm="${i}">${tx("remove")}</button>`:""}</span>${so?`<span class="pubprev">${prev.map(E).join("<br>")}</span>`:`<span class="mut">${tx("coGone")}</span>`}</div>`}).join(""):`<p class="mut pubmsg">${tx("coNone")}</p>`}
       ${own?`<div class="row" style="justify-content:center"><button class="pill" id="clpub">${tx(c.is_public?"priv":"pub")}</button><button class="pill dgr" id="cldel">${tx("del")}</button></div>`:""}`;
     O.body.querySelectorAll("[data-h]").forEach(x=>x.onclick=()=>openP(x.dataset.h));
     O.body.querySelectorAll("[data-rm]").forEach(b=>b.onclick=async()=>{const x=items[+b.dataset.rm];try{await cli().from("collection_items").delete().eq("collection_id",id).eq("song_user",x.song_user).eq("song_id",x.song_id);X.t=0;draw()}catch(e){msg(tx("fail"))}});
@@ -10726,14 +10741,16 @@ window.ix2LyricHook=(el,s,ctx)=>{
 };
 
 /* Secciones en el perfil público */
-window.ix2Public=async(p,col,box)=>{
-  if(!box||!cli())return;let beats=[],words=[],duels=[],colls=[];
-  try{const c=cli();const bx=await beatExt().catch(()=>false);const [r1,r2,r3,r4]=await Promise.all([
-      (q=>bx?q.eq("status","published"):q)(c.from("beats").select(BCOLS+extCols(bx)).eq("user_id",p.user_id)).order("created_at",{ascending:false}).limit(20),
+window.ix2PublicDatos=async p=>{let beats=[],words=[],duels=[],colls=[];
+  try{const c=cli();const [r1,r2,r3,r4]=await Promise.all([
+      beatExt().catch(()=>false).then(bx=>(q=>bx?q.eq("status","published"):q)(c.from("beats").select(BCOLS+extCols(bx)).eq("user_id",p.user_id)).order("created_at",{ascending:false}).limit(20)),
       c.from("word_bars").select("id,word,bars,day").eq("user_id",p.user_id).order("day",{ascending:false}).limit(10),
       c.from("duels").select("id,challenger,ch_name,ch_handle,opponent,op_name,op_handle,title,status,ends_at").or(`challenger.eq.${p.user_id},opponent.eq.${p.user_id}`).eq("status","active").order("created_at",{ascending:false}).limit(10),
       c.from("collections").select("id,title,collection_items(count)").eq("user_id",p.user_id).eq("is_public",true).order("created_at",{ascending:false}).limit(10)]);
     beats=r1.data||[];words=r2.data||[];duels=r3.data||[];colls=r4.data||[]}catch(e){}
+  return {beats,words,duels,colls}};
+window.ix2Public=(p,col,box,d)=>{
+  if(!box||!d)return;const {beats,words,duels,colls}=d;
   const own=signed()&&UID===p.user_id;
   const det=(icn,ttl,n,inner,empty,open)=>`<details class="card acc pdet"${open?" open":""}><summary>${I(icn)}<span class="sm1"><b>${ttl}</b></span><span class="pcnt">${n}</span>${I("next","acv")}</summary><div class="accb">${n?inner:`<p class="mut pubmsg">${empty}</p>`}</div></details>`;
   const mentor=p.mentor_ok?`<div class="card mtc" style="--rc:${col}"><b>${I("star")} ${tx("mentorB")}</b>${p.mentor_note?`<p>${E(p.mentor_note)}</p>`:""}${own?"":(signed()&&(S.artist||{}).pub?`<button class="pill" id="mtask">${tx("askM")}</button><div id="mtf" hidden><label class="fl"><input id="mts" maxlength="40" placeholder="${E(tx("askSec"))}"></label><textarea class="nt" id="mte" rows="4" maxlength="1200" placeholder="${E(tx("askEx"))}"></textarea><div class="row"><button class="pri" id="mtsend">${tx("send")}</button></div><p class="mut" id="mtm" aria-live="polite"></p></div>`:`<p class="mut">${tx("needPub")}</p>`)}</div>`:"";
@@ -12823,7 +12840,7 @@ window.pcCard=()=>{
   if(!pcSigned()||GUEST)return"";
   if(!PC.loaded&&!PC._p)PC.load().then(()=>{if((V.name==="web"||V.name==="artist")&&!V.modal)render()});
   const inv=PC.inv||[],rows=(PC.rows||[]).filter(x=>x._pc.status==="pending"||x._pc.status==="active");
-  const invH=inv.map(i=>`<div class="pcrow"><span class="pcav">${avIn(pcOkPh(i.owner_photo)?i.owner_photo:"",i.owner_name||i.owner_handle,ic("user"))}</span><span class="sm1"><b>${esc(i.title||t("untitled"))}</b><span class="mut">@${esc(i.owner_handle)} ${pct("invFrom")}</span><span class="pcpq">${pct("pt_"+(i.permiso||"escribe"))}</span>${i.gente&&i.gente.length?`<span class="mut">${pct("with")} ${esc(pcLista(i.gente.map(x=>"@"+x)))}</span>`:""}</span><span class="pcacts">${pcTrackBtn(i.id,i.track_path,i.track_name,!!i.agreement_at)}<button class="pill sm pri2" data-a="pcxacc" data-id="${i.id}"${i.agreement_at?"":" disabled"}>${pct("accept")}</button><button class="pill sm" data-a="pcxdec" data-id="${i.id}">${pct("decline")}</button></span>${pcAgreeHTML(i.id,i.agreement_at)}</div>`).join("");
+  const invH=inv.map(i=>`<div class="pcrow"><span class="pcav">${avIn(pcOkPh(i.owner_photo)?i.owner_photo:"",i.owner_name||i.owner_handle,ic("user"))}</span><span class="sm1"><b>${esc(i.title||t("untitled"))}</b><span class="mut">&lrm;@${esc(i.owner_handle)} ${pct("invFrom")}</span><span class="pcpq">${pct("pt_"+(i.permiso||"escribe"))}</span>${i.gente&&i.gente.length?`<span class="mut">${pct("with")} ${esc(pcLista(i.gente.map(x=>"@"+x)))}</span>`:""}</span><span class="pcacts">${pcTrackBtn(i.id,i.track_path,i.track_name,!!i.agreement_at)}<button class="pill sm pri2" data-a="pcxacc" data-id="${i.id}"${i.agreement_at?"":" disabled"}>${pct("accept")}</button><button class="pill sm" data-a="pcxdec" data-id="${i.id}">${pct("decline")}</button></span>${pcAgreeHTML(i.id,i.agreement_at)}</div>`).join("");
   const rowH=rows.map(s=>{
     const o=pcOther(s),own=pcIsOwner(s),st=s._pc.status;
     let chip="";
@@ -12847,7 +12864,7 @@ function pcResH(){
   if(X.searching)return `<p class="mut pcnote">${pct("searching")}</p>`;
   if(!X.q||X.q.length<2)return"";
   if(!X.res||!X.res.length)return `<p class="mut pcnote">${pct("noRes")}</p>`;
-  return X.res.map(p=>`<button class="pcres${pcEle(p.user_id)?" luce":""}" data-a="pcxpick" data-id="${p.user_id}"><span class="pcav">${avIn(pcOkPh(p.photo)?p.photo:"",p.name||p.handle,ic("user"))}</span><span class="sm1"><b>${esc(p.name||p.handle)}</b><span class="mut">@${esc(p.handle)}${p.genre?" · "+esc(p.genre):""}</span></span>${p.account_type==="listener"?`<span class="pcls">${pct("lsn")}</span>`:""}${pcEle(p.user_id)?`<span class="pcchip on">${pct("sel")}</span>`:""}</button>`).join("");
+  return X.res.map(p=>`<button class="pcres${pcEle(p.user_id)?" luce":""}" data-a="pcxpick" data-id="${p.user_id}"><span class="pcav">${avIn(pcOkPh(p.photo)?p.photo:"",p.name||p.handle,ic("user"))}</span><span class="sm1"><b>${esc(p.name||p.handle)}</b><span class="mut">&lrm;@${esc(p.handle)}${p.genre?" · "+esc(p.genre):""}</span></span>${p.account_type==="listener"?`<span class="pcls">${pct("lsn")}</span>`:""}${pcEle(p.user_id)?`<span class="pcchip on">${pct("sel")}</span>`:""}</button>`).join("");
 }
 function pcPaint(){
   const r=document.querySelector("#pcres");if(r){r.innerHTML=pcResH();r.scrollTop=0}
@@ -12873,7 +12890,7 @@ window.pcxModal=m=>{
   const head=tt=>`<div class="row" style="justify-content:space-between"><b>${tt}</b><button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div>`;
   if(X.mode==="invites"){
     const inv=PC.inv||[];
-    m.innerHTML=`<div class="sheet">${head(pct("invitesT"))}${inv.length?inv.map(i=>`<div class="pcrow"><span class="pcav">${avIn(pcOkPh(i.owner_photo)?i.owner_photo:"",i.owner_name||i.owner_handle,ic("user"))}</span><span class="sm1"><b>${esc(i.title||t("untitled"))}</b><span class="mut">@${esc(i.owner_handle)} ${pct("invFrom")}</span><span class="pcpq">${pct("pt_"+(i.permiso||"escribe"))}</span>${i.gente&&i.gente.length?`<span class="mut">${pct("with")} ${esc(pcLista(i.gente.map(x=>"@"+x)))}</span>`:""}</span><span class="pcacts">${pcTrackBtn(i.id,i.track_path,i.track_name,!!i.agreement_at)}<button class="pill sm pri2" data-a="pcxacc" data-id="${i.id}"${i.agreement_at?"":" disabled"}>${pct("accept")}</button><button class="pill sm" data-a="pcxdec" data-id="${i.id}">${pct("decline")}</button></span>${pcAgreeHTML(i.id,i.agreement_at)}</div>`).join(""):`<p class="mut pcnote">${pct("gone")}</p>`}<p class="mut pcnote">${pct("invNote")}</p></div>`;
+    m.innerHTML=`<div class="sheet">${head(pct("invitesT"))}${inv.length?inv.map(i=>`<div class="pcrow"><span class="pcav">${avIn(pcOkPh(i.owner_photo)?i.owner_photo:"",i.owner_name||i.owner_handle,ic("user"))}</span><span class="sm1"><b>${esc(i.title||t("untitled"))}</b><span class="mut">&lrm;@${esc(i.owner_handle)} ${pct("invFrom")}</span><span class="pcpq">${pct("pt_"+(i.permiso||"escribe"))}</span>${i.gente&&i.gente.length?`<span class="mut">${pct("with")} ${esc(pcLista(i.gente.map(x=>"@"+x)))}</span>`:""}</span><span class="pcacts">${pcTrackBtn(i.id,i.track_path,i.track_name,!!i.agreement_at)}<button class="pill sm pri2" data-a="pcxacc" data-id="${i.id}"${i.agreement_at?"":" disabled"}>${pct("accept")}</button><button class="pill sm" data-a="pcxdec" data-id="${i.id}">${pct("decline")}</button></span>${pcAgreeHTML(i.id,i.agreement_at)}</div>`).join(""):`<p class="mut pcnote">${pct("gone")}</p>`}<p class="mut pcnote">${pct("invNote")}</p></div>`;
     return;
   }
   if(X.mode==="end"){
@@ -14058,7 +14075,7 @@ function evBindStats(root,founder){founder=!!founder&&evIsRicardo();
         const rows=r.data||[];
         if(!listBox.isConnected)return;
         listBox.innerHTML=rows.length?rows.map(m=>`<div class="evprow"><span class="sm1">
-          <b dir="auto">${E(m.name||m.handle||"")}</b>${m.handle?`<span class="mut">@${E(m.handle)}</span>`:""}</span>
+          <b dir="auto">${E(m.name||m.handle||"")}</b>${m.handle?`<span class="mut">&lrm;@${E(m.handle)}</span>`:""}</span>
           <button type="button" class="pill" data-evstdel="${E(m.user_id)}">${E(evx("remove"))}</button></div>`).join("")
           :`<p class="mut">${E(evx("statsNone"))}</p>`;
         listBox.querySelectorAll("[data-evstdel]").forEach(b=>b.onclick=async()=>{
@@ -14080,7 +14097,7 @@ function evBindStats(root,founder){founder=!!founder&&evIsRicardo();
       if(!selBox)return;
       if(!picked){selBox.innerHTML="";if(assign)assign.disabled=true;return}
       const ph=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(picked.photo||"")?picked.photo:"";
-      selBox.innerHTML=`<button type="button" class="evmgrresrow on" aria-pressed="true" title="${E(evx("selTapOff"))}"><span class="evartav">${avIn(ph,picked.name||picked.handle,icn("user"))}</span><span class="sm1"><b dir="auto">${E(picked.name||picked.handle)}</b><span class="mut">@${E(picked.handle)}${picked.genre?" · "+E(picked.genre):""} · ${E(evx("selTapOff"))}</span></span>${icn("check")}</button>`;
+      selBox.innerHTML=`<button type="button" class="evmgrresrow on" aria-pressed="true" title="${E(evx("selTapOff"))}"><span class="evartav">${avIn(ph,picked.name||picked.handle,icn("user"))}</span><span class="sm1"><b dir="auto">${E(picked.name||picked.handle)}</b><span class="mut">&lrm;@${E(picked.handle)}${picked.genre?" · "+E(picked.genre):""} · ${E(evx("selTapOff"))}</span></span>${icn("check")}</button>`;
       const b=selBox.querySelector("button");
       if(b)b.onclick=()=>{picked=null;paintSel();if(inp)inp.value="";if(res)res.innerHTML=""};
       if(assign)assign.disabled=false;
@@ -14219,7 +14236,7 @@ function evOrgParse(v){
 function evOrgSelHTML(){
   const sel=EV.orgSel;if(!sel)return "";
   const ph=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(sel.photo||"")?sel.photo:"";
-  return `<button type="button" class="evmgrresrow on" id="evorgselbtn" aria-pressed="true" title="${E(evx("selTapOff"))}"><span class="evartav">${avIn(ph,sel.name||sel.handle,icn("user"))}</span><span class="sm1"><b dir="auto">${E(sel.name||sel.handle)}</b><span class="mut">@${E(sel.handle)}${sel.genre?" · "+E(sel.genre):""} · ${E(evx("selTapOff"))}</span></span>${icn("check")}</button>`;
+  return `<button type="button" class="evmgrresrow on" id="evorgselbtn" aria-pressed="true" title="${E(evx("selTapOff"))}"><span class="evartav">${avIn(ph,sel.name||sel.handle,icn("user"))}</span><span class="sm1"><b dir="auto">${E(sel.name||sel.handle)}</b><span class="mut">&lrm;@${E(sel.handle)}${sel.genre?" · "+E(sel.genre):""} · ${E(evx("selTapOff"))}</span></span>${icn("check")}</button>`;
 }
 function evOrgSelPaint(){
   const box=document.getElementById("evorgsel");
@@ -14565,7 +14582,7 @@ function evUserSearch(inp,res,opts){
         const list=(r.data||[]).filter(p=>p.handle&&p.user_id!==UID&&!taken.has(p.user_id));
         res.innerHTML=list.length?list.map(p=>{
           const ph=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.photo||"")?p.photo:"";
-          return `<button type="button" class="evmgrresrow" data-evuserpick="${E(p.handle)}"><span class="evartav">${avIn(ph,p.name||p.handle,icn("user"))}</span><span class="sm1"><b dir="auto">${E(p.name||p.handle)}</b><span class="mut">@${E(p.handle)}${p.genre?" · "+E(p.genre):""}</span></span>${icn("next","flip")}</button>`;
+          return `<button type="button" class="evmgrresrow" data-evuserpick="${E(p.handle)}"><span class="evartav">${avIn(ph,p.name||p.handle,icn("user"))}</span><span class="sm1"><b dir="auto">${E(p.name||p.handle)}</b><span class="mut">&lrm;@${E(p.handle)}${p.genre?" · "+E(p.genre):""}</span></span>${icn("next","flip")}</button>`;
         }).join(""):`<p class="mut evhint">${E(evx("mgrNoRes"))}</p>`;
         res.querySelectorAll("[data-evuserpick]").forEach(b=>b.onclick=()=>{
           const p=list.find(x=>x.handle===b.dataset.evuserpick);
@@ -14662,7 +14679,7 @@ function evBindForm(mode){
     const sel=EV.mgrSel;
     if(!sel){box.innerHTML="";return}
     const ph=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(sel.photo||"")?sel.photo:"";
-    box.innerHTML=`<button type="button" class="evmgrresrow on" id="evmgrselbtn" aria-pressed="true" title="${E(evx("selTapOff"))}"><span class="evartav">${avIn(ph,sel.name||sel.handle,icn("user"))}</span><span class="sm1"><b dir="auto">${E(sel.name||sel.handle)}</b><span class="mut">@${E(sel.handle)}${sel.genre?" · "+E(sel.genre):""} · ${E(evx("selTapOff"))}</span></span>${icn("check")}</button>`;
+    box.innerHTML=`<button type="button" class="evmgrresrow on" id="evmgrselbtn" aria-pressed="true" title="${E(evx("selTapOff"))}"><span class="evartav">${avIn(ph,sel.name||sel.handle,icn("user"))}</span><span class="sm1"><b dir="auto">${E(sel.name||sel.handle)}</b><span class="mut">&lrm;@${E(sel.handle)}${sel.genre?" · "+E(sel.genre):""} · ${E(evx("selTapOff"))}</span></span>${icn("check")}</button>`;
     const b=document.getElementById("evmgrselbtn");
     if(b)b.onclick=()=>{EV.mgrSel=null;mgrSelPaint();mgrSync();
       if(mgrIn)mgrIn.value="";if(mgrRes)mgrRes.innerHTML=""};
@@ -14729,7 +14746,7 @@ async function evMgrLoad(id){
   }
   if(!box.isConnected)return;
   box.innerHTML=EV.mgrs.length?EV.mgrs.map(m=>`<div class="evprow"><span class="sm1">
-    <b dir="auto">${E(m.name||m.handle||"")}</b>${m.handle?`<span class="mut">@${E(m.handle)}</span>`:""}</span>
+    <b dir="auto">${E(m.name||m.handle||"")}</b>${m.handle?`<span class="mut">&lrm;@${E(m.handle)}</span>`:""}</span>
     <button type="button" class="pill" data-evmgrdel="${E(m.user_id)}">${E(evx("remove"))}</button></div>`).join("")
     :`<p class="mut">${E(evx("mgrNone"))}</p>`;
   box.querySelectorAll("[data-evmgrdel]").forEach(b=>b.onclick=async()=>{
