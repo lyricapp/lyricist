@@ -4219,11 +4219,11 @@ async function recDone(type){
   const sat=GB.sat,capas=GB.mon.length;gbFin();if(TK.bs&&playing)pause();TK.bs=false;setStud(false);
   const blob=new Blob(chunks,{type}),LP=TK.inf&&TK.inf.lp;let hecho=false;TK.lp=null;
   /* en bucle: una toma por vuelta. Si algo falla, se guarda la grabación entera */
-  if(LP&&blob.size&&s){try{await lpParte(blob,s,off,TK.inf);hecho=true}catch(e){}delete TK.inf.lp}
+  if(LP&&blob.size&&s){try{await lpParte(blob,s,off,TK.inf);hecho=true}catch(e){}delete TK.inf.lp;if(hecho)cabNueva(null,true)}
   if(!hecho&&blob.size&&s){
     const id=uid(),ab=await blob.arrayBuffer(),ok=await aput("take-"+id,{ab,type});
     if(!ok)msg(t("notsaved"));
-    else{s.takes=s.takes||[];s.takes.push({id,name:t("take")+" "+(s.takes.length+1),dur,created:Date.now(),off,...(off!=null&&TK.inf||{}),...(sat?{sat:1}:{}),...(capas?{mz:true,rol:1}:{}),mime:type,chosen:false});s.updated=Date.now();save();if(sat)msg(gbx("satM"))}
+    else{s.takes=s.takes||[];s.takes.push({id,name:t("take")+" "+(s.takes.length+1),dur,created:Date.now(),off,...(off!=null&&TK.inf||{}),...(sat?{sat:1}:{}),...(capas?{mz:true,rol:1}:{}),mime:type,chosen:false});s.updated=Date.now();save();cabNueva(id);if(sat)msg(gbx("satM"))}
   }
   if(V.name==="song")render();else if(V.modal==="takes")modal();
 }
@@ -5340,17 +5340,7 @@ function takeRow(k){
   <button class="ib" data-a="tkdel" data-id="${k.id}" aria-label="${t("del")}">${ic("trash")}</button>
   <div class="sy">${k.off!=null?`<span class="mut">${t("syncT")} <b dir="ltr">${tkLat(k)>0?"+":""}${tkLat(k)} ms</b></span><button class="ib sm" data-a="tsync" data-id="${k.id}" data-v="-20" aria-label="−">−</button><button class="ib sm" data-a="tsync" data-id="${k.id}" data-v="20" aria-label="+">+</button>`:""}${song().beats.some(Boolean)?`<button class="pill" data-a="maq" data-id="${k.id}">${ic("wave")}${t("maqT")}</button>`:""}${tkSuma(k)}${tkEdita(k)}</div>${tkVozFila(k)}</div>`;
 }
-function takesModal(m){
-  const s=song(),ts=s.takes||[],mx=MIX(),sg=(a,arr,c)=>`<div class="seg2">${arr.map(([v,l])=>`<button class="${String(v)===String(c)?"on":""}" data-a="${a}" data-v="${v}">${l}</button>`).join("")}</div>`;
-  m.innerHTML=`<div class="sheet"><div class="row" style="justify-content:space-between"><b>${t("takes")}</b><button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div>
-  <div class="rmode"><button class="${TK.wb?"":"on"}" data-a="rwb" data-v="0">${ic("mic")}<span>${t("acap")}</span></button><button class="${TK.wb?"on":""}" data-a="rwb" data-v="1">${ic("wave")}<span>${t("withBeat")}</span></button></div>
-  <p class="mut hn">${TK.wb?t("hintBeat"):t("hintAcap")}</p>${TK.wb&&!buf?`<p class="mut hn warn">${t("needBeat")}</p>`:""}
-  <div class="row rcrow"><button class="recb${TK.rec||TK.cd?" on":""}" data-a="rec" aria-label="${t(TK.rec||TK.cd?"stopRec":"rec")}">${TK.rec||TK.cd?'<i class="sq"></i>':ic("mic")}</button><span class="rtm" id="rtm">${TK.rec?fmt((performance.now()-TK.t0)/1000):"0:00"}</span><label class="pill">${ic("plus")}${t("importVoice")}<input type="file" accept="audio/*" data-c="takein" hidden></label></div>${gbPanel()}
-  ${V.mic?micCard(V.mic):""}
-  <div class="mixc"><b>${t("mixT")}</b><div class="mixr"><span class="mut">${t("mixF")}</span>${sg("mixf",[[0,t("fOff")],[1,t("fSoft")],[2,t("fPro")]],mx.f)}</div>${rvFilas()}${vozFilas(curId||(s.beats||[]).find(Boolean))}<div class="mixr"><span class="mut">${t("mixBal")}</span><input type="range" min="0" max="100" value="${Math.round(mx.bal*100)}" data-i="mixbal" aria-label="${t("mixBal")}"></div><p class="mut hn">${t("mixHint")}</p></div>
-  ${ts.length?ts.map(takeRow).join(""):`<p class="mut">${t("noTakes")}</p>`}</div>`;
-  instWire(m);
-}
+const takesModal=m=>cabHoja(m); /* la pantalla está en cabina.js */
 function stopTake(){
   tkCalla();if(TK.au){try{TK.au.pause()}catch(e){}TK.au=null}
   if(TK.url){URL.revokeObjectURL(TK.url);TK.url=null}
@@ -5381,7 +5371,7 @@ async function recStart(){
     for(let i=0;i<4;i++)T.push(gbTic(cx,t0+i*p,!i));
     if(wbm){if(LP)pos=LP.a;start(at);if(LP&&src){src.loop=true;src.loopStart=LP.a;src.loopEnd=LP.b}TK.lp=LP;TK.bs=true;if(!LP)gbSuenan(L,at)}
     const fuera=()=>{T.forEach(o=>{try{o.stop()}catch(e){}});nope()};
-    for(let i=0;i<4;i++){if(!await hasta(t0+i*p)){fuera();return}const e=$("#rtm");if(e)e.textContent=String(4-i);hap("paso")}
+    for(let i=0;i<4;i++){if(!await hasta(t0+i*p)){fuera();return}const e=$("#rtm");if(e)e.textContent=String(4-i);if(e){e.classList.remove("ve");void e.offsetWidth;e.classList.add("ve")}hap("paso")}
     /* se abre medio golpe antes: así no se pierde el ataque de la primera palabra */
     if(!await hasta(at-p/2)){fuera();return}
     if(met)gbMetro(cx,at,p);TK.cd=0;
@@ -6549,7 +6539,7 @@ location.reload()},
   grp:(id,v,btn)=>{V.grp=!V.grp;S.grp=V.grp;save();_scLast=0;listUI(btn)},
   vw:(id,v,btn)=>{V.view=v==="list"?"list":"cards";S.view=V.view;save();listUI(btn&&btn.closest(".qfr"))},
   shelf:(id,v,btn)=>{const sec=btn&&btn.closest(".shsec");V.shelfOff=V.shelfOff||{};const off=!V.shelfOff[v];if(off)V.shelfOff[v]=1;else delete V.shelfOff[v];S.shelfOff=V.shelfOff;save();if(sec){const top0=btn.getBoundingClientRect().top;sec.classList.toggle("off",off);btn.setAttribute("aria-expanded",!off);const ch=btn.querySelector(".chv");if(ch)ch.classList.toggle("on",!off);/* la cabecera tocada no se mueve: durante la animación se compensa el scroll para que quede clavada en su sitio (si el navegador recorta el scroll al plegar, el contenido saltaría) */if(!RMQ.matches){const t0=performance.now();let stop=false;const offFn=()=>{stop=true};addEventListener("touchstart",offFn,{passive:true,once:true});addEventListener("wheel",offFn,{passive:true,once:true});const step=()=>{if(stop)return;const d=btn.getBoundingClientRect().top-top0;if(Math.abs(d)>0.5)scrollBy(0,d);if(performance.now()-t0<450)requestAnimationFrame(step)};requestAnimationFrame(step)}}else render()},
-  mrec:id=>{openSong(id);V.modal="takes";modal()},
+  mrec:id=>{openSong(id);A.takes()},
   mbeat:id=>{openSong(id);const s=song();mslot=Math.max(0,(s.beats||[]).findIndex(b=>!b));V.modal="slot";modal()},
   gset:(id,v)=>{V.q="";V.name="settings";V.sset=SMAP[v]||null;V.sdir="in";V.flash=v;render()},
   scat:(id,v)=>{V.sset=v;V.sdir="in";render();scrollTo(0,0)},
@@ -6648,7 +6638,6 @@ location.reload()},
   rmode:(id,v)=>{S.rmode=v;save();document.querySelectorAll('[data-a="rmode"]').forEach(x=>x.classList.toggle("on",x.dataset.v===v));mirror();rhUpd()},
   rsel:(id,v)=>{V.rw=v;rhUpd()},
   rins:(id,v)=>{const ta=$("#ta");if(!ta)return;let a=ta.selectionStart,e=ta.selectionEnd;if(a===e){const L1=/\p{L}/u;if(L1.test(ta.value[a-1]||"")&&L1.test(ta.value[a]||"")){while(L1.test(ta.value[a]||""))a++;e=a}}const pre=ta.value.slice(0,a),sp=pre&&!/\s$/.test(pre)?" ":"";ta.setRangeText(sp+v,a,e,"end");uh().t=0;textChanged(ta.value);lm();grow();ta.focus();rhUpd()},
-  takes:()=>{V.modal="takes";modal()},
   rec:()=>{if(TK.cd){TK.cd=0;modal();return}TK.rec?recStop():recStart()},
   mixf:(id,v)=>{MIX().f=+v;save();modal();tkCambia()},
   tsync:(id,v)=>{const k=(song().takes||[]).find(x=>x.id===id);if(!k)return;k.ms=Math.max(-1000,Math.min(1000,tkLat(k)+ +v));touch();modal();tkCambia()},
@@ -11927,7 +11916,7 @@ Object.assign(A,{
     if(TK.rec||TK.cd)return;stopTake();if(playing)pause();mqEnd();if(MQ.sig)MQ.sig();
     const b=[k.beat,curId,bs[0]].find(x=>bs.includes(x)),l=S.lib.find(x=>x.id===b);
     MQ.k=k.id;MQ.beat=b;MQ.part=k.dur<((l&&l.dur)||0)*.5?"cut":"all";V.modal="maq";modal();mqRun()},
-  maqback:()=>{V.modal="takes";modal()},
+  maqback:()=>{V.modal="takes";V.tkt="t";modal()},
   maqplay:()=>{const a=MQ.au;if(!a)return;if(a.paused){audSes("playback");a.play().catch(()=>{})}else a.pause()},
   maqfmt:(id,v)=>{MQ.fmt=v;modal()},
   maqpart:(id,v)=>{if(MQ.part===v)return;MQ.part=v;modal();mqRun()},
@@ -15550,7 +15539,7 @@ const s0=grpSpacer;grpSpacer=function(){if(!open)s0.apply(this,arguments)};
 <script src="./banner.js"></script>
 <script src="./strikes.js"></script>
 <script src="./guia.js"></script>
-<script src="./afina.js"></script><script src="./graba.js"></script><script src="./taller.js"></script>
+<script src="./afina.js"></script><script src="./graba.js"></script><script src="./taller.js"></script><script src="./cabina.js"></script>
 <script src="./inclina.js"></script>
 <script src="./barra.js"></script>
 <script defer src="./tacto.js"></script><script defer src="./teclado.js"></script>

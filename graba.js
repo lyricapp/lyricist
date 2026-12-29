@@ -135,9 +135,9 @@ window.tkVozFila=k=>{if(!k.mz||!esPro())return"";const z=tkVoz(k);return `<div c
 window.tkSuma=k=>k.off!=null&&esPro()?`<button class="pill${k.mz?" on":""}" aria-pressed="${!!k.mz}" data-a="tkmz" data-id="${k.id}">${ic(k.mz?"check":"plus")}${x("sum")}</button>`:"";
 
 /* ---------- panel de grabación ---------- */
-window.gbPanel=()=>{const mx=MIX(),u=calUlt(),go=G.cal==="go";
- return `<div class="gbm" id="gbm" data-e="" aria-hidden="true"><i></i></div><p class="mut hn" id="gbt" role="status">${x("idle")}</p>`+
- (TK.wb?`<div class="gbc"><span class="sm1"><b>${x("cal")}</b><span class="mut" role="status">${go?x("calGo"):G.cal==="ok"?x("calN",u)+". "+x("calOk"):G.cal==="no"?x("calNo"):u!=null?x("calN",u):x("calD")}</span></span><button class="ib" data-a="gbcal" aria-label="${x("cal")}"${go||TK.rec||TK.cd?" disabled":""}>${ic("clock")}</button></div>${G.bt&&G.cal!=="ok"?`<p class="mut hn warn">${x("bt")}</p>`:""}${lpFila()}`
+window.gbNivel=()=>`<div class="gbm" id="gbm" data-e="" aria-hidden="true"><i></i></div><p class="mut hn" id="gbt" role="status">${x("idle")}</p>`;
+window.gbOpc=()=>{const mx=MIX(),u=calUlt(),go=G.cal==="go";
+ return (TK.wb?`<div class="gbc"><span class="sm1"><b>${x("cal")}</b><span class="mut" role="status">${go?x("calGo"):G.cal==="ok"?x("calN",u)+". "+x("calOk"):G.cal==="no"?x("calNo"):u!=null?x("calN",u):x("calD")}</span></span><button class="ib" data-a="gbcal" aria-label="${x("cal")}"${go||TK.rec||TK.cd?" disabled":""}>${ic("clock")}</button></div>${G.bt&&G.cal!=="ok"?`<p class="mut hn warn">${x("bt")}</p>`:""}${lpFila()}`
  :`${swR("gbmet",mx.met?0:1,x("met"),x("metD"),mx.met)}${mx.met?`<div class="gbb"><button class="ib sm" data-a="gbbpm" data-v="-1" aria-label="−1">−</button><b dir="ltr">${mx.mb} BPM</b><button class="ib sm" data-a="gbbpm" data-v="1" aria-label="+1">+</button></div>`:""}`)};
 Object.assign(A,{
  gbcal:()=>calibra(),

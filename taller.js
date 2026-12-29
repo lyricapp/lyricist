@@ -108,7 +108,7 @@ const toma=()=>((song()||{}).takes||[]).find(q=>q.id===E.id);
 const base=k=>k.name.split(" · ")[0];
 const hereda=k=>{const o={};["io","lat","ms","rate","beat","loop","rol","in"].forEach(q=>{if(k[q]!=null)o[q]=k[q]});return o};
 window.tkEdita=k=>`<button class="ib sm" data-a="tked" data-id="${k.id}" aria-label="${x("ed")}">${ic("scissors")}</button>`;
-function hoja(m){const k=toma();if(!k||!E.b){V.modal="takes";modal();return}const w=!!E.ph;
+function hoja(m){const k=toma();if(!k||!E.b){V.modal="takes";V.tkt="t";modal();return}const w=!!E.ph;
  m.innerHTML=`<div class="sheet tled"><div class="row" style="justify-content:space-between"><button class="ib" data-a="tkedx" aria-label="${t("back")}"${w?" disabled":""}>${ic("back","flip")}</button><b>${x("ed")}</b><button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div>
  <p class="mut hn"><b>${esc(k.name)}</b> · ${x("edD")}</p><div${w?" inert":""}>${tramo("tred",E.a,E.z,E.D,E.pk)}</div>
  ${E.ph?`<div class="gbm" id="gbm" data-e="" aria-hidden="true"><i></i></div><p class="mut hn" id="gbt" role="status">${gbx("idle")}</p><div class="tlg"><b id="tlph" role="status">${x(E.ph==="rec"?"now":"pre")}</b><button class="pill" data-a="tkpunx">${x("stop")}</button></div>`
@@ -135,7 +135,7 @@ async function regraba(){const k=toma(),s=song();if(!k||E.ph||TK.rec||TK.cd||TK.
   if(!await hasta(t0)){r.state!=="inactive"&&r.stop();cierra();return}E.ph="rec";{const e=document.getElementById("tlph");if(e)e.textContent=x("now")}hap("paso");
   if(!await hasta(t1+io+.25)||mal){r.state!=="inactive"&&r.stop();cierra();if(mal)throw new Error("rec");return}
   r.stop();await Promise.race([para,tWait(3000)]);const N=await decAudio(await new Blob(ch,{type:r.mimeType}).arrayBuffer()),d0=t0-(c1||c0)+io;cierra();
-  const nb=await cose(b,N,a,z,d0);const nk=await nueva(s,nb,base(k)+" · "+x("sPun"),{off:k.off,...hereda(k)});if(!nk)throw 0;V.modal="takes";modal();msg(x("ok",nk.name))
+  const nb=await cose(b,N,a,z,d0);const nk=await nueva(s,nb,base(k)+" · "+x("sPun"),{off:k.off,...hereda(k)});if(!nk)throw 0;V.modal="takes";V.tkt="t";modal();msg(x("ok",nk.name))
  }catch(e){falla("regraba",e);cierra();if(V.modal==="tked")modal();msgErr(x("bad"))}}
 /* b: toma; n: lo nuevo; d0: segundo de lo nuevo que cae en a */
 const cose=window.tlCose=async(b,n,a,z,d0)=>{const sr=b.sampleRate,F=.012,o=new OfflineAudioContext(b.numberOfChannels,b.length,sr),v=o.createGain(),w=o.createGain(),p=o.createBufferSource(),q=o.createBufferSource(),z2=Math.min(z,b.duration);p.buffer=b;q.buffer=n;p.connect(v);q.connect(w);v.connect(o.destination);w.connect(o.destination);
@@ -151,10 +151,10 @@ Object.assign(A,{
  mixlp:(id,v)=>{MIX().lp=+v;save();modal()},
  tnmas:(id,v)=>{const l=cur();if(!l||TK.rec||TK.cd)return;l.tn=Math.max(-6,Math.min(6,(l.tn|0)+ +v));if(!l.tn)delete l.tn;save();tnPinta();document.querySelectorAll('.mt em').forEach(e=>{const c=e.closest('[data-id]');if(!c||c.dataset.id===l.id)e.textContent=keyT(l)});pUI();clearTimeout(TN.tm);TN.job++;const i=l.id;TN.tm=setTimeout(()=>tnAplica(i),450)},
  tked:async id=>{if(TK.rec||TK.cd||TK.ask)return;const k=(song().takes||[]).find(q=>q.id===id);if(!k)return;try{const b=await tkDec(id);if(!b)throw 0;if(V.modal!=="takes")return;stopTake();const D=Math.floor(b.duration*20)/20;Object.assign(E,{id,b,D,a:0,z:D,pk:mkPeaks(b),ph:""});V.mic="";V.modal="tked";modal()}catch(e){msgErr(t("takeGone"))}},
- tkedx:()=>{if(E.ph)return;V.modal="takes";modal()},
+ tkedx:()=>{if(E.ph)return;V.modal="takes";V.tkt="t";modal()},
  tkpunx:()=>{E.ph="";setTimeout(()=>{if(V.modal==="tked")modal()},60)},
  tkoir:async()=>{const k=toma();if(!k)return;if(!E.au){E.au=new Audio();mediaOwn(E.au,"")}const au=E.au;if(!au.paused&&au._k===E.id+E.a+E.z){au.pause();return}const w=await tkWav(trozo(E.b,E.a,E.z));if(E.url)URL.revokeObjectURL(E.url);E.url=URL.createObjectURL(w);au._k=E.id+E.a+E.z;const s=song();au._nm=k.name+" · "+f1(E.a)+"–"+f1(E.z);au._xt={name:au._nm,cover:cov(s)};au._pk=mkPeaks(trozo(E.b,E.a,E.z));audSes("playback");au.src=E.url;au.play().catch(()=>{})},
- tkcut:async()=>{const k=toma(),s=song();if(!k||E.a<.03&&E.z>E.D-.03)return;calla();const R=k.rate||1,o=hereda(k);if(k.off==null&&k.in!=null)o.in=k.in+E.a;try{const nk=await nueva(s,trozo(E.b,E.a,E.z),base(k)+" · "+x("sCut"),{off:k.off==null?null:k.off+E.a*R,...o});if(!nk)return;V.modal="takes";modal();msg(x("ok",nk.name))}catch(e){falla("recorte",e);msgErr(x("bad"))}},
+ tkcut:async()=>{const k=toma(),s=song();if(!k||E.a<.03&&E.z>E.D-.03)return;calla();const R=k.rate||1,o=hereda(k);if(k.off==null&&k.in!=null)o.in=k.in+E.a;try{const nk=await nueva(s,trozo(E.b,E.a,E.z),base(k)+" · "+x("sCut"),{off:k.off==null?null:k.off+E.a*R,...o});if(!nk)return;V.modal="takes";V.tkt="t";modal();msg(x("ok",nk.name))}catch(e){falla("recorte",e);msgErr(x("bad"))}},
  tkpun:()=>regraba(),
  pistas:async()=>{if(stw||!esPro())return;stw=true;const pinta=()=>{const a=document.getElementById("stt"),b=document.getElementById("stb");if(a)a.textContent=x(stw?"stW":"stD");if(b)b.disabled=stw};pinta();
   try{const L=await mqPistas();if(L){const n=safeN(song().title||"Lyricist"),F=[];for(const p of L){F.push({n:n+" - "+safeN(p.n)+".wav",d:new Uint8Array(await(await tkWav(p.b)).arrayBuffer())});p.b=null}await saveFile(n+" - "+safeN(x("st"))+".zip",zipMake(F))}}catch(e){falla("pistas",e);msgErr(t("maqNo"))}stw=false;pinta()}
