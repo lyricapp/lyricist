@@ -9245,47 +9245,50 @@ function actHideKeys(keys,label){if(!keys.length)return;const prev=Array.isArray
   const undo=()=>{S.actHid=prev;save();CM.act=prevAct?actVisible(prevAct):null;actRecount();if(!prevAct)loadCM()};
   try{msgAct(label||bx("removed"),t("undo"),undo)}catch(e){try{msg(label||bx("removed"))}catch(x){}}}
 function actHideRead(){const s0=aSeen();const keys=(CM.act||[]).filter(x=>Date.parse(x.d)<=s0).map(actKey);actHideKeys(keys)}
-async function loadCM(){
-  if(CM.busy||!signed()||!cli()||!navigator.onLine)return;CM.busy=true;
-  try{const c=cli();
-    const fr=await c.from("follows").select("followee,created_at").eq("follower",UID);const ids=(fr.data||[]).map(x=>x.followee);
-    let profs=[];if(ids.length){const pr=await c.from("profiles").select("user_id,handle,name,updated_at,genre").in("user_id",ids).eq("is_public",true);profs=pr.data||[];await fotosDe(profs)}
-    const P=Object.fromEntries(profs.map(p=>[p.user_id,p]));CM.fol=profs.sort((a,b)=>String(a.name||a.handle).localeCompare(String(b.name||b.handle)));
-    let feed=[];
-    if(profs.length){const live=profs.map(p=>p.user_id),since=new Date(Date.now()-30*864e5).toISOString();
-      const [a,b,d]=await Promise.all([
-        c.from("public_songs").select("user_id,title,cover,updated_at").in("user_id",live).gt("updated_at",since).order("updated_at",{ascending:false}).limit(30),
-        c.from("collabs").select("user_id,title,created_at").in("user_id",live).gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(20),
-        c.from("challenge_entries").select("user_id,title,updated_at").in("user_id",live).gt("updated_at",since).order("updated_at",{ascending:false}).limit(20)]);
-      (a.data||[]).forEach(x=>feed.push({k:"pubSong",u:x.user_id,t:x.title,d:x.updated_at,img:x.cover}));
-      (b.data||[]).forEach(x=>feed.push({k:"pubCol",u:x.user_id,t:x.title,d:x.created_at}));
-      (d.data||[]).forEach(x=>feed.push({k:"pubEnt",u:x.user_id,t:x.title,d:x.updated_at}));
-      feed=feed.filter(x=>P[x.u]).sort((x,y)=>Date.parse(y.d)-Date.parse(x.d)).slice(0,40).map(x=>Object.assign(x,{p:P[x.u]}))}
-    CM.feed=feed;
-    try{const fz=await c.from("follows").select("follower,name,handle,created_at").eq("followee",UID).order("created_at",{ascending:false}).limit(500);
-      const L=fz.data||[],fi=[...new Set(L.map(x=>x.follower))];let pp=[];
-      for(let k=0;k<fi.length;k+=100){const pr=await c.from("profiles").select("user_id,handle,name,updated_at,genre").in("user_id",fi.slice(k,k+100)).eq("is_public",true);pp=pp.concat(pr.data||[])}
-      await fotosDe(pp);
-      const PP=Object.fromEntries(pp.map(p=>[p.user_id,p])),mine=new Set(ids);
-      CM.fers=L.map(x=>({id:x.follower,p:PP[x.follower]||null,n:x.name,h:x.handle,d:x.created_at,me:mine.has(x.follower)}));CM.nFing=ids.length;
-    }catch(e){CM.fers=CM.fers||[]}
-    const [f2,r2]=await Promise.all([c.from("follows").select("name,handle,created_at").eq("followee",UID).order("created_at",{ascending:false}).limit(30),
+/* La actividad va por su cuenta: la campana solo necesita esto y no espera al resto de la comunidad */
+let actP=null;
+/* un fallo de red nunca se cuenta como «0»: se conserva lo que había o se dice que ha fallado */
+const bien=r=>{if(r&&r.error)throw r.error;return r&&r.data||[]};
+const cmAct=()=>actP||(actP=(async()=>{if(!signed()||!cli()||!navigator.onLine)return;
+  try{const c=cli(),[f2,r2]=await Promise.all([c.from("follows").select("name,handle,created_at").eq("followee",UID).order("created_at",{ascending:false}).limit(30),
       c.from("reactions").select("name,handle,kind,line_text,song_title,created_at").eq("target_user",UID).order("created_at",{ascending:false}).limit(60)]);
-    const act=[];(f2.data||[]).forEach(x=>act.push({k:"fol",n:x.name,h:x.handle,d:x.created_at}));(r2.data||[]).forEach(x=>act.push({k:"rx",n:x.name,h:x.handle,d:x.created_at,rk:x.kind,line:x.line_text,st:x.song_title}));
-    CM.act=actVisible(act.sort((x,y)=>Date.parse(y.d)-Date.parse(x.d)));const s0=aSeen();CM.newA=CM.act.filter(x=>Date.parse(x.d)>s0).length;
-  }catch(e){}
+    const act=[];bien(f2).forEach(x=>act.push({k:"fol",n:x.name,h:x.handle,d:x.created_at}));bien(r2).forEach(x=>act.push({k:"rx",n:x.name,h:x.handle,d:x.created_at,rk:x.kind,line:x.line_text,st:x.song_title}));
+    CM.act=actVisible(act.sort((x,y)=>Date.parse(y.d)-Date.parse(x.d)));const s0=aSeen();CM.newA=CM.act.filter(x=>Date.parse(x.d)>s0).length;paintCM();bellUI()}catch(e){}})().finally(()=>{actP=null}));
+/* Seguidos, novedades, seguidores y actividad se piden a la vez; cada parte se pinta en cuanto está. Si ya había algo, se deja puesto mientras llega lo nuevo. */
+async function loadCM(){
+  if(CM.busy||!signed()||!cli()||!navigator.onLine)return;CM.busy=true;CM.rec=0;CM.mal=0;const c=cli();
+  const idsP=c.from("follows").select("followee,created_at").eq("follower",UID).then(r=>bien(r).map(x=>x.followee));
+  const seg=(async()=>{const ids=await idsP;let profs=[],feed=[];
+    if(ids.length){const since=new Date(Date.now()-30*864e5).toISOString();
+      const [pr,a,b,d]=await Promise.all([c.from("profiles").select("user_id,handle,name,updated_at,genre").in("user_id",ids).eq("is_public",true).then(async r=>{const l=bien(r);await fotosDe(l);return l}),
+        c.from("public_songs").select("user_id,title,cover,updated_at").in("user_id",ids).gt("updated_at",since).order("updated_at",{ascending:false}).limit(30),
+        c.from("collabs").select("user_id,title,created_at").in("user_id",ids).gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(20),
+        c.from("challenge_entries").select("user_id,title,updated_at").in("user_id",ids).gt("updated_at",since).order("updated_at",{ascending:false}).limit(20)]);profs=pr;
+      const P=Object.fromEntries(profs.map(p=>[p.user_id,p]));
+      bien(a).forEach(x=>feed.push({k:"pubSong",u:x.user_id,t:x.title,d:x.updated_at,img:x.cover}));
+      bien(b).forEach(x=>feed.push({k:"pubCol",u:x.user_id,t:x.title,d:x.created_at}));
+      bien(d).forEach(x=>feed.push({k:"pubEnt",u:x.user_id,t:x.title,d:x.updated_at}));
+      feed=feed.filter(x=>P[x.u]).sort((x,y)=>Date.parse(y.d)-Date.parse(x.d)).slice(0,40).map(x=>Object.assign(x,{p:P[x.u]}))}
+    CM.fol=profs.sort((a,b)=>String(a.name||a.handle).localeCompare(String(b.name||b.handle)));CM.feed=feed;paintCM()})();
+  const sdr=(async()=>{const fz=await c.from("follows").select("follower,name,handle,created_at").eq("followee",UID).order("created_at",{ascending:false}).limit(500);
+      const L=bien(fz),fi=[...new Set(L.map(x=>x.follower))],T=[];
+      for(let k=0;k<fi.length;k+=100)T.push(c.from("profiles").select("user_id,handle,name,updated_at,genre").in("user_id",fi.slice(k,k+100)).eq("is_public",true));
+      const [ids,...R]=await Promise.all([idsP,...T]),pp=R.flatMap(bien);await fotosDe(pp);
+      const PP=Object.fromEntries(pp.map(p=>[p.user_id,p])),mine=new Set(ids);
+      CM.fers=L.map(x=>({id:x.follower,p:PP[x.follower]||null,n:x.name,h:x.handle,d:x.created_at,me:mine.has(x.follower)}));CM.nFing=ids.length;paintCM()})();
+  const mal=()=>{CM.mal=1;CM.rec=1};await Promise.all([seg.catch(mal),sdr.catch(mal),cmAct()]);
   CM.busy=false;paintCM();bellUI();try{window.__nbPaint&&window.__nbPaint()}catch(e){}
 }
 const av=p=>`<i class="cmav">${avIn(p&&okImg(p.photo)?p.photo:"",p?(p.name||p.handle||""):"",icn("user"))}</i>`;
-function feedHTML(){if(!CM.feed)return `<p class="mut">${sx("loading")}</p>`;if(!CM.feed.length)return `<p class="mut">${sx("nNone")}</p><div class="row"><button class="pill" data-a="pubfind">${icn("search")}${sx("find")}</button></div>`;
+function feedHTML(){if(!CM.feed)return `<p class="mut">${sx(CM.mal?"fail":"loading")}</p>`;if(!CM.feed.length)return `<p class="mut">${sx("nNone")}</p><div class="row"><button class="pill" data-a="pubfind">${icn("search")}${sx("find")}</button></div>`;
   return CM.feed.map(x=>`<button class="cmi" data-h="${E(x.p.handle)}">${av(x.p)}<span class="sm1"><span><b>${E(x.p.name||x.p.handle)}</b> ${E(sx(x.k).replace("{t}",x.t||"…"))}</span><span class="mut">&lrm;@${E(x.p.handle)} · ${E(ago(x.d))}</span></span>${icn("next","flip")}</button>`).join("")}
 function actItemHTML(x,s0){const who=x.n||(x.h?"@"+x.h:sx("someone"));const txt=x.k==="fol"?sx("folYou"):sx("rx_"+x.rk);
   const prof=(CM.fol||[]).find(p=>p.handle===x.h)||((CM.fers||[]).find(f=>f.h===x.h)||{}).p||((CM.feed||[]).find(f=>f.p&&f.p.handle===x.h)||{}).p||null;
   const kindI=x.k==="fol"?icn("user"):(()=>{try{return mji(x.rk==="touch"?"love":x.rk==="fire"?"fire":"music")}catch(e){return ""}})();
   return `<div class="cmi swr swr-act${Date.parse(x.d)>s0?" nw":""}" data-swact="${E(actKey(x))}"><div class="swacts"><button type="button" class="swact arch" data-side="r" data-swarchact="${E(actKey(x))}" aria-label="${E(bx("arch"))}">${icn("arch")}<span>${E(bx("arch"))}</span></button></div><div class="swface"><button type="button" class="cmain"${x.h?` data-h="${E(x.h)}"`:""}><i class="cmav">${avIn(prof&&okImg(prof.photo)?prof.photo:"",who,kindI)}<b class="cmk2" aria-hidden="true">${kindI}</b></i><span class="sm1"><span><b>${E(who)}</b> ${E(txt)}</span>${x.line?`<span class="cmq">«${E(x.line)}»</span>`:""}<span class="mut">${x.st?E(sx("inS").replace("{t}",x.st))+" · ":""}${E(ago(x.d))}</span></span>${x.h?icn("next","flip"):""}</button><button type="button" class="nx" data-nx="${E(actKey(x))}" aria-label="${E(bx("rm"))}">${icn("x")}</button></div></div>`}
-function folHTML(){if(!CM.fol)return `<p class="mut">${sx("loading")}</p>`;if(!CM.fol.length)return `<p class="mut">${sx("sNone")}</p><div class="row"><button class="pill" data-a="pubfind">${icn("search")}${sx("find")}</button></div>`;
+function folHTML(){if(!CM.fol)return `<p class="mut">${sx(CM.mal?"fail":"loading")}</p>`;if(!CM.fol.length)return `<p class="mut">${sx("sNone")}</p><div class="row"><button class="pill" data-a="pubfind">${icn("search")}${sx("find")}</button></div>`;
   return CM.fol.map(p=>`<div class="cmi cmf"><button class="cmfb" data-h="${E(p.handle)}">${av(p)}<span class="sm1"><b>${E(p.name||p.handle)}</b><span class="mut">&lrm;@${E(p.handle)}${p.genre?" · "+E(p.genre):""}</span></span></button><button class="pill xs" data-unf="${E(p.user_id)}">${sx("unf")}</button></div>`).join("")}
-function fersHTML(){if(!CM.fers)return `<p class="mut">${sx("loading")}</p>`;
+function fersHTML(){if(!CM.fers)return `<p class="mut">${sx(CM.mal?"fail":"loading")}</p>`;
   const n=CM.fers.length;const head=`<p class="mut cmfn"><b>${n}</b> ${E(sx(n===1?"nFer1":"nFers"))} · ${E(sx("fNote"))}</p>`;
   if(!n)return head+`<p class="mut">${sx("fNone")}</p>`;
   return head+CM.fers.map(x=>{const p=x.p,nm=(p&&p.name)||x.n||(x.h?"@"+x.h:sx("someone")),hd=(p&&p.handle)||x.h||"";
@@ -9304,7 +9307,7 @@ function paintCM(){
   set("#cmN",feedHTML());set("#cmF",fersHTML());set("#cmS",folHTML());paintFolStat();
   const sub=document.getElementById("cmsub");if(sub)sub.textContent=CM.newA?CM.newA+" "+sx(CM.newA===1?"nNew1":"nNew"):"";
   box.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>openPub(b.dataset.h));
-  box.querySelectorAll("[data-fb]").forEach(b=>b.onclick=async()=>{if(window.pvStop&&pvStop())return;b.disabled=true;try{const r=await cli().from("follows").insert({followee:b.dataset.fb});if(r.error)throw r.error;CM.feed=null;CM.fol=null;const f=(CM.fers||[]).find(x=>x.id===b.dataset.fb);if(f)f.me=true;CM.nFing=(CM.nFing||0)+1;paintCM();setTimeout(loadCM,400)}catch(e){b.disabled=false;toast(sx("fail"))}});
+  box.querySelectorAll("[data-fb]").forEach(b=>b.onclick=async()=>{if(window.pvStop&&pvStop())return;b.disabled=true;try{const r=await cli().from("follows").insert({followee:b.dataset.fb});if(r.error)throw r.error;CM.rec=1;const f=(CM.fers||[]).find(x=>x.id===b.dataset.fb);if(f)f.me=true;CM.nFing=(CM.nFing||0)+1;paintCM();setTimeout(loadCM,400)}catch(e){b.disabled=false;toast(sx("fail"))}});
   box.querySelectorAll("[data-unf]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await cli().from("follows").delete().eq("follower",UID).eq("followee",b.dataset.unf);if(r.error)throw r.error;CM.fol=CM.fol.filter(p=>p.user_id!==b.dataset.unf);CM.nFing=Math.max(0,(CM.nFing||1)-1);(CM.fers||[]).forEach(x=>{if(x.id===b.dataset.unf)x.me=false});CM.feed=(CM.feed||[]).filter(x=>x.u!==b.dataset.unf);paintCM()}catch(e){b.disabled=false;toast(sx("fail"))}});
   box.querySelectorAll("[data-nx]").forEach(b=>b.onclick=e=>{e.stopPropagation();actHideKeys([b.dataset.nx])});
   box.querySelectorAll("[data-nbulk]").forEach(b=>b.onclick=()=>{if(!CM.cfBulk){CM.cfBulk=true;paintCM();setTimeout(()=>{if(CM.cfBulk){CM.cfBulk=false;paintCM()}},4000);return}CM.cfBulk=false;actHideRead()});
@@ -9314,7 +9317,7 @@ function cmTab(k){CM.tab=k;const box=document.getElementById("cmbox");if(!box)re
   box.querySelectorAll(".cmpane").forEach(p=>p.classList.toggle("act",p.dataset.p===k));
 }
 window.socialAcc=()=>{
-  const ok=signed();if(ok&&!CM.busy&&CM.feed==null)setTimeout(loadCM,0);
+  const ok=signed();if(ok&&!CM.busy&&(CM.feed==null||CM.rec))setTimeout(loadCM,0);
   const tb=(k,l,i)=>`<button class="pill${CM.tab===k?" on":""}" role="tab" aria-selected="${CM.tab===k}" data-cmt="${k}">${icn(i)}${sx(l)}</button>`;
   const body=ok?`<div id="cmbox"><div class="pubtabs cmtabs" role="tablist">${tb("n","tN","star")}${tb("f","tF","user")}${tb("s","tS","check")}</div>
     <div class="pubpanes"><div class="pubpane cmpane${CM.tab==="n"?" act":""}" data-p="n" id="cmN">${feedHTML()}</div><div class="pubpane cmpane${CM.tab==="f"?" act":""}" data-p="f" id="cmF">${fersHTML()}</div><div class="pubpane cmpane${CM.tab==="s"?" act":""}" data-p="s" id="cmS">${folHTML()}</div></div></div>`:`<p class="mut">${sx("login")}</p>`;
@@ -9332,7 +9335,7 @@ async function checkAct(){
       c.from("reactions").select("name,handle,kind,created_at").eq("target_user",UID).gt("created_at",since).order("created_at",{ascending:true}).limit(10)]);
     const L=actVisible([...(f.data||[]).map(x=>({k:"fol",h:x.handle,n:x.name,t:(x.name||(x.handle?"@"+x.handle:sx("someone")))+" "+sx("folYou"),d:x.created_at})),...(r.data||[]).map(x=>({k:"rx",h:x.handle,n:x.name,rk:x.kind,t:(x.name||(x.handle?"@"+x.handle:sx("someone")))+" "+sx("rx_"+x.kind),d:x.created_at}))]).sort((a,b)=>Date.parse(a.d)-Date.parse(b.d));
     if(!s0){aMark(L.length?Date.parse(L[L.length-1].d):Date.now());CM.newA=0;bellUI();return}
-    const was=CM.newA|0;CM.newA=L.length;if(L.length!==was){CM.act=null;CM.feed=null;if((f.data||[]).length)CM.fers=null}
+    const was=CM.newA|0;CM.newA=L.length;if(L.length!==was){CM.act=null;CM.rec=1;cmAct()}
     bellUI(L.length>was);
     if(L.length!==was&&typeof V!=="undefined"&&V.name==="artist")render();
   }catch(e){}
@@ -9536,7 +9539,7 @@ async function bellOpen(){
   const paint=()=>{
     const _st=L.scrollTop;
     const nList=window.ixList?ixList():[];
-    if(!CM.act&&!nList.length){L.innerHTML=`<p class="mut nbe">${navigator.onLine?sx("loading"):sx("offline")}</p>`;TL.innerHTML="";return}
+    if(!CM.act&&!nList.length||navigator.onLine&&signed()&&window.ixListo&&!ixListo()){L.innerHTML=`<p class="mut nbe">${navigator.onLine?sx("loading"):sx("offline")}</p>`;TL.innerHTML="";return}
     const s0=CM.seen0||0;const nRead=(CM.act||[]).filter(x=>Date.parse(x.d)<=aSeen()).length;
     TL.innerHTML=nRead?`<button type="button" class="pill xs${CM.cfBulk?" dgr on":""}" data-nbulk="1">${CM.cfBulk?bx("sure"):bx("rmRead")}</button>`:"";
     const tb=TL.querySelector("[data-nbulk]");if(tb)tb.onclick=()=>{if(!CM.cfBulk){CM.cfBulk=true;paint();setTimeout(()=>{if(CM.cfBulk){CM.cfBulk=false;paint()}},4000);return}CM.cfBulk=false;actHideRead()};
@@ -9567,7 +9570,7 @@ async function bellOpen(){
   window.__nbPaint=paint;
   paint();
   if(signed()&&navigator.onLine){try{Promise.resolve(window.ixLoad?ixLoad(false):null).then(()=>{if(document.getElementById("nbp")===o){(window.ixList?ixList():[]).forEach(n=>{if(!n.read)nbNewIds.add(n.id)});paint()}})}catch(e){}}
-  if(!CM.act&&signed()&&navigator.onLine){if(!CM.busy)loadCM();for(let i=0;i<40&&!CM.act&&document.getElementById("nbp")===o;i++)await new Promise(r=>setTimeout(r,200))}
+  if(!CM.act&&signed()&&navigator.onLine){cmAct().then(()=>{if(document.getElementById("nbp")===o)paint()});if(!CM.busy&&!CM.fol)loadCM();for(let i=0;i<40&&!CM.act&&document.getElementById("nbp")===o;i++)await Promise.race([actP,new Promise(r=>setTimeout(r,200))])}
   if(document.getElementById("nbp")!==o)return;
   CM.seen0=aSeen();paint();
   if(CM.act){aMark(CM.act[0]?Math.max(Date.parse(CM.act[0].d),aSeen()):Date.now());CM.newA=0;bellUI();try{paintCM()}catch(e){}}
@@ -9582,16 +9585,16 @@ let RT={ch:null,last:null,entries:null,mine:null,admin:false,busy:false,loaded:f
 async function loadRT(){
   if(RT.busy||!cli()||!navigator.onLine)return;RT.busy=true;
   try{const c=cli(),now=new Date().toISOString();
-    const a=await c.from("challenges").select("id,title,prompt,beat_path,frag_secs,bpm,music_key,starts_at,ends_at,created_by").lte("starts_at",now).order("starts_at",{ascending:false}).limit(2);
-    const L=a.data||[];RT.ch=L.find(x=>x.ends_at>now)||null;RT.last=RT.ch?null:(L[0]||null);
-    const cur=RT.ch||RT.last;RT.entries=[];RT.mine=null;
-    if(cur){const e=await c.from("challenge_entries").select("id,user_id,name,handle,title,lyrics,updated_at").eq("challenge_id",cur.id).order("updated_at",{ascending:false}).limit(100);RT.entries=e.data||[];if(signed())RT.mine=RT.entries.find(x=>x.user_id===UID)||null}
-    if(signed()){const ad=await c.from("app_admins").select("user_id").eq("user_id",UID).maybeSingle();RT.admin=!!(ad&&ad.data)}
-  }catch(e){}
-  RT.busy=false;RT.loaded=true;paintRT();
+    const [a,ad]=await Promise.all([c.from("challenges").select("id,title,prompt,beat_path,frag_secs,bpm,music_key,starts_at,ends_at,created_by").lte("starts_at",now).order("starts_at",{ascending:false}).limit(2),
+      signed()?c.from("app_admins").select("user_id").eq("user_id",UID).maybeSingle():null]);
+    const L=bien(a),ch=L.find(x=>x.ends_at>now)||null,last=ch?null:(L[0]||null),cur=ch||last;let en=[];
+    if(cur){const e=await c.from("challenge_entries").select("id,user_id,name,handle,title,lyrics,updated_at").eq("challenge_id",cur.id).order("updated_at",{ascending:false}).limit(100);en=bien(e)}
+    RT.ch=ch;RT.last=last;RT.entries=en;RT.mine=signed()&&en.find(x=>x.user_id===UID)||null;if(signed()&&!(ad&&ad.error))RT.admin=!!(ad&&ad.data);RT.loaded=true;RT.mal=0
+  }catch(e){RT.mal=1}
+  RT.busy=false;paintRT();
 }
 function rtBody(){
-  if(!RT.loaded)return `<p class="mut">${sx("loading")}</p>`;
+  if(!RT.loaded&&!RT.entries)return `<p class="mut">${sx(RT.mal?"fail":"loading")}</p>`;
   const cur=RT.ch||RT.last,open=!!RT.ch;let h="";
   if(!cur)h+=`<p class="mut">${sx("rtNone")}</p>`;
   else{
@@ -9600,7 +9603,7 @@ function rtBody(){
     ${cur.prompt?`<p class="rtp">${E(cur.prompt)}</p>`:""}
     ${window.cxPlayerRow?window.cxPlayerRow(cur.beat_path,sx("beat")):""}
     ${open&&signed()&&!LST()?`<div class="row">${RT.mine?`<span class="mut rtmine">${sx("mine")}: «${E(RT.mine.title||"…")}»</span>`:""}<button class="pri" id="rtjoin">${icn(RT.mine?"pencil":"plus")}${sx(RT.mine?"edit":"join")}</button></div>`:""}
-    <b class="rtk">${sx("vers")} · ${RT.entries.length}</b>
+    <b class="rtk">${sx("vers")} · ${(RT.entries=RT.entries||[]).length}</b>
     ${RT.entries.length?RT.entries.map((x,i)=>{const pv=String(x.lyrics||"").split("\n").map(z=>z.trim()).filter(z=>z&&!/^\[.*\]$/.test(z)).slice(0,2);
       return `<div class="rte"><button class="rteb" data-i="${i}"><span class="sm1"><b>${E(x.title||"…")}</b><span class="mut">${E(x.name||x.handle||"")} · @${E(x.handle||"")} · ${E(ago(x.updated_at))}</span>${pv.length?`<span class="rtpv">${pv.map(E).join("<br>")}</span>`:""}</span>${icn("next","flip")}</button><button class="ib sm" data-h="${E(x.handle||"")}" aria-label="${E(sx("profile"))}">${icn("user")}</button></div>`}).join(""):`<p class="mut">${sx("noVers")}</p>`}`;
   }
@@ -10203,12 +10206,12 @@ async function ixLoad(force){
       c.from("chains").select("id,title,closed,created_at,chain_verses(count)").eq("user_id",UID).order("created_at",{ascending:false}).limit(30),
       c.from("opinion_requests").select("id,song_title,section,excerpt,open,expires_at,created_at,opinion_notes(id,name,handle,note,created_at)").eq("user_id",UID).order("created_at",{ascending:false}).limit(20),
       c.from("notices").select("id,kind,from_name,from_handle,ref,ref_id,read,archived,created_at").eq("user_id",UID).order("created_at",{ascending:false}).limit(40)]);
-    IX.chains=r1.data||[];IX.reqs=r2.data||[];IX.notices=r3.data||[];IX.t=Date.now();
+    if(!r1.error)IX.chains=r1.data||[];if(!r2.error)IX.reqs=r2.data||[];if(!r3.error)IX.notices=r3.data||[];if(!r1.error&&!r2.error&&!r3.error)IX.t=Date.now();
     /* Archivados antiguos guardados solo en el dispositivo: se suben a la columna archived */
     try{const ar0=notArchSet();const legacy=IX.notices.filter(n=>!n.archived&&ar0.has(n.id));if(legacy.length){legacy.forEach(n=>n.archived=true);c.from("notices").update({archived:true}).in("id",legacy.map(n=>n.id)).eq("user_id",UID).then(()=>{},()=>{})}}catch(e){}}catch(e){}
-  IX.busy=false;try{window.lyricBellUI&&lyricBellUI()}catch(e){}if(typeof V!=="undefined"&&V.name==="artist"){if(force)render();else if(fir()!==f0)repPerfil()}
+  IX.busy=false;IX.ya=1;try{window.lyricBellUI&&lyricBellUI()}catch(e){}if(IX.espera){IX.espera=0;try{window.__nbPaint&&window.__nbPaint()}catch(e){}}if(typeof V!=="undefined"&&V.name==="artist"){if(force)render();else if(fir()!==f0)repPerfil()}
 }
-window.ixLoad=ixLoad;
+window.ixLoad=ixLoad;window.ixListo=()=>{if(!IX.ya&&!IX.espera){IX.espera=1;setTimeout(()=>{if(IX.espera){IX.espera=0;IX.ya=1;try{window.__nbPaint&&window.__nbPaint()}catch(e){}}},4000)}return !!IX.ya};
 try{P.arch='<path d="M4 13h4l1.5 2h5L16 13h4v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M12 3v8M8.5 7.5L12 11l3.5-3.5"/>'}catch(e){}
 const notArchSet=()=>new Set(Array.isArray(S.notArch)?S.notArch:[]);
 const isArch=n=>!!(n&&(n.archived||notArchSet().has(n.id)));
@@ -10677,11 +10680,11 @@ document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&(d.data
 async function openDuel(id){
   const O=ov("duv",tx("dlT"),10004);
   const draw=async()=>{
-    O.body.innerHTML=`<p class="mut pubmsg">${tx("loading")}</p>`;
+    /* al votar o aceptar se deja lo que hay hasta tener lo nuevo */
+    const ya=!!O.body.querySelector(".dlg"),mal=()=>{if(ya)msg(tx("fail"));else O.body.innerHTML=`<p class="mut pubmsg">${tx("fail")}</p>`};if(!ya)O.body.innerHTML=`<p class="mut pubmsg">${tx("loading")}</p>`;
     let d,bars=[],res=null,myVote=null;
-    try{const c=cli();const r=await c.from("duels").select("*").eq("id",id).maybeSingle();d=r.data;if(!d){O.body.innerHTML=`<p class="mut pubmsg">${tx("fail")}</p>`;return}
-      const [r2,r3,r4]=await Promise.all([c.from("duel_bars").select("user_id,bars,updated_at").eq("duel_id",id),c.rpc("duel_result",{d_id:id}),signed()?c.from("duel_votes").select("pick").eq("duel_id",id).eq("voter",UID).maybeSingle():Promise.resolve({data:null})]);
-      bars=r2.data||[];res=(r3.data&&r3.data[0])||null;myVote=r4.data&&r4.data.pick}catch(e){O.body.innerHTML=`<p class="mut pubmsg">${tx("fail")}</p>`;return}
+    try{const c=cli();const [r,r2,r3,r4]=await Promise.all([c.from("duels").select("*").eq("id",id).maybeSingle(),c.from("duel_bars").select("user_id,bars,updated_at").eq("duel_id",id),c.rpc("duel_result",{d_id:id}),signed()?c.from("duel_votes").select("pick").eq("duel_id",id).eq("voter",UID).maybeSingle():Promise.resolve({data:null})]);
+      d=r.data;if(!d){mal();return}bars=r2.data||[];res=(r3.data&&r3.data[0])||null;myVote=r4.data&&r4.data.pick}catch(e){mal();return}
     const uid0=signed()?UID:null,part=uid0===d.challenger||uid0===d.opponent,active=d.status==="active"&&new Date(d.ends_at)>new Date(),ended=d.status==="active"&&!active;
     const side=(u,nm,hd,cnt,win)=>{const b=bars.find(x=>x.user_id===u);return `<div class="card dls${win?" win":""}"><button class="lk dln" data-h="${E(hd||"")}">${E(u===uid0?tx("mine"):(nm||"@"+(hd||"")))}</button>${b?`<p>${br(b.bars)}</p>`:`<p class="mut">${tx("notYet")}</p>`}${ended&&res&&res.final?`<span class="dlc">${cnt} ${tx("votes")}</span>`:""}${active&&signed()&&!part&&!myVote&&(S.artist||{}).pub?`<button class="pill" data-vote="${E(u)}">${tx("vote")}</button>`:""}</div>`};
     let winTxt="";if(ended&&res&&res.final){winTxt=res.ch_votes===res.op_votes?tx("tie"):tx("wins")+" "+(res.ch_votes>res.op_votes?(d.ch_name||d.ch_handle):(d.op_name||d.op_handle))}
@@ -10707,11 +10710,11 @@ window.openDuel=openDuel;
 async function openColl(id){
   const O=ov("clv",tx("coT"),10004);
   const draw=async()=>{
-    O.body.innerHTML=`<p class="mut pubmsg">${tx("loading")}</p>`;
+    const ya=!!O.body.querySelector(".chh");if(!ya)O.body.innerHTML=`<p class="mut pubmsg">${tx("loading")}</p>`;
     let c,items=[],songs=[];
-    try{const k=cli();const r=await k.from("collections").select("id,user_id,title,is_public").eq("id",id).maybeSingle();c=r.data;if(!c){O.body.innerHTML=`<p class="mut pubmsg">${tx("coGone")}</p>`;return}
-      const r2=await k.from("collection_items").select("song_user,song_id,title,handle,created_at").eq("collection_id",id).order("created_at",{ascending:false});items=r2.data||[];
-      if(items.length){const ids=[...new Set(items.map(x=>x.song_user))];const r3=await k.from("public_songs").select("user_id,song_id,title,lyrics").in("user_id",ids);songs=r3.data||[]}}catch(e){O.body.innerHTML=`<p class="mut pubmsg">${tx("fail")}</p>`;return}
+    try{const k=cli();const [r,r2]=await Promise.all([k.from("collections").select("id,user_id,title,is_public").eq("id",id).maybeSingle(),k.from("collection_items").select("song_user,song_id,title,handle,created_at").eq("collection_id",id).order("created_at",{ascending:false})]);c=r.data;if(!c){O.body.innerHTML=`<p class="mut pubmsg">${tx("coGone")}</p>`;return}
+      items=r2.data||[];
+      if(items.length){const ids=[...new Set(items.map(x=>x.song_user))];const r3=await k.from("public_songs").select("user_id,song_id,title,lyrics").in("user_id",ids);songs=r3.data||[]}}catch(e){if(ya)msg(tx("fail"));else O.body.innerHTML=`<p class="mut pubmsg">${tx("fail")}</p>`;return}
     const own=signed()&&UID===c.user_id;
     O.body.innerHTML=`<div class="card chh"><span class="mut">${tx("coT")} · ${tx(c.is_public?"pub":"priv")}</span><h2>${E(c.title)}</h2></div>
       ${items.length?items.map((x,i)=>{const so=songs.find(z=>z.user_id===x.song_user&&z.song_id===x.song_id);const prev=so?String(so.lyrics||"").split("\n").map(z=>z.trim()).filter(z=>z&&!/^\[.*\]$/.test(z)).slice(0,3):[];
