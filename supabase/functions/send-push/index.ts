@@ -64,6 +64,8 @@ const TXT: Record<string, string[]> = {
   pc_removed: ["{n} te ha quitado de una canción compartida · «{r}»", "{n} removed you from a shared song · “{r}”", "{n} 将你移出了一首共享歌曲 ·「{r}」", "{n} أزالك من أغنية مشتركة · «{r}»", "{n} mengeluarkanmu dari lagu bersama · “{r}”", "{n} t'a retiré d'une chanson partagée · « {r} »"],
   pc_perm: ["{n} ha cambiado lo que puedes hacer en vuestra canción · «{r}»", "{n} changed what you can do in your song · “{r}”", "{n} 更改了你在歌曲中的权限 ·「{r}」", "{n} غيّر ما يمكنك فعله في أغنيتكم · «{r}»", "{n} mengubah yang bisa kamu lakukan di lagu kalian · “{r}”", "{n} a modifié ce que tu peux faire dans votre chanson · « {r} »"],
   pc_invite: ["{n} te invita a colaborar en privado · «{r}»", "{n} invites you to a private collaboration · “{r}”", "{n} 邀请你私密合作 ·「{r}」", "{n} يدعوك لتعاون خاص · «{r}»", "{n} mengundangmu kolaborasi pribadi · “{r}”", "{n} t'invite à une collaboration privée · « {r} »"],
+  pc_call: ["{n} te está llamando en vuestra canción · «{r}»", "{n} is calling you in your song · “{r}”", "{n} 正在你们的歌曲中呼叫你 ·「{r}」", "{n} يتصل بك في أغنيتكم · «{r}»", "{n} meneleponmu di lagu kalian · “{r}”", "{n} t’appelle dans votre chanson · « {r} »"],
+  ll_call: ["{n} te está llamando", "{n} is calling you", "{n} 正在呼叫你", "{n} يتصل بك", "{n} meneleponmu", "{n} t’appelle"],
   pc_comment: ["{n} ha comentado en vuestra canción · «{r}»", "{n} commented on your song · “{r}”", "{n} 评论了你们的歌曲 ·「{r}」", "{n} علّق على أغنيتكم · «{r}»", "{n} mengomentari lagu kalian · “{r}”", "{n} a commenté votre chanson · « {r} »"],
   pc_accept: ["{n} aceptó colaborar contigo · «{r}»", "{n} accepted your collaboration · “{r}”", "{n} 接受了与你的合作 ·「{r}」", "{n} قبل التعاون معك · «{r}»", "{n} menerima kolaborasimu · “{r}”", "{n} a accepté ta collaboration · « {r} »"],
   pc_decline: ["{n} rechazó la colaboración · «{r}»", "{n} declined the collaboration · “{r}”", "{n} 拒绝了合作 ·「{r}」", "{n} رفض التعاون · «{r}»", "{n} menolak kolaborasi · “{r}”", "{n} a refusé la collaboration · « {r} »"],
@@ -109,6 +111,7 @@ function linkFor(kind: string, refId: string | null, handle: string | null): str
   switch (kind) {
     case "like": case "follow": case "saved": case "song": case "dedic":
       return handle ? "./#n=prof:" + encodeURIComponent(handle) : "./";
+    case "ll_call": return "./#n=llama:" + refId;
     case "eco": return handle ? "./#n=eco:" + encodeURIComponent(handle) : "./";
     case "ev_invite": case "ev_stats": return "./#n=evmine:" + refId;
     case "ev_invite_cancel": return "./";
@@ -184,6 +187,10 @@ async function verify(kind: string, sender: string, to: string | null, refId: st
       if (!c || !((c.comprador === sender && c.productor === to) || (c.productor === sender && c.comprador === to))) return null;
       return clean(c.titulo, 80);
     }
+    case "ll_call":
+      // Solo si la base de datos ha dejado llamar: hay una llamada que suena ahora, de esta persona a esa
+      if (!to || !refId) return null;
+      return await exists("llamada_gente", { llamada_id: refId, user_id: to, por: sender, estado: "suena" }) ? "" : null;
     case "beat": {
       if (!to || !refId) return null;
       const b = await row("beats", "title", { id: refId, user_id: to });
@@ -386,7 +393,8 @@ Deno.serve(async (req) => {
     const text = TXT[kind][lang].replace("{n}", () => who).replace("{r}", () => shownTitle);
     const url = linkFor(kind, refId, sp?.handle ?? null);
     const tag = (kind === "ev_invite_cancel" ? "ev_invite" : kind) + ":" + (refId ?? "");
-    const payload = JSON.stringify({ title: "Lyricist", body: text, url, tag });
+    const llama = kind === "ll_call" || kind === "pc_call"; // una llamada no sirve de nada un minuto tarde
+    const payload = JSON.stringify({ title: "Lyricist", body: text, url, tag, ...(llama ? { llama: 1 } : {}) });
     reached++;
     for (const s of subs) {
       if (!PUSH_ENDPOINT.test(s.endpoint)) continue;
@@ -394,7 +402,7 @@ Deno.serve(async (req) => {
         await webpush.sendNotification(
           { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
           payload,
-          { TTL: 86400, topic: tag.replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 32) },
+          { TTL: llama ? 45 : 86400, ...(llama ? { urgency: "high" as const } : {}), topic: tag.replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 32) },
         );
         sent++;
       } catch (e) {

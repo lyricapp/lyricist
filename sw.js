@@ -1,9 +1,9 @@
-const C="lyricist-0.4.0-351";
+const C="lyricist-0.4.0-352";
 /* Archivos con versión en el nombre (fonts-v2.css, tex-…-v1.webp): su contenido no cambia nunca,
    así que se conservan al publicar. Si uno cambia, debe estrenar nombre (v2). */
 const F="lyricist-fijos",FIJO=/\/(fonts-v\d+\.css|tex-[a-z]+-v\d+\.webp|fcov\/[a-z0-9-]+-v\d+\.woff2)$/;
 const wait=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("t")),ms))]);
-self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.allSettled(["./","./index.html","./improvements.css","./teclado.css","./teclado.js","./tacto.js","./barra.js","./lectura.js","./graba.js","./taller.js","./dsp.js","./cabina.js","./clip.js","./prim.js","./voznota.js","./productor.css","./productor.js","./eco.css","./eco.js","./banner.css","./banner.js","./equipo.css","./equipo.js","./letra.js","./letra.css","./comenta.js","./ideas.js","./ideas.css","./avisos.js","./tono.js","./tex-vidriocanto-v3.webp","./tex-vidriofino-v1.webp","./avisos.css","./ventas.js","./ventas.css","./comenta.css","./strikes.css","./strikes.js","./guia.css","./guia.js","./detecta.js","./iconos.js","./afina.js","./inclina.js","./manifest.webmanifest","./mp3enc.js","./umami-loader.js","./que-es-lyricist.html","./icon-192.PNG","./icon-512.PNG"].map(u=>c.add(u)))).then(()=>caches.open(F)).then(c=>c.match("./fonts-v2.css").then(m=>m||c.add("./fonts-v2.css"))).catch(()=>{}))});
+self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.allSettled(["./","./index.html","./improvements.css","./teclado.css","./teclado.js","./tacto.js","./barra.js","./lectura.js","./graba.js","./taller.js","./dsp.js","./cabina.js","./clip.js","./prim.js","./voznota.js","./productor.css","./productor.js","./eco.css","./eco.js","./banner.css","./banner.js","./equipo.css","./equipo.js","./letra.js","./letra.css","./comenta.js","./llamada.js","./ideas.js","./ideas.css","./avisos.js","./tono.js","./tex-vidriocanto-v3.webp","./tex-vidriofino-v1.webp","./avisos.css","./ventas.js","./ventas.css","./comenta.css","./llamada.css","./strikes.css","./strikes.js","./guia.css","./guia.js","./detecta.js","./iconos.js","./afina.js","./inclina.js","./manifest.webmanifest","./mp3enc.js","./umami-loader.js","./que-es-lyricist.html","./icon-192.PNG","./icon-512.PNG"].map(u=>c.add(u)))).then(()=>caches.open(F)).then(c=>c.match("./fonts-v2.css").then(m=>m||c.add("./fonts-v2.css"))).catch(()=>{}))});
 /* Al activar una versión nueva solo se retiran las cachés antiguas de
    Lyricist. Los datos del usuario (IndexedDB y localStorage) no se tocan
    nunca: una actualización no debe perder audios ni canciones. */
@@ -36,8 +36,10 @@ self.addEventListener("push",e=>{
     renotify:false,
     /* de noche (22:00 a 9:00, hora del móvil) llega sin sonido ni vibración, donde el sistema lo permite */
     silent:(h=>h>=22||h<9)(new Date().getHours()),
-    data:{url:url}
-  }));
+    data:{url:url},
+    /* una llamada insiste y se queda en pantalla hasta que se atiende */
+    ...(d&&d.llama?{requireInteraction:true,renotify:true,vibrate:[300,200,300,200,300]}:{})
+  }).then(()=>d&&d.llama?clients.matchAll({type:"window",includeUncontrolled:true}).then(cs=>cs.forEach(c=>c.postMessage({t:"llama"}))):0));
 });
 self.addEventListener("notificationclick",e=>{
   e.notification.close();

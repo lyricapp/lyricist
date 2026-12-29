@@ -1,0 +1,327 @@
+/* Llamadas de voz dentro de una colaboración (empezarlas es de Pro; el servidor manda: pc_llamada_entrar).
+   La voz va cifrada de móvil a móvil; el canal en directo solo sirve para ponerse de acuerdo. Mientras se habla:
+   cada persona ve en qué verso está la otra, lo escrito llega al momento y el audio compartido suena a la vez para todas. */
+(function(){
+"use strict";
+if(typeof PC==="undefined"||typeof document==="undefined")return;
+const X={ll:["Llamar","Call","通话","اتصال","Panggil","Appeler"],
+ en:["Entrar","Join","加入","انضمام","Gabung","Rejoindre"],
+ te:["{n} está en llamada","{n} is on a call","{n} 正在通话","{n} في مكالمة","{n} sedang menelepon","{n} est en appel"],
+ esp:["Llamando…","Calling…","正在呼叫…","جارٍ الاتصال…","Memanggil…","Appel…"],
+ con:["Conectando…","Connecting…","正在连接…","جارٍ التوصيل…","Menghubungkan…","Connexion…"],
+ sin:["Recuperando la señal…","Getting the signal back…","正在恢复信号…","جارٍ استعادة الإشارة…","Memulihkan sinyal…","Récupération du signal…"],
+ yo:["Tú","You","你","أنت","Kamu","Toi"],
+ mu:["Silenciar mi micrófono","Mute my microphone","将我的麦克风静音","كتم ميكروفوني","Bisukan mikrofonku","Couper mon micro"],
+ mn:["Activar mi micrófono","Unmute my microphone","打开我的麦克风","تشغيل ميكروفوني","Aktifkan mikrofonku","Activer mon micro"],
+ fin:["Colgar","Hang up","挂断","إنهاء المكالمة","Tutup telepon","Raccrocher"],
+ ir:["Volver a la canción","Back to the song","返回歌曲","العودة إلى الأغنية","Kembali ke lagu","Revenir à la chanson"],
+ gra:["Grabando: llamada en pausa","Recording: call paused","录音中：通话暂停","جارٍ التسجيل: المكالمة متوقفة","Merekam: panggilan dijeda","Enregistrement : appel en pause"],
+ gr2:["{n} está grabando","{n} is recording","{n} 正在录音","{n} يسجّل","{n} sedang merekam","{n} enregistre"],
+ aca:["La llamada ha terminado","The call has ended","通话已结束","انتهت المكالمة","Panggilan berakhir","L’appel est terminé"],
+ lle:["La llamada está completa: caben siete personas","The call is full: up to seven people","通话已满：最多七人","المكالمة ممتلئة: سبعة أشخاص كحد أقصى","Panggilan penuh: maksimal tujuh orang","L’appel est complet : sept personnes maximum"],
+ nad:["Aún no hay nadie más en esta canción","There’s nobody else in this song yet","这首歌还没有其他人","لا يوجد أحد آخر في هذه الأغنية بعد","Belum ada orang lain di lagu ini","Il n’y a encore personne d’autre dans cette chanson"],
+ blo:["No puedes entrar en esta llamada","You can’t join this call","你无法加入此通话","لا يمكنك الانضمام إلى هذه المكالمة","Kamu tidak bisa bergabung ke panggilan ini","Tu ne peux pas rejoindre cet appel"],
+ red:["No se pudo conectar. Revisa la conexión e inténtalo otra vez.","Couldn’t connect. Check your connection and try again.","无法连接。请检查网络后重试。","تعذّر الاتصال. تحقق من الشبكة وحاول مجددًا.","Tidak bisa terhubung. Periksa koneksi lalu coba lagi.","Connexion impossible. Vérifie ta connexion et réessaie."],
+ lla:["Te llama","is calling you","正在呼叫你","يتصل بك","meneleponmu","t’appelle"],
+ llg:["Te invita a su llamada","invites you to a call","邀请你加入通话","يدعوك إلى مكالمته","mengundangmu ke panggilannya","t’invite à son appel"],
+ con2:["Contestar","Answer","接听","رد","Jawab","Répondre"],rec:["Rechazar","Decline","拒绝","رفض","Tolak","Refuser"],
+ nco:["No contesta","No answer","无人接听","لا يوجد رد","Tidak dijawab","Pas de réponse"],
+ noq:["Ahora no puede hablar","Can’t talk right now","现在不方便接听","لا يمكنه التحدث الآن","Sedang tidak bisa bicara","Ne peut pas parler pour le moment"],
+ eno:["Esa persona no recibe llamadas tuyas","That person doesn’t take calls from you","对方不接受你的来电","هذا الشخص لا يستقبل مكالماتك","Orang itu tidak menerima panggilanmu","Cette personne ne reçoit pas tes appels"],
+ eoc:["Está en otra llamada","On another call","正在通话中","في مكالمة أخرى","Sedang di panggilan lain","Déjà en appel"],
+ ees:["Ya has llamado varias veces. Prueba dentro de un rato.","You’ve called several times. Try again later.","你已呼叫多次，请稍后再试。","لقد اتصلت عدة مرات. حاول لاحقًا.","Kamu sudah menelepon beberapa kali. Coba lagi nanti.","Tu as déjà appelé plusieurs fois. Réessaie plus tard."],
+ epr:["Las llamadas aún no están activas en tu cuenta","Calls aren’t active on your account yet","你的账号尚未开通通话","المكالمات غير مفعّلة في حسابك بعد","Panggilan belum aktif di akunmu","Les appels ne sont pas encore actifs sur ton compte"],
+ mas:["Invitar a la llamada","Invite to the call","邀请加入通话","دعوة إلى المكالمة","Undang ke panggilan","Inviter à l’appel"],
+ mav:["Nadie de quien sigues o con quien colaboras acepta llamadas tuyas por ahora.","Nobody you follow or work with accepts calls from you yet.","你关注或合作的人暂时都不接受你的来电。","لا أحد ممن تتابعهم أو تتعاون معهم يقبل مكالماتك حاليًا.","Belum ada orang yang kamu ikuti atau ajak kolaborasi yang menerima panggilanmu.","Aucune personne que tu suis ou avec qui tu collabores n’accepte tes appels pour l’instant."],
+ llm2:["Llamando a {n}","Calling {n}","正在呼叫 {n}","جارٍ الاتصال بـ {n}","Memanggil {n}","Appel de {n}"],
+ per:["Ver el perfil","See the profile","查看主页","عرض الملف","Lihat profil","Voir le profil"],
+ aj:["Quién puede llamarte","Who can call you","谁可以呼叫你","من يمكنه الاتصال بك","Siapa yang bisa meneleponmu","Qui peut t’appeler"],
+ ajd:["Elige una o varias opciones. Si no eliges ninguna, nadie puede llamarte. A quien bloquees no podrá nunca.","Pick one or more. If you pick none, nobody can call you. People you block never can.","可选一项或多项。不选则无人可以呼叫你。被你屏蔽的人永远不能。","اختر خيارًا أو أكثر. إن لم تختر شيئًا فلن يتصل بك أحد. ومن تحظره لن يتمكن أبدًا.","Pilih satu atau lebih. Jika tidak memilih, tak ada yang bisa meneleponmu. Orang yang kamu blokir tidak akan pernah bisa.","Choisis une ou plusieurs options. Sans choix, personne ne peut t’appeler. Les personnes bloquées ne le peuvent jamais."],
+ q_sigo:["Personas que sigo","People I follow","我关注的人","من أتابعهم","Orang yang kuikuti","Les personnes que je suis"],
+ q_colabora:["Con quien colaboro","People I work with","与我合作的人","من أتعاون معهم","Rekan kolaborasiku","Mes collaborateurs"],
+ q_artistas:["Cualquier artista o productor","Any artist or producer","任何音乐人或制作人","أي فنان أو منتج","Artis atau produser mana pun","Tout artiste ou producteur"],
+ q_oyentes:["Cualquier oyente","Any listener","任何听众","أي مستمع","Pendengar mana pun","Tout auditeur"],
+ ajn:["Ahora mismo no puede llamarte nadie.","Nobody can call you right now.","目前无人可以呼叫你。","لا يمكن لأحد الاتصال بك الآن.","Saat ini tidak ada yang bisa meneleponmu.","Personne ne peut t’appeler pour l’instant."],
+ ajc:["Dentro de una canción compartida, quien colabora contigo puede llamar igualmente.","Inside a shared song, the people you work with can still call.","在共享歌曲中，合作者仍可发起通话。","داخل الأغنية المشتركة، يمكن لمن يتعاون معك الاتصال دائمًا.","Di dalam lagu bersama, rekan kolaborasi tetap bisa menelepon.","Dans une chanson partagée, tes collaborateurs peuvent toujours appeler."],
+ av:["te ha llamado","called you","呼叫了你","اتصل بك","meneleponmu","t’a appelé"],
+ cam:["Encender la cámara","Turn camera on","打开摄像头","تشغيل الكاميرا","Nyalakan kamera","Activer la caméra"],
+ can:["Apagar la cámara","Turn camera off","关闭摄像头","إيقاف الكاميرا","Matikan kamera","Couper la caméra"],
+ gir:["Cambiar de cámara","Switch camera","切换摄像头","تبديل الكاميرا","Ganti kamera","Changer de caméra"],
+ gra2:["Ampliar o reducir el vídeo","Enlarge or shrink the video","放大或缩小视频","تكبير الفيديو أو تصغيره","Perbesar atau perkecil video","Agrandir ou réduire la vidéo"],
+ cno:["No se pudo abrir la cámara. Revisa su permiso en el navegador.","Couldn’t open the camera. Check its permission in your browser.","无法打开摄像头。请检查浏览器权限。","تعذّر فتح الكاميرا. تحقق من إذنها في المتصفح.","Kamera tidak bisa dibuka. Periksa izinnya di browser.","Impossible d’ouvrir la caméra. Vérifie son autorisation dans le navigateur."],
+ inv:["Invitar a {n}","Invite {n}","邀请 {n}","دعوة {n}","Undang {n}","Inviter {n}"],
+ ivd:["Le hemos avisado: {n}","{n} has been notified","已通知 {n}","أُبلغ {n}","{n} sudah diberi tahu","Nous avons averti {n}"],
+ sni:["Solo puedes entrar si te invitan","You can only join if you’re invited","受邀后才能加入","لا يمكنك الدخول إلا بدعوة","Kamu hanya bisa masuk jika diundang","Tu ne peux entrer que sur invitation"],
+ otr:["Sigues la llamada en otro dispositivo","You’re on this call on another device","你已在另一台设备上通话","أنت في هذه المكالمة على جهاز آخر","Kamu sudah di panggilan ini di perangkat lain","Tu suis cet appel sur un autre appareil"]};
+const x=(k,n)=>{const s=X[k][L]||X[k][0];return n==null?s:s.replace("{n}",()=>n)};
+PCT.k_call=["te ha llamado en vuestra canción","called you in your song","在你们的歌曲中呼叫了你","اتصل بك في أغنيتكم","meneleponmu di lagu kalian","t’a appelé dans votre chanson"];
+const svg=d=>`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`,
+ TEL=svg('<path d="M6.6 3.5h2.3a1.4 1.4 0 0 1 1.35 1l.8 2.9a1.4 1.4 0 0 1-.4 1.4L9.300 10a12.500 12.500 0 0 0 4.700 4.700l1.200-1.350a1.4 1.400 0 0 1 1.400-.4l2.900.8a1.400 1.400 0 0 1 1 1.350v2.300a2.300 2.300 0 0 1-2.500 2.300A15.800 15.800 0 0 1 4.300 6a2.300 2.300 0 0 1 2.300-2.500z"/>'),
+ FIN=svg('<path d="M12 9.500c-3.300 0-6.300.9-8.500 2.500a1.700 1.700 0 0 0-.55 2l.75 1.700a1.400 1.400 0 0 0 1.700.78l2.500-.8a1.400 1.400 0 0 0 .95-1.200l.15-1.900a12.500 12.500 0 0 1 6 0l.15 1.900a1.400 1.400 0 0 0 .95 1.200l2.500.8a1.400 1.400 0 0 0 1.700-.78l.75-1.700a1.700 1.700 0 0 0-.55-2C18.300 10.400 15.300 9.500 12 9.500z"/>'),
+ MIC=svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
+ MNO=svg('<path d="M15 9.500V6a3 3 0 0 0-5.700-1.300M9 9v2a3 3 0 0 0 4.500 2.600M5 11a7 7 0 0 0 11.200 5.600M19 11a7 7 0 0 1-.6 2.800M12 18v3M4 4l16 16"/>');
+const CAM=svg('<rect x="3" y="6.500" width="12.500" height="11" rx="2.500"/><path d="M15.500 10.800l5-2.800v8l-5-2.800z"/>'),CNO=svg('<path d="M8.500 6.500H13a2.500 2.500 0 0 1 2.500 2.500v1.800l5-2.800v8l-2-1.100M14.500 16.800a2.500 2.500 0 0 1-1.500.7H5.500A2.500 2.500 0 0 1 3 15V9a2.500 2.500 0 0 1 1.800-2.400M4 4l16 16"/>'),
+ GIR=svg('<path d="M4 11a8 8 0 0 1 14-4.500L20 8.500M20 4v4.500h-4.500M20 13a8 8 0 0 1-14 4.500L4 15.500M4 20v-4.500h4.500"/>'),GRA=svg('<path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/>');
+const puede=()=>!!(window.RTCPeerConnection&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+const hms=t=>{t=Math.max(0,Math.floor(t/1000));const h=Math.floor(t/3600),m=Math.floor(t/60)%60,s=String(t%60).padStart(2,"0");return h?h+":"+String(m).padStart(2,"0")+":"+s:m+":"+s};
+const nuevoSid=()=>[...crypto.getRandomValues(new Uint8Array(10))].map(b=>b.toString(16).padStart(2,"0")).join("");
+const rpc=async(n,a)=>{const r=await pcCli().rpc(n,a);if(r.error)throw r.error;return r.data};
+
+/* ---------- la llamada en curso ---------- */
+let K=null;const VIVA={};                                  /* VIVA[id]: lo que dice el servidor de cada canción */
+const can=()=>K&&(K.dir||PC.get(K.id)),enSitio=()=>K&&V.name==="song"&&V.id===K.id;
+const gente=()=>K?[...K.P.values()]:[],unida=p=>p.c&&/connected|completed/.test(p.c.iceConnectionState);
+function manda(k,d,a){if(!K||!K.listo)return;try{K.ch.send({type:"broadcast",event:"s",payload:Object.assign({k,de:K.sid,u:UID,a:a||""},d)})}catch(e){}}
+const estado=a=>manda("estado",{mudo:!!K.mudo,graba:!!K.graba,cam:!!K.cam},a);
+
+async function redes(){const base=[{urls:"stun:stun.cloudflare.com:3478"}];
+ try{const r=await Promise.race([pcCli().functions.invoke("llamada-red",{body:{}}),new Promise((_,n)=>setTimeout(()=>n(0),4000))]);
+  if(r&&!r.error&&r.data&&Array.isArray(r.data.iceServers)&&r.data.iceServers.length)return r.data.iceServers}catch(e){}
+ return base}
+/* la voz de una llamada pide lo contrario que una toma: sin eco, sin ruido y con el volumen parejo */
+const pideMic=()=>navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});
+async function ponMic(){const k=K,st=await pideMic();if(K!==k||k.graba){st.getTracks().forEach(t=>t.stop());return false}
+ if(k.mic)k.mic.getTracks().forEach(t=>t.stop());k.mic=st;const t=st.getAudioTracks()[0];t.enabled=!k.mudo;t.onended=()=>{if(K===k&&!k.graba&&k.mic===st)setTimeout(()=>{if(K===k&&!k.graba)ponMic().catch(()=>{})},600)};
+ for(const p of k.P.values())if(p.tx)p.tx.replaceTrack(t).catch(()=>{});oyeme();return true}
+function oyeme(){try{const C=window.AudioContext||window.webkitAudioContext;if(!K.cx)K.cx=new C();K.cx.resume().catch(()=>{});if(K.fu)K.fu.disconnect();K.fu=K.cx.createMediaStreamSource(K.mic);K.an=K.an||Object.assign(K.cx.createAnalyser(),{fftSize:512});K.fu.connect(K.an)}catch(e){}}
+
+function persona(sid,u){let p=K.P.get(sid);if(p)return p;
+ for(const q of [...K.P.values()])if(q.u===u)suelta(q);                /* ha vuelto a entrar: fuera lo anterior */
+ p={sid,u,cola:[],sale:[],t:performance.now(),n:0};K.P.set(sid,p);
+ const c=p.c=new RTCPeerConnection({iceServers:K.ice}),au=p.au=new Audio();au.autoplay=true;au.setAttribute("playsinline","");au.muted=!!K.graba;
+ const t=K.mic&&K.mic.getAudioTracks()[0];
+ /* el hueco del vídeo se acuerda desde el principio: encender la cámara no corta la voz ni renegocia nada */
+ if(sid>K.sid){p.tx=c.addTransceiver(t||"audio",{direction:"sendrecv"}).sender;p.vx=c.addTransceiver("video",{direction:"sendrecv"}).sender;camaraA(p)}
+ c.ontrack=e=>{if(e.track.kind==="video"){p.vs=new MediaStream([e.track]);ventana();return}au.srcObject=e.streams[0]||new MediaStream([e.track]);au.play().catch(()=>{K&&(K.toca=1)});pinta()};
+ c.onicecandidate=e=>{if(!e.candidate)return;p.sale.push(e.candidate.toJSON());if(!p.ts)p.ts=setTimeout(()=>{p.ts=0;const v=p.sale.splice(0);if(K&&K.P.get(sid)===p)manda("ice",{c:v},sid)},150)};
+ c.oniceconnectionstatechange=()=>{if(!K||K.P.get(sid)!==p)return;const s=c.iceConnectionState;
+  if(unida(p)){clearTimeout(p.tr);p.tr=0;p.n=0;p.ya=1;if(!K.t0){K.t0=Date.now()}}
+  else if(s==="failed")otraVez(p);else if(s==="disconnected"&&!p.tr)p.tr=setTimeout(()=>{p.tr=0;if(!unida(p))otraVez(p)},4000);
+  pinta()};
+ return p}
+/* solo una de las dos partes propone (la de identificador menor): así nunca se cruzan dos propuestas */
+const propone=p=>K.sid<p.sid;
+async function ofrece(p,otra){try{if(p.of)return;p.of=1;const o=await p.c.createOffer(otra?{iceRestart:true}:{});await p.c.setLocalDescription(o);manda("sdp",{d:{type:o.type,sdp:o.sdp}},p.sid)}catch(e){}finally{p.of=0}}
+function otraVez(p){if(p.tr||!K||K.P.get(p.sid)!==p)return;p.tr=setTimeout(()=>{p.tr=0;if(!K||K.P.get(p.sid)!==p||unida(p))return;p.n++;if(propone(p))ofrece(p,true);else manda("otra",{},p.sid);otraVez(p)},Math.min(8000,p.n*2000))}
+function suelta(p){if(!K||K.P.get(p.sid)!==p)return;K.P.delete(p.sid);clearTimeout(p.tr);clearTimeout(p.ts);try{p.c.oniceconnectionstatechange=null;p.c.close()}catch(e){}p.au.pause();p.au.srcObject=null;verso();ventana();caudal();pinta();
+ /* de persona a persona: si no queda nadie al otro lado, se acaba sola (con margen por si solo está volviendo) */
+ const k=K;if(k.dir&&p.ya&&!k.P.size)setTimeout(()=>{if(K===k&&!k.P.size)cuelga("aca")},1200)}
+
+/* quién está dentro lo dice el servidor: a quien no figura no se le habla */
+async function sigue(){const k=K;if(!k||k.lat)return k&&k.lat;const t=performance.now();
+ return k.lat=(async()=>{try{const L0=await rpc(k.dir?"ll_sigue":"pc_llamada_sigue",{p_id:k.id,p_sid:k.sid});if(K!==k)return;if(!Array.isArray(L0))return;
+   if(!L0.length){const v=k.dir?null:await rpc("pc_llamada",{p_id:k.id}).catch(()=>null);if(K===k)cuelga(v&&v.gente&&v.gente.includes(UID)?"otr":"aca",true);return}
+   k.ros=new Map(L0.map(g=>[g.s,g.u]));gente().forEach(p=>{if(p.t<t&&!k.ros.has(p.sid))suelta(p)})}catch(e){}finally{k.lat=null}})()}
+async function conocida(sid,u){if(K.ros.get(sid)===u)return true;const k=K,n=performance.now();if(k.lat)await k.lat;else if(n-(k.pre||-1e9)>1500){k.pre=n;await sigue()}else{await new Promise(r=>setTimeout(r,1500));await sigue()}return K===k&&K.ros.get(sid)===u}
+
+async function llega(m){if(K&&K.dir&&m&&m.k==="no"){const n=K.dir._pc.gente.find(g=>g.uid===m.u);if(n&&!gente().some(p=>p.u===m.u)){n.fuera=1;if(!gente().length)cuelga("noq");else msg(x("noq"))}return}
+ if(!K||!m||m.de===K.sid||typeof m.de!=="string"||m.a&&m.a!==K.sid)return;const k=K;
+ if(!(await conocida(m.de,m.u))||K!==k)return;
+ if(k.dir&&!k.dir._pc.gente.some(g=>g.uid===m.u&&g.p.handle)){await conoce(k);if(K!==k)return}
+ if(m.k==="hola"||m.k==="aqui"){const nueva=!K.P.has(m.de),p=persona(m.de,m.u);if(m.k==="hola"){manda("aqui",{},m.de);if(K.pi&&K.pi.mia)pistaDi(m.de)}estado(m.de);if(propone(p)&&(nueva||!unida(p)&&m.k==="hola"))ofrece(p,!nueva);if(K.li)manda("linea",K.li,m.de);pinta();return}
+ if(m.k==="adios"){const p=K.P.get(m.de);if(p)suelta(p);K.ros.delete(m.de);return}
+ const p=K.P.get(m.de)||persona(m.de,m.u);
+ if(m.k==="sdp"&&m.d){(p.pas=(p.pas||Promise.resolve()).then(async()=>{try{
+   if(m.d.type==="offer"){if(propone(p))return;await p.c.setRemoteDescription(m.d);const TR=p.c.getTransceivers(),tr=TR[0];if(TR[1]){TR[1].direction="sendrecv";p.vx=TR[1].sender;camaraA(p)}if(tr){tr.direction="sendrecv";p.tx=tr.sender;const t=K.mic&&K.mic.getAudioTracks()[0];if(t&&!K.graba)await p.tx.replaceTrack(t)}
+    const a=await p.c.createAnswer();await p.c.setLocalDescription(a);manda("sdp",{d:{type:a.type,sdp:a.sdp}},m.de)}
+   else if(p.c.signalingState==="have-local-offer")await p.c.setRemoteDescription(m.d);
+   for(const c of p.cola.splice(0))await p.c.addIceCandidate(c).catch(()=>{})}catch(e){}}));return}
+ if(m.k==="ice"&&Array.isArray(m.c)){for(const c of m.c.slice(0,40)){if(p.c.remoteDescription)p.c.addIceCandidate(c).catch(()=>{});else p.cola.push(c)}return}
+ if(m.k==="otra"){if(propone(p))ofrece(p,true);return}
+ if(m.k==="estado"){p.mudo=!!m.mudo;p.graba=!!m.graba;p.cam=!!m.cam;pinta();ventana();return}
+ if(m.k==="linea"){p.li=typeof m.h==="string"&&m.i>=0?{h:m.h,i:+m.i,v:String(m.v||"").slice(0,120)}:null;verso();return}
+ if(m.k==="cambio"){if(K.dir)return;clearTimeout(K.tm);K.tm=setTimeout(()=>PC.mira(),120);return}
+ if(m.k==="pista")pistaLlega(p,m)}
+
+/* de persona a persona no hay canción: la llamada lleva su propia lista de gente, con la misma forma que una colaboración */
+const deDir=()=>({id:"",title:"",_pc:{status:"active",yo:"o",gente:[{uid:UID,letra:"o",estado:"active",p:S.artist||{}}]}});
+const ponGente=(d,L0)=>(L0||[]).forEach(g=>{if(!g||g.u===UID)return;const p={name:g.name||"",handle:g.handle||"",photo:g.photo||"",account_type:g.account_type},v=d._pc.gente.find(q=>q.uid===g.u);if(v){v.p=p;if(g.e!=="fuera")v.fuera=0;return}d._pc.gente.push({uid:g.u,estado:"active",p,letra:"gabcdefhijklmnpq"[d._pc.gente.length-1]||"q"})});
+async function conoce(k){if(k.cn)return k.cn;return k.cn=rpc("ll_personas",{p_id:k.id}).then(v=>{if(K===k){ponGente(k.dir,v);pinta()}},()=>{}).then(()=>{k.cn=null})}
+/* o: {a} para llamar a una persona; {id} para contestar o entrar con invitación */
+async function entra(id,o){
+ if(K&&K.id===id&&id||A._ll)return;const s=o?null:PC.get(id);if(!s&&!o)return;if(!puede()){msgErr(micTx("api"));return}
+ if(K)cuelga();A._ll=1;
+ const k=K={id,sid:nuevoSid(),P:new Map(),ros:new Map(),ice:[],ini:Date.now(),est:"con",dir:o?deDir():null};if(o&&o.p)ponGente(k.dir,[o.p]);window.LLON=true;pinta();
+ try{audSes("play-and-record");
+  try{await ponMic()}catch(e){if(K===k){cuelga(null,true);msgErr(micTx(await micWhy(e,900)))}return}
+  if(K!==k)return;
+  const r=await(o?o.a?rpc("ll_llama",{p_user:o.a,p_sid:k.sid}):rpc("ll_entrar",{p_id:id,p_sid:k.sid}):rpc("pc_llamada_entrar",{p_id:id,p_sid:k.sid}));if(o){id=k.id=k.dir.id=r.id;ponGente(k.dir,r.personas);if(o.a)try{window.pushPing&&pushPing(o.a,"ll_call",null,r.id)}catch(e){}}k.dentro=1;if(K!==k){rpc(o?"ll_salir":"pc_llamada_salir",{p_id:id,p_sid:k.sid}).catch(()=>{});return}
+  k.ros=new Map(r.gente.map(g=>[g.s,g.u]));if(r.nueva)try{window.pushPing&&pushPing(null,"pc")}catch(e){}
+  k.ice=await redes();if(K!==k)return;
+  const q=await pcCli().auth.getSession(),tk=q&&q.data&&q.data.session&&q.data.session.access_token;if(K!==k)return;if(tk&&pcCli().realtime)pcCli().realtime.setAuth(tk);
+  k.ch=pcCli().channel("llamada:"+id,{config:{private:true,broadcast:{self:false,ack:false}}});
+  k.ch.on("broadcast",{event:"s"},m=>{llega(m.payload).catch(()=>{})});
+  await new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error("canal")),12000);k.ch.subscribe(e=>{if(K!==k)return;
+   if(e==="SUBSCRIBED"){clearTimeout(t);k.listo=1;k.est="ok";manda("hola",{});ok();pinta()}else if(!k.listo&&(e==="CHANNEL_ERROR"||e==="TIMED_OUT")){clearTimeout(t);no(new Error("canal"))}})});
+  k.lt=setInterval(sigue,25000);k.tk=setInterval(tic,170);if(o&&o.a){suenaMarca(k);k.tn=setTimeout(()=>{if(K===k&&!gente().length)cuelga("nco")},45000)}despierta();linea();pinta()}
+ catch(e){if(K===k){cuelga(null,true);const m=String((e&&e.message)||e||"");msgErr(/llamada_pro/.test(m)?x(o?"epr":"aca"):/^ll_no/.test(m)?x("eno"):/^ll_ocup/.test(m)?x("eoc"):/^ll_esp/.test(m)?x("ees"):/^ll_aca/.test(m)?x("aca"):/llamada_llena/.test(m)?x("lle"):/llamada_solo/.test(m)?x("nad"):/llamada_invita/.test(m)?x("sni"):/pc_blocked/.test(m)?x("blo"):/^pc_/.test(m)?pcErr(e):x("red"))}
+  if(!o)mira(PC.get(id))}
+ finally{A._ll=0;pinta()}}
+
+function cuelga(m,sinPedir){const k=K;if(!k)return;manda("adios",{});clearInterval(k.lt);clearInterval(k.tk);clearTimeout(k.tm);clearTimeout(k.tl);clearInterval(k.tg);clearTimeout(k.tn);clearInterval(k.tm2);if(V.modal==="llmas"){V.modal=false;modal()}
+ gente().forEach(p=>{clearTimeout(p.tr);clearTimeout(p.ts);try{p.c.oniceconnectionstatechange=null;p.c.close()}catch(e){}p.au.pause();p.au.srcObject=null});
+ if(k.mic)k.mic.getTracks().forEach(t=>{t.onended=null;t.stop()});if(k.cam)k.cam.getTracks().forEach(t=>t.stop());if(k.cx)k.cx.close().catch(()=>{});if(k.wl)k.wl.release().catch(()=>{});
+ const ch=k.ch;if(ch)setTimeout(()=>{try{pcCli().removeChannel(ch)}catch(e){}},250);
+ K=null;window.LLON=false;audSes("auto");const s=PC.get(k.id);
+ if(k.dentro)rpc(k.dir?"ll_salir":"pc_llamada_salir",{p_id:k.id,p_sid:k.sid}).catch(()=>{}).then(()=>k.dir||mira(s));delete VIVA[k.id];
+ verso();ventana();pinta();if(m)msg(x(m))}
+
+/* ---------- cámara: siempre empieza apagada; el vídeo va en una ventana que flota y se puede mover ---------- */
+const camaraA=p=>{if(K&&K.cam&&p.vx)p.vx.replaceTrack(K.cam.getVideoTracks()[0]).then(()=>caudal()).catch(()=>{})};
+/* cuantas más personas, menos datos por cada una: la voz va primero */
+function caudal(){if(!K||!K.cam)return;const n=gente().length,[b,e]=n<2?[W.g?25e5:12e5,W.g?1:1.5]:n<4?[35e4,3]:[15e4,4];gente().forEach(p=>{if(!p.vx||!p.vx.track)return;try{const q=p.vx.getParameters();if(!q.encodings||!q.encodings.length)return;q.encodings[0].maxBitrate=b;q.encodings[0].scaleResolutionDownBy=e;p.vx.setParameters(q).catch(()=>{})}catch(e){}})}
+async function camara(on,cara){const k=K;if(!k||k.cz)return;k.cz=1;try{if(k.cam){k.cam.getTracks().forEach(t=>{t.onended=null;t.stop()});k.cam=null}
+  if(on){const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:cara||k.fc||"user",width:{ideal:1280},height:{ideal:720},frameRate:{ideal:24,max:30}}});if(K!==k){st.getTracks().forEach(t=>t.stop());return}k.fc=cara||k.fc||"user";k.cam=st;st.getVideoTracks()[0].onended=()=>{if(K===k&&k.cam===st)camara(false)};gente().forEach(camaraA)}
+  else gente().forEach(p=>p.vx&&p.vx.replaceTrack(null).catch(()=>{}))}
+ catch(e){if(K===k){gente().forEach(p=>p.vx&&p.vx.replaceTrack(null).catch(()=>{}));msgErr(x("cno"))}}finally{k.cz=0;if(K===k){estado();pinta();ventana()}}}
+let W={d:1,y:null,g:false};
+/* la tarjeta es una pieza maciza: al arrastrarla, o al inclinar el móvil si «Movimiento 3D» está puesto, gira y la luz le cruza el cristal */
+window.llGiro=(a,b)=>{const c=document.querySelector("#llw .llwc");if(!c)return;const q=Math.abs(a)+Math.abs(b)<.012;c.style.transform=q?"":`perspective(620px) rotateX(${(-b*9).toFixed(2)}deg) rotateY(${(a*12).toFixed(2)}deg)`;c.firstChild.style.transform=q?"":`translate(${(a*46).toFixed(1)}%,${(b*30).toFixed(1)}%)`};
+function ventana(){let e=document.getElementById("llw");const s=can(),G=K?gente().filter(p=>p.cam&&p.vs):[];if(!s||!G.length&&!K.cam){if(e){e.classList.remove("ve");e.querySelectorAll("video").forEach(v=>v.srcObject=null);e.id="";setTimeout(()=>e.remove(),260)}return}
+ if(!e){e=document.createElement("div");e.id="llw";e.innerHTML=`<div class="llwc"><i class="llwl" aria-hidden="true"></i><div class="llwg"></div><div class="llwb"><button class="ib" data-a="llgran"></button><button class="ib" data-a="llgira"></button></div></div>`;document.body.appendChild(e);arrastra(e);requestAnimationFrame(()=>e.classList.add("ve"))}
+ const z=[...G.map(p=>({k:p.sid,st:p.vs,n:pcNm(quien(s,p.u))})),...(K.cam?[{k:"yo",st:K.cam,n:x("yo"),yo:1}]:[])],g=e.querySelector(".llwg");
+ [...g.children].forEach(c=>{if(!z.some(q=>q.k===c.dataset.k)){c.firstChild.srcObject=null;c.remove()}});
+ z.forEach(q=>{let c=[...g.children].find(c=>c.dataset.k===q.k);if(!c){c=document.createElement("figure");c.dataset.k=q.k;c.innerHTML='<video playsinline muted autoplay></video><figcaption dir="auto"></figcaption>'}g.appendChild(c);const v=c.firstChild;v.muted=true;if(v.srcObject!==q.st){v.srcObject=q.st;v.play().catch(()=>{})}c.className=q.yo?"yo"+(K.fc==="user"?" es":""):"";const f=c.lastChild;if(f.textContent!==q.n)f.textContent=q.n});
+ e.dataset.n=G.length>1?"m":"1";e.classList.toggle("dos",G.length===1&&!!K.cam);e.classList.toggle("gr",W.g);const[b1,b2]=e.querySelectorAll(".llwb button");b1.innerHTML=GRA;b1.setAttribute("aria-label",x("gra2"));b1.setAttribute("aria-pressed",W.g);b2.innerHTML=GIR;b2.setAttribute("aria-label",x("gir"));b2.hidden=!K.cam;coloca(e)}
+/* se queda pegada a un lado, siempre entera y sin tapar el menú ni el reproductor */
+function limites(e){const t=document.getElementById("lls"),B=[t,document.getElementById("player"),document.getElementById("bar"),document.querySelector(".hnt"),document.querySelector(".tipf")].map(q=>{if(!q||q.hidden)return innerHeight;const r=q.getBoundingClientRect(),c=getComputedStyle(q);return r.height&&c.visibility!=="hidden"&&+c.opacity>.05&&r.top<innerHeight&&r.top>innerHeight*.3?r.top:innerHeight});let a=Math.max(8,parseFloat(getComputedStyle(e).getPropertyValue("--sat"))||0)+56,z=document.querySelector(".bt>.pcbar.llb"),zb=z?z.getBoundingClientRect().bottom+8:0;if(zb<innerHeight*.5)a=Math.max(a,zb);return[a,Math.max(a,Math.min(...B)-e.offsetHeight-8)]}
+function coloca(e){if(e._m)return;const[a,b]=limites(e),y=Math.min(b,Math.max(a,W.y==null?b:W.y)),X0=W.d?innerWidth-e.offsetWidth-12:12;e.style.transform=`translate(${X0}px,${Math.round(y)}px)`}
+function arrastra(e){let o=null,ux=0,uy=0,gx=0,gy=0,raf=0;const c=e.firstChild,gira=()=>{raf=0;gx+=(ux-gx)*.18;gy+=(uy-gy)*.18;ux*=.86;uy*=.86;llGiro(gx,gy);if(o||Math.abs(gx)+Math.abs(gy)>.01)raf=requestAnimationFrame(gira);else llGiro(0,0)};e.addEventListener("pointerdown",v=>{if(v.target.closest("button"))return;const r=e.getBoundingClientRect();o={x:v.clientX-r.left,y:v.clientY-r.top};e._m=1;e.classList.add("mv");try{e.setPointerCapture(v.pointerId)}catch(q){}});
+ e.addEventListener("pointermove",v=>{if(!o)return;ux=Math.max(-1,Math.min(1,ux+(v.movementX||0)/26));uy=Math.max(-1,Math.min(1,uy+(v.movementY||0)/26));if(!raf&&!RMQ.matches)raf=requestAnimationFrame(gira);const[a,b]=limites(e),X1=Math.min(innerWidth-e.offsetWidth-4,Math.max(4,v.clientX-o.x)),y=Math.min(b,Math.max(a,v.clientY-o.y));W.y=y;W.d=X1+e.offsetWidth/2>innerWidth/2?1:0;e.style.transform=`translate(${X1}px,${y}px)`});
+ ["pointerup","pointercancel"].forEach(n=>e.addEventListener(n,()=>{if(!o)return;o=null;e._m=0;e.classList.remove("mv");coloca(e)}))}
+addEventListener("resize",()=>{const e=document.getElementById("llw");e&&coloca(e)});
+
+/* ---------- la pantalla no se apaga mientras se habla ---------- */
+async function despierta(){const k=K;if(!k||!navigator.wakeLock||document.hidden)return;try{const w=await navigator.wakeLock.request("screen");if(K===k)k.wl=w;else w.release()}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(!K||document.hidden)return;despierta();sigue();gente().forEach(p=>{p.au.play().catch(()=>{});if(!unida(p))otraVez(p)});const t=K.mic&&K.mic.getAudioTracks()[0];if(!K.graba&&(!t||t.readyState==="ended"))ponMic().catch(()=>{})});
+document.addEventListener("pointerup",()=>{if(!K||!K.toca)return;K.toca=0;gente().forEach(p=>p.au.play().catch(()=>{K&&(K.toca=1)}))},true);
+addEventListener("pagehide",()=>{if(K)cuelga()});
+
+/* ---------- grabar una toma o una nota: la llamada calla y luego vuelve sola ---------- */
+const mic0=window.micStream;
+if(mic0)window.micStream=async function(){const k=K;if(!k)return mic0.apply(this,arguments);
+ k.graba=(k.graba||0)+1;gente().forEach(p=>{p.au.muted=true;p.tx&&p.tx.replaceTrack(null).catch(()=>{})});if(k.mic){k.mic.getTracks().forEach(t=>{t.onended=null;t.stop()});k.mic=null}estado();pinta();
+ const vuelve=()=>{if(K!==k)return;k.graba--;if(k.graba>0)return;audSes("play-and-record");ponMic().catch(()=>{}).then(()=>{if(K!==k)return;gente().forEach(p=>{p.au.muted=false;p.au.play().catch(()=>{})});estado();pinta()})};
+ let st;try{st=await mic0.apply(this,arguments)}catch(e){vuelve();throw e}
+ const iv=setInterval(()=>{if(st.getTracks().every(t=>t.readyState==="ended")){clearInterval(iv);vuelve()}},300);return st};
+
+/* ---------- en qué verso está cada persona ---------- */
+function linea(){if(!K||K.tl)return;K.tl=setTimeout(()=>{if(!K)return;K.tl=0;let o=null;const s=enSitio()&&song(),h=s&&sheet(),ta=document.getElementById("ta");
+  if(h&&!h.oc&&ta){let i=-1;if(document.activeElement===ta){const e=edSel();if(e)i=ta.textContent.slice(0,e[0]).split("\n").length-1}else if(V.cmT&&V.cmT.h===h.id)i=V.cmT.i;else if(K.li&&K.li.h===h.id&&!pcEsc(s))i=K.li.i;
+   const l=i>=0&&ta.textContent.split("\n")[i];if(l&&l.trim())o={h:h.id,i,v:l.trim().slice(0,120)}}
+  const n=JSON.stringify(o);if(n!==K.ln){K.ln=n;K.li=o;manda("linea",o||{i:-1})}},300)}
+document.addEventListener("selectionchange",linea);document.addEventListener("click",()=>K&&linea());
+function verso(){const ta=document.getElementById("ta"),z=ta&&ta.parentElement;let c=document.getElementById("llv");
+ const s=enSitio()&&song(),h=s&&sheet(),G=h&&!h.oc&&z&&ta.offsetWidth?gente().filter(p=>p.li&&p.li.h===h.id):[];
+ if(!G.length){if(c)[...c.children].forEach(e=>e.classList.remove("on"));return}
+ if(!c||c.parentElement!==z){if(c)c.remove();c=document.createElement("div");c.id="llv";c.setAttribute("aria-hidden","true");z.insertBefore(c,ta)}
+ const T=ta.textContent.split("\n"),O=[];let o=0;T.forEach(l=>{O.push(o);o+=l.length+1});const R=mkReader(ta),oy=ta.offsetTop,ox=ta.offsetLeft,usado=new Map();
+ const P=G.map(p=>{const i=comenta.sitio(T,p.li.v,p.li.i),l=i>=0&&T[i];if(!l||!l.trim())return null;const a=O[i]+l.length-l.trimStart().length,e=O[i]+l.trimEnd().length;if(e>R.len)return null;const q=R.rects(a,e);if(!q.length)return null;const n=usado.get(i)||0;usado.set(i,n+1);return{sid:p.sid,q:pcColor(s,letra(s,p.u)),l:Math.min(...q.map(r=>r.l))+ox,r:Math.max(...q.map(r=>r.r))+ox,y:q[0].c-q[0].h/2+oy,b:q[q.length-1].c+q[0].h/2+oy+n*3}}).filter(Boolean);
+ [...c.children].forEach(e=>{if(!P.some(p=>p.sid===e.dataset.s)){e.classList.remove("on");if(!K||!K.P.has(e.dataset.s))setTimeout(()=>e.remove(),400)}});
+ P.forEach(p=>{let e=[...c.children].find(q=>q.dataset.s===p.sid);if(!e){e=document.createElement("i");e.dataset.s=p.sid;c.appendChild(e)}e.style.cssText=`--q:${p.q};width:${(p.r-p.l+20).toFixed(1)}px;height:${(p.b-p.y+4).toFixed(1)}px;transform:translate(${(p.l-10).toFixed(1)}px,${(p.y-1).toFixed(1)}px)`;requestAnimationFrame(()=>e.classList.add("on"))})}
+const cu0=window.comUI;window.comUI=function(){const r=cu0&&cu0.apply(this,arguments);if(K)try{verso()}catch(e){}return r};
+/* lo guardado se anuncia: la otra persona lo ve al momento y no a los diez segundos */
+const di0=PC._dice;PC._dice=function(s){if(K&&!K.dir&&s&&s.id===K.id)manda("cambio",{});return di0.apply(this,arguments)};
+const rp0=window.pcRpc;window.pcRpc=async function(n){const r=await rp0.apply(this,arguments);if(K&&!K.dir&&/^pc_(comentar|com_|proponer|idea_|encarg|hoja_)/.test(n))manda("cambio",{});return r};
+
+/* ---------- escuchar juntos el audio compartido: suena en el reproductor de cada persona ---------- */
+const enC=()=>K&&pcAudio&&pcAudioId===K.id;
+function pistaDi(a){if(!enC())return;manda("pista",{p:!pcAudio.paused,t:pcAudio.currentTime,r:pcAudioPath},a)}
+const pe0=window.pcEnsure;window.pcEnsure=async function(){const a=await pe0.apply(this,arguments);if(a&&!a._ll){a._ll=1;["play","pause","seeked"].forEach(e=>a.addEventListener(e,()=>{if(!K||a!==pcAudio||pcAudioId!==K.id||performance.now()<(K.rem||0))return;K.pi={mia:!a.paused};clearTimeout(K.tp);K.tp=setTimeout(()=>pistaDi(),60)}))}return a};
+async function pistaLlega(p,m){const k=K,s=can(),t0=performance.now();if(!s||!s._pc.track_path||m.r!==s._pc.track_path||typeof m.t!=="number"||!isFinite(m.t))return;K.pi={mia:false};
+ if(!m.p){if(enC()&&!pcAudio.paused){K.rem=performance.now()+700;pcAudio.pause()}return}
+ if(K.graba)return;
+ let rtt=0;try{(await p.c.getStats()).forEach(r=>{if(r.type==="candidate-pair"&&r.nominated&&r.currentRoundTripTime)rtt=r.currentRoundTripTime})}catch(e){}
+ try{K.rem=performance.now()+6e4;const a=await pcEnsure(k.id,m.r);if(K!==k)return;if(a.readyState<1)await new Promise(r=>{a.addEventListener("loadedmetadata",r,{once:true});setTimeout(r,3000)});
+  if(!a.paused&&typeof playing!=="undefined"&&playing)pause();const en=()=>m.t+rtt/2+(performance.now()-t0)/1000;
+  if(a.paused||Math.abs(a.currentTime-en())>.18){a.currentTime=Math.min(en(),(a.duration||1e9)-.05)}
+  if(a.paused){try{if(typeof playing!=="undefined"&&playing)pause()}catch(e){}a.volume=1;await a.play();if(Math.abs(a.currentTime-en())>.12)a.currentTime=en()}}
+ catch(e){}finally{if(K===k)K.rem=performance.now()+700}}
+
+/* ---------- lo que se ve ---------- */
+const letra=(s,u)=>((s._pc.gente||[]).find(m=>m.uid===u)||{}).letra;
+const quien=(s,u)=>u===UID?S.artist||{}:pcDeUid(s,u);
+const cara=(s,u,c,sid)=>{const p=quien(s,u);return`<i class="llc${c||""}"${sid?` data-s="${sid}"`:""} style="--q:${pcColor(s,letra(s,u))}">${avIn(pcOkPh(p.photo)?p.photo:"",p.name||p.handle||"",ic("user"))}</i>`};
+const caras=s=>{const G=gente(),v=G.slice(0,G.length>3?2:3);return`<span class="llcs">${v.length?v.map(p=>cara(s,p.u,p.mudo?" mu":"",p.sid)).join(""):cara(s,(pcOtros(s)[0]||{}).uid," es")}${G.length>v.length?`<em>+${G.length-v.length}</em>`:""}</span>`};
+const texto=s=>{const G=gente(),g=G.find(p=>p.graba);if(K.graba)return x("gra");if(g)return x("gr2",pcNm(quien(s,g.u)));if(K.est!=="ok")return x("con");if(!G.length)return x("esp");if(!G.some(unida))return x(G.some(p=>p.ya)?"sin":"con");return hms(Date.now()-K.t0)};
+const nombres=s=>{const G=gente();return G.length?pcLista(G.map(p=>pcNm(quien(s,p.u)))):pcNoms(s)};
+const falta=s=>(s._pc.gente||[]).filter(m=>m.uid&&m.uid!==UID&&m.estado==="active"&&(m.p||{}).account_type==="listener"&&pcPm(m)!=="lee"&&!gente().some(p=>p.u===m.uid));
+const botones=(s,f)=>`${s===K.dir&&K.listo&&gente().length&&gente().length<6?`<button class="ib" data-a="llmas" aria-label="${esc(x("mas"))}">${ic("plus")}</button>`:""}${!f&&K.listo&&falta(s)[0]&&!(K.inv||{})[falta(s)[0].uid]?`<button class="ib" data-a="llinv" data-v="${falta(s)[0].uid}" aria-label="${esc(x("inv",pcNm(falta(s)[0].p)))}">${ic("plus")}</button>`:""}${!f&&s._pc.track_path?`<span class="llp" data-pcplayer="${s.id}"><button class="ib" data-a="pcxtrack" data-id="${s.id}" data-path="${esc(s._pc.track_path)}" aria-label="${pct("trackPlay")}">${ic("play")}</button></span>`:""}<button class="ib llm${K.mudo?" no":""}" data-a="llmudo" aria-pressed="${!!K.mudo}" aria-label="${esc(x(K.mudo?"mn":"mu"))}">${K.mudo?MNO:MIC}</button><button class="ib llc0${K.cam?" on":""}" data-a="llcam" aria-pressed="${!!K.cam}" aria-label="${esc(x(K.cam?"can":"cam"))}">${K.cam?CAM:CNO}</button><button class="ib llf" data-a="llfin" aria-label="${esc(x("fin"))}">${FIN}</button>`;
+const bar0=window.pcBar;
+window.pcBar=s=>{
+ if(K&&K.id===s.id)return`<div class="pcbar llb">${caras(s)}<span class="sm1"><b dir="auto">${esc(nombres(s))}</b><span class="mut llt" role="status">${esc(texto(s))}</span><span data-pcsv="${s.id}" hidden></span></span><span class="llac">${botones(s)}</span></div>`;
+ const h=bar0(s);if(!puede()||s._pc.status!=="active"||!pcCom(s))return h;const v=VIVA[s.id];
+ if(v){const o=v.gente.filter(u=>u!==UID),n=o.length?pcLista(o.map(u=>pcNm(quien(s,u)))):x("yo");return`<div class="pcbar llb lle"><span class="llcs">${(o.length?o:[UID]).slice(0,3).map(u=>cara(s,u,"")).join("")}</span><span class="sm1"><b dir="auto">${esc(n)}</b><span class="mut" dir="auto">${esc(x("te",n).replace(n,"").trim().replace(/^./,c=>c.toUpperCase()))}</span><span data-pcsv="${s.id}" hidden></span></span><span class="llac"><button class="pill sm pri2" data-a="llama" data-id="${s.id}">${TEL}${esc(x("en"))}</button></span></div>`}
+ return window.esPro&&esPro()&&!LST()&&pcOtros(s).some(m=>m.estado==="active")?h.replace('<span class="pcacts">',()=>`<button class="ib llt0" data-a="llama" data-id="${s.id}" aria-label="${esc(x("ll"))}">${TEL}</button><span class="pcacts">`).replace(/<button class="pill sm" data-a="pcxprop"( data-id="[^"]*")>(<svg[\s\S]*?<\/svg>)[^<]*<\/button>/,(q,a,b)=>`<button class="ib llt0" data-a="pcxprop"${a} aria-label="${esc(pct("propPub"))}">${b}</button>`):h};
+function pinta(){const s=V.name==="song"&&V.id&&PC.get(V.id),y=document.querySelector(".bt>.pcbar");
+ if(s&&y&&!(y.contains(document.activeElement)&&y.querySelector("input"))){const q=y.querySelector("[data-pcsv]"),n=q?q.textContent:"",a=document.activeElement&&y.contains(document.activeElement)&&document.activeElement.dataset.a,h=pcBar(s);if(y._h!==h){y.outerHTML=h;const z=document.querySelector(".bt>.pcbar");z._h=h;if(n&&!/llb/.test(h))pcSv(s.id,n);if(a){const b=z.querySelector(`[data-a="${a}"]`);b&&b.focus({preventScroll:true})}pcPlayerPaint()}}
+ tira()}
+/* fuera de la canción: una línea sobre el menú, con lo justo para seguir hablando */
+let ro=null;
+function tira(){let e=document.getElementById("lls");const s=K&&!enSitio()&&can();const tt=document.getElementById("toast");if(!s){if(e){e.remove();if(ro)ro.disconnect();if(tt)tt.style.marginBottom=""}return}
+ const h=`<button class="llir" data-a="llir" aria-label="${esc(x(K.dir?"per":"ir"))}">${caras(s)}<span class="sm1"><b dir="auto">${esc(K.dir?nombres(s):s.title||t("untitled"))}</b><span class="mut llt" role="status">${esc(texto(s))}</span></span></button><span class="llac">${botones(s,1)}</span>`;
+ if(!e){e=document.createElement("div");e.id="lls";document.body.appendChild(e);if(tt)tt.style.marginBottom="66px";ro=ro||new ResizeObserver(()=>situa());[document.getElementById("player"),document.getElementById("bar")].forEach(q=>q&&ro.observe(q))}
+ const k=h.replace(/<span class="mut llt".*?<\/span>/,"");if(e._h!==k){e._h=k;e.innerHTML=h}situa()}
+function situa(){const e=document.getElementById("lls");if(!e)return;const H=innerHeight,y=[document.getElementById("player"),document.getElementById("bar"),document.querySelector(".tipf")].map(q=>{if(!q||q.hidden)return H;const r=q.getBoundingClientRect(),c=getComputedStyle(q);return r.height&&c.visibility!=="hidden"&&+c.opacity>.05&&r.top<H?r.top:H}),b=Math.round(H-Math.min(...y))+8;if(e._b!==b){e._b=b;e.style.bottom=b+"px"}}
+const st0=situa;situa=function(){st0();const w=document.getElementById("llw");w&&coloca(w)};
+/* quien habla se ilumina; el reloj avanza sin rehacer nada */
+let D=null,seg=0;
+function tic(){if(!K)return;const s=can();if(!s){cuelga("aca");return}if(document.hidden)return;
+ gente().forEach(p=>{let n=0;try{const r=p.c.getReceivers()[0],q=r&&r.getSynchronizationSources&&r.getSynchronizationSources()[0];n=q&&q.audioLevel||0}catch(e){}const h=!p.mudo&&n>.012;p.ha=h?performance.now():p.ha||0;document.querySelectorAll(`.llc[data-s="${p.sid}"]`).forEach(e=>e.classList.toggle("ha",performance.now()-p.ha<450))});
+ if(K.an&&!K.mudo&&!K.graba){D=D||new Uint8Array(512);K.an.getByteTimeDomainData(D);let m=0;for(const v of D)m=Math.max(m,Math.abs(v-128));if(m>6)K.ha=performance.now()}
+ document.querySelectorAll(".llm").forEach(b=>b.classList.toggle("ha",!K.mudo&&!K.graba&&performance.now()-(K.ha||0)<450));
+ /* mientras alguien habla, el audio compartido baja; al callar, vuelve */
+ if(enC()&&!pcAudio.paused){const o=gente().some(p=>performance.now()-(p.ha||0)<900)||performance.now()-(K.ha||0)<900,v=pcAudio.volume,q=o?.35:1;if(Math.abs(v-q)>.02)pcAudio.volume=Math.max(0,Math.min(1,v+Math.sign(q-v)*Math.min(.16,Math.abs(q-v))))}
+ if(++seg%6===0){const v=texto(s);document.querySelectorAll(".llt").forEach(e=>{if(e.textContent!==v)e.textContent=v});if(!enSitio()!==!!document.getElementById("lls"))pinta();situa();if(seg%30===0&&K.pi&&K.pi.mia)pistaDi()}}
+/* ¿hay alguien llamando en esta canción? Se pregunta al abrirla y cuando el servidor dice que algo cambió */
+async function mira(s){if(!s||!s._pc||s._pc.status!=="active"||!pcCom(s)||!puede()||K&&K.id===s.id)return;try{const v=await rpc("pc_llamada",{p_id:s.id});if(v&&v.gente)VIVA[s.id]=v;else delete VIVA[s.id];clearTimeout(mira.t);if(v&&v.gente)mira.t=setTimeout(()=>{if(V.name==="song"&&V.id===s.id)mira(s)},20000);if(V.name==="song"&&V.id===s.id)pinta()}catch(e){}}
+const cm0=window.comMira;window.comMira=function(s,at){if(s&&s._llat!==at){s._llat=at;mira(s)}return cm0&&cm0.apply(this,arguments)};
+let ab="";const re0=window.render;window.render=function(){const r=re0.apply(this,arguments);const s=V.name==="song"&&V.id&&PC.get(V.id),k=s?s.id:"";if(k!==ab){ab=k;if(s)mira(s)}if(K){tira();linea();setTimeout(situa,90);setTimeout(situa,450);requestAnimationFrame(()=>{try{verso()}catch(e){}})}return r};
+Object.assign(A,{llama:id=>entra(id),llfin:()=>cuelga(),
+ llmudo:()=>{if(!K)return;K.mudo=!K.mudo;const t=K.mic&&K.mic.getAudioTracks()[0];if(t)t.enabled=!K.mudo;estado();pinta()},
+ llcam:()=>camara(!(K&&K.cam)),llgira:()=>camara(true,K&&K.fc==="user"?"environment":"user"),llgran:()=>{W.g=!W.g;ventana();caudal();estado()},
+ llinv:async(id,u)=>{const k=K,s=can();if(!k||!s)return;try{await rpc("pc_llamada_invitar",{p_id:k.id,p_user:u});(k.inv=k.inv||{})[u]=1;try{window.pushPing&&pushPing(null,"pc")}catch(e){}msgOk(x("ivd",pcNm(quien(s,u))));pinta()}catch(e){msgErr(pcErr(e))}},
+ llir:()=>{const s=can();if(!s)return;if(K.dir){const m=pcOtros(s)[0];if(m&&m.p.handle&&window.lyricOpenPub)lyricOpenPub(m.p.handle,false);return}V.modal=false;modal();openSong(s.id)}});
+
+/* ================= de persona a persona ================= */
+/* de momento solo se enseña en cuentas con el plan; al abrirlo a todo el mundo basta con quitar la condición */
+const abierto=()=>!!(window.esPro&&esPro())&&pcSigned();
+let QQ=null,TB=null,SN=null,tono=null;
+const poner=v=>{QQ=Array.isArray(v)?v:[];escucha()};
+async function carga(){if(!abierto()||QQ)return;try{poner(await rpc("ll_ver"))}catch(e){}suena()}
+/* el timbre: un canal propio en el que solo habla el servidor. Solo está abierto si alguien puede llamarte y la app se ve */
+async function escucha(){const q=QQ&&QQ.length&&!document.hidden&&abierto();if(!q){if(TB){const c=TB;TB=null;try{pcCli().removeChannel(c)}catch(e){}}return}
+ if(TB||!pcCli().realtime)return;TB=1;try{const s=await pcCli().auth.getSession(),k=s&&s.data&&s.data.session&&s.data.session.access_token;if(!k){TB=null;return}pcCli().realtime.setAuth(k);
+  TB=pcCli().channel("timbre:"+UID,{config:{private:true}}).on("broadcast",{event:"timbre"},m=>{const p=m.payload||{};if(p.k==="fin"&&SN&&SN.id===p.id)calla();else if(p.k==="suena")suena()});TB.subscribe()}catch(e){TB=null}}
+document.addEventListener("visibilitychange",()=>{escucha();if(!document.hidden&&abierto())suena()});
+async function suena(){if(!pcSigned())return;clearTimeout(suena.t);try{const v=await rpc("ll_suena"),m=(v||[]).find(q=>!K||K.id!==q.id);if(!m){calla();return}
+  if(!SN||SN.id!==m.id){calla();SN=m;tarjeta();timbre()}suena.t=setTimeout(suena,Math.min(5000,Math.max(800,m.queda*1000+200)))}catch(e){if(SN)suena.t=setTimeout(suena,4000)}}
+function calla(){clearTimeout(suena.t);if(tono){clearInterval(tono.i);try{tono.c.close()}catch(e){}tono=null}try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}SN=null;const e=document.getElementById("lltj");if(e){e.id="";e.classList.remove("ve");e.classList.add("llva");setTimeout(()=>e.remove(),280)}}
+/* dos notas suaves, como un vibráfono; la de quien llama es más grave y espaciada */
+function nota(c,f,t0,g){[1,3.98].forEach((m,i)=>{const o=c.createOscillator(),a=c.createGain();o.frequency.value=f*m;a.gain.setValueAtTime(0,t0);a.gain.linearRampToValueAtTime(g/(i?7:1),t0+.012);a.gain.exponentialRampToValueAtTime(.0001,t0+(i?.35:1.5));o.connect(a).connect(c.destination);o.start(t0);o.stop(t0+1.6)})}
+function toca1(F,g,cada){try{const C=window.AudioContext||window.webkitAudioContext,c=new C(),d=()=>{if(c.state!=="running"){c.resume().catch(()=>{});return}F.forEach((f,i)=>nota(c,f,c.currentTime+.03+i*.19,g))};d();setTimeout(d,250*(c.state==="running"?1e6:1));return{c,i:setInterval(d,cada)}}catch(e){return null}}
+function timbre(){if(TK&&TK.rec||K)return;tono=toca1([659.26,987.77,880],.16,2600);try{window.tacto&&tacto.on()&&navigator.vibrate&&navigator.vibrate([240,140,240])}catch(e){}}
+function suenaMarca(k){const z=toca1([440,554.37],.05,3200);if(!z)return;const f=()=>{clearInterval(z.i);clearInterval(k.tm2);z.c.close().catch(()=>{})};k.tm2=setInterval(()=>{if(K!==k||gente().length)f()},200)}
+const foto=(p,c)=>`<i class="llc${c||""}" style="--q:var(--ac)">${avIn(pcOkPh(p.photo)?p.photo:"",p.name||p.handle||"",ic("user"))}</i>`;
+function tarjeta(){const m=SN;let e=document.getElementById("lltj");if(e)e.remove();e=document.createElement("div");e.id="lltj";e.setAttribute("role","alertdialog");e.setAttribute("aria-label",(m.name||"@"+m.handle)+" "+x(m.n>1?"llg":"lla"));if(L===3)e.dir="rtl";
+ e.innerHTML=`<div class="llwc">${foto(m)}<span class="sm1"><b dir="auto">${esc(m.name||"@"+m.handle)}</b><span class="mut">${esc(x(m.n>1?"llg":"lla"))}</span></span><button class="ib llf" data-a="llno" aria-label="${esc(x("rec"))}">${FIN}</button><button class="ib llsi" data-a="llsi" aria-label="${esc(x("con2"))}">${TEL}</button></div>`;
+ document.body.appendChild(e);requestAnimationFrame(()=>e.classList.add("ve"))}
+/* ajuste personal, en Cuenta */
+window.llAjuste=()=>{if(!abierto())return"";if(!QQ)carga().then(()=>{if(QQ&&V.name==="settings")render()});const q=QQ||[];return`<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#4f9d74">${TEL}</span><b>${esc(x("aj"))}</b></div><p class="mut bkl">${esc(x("ajd"))}</p><div class="llaj">${["sigo","colabora","artistas","oyentes"].map(k=>swR("llquien",k,esc(x("q_"+k)),"",q.includes(k))).join("")}</div><p class="mut bkl">${q.length?"":esc(x("ajn"))+" "}${esc(x("ajc"))}</p></div>`};
+/* botón en el perfil de otra persona: solo aparece si esa persona permite que la llames */
+window.llPerfil=(p,b)=>{if(!b||!p||!abierto()||p.user_id===UID||!puede())return;rpc("ll_puedo",{p_user:p.user_id}).then(v=>{if(!v||!b.isConnected||b.parentElement.querySelector(".llpf"))return;const e=document.createElement("button");e.className="pill pubfol llpf";e.innerHTML=TEL+esc(x("ll"));e.onclick=()=>{if(K&&K.dir&&K.dir._pc.gente.some(g=>g.uid===p.user_id))return;entra("",{a:p.user_id,p:{u:p.user_id,name:p.name,handle:p.handle,photo:p.photo,account_type:p.account_type}})};b.insertAdjacentElement("afterend",e)}).catch(()=>{})};
+let LI=null;
+window.IDM=Object.assign(window.IDM||{},{llmas:m=>{const d=K&&K.dir,G=d?(LI||[]).filter(p=>!gente().some(g=>g.u===p.u)):[];m.innerHTML=`<div class="sheet"><div class="sh"><span class="sm1"><b>${esc(x("mas"))}</b></span><button class="ib" data-a="close" aria-label="${esc(t("close"))}">${ic("x")}</button></div>${LI?G.length?`<div class="llli">${G.map(p=>`<div class="llpe">${foto(p)}<span class="sm1"><b dir="auto">${esc(p.name||"@"+p.handle)}</b><span class="mut" dir="auto">@${esc(p.handle||"")}</span></span><button class="ib llt0" data-a="llinvd" data-v="${p.u}" ${(K.inv||{})[p.u]?"disabled":""} aria-label="${esc(x("inv",p.name||"@"+p.handle))}">${(K.inv||{})[p.u]?ic("check"):TEL}</button></div>`).join("")}</div>`:`<p class="mut">${esc(x("mav"))}</p>`:`<p class="mut">…</p>`}</div>`}});
+Object.assign(A,{
+ llno:()=>{const m=SN;calla();if(m)rpc("ll_rechazar",{p_id:m.id}).catch(()=>{})},
+ llsi:()=>{const m=SN;if(!m)return;calla();entra(m.id,{id:m.id,p:m})},
+ llquien:async(id,v)=>{if(!QQ)return;const a=QQ,n=a.includes(v)?a.filter(q=>q!==v):[...a,v];QQ=n;render();try{poner(await rpc("ll_poner",{p_quien:n}))}catch(e){QQ=a;msgErr(pcErr(e));render()}},
+ llmas:()=>{if(!K||!K.dir)return;LI=null;V.modal="llmas";modal();rpc("ll_lista").then(v=>{LI=v||[]},()=>{LI=[]}).then(()=>{if(V.modal==="llmas")modal()})},
+ llinvd:async(id,u)=>{const k=K;if(!k||!k.dir)return;try{await rpc("ll_invitar",{p_id:k.id,p_user:u});(k.inv=k.inv||{})[u]=1;const p=(LI||[]).find(q=>q.u===u);ponGente(k.dir,p&&[p]);try{window.pushPing&&pushPing(u,"ll_call",null,k.id)}catch(e){}if(V.modal==="llmas")modal()}catch(e){const m=String(e&&e.message||"");msgErr(x(/ocup/.test(m)?"eoc":/espera/.test(m)?"ees":/llena/.test(m)?"lle":"eno"))}}});
+const kt0=window.ixKindTxt;window.ixKindTxt=k=>k==="ll_call"?x("av"):kt0?kt0(k):"";
+/* un aviso que se toca mientras aún suena abre la llamada; después, el perfil de quien llamó */
+const xn0=A.ixnotice;if(xn0)A.ixnotice=function(id,v){suena();return xn0.apply(this,arguments)};
+try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="llama"){suena();const s=V.name==="song"&&V.id&&PC.get(V.id);if(s)mira(s)}})}catch(e){}
+{let n=0;const i=setInterval(()=>{n++;if(pcSigned()&&window.esPro&&(esPro()||n>20)||n>60){clearInterval(i);carga()}},1500)}
+window.llamada={suena,get sn(){return SN},get k(){return K},entra,cuelga,mira,verso};
+})();

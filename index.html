@@ -1693,7 +1693,7 @@ details.acc[open] .acv{transform:rotate(90deg)}
 .clsave #clsn{flex:1;min-width:0;padding:8px 12px;border-radius:12px;background:var(--surf);border:1px solid var(--line);color:var(--fg)}
 </style>
 
-<link rel="stylesheet" href="./improvements.css"><link rel="stylesheet" href="./teclado.css"><link rel="stylesheet" href="./productor.css"><link rel="stylesheet" href="./letra.css"><link rel="stylesheet" href="./avisos.css"><link rel="stylesheet" href="./comenta.css"><link rel="stylesheet" href="./ideas.css"><link rel="stylesheet" href="./ventas.css"><link rel="stylesheet" href="./strikes.css"><link rel="stylesheet" href="./guia.css"><link rel="stylesheet" href="./eco.css"><link rel="stylesheet" href="./banner.css"><link rel="stylesheet" href="./equipo.css"></head>
+<link rel="stylesheet" href="./improvements.css"><link rel="stylesheet" href="./teclado.css"><link rel="stylesheet" href="./productor.css"><link rel="stylesheet" href="./letra.css"><link rel="stylesheet" href="./avisos.css"><link rel="stylesheet" href="./comenta.css"><link rel="stylesheet" href="./llamada.css"><link rel="stylesheet" href="./ideas.css"><link rel="stylesheet" href="./ventas.css"><link rel="stylesheet" href="./strikes.css"><link rel="stylesheet" href="./guia.css"><link rel="stylesheet" href="./eco.css"><link rel="stylesheet" href="./banner.css"><link rel="stylesheet" href="./equipo.css"></head>
 <body>
 <noscript><main style="max-width:640px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;color:#f5efe6;background:#14100c"><h1>Lyricist — tu cuaderno para componer</h1><p>Lyricist es una aplicación web gratuita y sin publicidad de terceros para escribir canciones: escribe tus letras con rimas y estructura, guarda tus notas de audio e ideas junto a cada letra para que no se pierdan entre notas genéricas del móvil, trabaja con beats y colabora con otros artistas. También puedes publicar una canción ya terminada con calidad junto a su letra.</p><p>Entra con Google o con un código enviado a tu correo, o explora como invitado. <a href="./que-es-lyricist.html" style="color:#f0b46a">Qué es Lyricist</a> · <a href="./privacidad.html" style="color:#f0b46a">Política de privacidad</a></p><p>Lyricist necesita JavaScript para funcionar: actívalo en tu navegador para componer.</p></main></noscript>
 <div id="pg"><div id="app"></div></div>
@@ -2715,7 +2715,7 @@ function ctxFree(){if(!ctx||stud||src||live||(warm&&!document.hidden))return;con
    el panel del volumen y se apaga al cerrarlo, al salir de la app o a los 30 s sin usarlo */
 let warm=0;
 function engWarm(v){clearTimeout(warm);warm=0;if(v&&playing&&!stud&&!document.hidden){ensureCtx();if(ctx.state!=="running")ctx.resume().catch(()=>{});warm=setTimeout(()=>{warm=0;ctxFree()},30000)}else ctxFree()}
-const audSes=v=>{if(navigator.audioSession)try{navigator.audioSession.type=v}catch(e){}};
+const audSes=v=>{if(window.LLON)v="play-and-record";if(navigator.audioSession)try{navigator.audioSession.type=v}catch(e){}};
 function ensureCtx(){
   if(ctx)return;ctx=new(window.AudioContext||window.webkitAudioContext)();
   [lo,mi,hi]=eqNodes(ctx);lo.connect(mi);mi.connect(hi);bgn=ctx.createGain();hi.connect(bgn);vgn=ctx.createGain();bgn.connect(vgn);vgn.connect(ctx.destination);volOut();
@@ -3925,7 +3925,7 @@ function setV(){
     if(GUEST)return `<div class="card bkc"><p>${t("gstOn")}</p><p class="mut bkl">${t("gstProfD")}</p><div class="bkb"><button class="pri" data-a="gstgo">${ic("user")}${t("gstGo")}</button><button class="pill" data-a="gstexit">${t("gstExit")}</button></div></div>`+(window.pushCard?pushCard():"");
     const ty=LST()?"listener":"artist";
     const typeCard=`<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#4fa3c4">${ic(ty==="listener"?"compass":"note")}</span><b>${t("typeT")}</b></div><p>${t("typeCur")}: <b>${t(ty==="listener"?"typeLis":"typeArt")}</b></p><p class="mut bkl">${t(ty==="listener"?"typeLisD":"typeArtD")}</p>${ty==="listener"?`<div class="bkb"><button class="pri" data-a="accttype" data-v="artist">${ic("note")}${t("typeToArt")}</button></div>`:(V.cf==="accttype"?`<p class="mut bkl">${t("typeHideWarn")}</p><div class="bkb"><button class="pill on" data-a="accttype" data-v="listener">${ic("compass")}${t("typeToLis")}</button></div>`:`<div class="bkb"><button class="pill" data-a="accttype" data-v="listener">${ic("compass")}${t("typeToLis")}</button></div>`)}</div>`;
-    return `<div class="card bkc"><p>${ACCT.email?t("acIn")+" <b>"+esc(ACCT.email)+"</b>":t("acNone")}</p><p class="mut bkl">${t("acSep")}</p>${swR("keept","",t("acKeep"),"",kp)}${V.cf==="lgo"?`<p>${t("lgoWarn")}</p><div class="bkb"><button class="pill" data-a="bk">${ic("down")}${t("bkExport")}</button><button class="pri" data-a="lgoGo">${ic("out")}${t("lgo")}</button></div>`:`<div class="bkb"><button class="pill" data-a="lgo">${ic("out")}${t("lgo")}</button></div>`}</div>`+typeCard+(LST()?"":stkCard())+(window.evPremiumCard?window.evPremiumCard():"")+(window.pushCard?pushCard():"");};  C2.help=()=>`<div class="card"><b>${t("helpGest")}</b><div class="hlp">${HINTS.map(([k,l,icn])=>`<div class="hli">${ic(icn)}<span>${t(l)}</span></div>`).join("")}</div><div class="row"><button class="pill" data-a="hintsreset">${ic("bulb")}${t("hintsReset")}</button></div></div><button class="card stcard" data-a="fb">${ic("pencil")}<span class="sm1"><b>${t("fbT")}</b><span class="mut">${t("fbSub")}</span></span>${ic("next","flip")}</button><button class="card stcard lrn" data-a="scat" data-v="data"><span class="sti">${ic("disk")}</span><span class="sm1"><b>${t("bkT")}</b><span class="mut">${t("bkHelp")}</span></span>${ic("next","flip")}</button><button class="card stcard" data-a="learnopen">${ic("book")}<span class="sm1"><b>${t("learn")}</b><span class="mut">${t("learnSub")}</span></span>${ic("next","flip")}</button>`;
+    return `<div class="card bkc"><p>${ACCT.email?t("acIn")+" <b>"+esc(ACCT.email)+"</b>":t("acNone")}</p><p class="mut bkl">${t("acSep")}</p>${swR("keept","",t("acKeep"),"",kp)}${V.cf==="lgo"?`<p>${t("lgoWarn")}</p><div class="bkb"><button class="pill" data-a="bk">${ic("down")}${t("bkExport")}</button><button class="pri" data-a="lgoGo">${ic("out")}${t("lgo")}</button></div>`:`<div class="bkb"><button class="pill" data-a="lgo">${ic("out")}${t("lgo")}</button></div>`}</div>`+typeCard+(LST()?"":stkCard())+(window.evPremiumCard?window.evPremiumCard():"")+(window.llAjuste?llAjuste():"")+(window.pushCard?pushCard():"");};  C2.help=()=>`<div class="card"><b>${t("helpGest")}</b><div class="hlp">${HINTS.map(([k,l,icn])=>`<div class="hli">${ic(icn)}<span>${t(l)}</span></div>`).join("")}</div><div class="row"><button class="pill" data-a="hintsreset">${ic("bulb")}${t("hintsReset")}</button></div></div><button class="card stcard" data-a="fb">${ic("pencil")}<span class="sm1"><b>${t("fbT")}</b><span class="mut">${t("fbSub")}</span></span>${ic("next","flip")}</button><button class="card stcard lrn" data-a="scat" data-v="data"><span class="sti">${ic("disk")}</span><span class="sm1"><b>${t("bkT")}</b><span class="mut">${t("bkHelp")}</span></span>${ic("next","flip")}</button><button class="card stcard" data-a="learnopen">${ic("book")}<span class="sm1"><b>${t("learn")}</b><span class="mut">${t("learnSub")}</span></span>${ic("next","flip")}</button>`;
   C2.data=()=>`<div class="card bkc"><p>${t("bkWhat")}</p><p class="mut">${t("bkIncl")}</p>${iosSafariTab()?`<p class="bkw">${t("bkIOS")}</p>`:""}<p class="mut bkl" id="stq"></p><div class="bkb"><button class="pri" data-a="bk">${ic("down")}${t("bkExport")}</button><label class="pill">${ic("plus")}${t("bkImport")}<input type="file" accept=".zip,application/zip" data-c="restore" hidden></label></div><p class="mut bkl">${t("bkLast")}: ${abFmt(ABM.file)}</p></div>${abUI()}`;
   C2.ads=()=>{if(!window.adVe||!adVe())return `<div class="card"><p class="mut">${window.adx?window.adx("none"):""}</p></div>`;return window.adPagina?adPagina():""};
   C2.primc=()=>window.primPanel?primPanel():"";
@@ -5308,7 +5308,7 @@ async function micFail(e,ms){
 async function micStream(wbm){
   const md=navigator.mediaDevices;
   if(!md||!md.getUserMedia||!window.MediaRecorder)throw{name:"NoAPI"};
-  if(navigator.audioSession)try{navigator.audioSession.type="auto"}catch(e){}
+  audSes("auto")
   try{if(TK.stream){TK.stream.getTracks().forEach(x=>x.stop());TK.stream=null}}catch(e){}
   const ladder=[
     {audio:{echoCancellation:{ideal:!!wbm},noiseSuppression:{ideal:!!wbm},autoGainControl:{ideal:false},channelCount:{ideal:1},sampleRate:{ideal:48000}}},
@@ -8668,7 +8668,7 @@ try{window.ix2Public&&window.ix2Public(p,col,body.querySelector("#pix2"))}catch(
 body.querySelectorAll(".prt").forEach(b=>b.onclick=()=>{const e=ENTS[+b.dataset.ri];if(e)openLyric({title:e.title||(e.challenges&&e.challenges.title)||"",lyrics:e.lyrics},col,dir,null)});
 body.querySelectorAll(".pubsc:not(.prt)").forEach(b=>b.onclick=()=>{const so=songs[+b.dataset.i];openLyric(so,col,dir,{owner:p.user_id,sid:so.song_id,title:so.title,handle:p.handle,name:p.name});if(b.classList.contains("pubes")){const d=document.querySelector("#publ .plst:not(.sol)");if(d)d.open=true}});
 {const e=body.querySelector(".pubesb");if(e)e.onclick=()=>{const q=body.querySelector('.pubtabs [data-t="m"]');q.click();q.parentNode.scrollIntoView({block:"start",behavior:RMQ.matches?"auto":"smooth"})}}
-const fb=body.querySelector("#pubfol");
+const fb=body.querySelector("#pubfol");try{window.llPerfil&&llPerfil(p,fb)}catch(e){}
 if(fb){let on=false;const paint=()=>{fb.classList.toggle("on",on);fb.setAttribute("aria-pressed",on?"true":"false");fb.innerHTML=icn(on?"check":"plus")+px(on?"following":"follow")};paint();
   (async()=>{try{const ses=(await c.auth.getSession()).data.session;if(!ses)return;const r=await c.from("follows").select("followee").eq("follower",ses.user.id).eq("followee",p.user_id).maybeSingle();on=!!(r&&r.data);paint()}catch(e){}})();
   fb.onclick=async()=>{let ses=null;try{ses=(await c.auth.getSession()).data.session}catch(e){}if(!ses){toast(px("followLogin"));const m=body.querySelector("#pubfolm");if(m)m.textContent=px("followLogin");return}
@@ -12106,6 +12106,7 @@ function pushRoute(){
     else if(k==="beat"){goArtist();setTimeout(()=>{try{window.ix2Notice&&ix2Notice({kind:"beat"})}catch(e){}},400)}
     else if(k==="venta"&&a&&window.vtaAbrir)vtaAbrir(a);
     /* al abrir la app desde cero la sesión tarda un poco: se espera a que esté */
+    else if(k==="llama"){let n=0;const va=()=>{if(pSigned()&&window.llamada&&pCli())llamada.suena();else if(n++<40)setTimeout(va,300)};va()}
     else if(k==="colab"&&a){const kk=m[3]?decodeURIComponent(m[3]):"accept";let n=0;const va=()=>{if(pSigned()&&window.pcAbre&&pCli())pcAbre(a,kk);else if(n++<40)setTimeout(va,300)};va()}
     else if(k==="opin"||k==="mentor"){goArtist();setTimeout(()=>{try{V.aacc="colab";render();const d=document.querySelector('details.acc[data-k="colab"]');if(d)d.open=true}catch(e){}},400)}
     else if(k==="challenge"||k==="explorar"){try{A.tab(null,"explore")}catch(e){}}
@@ -12917,7 +12918,7 @@ async function pcNotice(n){
   await PC.load(true);
   if(n.kind==="pc_invite"){V.pcx={mode:"invites"};V.modal="pcx";modal();return}
   const s=n.ref_id&&PC.get(n.ref_id);
-  if(s&&/^pc_(accept|perm|publish|published|comment|left|preject|split|split_ok|split_no|idea|idea_ok|idea_no|voto|voto_si|voto_no|task|task_ok)$/.test(n.kind)){openSong(s.id);if(/idea|voto|task/.test(n.kind)&&window.ideaAviso)ideaAviso(s,n.kind);if(/split/.test(n.kind)){V.prs=true;V.pn="info";render();setTimeout(()=>{const x=document.querySelector(".prs");x&&x.scrollIntoView({block:"center"})},350)}if(n.kind==="pc_comment"&&window.comMira)comMira(s,"").then(()=>{if(song()===s&&!V.modal)A.comlist()});return}
+  if(s&&/^pc_(accept|perm|publish|published|comment|call|left|preject|split|split_ok|split_no|idea|idea_ok|idea_no|voto|voto_si|voto_no|task|task_ok)$/.test(n.kind)){openSong(s.id);if(/idea|voto|task/.test(n.kind)&&window.ideaAviso)ideaAviso(s,n.kind);if(/split/.test(n.kind)){V.prs=true;V.pn="info";render();setTimeout(()=>{const x=document.querySelector(".prs");x&&x.scrollIntoView({block:"center"})},350)}if(n.kind==="pc_comment"&&window.comMira)comMira(s,"").then(()=>{if(song()===s&&!V.modal)A.comlist()});return}
   V.name="web";V.menu=false;render();scrollTo(0,0);
 }
 try{
@@ -15549,7 +15550,7 @@ const s0=grpSpacer;grpSpacer=function(){if(!open)s0.apply(this,arguments)};
 <script src="./iconos.js"></script>
 <script src="./productor.js"></script>
 <script src="./eco.js"></script>
-<script src="./letra.js"></script><script src="./comenta.js"></script><script src="./ideas.js"></script><script src="./avisos.js"></script><script src="./tono.js"></script><script src="./ventas.js"></script><script src="./equipo.js"></script>
+<script src="./letra.js"></script><script src="./comenta.js"></script><script src="./ideas.js"></script><script src="./llamada.js"></script><script src="./avisos.js"></script><script src="./tono.js"></script><script src="./ventas.js"></script><script src="./equipo.js"></script>
 <script src="./banner.js"></script>
 <script src="./strikes.js"></script>
 <script src="./guia.js"></script>
