@@ -41,7 +41,7 @@ function planPon(p){const was=plan;plan=p;planU=uid();try{localStorage.setItem(P
  try{if(window.__ev)__ev.EV.prem=p}catch(e){}
  if(was===p)return;
  /* el cambio se nota al momento en lo que haya en pantalla */
- try{if(TK.rec||TK.cd)return;if(V.modal==="takes"||V.modal==="maq")modal();if(V.name==="artist"||V.name==="settings"){const y=scrollY;render();scrollTo(0,y)}if(window.comPinta)comPinta()}catch(e){}}
+ try{if(TK.rec||TK.cd)return;if(V.modal==="takes"||V.modal==="maq"||V.modal==="tked"&&!TK.rec)modal();if(V.name==="artist"||V.name==="settings"){const y=scrollY;render();scrollTo(0,y)}if(window.comPinta)comPinta()}catch(e){}}
 window.planPon=planPon;
 async function planCarga(){const u=uid();if(!u||!window.lyricSB)return;try{const r=await lyricSB.rpc("my_plan");if(u===uid()&&!r.error&&typeof r.data==="string")planPon(r.data)}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&uid())planCarga()});
@@ -137,7 +137,7 @@ window.tkSuma=k=>k.off!=null&&esPro()?`<button class="pill${k.mz?" on":""}" aria
 /* ---------- panel de grabación ---------- */
 window.gbPanel=()=>{const mx=MIX(),u=calUlt(),go=G.cal==="go";
  return `<div class="gbm" id="gbm" data-e="" aria-hidden="true"><i></i></div><p class="mut hn" id="gbt" role="status">${x("idle")}</p>`+
- (TK.wb?`<div class="gbc"><span class="sm1"><b>${x("cal")}</b><span class="mut" role="status">${go?x("calGo"):G.cal==="ok"?x("calN",u)+". "+x("calOk"):G.cal==="no"?x("calNo"):u!=null?x("calN",u):x("calD")}</span></span><button class="ib" data-a="gbcal" aria-label="${x("cal")}"${go||TK.rec||TK.cd?" disabled":""}>${ic("clock")}</button></div>${G.bt&&G.cal!=="ok"?`<p class="mut hn warn">${x("bt")}</p>`:""}`
+ (TK.wb?`<div class="gbc"><span class="sm1"><b>${x("cal")}</b><span class="mut" role="status">${go?x("calGo"):G.cal==="ok"?x("calN",u)+". "+x("calOk"):G.cal==="no"?x("calNo"):u!=null?x("calN",u):x("calD")}</span></span><button class="ib" data-a="gbcal" aria-label="${x("cal")}"${go||TK.rec||TK.cd?" disabled":""}>${ic("clock")}</button></div>${G.bt&&G.cal!=="ok"?`<p class="mut hn warn">${x("bt")}</p>`:""}${lpFila()}`
  :`${swR("gbmet",mx.met?0:1,x("met"),x("metD"),mx.met)}${mx.met?`<div class="gbb"><button class="ib sm" data-a="gbbpm" data-v="-1" aria-label="−1">−</button><b dir="ltr">${mx.mb} BPM</b><button class="ib sm" data-a="gbbpm" data-v="1" aria-label="+1">+</button></div>`:""}`)};
 Object.assign(A,{
  gbcal:()=>calibra(),
@@ -159,7 +159,7 @@ const iconos=()=>{if(V.modal!=="takes")return;document.querySelectorAll('#modal 
  document.querySelectorAll("#modal [data-tkp]").forEach(e=>e.hidden=!(TK.busy&&TK.pid===e.dataset.tkp))};
 window.tkIconos=iconos;
 const oye=au=>{["play","pause"].forEach(e=>au.addEventListener(e,()=>{if(TK.au===au)iconos()}));au.addEventListener("ended",()=>{if(TK.au===au&&!TK.busy){stopTake();iconos()}})};
-const clv=k=>JSON.stringify([k.id,tkLat(k),k.rate,k.off,MIX(),S.eq,k.beat,curId,tkVoz(k),k.off==null?0:tkCapas(k,k.beat||curId).map(q=>[q.id,tkLat(q),tkVoz(q)])]);
+const clv=k=>JSON.stringify([k.id,tkLat(k),k.rate,k.off,MIX(),S.eq,k.beat,tnDe(k.beat||curId),esPro(),curId,tkVoz(k),k.off==null?0:tkCapas(k,k.beat||curId).map(q=>[q.id,tkLat(q),tkVoz(q)])]);
 const beatDe=k=>{if(k.off==null)return"";const b=[k.beat,curId].concat((song()||{}).beats||[]).find(b=>b&&S.lib.some(l=>l.id===b));return b||""};
 async function mezcla(k,j){const key=clv(k);if(MZ.key===key&&MZ.url)return true;const ok=()=>j===MZ.job,b=beatDe(k),m=await tkMix(k,ok,{beat:b,part:"cut"});if(!m||!ok())return false;
  const w=await tkWav(m);if(!ok())return false;if(MZ.url)URL.revokeObjectURL(MZ.url);MZ.url=URL.createObjectURL(w);MZ.key=key;MZ.pk=mkPeaks(m);return true}

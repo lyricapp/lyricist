@@ -229,7 +229,7 @@ window.repPdf=hojaPdf;
 window.repPdfB=s=>`<button class="pill" data-a="pcxreppdf" data-id="${s.id}">${ic("file")}${esc(tx("pdf"))}</button>`;
 A.pcxreppdf=async id=>{const s=PC.get(id);if(!s||!s._pc.reparto_at||A._pf)return;A._pf=1;try{await saveFile(safeN(tx("hT")+" - "+(s.title||t("untitled")))+".pdf",await hojaPdf(s))}catch(e){msgErr(pct("errGen"))}finally{A._pf=0}};
 
-window.IDM={enc:encHoja,vue:vueltaHoja};
+window.IDM=Object.assign(window.IDM||{},{enc:encHoja,vue:vueltaHoja});
 /* desde la campana */
 window.ideaAviso=(s,k)=>{const f=()=>{if(song()!==s||V.modal)return;if(/^pc_task/.test(k))A.enclist();else if(ideaN(s)&&/^pc_(idea|voto)$/.test(k)){const a=ideas(s).filter(q=>meToca(s,q));a.length===1?A.idir("",a[0].r.id):A.comlist()}};Promise.resolve(comMira(s,"")).then(f)};
 })();

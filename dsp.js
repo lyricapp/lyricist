@@ -1,0 +1,99 @@
+/* ===== Taller de sonido (en segundo plano) =====
+   Limpieza de voz, volumen parejo, tono del beat y afinado. Corre en un hilo aparte para no frenar la pantalla.
+   No descarga ni envía nada: recibe muestras y devuelve muestras. */
+"use strict";
+/* FFT compleja de base 2 con tablas: una por tamaño */
+const TB={};
+function fft(re,im,inv){const N=re.length;let t=TB[N];
+ if(!t){t=TB[N]={c:new Float64Array(N/2),s:new Float64Array(N/2),r:new Uint32Array(N)};for(let i=0;i<N/2;i++){t.c[i]=Math.cos(2*Math.PI*i/N);t.s[i]=Math.sin(2*Math.PI*i/N)}const b=Math.log2(N);for(let i=0;i<N;i++){let q=0;for(let j=0;j<b;j++)if(i>>j&1)q|=1<<(b-1-j);t.r[i]=q}}
+ const{c,s,r}=t;for(let i=0;i<N;i++){const j=r[i];if(i<j){let a=re[i];re[i]=re[j];re[j]=a;a=im[i];im[i]=im[j];im[j]=a}}
+ for(let z=2;z<=N;z<<=1){const h=z>>1,q=N/z;for(let i=0;i<N;i+=z)for(let k=0,w=0;k<h;k++,w+=q){const u=i+k,v=u+h,cs=c[w],sn=inv?s[w]:-s[w],x=re[v]*cs-im[v]*sn,y=re[v]*sn+im[v]*cs;re[v]=re[u]-x;im[v]=im[u]-y;re[u]+=x;im[u]+=y}}
+ if(inv)for(let i=0;i<N;i++){re[i]/=N;im[i]/=N}}
+const hann=N=>Float64Array.from({length:N},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/N));
+
+/* ---------- limpiar la voz: soplido de fondo y eses, en una sola pasada ---------- */
+function limpia(x,sr){const N=2048,H=512,K=N/2+1,w=hann(N),n=x.length,F=Math.ceil((n+N)/H),re=new Float64Array(N),im=new Float64Array(N),out=new Float32Array(n);
+ const lee=(f,b)=>{const o=f*H-N+H;for(let i=0;i<N;i++){const j=o+i;b[i]=j>=0&&j<n?x[j]*w[i]:0}};
+ /* retrato del ruido: lo que suena en los huecos entre frases */
+ const M=Math.min(400,F),P=new Float32Array(M*K),E=new Float32Array(M);for(let m=0;m<M;m++){lee(Math.floor(m*F/M),re);im.fill(0);fft(re,im);let e=0;for(let k=0;k<K;k++){const v=Math.hypot(re[k],im[k]);P[m*K+k]=v;e+=v*v}E[m]=e}
+ const so=Array.from({length:M},(_,i)=>i).filter(i=>E[i]>1e-7).sort((a,b)=>E[a]-E[b]),q=so.slice(Math.floor(so.length*.02),Math.max(3,Math.floor(so.length*.14)));if(q.length<3)return x;
+ const nz=new Float32Array(K);for(const i of q)for(let k=0;k<K;k++)nz[k]+=P[i*K+k]**2/q.length;
+ const med=E[so[Math.floor(so.length*.6)]],suma=nz.reduce((a,b)=>a+b,0);
+ /* sin huecos de verdad no hay retrato fiable: no se toca nada para no comerse la voz */
+ const hay=suma<med*.09;
+ const a0=Math.round(4800*N/sr),a1=Math.min(K-1,Math.round(11000*N/sr)),b0=Math.round(250*N/sr);let vm=0,vn=0;for(const i of so.slice(Math.floor(so.length*.5))){for(let k=b0;k<a0;k++)vm+=P[i*K+k]**2;vn++}vm=vm/Math.max(1,vn);
+ const G=new Float32Array(K).fill(1),A2=new Float32Array(K),g=new Float32Array(K);let ds=1;const SU=.14;
+ for(let f=0;f<F;f++){lee(f,re);im.fill(0);fft(re,im);let hf=0;
+  for(let k=0;k<K;k++){const p=re[k]*re[k]+im[k]*im[k];if(hay){const s=p/(nz[k]*1.9+1e-12),pr=.94*A2[k]+.06*Math.max(0,s-1),v=Math.max(pr,.25*Math.max(0,s-1));g[k]=Math.max(SU,v/(1+v))}else g[k]=1;if(k>=a0&&k<=a1)hf+=p}
+  for(let k=0;k<K;k++){const s=k>0&&k<K-1?(g[k-1]+2*g[k]+g[k+1])/4:g[k];G[k]=s>G[k]?G[k]+(s-G[k])*.75:G[k]+(s-G[k])*.35;const p=re[k]*re[k]+im[k]*im[k];A2[k]=hay?G[k]*G[k]*p/(nz[k]*1.9+1e-12):0}
+  const t=Math.max(.42,Math.min(1,Math.sqrt(vm*.05/(hf+1e-12))));ds+=(t-ds)*(t<ds?.8:.3);
+  for(let k=0;k<K;k++){let v=G[k];if(ds<.999&&k>a0-24){const c=k<a0?(k-a0+24)/24:1;v*=1-(1-ds)*c}re[k]*=v;im[k]*=v;if(k&&k<N/2){re[N-k]=re[k];im[N-k]=-im[k]}}
+  fft(re,im,true);const o=f*H-N+H;for(let i=0;i<N;i++){const j=o+i;if(j>=0&&j<n)out[j]+=re[i]*w[i]/1.5}}
+ return out}
+
+/* ---------- volumen: medida como la de las plataformas (BS.1770) y un limitador que no aplasta ---------- */
+function mide(C,sr){const n=C[0].length,B=Math.round(sr*.1),nb=Math.floor(n/B),E=new Float64Array(Math.max(0,nb));
+ const f1=()=>{const G=3.999843853973347,Q=.7071752369554196,f=1681.974450955533,K=Math.tan(Math.PI*f/sr),Vh=10**(G/20),Vb=Vh**.4996667741545416,a=1+K/Q+K*K;return[(Vh+Vb*K/Q+K*K)/a,2*(K*K-Vh)/a,(Vh-Vb*K/Q+K*K)/a,2*(K*K-1)/a,(1-K/Q+K*K)/a]},f2=()=>{const f=38.13547087602444,Q=.5003270373238773,K=Math.tan(Math.PI*f/sr),a=1+K/Q+K*K;return[1,-2,1,2*(K*K-1)/a,(1-K/Q+K*K)/a]},A=f1(),D=f2();
+ for(const x of C){let a=0,b=0,c=0,d=0,s=0,j=0,q=0;for(let i=0;i<nb*B;i++){const v=x[i],y=A[0]*v+a;a=A[1]*v-A[3]*y+b;b=A[2]*v-A[4]*y;const z=D[0]*y+c;c=D[1]*y-D[3]*z+d;d=D[2]*y-D[4]*z;s+=z*z;if(++j===B){E[q++]+=s/B;s=0;j=0}}}
+ /* una pista mono suena por los dos altavoces: cuenta doble */
+ if(C.length===1)for(let i=0;i<nb;i++)E[i]*=2;
+ const L=[];for(let i=0;i+4<=nb;i++)L.push((E[i]+E[i+1]+E[i+2]+E[i+3])/4);const db=v=>-.691+10*Math.log10(v+1e-12),av=a=>a.reduce((p,q)=>p+q,0)/a.length;let g=L.filter(v=>db(v)>-70);if(!g.length)return-70;const r=db(av(g))-10;g=g.filter(v=>db(v)>r);return g.length?db(av(g)):-70}
+function volumen(C,sr,meta){const n=C[0].length,l=mide(C,sr);let pk=0;for(const d of C)for(let i=0;i<n;i++){const v=d[i]<0?-d[i]:d[i];if(v>pk)pk=v}if(!pk||l<=-69)return{C,lufs:l};
+ const TE=.89,g=Math.min(10**((meta-l)/20),8,TE*1.7/pk);
+ if(pk*g<=TE){for(const d of C)for(let i=0;i<n;i++)d[i]*=g}
+ else{const W=Math.round(sr*.004),rl=Math.exp(-1/(sr*.09)),q=new Float32Array(n+W);let m=1;
+  /* cuánto hay que bajar en cada instante, mirando 4 ms por delante; sube despacio y baja en rampa */
+  const need=new Float32Array(n);for(let i=0;i<n;i++){let p=0;for(const d of C){const v=d[i]<0?-d[i]:d[i];if(v>p)p=v}p*=g;need[i]=p>TE?TE/p:1}
+  const dq=new Int32Array(n);let h=0,t=0;for(let i=0;i<n+W;i++){if(i<n){while(t>h&&need[dq[t-1]]>=need[i])t--;dq[t++]=i}while(h<t&&dq[h]<i-W)h++;const v=h<t?need[dq[h]]:1;m=v<m?v:1-(1-m)*rl;if(m>v)m=v;q[i]=m}
+  let s=0;for(let i=0;i<W;i++)s+=q[i];for(let i=0;i<n;i++){s+=q[i+W]-(i?q[i-1]:0);const k=i?s/(W+1):s/(W+1);for(const d of C){const v=d[i]*g*k;d[i]=v>.97?.97:v<-.97?-.97:v}}}
+ return{C,lufs:mide(C,sr)}}
+
+/* ---------- tono sin cambiar la velocidad: se estira conservando los golpes y se remuestrea ---------- */
+function tono(C,sr,sem,av){const r=2**(sem/12),n=C[0].length,N=2048,Hs=512,Ha=Hs/r,w=hann(N),K=N/2+1,S2=C.length>1,X=C[0],Y=S2?C[1]:C[0],nf=Math.ceil((n+N)/Ha),m=Math.ceil(n*r)+N*2,oL=new Float32Array(m),oR=S2?new Float32Array(m):null;
+ const re=new Float64Array(N),im=new Float64Array(N),Mg=new Float64Array(K),Ph=new Float64Array(K),Pa=new Float64Array(K),Ps=new Float64Array(K),Pm=new Float64Array(K),Co=new Float64Array(K),Si=new Float64Array(K),pk=new Int32Array(K),W2=2*Math.PI;let fl=0,ult=-9;const go=[];
+ let a0=0;for(let f=0;f<nf;f++){const an=Math.round(f*Ha)-N/2,ha=an-a0;a0=an;for(let i=0;i<N;i++){const j=an+i,q=j>=0&&j<n;re[i]=q?X[j]*w[i]:0;im[i]=q&&S2?Y[j]*w[i]:0}fft(re,im);
+  let e=0,sf=0;for(let k=0;k<K;k++){const z=(N-k)&(N-1),lr=(re[k]+re[z])/2,li=(im[k]-im[z])/2,rr=(im[k]+im[z])/2,ri=(re[z]-re[k])/2;let a=lr+rr,b=li+ri;const pl=lr*lr+li*li,pr=rr*rr+ri*ri;if(a*a+b*b<.2*(pl+pr)){if(pl>pr){a=lr;b=li}else{a=rr;b=ri}}Mg[k]=Math.sqrt(pl+pr);Ph[k]=Math.atan2(b,a);if(k>6){e+=Mg[k];const d=Mg[k]-Pm[k];if(d>0)sf+=d}}
+  const rel=sf/(e+1e-9),gol=f>0&&e>1e-3&&rel>.36&&rel>fl*1.25&&f-ult>3;fl=fl*.7+rel*.3;if(gol){ult=f;go.push(an)}
+  if(!f||gol){for(let k=0;k<K;k++){Co[k]=1;Si[k]=0;Ps[k]=Ph[k]}
+   if(gol)for(let k=1;k<8;k++){/* los graves siguen su onda: ahí un reinicio sí se oiría */const om=W2*k/N;let d=Ph[k]-Pa[k]-om*ha;d-=W2*Math.round(d/W2);const p=(Pm.ps?Pm.ps[k]:Ph[k])+(om+d/ha)*Hs,t=p-Ph[k];Ps[k]=p;Co[k]=Math.cos(t);Si[k]=Math.sin(t)}}
+  else{let c=0;for(let k=1;k<K-1;k++)if(Mg[k]>=Mg[k-1]&&Mg[k]>Mg[k+1]&&(k<3||Mg[k]>=Mg[k-2])&&(k>K-3||Mg[k]>Mg[k+2]))pk[c++]=k;if(!c)pk[c++]=1;
+   let k=0;for(let i=0;i<c;i++){const p=pk[i],om=W2*p/N;let d=Ph[p]-Pa[p]-om*ha;d-=W2*Math.round(d/W2);const t=Ps[p]+(om+d/ha)*Hs-Ph[p],cs=Math.cos(t),sn=Math.sin(t);let hi=K;if(i<c-1){let mn=1e99;for(let z=p;z<pk[i+1];z++)if(Mg[z]<mn){mn=Mg[z];hi=z+1}}for(;k<hi;k++){Co[k]=cs;Si[k]=sn;Pm[k]=0;}}
+   for(let k=0;k<K;k++)Ps[k]=Ph[k]+Math.atan2(Si[k],Co[k])}
+  Pm.ps=Pm.ps||new Float64Array(K);for(let k=0;k<K;k++){Pm[k]=Mg[k];Pa[k]=Ph[k];Pm.ps[k]=Ps[k]}
+  /* la misma rotación en los dos canales: la imagen estéreo no se mueve */
+  for(let k=0;k<K;k++){const z=(N-k)&(N-1),lr=(re[k]+re[z])/2,li=(im[k]-im[z])/2,rr=(im[k]+im[z])/2,ri=(re[z]-re[k])/2,c=Co[k],s=Si[k],Lr=lr*c-li*s,Li=lr*s+li*c,Rr=rr*c-ri*s,Ri=rr*s+ri*c;if(k===0||k===N/2){re[k]=lr;im[k]=rr}else{re[k]=Lr-Ri;im[k]=Li+Rr;re[z]=Lr+Ri;im[z]=Rr-Li}}
+  fft(re,im,true);const o=f*Hs;for(let i=0;i<N;i++){oL[o+i]!==undefined&&(oL[o+i]+=re[i]*w[i]/1.5);if(S2&&o+i<m)oR[o+i]+=im[i]*w[i]/1.5}
+  if(av&&f%400===0)av(f/nf*.8)}
+ /* remuestreo con ventana: al subir se filtra antes para no plegar agudos */
+ const Z=24,R=512,cut=Math.min(1,1/r)*.97,T=new Float32Array(Z*R+2);for(let i=0;i<T.length;i++){const u=i/R,s=u?Math.sin(Math.PI*u*cut)/(Math.PI*u):cut,q=.42+.5*Math.cos(Math.PI*u/Z)+.08*Math.cos(2*Math.PI*u/Z);T[i]=u<Z?s*q:0}
+ const sal=o=>{const y=new Float32Array(n);for(let i=0;i<n;i++){const p=i*r+N/2,b=Math.floor(p),fr=p-b;let s=0;for(let j=-Z+1;j<=Z;j++){const u=Math.abs(j-fr)*R,z=u|0;s+=(o[b+j]||0)*(T[z]+(T[z+1]-T[z])*(u-z))}y[i]=s}return y};
+ /* antes de cada golpe la salida no puede sonar más que el original: así no se oye venir */
+ const O=S2?[sal(oL),sal(oR)]:[sal(oL)],h=Math.round(sr*.0015),V=Math.round(sr*.05),en=(D,i)=>{let s=0;for(const d of D)for(let j=i-h;j<=i+h;j++){const v=d[j]||0;s+=v*v}return s};
+ for(const a of go){let b=0,m=0,p=1e-9;for(let i=a;i<a+N;i+=h){const e=en(C,i);if(e/p>m&&e>1e-4){m=e/p;b=i}p=Math.max(1e-6,p*.6+e*.4)}if(!b)continue;b-=h;let g=1;for(let i=Math.max(0,b-V);i<b&&i<n;i+=h){const q=Math.max(.12,Math.min(1,Math.sqrt((en(C,i)+1e-9)/(en(O,i)+1e-9))));const g0=g;g+=(q-g)*.6;for(let j=0;j<h&&i+j<n;j++){const k=g0+(g-g0)*j/h;for(const d of O)d[i+j]*=k}}
+  const g0=g;for(let j=0;j<h&&b+j<n;j++)for(const d of O)d[b+j]*=g0+(1-g0)*j/h}
+ return O}
+
+/* ---------- afinar la voz: se sigue la nota cantada y se lleva a la más cercana de la escala, sin deformar el timbre ---------- */
+function sigue(x,sr){const Q=4,s=sr/Q,n=Math.floor(x.length/Q),y=new Float32Array(n);for(let i=0;i<n;i++){let a=0;for(let j=0;j<Q;j++)a+=x[i*Q+j];y[i]=a/Q}
+ const H=Math.round(s*.006),W=Math.round(s*.024),lo=Math.floor(s/900),hi=Math.ceil(s/70),F=Math.max(0,Math.floor((n-W-hi)/H)),f0=new Float32Array(F),d=new Float32Array(hi+2);
+ for(let f=0;f<F;f++){const o=f*H;let e=0;for(let i=0;i<W;i++)e+=y[o+i]**2;if(e/W<2e-5)continue;let ru=0,b=0,best=1,T=0;for(let t=1;t<=hi+1;t++){let q=0;for(let i=0;i<W;i++){const v=y[o+i]-y[o+i+t];q+=v*v}ru+=q;d[t]=ru?q*t/ru:1}
+  for(let t=lo;t<=hi;t++)if(d[t]<.14){while(t<hi&&d[t+1]<d[t])t++;T=t;break}if(!T){for(let t=lo;t<=hi;t++)if(d[t]<best){best=d[t];T=t}if(best>.3)continue}
+  const a=d[T-1]||1,m=d[T],z=d[T+1],k=a-2*m+z;f0[f]=s/(T+(k?(a-z)/(2*k):0))}
+ for(let f=2;f<F-2;f++)if(f0[f]){const v=[f0[f-2],f0[f-1],f0[f],f0[f+1],f0[f+2]].filter(Boolean).sort((a,b)=>a-b);if(v.length>2)f0[f]=v[v.length>>1]}
+ for(let f=0;f<F;){if(!f0[f]){f++;continue}let g=f;while(g<F&&f0[g])g++;if(g-f<8)for(let i=f;i<g;i++)f0[i]=0;f=g}
+ return{f0,H:H*Q,c:(W+hi/3)/2*Q}}
+function afina(x,sr,esc,fz){const{f0,H,c}=sigue(x,sr),n=x.length,F=f0.length,cr=new Float32Array(F),dur=fz>1;const E=m=>{let b=0,q=99;for(let k=Math.floor(m)-7;k<=m+7;k++)if(esc[((k%12)+12)%12]&&Math.abs(k-m)<q){q=Math.abs(k-m);b=k}return b};
+ let sm=0,nt=null,co=0;for(let f=0;f<F;f++){if(!f0[f]){nt=null;continue}const m=69+12*Math.log2(f0[f]/440);if(nt==null){let s=0,q=0;for(let g=f;g<F&&g<f+10&&f0[g];g++){s+=69+12*Math.log2(f0[g]/440);q++}sm=s/q;nt=E(sm);co=0}sm+=(m-sm)*(dur?.35:.1);const e=E(sm);if(e!==nt&&Math.abs(sm-e)+.22<Math.abs(sm-nt))nt=e;const w=dur?nt-m:(nt-sm)*.85;co+=(w-co)*(dur?.7:.12);cr[f]=Math.max(-5,Math.min(5,co))}
+ const at=i=>{const f=(i-c)/H,a=Math.floor(f),t=f-a;if(a<0||a>=F||!f0[a])return null;const b=a+1<F&&f0[a+1]?a+1:a;return[sr/(f0[a]+(f0[b]-f0[a])*t),2**((cr[a]+(cr[b]-cr[a])*t)/12)]};
+ /* marcas en cada vibración de la voz */
+ const lp=new Float32Array(n);let z=0,z2=0;const k=1-Math.exp(-6.283*900/sr);for(let i=0;i<n;i++){z+=k*(x[i]-z);z2+=k*(z-z2);lp[i]=z2}let sg=0;for(let i=0;i<n;i++)sg+=lp[i]**3;sg=sg<0?-1:1;
+ const mk=[];let p=0,ant=false;while(p<n){const a=at(p);if(!a){p+=Math.round(sr*.004);ant=false;continue}const T=a[0];let b=p,v=-1e9;const r0=ant?T*.16:T*.55;for(let i=Math.max(0,Math.round(p-r0));i<=Math.min(n-1,p+r0);i++){const u=lp[i]*sg-Math.abs(i-p)/T*.0002;if(u>v){v=u;b=i}}if(!mk.length||b>mk[mk.length-1]+T*.4)mk.push(b);p=Math.round(b+T);ant=true}
+ const o=new Float32Array(n),W=new Float32Array(n);let t=0,j=0;const paso=Math.round(sr*.004);
+ const pon=(ce,to,T)=>{for(let i=-T;i<=T;i++){const a=ce+i,b=to+i;if(a<0||a>=n||b<0||b>=n)continue;const w=.5+.5*Math.cos(Math.PI*i/T);o[b]+=x[a]*w;W[b]+=w}};
+ while(t<n){const a=at(t);if(!a||!mk.length){pon(t,t,paso);t+=paso;continue}while(j<mk.length-1&&Math.abs(mk[j+1]-t)<=Math.abs(mk[j]-t))j++;const T=Math.round(a[0]);if(Math.abs(mk[j]-t)>T*1.6){pon(t,t,paso);t+=paso;continue}pon(mk[j],Math.round(t),T);t=Math.max(t+16,t+T/a[1]);t=Math.round(t)}
+ for(let i=0;i<n;i++)o[i]=W[i]>.05?o[i]/W[i]:x[i];return o}
+
+if(typeof self!=="undefined"&&typeof window==="undefined"&&typeof postMessage==="function")self.onmessage=e=>{const m=e.data;try{let C=m.C,x={};
+ if(m.t==="voz"){let v=C[0];if(m.nr)v=limpia(v,m.sr);if(m.af)v=afina(v,m.sr,m.esc,m.af);C=[v]}else if(m.t==="mide"){x.lufs=mide(C,m.sr);C=[]}else if(m.t==="tono")C=tono(C,m.sr,m.sem);else if(m.t==="vol"){const r=volumen(C,m.sr,m.meta);C=r.C;x.lufs=r.lufs}
+ postMessage({id:m.id,C,...x},[...new Set(C.map(a=>a.buffer))])}catch(q){postMessage({id:m.id,err:String(q&&q.message||q)})}};
+if(typeof module!=="undefined"&&module.exports)module.exports={limpia,mide,volumen,tono,afina,sigue,fft};

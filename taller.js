@@ -1,0 +1,162 @@
+/* ===== Taller de la voz y del beat =====
+   Limpiar, afinar (Pro), igualar el volumen, tono del beat, recortar o regrabar un tramo, grabar en bucle y pistas por separado (Pro).
+   Los cálculos pesados van en dsp.js, en segundo plano. Todo ocurre en el dispositivo. */
+"use strict";
+(()=>{
+const P={
+ nr:["Limpiar voz","Clean voice","净化人声","تنقية الصوت","Bersihkan suara","Nettoyer la voix"],
+ nrD:["Baja el soplido de fondo y suaviza las eses","Lowers background hiss and softens S sounds","降低底噪，柔化齿音","يخفّض الهسيس ويلطّف حرف السين","Mengurangi desis latar dan melembutkan huruf S","Baisse le souffle et adoucit les « s »"],
+ af:["Afinado","Tuning","音准","ضبط النغمة","Penalaan","Justesse"],af0:["No","Off","关","بدون","Mati","Non"],af1:["Natural","Natural","自然","طبيعي","Alami","Naturel"],af2:["Marcado","Strong","明显","واضح","Kuat","Marqué"],
+ afK:["Sigue la escala del beat: {n}","Follows the beat’s scale: {n}","跟随伴奏音阶：{n}","يتبع سلّم الإيقاع: {n}","Mengikuti tangga nada beat: {n}","Suit la gamme du beat : {n}"],
+ afC:["El beat no tiene tono: se lleva a la nota más cercana","The beat has no key: snaps to the nearest note","伴奏没有调性：校到最近的音","لا مقام للإيقاع: يُضبط على أقرب نغمة","Beat tanpa kunci: ke nada terdekat","Le beat n’a pas de tonalité : note la plus proche"],
+ may:["{n} mayor","{n} major","{n} 大调","{n} كبير","{n} mayor","{n} majeur"],men:["{n} menor","{n} minor","{n} 小调","{n} صغير","{n} minor","{n} mineur"],
+ tn:["Tono del beat","Beat pitch","伴奏音高","طبقة الإيقاع","Nada beat","Ton du beat"],tnW:["Cambiando el tono…","Changing pitch…","正在变调…","جارٍ تغيير الطبقة…","Mengubah nada…","Changement de ton…"],tnO:["Original","Original","原调","الأصلي","Asli","Original"],
+ dn:["Bajar","Lower","降低","خفض","Turunkan","Baisser"],up:["Subir","Raise","升高","رفع","Naikkan","Monter"],
+ ed:["Editar toma","Edit take","编辑录音","تحرير التسجيل","Edit rekaman","Modifier la prise"],
+ edD:["Mueve los dos topes para elegir el tramo","Move both handles to choose the section","拖动两端选择片段","حرّك الطرفين لاختيار المقطع","Geser kedua ujung untuk memilih bagian","Déplace les deux bornes pour choisir le passage"],
+ ini:["Inicio","Start","起点","البداية","Awal","Début"],fin:["Final","End","终点","النهاية","Akhir","Fin"],
+ oir:["Escuchar tramo","Play section","试听片段","استمع للمقطع","Dengar bagian","Écouter le passage"],
+ cut:["Quedarme con este tramo","Keep only this section","仅保留此片段","الاحتفاظ بهذا المقطع فقط","Simpan bagian ini saja","Garder ce passage"],
+ pun:["Regrabar este tramo","Re-record this section","重录此片段","إعادة تسجيل هذا المقطع","Rekam ulang bagian ini","Réenregistrer ce passage"],
+ punD:["Oirás lo anterior para entrar a tiempo. Mejor con auriculares.","You’ll hear the part before it so you come in on time. Best with headphones.","会先播放前面的部分，方便准时进入。建议戴耳机。","ستسمع ما قبله لتدخل في الوقت المناسب. الأفضل مع السماعات.","Kamu akan mendengar bagian sebelumnya agar masuk tepat waktu. Lebih baik pakai headphone.","Tu entendras ce qui précède pour entrer à temps. Mieux au casque."],
+ keep:["La toma original no se toca: el cambio se guarda como una toma nueva.","The original take stays as it is: the change is saved as a new take.","原录音不变，改动会另存为新录音。","يبقى التسجيل الأصلي كما هو ويُحفظ التغيير كتسجيل جديد.","Rekaman asli tetap utuh: perubahan disimpan sebagai rekaman baru.","La prise d’origine reste intacte : le changement devient une nouvelle prise."],
+ pre:["Prepárate…","Get ready…","准备…","استعد…","Bersiap…","Prépare-toi…"],now:["Grabando","Recording","录音中","جارٍ التسجيل","Merekam","Enregistrement"],stop:["Cancelar","Cancel","取消","إلغاء","Batal","Annuler"],
+ ok:["Guardada como «{n}»","Saved as “{n}”","已存为“{n}”","حُفظ باسم «{n}»","Disimpan sebagai “{n}”","Enregistrée : « {n} »"],
+ bad:["No se pudo hacer. La toma original sigue intacta.","That didn’t work. The original take is intact.","操作失败，原录音未改动。","تعذّر ذلك. التسجيل الأصلي سليم.","Gagal. Rekaman asli tetap utuh.","Échec. La prise d’origine est intacte."],
+ sCut:["recorte","trim","剪辑","مقتطع","potongan","coupe"],sPun:["arreglada","fixed","修正","معدّل","diperbaiki","corrigée"],vu:["vuelta","pass","遍","جولة","putaran","tour"],
+ lp:["Grabar en bucle","Loop recording","循环录音","تسجيل متكرر","Rekam berulang","Enregistrer en boucle"],
+ lpD:["El tramo se repite y cada vuelta se guarda como una toma","The section repeats and each pass is saved as a take","片段循环播放，每遍存为一条录音","يتكرر المقطع وتُحفظ كل جولة كتسجيل","Bagian diulang dan tiap putaran disimpan sebagai rekaman","Le passage se répète et chaque tour devient une prise"],
+ lpN:["{n} vueltas guardadas. Elige la mejor.","{n} passes saved. Pick the best one.","已保存 {n} 遍，选出最好的。","حُفظت {n} جولات. اختر الأفضل.","{n} putaran tersimpan. Pilih yang terbaik.","{n} tours enregistrés. Choisis le meilleur."],
+ lp0:["No se ha oído voz en ninguna vuelta completa.","No voice was heard in any full pass.","没有完整的一遍录到人声。","لم يُسمع صوت في أي جولة كاملة.","Tidak ada suara di putaran penuh.","Aucune voix sur un tour complet."],
+ st:["Pistas por separado","Separate tracks","分轨导出","مسارات منفصلة","Trek terpisah","Pistes séparées"],stD:["El beat y cada voz en su archivo WAV, para seguir en un estudio","The beat and each voice as its own WAV, ready for a studio","伴奏与每轨人声各为一个 WAV，便于在录音室继续","الإيقاع وكل صوت في ملف WAV مستقل لمتابعة العمل في الاستوديو","Beat dan tiap suara jadi WAV sendiri, siap untuk studio","Le beat et chaque voix dans son WAV, prêts pour un studio"],
+ stW:["Preparando las pistas…","Preparing the tracks…","正在准备分轨…","جارٍ تجهيز المسارات…","Menyiapkan trek…","Préparation des pistes…"]};
+const x=(k,n)=>{const l=S.lang|0,q=P[k][l>=0&&l<6?l:0];return n==null?q:q.replace("{n}",n)};window.tlx=x;
+
+/* ---------- hilo de cálculo ---------- */
+let W=null,wn=0;const esp=new Map();
+function dsp(m){return new Promise((ok,no)=>{try{if(!W){W=new Worker("./dsp.js");W.onmessage=e=>{const r=esp.get(e.data.id);esp.delete(e.data.id);r&&(e.data.err?r[1](new Error(e.data.err)):r[0](e.data))};W.onerror=e=>{const l=[...esp.values()];esp.clear();try{W.terminate()}catch(q){}W=null;l.forEach(r=>r[1](new Error("dsp")))}}
+ const id=++wn;esp.set(id,[ok,no]);W.postMessage({...m,id},m.C.map(a=>a.buffer))}catch(e){no(e)}})}
+const copia=b=>Array.from({length:Math.min(2,b.numberOfChannels)},(_,i)=>b.getChannelData(i).slice());
+const caja=(C,sr)=>{const b=new AudioBuffer({numberOfChannels:C.length,length:Math.max(1,C[0].length),sampleRate:sr});C.forEach((d,i)=>b.copyToChannel(d,i));return b};
+const falla=(q,e)=>{try{window.lyricReport&&lyricReport("audio","dsp:"+q+" "+(e&&e.message||e))}catch(z){}};
+
+/* ---------- escala del beat ---------- */
+const NT=["C","C♯","D","E♭","E","F","F♯","G","A♭","A","B♭","B"],SOL=["Do","Do♯","Re","Mi♭","Mi","Fa","Fa♯","Sol","La♭","La","Si♭","Si"];
+const tono=(k,d)=>{const m=/^([A-G])\s*([#♯b♭]?)\s*(m(?!aj)|min)?/i.exec(keyS(k)||"");if(!m)return null;let n={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1].toUpperCase()]+(m[2]?/[#♯]/.test(m[2])?1:-1:0);return{n:((n+(d||0))%12+12)%12,m:!!m[3]}};
+const tnDe=window.tnDe=id=>{const l=S.lib.find(q=>q.id===id);return l&&l.tn|0||0};
+window.keyT=l=>{const n=tnDe(l.id),k=n?tono(l.key,n):null;return k?NT[k.n]+(k.m?"m":""):keyS(l.key)};
+const nom=k=>x(k.m?"men":"may",(S.lang===1||S.lang===2||S.lang===4?NT:SOL)[k.n]);
+const escala=b=>{const l=S.lib.find(q=>q.id===b),k=l&&tono(l.key,tnDe(b)),e=Array(12).fill(k?0:1);if(k)(k.m?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11]).forEach(i=>e[(k.n+i)%12]=1);return e};
+
+/* ---------- voz lista para mezclar: limpia, afinada y a un volumen parejo (se guarda la última cuenta) ---------- */
+const VC=new Map(),NIV=-20;
+window.vozLista=async(q,b,beat)=>{const mx=MIX(),af=esPro()?mx.af|0:0,esc=af?escala(beat):0,key=[q.id,mx.nr|0,af,af?esc.join(""):""].join("|");
+ if(VC.has(key)){const v=VC.get(key);VC.delete(key);VC.set(key,v);return v}
+ let r=b;try{let C=copia(b);const sr=b.sampleRate;if(af&&C.length>1){const m=C[0];for(let i=0;i<m.length;i++)m[i]=(m[i]+C[1][i])/2;C=[m]}
+  if(mx.nr||af){const S2=C.slice(1);C=(await dsp({t:"voz",C:[C[0]],sr,nr:mx.nr,af,esc})).C;for(const d of S2)C.push((await dsp({t:"voz",C:[d],sr,nr:mx.nr,af:0})).C[0])}
+  C=(await dsp({t:"vol",C,sr,meta:NIV})).C;r=caja(C,sr)}catch(e){falla("voz",e);return b}
+ VC.set(key,r);while(VC.size>4)VC.delete(VC.keys().next().value);return r};
+/* cuánto suena el beat, para poner la voz a su altura */
+const LB=new Map();const beatNivel=async(id,b)=>{const k=id+"|"+tnDe(id)+"|"+b.length;if(!LB.has(k))try{LB.set(k,(await dsp({t:"mide",C:copia(b),sr:b.sampleRate})).lufs)}catch(e){falla("mide",e);return null}return LB.get(k)};
+/* lo que sale del filtro cuando entra una voz a NIV (medido): sin filtro, suave, estudio */
+const SALE=[-20,-19.1,-18.6];window.vozAltura=async(id,b,f)=>{const l=await beatNivel(id,b);return l==null||l<-60?1:Math.max(.2,Math.min(5,10**((l-1-SALE[f|0])/20)))};
+/* volumen final: el de las plataformas, con los picos sujetos y sin recortes */
+window.mezclaNivel=async m=>{const r=await dsp({t:"vol",C:copia(m),sr:m.sampleRate,meta:-14});r.C.forEach((d,i)=>m.copyToChannel(d,i));return m};
+
+/* ---------- tono del beat ---------- */
+const TN={id:"",n:0,b:null,job:0,tm:0,w:0};
+window.tnBuf=async(id,b)=>{const n=tnDe(id);if(!n||!b)return b;if(TN.b&&TN.id===id&&TN.n===n&&TN.l===b.length)return TN.b;
+ try{TN.w++;tnPinta();const r=caja((await dsp({t:"tono",C:copia(b),sr:b.sampleRate,sem:n})).C,b.sampleRate);Object.assign(TN,{id,n,b:r,l:b.length});return r}catch(e){falla("tono",e);return b}finally{TN.w--;tnPinta()}};
+const tnTx=()=>{const l=cur();if(!l)return"";const n=tnDe(l.id),k=tono(l.key,n);return(n?(n>0?"+":"−")+Math.abs(n):x("tnO"))+(k?" · "+nom(k):"")};
+function tnPinta(){const e=document.getElementById("eqt");if(!e)return;const l=cur(),n=l?tnDe(l.id):0;e.hidden=!l||!!l.video;
+ if(!e.firstChild)e.innerHTML='<span class="tnl"></span><button class="ib tnb" data-a="tnmas" data-v="-1">−</button><b role="status"></b><button class="ib tnb" data-a="tnmas" data-v="1">+</button>';
+ const [q,a,b,c]=e.children,tx=TN.w?x("tnW"):tnTx();q.textContent=x("tn");a.disabled=n<=-6;c.disabled=n>=6;a.setAttribute("aria-label",x("tn")+": "+x("dn"));c.setAttribute("aria-label",x("tn")+": "+x("up"));if(b.textContent!==tx)b.textContent=tx}
+window.tnPinta=tnPinta;
+async function tnAplica(id){const j=++TN.job,ab=await aget(id);if(!ab||curId!==id||j!==TN.job)return;try{const o=await decAudio(ab),b=await tnBuf(id,o);if(j!==TN.job||curId!==id||TK.rec||TK.cd||stud)return;
+ const on=playing;if(on){pos=now();liveOff()}buf=b;peaks=mkPeaks(b);await trSync();pUI()}catch(e){falla("aplica",e)}}
+
+/* ---------- filas de voz en los dos paneles ---------- */
+const seg=(a,arr,c)=>`<div class="seg2">${arr.map(([v,l])=>`<button class="${v===c?"on":""}" aria-pressed="${v===c}" data-a="${a}" data-v="${v}">${l}</button>`).join("")}</div>`;
+window.vozFilas=b=>{const mx=MIX(),k=(()=>{const l=S.lib.find(q=>q.id===b);return l&&tono(l.key,tnDe(b))})();
+ return `${swR("mixnr",mx.nr?0:1,x("nr"),x("nrD"),mx.nr)}${esPro()?`<div class="mixr"><span class="mut">${x("af")}</span>${seg("mixaf",[0,1,2].map(i=>[i,x("af"+i)]),mx.af|0)}</div>${mx.af?`<p class="mut hn">${k?x("afK",nom(k)):x("afC")}</p>`:""}`:""}`};
+
+/* ---------- elegir un tramo: dos topes sobre la onda ---------- */
+const f1=s=>{s=Math.max(0,s);return Math.floor(s/60)+":"+(s%60).toFixed(1).padStart(4,"0")};
+const tramo=(id,a,z,D,pk)=>`<div class="trm" id="${id}" dir="ltr" style="--a:${(a/D*100).toFixed(2)}%;--z:${(z/D*100).toFixed(2)}%"><div class="trw"><svg viewBox="0 0 240 40" preserveAspectRatio="none" aria-hidden="true"><path d="${Array.from({length:80},(_,i)=>{const n=pk&&pk.length?pk[Math.floor(i*pk.length/80)]:.1,h=Math.max(1,n*18);return`M${i*3+1.5} ${(20-h).toFixed(1)}V${(20+h).toFixed(1)}`}).join("")}"/></svg><i></i><input type="range" min="0" max="${D}" step=".05" value="${a}" data-tr="a" aria-label="${x("ini")}"><input type="range" min="0" max="${D}" step=".05" value="${z}" data-tr="z" aria-label="${x("fin")}"></div><div class="trt"><span data-tt="a">${f1(a)}</span><b data-tt="d">${f1(z-a)}</b><span data-tt="z">${f1(z)}</span></div></div>`;
+const MINT=.4;
+document.addEventListener("input",e=>{const i=e.target,k=i.dataset&&i.dataset.tr;if(!k)return;const w=i.closest(".trm"),[A1,Z1]=w.querySelectorAll("input"),D=+A1.max,mi=Math.min(w.id==="trlp"?2:MINT,D);let a=+A1.value,z=+Z1.value;if(k==="a"&&a>z-mi)a=Math.max(0,z-mi);if(k==="z"&&z<a+mi)z=Math.min(D,a+mi);if(z-a<mi){a=Math.max(0,z-mi);z=Math.min(D,a+mi)}A1.value=a;Z1.value=z;
+ w.style.setProperty("--a",(a/D*100).toFixed(2)+"%");w.style.setProperty("--z",(z/D*100).toFixed(2)+"%");w.querySelector('[data-tt=a]').textContent=f1(a);w.querySelector('[data-tt=z]').textContent=f1(z);w.querySelector('[data-tt=d]').textContent=f1(z-a);
+ if(w.id==="trlp"){const l=cur();if(l)l.bu={a,b:z}}else{E.a=a;E.z=z}});
+document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.tr&&e.target.closest("#trlp"))save()});
+
+/* ---------- grabar en bucle ---------- */
+window.lpTramo=()=>{const l=cur();if(!l||!buf||!TK.wb||!MIX().lp)return null;const D=buf.duration;if(l.bu&&l.bu.b<=D+.1&&l.bu.b-l.bu.a>=1.5)return{a:l.bu.a,b:Math.min(D,l.bu.b)};
+ const r=abL[curId],L=Math.min(D,60/(+l.bpm||90)*16),a=r&&r.b!=null?r.a:Math.min(pos,Math.max(0,D-L)),b=r&&r.b!=null?r.b:a+L;return l.bu={a:+a.toFixed(2),b:+Math.max(b,Math.min(D,a+2)).toFixed(2)}};
+window.lpFila=()=>{if(!TK.wb||!buf)return"";const r=lpTramo();return swR("mixlp",r?0:1,x("lp"),x("lpD"),!!r)+(r?tramo("trlp",r.a,r.b,+buf.duration.toFixed(2),peaks):"")};
+/* una grabación larga → una toma por vuelta, cada una en su sitio de la canción */
+window.lpParte=async(blob,s,off,inf)=>{const {a,b}=inf.lp,R=inf.rate||1,lat=(inf.io||0)/1000,B=await decAudio(await blob.arrayBuffer()),sr=B.sampleRate,d=B.getChannelData(0),V=(b-a)/R,t1=(a-off)/R+lat,inf2={...inf};delete inf2.lp;delete inf2.loop;let n=0;s.takes=s.takes||[];const num=s.takes.length+1;
+ for(let i=0;i<12;i++){const t0=t1+i*V,pre=.25,ini=Math.max(0,t0-pre),fin=Math.min(B.duration,t0+V+.35);if(B.duration-t0<V*.7)break;let e=0,q=0;for(let j=Math.floor(t0*sr);j<fin*sr;j+=3){e+=(d[j]||0)**2;q++}if(Math.sqrt(e/Math.max(1,q))<.0025)continue;
+  const c=d.slice(Math.floor(ini*sr),Math.floor(fin*sr)),f=Math.round(sr*.01);for(let j=0;j<f&&j<c.length;j++){c[j]*=j/f;c[c.length-1-j]*=j/f}
+  if(await nueva(s,caja([c],sr),t("take")+" "+num+" · "+x("vu")+" "+(i+1),{off:a-(t0-ini)*R+lat*R,...inf2}))n++}
+ msg(n?x("lpN",n):x("lp0"));return n};
+async function nueva(s,b,name,o){const id=uid(),w=await tkWav(b),ok=await aput("take-"+id,{ab:await w.arrayBuffer(),type:"audio/wav"});if(!ok){msg(t("notsaved"));return null}
+ const k={id,name,dur:b.duration,created:Date.now(),off:null,...o,mime:"audio/wav",chosen:false};if(k.off!=null)k.off=Math.round(k.off*1000)/1000;s.takes.push(k);s.updated=Date.now();save();return k}
+
+/* ---------- editar una toma ---------- */
+const E={id:"",a:0,z:0,D:0,pk:null,b:null,ph:"",cx:0,au:null,url:""};window.TLE=E;
+const toma=()=>((song()||{}).takes||[]).find(q=>q.id===E.id);
+const base=k=>k.name.split(" · ")[0];
+const hereda=k=>{const o={};["io","lat","ms","rate","beat","loop","rol","in"].forEach(q=>{if(k[q]!=null)o[q]=k[q]});return o};
+window.tkEdita=k=>`<button class="ib sm" data-a="tked" data-id="${k.id}" aria-label="${x("ed")}">${ic("scissors")}</button>`;
+function hoja(m){const k=toma();if(!k||!E.b){V.modal="takes";modal();return}const w=!!E.ph;
+ m.innerHTML=`<div class="sheet tled"><div class="row" style="justify-content:space-between"><button class="ib" data-a="tkedx" aria-label="${t("back")}"${w?" disabled":""}>${ic("back","flip")}</button><b>${x("ed")}</b><button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div>
+ <p class="mut hn"><b>${esc(k.name)}</b> · ${x("edD")}</p><div${w?" inert":""}>${tramo("tred",E.a,E.z,E.D,E.pk)}</div>
+ ${E.ph?`<div class="gbm" id="gbm" data-e="" aria-hidden="true"><i></i></div><p class="mut hn" id="gbt" role="status">${gbx("idle")}</p><div class="tlg"><b id="tlph" role="status">${x(E.ph==="rec"?"now":"pre")}</b><button class="pill" data-a="tkpunx">${x("stop")}</button></div>`
+ :`<div class="tlb"><button class="pill" data-a="tkoir">${ic("play")}${x("oir")}</button><button class="pill" data-a="tkcut">${ic("scissors")}${x("cut")}</button><button class="pri" data-a="tkpun">${ic("mic")}${x("pun")}</button></div>${V.mic?micCard(V.mic):""}<p class="mut hn">${x("punD")}</p><p class="mut hn">${x("keep")}</p>`}</div>`;instWire(m)}
+window.IDM=Object.assign(window.IDM||{},{tked:hoja});
+const trozo=(b,a,z)=>{const sr=b.sampleRate,i=Math.floor(a*sr),j=Math.min(b.length,Math.ceil(z*sr)),f=Math.round(sr*.008);return caja(copia(b).map(d=>{const c=d.slice(i,j);for(let q=0;q<f&&q<c.length;q++){c[q]*=q/f;c[c.length-1-q]*=q/f}return c}),sr)};
+const calla=()=>{if(E.au)E.au.pause()};
+
+/* regrabar: suena lo anterior, se graba el tramo y se cose con un fundido corto */
+async function regraba(){const k=toma(),s=song();if(!k||E.ph||TK.rec||TK.cd||TK.ask)return;calla();stopTake();if(playing)pause();const wb=k.off!=null&&!!k.beat&&S.lib.some(l=>l.id===k.beat),R=wb&&k.rate||1,q0=performance.now();TK.ask=1;V.mic="";
+ const fin=micWait(z=>{V.mic=z;if(V.modal==="tked")modal()});let st;try{st=await micStream(wb)}catch(e){fin();TK.ask=0;V.mic=await micWhy(e,performance.now()-q0);if(V.modal==="tked")modal();return}fin();V.mic="";
+ const id=E.id,{a,z,b}=E,srcs=[];let r=null,cx=null,mal=false;const vivo=()=>V.modal==="tked"&&E.id===id&&E.ph,hasta=async w=>{while(vivo()&&cx.currentTime<w)await tWait(12);return vivo()};
+ const cierra=()=>{srcs.forEach(q=>{try{q.stop()}catch(e){}});TK.rec=null;TK.ask=0;gbFin();st.getTracks().forEach(q=>q.stop());setStud(false);E.ph=""};
+ if(V.modal!=="tked"){cierra();return}E.ph="pre";modal();
+ try{let bt=null;if(wb){bt=k.beat===curId&&buf?buf:await tnBuf(k.beat,await decAudio(await aget(k.beat)));}
+  setStud(true,"play-and-record");ensureCtx();cx=ctx;if(!await gbVivo(cx))throw new Error("ctx");gbMide(st,cx);
+  const lat=tkLat(k)/1000,lead=Math.min(3,a),l=S.lib.find(q=>q.id===k.beat),p=wb?gbPulso((l&&+l.bpm||0)*R):60/92,cta=lead<1.2,at=cx.currentTime+.3+(cta?4*p:0),t0=at+lead,t1=t0+(z-a);
+  if(cta)for(let i=0;i<4;i++)srcs.push(gbTic(cx,at+lead-(4-i)*p<cx.currentTime?cx.currentTime+.05:at+lead-(4-i)*p,!i));
+  const pon=(B,cuando,desde,dura,rate,g,hastaV)=>{const o=cx.createBufferSource(),v=cx.createGain();o.buffer=B;o.playbackRate.value=rate;v.gain.value=g;o.connect(v);v.connect(vgn);if(desde<0){cuando+=-desde/rate;desde=0}if(desde<B.duration)o.start(cuando,desde,dura);srcs.push(o)};
+  if(bt)pon(bt,at,k.off+(a-lead-lat)*R,(lead+z-a+1)*R,R,1);
+  if(lead>.05)pon(b,at,a-lead,lead,1,1);
+  const ch=[];r=micRecorder(st,micMime());let c1=0;r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};r.onstart=()=>{c1=cx.currentTime};r.onerror=()=>{mal=true};const para=new Promise(o=>r.onstop=o),io=wb||cx?gbIo(st,cx)/1000:0;
+  if(!await hasta(t0-.45)){cierra();return}TK.rec=r;TK.t0=performance.now();TK.tm=0;r.start(250);const c0=cx.currentTime;
+  if(!await hasta(t0)){r.state!=="inactive"&&r.stop();cierra();return}E.ph="rec";{const e=document.getElementById("tlph");if(e)e.textContent=x("now")}hap("paso");
+  if(!await hasta(t1+io+.25)||mal){r.state!=="inactive"&&r.stop();cierra();if(mal)throw new Error("rec");return}
+  r.stop();await Promise.race([para,tWait(3000)]);const N=await decAudio(await new Blob(ch,{type:r.mimeType}).arrayBuffer()),d0=t0-(c1||c0)+io;cierra();
+  const nb=await cose(b,N,a,z,d0);const nk=await nueva(s,nb,base(k)+" · "+x("sPun"),{off:k.off,...hereda(k)});if(!nk)throw 0;V.modal="takes";modal();msg(x("ok",nk.name))
+ }catch(e){falla("regraba",e);cierra();if(V.modal==="tked")modal();msgErr(x("bad"))}}
+/* b: toma; n: lo nuevo; d0: segundo de lo nuevo que cae en a */
+const cose=window.tlCose=async(b,n,a,z,d0)=>{const sr=b.sampleRate,F=.012,o=new OfflineAudioContext(b.numberOfChannels,b.length,sr),v=o.createGain(),w=o.createGain(),p=o.createBufferSource(),q=o.createBufferSource(),z2=Math.min(z,b.duration);p.buffer=b;q.buffer=n;p.connect(v);q.connect(w);v.connect(o.destination);w.connect(o.destination);
+ const ra=(g,x0,x1,t)=>{g.setValueAtTime(x0,Math.max(0,t));g.linearRampToValueAtTime(x1,Math.max(0,t)+F)};v.gain.setValueAtTime(1,0);w.gain.setValueAtTime(0,0);ra(v.gain,1,0,a);ra(w.gain,0,1,a);if(z2<b.duration-.03){ra(v.gain,0,1,z2-F);ra(w.gain,1,0,z2-F)}
+ p.start(0);const e=d0-a;if(e>=0)q.start(0,e);else q.start(-e);return o.startRendering()};
+
+/* ---------- pistas por separado (Pro) ---------- */
+let stw=false;
+window.stFila=()=>esPro()?`<div class="gbc stf"><span class="sm1"><b>${x("st")}</b><span class="mut" id="stt" role="status">${x(stw?"stW":"stD")}</span></span><button class="ib" id="stb" data-a="pistas" aria-label="${x("st")}"${stw?" disabled":""}>${ic("share")}</button></div>`:"";
+Object.assign(A,{
+ mixnr:(id,v)=>{MIX().nr=+v;save();modal();tkCambia()},
+ mixaf:(id,v)=>{if(!esPro())return;MIX().af=+v;save();modal();tkCambia()},
+ mixlp:(id,v)=>{MIX().lp=+v;save();modal()},
+ tnmas:(id,v)=>{const l=cur();if(!l||TK.rec||TK.cd)return;l.tn=Math.max(-6,Math.min(6,(l.tn|0)+ +v));if(!l.tn)delete l.tn;save();tnPinta();document.querySelectorAll('.mt em').forEach(e=>{const c=e.closest('[data-id]');if(!c||c.dataset.id===l.id)e.textContent=keyT(l)});pUI();clearTimeout(TN.tm);TN.job++;const i=l.id;TN.tm=setTimeout(()=>tnAplica(i),450)},
+ tked:async id=>{if(TK.rec||TK.cd||TK.ask)return;const k=(song().takes||[]).find(q=>q.id===id);if(!k)return;try{const b=await tkDec(id);if(!b)throw 0;if(V.modal!=="takes")return;stopTake();const D=Math.floor(b.duration*20)/20;Object.assign(E,{id,b,D,a:0,z:D,pk:mkPeaks(b),ph:""});V.mic="";V.modal="tked";modal()}catch(e){msgErr(t("takeGone"))}},
+ tkedx:()=>{if(E.ph)return;V.modal="takes";modal()},
+ tkpunx:()=>{E.ph="";setTimeout(()=>{if(V.modal==="tked")modal()},60)},
+ tkoir:async()=>{const k=toma();if(!k)return;if(!E.au){E.au=new Audio();mediaOwn(E.au,"")}const au=E.au;if(!au.paused&&au._k===E.id+E.a+E.z){au.pause();return}const w=await tkWav(trozo(E.b,E.a,E.z));if(E.url)URL.revokeObjectURL(E.url);E.url=URL.createObjectURL(w);au._k=E.id+E.a+E.z;const s=song();au._nm=k.name+" · "+f1(E.a)+"–"+f1(E.z);au._xt={name:au._nm,cover:cov(s)};au._pk=mkPeaks(trozo(E.b,E.a,E.z));audSes("playback");au.src=E.url;au.play().catch(()=>{})},
+ tkcut:async()=>{const k=toma(),s=song();if(!k||E.a<.03&&E.z>E.D-.03)return;calla();const R=k.rate||1,o=hereda(k);if(k.off==null&&k.in!=null)o.in=k.in+E.a;try{const nk=await nueva(s,trozo(E.b,E.a,E.z),base(k)+" · "+x("sCut"),{off:k.off==null?null:k.off+E.a*R,...o});if(!nk)return;V.modal="takes";modal();msg(x("ok",nk.name))}catch(e){falla("recorte",e);msgErr(x("bad"))}},
+ tkpun:()=>regraba(),
+ pistas:async()=>{if(stw||!esPro())return;stw=true;const pinta=()=>{const a=document.getElementById("stt"),b=document.getElementById("stb");if(a)a.textContent=x(stw?"stW":"stD");if(b)b.disabled=stw};pinta();
+  try{const L=await mqPistas();if(L){const n=safeN(song().title||"Lyricist"),F=[];for(const p of L){F.push({n:n+" - "+safeN(p.n)+".wav",d:new Uint8Array(await(await tkWav(p.b)).arrayBuffer())});p.b=null}await saveFile(n+" - "+safeN(x("st"))+".zip",zipMake(F))}}catch(e){falla("pistas",e);msgErr(t("maqNo"))}stw=false;pinta()}
+});
+})();
