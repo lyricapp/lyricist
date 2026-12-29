@@ -7502,7 +7502,7 @@ function join(row,first){
   const M=had?merge(R,S,base):Object.assign({},R);if(!had){M.dl=Object.assign({},M.dl);dlClean(M)}
   const diff=cl(M)!==Z;
   cv=row.updated_at;const t0=Date.parse(cv)||1;M._sy=t0;M._mt=diff?Math.max(Date.now(),t0+1):t0;
-  S=M;dlBase();base=nb;write(M);applyState();
+  S=M;dlBase();base=nb;write(M);applyState();try{window.lyricPubOtro&&lyricPubOtro()}catch(e){}
   if(first)try{msg(TX[un&&diff?"merged":"pulled"][li()])}catch(e){}
   return diff}
 async function push(){
@@ -7566,6 +7566,9 @@ window.lyricSyncStart=()=>{setTimeout(()=>{start()},300)};
 /* con la sesión ya reconocida, la cuenta se trae mientras se ve la bienvenida */
 window.lyricSyncPre=()=>start();
 window.__syncReady=()=>ready;
+/* ¿lo de aquí es lo mismo que hay en la cuenta? Si no, se intenta poner al día. */
+window.lyricAlDia=async()=>{if(!ok())return true;if(!ready){start();return false}
+  for(let i=0;i<6;i++){if(!busy&&(S._mt||0)===(S._sy||0))return true;if(busy)await new Promise(r=>setTimeout(r,500));else{const f=fails;clearTimeout(tmr);await push();if(fails>f)return false}}return false};
 window.lyricSyncFlush=async()=>{if(!ready)return;clearTimeout(tmr);if(pend||(S._mt||0)!==(S._sy||0))await Promise.race([push(),new Promise(r=>setTimeout(r,3000))])};
 window.addEventListener("online",()=>{if(!started)start();else if(pend)push()});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(()=>{try{peek()}catch(e){}},400)});
@@ -7890,6 +7893,11 @@ window.pvStop=()=>{if(pvOn())return false;toast(pvx("need"));return true};
 /* el aviso de un oyente no habla de lo que él sí conserva */
 const pvWn=()=>LST()?["Se ocultará al momento y no podrás volver a publicarlo hasta dentro de 7 días. Podrás seguir abriendo perfiles y siguiendo a artistas.","It will be hidden right away and you won’t be able to make it public again for 7 days. You can still open profiles and follow artists.","主页会立即隐藏，7 天内无法再次公开。你仍可打开主页并关注艺术家。","سيُخفى فورًا ولن تتمكن من نشره مجددًا قبل 7 أيام. ستظل قادرًا على فتح الملفات ومتابعة الفنانين.","Profil langsung disembunyikan dan baru bisa dipublikasikan lagi setelah 7 hari. Kamu tetap bisa membuka profil dan mengikuti artis.","Il sera masqué tout de suite et tu ne pourras pas le republier avant 7 jours. Tu pourras toujours ouvrir des profils et suivre des artistes."][(S.lang|0)>=0&&(S.lang|0)<6?S.lang|0:0]:pvx("warn");
 const pvTog=()=>S.artist.pub?(V.cf==="pubpriv"?`<p class="mut">${pvWn()}</p><div class="row"><button class="pill dgr" data-a="pubpriv">${pvx("ask")}</button></div>`:""):(setTimeout(pvLoad,0),`<p class="mut pvwt"${pvEnd()?"":" hidden"}>${E(pvMsg())}</p>`);
+const PCOL="song_id,title,lyrics,genre,cover,bpm,music_key,link,links,dedicated_to";
+/* PYA: lo publicado según el servidor. PFA: intentos fallidos seguidos. OCUS: canciones recién ocultadas. */
+let PYA=null,PFA=0;const OCUS=new Set();
+/* la cuenta trae cambios de otro aparato: lo publicado puede haber cambiado también */
+window.lyricPubOtro=()=>{PYA=null;if(S.artist&&(S.artist.pub||hget()!=null))lyricPubQ()};
 async function publish(show){
   if(typeof UID==="undefined"||!UID||!cli()||typeof NSX==="undefined"||NSX===":guest")return;
   const a=S.artist||{};const last=hget();
@@ -7914,9 +7922,16 @@ async function publish(show){
     }
   }
   if(!navigator.onLine){if(OCU){setSt(nOcu(),OCU===1);OCU=2}else setSt(px("offline"),show);return}
-  pbusy=true;
+  pbusy=true;let nue=[],antes=0;
   try{
     const c=cli();
+    /* Lo que se acaba de ocultar se quita ya, sin esperar a nada más */
+    if(OCU){const pr=!a.pub,o=[...OCUS],r0=pr?await c.from("profiles").update({is_public:false}).eq("user_id",UID):o.length?await c.from("public_songs").delete().eq("user_id",UID).in("song_id",o):null;if(r0&&r0.error)throw r0.error;if(r0){PYA=null;o.forEach(k=>OCUS.delete(k));if(!OCUS.size&&!a.pub===pr)OCU=0}}
+    /* Se publica desde lo que hay en la cuenta, nunca desde una copia atrasada: si no, este aparato quitaría o pisaría lo
+       publicado desde otro. Al ponerse al día puede cambiar lo que toca publicar. */
+    if(window.lyricAlDia&&!(await window.lyricAlDia()))throw new Error("sin_sincronizar");
+    {const P2=await payload(),h2=hash(JSON.stringify(P2));P0=P2;hv=h2;
+      if(hv===last&&!OCU){if(show)setSt(px("saved"),true);pbusy=false;PFA=0;if(pagain){pagain=false;publish(false)}return}}
     /* Si lo único que cambió es el cojín de trofeos, basta actualizar
        trophies: republicar perfil y todas las canciones por un cambio
        de textura era la raíz de la lentitud de sincronización. */
@@ -7949,20 +7964,30 @@ async function publish(show){
        No se sube la lista (vacía) ni se borra ninguna fila; al volver a
        artista vuelven a verse tal cual, sin republicar a mano. */
     if(!LST()){
-      const ids=P0.songs.map(s=>s.song_id);
-      if(ids.length){const rows=P0.songs.map(s=>Object.assign({},s,{updated_at:new Date().toISOString()})),up=x=>c.from("public_songs").upsert(x,{onConflict:"user_id,song_id"});
-        let r2=await up(rows);if(r2.error&&(r2.error.code==="PGRST204"||r2.error.code==="42703"))r2=await up(rows.map(({links,...z})=>z));if(r2.error)throw r2.error}
-      let q=c.from("public_songs").delete().eq("user_id",UID);
-      if(ids.length)q=q.not("song_id","in","("+ids.map(i=>'"'+i.replace(/"/g,"")+'"').join(",")+")");
-      const r3=await q;if(r3.error)throw r3.error;
+      /* Se compara con lo que ya hay publicado: primero se quita lo que sobra y después se manda solo lo que ha cambiado.
+         Así ocultar no depende de que lo demás entre bien, y una canción sin tocar no vuelve a salir como reciente. */
+      if(!PYA||PYA.u!==UID||Date.now()-PYA.t>12e4){const q=await c.from("public_songs").select(PCOL+",coauthor_id,coautores").eq("user_id",UID);if(q.error)throw q.error;PYA={u:UID,t:Date.now(),m:new Map((q.data||[]).map(x=>[x.song_id,x]))}}
+      const ya=PYA.m,de=x=>!!(x&&(x.coauthor_id||x.coautores)),ids=new Set(P0.songs.map(s=>s.song_id)),igual=(x,y)=>PCOL.split(",").every(k=>JSON.stringify(x[k]==null?null:x[k])===JSON.stringify(y[k]==null?null:y[k])),
+        fuera=[...ya.values()].filter(x=>!de(x)&&!ids.has(x.song_id)).map(x=>x.song_id),rows=P0.songs.filter(s=>{const x=ya.get(s.song_id);return !x||!de(x)&&!igual(s,x)});
+      nue=rows.filter(s=>!ya.has(s.song_id)).map(s=>s.song_id);antes=ya.size;
+      PYA=null;/* hasta que todo entre, no se da por sabido */
+      if(fuera.length){const r3=await c.from("public_songs").delete().eq("user_id",UID).in("song_id",fuera);if(r3.error)throw r3.error;fuera.forEach(k=>ya.delete(k))}
+      if(rows.length){const up=x=>c.from("public_songs").upsert(x.map(s=>Object.assign({},s,{updated_at:new Date().toISOString()})),{onConflict:"user_id,song_id"});
+        const r2=await up(rows);
+        if(r2.error){if(rows.length<2||!/^(P0001|23514|42501|22)/.test(r2.error.code||""))throw r2.error;
+          /* una que el servidor no admite no deja fuera a las demás */
+          let mal=null;for(const x of rows){const r=await up([x]);if(r.error)mal=mal||r.error}if(mal)throw mal}
+        rows.forEach(x=>ya.set(x.song_id,x))}
+      PYA={u:UID,t:Date.now(),m:ya};
     }
-    if(!pagain)OCU=0;HDE.prev="";hset(hv);lastPayload=P0;try{window.pushPubDiff&&pushPubDiff(P0)}catch(e){}setSt(a.pub?px("saved"):"",show);
-  }catch(e){if(OCU){setSt(nOcu(),OCU===1);OCU=2}else setSt(px("fail"),show);clearTimeout(ptm);ptm=setTimeout(()=>publish(false),15000)}
+    if(!pagain){OCU=0;OCUS.clear()}PFA=0;HDE.prev="";hset(hv);try{window.pushPubDiff&&pushPubDiff(P0,nue,antes>0||!!(lastPayload&&lastPayload.prof.is_public))}catch(e){}lastPayload=P0;setSt(a.pub?px("saved"):"",show);
+  }catch(e){if(OCU){setSt(nOcu(),OCU===1);OCU=2}else{const w=window.stkErr&&stkErr(e);setSt(w||px("fail"),show||!!w&&w!==PST)}
+    clearTimeout(ptm);ptm=setTimeout(()=>publish(false),/sin_sincronizar/.test(e&&e.message)&&!PFA?3000:Math.min(6e5,15000*Math.pow(2,PFA)));PFA++}
   pbusy=false;if(pagain){pagain=false;publish(false)}
 }
 window.lyricPubQ=()=>{clearTimeout(ptm);ptm=setTimeout(()=>publish(false),4000)};
 window.lyricPublish=show=>{clearTimeout(ptm);return publish(!!show)};
-window.addEventListener("online",()=>{if(S&&S.artist&&(S.artist.pub||hget()!=null))publish(false)});
+window.addEventListener("online",()=>{PFA=0;if(S&&S.artist&&(S.artist.pub||hget()!=null))publish(false)});
 setTimeout(()=>{try{if(S&&S.artist&&(S.artist.pub||hget()!=null))publish(false)}catch(e){}},6000);
 
 /* ---------- canciones propias ---------- */
@@ -8234,7 +8259,7 @@ Object.assign(A,{
   pubshowfol:async()=>{const v=S.artist.showfol=!S.artist.showfol;save();render();if(!(await syncShowFol())&&S.artist.showfol===v){S.artist.showfol=!v;save();render();toast(noCambia())}},
   trshow:(id,v)=>{const T=trSel();if(T.shown.includes(v)){T.shown=T.shown.filter(x=>x!==v);T.feat=T.feat.filter(x=>x!==v)}else T.shown.push(v);save();render()},
   trfeat:(id,v)=>{const T=trSel();if(T.feat.includes(v))T.feat=T.feat.filter(x=>x!==v);else{if(T.feat.length>=5){toast(px2("featMax"));return}T.feat.push(v);if(!T.shown.includes(v))T.shown.push(v)}save();render()},
-  pubsong:(id,v)=>{const s=S.songs.find(x=>String(x.id)===String(v));if(!s||!isRel(s))return;s.pub=!s.pub;if(!s.pub&&S.artist.pub)OCU=1;PLFO[s.pub?"add":"delete"](String(s.id));save();render()},
+  pubsong:(id,v)=>{const s=S.songs.find(x=>String(x.id)===String(v));if(!s||!isRel(s))return;s.pub=!s.pub;OCUS[s.pub?"delete":"add"](String(s.id));if(!s.pub&&S.artist.pub)OCU=1;PLFO[s.pub?"add":"delete"](String(s.id));save();render()},
   pubcopy:async()=>{const l=linkOf(slug(S.artist.handle));try{await navigator.clipboard.writeText(l);toast(px("copied"))}catch(e){toast(l)}},
   pubshare:async()=>{const l=linkOf(slug(S.artist.handle));try{if(navigator.share){await navigator.share({title:(S.artist.name||"Lyricist"),url:l});return}}catch(e){if(e&&e.name==="AbortError")return}try{await navigator.clipboard.writeText(l);toast(px("copied"))}catch(e){toast(l)}},
   pubqr:()=>{const box=document.getElementById("pubqr");if(!box)return;if(box.firstChild){box.innerHTML="";return}
@@ -8246,8 +8271,11 @@ Object.assign(A,{
   pubdel:async()=>{
     if(V.cf!=="pubdel"){V.cf="pubdel";render();clearTimeout(A.pubdel.t);A.pubdel.t=setTimeout(()=>{if(V.cf==="pubdel"){V.cf=null;if(V.name==="artist")render()}},4000);return}
     V.cf=null;if(!navigator.onLine||!cli()){msg(t("needConn"));render();return}
-    try{const c=cli();const r1=await c.from("public_songs").delete().eq("user_id",UID);if(r1.error)throw r1.error;const r2=await c.from("profiles").delete().eq("user_id",UID);if(r2.error)throw r2.error;
-      S.artist.pub=false;hset(null);save();pvLoad(1);setSt("");toast(px("deleted"))}catch(e){toast(px("fail"))}render()}
+    let q=0;clearTimeout(ptm);for(let i=0;pbusy&&i<40;i++)await new Promise(r=>setTimeout(r,250));
+    try{const c=cli();const r1=await c.from("public_songs").delete().eq("user_id",UID);if(r1.error)throw r1.error;q=1;PYA=null;const r2=await c.from("profiles").delete().eq("user_id",UID);if(r2.error)throw r2.error;
+      S.artist.pub=false;hset(null);lastPayload=null;save();pvLoad(1);setSt("");toast(px("deleted"))}catch(e){toast(noCambia());
+      /* quedó a medias y tu perfil sigue público: vuelve a estar entero, no vacío */
+      if(q){hset("0");lastPayload=null;lyricPubQ()}}render()}
 });
 
 /* ---------- buscador ---------- */
@@ -12333,15 +12361,15 @@ window.pushPing=(to,kind,ref,refId,url)=>{try{
 /* Publicación: canciones nuevas → seguidores; dedicatoria nueva → la persona dedicada.
    Se compara con el payload anterior de la sesión para no repetir avisos. */
 let pubPrev=null;
-window.pushPubDiff=P0=>{try{
+window.pushPubDiff=(P0,nue,habia)=>{try{
   if(!PUSH_READY)return;
   const cur={};(P0.songs||[]).forEach(s=>{cur[s.song_id]={t:s.title,d:s.dedicated_to||null}});
-  if(pubPrev){
-    let n=0;
+  if(pubPrev||nue.length&&habia){
+    let n=0;const pv=pubPrev||{};
     for(const id in cur){
-      const prev=pubPrev[id];
-      if(!prev&&n<3){n++;pushPing(null,"song",cur[id].t,id,"./#n=prof:"+encodeURIComponent(pushMe()))}
-      if(cur[id].d&&(!prev||prev.d!==cur[id].d)){
+      const prev=pv[id];
+      if(nue.includes(id)&&habia&&n<3){n++;pushPing(null,"song",cur[id].t,id,"./#n=prof:"+encodeURIComponent(pushMe()))}
+      if(cur[id].d&&(prev?prev.d!==cur[id].d:nue.includes(id))){
         const h=cur[id].d,tit=cur[id].t,sid=id;
         (async()=>{try{const c=pCli();if(!c)return;const r=await c.from("profiles").select("user_id").eq("handle",h).eq("is_public",true).maybeSingle();if(r.data&&r.data.user_id)pushPing(r.data.user_id,"dedic",tit,sid,"./#n=prof:"+encodeURIComponent(pushMe()))}catch(e){}})();
       }
