@@ -143,7 +143,7 @@ async function abrir(id,vuelve){const O=ov("vtx",t2("compra"),10012);let c=null,
   const cierra=O.el.querySelector(".xovx"),c0=cierra.onclick;cierra.onclick=()=>{clearInterval(tic);c0();vuelve&&vuelve()};
   const avisa=()=>{if(c.otro)try{pushPing(c.otro,"venta",c.titulo,c.id,"./#n=venta:"+c.id)}catch(e){}};
   const hace=async(b,f)=>{B.querySelectorAll("button").forEach(x=>x.disabled=true);try{await f();avisa();pr=null;await trae(1)}catch(e){B.querySelectorAll("button").forEach(x=>x.disabled=false);err(e)}};
-  const trae=async f=>{let n;try{n=await rpc("compra_ver",{p_compra:id})}catch(e){if(!c)B.innerHTML=`<p class="mut pubmsg">${t2("fallo")}</p>`;return}if(!O.el.isConnected){clearInterval(tic);return}if(!n){B.innerHTML=`<p class="mut pubmsg">${t2("fallo")}</p>`;return}
+  const trae=async f=>{let n;try{n=await rpc("compra_ver",{p_compra:id})}catch(e){if(!c){B.innerHTML=`<p class="mut pubmsg">${noCarga()}</p>`;otraVez(B,()=>trae(1))}return}if(!O.el.isConnected){clearInterval(tic);return}if(!n){B.innerHTML=`<p class="mut pubmsg">${t2("fallo")}</p>`;return}
     const s=n.estado+n.updated_at+n.pasos.length+n.viva+JSON.stringify(n.cobros);if(!f&&s===firma)return;if(!f&&c&&B.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&n.estado===c.estado)return;firma=s;c=n;pinta()};
   const pinta=()=>{const soy=c.soy,ot=soy==="vende"?c.comprador_nombre:c.productor_nombre,n={n:ot},e=c.estado==="abierta"&&!c.viva?"caducada":c.estado,P=dinero(c.precio,c.moneda),paso=e==="entregada"?4:e==="pagada"||e==="disputa"?2:0,ult=[...c.pasos].reverse().find(x=>/^(no_llega|reclama|tarde)$/.test(x.q)),pru=[...c.pasos].reverse().find(x=>x.p);
     O.el.querySelector(".ext").textContent=t2(soy==="vende"?"venta":"compra");

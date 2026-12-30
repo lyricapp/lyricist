@@ -1288,7 +1288,7 @@ html.pubopen,html.pubopen body{overflow:hidden} html.pubopen.h-capa:not(#_h) #ap
 .cmmu{display:inline-flex;align-items:center;gap:4px;font-size:.72rem;flex:none}.cmmu .i{width:12px;height:12px;color:var(--ac)}
 .cmfb[disabled]{cursor:default;opacity:1}
 .publk{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:2px}.publk a{display:inline-flex;align-items:center;gap:6px;color:var(--ac);text-decoration:none;font-size:.88rem;padding:7px 12px;border-radius:999px;background:var(--surf2)}.publk a .i{width:16px;height:16px}
-.pubmsg{text-align:center;margin:28px 0}
+.pubmsg{text-align:center;margin:28px 0}.otrav{display:flex!important;width:fit-content;margin:0 auto 28px!important}.pubmsg:has(+.otrav){margin-bottom:14px}
 .pubtabs{display:flex;gap:8px;justify-content:center;margin:16px 0 10px}.pubtabs{flex-wrap:wrap}.pubtabs .pill{min-width:96px;justify-content:center}
 .pubpanes{display:grid}.pubpane{grid-area:1/1;min-width:0;visibility:hidden;opacity:0;transition:none}.pubpane.act{visibility:visible;opacity:1}
 .pubsc{display:block;width:100%;text-align:start;font:inherit;color:inherit;cursor:pointer;margin:0 0 10px;box-sizing:border-box}.pubsc .sh{align-items:center}.pubsc .sm1{display:flex;flex-direction:column;min-width:0;flex:1}
@@ -7856,8 +7856,8 @@ async function expRender(box){
     if(sig===EXC.sig&&box.querySelector(".exs,.exstart"))return;EXC.sig=sig;const ev=box.closest("#expv"),y=ev?ev.scrollTop:0;expBuild(box,all,col,EXC.rt);if(ev&&y)ev.scrollTop=y};
   if(hasCache)pinta();
   else if(!keep)box.innerHTML=`<p class="mut pubmsg">${px("loading")}</p>`;
-  if(!cli()||!navigator.onLine){if(!hasCache&&!keep)box.innerHTML=`<p class="mut pubmsg">${px("offline")}</p>`;return}
-  try{await expDatos();pinta()}catch(e){if(!hasCache&&!keep)box.innerHTML=`<p class="mut pubmsg">${noCarga()}</p>`}
+  if(!cli()||!navigator.onLine){if(!hasCache&&!keep){box.innerHTML=`<p class="mut pubmsg">${px("offline")}</p>`;otraVez(box,()=>expRender(box))}return}
+  try{await expDatos();pinta()}catch(e){if(!hasCache&&!keep){box.innerHTML=`<p class="mut pubmsg">${noCarga()}</p>`;otraVez(box,()=>expRender(box))}}
 }
 function expBuild(box,all,colIds,rtIds){
   const _sl={};box.querySelectorAll(".exs").forEach(sc=>{const r=sc.querySelector(".exr");if(r&&sc.dataset.k)_sl[sc.dataset.k]=r.scrollLeft});
@@ -7932,7 +7932,7 @@ function openExplore(){
       let r=await bN(",roles");if(r.error)r=await bN("");if(r.error)throw r.error;if(my!==seq)return;await fotosDe(r.data||[]);if(my!==seq)return;
       let data=r.data||[];const nv=nrm(v);if(nv.length>1){let L=[];try{L=expFilter(await expProfiles())}catch(e){}if(my!==seq)return;const hs=new Set(data.map(x=>x.handle));data=data.concat(L.filter(x=>!hs.has(x.handle)&&rolHay(x,y=>nrm(y).includes(nv)))).slice(0,40)}
       res.innerHTML=data.length?`<div class="exgrid">${data.map(chip).join("")}</div>`:`<p class="mut pubmsg">${px("noRes")}</p>`;
-      res.querySelectorAll(".exch").forEach(b=>b.onclick=()=>openPub(b.dataset.h,false))}catch(e){if(my===seq)res.innerHTML=`<p class="mut pubmsg">${noCarga()}</p>`}
+      res.querySelectorAll(".exch").forEach(b=>b.onclick=()=>openPub(b.dataset.h,false))}catch(e){if(my===seq){res.innerHTML=`<p class="mut pubmsg">${noCarga()}</p>`;otraVez(res,()=>q.dispatchEvent(new Event("input")))}}
   },280)});
   window._expRefresh=()=>{const sw=body.querySelector(".exsw");if(sw){const on=!!(S.artist||{}).nearok;sw.classList.toggle("on",on);sw.setAttribute("aria-checked",on?"true":"false")}
     const y=el.scrollTop;Promise.resolve(expD).catch(()=>{}).then(()=>{EXC.t=LIS.t=0;return expRender(body)}).then(()=>{el.scrollTop=y})};
@@ -8158,6 +8158,8 @@ rtPub:["Retos","Challenges","挑战","التحديات","Tantangan","Défis"],
 rtEmpty:["Aún no ha participado en ningún reto","Hasn’t taken part in any challenge yet","尚未参加任何挑战","لم يشارك في أي تحدٍّ بعد","Belum ikut tantangan apa pun","N’a encore participé à aucun défi"],
 rtP1:["Primer puesto","First place","第一名","المركز الأول","Juara pertama","Première place"],rtFi:["Finalista","Finalist","决赛入围","نهائي","Finalis","Finaliste"],rtTro:["Reto","Challenge","挑战","تحدٍّ","Tantangan","Défi"],
 keepTr:["Tus trofeos se quedan guardados en tu cuenta aunque borres el perfil.","Your trophies stay saved in your account even if you delete the profile.","即使删除主页,你的奖杯仍保存在账户中。","تبقى جوائزك محفوظة في حسابك حتى لو حذفت الملف.","Trofimu tetap tersimpan di akunmu meski profil dihapus.","Tes trophées restent dans ton compte même si tu supprimes le profil."]};
+window.otraVez=(box,f)=>{const p=box&&box.querySelector(".pubmsg");if(!p||box.querySelector(".otrav"))return;const b=document.createElement("button");b.type="button";b.className="pill otrav";b.textContent=t("retry");b.onclick=()=>{b.disabled=true;f()};p.after(b)};
+addEventListener("online",()=>document.querySelectorAll(".otrav:not(:disabled)").forEach(b=>{if(b.getClientRects().length)b.click()}));
 window.noCarga=()=>["No se pudo cargar. Prueba otra vez.","Couldn’t load. Try again.","无法加载，请重试。","تعذّر التحميل. حاول مجددًا.","Gagal memuat. Coba lagi.","Chargement impossible. Réessaie."][lng()]||"No se pudo cargar. Prueba otra vez.";
 const px2=k=>{const a=PX2[k];if(!a)return k;const i=lng();return a[i>=0&&i<6?i:0]||a[0]};
 
@@ -8337,7 +8339,7 @@ if(rbn){const f=body.querySelector("#pubrpf"),m=body.querySelector("#pubrpm");
     }
     if(!(await fetchAll())){nf();return}
     paint();irCancion();
-  }catch(e){if(!painted&&el.isConnected)body.innerHTML=`<p class="mut pubmsg">${noCarga()}</p>`}
+  }catch(e){if(!painted&&el.isConnected){body.innerHTML=`<p class="mut pubmsg">${noCarga()}</p>`;otraVez(body,()=>openPub(h,linkMode,cual))}}
 }
 window.lyricOpenPub=openPub;
 try{const qa=new URLSearchParams(location.search).get("a");if(qa){const qc=new URLSearchParams(location.search).get("c")||"";if(new URLSearchParams(location.search).get("eco"))window.ecoIr=1;openPub(qa,true,/^[\w-]{1,64}$/.test(qc)?qc:"")}}catch(e){}
@@ -9063,7 +9065,7 @@ const RF_ABIERTO=false,rfSi=()=>signed()&&(RF_ABIERTO||RT.admin);let rfP=null;
 const rfCarga=window.rfCarga=()=>rfP||(rfP=new Promise((ok,no)=>{const l=document.createElement("link");l.rel="stylesheet";l.href="./retofinal.css";document.body.append(l);const s=document.createElement("script");s.src="./retofinal.js";s.onload=ok;s.onerror=()=>{rfP=null;s.remove();l.remove();no(new Error("red"))};document.head.append(s)}));
 if(RF_ABIERTO)setTimeout(()=>rfCarga().catch(()=>{}),4000);
 function rtBody(){
-  if(!RT.loaded&&!RT.entries)return `<p class="mut">${sx(RT.mal?"fail":"loading")}</p>`;
+  if(!RT.loaded&&!RT.entries)return `<p class="mut">${RT.mal?noCarga():sx("loading")}</p>${RT.mal?`<button type="button" class="pill otrav" data-a="rtotra">${t("retry")}</button>`:""}`;
   const cur=RT.ch||RT.last,open=!!RT.ch;let h="";const comp=`<button type="button" class="pill" data-rtsh="1">${icn("send")}<span>${sx("rtSh")}</span></button>`;
   if(!cur)h+=`<p class="mut">${sx("rtNone")}</p>`;
   else{
@@ -9100,6 +9102,7 @@ function pintaRT(box){
   const en=box.querySelector("#rtend");if(en)en.onclick=async()=>{if(!en.dataset.s){en.dataset.s="1";en.innerHTML=icn("x")+sx("sure");setTimeout(()=>{if(en.isConnected){delete en.dataset.s;en.innerHTML=icn("x")+sx("endNow")}},4000);return}
     en.disabled=true;try{const r=await cli().from("challenges").update({ends_at:new Date(Math.max(Date.parse(RT.ch.starts_at)+6e4,rtHora())).toISOString()}).eq("id",RT.ch.id);if(r.error)throw r.error;RT.loaded=false;loadRT()}catch(e){en.disabled=false;toast(sx("fail"))}};
 }
+A.rtotra=(i,v,b)=>{b.disabled=true;RT.mal=0;loadRT()};
 window.openReto=()=>{const O=window.ov("rtov",sx("rtT"),10001);O.body.innerHTML=`<div class="card rtbox"></div>`;pintaRT(O.body.firstChild);let n=0;const va=()=>{if(!O.el.isConnected)return;if(cli()&&!RT.busy&&(!RT.loaded||Date.now()-(RT.t||0)>12e4))loadRT();if(!RT.loaded&&n++<20)setTimeout(va,500)};va()};
 function rtAcc(){
   if((!RT.loaded||Date.now()-(RT.t||0)>12e4)&&!RT.busy)setTimeout(loadRT,0);else setTimeout(paintRT,0);
@@ -9774,7 +9777,7 @@ async function openChain(id){
   const draw=async()=>{
     if(!cli()){b.innerHTML=`<p class="mut pubmsg">${ix("offline")}</p>`;return}
     let ch,vs;try{const c=cli();const [r1,r2]=await Promise.all([c.from("chains").select("id,user_id,name,handle,title,closed,created_at").eq("id",id).maybeSingle(),c.from("chain_verses").select("id,user_id,name,handle,bars,is_public,removed,created_at").eq("chain_id",id).order("created_at")]);
-      if(r1.error||r2.error)throw r1.error||r2.error;ch=r1.data;vs=r2.data||[];if(!ch){b.innerHTML=`<p class="mut pubmsg">${ix("lost")}</p>`;return}}catch(e){b.innerHTML=`<p class="mut pubmsg">${ix("fail")}</p>`;return}
+      if(r1.error||r2.error)throw r1.error||r2.error;ch=r1.data;vs=r2.data||[];if(!ch){b.innerHTML=`<p class="mut pubmsg">${ix("lost")}</p>`;return}}catch(e){b.innerHTML=`<p class="mut pubmsg">${noCarga()}</p>`;otraVez(b,draw);return}
     const mine=signed()&&UID===ch.user_id,last=vs.length?vs[vs.length-1]:null,myTurn=signed()&&!ch.closed&&(!last||last.user_id!==UID)&&vs.length<24;
     const who=v=>v.user_id===(signed()?UID:"")?ix("mine"):(v.name||("@"+(v.handle||"")));
     b.innerHTML=`<div class="card chh"><span class="mut">${ix("chT")}${ch.closed?" · "+ix("closed"):""}</span><h2>${E(ch.title)}</h2><button class="lk" data-h="${E(ch.handle||"")}">${E(ch.name||("@"+(ch.handle||"")))}</button></div>
@@ -10141,7 +10144,7 @@ document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&(d.data
 async function openDuel(id){
   const O=ov("duv",tx("dlT"),10004);
   const draw=async()=>{
-    const ya=!!O.body.querySelector(".dlg"),mal=()=>{if(ya)msg(tx("fail"));else O.body.innerHTML=`<p class="mut pubmsg">${tx("fail")}</p>`};if(!ya)O.body.innerHTML=`<p class="mut pubmsg">${tx("loading")}</p>`;
+    const ya=!!O.body.querySelector(".dlg"),mal=()=>{if(ya)msg(tx("fail"));else{O.body.innerHTML=`<p class="mut pubmsg">${noCarga()}</p>`;otraVez(O.body,draw)}};if(!ya)O.body.innerHTML=`<p class="mut pubmsg">${tx("loading")}</p>`;
     let d,bars=[],res=null,myVote=null;
     try{const c=cli();const [r,r2,r3,r4]=await Promise.all([c.from("duels").select("*").eq("id",id).maybeSingle(),c.from("duel_bars").select("user_id,bars,updated_at").eq("duel_id",id),c.rpc("duel_result",{d_id:id}),signed()?c.from("duel_votes").select("pick").eq("duel_id",id).eq("voter",UID).maybeSingle():Promise.resolve({data:null})]);
       if(r.error||r2.error||r4.error||r3.error&&signed())throw 0;d=r.data;if(!d){mal();return}bars=r2.data||[];res=(r3.data&&r3.data[0])||null;myVote=r4.data&&r4.data.pick}catch(e){mal();return}
@@ -10181,7 +10184,7 @@ async function openColl(id){
     let c,items=[],songs=[];
     try{const k=cli();const [r,r2]=await Promise.all([k.from("collections").select("id,user_id,title,is_public").eq("id",id).maybeSingle(),k.from("collection_items").select("song_user,song_id,title,handle,created_at").eq("collection_id",id).order("created_at",{ascending:false})]);if(r.error||r2.error)throw 0;c=r.data;if(!c){O.body.innerHTML=`<p class="mut pubmsg">${tx("coGone")}</p>`;return}
       items=r2.data||[];
-      if(items.length){const ids=[...new Set(items.map(x=>x.song_user))];const r3=await k.from("public_songs").select("user_id,song_id,title,lyrics").in("user_id",ids);if(r3.error)throw 0;songs=r3.data||[]}}catch(e){if(ya)msg(tx("fail"));else O.body.innerHTML=`<p class="mut pubmsg">${tx("fail")}</p>`;return}
+      if(items.length){const ids=[...new Set(items.map(x=>x.song_user))];const r3=await k.from("public_songs").select("user_id,song_id,title,lyrics").in("user_id",ids);if(r3.error)throw 0;songs=r3.data||[]}}catch(e){if(ya)msg(tx("fail"));else{O.body.innerHTML=`<p class="mut pubmsg">${noCarga()}</p>`;otraVez(O.body,draw)}return}
     const own=signed()&&UID===c.user_id;
     O.body.innerHTML=`<div class="card chh"><span class="mut">${tx("coT")} · ${tx(c.is_public?"pub":"priv")}</span><h2>${E(c.title)}</h2></div>
       ${items.length?items.map((x,i)=>{const so=songs.find(z=>z.user_id===x.song_user&&z.song_id===x.song_id);const prev=so?String(so.lyrics||"").split("\n").map(z=>z.trim()).filter(z=>z&&!/^\[.*\]$/.test(z)).slice(0,3):[];
@@ -13204,21 +13207,21 @@ function evSheet(ev){
   };
 }
 async function evOpenEvent(idOrRow){
-  let ev=null;
+  let ev=null,mal=false;
   if(idOrRow&&typeof idOrRow==="object")ev=idOrRow;
   else{
     ev=(EV.list||[]).find(x=>x.id===idOrRow)||null;
     if(!ev&&cli()&&/^[0-9a-f-]{36}$/.test(String(idOrRow||""))){
       try{
         const r=await cli().from("eventos").select(EV_COLS).eq("id",idOrRow).maybeSingle();
-        if(!r.error)ev=r.data;
-      }catch(e){}
+        if(r.error)mal=true;else ev=r.data;
+      }catch(e){mal=true}
     }
   }
   if(!ev){
     const el=evOverlay("evpage",`<div class="pubtop"><button class="ib" id="evback" aria-label="${E(evx("back"))}">${icn("back","flip")}</button><b>${htt("evento")}</b><span class="evtopsp" aria-hidden="true"></span></div>
-      <div class="card evgone"><p>${E(evx("gone"))}</p></div>`);
-    el.querySelector("#evback").onclick=()=>evCloseOverlay(el);
+      <div class="card evgone"><p class="pubmsg">${E(mal?noCarga():evx("gone"))}</p></div>`);
+    el.querySelector("#evback").onclick=()=>evCloseOverlay(el);if(mal)otraVez(el,()=>evOpenEvent(idOrRow));
     return;
   }
   EV.cur=ev;
