@@ -49,10 +49,11 @@ if(typeof document==="undefined"||typeof idbOpen==="undefined")return;
 const DB="lyricist-letras";let dp=null,cola=Promise.resolve();
 const abre=()=>dp||(dp=idbOpen(DB).then(d=>{const f=d.onversionchange;d.onversionchange=()=>{dp=null;f&&f()};return d}).catch(e=>{dp=null;throw e}));
 const kd=(s,h)=>NSX+"|"+s+"|"+h;
-const pon=(sid,hid,x)=>cola=cola.then(async()=>{const d=await abre(),k=kd(sid,hid),L=await idbGet(d,k)||[];if(L[0]&&L[0].text===x.text){if(x.k&&!L[0].k){L[0].k=1;await idbPut(d,k,L)}return}L.unshift(x);await idbPut(d,k,poda(L,Date.now()))}).catch(()=>{});
+const pon=(sid,hid,x)=>cola=cola.then(async()=>{const d=await abre(),k=kd(sid,hid),L=await idbGet(d,k)||[];if(L[0]&&L[0].text===x.text){if(x.k&&!L[0].k){L[0].k=1;await idbPut(d,k,L)}return}L.unshift(x);await idbPut(d,k,poda(L,Date.now()));window.verSube&&verSube(sid,hid,x)}).catch(()=>{});
 window.histGuarda=(sh,texto,k)=>{const s=song();if(!s||!texto||!texto.trim())return;pon(s.id,sh.id,k?{t:Date.now(),text:texto,k:1}:{t:Date.now(),text:texto})};
 window.histDe=(sid,sh,texto)=>{if(texto&&texto.trim())pon(sid,sh.id,{t:Date.now(),text:texto,k:1})};
-window.histBorra=pre=>cola=cola.then(async()=>{const d=await abre();for(const k of await idbKeys(d))if(String(k).startsWith(NSX+"|"+pre))await new Promise(ok=>{const x=d.transaction("a","readwrite");x.objectStore("a").delete(k);x.oncomplete=x.onerror=x.onabort=ok})}).catch(()=>{});
+window.histCaja={pon,lee:async k=>{await cola;return idbGet(await abre(),k)},cambia:(k,f)=>cola=cola.then(async()=>{const d=await abre();await idbPut(d,k,f(await idbGet(d,k)||[]))}).catch(()=>{}),todo:async(s,h)=>{await cola;try{return await idbGet(await abre(),kd(s,h))||[]}catch(e){return[]}}};
+window.histBorra=pre=>{if(pre&&window.verBorra)verBorra(pre.slice(0,-1));return cola=cola.then(async()=>{const d=await abre();for(const k of await idbKeys(d))if(String(k).startsWith(NSX+"|"+pre))await new Promise(ok=>{const x=d.transaction("a","readwrite");x.objectStore("a").delete(k);x.oncomplete=x.onerror=x.onabort=ok})}).catch(()=>{})};
 window.histTodo=async(s,sh)=>{await cola;let L=[];try{L=await idbGet(await abre(),kd(s.id,sh.id))||[]}catch(e){}
  const v=new Set();return[...L,...(sh.ver||[])].sort((a,b)=>b.t-a.t).filter(x=>x&&x.text&&!v.has(x.text)&&v.add(x.text))};
 if(GUEST)try{if(!localStorage.getItem("lyricist-guest"))histBorra("")}catch(e){}
@@ -85,20 +86,24 @@ const X={tu:["Tú","You","你","أنت","Kamu","Toi","Tu"],esc:["Escrito por {q}
  ok:["Recuperado","Recovered","已恢复","تمت الاستعادة","Dipulihkan","Récupéré","Recuperato"],
  des:["Lo resaltado ya no está en tu texto.","Highlighted lines are no longer in your text.","高亮部分已不在你的文本中。","الأسطر المميزة لم تعد في نصك.","Yang disorot sudah tidak ada di teksmu.","Ce qui est surligné n’est plus dans ton texte.","Ciò che è evidenziato non è più nel tuo testo."]};
 const tx=(k,o)=>{let s=X[k][L]||X[k][0];if(o)for(const q in o)s=s.replace("{"+q+"}",o[q]);return s};
-let vs=[],de="";
+let vs=[],de="",mas=false,mal=false,histPinta=null;const el=s=>!!(window.verElite&&verElite(s));
 const dia=t=>{const d=new Date(t),h=new Date();h.setHours(0,0,0,0);return t>=+h?tx("hoy"):t>=h-DIA?tx("ayer"):d.toLocaleDateString(LC[L],{day:"numeric",month:"long"})},
  hora=t=>new Date(t).toLocaleTimeString(LC[L],{hour:"2-digit",minute:"2-digit"});
-const cab=(a,b)=>`<div class="hvh">${a}<b>${b}</b><button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div>`;
+window.histDia=t=>dia(t);window.histHora=t=>hora(t);
+const cab=window.histCab=(a,b)=>`<div class="hvh">${a}<b>${b}</b><button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div>`;
 window.histHoja=m=>{const s=song(),sh=sheet();if(!s||!sh)return;
  const v=V.hv!=null&&de===s.id+sh.id?vs[V.hv]:null;
- if(v){const f=faltan(v.text,sh.text);
-  m.innerHTML=`<div class="sheet hvs">${cab(`<button class="ib" data-a="hvback" aria-label="${t("back")}">${ic("back","flip")}</button>`,esc(dia(v.t)+", "+hora(v.t)))}<p class="mut">${esc(f.size?tx("des"):tx("f0"))}</p><div class="hvt" dir="auto" tabindex="0">${v.text.split("\n").map((l,i)=>f.has(i)?`<mark>${esc(l)}</mark>`:`<span>${esc(l)||"&nbsp;"}</span>`).join("")}</div><div class="hvb">${f.size?`<button class="pri" data-a="hvsolo">${ic("undo")}${esc(tx("solo"))}</button>`:""}<button class="pill" data-a="hvtodo">${esc(tx("todo"))}</button></div></div>`;
+ if(v){const f=faltan(v.text,sh.text);if(el(s))verNombrable(s.id,sh.id,v);
+  m.innerHTML=`<div class="sheet hvs">${cab(`<button class="ib" data-a="hvback" aria-label="${t("back")}">${ic("back","flip")}</button>`,esc(dia(v.t)+", "+hora(v.t)))}<p class="mut">${esc(f.size?tx("des"):tx("f0"))}</p><div class="hvt" dir="auto" tabindex="0">${v.text.split("\n").map((l,i)=>f.has(i)?`<mark>${esc(l)}</mark>`:`<span>${esc(l)||"&nbsp;"}</span>`).join("")}</div>${el(s)?verCampo(v):""}<div class="hvb">${f.size?`<button class="pri" data-a="hvsolo">${ic("undo")}${esc(tx("solo"))}</button>`:""}<button class="pill" data-a="hvtodo">${esc(tx("todo"))}</button></div></div>`;
   const q=m.querySelector("mark"),c=m.querySelector(".hvt");if(q)c.scrollTop=Math.max(0,q.offsetTop-c.offsetTop-60);return}
- V.hv=null;const pinta=()=>{let g="";
-  m.innerHTML=`<div class="sheet hvs">${cab("",t("versions"))}<p class="mut">${esc(tx("sub"))}</p>${vs.length?`<div class="hvl">${vs.map((x,i)=>{if(x.text===sh.text)return"";const f=faltan(x.text,sh.text),d=dia(x.t),li=x.text.split("\n"),p=f.size?li[[...f][0]]:li.find(y=>y.trim())||"";const h=d!==g?`<p class="dcap">${esc(g=d)}</p>`:"";
-   return h+`<button class="hvr" data-a="hvopen" data-v="${i}"><time>${esc(hora(x.t))}</time><span class="sm1"><b dir="auto">${esc(p.slice(0,90))}</b><small class="${f.size?"hvf":""}">${esc(f.size?f.size===1?tx("f1"):tx("fn",{n:f.size}):tx("f0"))}</small></span>${ic("next","flip")}</button>`}).join("")}</div>`:`<p class="mut hvn">${t("versionsEmpty")}</p>`}<p class="mut hvp">${esc(tx("dd"))}</p></div>`};
- if(de!==s.id+sh.id){vs=sh.ver||[];de=s.id+sh.id}pinta();
- histTodo(s,sh).then(L=>{if(V.modal!=="ver"||V.hv!=null||sheet()!==sh)return;const k=L.map(x=>x.t).join();if(k===vs.map(x=>x.t).join())return;vs=L;pinta()})};
+ V.hv=null;const pinta=()=>{let g="";const q0=m.querySelector(".hvl"),y0=q0?q0.scrollTop:0;
+  m.innerHTML=`<div class="sheet hvs">${cab("",t("versions"))}<p class="mut">${esc(tx("sub"))}</p>${vs.length?`<div class="hvl">${vs.map((x,i)=>{if(x.text===sh.text)return"";const f=faltan(x.text,sh.text),d=dia(x.t),li=x.text.split("\n"),p=x.n?x.n:f.size?li[[...f][0]]:li.find(y=>y.trim())||"";const h=d!==g?`<p class="dcap">${esc(g=d)}</p>`:"";
+   return h+`<button class="hvr" data-a="hvopen" data-v="${i}"><time>${esc(hora(x.t))}</time><span class="sm1"><b dir="auto"${x.n?' class="hvn1"':""}>${esc(p.slice(0,90))}</b><small class="${f.size?"hvf":""}">${esc(f.size?f.size===1?tx("f1"):tx("fn",{n:f.size}):tx("f0"))}</small></span>${ic("next","flip")}</button>`}).join("")}${mas&&el(s)?verMas():""}</div>`:`<p class="mut hvn">${t("versionsEmpty")}</p>`}<p class="mut hvp">${esc(el(s)?verPie(mal?"o":"p"):tx("dd"))}</p></div>`;const q1=m.querySelector(".hvl");if(q1)q1.scrollTop=y0};
+ if(de!==s.id+sh.id){vs=sh.ver||[];de=s.id+sh.id;mas=mal=false}pinta();histPinta=pinta;if(vs.nube)return;
+ const sigue=()=>V.modal==="ver"&&V.hv==null&&sheet()===sh;
+ histTodo(s,sh).then(async L=>{if(!sigue())return;const k=L.map(x=>x.t).join();if(k!==vs.map(x=>x.t).join()){vs=L;pinta()}
+  if(!el(s))return;try{const n=await verLee(s.id,sh.id);if(!n)return;verSana(s.id,sh.id,L,n);if(!sigue())return;mas=n.mas;mal=false;vs=verJunta(L,n.L);vs.nube=1}catch(e){mal=true;if(!sigue())return}pinta()})};
+window.histMas=async()=>{const s=song(),sh=sheet(),Q=vs.filter(x=>x.nube);if(!s||!sh||!Q.length)return;try{const n=await verLee(s.id,sh.id,Math.min(...Q.map(x=>x.t)));if(!n||V.modal!=="ver"||V.hv!=null||sheet()!==sh)return;mas=n.mas;vs=verJunta(vs,n.L);vs.nube=1}catch(e){mal=true}histPinta&&histPinta()};
 const pone=txt=>{const sh=sheet();histGuarda(sh,sh.text,1);ver(sh,sh.text);setText(txt);V.modal=false;V.hv=null;render();msgOk(tx("ok"))};
 Object.assign(A,{pcaut:(i,v,el)=>{const q=el&&el.dataset.v;q&&msg(el.className==="yo"?tx("escT"):tx("esc",{q}))},hvopen:(i,v)=>{V.hv=+v;modal()},hvback:()=>{V.hv=null;modal()},hvsolo:()=>{const x=vs[V.hv];x&&pone(junta(sheet().text,x.text))},hvtodo:()=>{const x=vs[V.hv];x&&pone(x.text)}});
 addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("#aut button"))e.preventDefault()},true);
