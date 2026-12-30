@@ -56,7 +56,7 @@ const escala=b=>{const l=S.lib.find(q=>q.id===b),k=l&&tono(l.key,tnDe(b)),e=Arra
 
 /* ---------- voz lista para mezclar: limpia, afinada y a un volumen parejo (se guarda la última cuenta) ---------- */
 const VC=new Map(),NIV=-20;
-window.vozLista=async(q,b,beat)=>{const mx=MIX(),af=esPro()?mx.af|0:0,esc=af?escala(beat):0,key=[q.id,mx.nr|0,mx.pm|0,mx.pj|0,af,af?esc.join(""):""].join("|");
+window.vozLista=async(q,b,beat,mx=MIX())=>{const af=esPro()?mx.af|0:0,esc=af?escala(beat):0,key=[q.id,mx.nr|0,mx.pm|0,mx.pj|0,af,af?esc.join(""):""].join("|");
  if(VC.has(key)){const v=VC.get(key);VC.delete(key);VC.set(key,v);return v}
  let r=b;try{let C=copia(b);const sr=b.sampleRate;if(af&&C.length>1){const m=C[0];for(let i=0;i<m.length;i++)m[i]=(m[i]+C[1][i])/2;C=[m]}
   if(mx.nr||af||mx.pm||mx.pj){const S2=C.slice(1);C=(await dsp({t:"voz",C:[C[0]],sr,nr:mx.nr,pm:mx.pm,pj:mx.pj,af,esc})).C;for(const d of S2)C.push((await dsp({t:"voz",C:[d],sr,nr:mx.nr,pm:mx.pm,pj:mx.pj,af:0})).C[0])}
@@ -65,7 +65,13 @@ window.vozLista=async(q,b,beat)=>{const mx=MIX(),af=esPro()?mx.af|0:0,esc=af?esc
 /* cuánto suena el beat, para poner la voz a su altura */
 const LB=new Map();const beatNivel=async(id,b)=>{const k=id+"|"+tnDe(id)+"|"+b.length;if(!LB.has(k))try{LB.set(k,(await dsp({t:"mide",C:copia(b),sr:b.sampleRate})).lufs)}catch(e){falla("mide",e);return null}return LB.get(k)};
 /* lo que sale del filtro cuando entra una voz a NIV (medido): sin filtro, suave, estudio */
-const SALE=[-20,-19.1,-18.6];window.vozAltura=async(id,b,f)=>{const l=await beatNivel(id,b);return l==null||l<-60?1:Math.max(.2,Math.min(5,10**((l-1-SALE[f|0])/20)))};
+const SALE=[-20,-19.1,-18.6],SV=new WeakMap();
+/* cada voz sale del filtro a un volumen algo distinto: se mide la de verdad, en sus 30 segundos con más voz */
+const vozSale=async(v,f)=>{const m=SALE[f|0];if(!f||!v)return m;const q=SV.get(v)||{},k=f+"|"+(MIX().pm|0);if(q[k]!=null)return q[k];let r=m;
+ try{const sr=v.sampleRate,d=v.getChannelData(0),n=Math.min(d.length,30*sr);let o=0;if(d.length>n){const P=sr,E=[];for(let i=0;i<d.length;i+=P){let e=0;for(let j=i;j<Math.min(d.length,i+P);j+=16)e+=d[j]*d[j];E.push(e)}let s=0,x0=-1;for(let i=0;i<E.length;i++){s+=E[i];if(i>=30)s-=E[i-30];if(i>=29&&s>x0){x0=s;o=(i-29)*P}}o=Math.min(o,d.length-n)}
+  const oc=new OfflineAudioContext(1,n,sr),s=oc.createBufferSource();s.buffer=caja([d.slice(o,o+n)],sr);vchain(s,f,oc,null).out.connect(oc.destination);s.start();const l=(await dsp({t:"mide",C:[(await oc.startRendering()).getChannelData(0)],sr})).lufs;if(l>-60)r=Math.max(m-5,Math.min(m+5,l))}catch(e){falla("sale",e)}
+ q[k]=r;SV.set(v,q);return r};
+window.vozAltura=async(id,b,f,v)=>{const l=await beatNivel(id,b),s=await vozSale(v,f);return l==null||l<-60?10**((-20-s)/20):Math.max(.2,Math.min(5,10**((l-1-s)/20)))};
 /* ---------- el beat hace sitio ----------
    Ratos en los que la voz suena, en segundos de la toma: [[desde, hasta]…]. La voz ya viene a un volumen fijo, así que el umbral también lo es. */
 const HU=new WeakMap();window.vozRatos=b=>{let r=HU.get(b);if(r)return r;r=[];const d=b.getChannelData(0),n=Math.round(b.sampleRate*.05);let a=-1,f=0;for(let i=0;i<=d.length;i+=n){let e=0,c=0;for(let j=i;j<Math.min(d.length,i+n);j+=4){e+=d[j]*d[j];c++}const s=i/b.sampleRate;if(c&&e/c>.0004){if(a<0)a=s;f=s+.05}else if(a>=0&&s-f>=.3){r.push([a,f]);a=-1}}if(a>=0)r.push([a,f]);HU.set(b,r);return r};
