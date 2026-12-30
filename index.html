@@ -10014,7 +10014,7 @@ function dbackUI(){
   const h=document.querySelector(".hmb");
   const tok=++dbTok;
   b.style.pointerEvents=show?"":"none";if(show){b.hidden=false;b.getAnimations().forEach(a=>a.cancel())}
-  b.classList.toggle("turn",!!V.drawer);
+  b.classList.toggle("turn",!!V.drawer||!show);/* al irse se queda en rayas: nunca una flecha encima de las tres rayas */
   b.setAttribute("aria-label",V.drawer&&window.nx?nx("closeM"):t("back"));
   document.body.classList.toggle("dfrom",dest);
   let flying=false;
@@ -11233,8 +11233,7 @@ drawerHTML=function(){
   ${li("settings","set","#7d8a99",t("settings"))}${li("acct","user","#d98a3d",t("sAcct"),ACCT&&ACCT.email||"")}${li("data","disk","#c99a3e",t("bkT"))}${li("trash","trash","#8a8078",t("trash"),S.trash.length?String(S.trash.length):"")}
   <p class="dcap">${nx("cHelp")}</p>
   ${li("help","help","#5aa0c8",t("sHelp"))}${li("fb","pencil","#e0a040",t("fbT"))}${window.primNom&&primNom()?li("prim","note","#c98a4a",primNom()):""}${li("tour","star","#e8873c",dxl("tour"))}${li("wel","bulb","#e2896a",dxl("wel"))}
-  </div></div>
-  <div class="dft"><b>Lyricist</b> · v${esc(VER)}<br>© ${new Date().getFullYear()} ${esc(OWNER)}<br><span>Todos los derechos reservados</span></div></nav>`;
+  <p class="dleg"><b>Lyricist</b> · v${esc(VER)}<br>© ${new Date().getFullYear()} ${esc(OWNER)}<br>Todos los derechos reservados</p></div></div></nav>`;
 };
 /* las filas se ajustan hasta 44 px, el mínimo táctil de iOS; si aun así no caben, se desplaza la lista (.dsl) dentro de la tarjeta */
 const dFit=c=>{if(!c)return;const z=c.querySelector(".dsl");const k=innerWidth+"|"+innerHeight+"|"+S.fs+"|"+document.documentElement.lang;if(c._k===k){if(z.scrollTop)z.scrollTop=0;return}c._k=k;let h=48;c.style.setProperty("--drh",h+"px");c.style.setProperty("--dcm","12px");
