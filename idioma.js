@@ -6,7 +6,7 @@ const X={
  h0:["Ya hablamos tu idioma","We speak your language now","我们会说你的语言了","صرنا نتحدث لغتك","Kini kami berbicara bahasamu","On parle enfin ta langue","Ora parliamo la tua lingua"],
  hb:["Lyricist ya está en tu idioma, de principio a fin. Estás en tu casa.","Lyricist is now in your language, from start to finish. Make yourself at home.","Lyricist 现已全面支持你的语言。这里就是你的家。","أصبح Lyricist بلغتك من البداية إلى النهاية. أنت في بيتك.","Lyricist kini hadir dalam bahasamu, dari awal sampai akhir. Anggap rumah sendiri.","Lyricist est maintenant dans ta langue, du début à la fin. Tu es ici chez toi.","Lyricist ora è nella tua lingua, dall’inizio alla fine. Sei a casa tua."],
  hs:["Tus canciones siguen donde las dejaste.","Your songs are right where you left them.","你的歌曲都还在原处。","أغانيك في مكانها كما تركتها.","Lagu-lagumu tetap di tempatnya.","Tes chansons sont là où tu les as laissées.","Le tue canzoni sono dove le hai lasciate."],
- hc:["Cambiar a {l}","Switch to {l}","切换到{l}","التبديل إلى {l}","Ganti ke {l}","Passer en {l}","Passa a {l}"],
+ hc:["Cambiar a {l}","Switch to {l}","切换到{l}","التبديل إلى {l}","Ganti ke {l}","Passer en {l}","Passa all’italiano"],
  hv:["Vamos","Let’s go","走吧","هيا بنا","Ayo","C’est parti","Andiamo"],
  sa:["Pedirlo y avisarme","Request it and notify me","申请并通知我","اطلبها ونبّهني","Minta dan beri tahu aku","Demander et me prévenir","Chiedila e avvisami"],
  so:["Solo pedirlo","Just request it","仅申请","اطلبها فقط","Minta saja","Demander seulement","Solo chiederla"],
