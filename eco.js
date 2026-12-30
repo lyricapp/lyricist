@@ -188,7 +188,7 @@ const redes=p=>{if(p.account_type==="listener")return [];const eco=(p.trophies&&
  return L.some(q=>vive(q[0],q[1],M))?Object.assign(L,M):[]};
 window.ecoTiene=(p,u)=>redes(p).some(q=>q[1]===u);
 window.ecoPinta=(p,box)=>{if(!box)return;const L=redes(p),pr=p.account_type==="listener"?null:proxV(p.trophies&&p.trophies.eco&&p.trophies.eco.prox);if(!L.length&&!pr){window.ecoIr=0;box.remove();return}
- const cab=`<div class="ecoca"><h3>${x("t")}</h3><span class="ecocb"><button type="button" data-qr="1" aria-expanded="false">${x("qr")}</button><button type="button" data-sh="1">${icn("send")}<span>${x("sh")}</span></button></span></div>`,url=X.linkOf(p.handle)+"&eco=1";
+ const cab=`<div class="ecoca"><h3>${x("t")}</h3><span class="ecocb"><button type="button" data-qr="1" aria-expanded="false">${x("qr")}</button><button type="button" data-sh="1">${icn("send")}<span>${x("sh")}</span></button></span></div>`,url=X.linkOf(p.handle,"eco=1");
  box.addEventListener("click",async e=>{const q=e.target.closest("[data-qr]"),s=e.target.closest("[data-sh]");if(e.target.closest(".ecopb"))toque(p,"px");
   if(q){const w=box.querySelector(".ecoqr"),ab=!w.firstChild;w.innerHTML="";q.setAttribute("aria-expanded",ab);if(ab){const c=X.qrCanvas(url,8),b=document.createElement("button");c.setAttribute("role","img");c.setAttribute("aria-label",x("qr"));b.type="button";b.className="pill";b.textContent=x("qs");b.onclick=()=>c.toBlob(z=>z&&X.shareBlob(z,"lyricist-"+p.handle+"-ecosistema-qr.png"),"image/png");w.append(c,b)}}
   if(s){try{if(navigator.share){await navigator.share({title:p.name||p.handle,url});return}}catch(z){if(z&&z.name==="AbortError")return}try{await navigator.clipboard.writeText(url);msgOk(x("cp"))}catch(z){msgOk(url)}}});

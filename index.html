@@ -7870,7 +7870,8 @@ async function sendReport(c,row){let id="";try{id=crypto.randomUUID()}catch(e){}
 const E=x=>String(x==null?"":x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const cli=()=>window.lyricSB||null;
 const BASE=location.origin+location.pathname;
-const linkOf=h=>BASE+"?a="+encodeURIComponent(h);
+/* en lyricist.es, enlace corto con tarjeta propia (api/perfil.js); fuera de ahí, el de siempre. q: lo que se añada, sin signo delante */
+const linkOf=(h,q)=>/(^|\.)lyricist\.es$/.test(location.hostname)?location.origin+"/@"+encodeURIComponent(h)+(q?"?"+q:""):BASE+"?a="+encodeURIComponent(h)+(q?"&"+q:"");
 const slug=v=>String(v||"").trim().replace(/^@+/,"").toLowerCase();
 const okH=h=>/^[a-z0-9._-]{3,30}$/.test(h);
 const safeUrl=u=>{u=String(u||"").trim();if(!u)return "";if(!/^https?:\/\//i.test(u))u="https://"+u;try{const x=new URL(u);return /^https?:$/.test(x.protocol)&&x.hostname.includes(".")?x.href:""}catch(e){return ""}};
