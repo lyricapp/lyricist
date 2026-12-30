@@ -1,14 +1,14 @@
-const C="lyricist-0.4.0-412";
-/* Archivos con versión en el nombre (fonts-v2.css, tex-…-v1.webp): su contenido no cambia nunca,
+const C="lyricist-0.4.0-413";
+/* Archivos con versión en el nombre (fuentes/…-v1.woff2, tex-…-v1.webp): su contenido no cambia nunca,
    así que se conservan al publicar. Si uno cambia, debe estrenar nombre (v2). */
-const F="lyricist-fijos",FIJO=/\/(fonts-v\d+\.css|tex-[a-z0-9]+-v\d+\.webp|fcov\/[a-z0-9-]+-v\d+\.woff2)$/;
+const F="lyricist-fijos",FIJO=/\/(fonts-v\d+\.css|tex-[a-z0-9]+-v\d+\.webp|(fcov|fuentes)\/[a-z0-9-]+-v\d+\.woff2)$/;
 const deCopia=new Set();
 const wait=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("t")),ms))]);
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.allSettled(["./index.html","./improvements.css","./teclado.css","./teclado.js","./tacto.js","./barra.js","./lectura.js","./horizontal.js","./horizontal.css","./graba.js","./taller.js","./comp.js","./cartel.js","./dsp.js","./cabina.js","./clip.js","./prim.js","./voznota.js","./productor.css","./productor.js","./eco.css","./eco.js","./banner.css","./banner.js","./equipo.css","./equipo.js","./idioma.js","./llegan.js","./letra.js","./letra.css","./comenta.js","./llamada.js","./ideas.js","./ideas.css","./rimas.js","./prim-ondas-v1.js","./icon.svg","./apple-touch-icon.png","./avisos.js","./tono.js","./tex-vidriocanto-v3.webp","./tex-vidriofino-v1.webp","./avisos.css","./ventas.js","./ventas.css","./comenta.css","./llamada.css","./strikes.css","./strikes.js","./parecido.js","./guia.css","./guia.js","./detecta.js","./iconos.js","./afina.js","./inclina.js","./manifest.webmanifest","./mp3enc.js","./umami-loader.js","./que-es-lyricist.html","./icon-192.PNG","./icon-512.PNG"].map(u=>c.add(u)))).then(()=>caches.open(F)).then(c=>c.match("./fonts-v2.css").then(m=>m||c.add("./fonts-v2.css"))).catch(()=>{}))});
 /* Al activar una versión nueva solo se retiran las cachés antiguas de
    Lyricist. Los datos del usuario (IndexedDB y localStorage) no se tocan
    nunca: una actualización no debe perder audios ni canciones. */
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==F&&k.indexOf("lyricist-")===0).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==F&&k.indexOf("lyricist-")===0).map(k=>caches.delete(k)))).then(()=>caches.open(F)).then(c=>Promise.all(["./fonts-v1.css","./fonts-v2.css"].map(u=>c.delete(u)))).catch(()=>{}).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{
   const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);if(u.origin!==location.origin)return;
   /* Archivos que no cambian (tipografías, iconos, codificador MP3): primero la copia guardada */
