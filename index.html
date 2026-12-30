@@ -149,12 +149,12 @@
    de la página obligaba a recalcularla entera: en móviles modestos eso atascaba el arranque. */
 (()=>{const D=document,H=D.documentElement,c=n=>D.getElementsByClassName(n),i=n=>D.getElementById(n),ovc=c("ovc in"),fs=c("fscr"),xi=c("xov in"),xo=c("xov"),pc=c("pcconfirm"),stk=c("stk"),E=new Map(),
  pon=(e,k,v)=>{if(E.get(k)!==v){E.set(k,v);e.classList.toggle(k,v)}};
-const mira=()=>{const B=D.body;if(!B)return;let e=i("gate");pon(B,"h-gate",!!e&&!e.classList.contains("gone"));e=i("splash");pon(B,"h-spl",!!e&&!e.hidden);
+const mira=()=>{const B=D.body;if(!B)return;let e=i("gate");pon(H,"ent",!e||!e.classList.contains("gone"));pon(B,"h-gate",!!e&&!e.classList.contains("gone"));e=i("splash");pon(B,"h-spl",!!e&&!e.hidden);
  const o=ovc.length>0;pon(H,"h-ovc",o);e=i("modal");pon(H,"h-hoja",o||!!e&&!e.hidden);pon(B,"h-fscr",fs.length>0);pon(B,"h-tour",!!i("tour"));pon(B,"h-nbp",!!i("nbp"));
  pon(B,"h-xov",xi.length>0);pon(B,"h-pub",["pubv","publ","cxed","rted","chv"].some(n=>{const x=i(n);return !!x&&!x.hidden})||c("evov").length>0);e=i("drw");pon(B,"h-drw",!!e&&e.classList.contains("in"));const b=B.classList;pon(H,"h-edi",b.contains("edlock")||b.contains("kbo")||b.contains("lkb-on"));
  e=i("app");if(e){const k=stk.length?[...e.querySelectorAll(":scope>.stk .pnl:not([hidden])")]:[];pon(e,"h-pnl",k.length>0);pon(e,"h-pnl2",k.some(x=>x.id==="p-info"||x.id==="p-sheets"))}
  pon(H,"h-cved",!!i("cved"));pon(B,"h-pcc",pc.length>0);pon(H,"h-capa",!!(i("expv")||i("pubv")||i("chv"))||xo.length>0)};
-new MutationObserver(mira).observe(H,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden"]});mira()})()</script><meta name="color-scheme" content="dark light"><meta name="theme-color" content="#5d3419"><script>/* Color de la barra de estado según el tema guardado, antes de pintar nada */
+H.classList.add("ent");new MutationObserver(mira).observe(H,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden"]});mira()})()</script><meta name="color-scheme" content="dark light"><meta name="theme-color" content="#5d3419"><script>/* Color de la barra de estado según el tema guardado, antes de pintar nada */
 /* Tono de pantalla (solo Android, se guarda en el aparato): compensa las pantallas que avivan los colores.
    La franja del sistema no pasa por el filtro, así que su color se calcula con la misma cuenta. */
 window.TONO={N:[0,.08,.16],v:0,css:function(k){return k?"saturate("+(1-TONO.N[k])+") hue-rotate("+k+"deg)":""},
@@ -292,6 +292,9 @@ document.querySelector('meta[name="theme-color"]').setAttribute("content",TONO.c
 <script>/* primera visita: la pared que queda detrás de la entrada (1,2 MB) espera a que la app esté leída */
 try{if(!(navigator.serviceWorker&&navigator.serviceWorker.controller))document.documentElement.classList.add("lee")}catch(e){}
 addEventListener("DOMContentLoaded",()=>document.documentElement.classList.remove("lee"));</script>
+<!-- Entrada en la app instalada: mientras carga, el iPhone deja sin pintar los 59 puntos de abajo de la escena (el alto de la zona de la
+     hora) y se veía el fondo del tema y la barra. Hasta que se abre, lo que hay detrás tiene el mismo negro que la escena -->
+<style>html:root:root.ent,html:root:root.ent body{background:#0c0807!important}#gsuelo{display:none}html.ent #gsuelo{display:block;position:fixed;left:0;right:0;top:calc(var(--fullh,100vh) - 150px);height:170px;z-index:9998;background:#0c0807;pointer-events:none;transform:translateZ(0)}</style>
 <!-- tipografías de las letras: cada una se descarga la primera vez que se usa -->
 <style>@font-face{font-family:'L Inter';font-style:normal;font-weight:400;font-display:swap;src:url('./fuentes/inter-v1.woff2') format('woff2')}@font-face{font-family:'L Lora';font-style:normal;font-weight:400;font-display:swap;src:url('./fuentes/lora-v1.woff2') format('woff2')}@font-face{font-family:'L Playfair Display';font-style:normal;font-weight:400;font-display:swap;src:url('./fuentes/playfair-display-v1.woff2') format('woff2')}@font-face{font-family:'L Merriweather';font-style:normal;font-weight:400;font-display:swap;src:url('./fuentes/merriweather-v1.woff2') format('woff2')}@font-face{font-family:'L Cormorant Garamond';font-style:normal;font-weight:400;font-display:swap;src:url('./fuentes/cormorant-garamond-v1.woff2') format('woff2')}@font-face{font-family:'L Space Mono';font-style:normal;font-weight:400;font-display:swap;src:url('./fuentes/space-mono-v1.woff2') format('woff2')}@font-face{font-family:'L JetBrains Mono';font-style:normal;font-weight:400;font-display:swap;src:url('./fuentes/jetbrains-mono-v1.woff2') format('woff2')}@font-face{font-family:'L Courier Prime';font-style:normal;font-weight:400;font-display:swap;src:url('./fuentes/courier-prime-v1.woff2') format('woff2')}@font-face{font-family:'L Caveat';font-style:normal;font-weight:400;font-display:swap;src:url('./fuentes/caveat-v1.woff2') format('woff2')}@font-face{font-family:'L Kalam';font-style:normal;font-weight:400;font-display:swap;src:url('./fuentes/kalam-v1.woff2') format('woff2')}@font-face{font-family:'L Dancing Script';font-style:normal;font-weight:400;font-display:swap;src:url('./fuentes/dancing-script-v1.woff2') format('woff2')}@font-face{font-family:'L Permanent Marker';font-style:normal;font-weight:400;font-display:swap;src:url('./fuentes/permanent-marker-v1.woff2') format('woff2')}@font-face{font-family:'L Bebas Neue';font-style:normal;font-weight:400;font-display:swap;src:url('./fuentes/bebas-neue-v1.woff2') format('woff2')}@font-face{font-family:'L Oswald';font-style:normal;font-weight:400;font-display:swap;src:url('./fuentes/oswald-v1.woff2') format('woff2')}@font-face{font-family:'L Special Elite';font-style:normal;font-weight:400;font-display:swap;src:url('./fuentes/special-elite-v1.woff2') format('woff2')}</style>
 <style>
@@ -1728,6 +1731,7 @@ html{-webkit-text-size-adjust: 100%;text-size-adjust: 100%}input, textarea, sele
 <div id="modal" class="mo" hidden></div>
 <div id="toast" hidden></div>
 
+<div id="gsuelo" aria-hidden="true"></div>
 <div id="gate" class="gate wt" role="dialog" aria-label="Lyricist"><script>(function(){var h=new Date().getHours();document.getElementById("gate").dataset.band=h<6?0:h<13?1:h<20?2:3})()</script>
  <div class="gbg"></div><div class="gdusk"></div><div class="gstars"></div>
  <div class="gcore">
