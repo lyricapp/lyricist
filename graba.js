@@ -119,7 +119,7 @@ window.rvBus=(cx,k,q,bpm)=>{const a=AM[k],i=cx.createGain(),hp=cx.createBiquadFi
  if(a.eco){const e=cx.createDelay(2),fb=cx.createGain(),l2=cx.createBiquadFilter(),eg=cx.createGain();e.delayTime.value=gbPulso(bpm)*.75;fb.gain.value=.26;l2.type="lowpass";l2.frequency.value=3200;eg.gain.value=a.eco;hp.connect(e);e.connect(l2);l2.connect(fb);fb.connect(e);l2.connect(eg);eg.connect(o);eg.connect(dl)}
  return{in:i,out:o}};
 const seg=(a,arr,c)=>`<div class="seg2">${arr.map(([v,l])=>`<button class="${String(v)===String(c)?"on":""}" aria-pressed="${String(v)===String(c)}" data-a="${a}" data-v="${v}">${l}</button>`).join("")}</div>`;
-window.rvFilas=()=>{const mx=MIX();return `<div class="mixr gbam"><span class="mut">${x("amb")}</span>${seg("mixrv",[0,1,2,3].map(i=>[i,x("a"+i)]),mx.rv)}</div><div class="mixr gbq${mx.rv?"":" no"}"><span class="mut">${x("amq")}</span><input type="range" min="5" max="100" value="${Math.round(mx.rq*100)}" data-gb="rq"${mx.rv?"":" disabled"} aria-label="${x("amb")}: ${x("amq")}"></div><div class="mixr gbam"><span class="mut">${x("ec")}</span>${seg("mixec",[0,1,2,3].map(i=>[i,x("ec"+i)]),mx.ec|0)}</div><div class="mixr gbam"><span class="mut">${x("vx")}</span>${seg("mixvx",[0,1,2].map(i=>[i,x("vx"+i)]),mx.vx|0)}</div>`};
+window.rvFilas=()=>{const mx=MIX();return `<div class="mixr gbam"><span class="mut">${x("amb")}</span>${seg("mixrv",[0,1,2,3].map(i=>[i,x("a"+i)]),mx.rv)}</div><div class="mixr gbq${mx.rv?"":" no"}"><span class="mut">${x("amq")}</span><input type="range" min="5" max="100" value="${Math.round(mx.rq*100)}" data-gb="rq"${mx.rv?"":" disabled"} aria-label="${x("amb")}: ${x("amq")}"></div><div class="mixr gbam"><span class="mut">${x("ec")}</span>${seg("mixec",[0,1,2,3].map(i=>[i,x("ec"+i)]),mx.ec|0)}</div>${esPro()||mx.vx?`<div class="mixr gbam"><span class="mut">${x("vx")}</span>${seg("mixvx",(esPro()?[0,1,2]:[0,mx.vx]).map(i=>[i,x("vx"+i)]),mx.vx|0)}</div>`:""}`};
 
 const ROL=[[1,0],[.62,-.3],[.5,.55]];
 window.tkCapas=(k,beat)=>{if(!esPro())return[];const s=song();if(!s)return[];const R=(k&&k.rate)||(k?1:rate);return(s.takes||[]).filter(q=>q.mz&&q.off!=null&&(!k||q.id!==k.id)&&(!q.beat||q.beat===beat)&&Math.abs((q.rate||1)-R)<.001).slice(0,8)};
@@ -142,7 +142,7 @@ Object.assign(A,{
  gbcal:()=>calibra(),
  gbmet:(id,v)=>{const m=MIX();m.met=+v;if(m.met){const l=cur();m.mb=Math.round(l&&+l.bpm?+l.bpm*rate:m.mb)}save();modal()},
  gbbpm:(id,v)=>{const m=MIX();m.mb=Math.max(40,Math.min(240,m.mb+ +v));save();const b=document.querySelector(".gbb b");if(b)b.textContent=m.mb+" BPM"},
- mixvx:(id,v)=>{MIX().vx=+v;save();modal();tkCambia()},
+ mixvx:(id,v)=>{if(+v&&!esPro())return;MIX().vx=+v;save();modal();tkCambia()},
  mixec:(id,v)=>{MIX().ec=+v;save();modal();tkCambia()},
  mixrv:(id,v)=>{MIX().rv=+v;save();modal();tkCambia()},
  tkmz:id=>{const k=(song().takes||[]).find(q=>q.id===id);if(!k)return;k.mz=!k.mz;if(k.mz&&k.rol==null)k.rol=(song().takes||[]).some(q=>q!==k&&q.mz&&!(q.rol|0))?1:0;touch();modal();tkCambia()},

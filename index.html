@@ -11433,7 +11433,7 @@ function mqEnd(){
 const mqTime=()=>{const a=MQ.au,r=$("#mqr");if(!a||!r)return;const p=a.currentTime||0,d=MQ.dur||1;if(!r._d)r.value=p;r.parentNode.style.setProperty("--p",(+r.value/d*100).toFixed(2)+"%");$("#mqt").textContent=fmt(+r.value)+" / "+fmt(d);
   const b=$("#mqp"),on=!a.paused;if(b&&b._on!==on){b._on=on;b.innerHTML=ic(on?"pause":"play")}};
 function mqPaint(){
-  const e=$("#mqst");if(!e)return;const w=!!MQ.wav,rd=MQ.fmt==="wav"?w:!!MQ.mp3,bl=MQ.fmt==="wav"?MQ.wav:MQ.mp3;
+  const e=$("#mqst");if(!e)return;if(!esPro())MQ.fmt="mp3";const w=!!MQ.wav,rd=MQ.fmt==="wav"?w:!!MQ.mp3,bl=MQ.fmt==="wav"?MQ.wav:MQ.mp3;
   const bars=c=>`<svg class="${c}" viewBox="0 0 240 40" preserveAspectRatio="none" aria-hidden="true"><path d="${(MQ.pk||Array(60).fill(.08)).filter((_,i)=>!MQ.pk||i%4===0).map((v,i)=>{const h=Math.max(1.2,v*18);return`M${i*4+2} ${(20-h).toFixed(1)}V${(20+h).toFixed(1)}`}).join("")}"/></svg>`;
   e.innerHTML=MQ.ph==="err"?`<p class="mut hn warn">${t("maqNo")}</p>`:`<div class="mqpl${w?"":" wt"}"><button class="ib mqb" id="mqp" data-a="maqplay" aria-label="▶"${w?"":" disabled"}>${ic("play")}</button><div class="mqw">${bars("a")}<i>${bars("b")}</i><input type="range" id="mqr" min="0" max="${MQ.dur||1}" step=".05" value="0" aria-label="${t("maqT")}"${w?"":" disabled"}></div></div>
   <div class="mqs"><span class="mut" id="mqt">0:00 / ${fmt(MQ.dur)}</span><span class="mut" role="status">${rd?t("maqOk")+" · "+atSz(bl.size):MQ.ph==="enc"?t("maqMp3"):t("maqMix")}${!rd&&MQ.ph==="enc"?' <b id="atpct"></b>':""}</span></div>${rd?"":'<div class="atprog"><i id="atfill"></i></div>'}`;
@@ -11447,7 +11447,7 @@ window.maqModal=m=>{
   const lt=mqLat(k);
   m.innerHTML=`<div class="sheet mqsh"><div class="row" style="justify-content:space-between"><button class="ib" data-a="maqback" aria-label="${t("back")}">${ic("back","flip")}</button><b>${t("maqT")}</b><button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div>
   <div class="mqc"><b>${esc(s.title||t("maqT"))}</b><span class="mut">${esc(k.name)} + ${bn(MQ.beat)}</span><div id="mqst"></div></div>
-  <div class="row mqgo"><button class="pri" id="mqgo" data-a="maqshare" disabled>${ic("share")}${t("maqShare")}</button>${sg("maqfmt",[["mp3","MP3"],["wav","WAV"]],MQ.fmt)}</div>${clipFila(k.id)}
+  <div class="row mqgo"><button class="pri" id="mqgo" data-a="maqshare" disabled>${ic("share")}${t("maqShare")}</button>${esPro()?sg("maqfmt",[["mp3","MP3"],["wav","WAV"]],MQ.fmt):""}</div>${clipFila(k.id)}
   <div class="mixc">
   ${s.takes.length>1?`<label class="fl">${t("maqTake")}<select data-c="maqtake">${s.takes.map(x=>`<option value="${x.id}"${x.id===k.id?" selected":""}>${esc(x.name)} · ${fmt(x.dur)}${x.chosen?" ★":""}</option>`).join("")}</select></label>`:""}
   ${bs.length>1?`<label class="fl">${t("beat")}<select data-c="maqbeat">${bs.map(b=>`<option value="${b}"${b===MQ.beat?" selected":""}>${bn(b)}</option>`).join("")}</select></label>`:""}
@@ -11468,11 +11468,11 @@ Object.assign(A,{
     MQ.k=k.id;MQ.beat=b;MQ.part=k.dur<((l&&l.dur)||0)*.5?"cut":"all";V.modal="maq";modal();mqRun()},
   maqback:()=>{V.modal="takes";V.tkt="t";modal()},
   maqplay:()=>{const a=MQ.au;if(!a)return;if(a.paused){audSes("playback");a.play().catch(()=>{})}else a.pause()},
-  maqfmt:(id,v)=>{MQ.fmt=v;modal()},
+  maqfmt:(id,v)=>{MQ.fmt=esPro()?v:"mp3";modal()},
   maqpart:(id,v)=>{if(MQ.part===v)return;MQ.part=v;modal();mqRun()},
   maqf:(id,v)=>{MIX().f=+v;save();modal();mqRun()},
   maqms:(id,v)=>{const k=mqK();if(!k)return;k.ms=Math.max(-1000,Math.min(1000,mqLat(k)+ +v));touch();modal();mqRun(500)},
-  maqshare:async()=>{const b=MQ.fmt==="wav"?MQ.wav:MQ.mp3;if(!b)return;const a=MQ.au;if(a)a.pause();await saveFile(safeN(song().title||"Lyricist")+" - "+safeN(t("maqT"))+"."+MQ.fmt,b)}
+  maqshare:async()=>{if(!esPro())MQ.fmt="mp3";const b=MQ.fmt==="wav"?MQ.wav:MQ.mp3;if(!b)return;const a=MQ.au;if(a)a.pause();await saveFile(safeN(song().title||"Lyricist")+" - "+safeN(t("maqT"))+"."+MQ.fmt,b)}
 });
 document.addEventListener("input",e=>{const x=e.target;if(x.dataset&&x.dataset.c==="maqin"){const o=$("#mqin");if(o)o.textContent=fmt(+x.value)}});
 document.addEventListener("change",e=>{const x=e.target,c=x.dataset&&x.dataset.c;if(!c||c.slice(0,3)!=="maq")return;const k=mqK();if(!k)return;
