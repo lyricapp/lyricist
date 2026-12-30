@@ -13,29 +13,29 @@ const json = (obj: unknown, status = 200) =>
 
 const T: Record<string, { t: string[]; p: string[][]; url: string }> = {
   dia: {
-    t: ["Tu día en Lyricist", "Your day on Lyricist", "你今天的 Lyricist", "يومك في Lyricist", "Harimu di Lyricist", "Ta journée sur Lyricist"],
+    t: ["Tu día en Lyricist", "Your day on Lyricist", "你今天的 Lyricist", "يومك في Lyricist", "Harimu di Lyricist", "Ta journée sur Lyricist", "La tua giornata su Lyricist"],
     p: [
-      ["Reacciones", "Reactions", "反应", "التفاعلات", "Reaksi", "Réactions"],
-      ["Guardados", "Saves", "收藏", "مرات الحفظ", "Disimpan", "Enregistrements"],
-      ["Seguidores nuevos", "New followers", "新关注者", "متابعون جدد", "Pengikut baru", "Nouveaux abonnés"],
+      ["Reacciones", "Reactions", "反应", "التفاعلات", "Reaksi", "Réactions", "Reazioni"],
+      ["Guardados", "Saves", "收藏", "مرات الحفظ", "Disimpan", "Enregistrements", "Salvataggi"],
+      ["Seguidores nuevos", "New followers", "新关注者", "متابعون جدد", "Pengikut baru", "Nouveaux abonnés", "Nuovi follower"],
     ],
     url: "./#n=campana",
   },
   altas: {
-    t: ["Personas nuevas en Lyricist", "New people on Lyricist", "Lyricist 新用户", "أشخاص جدد في Lyricist", "Orang baru di Lyricist", "Nouvelles personnes sur Lyricist"],
+    t: ["Personas nuevas en Lyricist", "New people on Lyricist", "Lyricist 新用户", "أشخاص جدد في Lyricist", "Orang baru di Lyricist", "Nouvelles personnes sur Lyricist", "Persone nuove su Lyricist"],
     p: [
-      ["Hoy", "Today", "今天", "اليوم", "Hari ini", "Aujourd’hui"],
-      ["Artistas", "Artists", "艺人", "فنانون", "Artis", "Artistes"],
-      ["Oyentes", "Listeners", "听众", "مستمعون", "Pendengar", "Auditeurs"],
-      ["Sin perfil todavía", "No profile yet", "尚无主页", "بلا ملف بعد", "Belum ada profil", "Pas encore de profil"],
+      ["Hoy", "Today", "今天", "اليوم", "Hari ini", "Aujourd’hui", "Oggi"],
+      ["Artistas", "Artists", "艺人", "فنانون", "Artis", "Artistes", "Artisti"],
+      ["Oyentes", "Listeners", "听众", "مستمعون", "Pendengar", "Auditeurs", "Ascoltatori"],
+      ["Sin perfil todavía", "No profile yet", "尚无主页", "بلا ملف بعد", "Belum ada profil", "Pas encore de profil", "Ancora senza profilo"],
     ],
     url: "./",
   },
   semana: {
-    t: ["Esta semana en Lyricist", "This week on Lyricist", "本周 Lyricist", "هذا الأسبوع في Lyricist", "Minggu ini di Lyricist", "Cette semaine sur Lyricist"],
+    t: ["Esta semana en Lyricist", "This week on Lyricist", "本周 Lyricist", "هذا الأسبوع في Lyricist", "Minggu ini di Lyricist", "Cette semaine sur Lyricist", "Questa settimana su Lyricist"],
     p: [
-      ["Canciones nuevas", "New songs", "新歌", "أغانٍ جديدة", "Lagu baru", "Nouvelles chansons"],
-      ["Artistas por descubrir", "Artists to discover", "待发现的艺人", "فنانون لتكتشفهم", "Artis untuk ditemukan", "Artistes à découvrir"],
+      ["Canciones nuevas", "New songs", "新歌", "أغانٍ جديدة", "Lagu baru", "Nouvelles chansons", "Canzoni nuove"],
+      ["Artistas por descubrir", "Artists to discover", "待发现的艺人", "فنانون لتكتشفهم", "Artis untuk ditemukan", "Artistes à découvrir", "Artisti da scoprire"],
     ],
     url: "./#n=explorar",
   },
@@ -62,7 +62,7 @@ Deno.serve(async (req) => {
   for (const r of data ?? []) {
     const k = T[r.tipo];
     if (!k) continue;
-    const l = r.lang >= 0 && r.lang < 6 ? r.lang : 0;
+    const l = r.lang >= 0 && r.lang < 7 ? r.lang : 0;
     const body = [r.a, r.b, r.c, r.d].map((n: number, i: number) => n > 0 && k.p[i] ? k.p[i][l] + ": " + n : "").filter(Boolean).join(" · ");
     if (!body) continue;
     const { data: subs } = await admin.from("push_subscriptions").select("id, endpoint, p256dh, auth").eq("user_id", r.user_id);

@@ -69,7 +69,7 @@ window.idiFalta=()=>`<button type="button" class="pill idf" data-a="idabre">${x(
 const libre=()=>{const g=document.getElementById("gate");return(!g||g.classList.contains("gone"))&&!V.modal&&V.name!=="song"&&!playing&&!document.hidden&&!document.querySelector("#acep,#wel,#tch,#tour,.ovc.in,.xov.in")};
 const abreCasa=(c,ya)=>{let n=0;const va=()=>{if(!ya&&!libre()){if(n++<200)setTimeout(va,1500);return}ec=c;V.modal="idcasa";modal();
   const o=setInterval(()=>{if(V.modal==="idcasa")return;clearInterval(o);const q=lee();q.z=Date.now();if((S.lang|0)===YA[ec]&&!q.h.includes(ec))q.h.push(ec);pon(q)},400)};setTimeout(va,ya?0:2500)};
-const estrena=async()=>{const K2="lyricist-estrena";try{if(typeof AD==="undefined"||AD.admin!==true||Date.now()-(+localStorage.getItem(K2)||0)<864e5)return;const e=await window.lyricSB.rpc("idioma_estrena",{p_codigos:Object.keys(YA)});if(e.error)return;localStorage.setItem(K2,String(Date.now()));if(e.data>0)await window.lyricSB.functions.invoke("send-push",{body:{to_user_id:null,kind:"idioma_si",ref_id:null}})}catch(e){}};
+const estrena=async()=>{const K2="lyricist-estrena";try{if(typeof AD==="undefined"||AD.admin!==true||Date.now()-(+localStorage.getItem(K2)||0)<864e5)return;const e=await window.lyricSB.rpc("idioma_estrena",{p_idiomas:Object.fromEntries(Object.keys(YA).map(k=>[k,nombre(k)]))});if(e.error)return;localStorage.setItem(K2,String(Date.now()));if(e.data>0)await window.lyricSB.functions.invoke("send-push",{body:{to_user_id:null,kind:"idioma_si",ref_id:null}})}catch(e){}};
 const mira=()=>{const c=falta(),r=lee();
  const h=r.p.concat(r.v).find(q=>q in YA&&!r.h.includes(q));if(h){if(Date.now()-(r.z||0)>30*864e5){abreCasa(h);return}}
  if(!c)return;if(!noMide())apunta(c,false);if(r.p.includes(c)||Date.now()-(r.x||0)<30*864e5)return;
@@ -86,7 +86,7 @@ window.mejoraLista=()=>{const k="lyricist-mejora";try{if(GUEST||Date.now()-(+loc
  msg(x("nv"),()=>{try{save()}catch(e){}Promise.resolve(window.lyricSyncFlush&&window.lyricSyncFlush()).catch(()=>{}).then(()=>location.reload())},x("ac"))};
 
 const kt=window.ixKindTxt;if(kt)window.ixKindTxt=k=>k==="idioma"?x("k"):k==="idioma_si"?x("ks"):kt(k);
-const n2=window.ix2Notice;window.ix2Notice=n=>{if(n&&n.kind==="idioma"){V.sset="primc";A.settings?A.settings():A.tab(null,"settings");return true}if(n&&n.kind==="idioma_si"){const c=String(n.ref_id||"");if(c in YA)abreCasa(c,true);return true}return n2?n2(n):false};
+const n2=window.ix2Notice;window.ix2Notice=n=>{if(n&&n.kind==="idioma"){V.sset="primc";A.settings?A.settings():A.tab(null,"settings");return true}if(n&&n.kind==="idioma_si"){const c=String(n.ref||"").split(" · ").pop();if(c in YA)abreCasa(c,true);return true}return n2?n2(n):false};
 const pp=window.primPanel;let D=null;
 const cuerpo=()=>D==="e"?`<p class="mut">${x("pe")}</p>`:!D?`<p class="mut grw"><i class="ucw"></i></p>`:!D.length?`<p class="mut">${x("pv")}</p>`:D.map(q=>`<div class="idr"><b>${E(nombre(q.codigo,LC[li()]))}</b><span>${x("pn",{p:q.pedidos,a:q.vistos})}</span></div>`).join("");
 if(pp)window.primPanel=()=>{const h=pp();if(!h)return h;setTimeout(async()=>{try{const r=await window.lyricSB.rpc("idioma_resumen");if(r.error)throw 0;D=r.data||[]}catch(e){if(!Array.isArray(D))D="e"}const c=document.getElementById("idx");if(c)c.innerHTML=cuerpo()},0);
