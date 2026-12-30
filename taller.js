@@ -110,7 +110,7 @@ async function tnAplica(id){const j=++TN.job,ab=await aget(id);if(!ab||curId!==i
 /* ---------- filas de voz en los dos paneles ---------- */
 const seg=(a,arr,c)=>`<div class="seg2">${arr.map(([v,l])=>`<button class="${v===c?"on":""}" aria-pressed="${v===c}" data-a="${a}" data-v="${v}">${l}</button>`).join("")}</div>`;
 window.vozFilas=b=>{const mx=MIX(),k=(()=>{const l=S.lib.find(q=>q.id===b);return l&&tono(l.key,tnDe(b))})();
- return `${window.micSon?micSon():""}${swR("mixnr",mx.nr?0:1,x("nr"),x("nrD"),mx.nr)}${swR("mixpj",mx.pj?0:1,x("pj"),x("pjD"),!!mx.pj)}${b?swR("mixhu",mx.hu?0:1,x("hu"),x("huD"),!!mx.hu):""}${esPro()?swR("mixcu",mx.cu?0:1,x("cu"),x("cuD"),!!mx.cu):""}${esPro()?`<div class="mixr"><span class="mut">${x("af")}</span>${seg("mixaf",[0,1,2].map(i=>[i,x("af"+i)]),mx.af|0)}</div>${mx.af?`<p class="mut hn">${k?x("afK",nom(k)):x("afC")}</p>`:""}`:""}`};
+ return `${window.micSon?micSon():""}${swR("mixnr",mx.nr?0:1,x("nr"),x("nrD"),mx.nr)}${swR("mixpj",mx.pj?0:1,x("pj"),x("pjD"),!!mx.pj)}${b?swR("mixhu",mx.hu?0:1,x("hu"),x("huD"),!!mx.hu):""}${esPro()?swR("mixcu",mx.cu?0:1,x("cu"),x("cuD"),!!mx.cu):""}${esPro()?`<div class="mixr"><span class="mut">${x("af")}</span>${seg("mixaf",[0,1,2].map(i=>[i,x("af"+i)]),mx.af|0)}</div><p class="mut hn"${mx.af?"":' style="opacity:.5"'}>${k?x("afK",nom(k)):x("afC")}</p>`:""}`};
 
 /* ---------- elegir un tramo: dos topes sobre la onda ---------- */
 const f1=s=>{s=Math.max(0,s);return Math.floor(s/60)+":"+(s%60).toFixed(1).padStart(4,"0")};

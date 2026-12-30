@@ -1,5 +1,5 @@
 /* ===== Tu primera canción =====
-   Cuatro pasos seguidos: beat, cuatro versos, voz y vídeo. Los dos primeros son de aquí; grabar y crear el vídeo son las
+   Cuatro pasos seguidos: beat, cuatro versos, voz y vídeo (quien no tiene los vídeos termina en tres y se lleva la canción). Los dos primeros son de aquí; grabar y crear el vídeo son las
    pantallas de siempre (cabina.js y clip.js) con esta cabecera, así que lo aprendido vale para después.
    S.prim: {s:id de la canción, f:cuándo se terminó, x:cuándo se cerró el aviso de Componer} */
 "use strict";
@@ -7,13 +7,16 @@
 const P={
  t:["Tu primera canción","Your first song","你的第一首歌","أغنيتك الأولى","Lagu pertamamu","Ta première chanson"],
  d:["Elige un beat, escribe cuatro versos, grábalos y llévate tu vídeo. Unos tres minutos.","Pick a beat, write four lines, record them and take your video with you. About three minutes.","选伴奏、写四句、录下来，带走你的视频。大约三分钟。","اختر إيقاعًا، واكتب أربعة أسطر، وسجّلها، وخذ الفيديو معك. نحو ثلاث دقائق.","Pilih beat, tulis empat baris, rekam, lalu bawa videomu. Sekitar tiga menit.","Choisis un beat, écris quatre vers, enregistre-les et repars avec ta vidéo. Environ trois minutes."],
+ d0:["Elige un beat, escribe cuatro versos, grábalos y llévate tu canción. Unos tres minutos.","Pick a beat, write four lines, record them and take your song with you. About three minutes.","选伴奏、写四句、录下来，带走你的歌。大约三分钟。","اختر إيقاعًا، واكتب أربعة أسطر، وسجّلها، وخذ أغنيتك معك. نحو ثلاث دقائق.","Pilih beat, tulis empat baris, rekam, lalu bawa lagumu. Sekitar tiga menit.","Choisis un beat, écris quatre vers, enregistre-les et repars avec ta chanson. Environ trois minutes."],
+ q40:["Ya puedes escucharla entera y guardarla","You can now hear it whole and save it","现在可以完整试听并保存","يمكنك الآن سماعها كاملة وحفظها","Kini bisa didengar utuh dan disimpan","Tu peux l’écouter en entier et la garder"],
+ n30:["Siguiente: tu canción","Next: your song","下一步：你的歌","التالي: أغنيتك","Berikutnya: lagumu","Suite : ta chanson"],
  go:["Empezar","Start","开始","ابدأ","Mulai","Commencer"],bl:["Canción en blanco","Blank song","空白歌曲","أغنية فارغة","Lagu kosong","Chanson vierge"],
  sg:["Seguir","Continue","继续","متابعة","Lanjutkan","Continuer"],ce:["Cerrar","Close","关闭","إغلاق","Tutup","Fermer"],
  q2:["Te falta escribir los versos","You still have to write the lines","还差写歌词","بقي أن تكتب الأسطر","Tinggal menulis barisnya","Il te reste à écrire les vers"],
  q3:["Te falta grabar tu voz","You still have to record your voice","还差录音","بقي أن تسجّل صوتك","Tinggal merekam suaramu","Il te reste à enregistrer ta voix"],
  q4:["Te falta crear el vídeo","You still have to create the video","还差制作视频","بقي أن تنشئ الفيديو","Tinggal membuat videonya","Il te reste à créer la vidéo"],
  qv:["Ya tienes letra y beat. Te falta tu voz.","You have lyrics and a beat. Only your voice is missing.","词和伴奏都有了，只差你的声音。","لديك الكلمات والإيقاع. لم يبقَ سوى صوتك.","Lirik dan beat sudah ada. Tinggal suaramu.","Tu as les paroles et le beat. Il ne manque que ta voix."],
- pa:["Paso {n} de 4","Step {n} of 4","第 {n} 步，共 4 步","الخطوة {n} من 4","Langkah {n} dari 4","Étape {n} sur 4"],
+ pa:["Paso {n} de {m}","Step {n} of {m}","第 {n} 步，共 {m} 步","الخطوة {n} من {m}","Langkah {n} dari {m}","Étape {n} sur {m}"],
  t1:["Elige un beat","Pick a beat","选一个伴奏","اختر إيقاعًا","Pilih beat","Choisis un beat"],
  d1:["Escúchalos y quédate con el que te mueva la cabeza.","Listen and keep the one that makes you nod.","听一听，选那个让你点头的。","استمع واختر ما يحرّك رأسك.","Dengarkan dan ambil yang bikin kamu mengangguk.","Écoute-les et garde celui qui te fait bouger la tête."],
  el:["Elegir","Pick","选择","اختر","Pilih","Choisir"],mi:["Usar un beat mío","Use my own beat","使用我的伴奏","استخدم إيقاعي","Pakai beat-ku","Utiliser mon beat"],
@@ -33,7 +36,8 @@ const P={
  t4:["Tu vídeo","Your video","你的视频","الفيديو الخاص بك","Videomu","Ta vidéo"],
  fi:["Ya tienes tu primera canción","You’ve got your first song","你的第一首歌完成了","أصبحت لديك أغنيتك الأولى","Lagu pertamamu sudah jadi","Tu as ta première chanson"],
  ab:["Abrir mi canción","Open my song","打开我的歌","افتح أغنيتي","Buka laguku","Ouvrir ma chanson"]};
-const li=()=>{const i=S.lang|0;return i>=0&&i<6?i:0},x=(k,n)=>{const q=P[k][li()];return n==null?q:q.replace("{n}",n)};
+const li=()=>{const i=S.lang|0;return i>=0&&i<6?i:0},x=(k,n)=>{const q=P[k][li()];return n==null?q:q.replace("{n}",n).replace("{m}",pasos())};
+const pasos=()=>esPro()?4:3,xv=k=>x(esPro()?k:k+"0");
 /* beats de ejemplo, hechos para Lyricist y libres de usar, también comercialmente. en: pulso en que entra la voz; n: pulsos por verso */
 const B=[["reggaeton",["Reggaetón","Reggaeton","雷鬼顿","ريغيتون","Reggaeton","Reggaeton"],94,"C",16],["hiphop",["Hip hop","Hip hop","嘻哈","هيب هوب","Hip hop","Hip-hop"],92,"F",16],["trap",["Trap","Trap","Trap","تراب","Trap","Trap"],132,"G",32],["afrobeat",["Afrobeat","Afrobeat","非洲节拍","أفروبيت","Afrobeat","Afrobeat"],104,"D",16]].map(([id,g,bpm,key,en])=>({id,f:"prim-"+id+"-v1.mp3",g,bpm,key,en,n:8}));
 const gn=b=>b.g[li()],nom=b=>x("ej")+" · "+gn(b);
@@ -41,7 +45,7 @@ const G={on:"",p:0,au:null,b:"",job:0,ca:"",id:0};window.PRIM=G;
 const de=()=>S.songs.find(s=>s.id===(S.prim||{}).s),lin=s=>s.sheets[0].text.split("\n").map(q=>q.trim()).filter(q=>q&&!isTag(q)),beatDe=s=>(s.beats||[]).find(b=>b&&S.lib.some(l=>l.id===b));
 /* en qué paso va de verdad: se mira la canción, no lo que se apuntó */
 const paso=s=>!s||!beatDe(s)?1:lin(s).length<4?2:!(s.takes||[]).some(k=>k.off!=null||k.beat)?3:4;
-const cab=(p,d)=>`<div class="uch"><div class="ucg" role="img" aria-label="${x("pa",p)}">${[1,2,3,4].map(i=>`<i${i<=p?' class="on"':""}></i>`).join("")}</div><button class="ib" data-a="mclose" aria-label="${x("ce")}">${ic("x")}</button></div><h3 class="uct">${x("t"+p)}</h3>${d?`<p class="ucd">${d}</p>`:""}`;
+const cab=(p,d)=>`<div class="uch"><div class="ucg" role="img" aria-label="${x("pa",p)}">${Array.from({length:pasos()},(_,i)=>i+1).map(i=>`<i${i<=p?' class="on"':""}></i>`).join("")}</div><button class="ib" data-a="mclose" aria-label="${x("ce")}">${ic("x")}</button></div><h3 class="uct">${x("t"+p)}</h3>${d?`<p class="ucd">${d}</p>`:""}`;
 
 /* ---------- recuento: solo «un móvil más ha llegado aquí», una vez por móvil; nunca quién, ni la letra, ni la voz ---------- */
 const RK="lyricist-guia",rl=()=>{try{const r=JSON.parse(localStorage.getItem(RK));if(r&&Array.isArray(r.r)&&Array.isArray(r.q))return r}catch(e){}return{r:[],q:[]}},rs=r=>{try{localStorage.setItem(RK,JSON.stringify(r))}catch(e){}};
@@ -85,7 +89,7 @@ const guiada=()=>G.on&&V.name==="song"&&V.id===G.on&&de();
 const c0=window.cabHoja;window.cabHoja=m=>{const g=guiada();if(g){V.tkt="g";if(!TK.wb&&!TK.rec&&!TK.cd)TK.wb=true}c0(m);if(!g)return;
  const h=m.querySelector(".sheet.cab");if(!h)return;h.classList.add("prim");if(TK.rec||TK.cd)return;const k=h.querySelector(".zku");
  h.querySelector(".zkt").outerHTML=cab(3,x(k?"d3b":"d3"));const r=h.querySelector(".rmode");if(r)r.remove();const z=h.querySelector("#zkh");if(z&&k)z.remove();
- const id=k&&k.querySelector("[data-id]").dataset.id;if(id)cuenta(4);if(id)k.insertAdjacentHTML("afterend",`<button class="pri ucn" data-a="primvid" data-v="${id}"><span>${x("n3")}</span></button>`)};
+ const id=k&&k.querySelector("[data-id]").dataset.id;if(id)cuenta(4);if(id)k.insertAdjacentHTML("afterend",`<button class="pri ucn" data-a="primvid" data-v="${id}"><span>${xv("n3")}</span></button>`)};
 const f0=IDM.clip;IDM.clip=m=>{f0(m);if(!guiada())return;const h=m.querySelector(".sheet.clip");if(!h)return;h.classList.add("prim");h.firstElementChild.outerHTML=cab(4);
  const z=h.querySelector(".clz");if(!h.querySelector("[data-a=clipsh]"))return;const pr=S.prim;if(!pr.f){pr.f=Date.now();save();cuenta(5)}
  h.querySelector(".uct").textContent=x("fi");z.insertAdjacentHTML("beforeend",`<button class="pill" data-a="primfin">${x("ab")}</button>`)};
@@ -94,7 +98,9 @@ const m0=modal;modal=function(){m0.apply(this,arguments);if(V.modal!=="prim"){if
  const n=V.modal==="prim"&&V.name!=="song",c=document.body.classList;if(n!==!!G.nn){G.nn=n;if(n)c.add("nonav");else if(V.name!=="song"&&!HZ())c.remove("nonav");xSync()}};
 
 const abre=p=>{const s=de();G.on=s?s.id:"";if(p<3){G.p=p;V.modal="prim";modal()}else if(p===3){if(playing)pause();/* se empieza dos compases antes de la voz */const d=(s.lt||{})[curId],l=S.lib.find(q=>q.id===curId);try{seekTo(d&&d.m.length&&d.m[0][0]===0&&l&&l.bpm?Math.max(0,d.m[0][1]-8*60/l.bpm):0)}catch(e){}A.takes();const k=(s.takes||[]).slice(-1)[0];if(k){CAB.nu=k.id;modal()}}
- else{const k=[...s.takes].reverse().find(q=>q.off!=null||q.beat);A.clip(k.id)}};
+ else{const k=[...s.takes].reverse().find(q=>q.off!=null||q.beat);esPro()?A.clip(k.id):acaba(k.id)}};
+/* sin vídeo, el final es la canción ya mezclada: se escucha y se guarda */
+const acaba=id=>{const r=S.prim;if(!r.f){r.f=Date.now();save();cuenta(5)}G.on="";A.maq(id)};
 const nueva=()=>{G.on="";G.p=1;G.ca="";V.modal="prim";modal()};
 Object.assign(A,{
  prim:async()=>{if(TK.rec||TK.cd)return;const s=de();if(!s||S.prim.f){nueva();return}const p=paso(s);if(p===1){nueva();return}
@@ -112,20 +118,20 @@ Object.assign(A,{
    G.ca="";await monta(l,b.n,+(b.en*60/b.bpm).toFixed(2))}catch(e){console.warn("prim",e);G.ca="";if(V.modal==="prim")modal();msgErr(x("no"))}},
  primmio:()=>pickFile(ACCEPT,async f=>{const n=S.lib.length;suelta();G.ca="-";modal();await upload({target:{files:[f]}});G.ca="";if(S.lib.length>n&&V.modal==="prim")await monta(S.lib[S.lib.length-1],0,0);else if(V.modal==="prim")modal()}),
  primgraba:()=>{guarda();const v=val(),i=v.findIndex(q=>!q);if(i>=0){document.getElementById("prv"+i).focus();return}if(document.activeElement)document.activeElement.blur();save();cuenta(3);render();abre(3)},
- primvid:(id,v)=>A.clip(v),
+ primvid:(id,v)=>{if(esPro()){A.clip(v);return}acaba(v)},
  primfin:()=>A.mclose()});
 const cb=A.clipb;A.clipb=()=>guiada()?abre(3):cb();
 const dg=A.dgo;A.dgo=function(id,v){const r=dg.apply(this,arguments);if(v==="prim")setTimeout(()=>A.prim(),320);return r};
 
 /* ---------- la puerta: Componer vacío, canción a medias y final de la bienvenida ---------- */
 const apto=()=>!LST()&&!(window.prodOn&&prodOn());
-window.primVacia=()=>apto()?`<div class="ucc"><b>${x("t")}</b><p>${x("d")}</p><div class="emb"><button class="pri" data-a="prim">${x("go")}</button><button class="pill" data-a="newsong">${x("bl")}</button></div></div>`:"";
+window.primVacia=()=>apto()?`<div class="ucc"><b>${x("t")}</b><p>${xv("d")}</p><div class="emb"><button class="pri" data-a="prim">${x("go")}</button><button class="pill" data-a="newsong">${x("bl")}</button></div></div>`:"";
 /* cerrado con la X, vuelve a los tres días, como los demás avisos */
 const aviso=(a,id,tit,q,bt)=>`<div class="ucs"><button class="ucsb" data-a="${a}" data-id="${id}"><span class="sm1"><b>${esc(tit)}</b><span class="mut">${q}</span></span><span class="ucgo">${bt}${ic("next","flip")}</span></button><button class="ib" data-a="primx" aria-label="${x("ce")}">${ic("x")}</button></div>`;
 /* la última canción con letra y beat a la que le falta la voz. Solo hasta la primera grabación: después ya se sabe el camino */
 const sinVoz=()=>S.songs.some(s=>(s.takes||[]).length)?null:S.songs.filter(s=>!s.pcDe&&!s._pc&&(+((s.info||{}).status)||0)<3&&beatDe(s)&&(s.sheets||[]).some(h=>(h.text||"").split("\n").filter(q=>q.trim()&&!isTag(q.trim())).length>=4)).sort((a,b)=>(b.updated||0)-(a.updated||0))[0];
 window.primSigue=()=>{const q=S.prim||{},s=de();if(!apto()||q.x&&Date.now()-q.x<2592e5)return"";const p=s&&!q.f?paso(s):1;
- if(p>1)return aviso("prim",s.id,s.title,x("q"+p),x("sg"));const v=sinVoz();return v?aviso("primvoz",v.id,v.title||t("untitled"),x("qv"),t("rec")):""};
+ if(p>1)return aviso("prim",s.id,s.title,p===4?xv("q4"):x("q"+p),x("sg"));const v=sinVoz();return v?aviso("primvoz",v.id,v.title||t("untitled"),x("qv"),t("rec")):""};
 window.primNom=()=>apto()?x("t"):"";
 let esp=0;window.primEspera=()=>esp>0;
 const w0=welEnd;welEnd=function(done){const v=!!WLC;w0.apply(this,arguments);if(!v||!done||S.songs.length)return;clearInterval(esp);let n=0;

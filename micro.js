@@ -7,7 +7,7 @@
 const P={
  t:["Micrófono","Microphone","麦克风","الميكروفون","Mikrofon","Micro"],
  d:["Con cuál quieres grabar","Which one to record with","选择录音用的麦克风","أيّها تريد التسجيل به","Yang mana untuk merekam","Lequel utiliser pour enregistrer"],
- auto:["Automático","Automatic","自动","تلقائي","Otomatis","Automatique"],
+ auto:["Automático","Automatic","自动","تلقائي","Otomatis","Auto"],
  autoD:["El USB si hay uno; si no, el integrado. Nunca el Bluetooth.","USB if there is one; otherwise built-in. Never Bluetooth.","有 USB 用 USB，否则用内置，绝不用蓝牙。","USB إن وُجد، وإلا المدمج. لا بلوتوث أبدًا.","USB jika ada; jika tidak, bawaan. Tidak pernah Bluetooth.","L’USB s’il y en a un ; sinon l’intégré. Jamais le Bluetooth."],
  int:["Integrado","Built-in","内置","المدمج","Bawaan","Intégré"],
  intD:["El de este dispositivo","The one in this device","本设备自带","الموجود في هذا الجهاز","Milik perangkat ini","Celui de cet appareil"],
@@ -85,7 +85,9 @@ function dibuja(){const c=Z.c;if(!c||!c.isConnected)return;const g=Z.g||(Z.g=c.g
  g.globalCompositeOperation="source-over";g.globalAlpha=1;g.clearRect(0,0,FW,FH);if(G)pon(G,false,1);else if(F)pon(F,true,1);else return;
  if(F&&Z.lv>.01&&(GL||L)){g.globalCompositeOperation="lighter";G&&GL?pon(GL,false,Z.lv):pon(L||GL,!!L,Z.lv);
   /* la luz no debe pintar fuera de la silueta */g.globalCompositeOperation="destination-in";g.globalAlpha=1;g.drawImage(F,0,0)}
- g.globalAlpha=1;const h=c.parentElement.previousElementSibling;if(h){/* la luz llega a la tarjeta y, al inclinar, la pared del fondo se desplaza menos que el micro */const[s,l]=h.children;l.style.opacity=Math.min(1,Z.lv).toFixed(3);s.style.transform=l.style.transform=`translateX(${(-Z.gx*7).toFixed(2)}px)`}c.style.transform=`translateY(${(2+Z.gy*2).toFixed(2)}px)`}
+ /* el arco de luz de detrás roza los cantos del micro: cálido, siguiendo la cúpula y luego los lados */
+ g.globalCompositeOperation="source-atop";g.globalAlpha=1;for(const[q,a]of[[g.createRadialGradient(180,183,118,180,183,178),[0,0,360,183]],[g.createLinearGradient(0,0,360,0),[0,183,360,FH]]]){const L=a[1]>0,p=L?[[.03,.3],[.048,.09],[.1,0],[.9,0],[.952,.09],[.97,.3]]:[[0,0],[.55,0],[.8,.09],[.93,.3]];for(const[u,o]of p)q.addColorStop(u,`rgba(255,172,96,${o})`);g.fillStyle=q;g.fillRect(...a)}
+ g.globalCompositeOperation="source-over";const h=c.closest(".mcbt").querySelector(".mcpa");if(h){/* la luz llega a la tarjeta y, al inclinar, la pared del fondo se desplaza menos que el micro */const[s,l]=h.children;l.style.opacity=Math.min(1,Z.lv).toFixed(3);s.style.transform=l.style.transform=`translateX(${(-Z.gx*7).toFixed(2)}px)`}c.style.transform=`translateY(${(2+Z.gy*2).toFixed(2)}px)`}
 function late(){Z.raf=0;const b=TK.rec||M.st?.2:TK.cd?.12:0,to=Math.max(b,TK.rec||M.st?b+Z.to*.8:0),d=to-Z.lv;Z.to*=.9;Z.lv=Math.abs(d)<.004?to:Z.lv+d*(d>0?.42:.13);dibuja();if((b||Z.lv>.004)&&Z.c&&Z.c.isConnected&&!document.hidden)Z.raf=requestAnimationFrame(late)}
 const anda=()=>{if(!Z.raf)Z.raf=requestAnimationFrame(late)};
 window.micLuz=v=>{if(v>Z.to)Z.to=v;anda()};
@@ -93,7 +95,7 @@ window.micGiro=(x,y)=>{Z.gx=x;Z.gy=y;if(Z.c&&Z.c.isConnected&&!Z.raf)dibuja()};
 /* el lienzo es siempre el mismo: la hoja se vuelve a escribir a menudo y así no parpadea ni vuelve a subir */
 window.micMonta=m=>{const h=m.querySelector(".mcbt");if(!h){Z.ya="";return}if(!Z.c){const c=Z.c=document.createElement("canvas");c.width=FW;c.height=FH;c.setAttribute("aria-hidden","true")}
  h.lastElementChild.append(Z.c);foto("frente");foto("luz");if(!Z.ya&&!matchMedia("(prefers-reduced-motion:reduce)").matches)h.classList.add("sube");Z.ya=1;dibuja();anda()};
-window.micBoton=(on,tx)=>`<div class="mcbt" role="button" tabindex="0" data-a="rec" aria-label="${tx}" aria-pressed="${on}"><div class="mcpa" aria-hidden="true"><i></i><i></i></div><div></div></div>`;
+window.micBoton=(on,tx)=>`<div class="mcbt" role="button" tabindex="0" data-a="rec" aria-label="${tx}" aria-pressed="${on}"><div class="mcpa" aria-hidden="true"><i></i><i></i></div><div class="lzar" aria-hidden="true"><i></i></div><div></div></div>`;
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("mcbt")){e.preventDefault();e.target.click()}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Z.c&&Z.c.isConnected)anda()});
 window.micSon=()=>swR("mixpm",MIX().pm?0:1,x("son"),x("sonD"),!!MIX().pm);

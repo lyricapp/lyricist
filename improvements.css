@@ -6162,9 +6162,9 @@ html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) .mzt .mzm{positio
 /* espacio */
 .mze{position:relative;flex:1 1 200px;min-height:200px;overflow:hidden;border-radius:14px;background:#0b0908 url(tex-mesasuelo-v1.webp) 50% 100%/cover no-repeat;box-shadow:0 1px 0 rgba(255,222,180,.24);touch-action:none}
 .mze::after{content:"";position:absolute;inset:0;border-radius:14px;box-shadow:inset 0 3px 9px #000,inset 0 0 0 1px rgba(0,0,0,.8);pointer-events:none}
-.mzor{position:absolute;left:calc(44px + (100% - 88px)*(var(--x) + 1)/2);top:calc(40px + (100% - 104px)*var(--y));width:88px;margin:-36px 0 0 -44px;display:grid;justify-items:center;gap:2px;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.mzor .mzx{position:relative;width:72px;height:72px}.mzor b{position:relative;font-size:.8rem;line-height:1.2;color:#f3e3cf;font-weight:650;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 3px #000}
-.mzor>i:first-child{position:absolute;left:50%;top:36px;width:116px;height:116px;margin:-58px;border-radius:50%;opacity:.12;background:radial-gradient(circle,var(--c),transparent 66%);pointer-events:none}
+.mzor{--q:58px;--t:34px;--v:90px;position:absolute;left:calc(44px + (100% - 88px)*(var(--x) + 1)/2);top:calc(var(--t) + (100% - var(--v))*var(--y));width:88px;margin:calc(var(--q)/-2) 0 0 -44px;display:grid;justify-items:center;gap:2px;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.mzor .mzx{position:relative;width:var(--q);height:var(--q)}.mzor b{position:relative;font-size:.8rem;line-height:1.2;color:#f3e3cf;font-weight:650;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 3px #000}
+.mzor>i:first-child{position:absolute;left:50%;top:calc(var(--q)/2);width:calc(var(--q)*1.65);aspect-ratio:1;translate:-50% -50%;border-radius:50%;opacity:.12;background:radial-gradient(circle,var(--c),transparent 66%);pointer-events:none}
 .mzor.off :is(.mzx,b){opacity:.4}.mzor.mv{cursor:grabbing;z-index:2}
 .mzor:focus-visible{outline:2px solid #ffcf96;outline-offset:2px;border-radius:8px}
 /* mandos */
@@ -6181,7 +6181,6 @@ html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) .mzh :is(.pill,.i
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) .mzyl .mzg{flex:none;width:104px;height:96px;margin:0;padding:8px;display:grid;place-content:center;justify-items:center;gap:6px;border-radius:11px;font-size:.84rem;line-height:1.2;text-align:center}
 .mzd{position:relative;flex:none;width:128px;height:96px}.mzd>.mzr{position:absolute;inset:0;cursor:pointer}.mzd b,.mzd small{position:absolute;left:11px;right:11px;font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff3e4;text-shadow:0 1px 2px rgba(0,0,0,.85)}.mzd b{top:9px}.mzd small{bottom:10px;right:50px}
 .mzd .ib.ib{position:absolute;right:6px;bottom:6px;margin:0}
-@media (max-height:480px){.mzf .hn:not(.mzst){display:none}.mzf{padding-top:6px}.mzor{top:calc(30px + (100% - 64px)*var(--y));margin-top:-24px}.mzor .mzx{width:48px;height:48px}.mzor b{position:absolute;top:16px;left:72px;max-width:none}.mzor>i:first-child{top:24px;width:80px;height:80px;margin:-40px}}
 
 /* ---------- El micrófono: con cuál se graba (micro.js) ---------- */
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .cab .mich.mich{all:unset;box-sizing:border-box;-webkit-tap-highlight-color:transparent;cursor:pointer;display:flex;align-items:center;gap:7px;min-width:0;max-width:100%;min-height:44px;padding-inline:2px 8px;justify-self:start;color:var(--fg);font-size:.86rem;line-height:1.2}
@@ -6232,3 +6231,112 @@ html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e
 @media (orientation:landscape) and (min-width:560px) and (max-width:860px) and (max-height:520px){.bt.n2 .knb{display:none}.bt.n3 .mt led-t{--ld:1px}
  .bt.n1 .rkb .scr:has(.mt){display:flex;height:40px;padding-block:4px 5px}.bt.n1 .scr:has(.mt) .lcd{height:11px}.bt.n1 .scr:has(.mt) .lcdt{font-size:.62rem}.bt.n1 .scr:has(.mt) .vu{height:4px;-webkit-mask:radial-gradient(circle,#000 .68px,transparent .95px) 0 0/2px 2px;mask:radial-gradient(circle,#000 .68px,transparent .95px) 0 0/2px 2px}.bt.n1 .mt{height:13px;justify-content:space-between}
  .bt.n1 .mt led-t{--ld:1.3334px;--lg:.24}}
+
+/* ===== La mesa, segunda vuelta: todo en su sitio =====
+   Nada cambia de alto al tocar: la pantalla crece, los mandos y el transporte miden siempre lo mismo en cada vista. */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mzh{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.mzes{position:relative;flex:1 1 120px;min-height:96px;overflow:hidden;border-radius:0 0 14px 14px;box-shadow:0 1px 0 rgba(255,222,180,.24)}
+.mzes>.mzs{position:absolute;inset:0;box-shadow:none;touch-action:pan-y}
+.mzf>.hn{display:grid;place-content:center;height:2.7em;overflow:hidden;color:#f3e3cf}
+.mza .pill{height:44px;margin:0}.mzw{height:48px}.mzw .pill,.mzw .ib{margin:0}
+body #modal>.sheet.cab.cab>.mzh.pie{flex:none;margin:0}
+.mzf{position:relative}
+.mzy{position:absolute;inset:6px -4px -4px;z-index:6;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;padding:4px 8px;border-radius:14px;background:linear-gradient(180deg,#1e120b,#0e0805);box-shadow:inset 0 1px 0 rgba(255,222,180,.3),0 2px 8px rgba(0,0,0,.5)}
+.mzy .mzyt{margin:0 0 4px}
+.mzyl{touch-action:pan-x}
+/* el escenario */
+.mze>em{position:absolute;top:9px;font:650 .72rem/1 inherit;font-style:normal;color:#f3e3cf;opacity:.5}.mze>em:first-child{left:13px}.mze>em+em{right:13px}
+.mzor>u{position:absolute;left:50%;top:calc(var(--q)/2);width:var(--q);height:var(--q);margin:calc(var(--q)/-2);border-radius:50%;scale:calc(1.06 + var(--w)*.42) calc(1.06 + var(--w)*.1);opacity:calc(var(--w)*.8);box-shadow:inset 0 0 0 1px var(--c);pointer-events:none}
+.mzor.sel b{color:var(--c)}.mzor.sel b::after{content:"";display:block;width:14px;height:2px;margin:3px auto 0;border-radius:2px;background:var(--c)}
+.mze.va .mzor{transition:left .36s var(--ease),top .36s var(--ease)}
+.mzor[data-l="3"] b{position:absolute;top:calc(var(--q)/2);translate:0 -50%;font-size:.68rem;max-width:calc(var(--q) - 8px)}.mzor[data-l="3"].sel b::after{margin-top:2px;margin-bottom:-4px}
+/* teclas y mandos del canal */
+.mzch{--c:#ffc27a;--kb:60px;display:grid;gap:10px}
+.mztl{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(4,minmax(0,1fr));gap:6px}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .mzch .mztk.mztk{all:unset;box-sizing:border-box;display:grid;grid-template-rows:10px auto;justify-items:center;align-content:center;gap:4px;min-width:0;height:44px;padding:0 2px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;color:#e9dccb;border-radius:9px;background:linear-gradient(180deg,#2b2623,#171312 62%,#100d0c);box-shadow:inset 0 1px 0 rgba(255,236,214,.24),inset 0 -2px 1px rgba(0,0,0,.6),0 2px 4px rgba(0,0,0,.55),0 0 0 1px rgba(8,4,2,.75)}
+.mztk>i:first-child:not(.mzx){width:14px;height:3px;border-radius:2px;margin-top:4px;background:#0a0706;box-shadow:inset 0 1px 1px #000,0 .5px 0 rgba(255,236,214,.2);transition:background .16s,box-shadow .16s}
+.mztk svg{width:12px;height:12px;opacity:.8}
+.mztk span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.72rem;line-height:1.2;font-weight:620}
+.mztk.on>i:first-child{background:#ffc27a;box-shadow:0 0 7px 1px rgba(255,170,84,.75)}
+.mztk[data-a=mzmu].on>i:first-child{background:#ff6f55;box-shadow:0 0 7px 1px rgba(255,84,58,.75)}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .mzch .mztk.on{color:#fff0dc}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .mzch .mztk.mzcn.mzcn{color:var(--c)}
+.mzcn.mzcn span{font-weight:700}.mzcn.mzcn .mzx{width:15px;height:15px;margin-top:-4px}.mzbk.mzbk.mzbk{display:none!important}
+@media (max-width:400px){html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) .mzc .mzl{flex-direction:column;gap:2px;font-size:.76rem}.mzl .mzx{width:15px;height:15px}.mzl span{max-width:100%}.mztk span{font-size:.68rem}
+ .mzgr .seg2 button{flex:1 1 auto!important;font-size:.84rem;white-space:nowrap;padding-inline:4px!important}}
+.mztk:active{translate:0 1px}
+:is(.mztk,.mzk1):focus-visible{outline:2px solid #ffcf96!important;outline-offset:2px;border-radius:10px}
+.mzks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px 4px}
+.mzk1{display:grid;justify-items:center;gap:3px;min-width:0;cursor:ns-resize;touch-action:none;outline:none}
+/* mando torneado: 48 fotos en 3D, una por posición. La luz corre por su canal */
+.mzkb{position:relative;display:block;width:var(--kb);height:var(--kb);background:url(tex-mesamando-v1.webp) 0 0/800% 600% no-repeat;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+.mzkb svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.mzkb path{fill:none;stroke:var(--c);stroke-width:3;stroke-linecap:round;stroke-dasharray:0 270}
+.mzkb path:first-child{stroke-width:9;opacity:.2}
+.mzk1 b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.74rem;line-height:1.25;font-weight:620;color:#f3e3cf}
+.mzk1.no{opacity:.34;pointer-events:none}
+@media (max-height:800px){.mzch{--kb:50px;gap:8px}.mzks{gap:6px 4px}}
+/* pantallas bajas: los ocho mandos van en dos bancos de cuatro, y el escenario conserva su sitio */
+@media (max-height:700px) and (orientation:portrait){.mzch{--kb:46px;gap:7px}.mzk1{gap:1px}.mzks{grid-template-columns:repeat(4,minmax(0,1fr)) 30px;align-items:center}
+ .mzks>.mzk1:nth-child(n+5),.mzch.b2 .mzk1:nth-child(-n+4){display:none}.mzch.b2 .mzk1:nth-child(n+5){display:grid}
+ html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .mzch .mztk.mzbk.mzbk.mzbk{display:grid!important;grid-template-rows:auto;padding:0;height:46px}.mzbk.mzbk svg{width:16px;height:16px;transition:rotate .2s var(--ease)}.b2 .mzbk svg{rotate:180deg}
+ .mzf>.hn{display:none}.mze.mze{min-height:96px}.mzy{inset:auto -4px -4px;height:144px}
+ .mzor{--q:40px;--t:24px;--v:64px}.mzor b{font-size:.72rem}}
+/* sonido: grupos ordenados que se desplazan; el transporte no se mueve */
+body #modal>.sheet.cab.cab>.mzgr{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:12px;padding:2px 2px 18px;-webkit-mask:linear-gradient(#000 calc(100% - 18px),transparent);mask:linear-gradient(#000 calc(100% - 18px),transparent)}.mzgr::-webkit-scrollbar{display:none}
+.mzgr>section{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0;padding:14px;border-radius:18px;background:color-mix(in srgb,var(--fg) 5%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fg) 9%,transparent)}
+.mzgr h4{margin:0;font-size:.95rem;font-weight:680}.mzgr>section>*{margin-block:0!important}.mzgr .hn{margin:0}
+.mzgr .seg2{display:flex}.mzgr .seg2 button{flex:1;text-align:center;padding-inline:6px}.mzgr .clf.clf{margin:0}
+.gbq.no{opacity:.4}
+/* faders: ranura negra y tapa mate con su línea de latón */
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) #modal .cab.cab .mixr input[type=range]:not([data-tr]){-webkit-appearance:none;appearance:none;height:44px;margin:0;background:none!important;box-shadow:none!important;border:0}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) #modal .cab.cab .mixr input[type=range]:not([data-tr])::-webkit-slider-runnable-track{-webkit-appearance:none;height:8px;border-radius:4px;background:linear-gradient(180deg,#000,#14100e)!important;box-shadow:inset 0 1px 3px #000,0 1px 0 rgba(255,232,204,.34),0 0 0 1px rgba(0,0,0,.35)!important}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) #modal .cab.cab .mixr input[type=range]:not([data-tr])::-webkit-slider-thumb{-webkit-appearance:none;width:25px;height:40px;margin-top:-16px;border:0!important;border-radius:3px;background:url(tex-mesafader-v1.webp) 0 0/100% 100% no-repeat!important;box-shadow:0 5px 8px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.5)!important}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) #modal .cab.cab .mixr input[type=range]:not([data-tr])::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(180deg,#000,#14100e)!important}
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) #modal .cab.cab .mixr input[type=range]:not([data-tr])::-moz-range-thumb{width:25px;height:40px;border:0!important;border-radius:3px;background:url(tex-mesafader-v1.webp) 0 0/100% 100% no-repeat!important}
+/* tumbada: escenario a un lado y mandos al otro; en Tiempo, los botones y el transporte en una sola línea */
+@media (max-height:480px) and (min-width:560px){
+ .mzh[data-v=e]{display:grid!important;grid-template-columns:minmax(0,1fr) 312px;gap:10px}.mzh[data-v=e] .mzf{padding-top:0;align-content:space-between}.mzh[data-v=e] .mze{min-height:0}
+ .mzch{--kb:46px;gap:7px}.mzks{gap:5px 4px}.mzor{--q:42px;--t:26px;--v:68px}.mzor b{font-size:.72rem}
+ .mzh[data-v=t] .mzf{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center;padding-top:8px}.mzf>.hn{display:none}.mzh[data-v=t] .mza .pill{padding-inline:6px}.mzh[data-v=t] .mza .pill svg{display:none}
+ .mzy{inset:auto -4px -4px;height:144px}
+}
+
+/* ---------- entrada a la cabina: tecla negra con el logo embutido y led verde de estudio ---------- */
+html:root .bt .rkt .sok.sok.sok{width:38px;height:38px}html:root .bt .rkt .sok.sok .i{display:none}
+html:root .bt .rkt .sok.sok.sok::before,html:root .bt .rkt .sok.sok.sok::after{content:"";position:absolute;inset:-15%;z-index:0;background:url(tex-grabacuerpo-v1.webp) 0 0/100% 100% no-repeat;pointer-events:none}
+html:root .bt .rkt .sok.sok.sok::after{background-image:url(tex-grabaluz-v1.webp);animation:ledv 5.6s linear infinite}
+/* centelleo de un led de verdad: respira y, de vez en cuando, dos destellos cortos */
+@keyframes ledv{0%,100%{opacity:.62}14%{opacity:1}30%{opacity:.66}44%{opacity:1}46%{opacity:.5}48%{opacity:1}51%{opacity:.56}54%{opacity:1}70%{opacity:.64}86%{opacity:.96}}
+@media (prefers-reduced-motion:reduce){html:root .bt .rkt .sok.sok.sok::after{animation:none}}
+
+/* ===== Luz de estudio: arco doble de tubo opalino en la pared del micro, y el mismo, más grande, sobre la letra del Atril =====
+   Pieza y luz salen de la misma escena 3D (la luz va como máscara, y su color lo pone cada tema): el tubo de dentro
+   es siempre cálido y el de fuera lleva el tono del tema. Muy tenue, quieta, y nunca encima de lo que se lee. */
+.sheet.cab,#atril{--l1:#ff9b48;--l2:#ff6b3a;--lo:.8}
+html[data-theme=gray] :is(.sheet.cab,#atril){--l1:#ffb877;--l2:#8fb0ea;--lo:.78}
+html[data-theme=light] :is(.sheet.cab,#atril){--l1:#ffc58a;--l2:#ffa27c;--lo:.84}
+html:root[data-theme=light] #atril{--l1:#ff9d43;--l2:#ff7a58;--lo:.9}
+.lzar{pointer-events:none;opacity:.88}.sheet.cab.cab{isolation:isolate}
+.mcbt>:is(.mcpa,.lzar){z-index:-1}.mcbt>.lzar{inset:calc(var(--mw)*-.633) -100% 0;overflow:hidden}
+.lzar::before,.lzar i{content:"";position:absolute;left:0;top:0;width:100%;aspect-ratio:var(--la,1080/825);background:url(./tex-arcohoja-v1.webp) 0 0/100% 100% no-repeat}
+.lzar i{--g:var(--l2) calc(50% - var(--r2)),var(--l1) calc(50% - var(--r1)) calc(50% + var(--r1)),var(--l2) calc(50% + var(--r2));--r1:calc(var(--mw)*.578);--r2:calc(var(--mw)*.61);
+ background:radial-gradient(circle at 50% 100%,var(--l1) var(--r1),var(--l2) var(--r2)) 0 0/100% 49.85% no-repeat,linear-gradient(90deg,var(--g)) 0 100%/100% 50.3% no-repeat;-webkit-mask:var(--lm,url(./tex-arcohojaluz-v1.webp)) 0 0/100% 100% no-repeat;mask:var(--lm,url(./tex-arcohojaluz-v1.webp)) 0 0/100% 100% no-repeat;opacity:var(--lo)}
+/* toda la hoja queda bañada por ese mismo color: abajo el cálido, arriba el del tema. No cambia al pasar de una parte a otra */
+html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #modal>.sheet.cab.cab{background:radial-gradient(95% 44% at 50% 102%,color-mix(in srgb,var(--l1) 20%,transparent),transparent),radial-gradient(80% 34% at 100% -2%,color-mix(in srgb,var(--l2) 17%,transparent),transparent),radial-gradient(80% 34% at 0 -2%,color-mix(in srgb,var(--l1) 12%,transparent),transparent),var(--mat)!important}
+/* en el Atril corona la letra por arriba. Los extremos se deshacen y los versos ya cantados se apagan antes de llegar al tubo */
+#atril{--aw:min(100vw,460px);--at:calc(env(safe-area-inset-top,0px) + 8px - var(--aw)*.205)}
+#atril>.lzar{--la:430/330;--lm:url(./tex-arcopieluz-v1.webp);position:absolute;z-index:0;left:50%;top:var(--at);width:var(--aw);aspect-ratio:var(--la);translate:-50% 0;transition:opacity .28s ease}
+#atril>.lzar::before{background-image:url(./tex-arcopie-v1.webp)}
+#atril>.lzar i{background:radial-gradient(circle at 50% 79.4%,var(--l1) calc(var(--aw)*.383),var(--l2) calc(var(--aw)*.390))}
+#atril .ats{--m0:calc(var(--aw)*.41);--m1:calc(var(--aw)*.6);--mb:#000 calc(100% - 190px - env(safe-area-inset-bottom,0px)),#0000 calc(100% - 82px - env(safe-area-inset-bottom,0px));--am0:linear-gradient(#0000 calc(var(--at) + var(--m0)),#000 calc(var(--at) + var(--m1)),var(--mb));-webkit-mask-image:var(--am0);mask-image:var(--am0)}
+#atril.pi>.lzar{opacity:0}
+@media (orientation:landscape){#atril{--aw:min(100vw - 130px,800px);--at:calc(env(safe-area-inset-top,0px) + 12px - var(--aw)*.0575)}#atril .ats{--m0:calc(var(--aw)*.10 + 58px);--m1:calc(var(--aw)*.10 + 92px);--mb:#000 74%,#0000}
+ #atril>.lzar{--la:800/300;--lm:url(./tex-arcotumbluz-v1.webp);left:calc(50% + 40px)}#atril[dir=rtl]>.lzar{left:calc(50% - 40px)}
+ #atril>.lzar::before{background-image:url(./tex-arcotumb-v1.webp)}
+ #atril>.lzar i{background:radial-gradient(circle at 50% 186.7%,var(--l1) calc(var(--aw)*.630),var(--l2) calc(var(--aw)*.633))}}
+@media (prefers-reduced-motion:reduce){#atril>.lzar{transition:none}}
+/* el nombre del micrófono deja sitio al tubo */
+html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .cab .zkb .mich.mich{padding-inline:2px 21px}
+@media (max-height:760px),(max-width:400px){html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .cab .zkb .mich.mich{gap:5px;padding-inline:0 15px;font-size:.78rem}}

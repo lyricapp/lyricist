@@ -3468,7 +3468,7 @@ function modal(){
 (function(){let sh=null,x0=0,y0=0,dy=0,on=false,v=0,py=0,pt=0;
 const scrolled=(t,s)=>{for(let n=t;n;n=n.parentElement){if(n.scrollTop>0)return true;if(n===s)break}return false};
 document.addEventListener("touchstart",e=>{sh=null;on=false;if(e.touches.length!==1||!e.target.closest)return;
-  const s=e.target.closest("#modal .sheet,.ovc.in:not(#wn,#inst,#vup,#svf)");if(!s||e.target.closest("canvas,input,textarea,select,.lyr")||(s.matches(".ovc")&&!s.querySelector(".ovh .ib")))return;
+  const s=e.target.closest("#modal .sheet,.ovc.in:not(#wn,#inst,#vup,#svf)");if(!s||e.target.closest("canvas,input,textarea,select,.lyr,.mzh")||(s.matches(".ovc")&&!s.querySelector(".ovh .ib")))return;
   sh=s;x0=e.touches[0].clientX;y0=py=e.touches[0].clientY;pt=e.timeStamp;dy=v=0},{passive:true});
 document.addEventListener("touchmove",e=>{if(!sh||e.touches.length!==1)return;const y=e.touches[0].clientY;dy=y-y0;
   if(!on){if(Math.abs(e.touches[0].clientX-x0)>Math.max(8,Math.abs(dy))||dy<-6||scrolled(e.target,sh)){sh=null;return}if(dy<=6)return;on=true;y0+=6;dy-=6}
@@ -12380,14 +12380,14 @@ async function mqMix(k,ok,o){
   const vs=Math.min(...VV.map(v=>v.vs)),ve=Math.max(...VV.map(v=>v.ve)),lp=!!bb&&ve>bd+.3&&(k.loop===true||(k.loop==null&&ve>bd+3)),end=lp||ve>bd?ve+(lp?1.5:.3)+cola:bd;
   const cut=o.part==="cut"&&!!bb,a=cut?Math.max(0,vs-2):0,z=cut?Math.min(end,ve+2.5+cola):end,n=Math.max(1,Math.ceil((z-a)*sr));
   const so=o.solo,uno=typeof so==="number",oc=new OfflineAudioContext(uno?1:2,n,sr),vg=oc.createGain(),ma=oc.createGain(),q=mx.bal;ma.connect(oc.destination);if(so!=="amb")vg.connect(ma);vg.gain.value=(q<.5?q*2:1+(q-.5)*2)*(bb?await vozAltura(o.beat,bb,mx.f,VV[0].b):1);if(!ok())return null;
-  const env=oc.createGain();env.gain.value=vg.gain.value;
-  if(bb&&(!so&&so!==0||so==="beat")){const b=oc.createBufferSource(),bg=oc.createGain(),[x,y,w]=eqNodes(oc),hs=mx.hu&&window.beatSitio&&beatSitio(oc);if(hs)hs.pon(VV.flatMap(v=>{const c=v.c||tkVoz(v.k),c0=v.c?v.c.a:0,c1=v.c?v.c.z:v.b.duration;return c.v<.2?[]:vozRatos(v.b).filter(r=>r[1]>c0&&r[0]<c1).map(r=>[v.vs+Math.max(r[0],c0)-c0-a,v.vs+Math.min(r[1],c1)-c0-a])}),0);b.buffer=bb;b.loop=lp;b.playbackRate.value=R;b.connect(x);x.connect(y);y.connect(w);w.connect(bg);if(hs){bg.connect(hs.in);hs.out.connect(ma)}else bg.connect(ma);bg.gain.value=q>.5?(1-q)*2:1;b.start(0,(a*R)%bb.duration)}
+  const env=oc.createGain(),en2=oc.createGain(),KL=new Map();env.gain.value=en2.gain.value=vg.gain.value;
+  if(bb&&(!so&&so!==0||so==="beat")){const b=oc.createBufferSource(),bg=oc.createGain(),[x,y,w]=eqNodes(oc),hs=mx.hu&&window.beatSitio&&beatSitio(oc);if(hs)hs.pon(VV.flatMap(v=>{const c=v.c||tkVoz(v.k),c0=v.c?v.c.a:0,c1=v.c?v.c.z:v.b.duration;return c.v<.2?[]:vozRatos(v.b).filter(r=>r[1]>c0&&r[0]<c1).map(r=>[v.vs+Math.max(r[0],c0)-c0-a,v.vs+Math.min(r[1],c1)-c0-a])}),0);b.buffer=bb;b.loop=lp;b.playbackRate.value=R;b.connect(x);x.connect(y);y.connect(w);w.connect(bg);let bo=bg;if(o.bd){const B=mzBeat(oc);B.pon(o.bd,1);bg.connect(B.i);bo=B.o}if(hs){bo.connect(hs.in);hs.out.connect(ma)}else bo.connect(ma);bg.gain.value=o.bd&&o.bd.m?0:q>.5?(1-q)*2:1;b.start(0,(a*R)%bb.duration)}
   for(const v of VV){if(so==="beat"||uno&&VV[so]!==v)continue;const s=oc.createBufferSource(),g=oc.createGain(),at=Math.max(0,v.vs-a),c0=v.c?v.c.a:0,from=c0+Math.max(0,a-v.vs),c=v.c||tkVoz(v.k);s.buffer=v.b;g.gain.value=c.v;
     const pu=mx.f===2?(await mqGate(v.b)).map(([t,o])=>[Math.max(0,t-from)+at,o]):null;if(!ok())return null;
-    if(v.c){/* cada bloque entra y sale en 8 ms, sin chasquidos */const e=oc.createGain(),L=v.c.z-from;s.connect(e);const F=Math.min(.008,L/3);e.gain.setValueAtTime(0,at);e.gain.linearRampToValueAtTime(1,at+F);e.gain.setValueAtTime(1,at+L-F);e.gain.linearRampToValueAtTime(0,at+L);(mx.f?vchain(e,mx.f,oc,pu).out:e).connect(g);let w=g;if(oc.createStereoPanner){w=oc.createStereoPanner();g.channelCount=1;g.channelCountMode="explicit";w.pan.value=c.p;g.gain.value=c.v*1.4142;g.connect(w)}const h=oc.createGain();h.gain.value=c.h;w.connect(vg);w.connect(h);h.connect(env);if(L>0)s.start(at,from,L);continue}
+    if(v.c){/* cada bloque entra y sale en 8 ms, sin chasquidos */const e=oc.createGain(),L=v.c.z-from;s.connect(e);const F=Math.min(.008,L/3);e.gain.setValueAtTime(0,at);e.gain.linearRampToValueAtTime(1,at+F);e.gain.setValueAtTime(1,at+L-F);e.gain.linearRampToValueAtTime(0,at+L);/* el mismo canal que suena en vivo (mesa.js) */let K=KL.get(c.n);if(!K){K=mzCanal(oc);K.pon(c.d,1);K.o.connect(vg);K.h.connect(env);K.k.connect(en2);KL.set(c.n,K)}(mx.f?vchain(e,mx.f,oc,pu).out:e).connect(K.i);if(L>0)s.start(at,from,L);continue}
     (mx.f?vchain(s,mx.f,oc,pu).out:s).connect(g);tkLado(oc,g,uno?0:c.p).connect(vg);if(from<v.b.duration)s.start(at,from)}
   if(mx.rv&&!uno&&so!=="beat"){const l=S.lib.find(x=>x.id===o.beat),r=rvBus(oc,mx.rv,mx.rq,(l&&+l.bpm||0)*R);(o.arr?env:vg).connect(r.in);r.out.connect(ma)}
-  if(mx.ec&&!uno&&so!=="beat"){const r=ecoBus(oc,mx.ec,(lb&&+lb.bpm||0)*R);(o.arr?env:vg).connect(r.in);r.out.connect(ma)}
+  if(mx.ec&&!uno&&so!=="beat"){const r=ecoBus(oc,mx.ec,(lb&&+lb.bpm||0)*R);(o.arr?en2:vg).connect(r.in);r.out.connect(ma)}
   const T=z-a;if(a>0){ma.gain.setValueAtTime(0,0);ma.gain.linearRampToValueAtTime(1,.4)}if(lp||z<bd-.05){const f=Math.min(1.5,T/2);ma.gain.setValueAtTime(1,Math.max(a>0?.4:0,T-f));ma.gain.linearRampToValueAtTime(0,T)}
   const m=await oc.startRendering();if(!ok())return null;
   if(so!=null)return m;

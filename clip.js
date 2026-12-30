@@ -101,7 +101,8 @@ async function crea(){const j=++C.job,ok=()=>j===C.job&&V.modal==="clip";if(C.au
 
 /* ---------- pantalla ---------- */
 const seg=(a,arr,c,al,dis)=>`<div class="seg2" role="group" aria-label="${al}">${arr.map(([v,l])=>`<button class="${v===c?"on":""}" aria-pressed="${v===c}" data-a="${a}" data-v="${v}"${dis?" disabled":""}>${l}</button>`).join("")}</div>`;
-window.clipFila=k=>`<button class="clf" data-a="clip" data-id="${k}"><span class="sm1"><b>${x("bt")}</b><span class="mut">${x("bd")}</span></span>${ic("share")}</button>`;
+/* hacer vídeos: solo con el plan completo */
+window.clipFila=k=>!esPro()?"":`<button class="clf" data-a="clip" data-id="${k}"><span class="sm1"><b>${x("bt")}</b><span class="mut">${x("bd")}</span></span>${ic("share")}</button>`;
 function hoja(m){if(!song()||!C.k){V.modal=false;modal();return}const w=C.ph==="mx",e=C.ph==="en",r=w||e,g=C.L.length;
  m.innerHTML=`<div class="sheet clip"><div class="row" style="justify-content:space-between"><button class="ib" data-a="clipb" aria-label="${t("back")}">${ic("back","flip")}</button><b>${x("t")}</b><button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div>
  <div class="clg"><div class="clv"><canvas id="clc" width="360" height="640" aria-hidden="true"></canvas>${r?"":`<button class="ib" id="clp" data-a="clipo" aria-label="${t("play")||"▶"}">${ic("play")}</button>`}</div>
@@ -115,7 +116,7 @@ window.IDM=Object.assign(window.IDM||{},{clip:hoja});
 const cierra=()=>{if(!C.k)return;C.job++;cancelAnimationFrame(C.raf);suelta();if(C.au){C.au.removeAttribute("src");C.au.load();if(XT===C.au)xEnd();C.au=null}C.k="";C.mix=C.seg=C.tex=C.blob=C.gr=null};
 const md=modal;modal=function(){md.apply(this,arguments);if(V.modal!=="clip"&&V.modal!=="file")cierra();xSync()};
 Object.assign(A,{
- clip:async id=>{const s=song();if(!s||TK.rec||TK.cd)return;const k=(s.takes||[]).find(q=>q.id===id),bs=(s.beats||[]).filter(b=>b&&S.lib.some(l=>l.id===b));if(!k||!bs.length){msg(t("maqNeed"));return}
+ clip:async id=>{const s=song();if(!esPro()||!s||TK.rec||TK.cd)return;const k=(s.takes||[]).find(q=>q.id===id),bs=(s.beats||[]).filter(b=>b&&S.lib.some(l=>l.id===b));if(!k||!bs.length){msg(t("maqNeed"));return}
   const beat=[k.beat,curId,bs[0]].find(b=>bs.includes(b));stopTake();if(playing)pause();cierra();const j=++C.job,ok=()=>j===C.job&&V.modal==="clip",R=k.rate||1,vs=k.off==null?(k.in||0):k.off/R;
   Object.assign(C,{k:k.id,beat,des:0,ph:"mx",i0:0});const z=cabTiempos(beat,vs*R);C.L=z.L;C.T=z.T.map(q=>q/R);
   if(C.L.length){let i=C.T.findIndex(q=>q>=vs-.35);C.i0=i<0?0:i;C.ini=Math.max(0,Math.max(vs,C.T[C.i0])-.6)}else C.ini=Math.max(0,vs-.6);V.modal="clip";modal();
