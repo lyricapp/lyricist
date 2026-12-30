@@ -4223,7 +4223,7 @@ function rsrc(){
 }
 let rhT=0;const rhQ=()=>{clearTimeout(rhT);rhT=setTimeout(rhUpd,120)};
 let TK={rec:null,stream:null,chunks:[],t0:0,off:null,tm:0,bs:false,au:null,url:null,pid:null,pb:false,wb:true,sid:null,dur:0};
-const tkBtn=s=>{const n=(s.takes||[]).length,e=!s.beats.some(b=>S.lib.some(y=>y.id===b));return `<button class="rkm rkt${e?" e1":""}" data-a="takes" aria-label="${n?t("takes")+": "+n:t("rec")}"><i class="sok">${ic("mic")}</i><b${n?"":' class="gr"'}>${n||t("rec")}</b></button>`};
+const tkBtn=s=>{const n=(s.takes||[]).length,e=!s.beats.some(b=>S.lib.some(y=>y.id===b));return `<button class="rkm rkt${e?" e1":""}" data-a="takes" aria-label="${t("rec")}${n?". "+t("takes")+": "+n:""}"><i class="sok">${ic("mic")}</i><span class="scr rcs" aria-hidden="true"><span class="rcl"><i></i><led-t>REC</led-t></span><span class="rcg">${t("rec")}</span>${n?`<led-t class="rcn">${n}</led-t>`:""}</span></button>`};
 function recStop(){
   const r=TK.rec;if(!r)return;clearInterval(TK.tm);TK.dur=(performance.now()-TK.t0)/1000;
   try{if(r.state!=="inactive")r.stop()}catch(e){}
