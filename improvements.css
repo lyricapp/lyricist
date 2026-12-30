@@ -119,9 +119,11 @@ body:not([data-view="home"])::after{
 #splash{z-index:10000!important}
 .spw{z-index:10001!important}
 /* Mientras vuela el logo solo se ve el fondo; el resto aparece cuando aterriza */
-body.intro #app>:not(.hd),body.intro .hd>:not(.hdtop),body.intro .hdtop>:not(h1),body.intro #bar{opacity:0}
-body.intro-out #app>:not(.hd),body.intro-out .hd>:not(.hdtop),body.intro-out .hdtop>:not(h1),body.intro-out #bar{transition:opacity .6s ease}
-body.intro-out #res{transition-delay:.12s}body.intro-out #bar{transition-delay:.2s}
+body.intro #app>:not(.hd),body.intro .hd>:not(.hdtop),body.intro .hdtop>:not(h1){opacity:0}
+/* solo se apagan los botones: la franja de pared de la barra se queda, o las tarjetas asoman por debajo y luego se cortan */
+html:root body.intro:not(#_a):not(#_b):not(#_c) #bar>*{opacity:0!important}
+body.intro-out #app>:not(.hd),body.intro-out .hd>:not(.hdtop),body.intro-out .hdtop>:not(h1){transition:opacity .6s ease}html:root body.intro-out:not(#_a):not(#_b):not(#_c) #bar>*{transition:opacity .6s ease .12s!important}
+body.intro-out #res{transition-delay:.12s}
 
 /* ===================================================================   Barra inferior: Explorar como pestaña y selector de Estudio
    ========================================================================== */
