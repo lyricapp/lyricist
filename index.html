@@ -1880,14 +1880,18 @@ const showExpired=()=>{const w=document.getElementById('gwarn');if(w){w.textCont
 const showRestoreFail=()=>{const w=document.getElementById('gwarn');if(w){w.textContent=T.restoreFail[LI];w.hidden=false}gate.classList.remove('gone');showLogin()};
 const isDefinitiveAuthError=e=>{if(!e)return false;const st=e.status||e.code;const m=String(e.message||e.msg||e.error_description||'').toLowerCase();if(st===400||st===401||st===403)return true;return /invalid_grant|refresh token|already used|invalid refresh|session.*(not found|expired)|user.*not found/.test(m)};
 const enCamino=new Map();
+const pesaEnvio=b=>!b?0:typeof b==='string'?b.length:b instanceof FormData?[...b.values()].reduce((n,v)=>n+(v.size||String(v).length||0),0):b.size||b.byteLength||0;
+const conTope=(u,o,ms)=>{if(o.signal)return fetch(u,o);const ac=new AbortController(),k=setTimeout(()=>ac.abort(new TypeError("Failed to fetch")),ms+pesaEnvio(o.body)/4);return fetch(u,Object.assign({},o,{signal:ac.signal})).finally(()=>clearTimeout(k))};
+window.conTope=conTope;
 const pideUna=(u,o)=>{
   o=o||{};const url=typeof u==='string'?u:u&&u.url||String(u),m=String(o.method||'GET').toUpperCase();
-  if(m==='HEAD')return fetch(u,o);
-  if(m!=='GET'){enCamino.clear();return fetch(u,o).finally(()=>enCamino.clear())}
-  if(typeof u!=='string'||o.signal||url.indexOf(SUPABASE_URL+'/rest/v1/')!==0)return fetch(u,o);
+  const lar=url.indexOf('/functions/v1/')>0?15e4:6e4;
+  if(m==='HEAD')return conTope(u,o,25e3);
+  if(m!=='GET'){enCamino.clear();return conTope(u,o,lar).finally(()=>enCamino.clear())}
+  if(typeof u!=='string'||o.signal||url.indexOf(SUPABASE_URL+'/rest/v1/')!==0)return conTope(u,o,lar);
   const k=url+'\n'+[...new Headers(o.headers)].join('\n'),a=enCamino.get(k);
   if(a&&Date.now()-a.t<2500)return a.p.then(r=>r.clone());
-  const ac=new AbortController(),tope=setTimeout(()=>ac.abort(new TypeError("Failed to fetch")),25e3),x={t:Date.now(),p:fetch(u,Object.assign({},o,{signal:ac.signal})).finally(()=>clearTimeout(tope))},fin=()=>{if(enCamino.get(k)===x)enCamino.delete(k)};enCamino.set(k,x);
+  const x={t:Date.now(),p:conTope(u,o,25e3)},fin=()=>{if(enCamino.get(k)===x)enCamino.delete(k)};enCamino.set(k,x);
   return x.p.then(r=>{fin();return r.clone()},e=>{fin();throw e});
 };
 const sb=window.supabase&&window.supabase.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true},global:{fetch:pideUna}}):null;
@@ -2593,7 +2597,7 @@ async function r2Call(body){
 }
 async function r2Put(area,path,blob){
   const d=await r2Call({action:"sign-put",area,path,size:blob.size,contentType:(blob.type||"audio/mpeg").split(";")[0]});
-  const r=await fetch(d.url,{method:"PUT",headers:{"Content-Type":(blob.type||"audio/mpeg").split(";")[0]},body:blob});
+  const r=await conTope(d.url,{method:"PUT",headers:{"Content-Type":(blob.type||"audio/mpeg").split(";")[0]},body:blob},6e4);
   if(!r.ok)throw new Error("r2put");
 }
 async function r2GetUrl(area,path,preferPlay){
