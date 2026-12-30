@@ -5316,13 +5316,15 @@ html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not
 /* === La máquina: piezas modeladas en 3D === */
 /* Reproductor, barra y rack son un mismo equipo, modelado y fotografiado en 3D (Blender) con la misma luz de estudio: marco de metal
    pulido, nogal y cristal curvado. Van en dos fotos: debajo la madera y el cromo; por delante de los iconos, los reflejos del cristal. Cada foto se corta en nueve partes: las esquinas no se deforman nunca. */
+/* luces del cristal (centro, izquierda, derecha) y corte de cada esquina en puntos de imagen */
+:root{--cbc:url(tex-mqbarluzc-v2.webp);--cbi:url(tex-mqbarluzi-v2.webp);--cbd:url(tex-mqbarluzd-v2.webp);--crc:url(tex-mqrepluzc-v2.webp);--cri:url(tex-mqrepluzi-v2.webp);--crd:url(tex-mqrepluzd-v2.webp);--s120:120;--s136:136;--s56:56;--s96:96}
 :root{--mqrep:url(tex-mqreposc-v2.webp);--mqbar:url(tex-mqbarosc-v2.webp);--mqrack:url(tex-mqrackosc-v2.webp);--tinta:#24110699;--mqsom:2px 5px 7px -2px rgba(0,0,0,.45),6px 14px 20px -9px rgba(0,0,0,.5)}
 :root[data-theme="light"]{--mqrep:url(tex-mqrepcla-v2.webp);--mqbar:url(tex-mqbarcla-v2.webp);--mqrack:url(tex-mqrackcla-v2.webp);--mqsom:1px 2px 3px rgba(66,30,8,.4),4px 9px 14px -6px rgba(66,30,8,.5)}
 :root[data-theme="gray"]{--mqrep:url(tex-mqrepgri-v2.webp);--mqbar:url(tex-mqbargri-v2.webp);--mqrack:url(tex-mqrackgri-v2.webp)}
 /* barra */
 html:root[data-theme] body #bar:not(#_a):not(#_b) .nav{background:none!important;box-shadow:none!important}
 #bar .nclip::before,.lqp::before,.mqluz,.bt::before{content:"";position:absolute;inset:0;box-sizing:border-box;border:solid transparent;pointer-events:none}
-#bar .nclip::before,#bar .mqluz{border-radius:26px;border-width:30px;border-image:var(--mqbar) 120 fill/30px stretch}
+#bar .nclip::before,#bar .mqluz{border-radius:26px;border-width:30px;border-image:var(--mqbar) var(--s120) fill/30px stretch}
 /* La barra es una sola pieza en movimiento y en reposo. Su canto (cromo), su luz y su sombra viven en la propia cápsula, que baja --cap
    px mientras recoge o suelta el reproductor. La madera mide siempre lo mismo y cuelga de abajo: la cápsula la descubre, no la estira */
 #bar .nclip::before{top:auto;height:100px;border-radius:26px;background:linear-gradient(90deg,var(--b1),var(--b2) 45%,var(--b3)) border-box}
@@ -5404,15 +5406,15 @@ html[data-barra="piano"]{--halo3:url("./tex-arolaca-v1.webp");--hun:url("./tex-h
 #player.lqd .lqkeys button{isolation:isolate}
 #player.lqd:not(#_a) .lqkeys button::before{content:"";position:absolute;left:50%;top:50%;z-index:-1;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .6s cubic-bezier(.4,0,.3,1);background:url(tex-mqluz-v1.webp) 0 0/100% 100% no-repeat}
 #player.lqd:not(#_a) .lqkeys button.on::before,#player.lqd.open:not(#_a) #lqmore::before,#player.lqd.playing:not(#_a) #lqplay::before{opacity:1}
-html:root[data-theme] body #bar:not(#_a):not(#_b) .nav::after{border:30px solid transparent;border-image:url(tex-mqbarluzc-v2.webp) 120 fill/30px stretch}
+html:root[data-theme] body #bar:not(#_a):not(#_b) .nav::after{border:30px solid transparent;border-image:var(--cbc) var(--s120) fill/30px stretch}
 html:root[data-theme] body #bar:not(#_a):not(#_b) .nav.nav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* reproductor */
 html:root body #player.lqd:not(.bub):not(#_a):not(#_b):not(#_c){box-shadow:var(--mqsom)!important}
 html:root body:not(.nonav) #player.lqd:not(.bub):not(#_a):not(#_b):not(#_c){box-shadow:2px 4px 5px -2px rgba(0,0,0,.45)!important}
 #player.lqd:not(.bub):not(#_a):not(#_b)::after,#player.lqd:not(.bub):not(#_a)::before{content:none!important}
 /* Safari no pinta la foto de un borde transparente de esquinas rectas: todas las piezas llevan radio, aunque la foto ya sea redonda */
-html:root .lqp.lqp.lqp::after{border-radius:26px;background:none;border:34px solid transparent;border-image:url(tex-mqrepluzc-v2.webp) 136 fill/34px stretch;z-index:4}
-html:root .lqp.lqp.lqp::before,.lqp .mqluz{border-radius:26px;border-width:34px;border-image:var(--mqrep) 136 fill/34px stretch}
+html:root .lqp.lqp.lqp::after{border-radius:26px;background:none;border:34px solid transparent;border-image:var(--crc) var(--s136) fill/34px stretch;z-index:4}
+html:root .lqp.lqp.lqp::before,.lqp .mqluz{border-radius:26px;border-width:34px;border-image:var(--mqrep) var(--s136) fill/34px stretch}
 /* debajo de cada foto queda su color liso: si la foto tarda, la pieza ya está entera */
 html:root .lqp.lqp.lqp::before{border-radius:26px;background:linear-gradient(104deg,var(--q1),var(--q2) 40%,var(--q2) 62%,var(--q4)) border-box;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 /* los iconos flotan dentro del cristal: su sombra cae sobre la madera, algo más abajo, y el reflejo les pasa por delante */
@@ -5422,7 +5424,7 @@ html:root .lqp.lqp.lqp::before{border-radius:26px;background:linear-gradient(104
 #bar:not(#_a) .nav .plus>svg{filter:drop-shadow(1px 2.5px 1.4px rgba(12,4,0,.5))}
 /* rack */
 html:root .bt.bt.bt{background:none;box-shadow:2px 5px 8px -3px rgba(0,0,0,.5);border-radius:14px}
-html:root .bt.bt::before{inset:0;width:auto;height:auto;margin:0;rotate:none;z-index:-1;background:linear-gradient(180deg,var(--rk1),var(--rk2) 55%,var(--rk3)) border-box;box-shadow:none;border-radius:14px;border-width:14px 24px;border-image:var(--mqrack) 56 96 fill/14px 24px stretch}
+html:root .bt.bt::before{inset:0;width:auto;height:auto;margin:0;rotate:none;z-index:-1;background:linear-gradient(180deg,var(--rk1),var(--rk2) 55%,var(--rk3)) border-box;box-shadow:none;border-radius:14px;border-width:14px 24px;border-image:var(--mqrack) var(--s56) var(--s96) fill/14px 24px stretch}
 html:root .bt.bt::after,html:root .bt .rkm.rkm+.rkm::before{content:none}
 html:root .bt .knb.knb::before{inset:calc(6.43px - 21.43%);border-radius:0;background:url(tex-mqmando-v1.webp) 0 0/100% 100% no-repeat;box-shadow:none}
 html:root .bt .knb.knb::after{content:none}
@@ -5440,12 +5442,12 @@ html.mqgiro:root body #player.lqd.lqd:not(.bub):not(#_a):not(#_b):not(#_c):not(#
 html.mqgiro:root body .lqp.lqp.lqp.lqp{border-radius:26px;box-shadow:2px 4px 5px -2px rgba(0,0,0,.45)!important}
 html.mqgiro:root .lqp.lqp.lqp::after,html.mqgiro:root[data-theme] body #bar:not(#_a):not(#_b) .nav::after{content:none!important}
 .mqgiro .lqp,.mqgiro .nav{will-change:transform}
-.lqp .mqluz.mq-c{border-image-source:url(tex-mqrepluzc-v2.webp)}
-.lqp .mqluz.mq-i{border-image-source:url(tex-mqrepluzi-v2.webp)}
-.lqp .mqluz.mq-d{border-image-source:url(tex-mqrepluzd-v2.webp)}
-#bar .mqluz.mq-c{border-image-source:url(tex-mqbarluzc-v2.webp)}
-#bar .mqluz.mq-i{border-image-source:url(tex-mqbarluzi-v2.webp)}
-#bar .mqluz.mq-d{border-image-source:url(tex-mqbarluzd-v2.webp)}
+.lqp .mqluz.mq-c{border-image-source:var(--crc)}
+.lqp .mqluz.mq-i{border-image-source:var(--cri)}
+.lqp .mqluz.mq-d{border-image-source:var(--crd)}
+#bar .mqluz.mq-c{border-image-source:var(--cbc)}
+#bar .mqluz.mq-i{border-image-source:var(--cbi)}
+#bar .mqluz.mq-d{border-image-source:var(--cbd)}
 
 /* Ningún campo se sale de su caja. En el iPhone, los de fecha y hora con aspecto nativo suman el relleno al ancho e ignoran box-sizing:
    se les quita ese aspecto en toda la app y el campo entero obedece a su caja. El alto mínimo evita que se encojan cuando están vacíos. */
@@ -5931,7 +5933,7 @@ html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #atril .atm .atc 
 /* los mandos: la misma pieza de nogal, de pie, en el sitio de la barra */
 #atril .atm{position:absolute;top:8px;inset-inline-start:max(8px,env(safe-area-inset-left,0px));width:66px;height:var(--ah);display:grid;grid-template-rows:repeat(5,minmax(0,1fr));place-items:center;color:#fff0dc;border-radius:26px;box-shadow:var(--mqsom)}
 #atril .atm::before,#atril .atm::after{content:"";position:absolute;top:50%;left:50%;width:var(--ah);height:66px;box-sizing:border-box;border:30px solid transparent;border-radius:26px;transform:translate(-50%,-50%) rotate(-90deg);pointer-events:none}
-#atril .atm::before{border-image:var(--mqbar) 120 fill/30px stretch}#atril .atm::after{border-image:url(tex-mqbarluzc-v2.webp) 120 fill/30px stretch}
+#atril .atm::before{border-image:var(--mqbar) var(--s120) fill/30px stretch}#atril .atm::after{border-image:var(--cbc) var(--s120) fill/30px stretch}
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #atril .atm button{all:unset;box-sizing:border-box;position:relative;z-index:1;display:grid;place-items:center;width:54px;height:min(100%,54px);border-radius:16px;color:#fff0dc;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #atril .atm button .i{width:26px;height:26px;color:inherit;filter:drop-shadow(1px 2.5px 1.4px rgba(12,4,0,.5));transition:scale .18s ease}
 html:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #atril .atm .atp .i{width:34px;height:34px;fill:currentColor}
@@ -6373,15 +6375,21 @@ html.pq[data-barra="medianoche"]{--tela:url("./tex-telamedianochep-v1.webp");--l
 html.pq[data-barra="esmeralda"]{--tela:url("./tex-telaesmeraldap-v1.webp");--lampara:url("./tex-lamparaesmeraldap-v1.webp")}
 html.pq[data-barra="cuero"]{--tela:url("./tex-telacuerop-v1.webp");--lampara:url("./tex-lamparacuerop-v1.webp")}
 html.pq[data-barra="piano"]{--tela:url("./tex-telapianop-v1.webp");--lampara:url("./tex-lamparapianop-v1.webp")}
-html.pq [data-tex="terciopelo"]{--pano:url("./tex-panoterciopelop-v1.webp")}
-html.pq [data-tex="marfil"]{--pano:url("./tex-panomarfilp-v1.webp")}
-html.pq [data-tex="grafito"]{--pano:url("./tex-panografitop-v1.webp")}
-html.pq [data-tex="medianoche"]{--pano:url("./tex-panomedianochep-v1.webp")}
-html.pq [data-tex="esmeralda"]{--pano:url("./tex-panoesmeraldap-v1.webp")}
+html.pq [data-tex="terciopelo"]{--pano:url("./tex-panoterciopelop-v2.webp")}
+html.pq [data-tex="marfil"]{--pano:url("./tex-panomarfilp-v2.webp")}
+html.pq [data-tex="grafito"]{--pano:url("./tex-panografitop-v2.webp")}
+html.pq [data-tex="medianoche"]{--pano:url("./tex-panomedianochep-v2.webp")}
+html.pq [data-tex="esmeralda"]{--pano:url("./tex-panoesmeraldap-v2.webp")}
 html.pq:root{--nogal:url(tex-nogalp-v2.webp)}
 html.pq[data-barra] .lqamb:not(.som){-webkit-mask-image:url(./tex-luzbarrap-v1.webp);mask-image:url(./tex-luzbarrap-v1.webp)}
 html.pq .mzkb{background-image:url(tex-mesamandop-v1.webp)}
 @media (orientation:portrait){html.pq .mze{background-image:url(tex-mesasuelop-v1.webp)}}
-html.pq:root[data-theme]{--esc:url("./tex-luzestucol-v1.webp");--mrl:url("./tex-estucol-v1.webp")}
-html.pq:root[data-theme="gray"]{--esc:url("./tex-luzpizarral-v1.webp");--mrl:url("./tex-pizarral-v1.webp")}
-html.pq:root[data-theme="light"]{--esc:url("./tex-luzcall-v1.webp");--mrl:url("./tex-call-v1.webp")}
+html.pq:root[data-theme]{--esc:url("./tex-luzestucol-v1.webp");--mrl:url("./tex-estucolp-v1.webp")}
+html.pq:root[data-theme="gray"]{--esc:url("./tex-luzpizarral-v1.webp");--mrl:url("./tex-pizarralp-v1.webp")}
+html.pq:root[data-theme="light"]{--esc:url("./tex-luzcall-v1.webp");--mrl:url("./tex-callp-v1.webp")}
+
+/* molduras y luces del cristal a la mitad exacta (de 4 a 2 puntos por punto de pantalla), con su corte también a la mitad */
+html.pq:root{--cbc:url(tex-mqbarluzcp-v2.webp);--cbi:url(tex-mqbarluzip-v2.webp);--cbd:url(tex-mqbarluzdp-v2.webp);--crc:url(tex-mqrepluzcp-v2.webp);--cri:url(tex-mqrepluzip-v2.webp);--crd:url(tex-mqrepluzdp-v2.webp);--s120:60;--s136:68;--s56:28;--s96:48}
+html.pq:root{--mqrep:url(tex-mqreposcp-v2.webp);--mqbar:url(tex-mqbaroscp-v2.webp);--mqrack:url(tex-mqrackoscp-v2.webp)}
+html.pq:root[data-theme="light"]{--mqrep:url(tex-mqrepclap-v2.webp);--mqbar:url(tex-mqbarclap-v2.webp);--mqrack:url(tex-mqrackclap-v2.webp)}
+html.pq:root[data-theme="gray"]{--mqrep:url(tex-mqrepgrip-v2.webp);--mqbar:url(tex-mqbargrip-v2.webp);--mqrack:url(tex-mqrackgrip-v2.webp)}
