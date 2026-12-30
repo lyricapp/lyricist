@@ -27,7 +27,7 @@ const P={
  rn:["{a} de {b}","{a} of {b}","{a}/{b}","{a} من {b}","{a} dari {b}","{a} sur {b}"]};
 const x=k=>{const i=S.lang|0;return P[k][i>=0&&i<6?i:0]};
 const M={q:"",st:"all",ord:"new",key:"",gen:"",f:false,id:null,srv:new Map(),t:0,u:""};
-const LOGO="icon-192.PNG";
+const LOGO="icon-512.PNG";
 window.prodOn=()=>!LST()&&!!(S.artist&&S.artist.prod);
 
 /* ---- datos ---- */

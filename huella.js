@@ -30,5 +30,12 @@ async function calcula(y){const F=Math.min(32000,Math.floor((y.length-N)/H)+1),B
   if(P.length<60)return null;
   /* si sobran, siempre las mismas: así un trozo y el entero guardan parejas comunes */
   P.sort((a,b)=>a[0]-b[0]||a[2]-b[2]);const Q=P.slice(0,MAX);return{h:Q.map(p=>p[1]),t:Q.map(p=>p[2])}}
-window.huellaAudio=async b=>calcula(mono(await decodifica(b)));
+/* onda de 240 pasos y golpe de graves 20 veces por segundo, un carácter por valor */
+const LET="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_",car=v=>LET[Math.max(0,Math.min(63,Math.round(v*63)))];
+const onda=y=>{const n=y.length,W=SR/20,G=Math.min(24000,Math.floor(n/W));if(G<20)return"";const st=n/240,P=[],E=[];
+  for(let i=0;i<240;i++){let m=0;for(let j=Math.floor(i*st),z=Math.min(n,Math.floor((i+1)*st));j<z;j+=2){const v=Math.abs(y[j]);if(v>m)m=v}P.push(m)}
+  let a=0,b=0;for(let g=0;g<G;g++){let e=0;for(let j=g*W;j<(g+1)*W;j++){a+=(y[j]-a)*.12;b+=(a-b)*.12;e+=b*b}E.push(Math.sqrt(e/W))}
+  const mp=Math.max(...P)||1,me=E.slice().sort((p,q)=>p-q)[Math.floor(G*.98)]||1;return P.map(v=>car(v/mp)).join("")+"."+E.map(v=>car(v/me)).join("")};
+window.huellaAudio=async b=>{const y=mono(await decodifica(b)),h=await calcula(y);return h&&Object.assign(h,{onda:onda(y)})};
+window.ondaAudio=async b=>onda(mono(await decodifica(b)));
 })();
