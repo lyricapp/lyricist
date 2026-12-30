@@ -100,6 +100,5 @@ Object.assign(A,{
  comok:async(id,v)=>{const s=song(),q=V.cm;if(!q||q.env)return;q.env=1;try{for(const h of grupo(s))await pcRpc("pc_com_resolver",{p_com:h.r.id,p_si:!!v});await tras(s);if(v){if(q.volver)A.comlist();else{V.modal=false;modal()}}}catch(e){falla(e)}finally{q.env=0}},
  comdel:async(id,v)=>{const s=song(),q=V.cm;if(q.del!==v){q.del=v;cuerpo();setTimeout(()=>{if(q.del===v&&V.cm===q){q.del=null;cuerpo()}},4000);return}q.del=null;try{await pcRpc("pc_com_borrar",{p_com:v});await tras(s);if(!grupo(s).length&&V.cm===q){if(q.volver)A.comlist();else{V.modal=false;modal()}}}catch(e){falla(e)}}
 });
-{const e=document.createElement("script");e.src="./voznota.js";document.head.appendChild(e)}
 window.comPinta=()=>{if(V.modal==="com")modal()};
 })();

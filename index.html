@@ -101,14 +101,15 @@ if(/^(lyricapp\.github\.io|lyricist-go74\.vercel\.app)$/.test(location.hostname)
         var hostPath = url;
         try { var u = new URL(url); hostPath = u.host + u.pathname; } catch (x) {}
         if (/(^|\.)umami\.is\/|\/umami-loader\.js$/.test(hostPath)) return;
-        send("error", "resource:" + tag.toLowerCase(), hostPath, null, null, "");
+        var quien = "resource:" + tag.toLowerCase(), dice = function (r) { send("error", quien + " " + r, hostPath, null, null, ""); };
+        if (hostPath.indexOf((location.host || "") + "/") === 0) fetch(url, { method: "HEAD", cache: "no-store" }).then(function (r) { dice(r.status); }, function () { dice("red"); }); else dice("");
         if (tag === "LINK" && t.rel === "stylesheet" && (t.__n || 0) < 3) {
           var otra = t.cloneNode(); otra.__n = (t.__n || 0) + 1;
           var pide = function () { removeEventListener("online", pide); if (t.parentNode) t.parentNode.replaceChild(otra, t); };
           if (navigator.onLine === false) addEventListener("online", pide); else setTimeout(pide, 1200 * otra.__n * otra.__n);
           return;
         }
-        if (tag === "SCRIPT" && new URL(url).origin === location.origin && !window.__repite) {
+        if (tag === "SCRIPT" && !/\/(uno|dos|tres)\.js$/.test(hostPath) && new URL(url).origin === location.origin && !window.__repite) {
           var ocupado = function () { var ae = document.activeElement; return !!document.getElementById("ta") || !!(ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName)); };
           if (document.readyState === "complete" || ocupado()) return;
           var k = "lyr-pieza", v = (sessionStorage.getItem(k) || "0,0").split(","), n = Date.now() - v[0] > 6e5 ? 0 : +v[1] || 0;
@@ -2100,7 +2101,7 @@ boot();
 (()=>{let nuevo=true;try{const r=JSON.parse(localStorage.getItem("sb-rzlyaklxfxfuwuocfemr-auth-token")||"null");if(r||localStorage.getItem("lyricist-guest")==="1")nuevo=false}catch(e){nuevo=false}
 if(/access_token=|code=|error/.test(location.hash+location.search)||!window.supabase)nuevo=false;if(nuevo)window.__entra()})();
 </script>
-<link rel="stylesheet" href="./improvements.css"><link rel="stylesheet" href="./horizontal.css" media="(orientation:landscape) and (min-width:560px) and (max-height:520px)"><link rel="stylesheet" href="./teclado.css"><link rel="stylesheet" href="./productor.css"><link rel="stylesheet" href="./letra.css"><link rel="stylesheet" href="./avisos.css"><link rel="stylesheet" href="./comenta.css"><link rel="stylesheet" href="./llamada.css"><link rel="stylesheet" href="./ideas.css"><link rel="stylesheet" href="./ventas.css"><link rel="stylesheet" href="./strikes.css"><link rel="stylesheet" href="./guia.css"><link rel="stylesheet" href="./eco.css"><link rel="stylesheet" href="./banner.css"><link rel="stylesheet" href="./equipo.css">
+<!--c--><link rel="stylesheet" href="./junto.css?v=daa216c749" onerror='this.onerror=null;window.__sc||(window.__sc=1)&&["./improvements.css","./horizontal.css","./teclado.css","./productor.css","./letra.css","./avisos.css","./comenta.css","./llamada.css","./ideas.css","./ventas.css","./strikes.css","./guia.css","./eco.css","./banner.css","./equipo.css"].forEach(f=>{const l=document.createElement("link");l.rel="stylesheet";l.href=f;if(/horizontal/.test(f))l.media="(orientation:landscape) and (min-width:560px) and (max-height:520px)";this.before(l)})'><!--/c-->
 <script>
 var DV=0,GG=0;
 const $=s=>document.querySelector(s);
@@ -6906,7 +6907,7 @@ aget("cover-img").then(o=>o&&o.ab?csetImg(new Blob([o.ab],{type:o.type})).then((
 </script>
 <script>if(window.__entra)window.__entra()</script>
 
-<link rel="preload" as="script" href="./lectura.js" fetchpriority="low"><link rel="preload" as="script" href="./espacio.js" fetchpriority="low"><link rel="preload" as="script" href="./pantalla.js" fetchpriority="low"><link rel="preload" as="script" href="./horizontal.js" fetchpriority="low"><link rel="preload" as="script" href="./detecta.js" fetchpriority="low"><link rel="preload" as="script" href="./iconos.js" fetchpriority="low"><link rel="preload" as="script" href="./productor.js" fetchpriority="low"><link rel="preload" as="script" href="./eco.js" fetchpriority="low"><link rel="preload" as="script" href="./letra.js" fetchpriority="low"><link rel="preload" as="script" href="./comenta.js" fetchpriority="low"><link rel="preload" as="script" href="./ideas.js" fetchpriority="low"><link rel="preload" as="script" href="./llamada.js" fetchpriority="low"><link rel="preload" as="script" href="./avisos.js" fetchpriority="low"><link rel="preload" as="script" href="./tono.js" fetchpriority="low"><link rel="preload" as="script" href="./ventas.js" fetchpriority="low"><link rel="preload" as="script" href="./equipo.js" fetchpriority="low"><link rel="preload" as="script" href="./banner.js" fetchpriority="low"><link rel="preload" as="script" href="./strikes.js" fetchpriority="low"><link rel="preload" as="script" href="./parecido.js" fetchpriority="low"><link rel="preload" as="script" href="./guia.js" fetchpriority="low"><link rel="preload" as="script" href="./afina.js" fetchpriority="low"><link rel="preload" as="script" href="./graba.js" fetchpriority="low"><link rel="preload" as="script" href="./taller.js" fetchpriority="low"><link rel="preload" as="script" href="./comp.js" fetchpriority="low"><link rel="preload" as="script" href="./micro.js" fetchpriority="low"><link rel="preload" as="script" href="./cabina.js" fetchpriority="low"><link rel="preload" as="script" href="./mesa.js" fetchpriority="low"><link rel="preload" as="script" href="./clip.js" fetchpriority="low"><link rel="preload" as="script" href="./prim.js" fetchpriority="low"><link rel="preload" as="script" href="./pros.js" fetchpriority="low"><link rel="preload" as="script" href="./carne.js" fetchpriority="low"><link rel="preload" as="script" href="./cifras.js" fetchpriority="low"><link rel="preload" as="script" href="./dosier.js" fetchpriority="low"><link rel="preload" as="script" href="./conmigo.js" fetchpriority="low"><link rel="preload" as="script" href="./versiones.js" fetchpriority="low"><link rel="preload" as="script" href="./inclina.js" fetchpriority="low"><link rel="preload" as="script" href="./barra.js" fetchpriority="low"><link rel="preload" as="script" href="./tacto.js" fetchpriority="low"><link rel="preload" as="script" href="./teclado.js" fetchpriority="low"><link rel="preload" as="script" href="./idioma.js" fetchpriority="low"><link rel="preload" as="script" href="./llegan.js" fetchpriority="low">
+<!--p--><link rel="preload" as="script" href="./uno.js?v=535b7092f5" fetchpriority="low"><link rel="preload" as="script" href="./dos.js?v=c9b4fdfb9f" fetchpriority="low"><link rel="preload" as="script" href="./tres.js?v=e9f54da342" fetchpriority="low"><!--/p-->
 <script>window.hap=window.hap||function(){}</script><script>(function(){
 const TX={
 pulled:["Datos actualizados desde tu cuenta","Data updated from your account","已从你的账户更新数据","تم تحديث البيانات من حسابك","Data diperbarui dari akunmu","Données mises à jour depuis ton compte","Dati aggiornati dal tuo account"],
@@ -14930,20 +14931,7 @@ const s0=grpSpacer;grpSpacer=function(){if(!open)s0.apply(this,arguments)};
 }catch(e){console.error(e)}})();
 </script>
 <script>if(VIEJA||location.hostname==="lyricist-go74.vercel.app"){const s=document.createElement("script");s.src="./mudanza.js";document.body.appendChild(s)}</script>
-<script src="./lectura.js"></script><script src="./horizontal.js"></script>
-<script src="./detecta.js"></script>
-<script src="./iconos.js"></script>
-<script src="./productor.js"></script>
-<script src="./eco.js"></script>
-<script src="./letra.js"></script><script src="./comenta.js"></script><script src="./ideas.js"></script><script src="./llamada.js"></script><script src="./avisos.js"></script><script src="./tono.js"></script><script src="./ventas.js"></script><script src="./equipo.js"></script>
-<script src="./banner.js"></script>
-<script src="./strikes.js"></script><script src="./parecido.js"></script>
-<script src="./guia.js"></script>
-<script src="./pantalla.js"></script><script src="./afina.js"></script><script src="./graba.js"></script><script src="./taller.js"></script><script src="./comp.js"></script><script src="./micro.js"></script><script src="./cabina.js"></script><script src="./mesa.js"></script><script src="./clip.js"></script><script src="./prim.js"></script><script defer src="./pros.js"></script><script defer src="./carne.js"></script><script defer src="./cifras.js"></script><script defer src="./dosier.js"></script><script defer src="./conmigo.js"></script><script defer src="./versiones.js"></script>
-<script src="./inclina.js"></script>
-<script src="./barra.js"></script>
-<script defer src="./tacto.js"></script><script defer src="./teclado.js"></script>
-<script src="./espacio.js"></script><script defer src="./idioma.js"></script><script defer src="./llegan.js"></script>
+<!--s--><script src="./uno.js?v=535b7092f5"></script><script>window.JT&&JT.uno||["./detecta.js","./lectura.js","./horizontal.js","./iconos.js","./productor.js","./eco.js","./letra.js","./comenta.js","./ideas.js","./llamada.js","./avisos.js","./tono.js","./ventas.js","./equipo.js","./banner.js","./strikes.js","./parecido.js","./guia.js"].forEach(f=>document.write('<script src="'+f+'"><\/script>'))</script><script src="./dos.js?v=c9b4fdfb9f"></script><script>window.JT&&JT.dos||["./pantalla.js","./afina.js","./graba.js","./taller.js","./comp.js","./micro.js","./cabina.js","./mesa.js","./clip.js","./prim.js","./inclina.js","./barra.js","./espacio.js"].forEach(f=>document.write('<script src="'+f+'"><\/script>'))</script><script defer src="./tres.js?v=e9f54da342"></script><script>addEventListener("DOMContentLoaded",()=>{window.JT&&JT.tres||["./pros.js","./carne.js","./cifras.js","./dosier.js","./conmigo.js","./versiones.js","./tacto.js","./teclado.js","./idioma.js","./llegan.js","./voznota.js"].forEach(f=>{const s=document.createElement("script");s.async=false;s.src=f;document.body.appendChild(s)})})</script><!--/s-->
 <script defer src="./umami-loader.js"></script>
 <script>
 (()=>{const Q="textarea.nt,.ovc textarea,.adbd p,.paper .tw",f=e=>{if(e.closest("details:not([open])"))return;

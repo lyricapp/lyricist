@@ -1,11 +1,15 @@
-const C="lyricist-0.4.0-448";
+const C="lyricist-0.4.0-449";
 const F="lyricist-fijos",FIJO=/\/(fonts-v\d+\.css|tex-[a-z0-9]+-v\d+\.webp|(fcov|fuentes)\/[a-z0-9-]+-v\d+\.woff2)$/;
 const deCopia=new Set();
 const wait=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("t")),ms))]);
-const SI=["./index.html","./improvements.css","./teclado.css","./teclado.js","./tacto.js","./barra.js","./lectura.js","./horizontal.js","./horizontal.css","./graba.js","./taller.js","./comp.js","./cartel.js","./dsp.js","./cabina.js","./pantalla.js","./micro.js","./mesa.js","./espacio.js","./clip.js","./prim.js","./pros.js","./carne.js","./cifras.js","./dosier.js","./conmigo.js","./versiones.js","./voznota.js","./productor.css","./productor.js","./eco.css","./eco.js","./banner.css","./banner.js","./equipo.css","./equipo.js","./idioma.js","./llegan.js","./letra.js","./letra.css","./comenta.js","./llamada.js","./ideas.js","./ideas.css","./rimas.js","./prim-ondas-v1.js","./avisos.js","./tono.js","./avisos.css","./ventas.js","./ventas.css","./comenta.css","./llamada.css","./strikes.css","./strikes.js","./parecido.js","./guia.css","./guia.js","./detecta.js","./iconos.js","./afina.js","./inclina.js","./manifest.webmanifest","./retofinal.css"];
+const JU=["./junto.css?v=daa216c749","./uno.js?v=535b7092f5","./dos.js?v=c9b4fdfb9f","./tres.js?v=e9f54da342"];
+const SI=["./index.html","./cartel.js","./dsp.js","./rimas.js","./prim-ondas-v1.js","./manifest.webmanifest","./retofinal.css"].concat(JU);
 const YA=["./icon.svg","./apple-touch-icon.png","./tex-vidriocanto-v3.webp","./tex-arcohoja-v1.webp","./tex-arcohojaluz-v1.webp","./tex-arcopie-v1.webp","./tex-arcopieluz-v1.webp","./tex-arcotumb-v1.webp","./tex-arcotumbluz-v1.webp","./tex-grabacuerpo-v1.webp","./tex-grabaluz-v1.webp","./tex-mesamando-v1.webp","./tex-lentes-v1.webp","./tex-lentelarga-v1.webp","./tex-lentelargaluz-v1.webp","./tex-mesafader-v1.webp","./tex-microfrente-v1.webp","./tex-microluz-v1.webp","./tex-microsombra-v1.webp","./tex-microhalo-v1.webp","./tex-vidriofino-v1.webp","./mp3enc.js","./umami-loader.js","./que-es-lyricist.html","./icon-192.PNG","./icon-512.PNG"];
 const pausa=ms=>new Promise(r=>setTimeout(r,ms));
-async function trae(c,u,veces){if(await c.match(u))return;for(let i=0;;i++){try{const r=await fetch(u,{cache:"no-cache"});if(!r.ok)throw 0;await c.put(u,r);return}catch(e){if(i+1>=veces)throw e;await pausa(700*(i+1)*(i+1))}}}
+async function sellado(e,r,v){const m=await caches.match(r);if(m)return m;let u=null;for(let i=0;i<4;i++){try{const x=await fetch(r,{cache:"no-cache"});if(x.ok){if(await vale(x,v)){const cp=x.clone();e.waitUntil(caches.open(C).then(c=>c.put(r,cp)).catch(()=>{}));return x}if(u)return x;u=x}}catch(_){}if(i<3)await pausa(500*(i+1)*(i+1))}return u||await caches.match(r,{ignoreSearch:true})||Response.error()}
+const sello=u=>(String(u).match(/\/(?:junto\.css|(?:uno|dos|tres)\.js)\?v=([0-9a-f]{10})$/)||[])[1]||"";
+const vale=async(r,v)=>(await r.clone().text()).slice(0,90).includes(v);
+async function trae(c,u,veces){if(await c.match(u))return;const v=sello(u);if(v){const a=await caches.match(u);if(a){await c.put(u,a);return}}for(let i=0;;i++){try{const r=await fetch(u,{cache:"no-cache"});if(!r.ok||v&&!await vale(r,v))throw 0;await c.put(u,r);return}catch(e){if(i+1>=veces)throw e;await pausa(700*(i+1)*(i+1))}}}
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil((async()=>{
   const antes=(await caches.keys()).some(k=>k!==C&&k!==F&&k.indexOf("lyricist-")===0),c=await caches.open(C);
   const r=await Promise.allSettled(SI.map(u=>trae(c,u,4)));
@@ -16,6 +20,7 @@ self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil((async()=>{
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==F&&k.indexOf("lyricist-")===0).map(k=>caches.delete(k)))).then(()=>caches.open(F)).then(c=>Promise.all(["./fonts-v1.css","./fonts-v2.css"].map(u=>c.delete(u)))).catch(()=>{}).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{
   const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);if(u.origin!==location.origin)return;
+  const sl=sello(r.url);if(sl){e.respondWith(sellado(e,r,sl));return}
   const fijo=FIJO.test(u.pathname);
   if(fijo||/\/(icon-\d+\.PNG|mp3enc\.js)$/.test(u.pathname)){
     e.respondWith(caches.match(r,{ignoreSearch:true}).then(m=>m||fetch(r).then(res=>{if(res&&res.ok){const cp=res.clone();caches.open(fijo?F:C).then(c=>c.put(r,cp))}return res})));
