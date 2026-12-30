@@ -88,7 +88,7 @@ window.mejoraLista=()=>{const k="lyricist-mejora";try{if(GUEST||Date.now()-(+loc
 const kt=window.ixKindTxt;if(kt)window.ixKindTxt=k=>k==="idioma"?x("k"):k==="idioma_si"?x("ks"):kt(k);
 const n2=window.ix2Notice;window.ix2Notice=n=>{if(n&&n.kind==="idioma"){V.sset="primc";A.settings?A.settings():A.tab(null,"settings");return true}if(n&&n.kind==="idioma_si"){const c=String(n.ref||"").split(" · ").pop();if(c in YA)abreCasa(c,true);return true}return n2?n2(n):false};
 const pp=window.primPanel;let D=null;
-const cuerpo=()=>D==="e"?`<p class="mut">${x("pe")}</p>`:!D?`<p class="mut grw"><i class="ucw"></i></p>`:!D.length?`<p class="mut">${x("pv")}</p>`:D.map(q=>`<div class="idr"><b>${E(nombre(q.codigo,LC[li()]))}</b><span>${x("pn",{p:q.pedidos,a:q.vistos})}</span></div>`).join("");
+const cuerpo=()=>D==="e"?`<p class="mut">${x("pe")}</p>`:!D?`<p class="mut grw"><i class="ucw"></i></p>`:!D.length?`<p class="mut">${x("pv")}</p>`:D.map(q=>`<div class="idrw"><b>${E(nombre(q.codigo,LC[li()]))}</b><span>${x("pn",{p:q.pedidos,a:q.vistos})}</span></div>`).join("");
 if(pp)window.primPanel=()=>{const h=pp();if(!h)return h;setTimeout(async()=>{try{const r=await window.lyricSB.rpc("idioma_resumen");if(r.error)throw 0;D=r.data||[]}catch(e){if(!Array.isArray(D))D="e"}const c=document.getElementById("idx");if(c)c.innerHTML=cuerpo()},0);
  return h+`<div class="card bkc"><b>${x("pt")}</b><div id="idx" aria-live="polite">${cuerpo()}</div></div>`};
 })();
