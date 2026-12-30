@@ -605,7 +605,7 @@ function kbSetHtml(){
     '<span class="kbtx"><b>'+kt("order")+'</b><small>'+kt("orderD")+'</small></span>'+
     '<span class="kbseg" role="group" aria-label="'+kt("order")+'">'+langs+'</span></div></div></section>';
 }
-function fitDock(){if(!dock)return;var k=dock.querySelector(".keys");if(k)dock.style.setProperty("--kr",k.children.length);if(!dock.hidden)document.documentElement.style.setProperty("--lkbh",dock.offsetHeight+"px");if(window.shKb)shKb()}
+function fitDock(){if(!dock)return;var k=dock.querySelector(".keys");if(k)dock.style.setProperty("--kr",k.children.length);if(!dock.hidden)document.documentElement.style.setProperty("--lkbh",dock.offsetHeight+"px");if(window.shKb)shKb();if(window.cola)cola()}
 function letra(b,x){var n=b.firstChild;if(n&&n.nodeType===3)n.nodeValue=x;else b.insertBefore(document.createTextNode(x),n)}
 function vibraTeclas(){if(window.tacto&&dock)tacto.teclas(dock.querySelector(".keys"))}
 function paintKeys(){
@@ -678,6 +678,7 @@ function showDock(v){
     if(window.shKb)shKb();
     dock.style.transform="";dock.style.transition="";
     kbHoldScroll(sc,st);
+    if(window.cola)setTimeout(cola,40);
   }
 }
 function hideDockSuave(){
