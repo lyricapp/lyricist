@@ -54,7 +54,9 @@ setTimeout(manda,9000);
 /* ---------- 1: el beat ---------- */
 const suelta=()=>{const a=G.au;G.au=null;G.b="";if(a){a.pause();if(XT===a)xEnd();a.removeAttribute("src");a.load()}};
 const iconos=()=>document.querySelectorAll("#modal [data-a=primoye]").forEach(b=>{const on=!!G.au&&G.b===b.dataset.v&&!G.au.paused;b.innerHTML=ic(on?"pause":"play");b.setAttribute("aria-pressed",on);b.closest(".ucb").classList.toggle("on",G.b===b.dataset.v)});
-const uno=()=>cab(1,x("d1"))+`<div class="ucl">${B.map(b=>`<div class="ucb"><button class="ib" data-a="primoye" data-v="${b.id}" aria-label="${t("play")||"▶"}: ${gn(b)}">${ic("play")}</button><span class="sm1"><b>${gn(b)}</b><span class="mut">${x("ej")}<i class="ucq"> · ${b.bpm} BPM</i></span></span><button class="pill" data-a="primel" data-v="${b.id}"${G.ca?" disabled":""}>${G.ca===b.id?`<i class="ucw"></i>`:""}${x("el")}</button></div>`).join("")}</div><p class="ucn2">${x("us")}</p><button class="pill ucm" data-a="primmio"${G.ca?" disabled":""}>${ic("plus")}${x("mi")}</button>`;
+/* los golpes de los cuatro ejemplos vienen medidos: la fila que suena late como en el Mercado */
+let onP=null;const onda=id=>(onP||(onP=new Promise(ok=>{const s=document.createElement("script");s.src="./prim-ondas-v1.js";s.onload=()=>ok();s.onerror=()=>{s.remove();onP=null;ok()};document.head.append(s)}))).then(()=>(window.primOndas||{})[id]||"");
+const uno=()=>cab(1,x("d1"))+`<div class="ucl">${B.map(b=>`<div class="ucb" data-bk="prim-${b.id}"><span class="slot" aria-hidden="true"><i></i></span><button class="ib" data-a="primoye" data-v="${b.id}" aria-label="${t("play")||"▶"}: ${gn(b)}">${ic("play")}</button><span class="sm1"><b>${gn(b)}</b><span class="mut">${x("ej")}<i class="ucq"> · ${b.bpm} BPM</i></span></span><button class="pill" data-a="primel" data-v="${b.id}"${G.ca?" disabled":""}>${G.ca===b.id?`<i class="ucw"></i>`:""}${x("el")}</button></div>`).join("")}</div><p class="ucn2">${x("us")}</p><button class="pill ucm" data-a="primmio"${G.ca?" disabled":""}>${ic("plus")}${x("mi")}</button>`;
 async function monta(l,n,en){const s=de()||{id:uid(),title:x("t"),folder:"",color:"",beats:[null,null,null],sheets:[newSheet()],created:Date.now(),updated:Date.now()};
  if(!S.songs.includes(s))S.songs.push(s);s.beats[0]=l.id;s.lt=s.lt||{};delete s.lt[l.id];if(n)s.lt[l.id]={n,m:[[0,en,""]]};
  S.prim={s:s.id};G.on=s.id;const lb=S.lib.find(q=>q.id===l.id);cuenta(2,(lb&&lb.credit&&lb.credit.prim)||"propio");save();suelta();openSong(s.id);await loadTrack(l.id,true,false);G.p=2;V.modal="prim";modal();if(!loop){G.lp=1;setLoop(true)}try{start()}catch(e){}}
@@ -102,6 +104,7 @@ Object.assign(A,{
  primoye:(id,v)=>{const b=B.find(q=>q.id===v);if(G.b===v&&G.au){G.au.paused?G.au.play().catch(()=>{}):G.au.pause();return}suelta();
   const a=new Audio("./"+b.f);G.au=a;G.b=v;mediaOwn(a,nom(b));a._xt={name:nom(b),bpm:b.bpm,key:b.key,cover:typeof LOGO!=="undefined"?LOGO:"icon-512.PNG"};
   a._step=d=>A.primoye("",B[(B.indexOf(b)+d+B.length)%B.length].id);["play","pause","ended"].forEach(e=>a.addEventListener(e,()=>{if(G.au===a)iconos()}));
+  if(window.beatLate)beatLate(a,{id:"prim-"+v,onda:()=>onda(v),suya:()=>G.au===a});
   a.play().catch(e=>{if(G.au!==a||e&&e.name==="AbortError")return;suelta();iconos();msgErr(x("no"))});iconos()},
  primel:async(id,v)=>{if(G.ca)return;const b=B.find(q=>q.id===v),j=++G.job;if(G.au&&G.b!==v){suelta()}G.ca=v;modal();
   try{let l=S.lib.find(q=>q.credit&&q.credit.prim===v&&!MISS.has(q.id));if(!l||!await aget(l.id)){const r=await fetch("./"+b.f);if(!r.ok)throw 0;const ab=await r.arrayBuffer(),k=ab.slice(0),d=await decAudio(ab),n=uid();const ok=await aput(n,k);if(j!==G.job||V.modal!=="prim"){adel(n);G.ca="";return}

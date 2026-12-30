@@ -346,6 +346,7 @@ function rhymeSugs(){
     return out;
   }catch(e){return[]}
 }
+window.kbRimas=function(){try{paintSug()}catch(e){}};
 function paintSug(){
   if(!dock||dock.hidden)return;
   var sn=snapText();

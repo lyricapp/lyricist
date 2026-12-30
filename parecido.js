@@ -40,18 +40,19 @@ window.parecidoBeat=async(blob,path,publica,di,oido)=>{try{if(di)di(x("mi"));
   const r=await tope((async()=>{await carga();const h=await huellaAudio(blob);guarda(path,oido?await ondaAudio(oido):h&&h.onda);return h?una(await c().rpc("beat_parecido",{p_path:path,p_h:h.h,p_t:h.t})):null})(),20000);
   return r&&publica?await pregunta("audio",r):true}catch(e){return true}};
 /* la tarjeta del beat que suena late con sus graves, leídos en el segundo por el que va */
-const LET="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_",valores=s=>Array.from(s,q=>Math.max(0,LET.indexOf(q))/63),ON=new Map();let au=null,id="",G=null,raf=0,luz=0,med=0,amp=.08,vez=0,viva=[];
+const LET="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_",valores=s=>Array.from(s,q=>Math.max(0,LET.indexOf(q))/63),ON=new Map();let au=null,id="",G=null,raf=0,luz=0,med=0,amp=.08,vez=0,viva=[],suya=null;
 const quieta=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
-const late=()=>{raf=0;const on=au&&!au.paused&&!au.ended&&window.lyricAuNow&&lyricAuNow(id)===au;let v=0;
+const late=()=>{raf=0;const on=au&&!au.paused&&!au.ended&&(suya?suya():window.lyricAuNow&&lyricAuNow(id)===au);let v=0;
   if(on&&G){const p=au.currentTime*20,i=Math.floor(p),a=G[i]||0;const q=a+((G[i+1]||0)-a)*(p-i);
     /* igual que en las canciones: cuenta el golpe frente a lo que venía sonando, no el volumen */
     med+=(q-med)*.05;amp=Math.max(amp*.992,Math.abs(q-med),.03);v=quieta()?.55:q<.01?0:Math.max(0,Math.min(1,Math.pow(Math.max(0,.5+.75*(q-med)/amp),1.25)))}
-  luz+=(v-luz)*(v>luz?.7:.16);const S1=!on?[]:viva.length&&viva.every(e=>e.isConnected)&&++vez%20?viva:[...document.querySelectorAll(".bkx .slot")].filter(e=>e.parentElement.dataset.bk===id);
+  luz+=(v-luz)*(v>luz?.7:.16);const S1=!on?[]:viva.length&&viva.every(e=>e.isConnected)&&++vez%20?viva:[...document.querySelectorAll(suya?".ucb .slot":".bkx .slot")].filter(e=>e.parentElement.dataset.bk===id);
   viva.forEach(e=>{if(!S1.includes(e)){e.classList.remove("live");e.firstElementChild.style.opacity=0}});
   S1.forEach(e=>{e.classList.add("live");e.firstElementChild.style.opacity=(.08+.92*Math.pow(luz,1.5)).toFixed(2)});viva=S1;
   if(on)raf=requestAnimationFrame(late)};
-window.beatLate=async(a,b)=>{au=a;id=b.id;G=null;luz=med=0;amp=.08;const va=()=>{if(au===a&&!raf)raf=requestAnimationFrame(late)};["play","pause","ended"].forEach(k=>a.addEventListener(k,va));va();
-  try{let o=ON.get(b.path);if(o==null){const r=await c().from("beat_ondas").select("onda").eq("path",b.path).maybeSingle();if(r.error)return;o=(r.data&&r.data.onda)||"";ON.set(b.path,o)}
+/* b.onda: ya medida (beats de ejemplo); b.suya: cómo saber que sigue siendo la que suena */
+window.beatLate=async(a,b)=>{au=a;id=b.id;suya=b.suya||null;G=null;luz=med=0;amp=.08;const va=()=>{if(au===a&&!raf)raf=requestAnimationFrame(late)};["play","pause","ended"].forEach(k=>a.addEventListener(k,va));va();
+  try{let o=b.onda?await b.onda():ON.get(b.path);if(o==null){const r=await c().from("beat_ondas").select("onda").eq("path",b.path).maybeSingle();if(r.error)return;o=(r.data&&r.data.onda)||"";ON.set(b.path,o)}
     if(!o||au!==a)return;const[p,g]=o.split(".");a._pk=valores(p);G=valores(g);window.pUI&&pUI()}catch(e){}};
 /* denuncia automática abierta por la cuenta fundadora: las dos obras, una junto a otra. "" si no es automática */
 const fecha=d=>{try{return new Date(d).toLocaleDateString(["es","en","zh","ar","id","fr"][ix()],{day:"numeric",month:"short",year:"numeric"})}catch(e){return""}},seg=n=>Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
