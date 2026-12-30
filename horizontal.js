@@ -1,15 +1,33 @@
 (()=>{try{
 const B=document.body,pl=document.getElementById("player");
+const tb=()=>document.getElementById("lqtab"),pos=(e,i)=>{if(!e)return 0;const t=getComputedStyle(e).transform;return t&&t!=="none"?new DOMMatrixReadOnly(t).m42:i||0};
+let vel=0,hz0=null,on0=false;
+const muelle=(e,de,a,w,ms,ret,v)=>{if(!e||!e.animate||Math.abs(de-a)<.5&&!v)return;const A=de-a,B=(v||0)+w*A,K=[];for(let i=0;i<=32;i++){const s=i/32*ms/1000;K.push({transform:`translateY(${(a+(A+B*s)*Math.exp(-w*s)*(i<32?1:0)).toFixed(2)}px)`})}
+  e.animate(K,{duration:ms,delay:ret,easing:"linear",fill:"backwards"})};
+const pliega=on=>{const t=tb(),p0=pos(pl),t0=pos(t);[pl,t].forEach(e=>e&&e.getAnimations&&e.getAnimations().forEach(a=>{if(!a.transitionProperty)a.cancel()}));pl.style.transform="";B.classList.remove("hzd");document.getElementById("bar").style.removeProperty("--velo");
+  if(on!=null)B.classList.toggle("hzh",on);const v=vel;vel=0;if(RMQ.matches||document.hidden)return;
+  muelle(pl,p0,pos(pl),14,560,on===false?40:0,v);muelle(t,t0,pos(t),on===false?24:18,on===false?320:440,on?150:0)};
 const f0=fit;fit=function(){const r=f0.apply(this,arguments);const h=HZ(),on=h&&!!S.phid&&!pl.hidden&&B.classList.contains("lqon");
   const pu=h&&B.classList.contains("xpov")&&!!document.querySelector("#publ:not([inert])");if(B.classList.contains("hzl")!==pu)B.classList.toggle("hzl",pu);
   const ex=pu&&!!(XT&&XT._ext)&&!!document.querySelector("#publ .pldk:not([hidden]) iframe");if(B.classList.contains("hzx")!==ex)B.classList.toggle("hzx",ex);
   const ed=h&&(pu||V.name==="song"&&!B.classList.contains("exon")||B.classList.contains("pmod"));if(B.classList.contains("edl")!==ed)B.classList.toggle("edl",ed);
-  if(B.classList.contains("hzh")!==on)B.classList.toggle("hzh",on);
+  if(B.classList.contains("hzh")!==on){if(hz0===h&&on0&&h)pliega(on);else B.classList.toggle("hzh",on)}hz0=h;on0=B.classList.contains("lqon");
   if(h){const v=B.classList.contains("lqon")&&!on&&!ed?pl.offsetHeight+12:0,e=document.documentElement.style,a=document.getElementById("app").style;
     if(fit.$pz!==v||e.getPropertyValue("--pd")!==v+"px"){fit.$pz=v;e.setProperty("--pd",v+"px")}
     const p=v+22+"px";if(a.paddingBottom!==p)a.paddingBottom=p}
   return r};
 const guarda=v=>{S.phid=v;if(v)S.prest=false;save();fit();try{hap("paso")}catch(e){}};
+{let g=null,eat=0;const alto=()=>pl.offsetHeight+24,baja=y=>{pl.style.transform=`translateY(${y.toFixed(1)}px)`;document.getElementById("bar").style.setProperty("--velo",Math.max(0,1-Math.max(0,y)/26).toFixed(2))};
+ document.addEventListener("pointerdown",e=>{if(!HZ()||e.button||!e.isPrimary||!e.target.closest)return;const t=e.target.closest("#lqtab"),l=!t&&!pl.classList.contains("open")&&!S.phid&&e.target.closest("#player .lqp");if(!t&&!l)return;
+  g={t:!!t,l,x:e.clientX,y:e.clientY,id:e.pointerId,on:false,s:[[e.clientY,e.timeStamp]]}},true);
+ addEventListener("pointermove",e=>{if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
+  if(!g.on){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)){g=null;return}if(Math.abs(dy)<8||g.t&&dy>0)return;if(g.t){g=null;eat=e.timeStamp;guarda(false);return}
+   g.on=true;g.y+=dy>0?8:-8;g.b=pos(pl);pl.getAnimations().forEach(a=>a.cancel());B.classList.add("hzd");try{g.l.setPointerCapture(e.pointerId)}catch(_){}}
+  g.s.push([e.clientY,e.timeStamp]);while(g.s.length>2&&e.timeStamp-g.s[0][1]>90)g.s.shift();let y=g.b+e.clientY-g.y;if(y<0)y=-6*(1-Math.exp(y/40));g.p=y;baja(Math.min(y,alto()))},true);
+ const fin=e=>{if(!g||e.pointerId!==g.id)return;const k=g;g=null;if(!k.on)return;eat=e.timeStamp;const s=k.s[0],v=(e.clientY-s[0])/Math.max(16,e.timeStamp-s[1]),y=k.p||0;vel=Math.max(-900,Math.min(900,v*1000));
+  if(e.type!=="pointercancel"&&(y>alto()*.36&&v>-.2||v>.45&&y>6)){vel=Math.max(0,vel);guarda(true)}else{vel=Math.min(0,vel);pliega(null)}};
+ addEventListener("pointerup",fin,true);addEventListener("pointercancel",fin,true);
+ document.addEventListener("click",e=>{if(eat&&e.timeStamp-eat<350){eat=0;e.stopImmediatePropagation();e.preventDefault()}},true)}
 document.addEventListener("click",e=>{if(!HZ()||!e.target.closest)return;const o=e.target.closest("#lqhide"),t=!o&&e.target.closest("#lqtab");if(!o&&!t)return;
   e.preventDefault();e.stopImmediatePropagation();guarda(!!o)},true);
 const apa=()=>{const q=HZ()&&V.name==="song"&&/^(style|tags|rhyme|sheets)$/.test(V.pn||"");if(B.classList.contains("hzp")!==q)B.classList.toggle("hzp",q);
