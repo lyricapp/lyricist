@@ -49,7 +49,7 @@ function reparte(){const lib=new Map(S.lib.map(l=>[l.id,l])),tk=new Map(),ba=new
   else if(ba.has(n)){const it=ba.get(n),q=T.get(it.id)||{it,b:0};q.b+=b;T.set(it.id,q)}
   else otr+=b}
  return{L,T:[...T.values()].sort((a,b)=>b.b-a.b),pub,otr}}
-const linea=(i,ti,su,b,bo)=>`<div class="espl"><span class="tile" style="background:var(--surf2);color:var(--ac)">${ic(i)}</span><span class="sm1"><b dir="auto">${esc(ti||t("untitled"))}</b>${su?`<span class="mut" dir="auto">${esc(su)}</span>`:""}</span><b class="espn">${peso(b)}</b>${bo||"<i></i>"}</div>`;
+const linea=(i,ti,su,b,bo)=>`<div class="espl${bo?"":" solo"}"><span class="tile" style="background:var(--surf2);color:var(--ac)">${ic(i)}</span><span class="sm1"><b dir="auto">${esc(ti||t("untitled"))}</b>${su?`<span class="mut" dir="auto">${esc(su)}</span>`:""}</span><b class="espn">${peso(b)}</b>${bo||"<i></i>"}</div>`;
 window.IDM=window.IDM||{};
 IDM.esp=m=>{const o=m.querySelector(".espv"),y=o?o.scrollTop:0,y2=o?o.parentNode.scrollTop:0,R=E.d?reparte():null;
  const cu=!R?`<p class="mut">${E.mal?x("no"):"…"}</p>`:!R.L.length&&!R.T.length&&!R.pub&&!R.otr?`<p class="mut">${x("vac")}</p>`:
@@ -72,5 +72,5 @@ Object.assign(A,{
 window.espLleno=()=>{msgErr(t("quotaFull"),()=>A.esp(),x("ver"));E.t=0};
 window.espSube=()=>{E.t=0;clearTimeout(E.v);E.v=setTimeout(async()=>{const d=await mira(true),p=parte();if(!d||p<.8||p>=1)return;const K="lyricist-esp80-"+quien();let u=0;try{u=+localStorage.getItem(K)||0}catch(e){}
  if(Date.now()-u<2592e5||TK.rec||TK.cd)return;try{localStorage.setItem(K,Date.now())}catch(e){}msg(x("av",{n:Math.floor(p*100)}),()=>A.esp(),x("ver"))},5000)};
-window.espTxt=()=>({t:x("h"),v:E.d&&E.u===quien()?cifra():""});
+window.espTxt=()=>({t:x("h"),v:E.d&&E.u===quien()?peso(E.d.usado):""});
 })();
