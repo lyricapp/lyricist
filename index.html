@@ -7940,9 +7940,12 @@ const linkOf=(h,q)=>/(^|\.)lyricist\.es$/.test(location.hostname)?location.origi
 const songLink=(h,id)=>/(^|\.)lyricist\.es$/.test(location.hostname)?linkOf(h)+"/"+encodeURIComponent(id):linkOf(h,"c="+encodeURIComponent(id));
 /* enlaces con tarjeta de los retos, los duelos y los eventos (api/enlace.js) */
 window.enlaceDe=(k,id)=>/(^|\.)lyricist\.es$/.test(location.hostname)?location.origin+"/"+k+"/"+id:BASE+"#n="+(k==="reto"?"reto":(k==="evento"?"ev:":"duel:")+id);
-window.enlaceSh=(k,id,ti)=>comparteL(enlaceDe(k,id),ti);
-const songShare=(h,id,ti)=>comparteL(songLink(h,id),ti);
-const comparteL=async(l,ti)=>{try{if(navigator.share){await navigator.share({title:ti||"Lyricist",url:l});return}}catch(e){if(e&&e.name==="AbortError")return}try{await navigator.clipboard.writeText(l);toast(px("copied"))}catch(e){toast(l)}};
+window.CTH={manda:(l,ti)=>enlaceManda(l,ti),qr:(x,m)=>qrCanvas(x,m),blob:(b,n)=>shareBlob(b,n)};
+window.enlaceSh=(k,id,ti,o)=>comparteL(enlaceDe(k,id),ti,o);
+const songShare=(h,id,ti,s)=>comparteL(songLink(h,id),ti,{k:"cancion",t:ti||t("untitled"),...s});
+/* con datos (o) se ofrece también la imagen para historias; si cartel.js no llega, se comparte el enlace como siempre */
+let ctP=null;const comparteL=async(l,ti,o)=>{if(!o)return enlaceManda(l,ti);try{await(ctP=ctP||new Promise((ok,no)=>{const s=document.createElement("script");s.src="./cartel.js";s.onload=ok;s.onerror=()=>{ctP=null;s.remove();no(new Error("red"))};document.head.append(s)}));cartelAbre({url:l,ti,...o})}catch(e){enlaceManda(l,ti)}};
+const enlaceManda=async(l,ti)=>{try{if(navigator.share){await navigator.share({title:ti||"Lyricist",url:l});return}}catch(e){if(e&&e.name==="AbortError")return}try{await navigator.clipboard.writeText(l);toast(px("copied"))}catch(e){toast(l)}};
 const slug=v=>String(v||"").trim().replace(/^@+/,"").toLowerCase();
 const okH=h=>/^[a-z0-9._-]{3,30}$/.test(h);
 const safeUrl=u=>{u=String(u||"").trim();if(!u)return "";if(!/^https?:\/\//i.test(u))u="https://"+u;try{const x=new URL(u);return /^https?:$/.test(x.protocol)&&x.hostname.includes(".")?x.href:""}catch(e){return ""}};
@@ -8411,10 +8414,10 @@ Object.assign(A,{
   pubshowfol:async()=>{const v=S.artist.showfol=!S.artist.showfol;save();render();if(!(await syncShowFol())&&S.artist.showfol===v){S.artist.showfol=!v;save();render();toast(noCambia())}},
   trshow:(id,v)=>{const T=trSel();if(T.shown.includes(v)){T.shown=T.shown.filter(x=>x!==v);T.feat=T.feat.filter(x=>x!==v)}else T.shown.push(v);save();render()},
   trfeat:(id,v)=>{const T=trSel();if(T.feat.includes(v))T.feat=T.feat.filter(x=>x!==v);else{if(T.feat.length>=5){toast(px2("featMax"));return}T.feat.push(v);if(!T.shown.includes(v))T.shown.push(v)}save();render()},
-  pubsongsh:(id,v)=>{const s=S.songs.find(x=>String(x.id)===String(v));if(s&&s.pub)songShare(slug(S.artist.handle),String(s.id),s.title)},
+  pubsongsh:(id,v)=>{const s=S.songs.find(x=>String(x.id)===String(v));if(s&&s.pub)songShare(slug(S.artist.handle),String(s.id),s.title,{s:S.artist.name||"@"+slug(S.artist.handle),img:covG(s)})},
   pubsong:(id,v)=>{const s=S.songs.find(x=>String(x.id)===String(v));if(!s||!isRel(s))return;if(!s.pub&&window.parecidoLetra&&!PARE.ok){if(PARE.has(v))return;PARE.add(v);parecidoLetra(s).then(si=>{PARE.delete(v);if(!si)return;PARE.ok=1;try{A.pubsong(id,v)}finally{PARE.ok=0}});return}s.pub=!s.pub;OCUS[s.pub?"delete":"add"](String(s.id));if(!s.pub&&S.artist.pub)OCU=1;PLFO[s.pub?"add":"delete"](String(s.id));save();render()},
   pubcopy:async()=>{const l=linkOf(slug(S.artist.handle));try{await navigator.clipboard.writeText(l);toast(px("copied"))}catch(e){toast(l)}},
-  pubshare:async()=>{const l=linkOf(slug(S.artist.handle));try{if(navigator.share){await navigator.share({title:(S.artist.name||"Lyricist"),url:l});return}}catch(e){if(e&&e.name==="AbortError")return}try{await navigator.clipboard.writeText(l);toast(px("copied"))}catch(e){toast(l)}},
+  pubshare:()=>{const a=S.artist,h=slug(a.handle);comparteL(linkOf(h),a.name||"Lyricist",{k:"perfil",t:a.name||"@"+h,s:a.name?"@"+h:"",img:a.photo||""})},
   pubqr:()=>{const box=document.getElementById("pubqr");if(!box)return;if(box.firstChild){box.innerHTML="";return}
     const h=slug(S.artist.handle),c=qrCanvas(linkOf(h),8);c.setAttribute("aria-label",px("qr"));box.appendChild(c);
     const b=document.createElement("button");b.className="pill";b.innerHTML=icn("down")+px("saveQr");b.onclick=()=>c.toBlob(bl=>bl&&shareBlob(bl,"lyricist-"+h+"-qr.png"),"image/png");
@@ -8885,7 +8888,7 @@ function openLyric(s,col,dir,ctx){
   document.body.appendChild(el);try{window.ix2LyricHook&&window.ix2LyricHook(el,s,ctx)}catch(e){}el.classList.add("in");
   const close=()=>scrOut(el);
   el.querySelector("#publx").onclick=close;
-  {const b=el.querySelector(".publsh");if(b)b.onclick=()=>songShare(slug(ctx.handle),String(ctx.sid),s.title)}
+  {const b=el.querySelector(".publsh");if(b)b.onclick=()=>songShare(slug(ctx.handle),String(ctx.sid),s.title,{s:s.by||"@"+slug(ctx.handle),img:cov(s)})}
   {const f=el.querySelector(".pldk:not([hidden]) iframe"),e=f&&embedOf((Array.isArray(s.links)&&s.links[0])||s.link);if(e)emOwn(f,e,el._s,false)}
   const fv=el.querySelector("#publfav");if(fv&&window.favBind)favBind(fv,ctx);
   if(ctx){bindRx(el,ctx);krMount(el,s,ctx)}
@@ -9908,7 +9911,7 @@ function paintRT(){
   document.querySelectorAll("#rtbox,.rtbox").forEach(pintaRT)}
 function pintaRT(box){
   box.innerHTML=rtBody();
-  const sh=box.querySelector("[data-rtsh]");if(sh)sh.onclick=()=>RT.ch&&enlaceSh("reto",RT.ch.id,RT.ch.title);
+  const sh=box.querySelector("[data-rtsh]");if(sh)sh.onclick=()=>RT.ch&&enlaceSh("reto",RT.ch.id,RT.ch.title,{k:"reto",t:RT.ch.title,s:RT.ch.prompt||""});
   const ei=box.querySelector("[data-rtin]");if(ei)ei.onclick=()=>{const o=document.querySelector("#rtov .xovx");if(o)o.click()};
   const sub=document.getElementById("rtsub");if(sub)sub.textContent=RT.ch?RT.ch.title:"";
   try{window.cxBind&&window.cxBind(box)}catch(e){}
@@ -11028,7 +11031,7 @@ async function openDuel(id){
       ${d.status==="pending"&&uid0===d.opponent?`<div class="row" style="justify-content:center"><button class="pri" id="dlacc">${tx("accept")}</button><button class="pill" id="dldec">${tx("decline")}</button></div>`:""}
       ${d.status==="pending"&&uid0===d.challenger?`<p class="mut pubmsg">${tx("waitAcc")}</p><div class="row" style="justify-content:center"><button class="pill dgr" id="dlcan">${tx("cancel")}</button></div>`:""}`;
     O.body.querySelectorAll("[data-h]").forEach(x=>x.onclick=()=>openP(x.dataset.h));
-    const ds=O.body.querySelector("#dlsh");if(ds)ds.onclick=()=>enlaceSh("duelo",id,d.title);
+    const ds=O.body.querySelector("#dlsh");if(ds)ds.onclick=()=>enlaceSh("duelo",id,d.title,{k:"duelo",t:(d.ch_name||"@"+d.ch_handle)+" vs "+(d.op_name||"@"+d.op_handle),s:d.title});
     const vb=[...O.body.querySelectorAll("[data-vote]")];
     /* Un voto, un toque: mientras viaja no se puede volver a pulsar; si se corta la respuesta, se mira en el servidor si llegó antes de decir que ha fallado */
     vb.forEach(x=>x.onclick=async()=>{if(x.disabled)return;vb.forEach(z=>z.disabled=true);let e=null;
@@ -14298,9 +14301,7 @@ async function evOpenEvent(idOrRow){
     <div class="evticketwrap">${evTicketHTML(ev)}<p class="evnotice">${E(notice)}</p></div></div>`);
   el.querySelector("#evback").onclick=()=>evCloseOverlay(el);
   el.querySelector("#evshare").onclick=async()=>{
-    const url=enlaceDe("evento",ev.id);
-    try{if(navigator.share){await navigator.share({title:String(ev.titulo||"Lyricist"),url});return}}catch(e){if(e&&e.name==="AbortError")return}
-    try{await navigator.clipboard.writeText(url);msgOk(evx("copied"))}catch(e){msg(url)}
+    enlaceSh("evento",ev.id,String(ev.titulo||"Lyricist"),{k:"evento",t:ev.titulo,s:[d.full+" · "+evTime(ev),[ev.sala,ev.ciudad].filter(Boolean).join(", ")].filter(Boolean),img});
   };
   const poster=el.querySelector("#evposter");
   if(poster)poster.onclick=()=>{

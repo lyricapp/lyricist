@@ -6116,3 +6116,11 @@ html:root[data-theme] #pubv .pubnoc{margin:4px 0 14px;padding:0 12px;text-align:
 /* perfil, reto o duelo abiertos desde un enlace: la puerta de detrás no se transparenta; se apaga cuando la capa ya la tapa */
 html.pubopen #gate,html.pubopen #gate *{visibility:hidden!important;transition:visibility 0s .6s!important}
 #dlsh{align-self:center;justify-self:center;width:auto;margin:10px auto 0;display:inline-flex}
+
+/* compartir: enlace o imagen para historias */
+.ctlv{position:fixed;inset:0;z-index:10058;background:rgba(8,4,2,.5);opacity:0;transition:opacity .3s var(--ease)}.ctlv.in{opacity:1}
+.ovc.ctl{z-index:10059;grid-template-columns:minmax(0,1fr);bottom:calc(max(var(--sbot,0px),env(safe-area-inset-bottom,0px)) + 14px);max-width:440px;max-height:calc(100dvh - 40px);overflow-y:auto}
+.ctlp{justify-self:center;height:min(46dvh,430px);aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#170c06;box-shadow:0 0 0 1px rgba(255,214,164,.34),0 18px 30px -16px rgba(0,0,0,.7)}
+.ctlp img{display:block;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .3s var(--ease)}.ctlp img.in{opacity:1}
+.ctlb{display:grid;gap:10px;margin-top:4px}.ctlb button{width:100%;min-height:50px;margin:0;display:inline-flex;align-items:center;justify-content:center;gap:9px}
+@media (orientation:landscape) and (max-height:520px){.ovc.ctl{max-width:560px;grid-template-columns:auto minmax(0,1fr);align-items:center}.ctl .ovh{grid-column:1/-1}.ctlp{height:calc(100dvh - 150px)}}
