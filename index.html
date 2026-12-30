@@ -2871,6 +2871,7 @@ const applyEq=()=>{if(ctx)[lo,mi,hi].forEach((n,i)=>n.gain.value=S.eq[i]);trLive
 function volOut(){if(vgn)vgn.gain.setTargetAtTime(volM?0:volG,ctx.currentTime,.02);bel.muted=volM||!!src&&!!src._on;if(VOLOK)bel.volume=volG}
 function setVol(g,m){volM=m||g<=0;if(g>0)volG=g;volOut();if(!VOLOK)trLive()}
 window.tnDe=window.tnDe||(()=>0);
+window.tnBuf=window.tnBuf||(async(id,b)=>b);
 const trKey=()=>{const eq=S.eq.some(v=>+v),g=VOLOK?1:+volG.toFixed(3),d=dur(),reps=loop&&d&&d<90?Math.ceil(180/d):1;return !buf||(TR.ok&&!eq&&g===1&&reps===1&&!tnDe(curId))?"":JSON.stringify([curId,S.eq,g,reps,tnDe(curId)])};
 const trSoon=()=>{clearTimeout(TR.tm);TR.tm=setTimeout(trSync,live?600:160)};
 function trLive(){if(!live&&trKey()===TR.key)return;TR.job++;if(playing&&!src&&!stud&&!document.hidden)liveOn();if(ctx&&ctx.state==="suspended")ctx.resume().catch(()=>{});if(warm)engWarm(true);trSoon()}
