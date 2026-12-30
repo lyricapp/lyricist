@@ -51,17 +51,17 @@ function reparte(){const lib=new Map(S.lib.map(l=>[l.id,l])),tk=new Map(),ba=new
  return{L,T:[...T.values()].sort((a,b)=>b.b-a.b),pub,otr}}
 const linea=(i,ti,su,b,bo)=>`<div class="espl"><span class="tile" style="background:var(--surf2);color:var(--ac)">${ic(i)}</span><span class="sm1"><b dir="auto">${esc(ti||t("untitled"))}</b>${su?`<span class="mut" dir="auto">${esc(su)}</span>`:""}</span><b class="espn">${peso(b)}</b>${bo||"<i></i>"}</div>`;
 window.IDM=window.IDM||{};
-IDM.esp=m=>{const o=m.querySelector(".espv"),y=o?o.scrollTop:0,R=E.d?reparte():null;
+IDM.esp=m=>{const o=m.querySelector(".espv"),y=o?o.scrollTop:0,y2=o?o.parentNode.scrollTop:0,R=E.d?reparte():null;
  const cu=!R?`<p class="mut">${E.mal?x("no"):"…"}</p>`:!R.L.length&&!R.T.length&&!R.pub&&!R.otr?`<p class="mut">${x("vac")}</p>`:
  (R.T.length?`<section><h4>${x("pap")}</h4><p class="mut hn">${x("papD")}</p>${R.T.map(q=>linea("trash",q.it.data.title||q.it.data.name,"",q.b,`<button class="${E.cf===q.it.id?"pill on":"ib"}" data-a="espx" data-v="${q.it.id}" aria-label="${x("fin")}">${E.cf===q.it.id?x("seg"):ic("x")}</button>`)).join("")}</section>`:"")
  +(R.L.length?`<section><h4>${x("mas")}</h4>${R.L.slice(0,40).map(q=>linea(q.i,q.t,q.s,q.b,`<button class="ib" data-a="espq" data-v="${q.n}" aria-label="${t("del")}">${ic("trash")}</button>`)).join("")}</section>`:"")
  +(R.pub||R.otr?`<section>${R.pub?linea("globe",x("pub"),"",R.pub):""}${R.otr?linea("image",x("otr"),"",R.otr):""}</section>`:"");
  m.innerHTML=`<div class="sheet esps" aria-label="${x("h")}"><div class="row zkt">${E.de==="t"?`<button class="ib" data-a="espat" aria-label="${t("back")}">${ic("back","flip")}</button>`:""}<b class="sm1">${x("h")}</b><button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div><div class="espc"><b class="espg">${cifra()}</b>${barra()}<p class="mut hn">${x(parte()>=1?"lleno":parte()>=.8?"casi":"d")}</p></div><div class="espv">${cu}</div></div>`;
- if(y)m.querySelector(".espv").scrollTop=y};
+ if(y)m.querySelector(".espv").scrollTop=y;if(y2)m.querySelector(".esps").scrollTop=y2};
 /* tras borrar, el servidor tarda un momento en soltar el sitio */
 const luego=()=>{clearTimeout(E.w);E.w=setTimeout(()=>mira(true),1600)};
 Object.assign(A,{
- esp:(id,v)=>{E.de=v==="t"?"t":"";E.cf="";V.modal="esp";modal();mira(true)},
+ esp:(id,v)=>{if(V.modal!=="esp")E.de=v==="t"||V.modal==="takes"?"t":"";E.cf="";V.modal="esp";modal();mira(true)},
  espat:()=>{V.modal="takes";V.tkt="t";modal()},
  /* a la papelera, con «Deshacer», como desde su sitio de siempre */
  espq:(id,v)=>{if(v.startsWith("take-")){const i=v.slice(5),s=S.songs.find(s=>(s.takes||[]).some(k=>k.id===i));if(!s)return;const n=s.takes.findIndex(k=>k.id===i);if(TK.pid===i||TK.pb)stopTake();try{mqQuita(i)}catch(e){}const e=toTrash("take",s.takes.splice(n,1)[0],{songId:s.id,idx:n});s.updated=Date.now();save();msg(t("movedTrash"),()=>{restoreTrash(e.id);if(V.modal==="esp")modal()})}
