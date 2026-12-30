@@ -1,20 +1,20 @@
 "use strict";
 (()=>{
 const P={
- h:["Mejor toma","Best take","最佳录音","أفضل تسجيل","Rekaman terbaik","Meilleure prise"],
- d:["Elige en cada verso la toma que mejor salió. Al tocarla, la oyes.","Pick the best take for each line. Tap one to hear it.","为每一句选择最好的录音，点按即可试听。","اختر لكل سطر أفضل تسجيل. المسه لتسمعه.","Pilih rekaman terbaik untuk tiap baris. Ketuk untuk mendengar.","Choisis la meilleure prise pour chaque vers. Touche-la pour l’écouter."],
- all:["Usar en todos los versos","Use on every line","用于所有句子","استخدمه في كل الأسطر","Pakai di semua baris","Utiliser sur tous les vers"],
- max:["Se usan las {n} últimas tomas de este beat.","Using the last {n} takes on this beat.","使用此伴奏的最近 {n} 次录音。","تُستخدم آخر {n} تسجيلات على هذا البيت.","Memakai {n} rekaman terakhir di beat ini.","Les {n} dernières prises sur ce beat sont utilisées."],
- no:["Sin grabar","Not recorded","未录音","غير مسجّل","Belum direkam","Non enregistré"],
- tr:["Tramo","Section","片段","مقطع","Bagian","Passage"],
- oye:["Escuchar","Listen","试听","استمع","Dengar","Écouter"],
- prep:["Uniendo…","Joining…","正在拼接…","جارٍ الدمج…","Menyatukan…","Assemblage…"],
- carga:["Abriendo las tomas…","Opening the takes…","正在打开录音…","جارٍ فتح التسجيلات…","Membuka rekaman…","Ouverture des prises…"],
- une:["Unir y guardar","Join and save","拼接并保存","ادمج واحفظ","Gabungkan dan simpan","Assembler et enregistrer"],
- keep:["Se guarda como una toma nueva.","Saved as a new take.","保存为新的录音。","يُحفظ كتسجيل جديد.","Disimpan sebagai rekaman baru.","Enregistrée comme nouvelle prise."],
- bad:["No se han podido unir las tomas.","Could not join the takes.","无法拼接录音。","تعذّر دمج التسجيلات.","Rekaman tidak bisa digabung.","Impossible d’assembler les prises."],
- tk:["Toma {n}","Take {n}","录音 {n}","تسجيل {n}","Rekaman {n}","Prise {n}"]};
-const x=(k,n)=>{const l=S.lang|0,q=P[k][l>=0&&l<6?l:0];return n==null?q:q.replace("{n}",n)};
+ h:["Mejor toma","Best take","最佳录音","أفضل تسجيل","Rekaman terbaik","Meilleure prise","Take migliore"],
+ d:["Elige en cada verso la toma que mejor salió. Al tocarla, la oyes.","Pick the best take for each line. Tap one to hear it.","为每一句选择最好的录音，点按即可试听。","اختر لكل سطر أفضل تسجيل. المسه لتسمعه.","Pilih rekaman terbaik untuk tiap baris. Ketuk untuk mendengar.","Choisis la meilleure prise pour chaque vers. Touche-la pour l’écouter.","Scegli per ogni verso la take venuta meglio. Toccandola la ascolti."],
+ all:["Usar en todos los versos","Use on every line","用于所有句子","استخدمه في كل الأسطر","Pakai di semua baris","Utiliser sur tous les vers","Usa in tutti i versi"],
+ max:["Se usan las {n} últimas tomas de este beat.","Using the last {n} takes on this beat.","使用此伴奏的最近 {n} 次录音。","تُستخدم آخر {n} تسجيلات على هذا البيت.","Memakai {n} rekaman terakhir di beat ini.","Les {n} dernières prises sur ce beat sont utilisées.","Si usano le ultime {n} take di questo beat."],
+ no:["Sin grabar","Not recorded","未录音","غير مسجّل","Belum direkam","Non enregistré","Non registrato"],
+ tr:["Tramo","Section","片段","مقطع","Bagian","Passage","Parte"],
+ oye:["Escuchar","Listen","试听","استمع","Dengar","Écouter","Ascolta"],
+ prep:["Uniendo…","Joining…","正在拼接…","جارٍ الدمج…","Menyatukan…","Assemblage…","Unione…"],
+ carga:["Abriendo las tomas…","Opening the takes…","正在打开录音…","جارٍ فتح التسجيلات…","Membuka rekaman…","Ouverture des prises…","Apertura delle take…"],
+ une:["Unir y guardar","Join and save","拼接并保存","ادمج واحفظ","Gabungkan dan simpan","Assembler et enregistrer","Unisci e salva"],
+ keep:["Se guarda como una toma nueva.","Saved as a new take.","保存为新的录音。","يُحفظ كتسجيل جديد.","Disimpan sebagai rekaman baru.","Enregistrée comme nouvelle prise.","Viene salvata come nuova take."],
+ bad:["No se han podido unir las tomas.","Could not join the takes.","无法拼接录音。","تعذّر دمج التسجيلات.","Rekaman tidak bisa digabung.","Impossible d’assembler les prises.","Non è stato possibile unire le take."],
+ tk:["Toma {n}","Take {n}","录音 {n}","تسجيل {n}","Rekaman {n}","Prise {n}","Take {n}"]};
+const x=(k,n)=>{const l=S.lang|0,q=P[k][l>=0&&l<7?l:0];return n==null?q:q.replace("{n}",n)};
 const MAX=6,H=.02,F=.014,E={sid:"",key:"",K:[],V:[],sel:[],job:0,au:null,url:"",id:"",w:0,mas:false},MEM=new Map();window.CMP=E;
 const lat=k=>tkLat(k)/1000,R0=k=>k.rate||1;
 const grupo=s=>{const G=new Map(),hay=b=>b&&S.lib.some(l=>l.id===b);for(const k of (s&&s.takes)||[]){if(k.off==null)continue;const b=[k.beat,curId,...(s.beats||[])].find(hay);if(!b)continue;const g=b+"|"+R0(k).toFixed(3);if(!G.has(g))G.set(g,{b,r:R0(k),L:[]});G.get(g).L.push(k)}

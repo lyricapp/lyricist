@@ -63,9 +63,9 @@ document.addEventListener("touchmove",e=>{
 },{capture:true,passive:true}));
 }catch(e){console.error(e)}})();
 (()=>{try{
-const K="lyricist-sigue",i=()=>{const l=S.lang|0;return l>=0&&l<6?l:0};
-const T={a:["La letra avanza sola","Lyrics scroll by themselves","歌词自动滚动","الكلمات تتقدّم وحدها","Lirik bergulir sendiri","Les paroles avancent toutes seules"],
- b:["La letra avanza con la canción. Muévela con el dedo y seguirá desde ahí.","Lyrics move with the song. Drag them and they’ll carry on from there.","歌词随歌曲滚动。用手指拖动，它会从那里继续。","تتقدّم الكلمات مع الأغنية. حرّكها بإصبعك وستتابع من هناك.","Lirik bergerak mengikuti lagu. Geser dengan jari dan akan lanjut dari situ.","Les paroles suivent la chanson. Déplace-les du doigt et elles reprendront de là."]};
+const K="lyricist-sigue",i=()=>{const l=S.lang|0;return l>=0&&l<7?l:0};
+const T={a:["La letra avanza sola","Lyrics scroll by themselves","歌词自动滚动","الكلمات تتقدّم وحدها","Lirik bergulir sendiri","Les paroles avancent toutes seules","Il testo avanza da solo"],
+ b:["La letra avanza con la canción. Muévela con el dedo y seguirá desde ahí.","Lyrics move with the song. Drag them and they’ll carry on from there.","歌词随歌曲滚动。用手指拖动，它会从那里继续。","تتقدّم الكلمات مع الأغنية. حرّكها بإصبعك وستتابع من هناك.","Lirik bergerak mengikuti lagu. Geser dengan jari dan akan lanjut dari situ.","Les paroles suivent la chanson. Déplace-les du doigt et elles reprendront de là.","Il testo avanza con la canzone. Spostalo con il dito e continuerà da lì."]};
 const svg='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 11h9M4 16h6M17.5 11v8.5M14.5 16.5l3 3 3-3"/></svg>';
 const h0=window.ix2LyricHook;window.ix2LyricHook=function(el,s){try{monta(el,s)}catch(e){console.error(e)}return h0&&h0.apply(this,arguments)};
 function monta(el,s){

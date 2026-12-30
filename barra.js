@@ -1,11 +1,11 @@
 (()=>{const K="lyr-barra",R=document.documentElement,TX={
- t:["Material de la barra","Bar material","导航栏材质","خامة الشريط","Bahan bilah","Matière de la barre"],
- d:["Bajo el cristal, con los iconos grabados. El terciopelo usa el color de tu vitrina.","Under the glass, with engraved icons. Velvet uses your showcase color.","置于玻璃之下，图标为压印效果。天鹅绒使用你展示柜的颜色。","تحت الزجاج بأيقونات محفورة. يأخذ المخمل لون خزانة العرض لديك.","Di bawah kaca, dengan ikon berukir. Beludru memakai warna etalase Anda.","Sous le verre, avec des icônes gravées. Le velours prend la couleur de votre vitrine."],
- nogal:["Nogal","Walnut","胡桃木","خشب الجوز","Kenari","Noyer"],
- terciopelo:["Terciopelo","Velvet","天鹅绒","مخمل","Beludru","Velours"],
- cuero:["Cuero","Leather","皮革","جلد","Kulit","Cuir"],
- piano:["Negro piano","Piano black","钢琴黑","أسود البيانو","Hitam piano","Noir piano"],
- no:["No se ha podido cargar. Prueba con conexión.","Couldn’t load it. Try again online.","无法加载，请联网后重试。","تعذّر التحميل. حاول مع اتصال بالإنترنت.","Gagal memuat. Coba lagi saat daring.","Chargement impossible. Réessayez en ligne."]};
+ t:["Material de la barra","Bar material","导航栏材质","خامة الشريط","Bahan bilah","Matière de la barre","Materiale della barra"],
+ d:["Bajo el cristal, con los iconos grabados. El terciopelo usa el color de tu vitrina.","Under the glass, with engraved icons. Velvet uses your showcase color.","置于玻璃之下，图标为压印效果。天鹅绒使用你展示柜的颜色。","تحت الزجاج بأيقونات محفورة. يأخذ المخمل لون خزانة العرض لديك.","Di bawah kaca, dengan ikon berukir. Beludru memakai warna etalase Anda.","Sous le verre, avec des icônes gravées. Le velours prend la couleur de votre vitrine.","Sotto il vetro, con le icone incise. Il velluto usa il colore della tua vetrina."],
+ nogal:["Nogal","Walnut","胡桃木","خشب الجوز","Kenari","Noyer","Noce"],
+ terciopelo:["Terciopelo","Velvet","天鹅绒","مخمل","Beludru","Velours","Velluto"],
+ cuero:["Cuero","Leather","皮革","جلد","Kulit","Cuir","Cuoio"],
+ piano:["Negro piano","Piano black","钢琴黑","أسود البيانو","Hitam piano","Noir piano","Nero pianoforte"],
+ no:["No se ha podido cargar. Prueba con conexión.","Couldn’t load it. Try again online.","无法加载，请联网后重试。","تعذّر التحميل. حاول مع اتصال بالإنترنت.","Gagal memuat. Coba lagi saat daring.","Chargement impossible. Réessayez en ligne.","Non è stato possibile caricarlo. Prova con la connessione."]};
 const MT=["nogal","terciopelo","cuero","piano"];let mat="nogal";try{const v=localStorage.getItem(K);if(MT.includes(v))mat=v}catch(e){}
 const amb=()=>{const b=document.querySelector("#player .lqp");if(b&&!b.querySelector(":scope>.lqamb")){b.insertAdjacentHTML("afterbegin",'<i class="lqamb" aria-hidden="true"></i><i class="lqamb som" aria-hidden="true"></i>')}};
 const FT={},trae=c=>FT[c]||(FT[c]=Promise.all(["tela","sello","lampara"].map(k=>{const i=new Image;i.src=`./tex-${k}${c}-v1.webp`;return i.decode()})).catch(e=>{delete FT[c];throw e}));

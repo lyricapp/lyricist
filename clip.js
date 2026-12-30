@@ -1,21 +1,21 @@
 "use strict";
 (()=>{
 const P={
- t:["Vídeo para compartir","Video to share","分享视频","فيديو للمشاركة","Video untuk dibagikan","Vidéo à partager"],
- bt:["Hacer un vídeo","Make a video","制作视频","إنشاء فيديو","Buat video","Faire une vidéo"],
- bd:["Vertical, con tu letra al compás","Vertical, with your lyrics in time","竖屏，歌词同步","عمودي وكلماتك متزامنة","Vertikal, lirik mengikuti lagu","Vertical, avec tes paroles en rythme"],
- du:["Duración","Length","时长","المدة","Durasi","Durée"],de:["Desde","From","起点","البداية","Mulai dari","À partir de"],fo:["Fondo","Background","背景","الخلفية","Latar","Fond"],
- m0:["Nogal","Walnut","胡桃木","جوز","Kenari","Noyer"],m1:["Cuero","Leather","皮革","جلد","Kulit","Cuir"],m2:["Rojo","Red","红色","أحمر","Merah","Rouge"],
- le:["Letra","Lyrics","歌词","الكلمات","Lirik","Paroles"],an:["Adelantar la letra","Lyrics earlier","歌词提前","تقديم الكلمات","Majukan lirik","Avancer les paroles"],re:["Retrasar la letra","Lyrics later","歌词延后","تأخير الكلمات","Mundurkan lirik","Retarder les paroles"],
- go:["Crear el vídeo","Create the video","生成视频","أنشئ الفيديو","Buat video","Créer la vidéo"],
- mx:["Preparando el sonido…","Preparing the sound…","正在准备声音…","جارٍ تجهيز الصوت…","Menyiapkan suara…","Préparation du son…"],
- en:["Creando el vídeo. No cierres Lyricist.","Creating the video. Keep Lyricist open.","正在生成视频，请勿关闭 Lyricist。","جارٍ إنشاء الفيديو. لا تغلق Lyricist.","Membuat video. Jangan tutup Lyricist.","Création de la vidéo. Garde Lyricist ouvert."],
- ok:["Listo","Ready","已完成","جاهز","Siap","Prête"],sh:["Compartir o guardar","Share or save","分享或保存","مشاركة أو حفظ","Bagikan atau simpan","Partager ou enregistrer"],
- st:["Cancelar","Cancel","取消","إلغاء","Batal","Annuler"],
- no:["Este navegador no puede crear vídeos. Prueba con Chrome o Safari actualizados.","This browser can’t create videos. Try an up-to-date Chrome or Safari.","此浏览器无法生成视频，请使用最新版 Chrome 或 Safari。","هذا المتصفح لا يستطيع إنشاء الفيديو. جرّب أحدث إصدار من Chrome أو Safari.","Browser ini tidak bisa membuat video. Coba Chrome atau Safari terbaru.","Ce navigateur ne peut pas créer de vidéo. Essaie Chrome ou Safari à jour."],
- er:["No se pudo crear el vídeo. Prueba con uno más corto.","Couldn’t create the video. Try a shorter one.","无法生成视频，请缩短时长再试。","تعذّر إنشاء الفيديو. جرّب مدة أقصر.","Video tidak bisa dibuat. Coba yang lebih pendek.","Impossible de créer la vidéo. Essaie plus court."],
- sl:["Sin letra saldrán solo el título y la marca.","Without lyrics, only the title and brand appear.","没有歌词时仅显示标题和品牌。","بلا كلمات يظهر العنوان والعلامة فقط.","Tanpa lirik, hanya judul dan merek yang tampil.","Sans paroles, seuls le titre et la marque apparaissent."]};
-const x=k=>{const l=S.lang|0;return P[k][l>=0&&l<6?l:0]};
+ t:["Vídeo para compartir","Video to share","分享视频","فيديو للمشاركة","Video untuk dibagikan","Vidéo à partager","Video da condividere"],
+ bt:["Hacer un vídeo","Make a video","制作视频","إنشاء فيديو","Buat video","Faire une vidéo","Crea un video"],
+ bd:["Vertical, con tu letra al compás","Vertical, with your lyrics in time","竖屏，歌词同步","عمودي وكلماتك متزامنة","Vertikal, lirik mengikuti lagu","Vertical, avec tes paroles en rythme","Verticale, con il tuo testo a tempo"],
+ du:["Duración","Length","时长","المدة","Durasi","Durée","Durata"],de:["Desde","From","起点","البداية","Mulai dari","À partir de","Da"],fo:["Fondo","Background","背景","الخلفية","Latar","Fond","Sfondo"],
+ m0:["Nogal","Walnut","胡桃木","جوز","Kenari","Noyer","Noce"],m1:["Cuero","Leather","皮革","جلد","Kulit","Cuir","Cuoio"],m2:["Rojo","Red","红色","أحمر","Merah","Rouge","Rosso"],
+ le:["Letra","Lyrics","歌词","الكلمات","Lirik","Paroles","Testo"],an:["Adelantar la letra","Lyrics earlier","歌词提前","تقديم الكلمات","Majukan lirik","Avancer les paroles","Anticipa il testo"],re:["Retrasar la letra","Lyrics later","歌词延后","تأخير الكلمات","Mundurkan lirik","Retarder les paroles","Ritarda il testo"],
+ go:["Crear el vídeo","Create the video","生成视频","أنشئ الفيديو","Buat video","Créer la vidéo","Crea il video"],
+ mx:["Preparando el sonido…","Preparing the sound…","正在准备声音…","جارٍ تجهيز الصوت…","Menyiapkan suara…","Préparation du son…","Preparazione dell’audio…"],
+ en:["Creando el vídeo. No cierres Lyricist.","Creating the video. Keep Lyricist open.","正在生成视频，请勿关闭 Lyricist。","جارٍ إنشاء الفيديو. لا تغلق Lyricist.","Membuat video. Jangan tutup Lyricist.","Création de la vidéo. Garde Lyricist ouvert.","Creazione del video. Non chiudere Lyricist."],
+ ok:["Listo","Ready","已完成","جاهز","Siap","Prête","Pronto"],sh:["Compartir o guardar","Share or save","分享或保存","مشاركة أو حفظ","Bagikan atau simpan","Partager ou enregistrer","Condividi o salva"],
+ st:["Cancelar","Cancel","取消","إلغاء","Batal","Annuler","Annulla"],
+ no:["Este navegador no puede crear vídeos. Prueba con Chrome o Safari actualizados.","This browser can’t create videos. Try an up-to-date Chrome or Safari.","此浏览器无法生成视频，请使用最新版 Chrome 或 Safari。","هذا المتصفح لا يستطيع إنشاء الفيديو. جرّب أحدث إصدار من Chrome أو Safari.","Browser ini tidak bisa membuat video. Coba Chrome atau Safari terbaru.","Ce navigateur ne peut pas créer de vidéo. Essaie Chrome ou Safari à jour.","Questo browser non può creare video. Prova con Chrome o Safari aggiornati."],
+ er:["No se pudo crear el vídeo. Prueba con uno más corto.","Couldn’t create the video. Try a shorter one.","无法生成视频，请缩短时长再试。","تعذّر إنشاء الفيديو. جرّب مدة أقصر.","Video tidak bisa dibuat. Coba yang lebih pendek.","Impossible de créer la vidéo. Essaie plus court.","Non è stato possibile creare il video. Prova con uno più corto."],
+ sl:["Sin letra saldrán solo el título y la marca.","Without lyrics, only the title and brand appear.","没有歌词时仅显示标题和品牌。","بلا كلمات يظهر العنوان والعلامة فقط.","Tanpa lirik, hanya judul dan merek yang tampil.","Sans paroles, seuls le titre et la marque apparaissent.","Senza testo appariranno solo il titolo e il marchio."]};
+const x=k=>{const l=S.lang|0;return P[k][l>=0&&l<7?l:0]};
 const W=1080,H=1920,FPS=30,X0=90,X1=900;
 const C={k:"",beat:"",ini:0,des:0,len:30,mat:0,mix:null,seg:null,L:[],T:[],au:null,url:"",ph:"",pct:0,blob:null,job:0,raf:0,tex:null};window.CLIP=C;
 const carga=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});

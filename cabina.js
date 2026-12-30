@@ -1,19 +1,19 @@
 "use strict";
 (()=>{
 const P={
- g:["Grabar","Record","录音","تسجيل","Rekam","Enregistrer"],m:["Mezclar","Mix","混音","مزج","Mix","Mixer"],t:["Tomas","Takes","录音库","التسجيلات","Rekaman","Prises"],
- tap:["Toca el verso por el que quieres empezar","Tap the line you want to start from","点按想要开始的歌词","اضغط السطر الذي تريد البدء منه","Ketuk baris awal yang kamu mau","Touche le vers par lequel commencer"],
- tap2:["¿Va adelantada o atrasada? Toca el verso que cantas","Running ahead or behind? Tap the line you’re singing","快了或慢了？点按你正在唱的那句","متقدمة أو متأخرة؟ اضغط السطر الذي تغنّيه","Terlalu cepat atau lambat? Ketuk baris yang kamu nyanyikan","En avance ou en retard ? Touche le vers que tu chantes"],
- no:["Esta canción aún no tiene letra. Puedes grabar igual.","This song has no lyrics yet. You can still record.","这首歌还没有歌词，仍可录音。","لا كلمات لهذه الأغنية بعد. يمكنك التسجيل على أي حال.","Lagu ini belum punya lirik. Kamu tetap bisa merekam.","Cette chanson n’a pas encore de paroles. Tu peux quand même enregistrer."],
- op:["Opciones","Options","选项","خيارات","Opsi","Options"],
- ve:["Paso de la letra","Lyric pace","歌词速度","سرعة الكلمات","Laju lirik","Rythme des paroles"],v2:["Rápido","Fast","快","سريع","Cepat","Rapide"],v4:["Normal","Normal","正常","عادي","Normal","Normal"],v8:["Lento","Slow","慢","بطيء","Lambat","Lent"],
- re:["Olvidar los tiempos aprendidos","Forget learned timing","清除已学习的时间","نسيان التوقيت المحفوظ","Lupakan waktu yang dipelajari","Oublier le calage appris"],
- ul:["Última toma","Last take","最新录音","آخر تسجيل","Rekaman terakhir","Dernière prise"],
- es:["Estilo","Style","风格","النمط","Gaya","Style"],p0:["Rap","Rap","说唱","راب","Rap","Rap"],p1:["Melódico","Melodic","旋律","لحني","Melodis","Mélodique"],p2:["Íntimo","Intimate","亲密","حميمي","Intim","Intime"],p3:["En vivo","Live","现场","حي","Live","En direct"],
- pd:["Un toque pone filtro, ambiente y limpieza. Luego puedes retocar.","One tap sets filter, space and cleaning. Then fine-tune.","一键设置滤波、空间与净化，之后可微调。","لمسة واحدة تضبط الفلتر والأجواء والتنقية، ثم عدّل كما تشاء.","Satu ketukan mengatur filter, ruang, dan pembersihan. Lalu sesuaikan.","Un geste règle filtre, ambiance et nettoyage. Ensuite, affine."],
- oi:["Escuchar cómo queda","Hear how it sounds","试听效果","استمع للنتيجة","Dengar hasilnya","Écouter le résultat"],
- pr:["Haz una toma y aquí le das el sonido que quieras.","Record a take, then shape its sound here.","先录一条，再在这里调整声音。","سجّل أولًا ثم شكّل الصوت هنا.","Rekam dulu, lalu atur suaranya di sini.","Fais une prise, puis façonne le son ici."]};
-const x=(k,n)=>{const l=S.lang|0,q=P[k][l>=0&&l<6?l:0];return n==null?q:q.replace("{n}",n)};
+ g:["Grabar","Record","录音","تسجيل","Rekam","Enregistrer","Registra"],m:["Mezclar","Mix","混音","مزج","Mix","Mixer","Mixa"],t:["Tomas","Takes","录音库","التسجيلات","Rekaman","Prises","Take"],
+ tap:["Toca el verso por el que quieres empezar","Tap the line you want to start from","点按想要开始的歌词","اضغط السطر الذي تريد البدء منه","Ketuk baris awal yang kamu mau","Touche le vers par lequel commencer","Tocca il verso da cui vuoi iniziare"],
+ tap2:["¿Va adelantada o atrasada? Toca el verso que cantas","Running ahead or behind? Tap the line you’re singing","快了或慢了？点按你正在唱的那句","متقدمة أو متأخرة؟ اضغط السطر الذي تغنّيه","Terlalu cepat atau lambat? Ketuk baris yang kamu nyanyikan","En avance ou en retard ? Touche le vers que tu chantes","È in anticipo o in ritardo? Tocca il verso che stai cantando"],
+ no:["Esta canción aún no tiene letra. Puedes grabar igual.","This song has no lyrics yet. You can still record.","这首歌还没有歌词，仍可录音。","لا كلمات لهذه الأغنية بعد. يمكنك التسجيل على أي حال.","Lagu ini belum punya lirik. Kamu tetap bisa merekam.","Cette chanson n’a pas encore de paroles. Tu peux quand même enregistrer.","Questa canzone non ha ancora un testo. Puoi registrare lo stesso."],
+ op:["Opciones","Options","选项","خيارات","Opsi","Options","Opzioni"],
+ ve:["Paso de la letra","Lyric pace","歌词速度","سرعة الكلمات","Laju lirik","Rythme des paroles","Ritmo del testo"],v2:["Rápido","Fast","快","سريع","Cepat","Rapide","Veloce"],v4:["Normal","Normal","正常","عادي","Normal","Normal","Normale"],v8:["Lento","Slow","慢","بطيء","Lambat","Lent","Lento"],
+ re:["Olvidar los tiempos aprendidos","Forget learned timing","清除已学习的时间","نسيان التوقيت المحفوظ","Lupakan waktu yang dipelajari","Oublier le calage appris","Dimentica i tempi appresi"],
+ ul:["Última toma","Last take","最新录音","آخر تسجيل","Rekaman terakhir","Dernière prise","Ultima take"],
+ es:["Estilo","Style","风格","النمط","Gaya","Style","Stile"],p0:["Rap","Rap","说唱","راب","Rap","Rap","Rap"],p1:["Melódico","Melodic","旋律","لحني","Melodis","Mélodique","Melodico"],p2:["Íntimo","Intimate","亲密","حميمي","Intim","Intime","Intimo"],p3:["En vivo","Live","现场","حي","Live","En direct","Dal vivo"],
+ pd:["Un toque pone filtro, ambiente y limpieza. Luego puedes retocar.","One tap sets filter, space and cleaning. Then fine-tune.","一键设置滤波、空间与净化，之后可微调。","لمسة واحدة تضبط الفلتر والأجواء والتنقية، ثم عدّل كما تشاء.","Satu ketukan mengatur filter, ruang, dan pembersihan. Lalu sesuaikan.","Un geste règle filtre, ambiance et nettoyage. Ensuite, affine.","Un tocco imposta filtro, ambiente e pulizia. Poi puoi ritoccare."],
+ oi:["Escuchar cómo queda","Hear how it sounds","试听效果","استمع للنتيجة","Dengar hasilnya","Écouter le résultat","Ascolta come viene"],
+ pr:["Haz una toma y aquí le das el sonido que quieras.","Record a take, then shape its sound here.","先录一条，再在这里调整声音。","سجّل أولًا ثم شكّل الصوت هنا.","Rekam dulu, lalu atur suaranya di sini.","Fais une prise, puis façonne le son ici.","Fai una take e qui le dai il suono che vuoi."]};
+const x=(k,n)=>{const l=S.lang|0,q=P[k][l>=0&&l<7?l:0];return n==null?q:q.replace("{n}",n)};
 const seg=(a,arr,c,al)=>`<div class="seg2" role="group"${al?` aria-label="${al}"`:""}>${arr.map(([v,l])=>`<button class="${String(v)===String(c)?"on":""}" aria-pressed="${String(v)===String(c)}" data-a="${a}" data-v="${v}">${l}</button>`).join("")}</div>`;
 const C={sel:null,cur:-2,tm:0,toca:0,viv:false,op:false,nu:null,sid:"",L:[]};window.CAB=C;
 

@@ -1,23 +1,23 @@
 (function(){
 "use strict";
 const T={
- tl:["Se parece a una letra ya publicada","This looks like lyrics already published","与已发布的歌词相似","تشبه كلمات منشورة من قبل","Mirip dengan lirik yang sudah terbit","Ça ressemble à des paroles déjà publiées"],
- ta:["Suena como un beat ya publicado","This sounds like a beat already published","与已发布的伴奏相似","يشبه إيقاعًا منشورًا من قبل","Terdengar seperti beat yang sudah terbit","Ça sonne comme un beat déjà publié"],
- de:["«{t}», de {n}","“{t}”, by {n}","《{t}》，作者 {n}","«{t}»، بقلم {n}","“{t}”, oleh {n}","« {t} », de {n}"],
- ot:["Es de otra persona.","It belongs to someone else.","属于另一位用户。","تعود لشخص آخر.","Milik orang lain.","Cela appartient à quelqu’un d’autre."],
- pl:["Si es tuya o tienes permiso, publícala. Una persona comparará las dos.","If it’s yours or you have permission, publish it. A person will compare them.","如果是你的作品或已获许可，可以发布。我们会人工比对两者。","إن كانت لك أو لديك إذن فانشرها. سيقارن شخص بينهما.","Kalau ini milikmu atau kamu punya izin, terbitkan saja. Seseorang akan membandingkan keduanya.","Si elles sont à toi ou si tu as l’autorisation, publie-les. Une personne comparera les deux."],
- pa:["Puede que uséis el mismo loop. Si es tuyo o tienes permiso, publícalo. Una persona comparará los dos.","You may both be using the same loop. If it’s yours or you have permission, publish it. A person will compare them.","可能是你们用了同一个 loop。如果是你的作品或已获许可，可以发布。我们会人工比对两者。","ربما تستخدمان الـ loop نفسه. إن كان لك أو لديك إذن فانشره. سيقارن شخص بينهما.","Mungkin kalian memakai loop yang sama. Kalau ini milikmu atau kamu punya izin, terbitkan saja. Seseorang akan membandingkan keduanya.","Vous utilisez peut-être le même loop. S’il est à toi ou si tu as l’autorisation, publie-le. Une personne comparera les deux."],
- no:["Revisar antes","Check first","先检查","راجع أولًا","Periksa dulu","Vérifier d’abord"],
- si:["Publicar igualmente","Publish anyway","仍然发布","انشر على أي حال","Tetap terbitkan","Publier quand même"],
- mi:["Comprobando el beat…","Checking the beat…","正在检查伴奏…","جارٍ فحص الإيقاع…","Memeriksa beat…","Vérification du beat…"],
- co:["Coincidencia: {n} %","Match: {n}%","重合度：{n}%","التطابق: {n}%","Kecocokan: {n}%","Correspondance : {n} %"],
- nu:["La denunciada","The reported one","被举报的作品","المُبلَّغ عنها","Yang dilaporkan","Celle signalée"],
- or:["La otra","The other one","另一作品","الأخرى","Yang satunya","L’autre"],
- ve:["Versos que coinciden","Matching lines","重合的歌词","الأسطر المتطابقة","Baris yang cocok","Vers en commun"],
- sg:["empieza a coincidir en {s}","starts matching at {s}","从 {s} 开始重合","يبدأ التطابق عند {s}","mulai cocok pada {s}","commence à correspondre à {s}"],
- fe:["La fecha es la de publicación en Lyricist: no prueba quién la creó antes.","The date is when it was published on Lyricist: it doesn’t prove who created it first.","日期为在 Lyricist 上的发布时间，不能证明谁先创作。","التاريخ هو تاريخ النشر في Lyricist ولا يثبت من أبدعها أولًا.","Tanggalnya adalah saat terbit di Lyricist: bukan bukti siapa yang lebih dulu membuatnya.","La date est celle de la publication sur Lyricist : elle ne prouve pas qui l’a créée en premier."],
- ya:["La otra obra ya no está publicada.","The other work is no longer published.","另一作品已不再公开。","لم يعد العمل الآخر منشورًا.","Karya yang satunya sudah tidak terbit.","L’autre œuvre n’est plus publiée."]};
-const ix=()=>{const i=S.lang|0;return i>=0&&i<6?i:0},x=(k,o)=>{let s=T[k][ix()];if(o)for(const z in o)s=s.split("{"+z+"}").join(o[z]);return s};
+ tl:["Se parece a una letra ya publicada","This looks like lyrics already published","与已发布的歌词相似","تشبه كلمات منشورة من قبل","Mirip dengan lirik yang sudah terbit","Ça ressemble à des paroles déjà publiées","Somiglia a un testo già pubblicato"],
+ ta:["Suena como un beat ya publicado","This sounds like a beat already published","与已发布的伴奏相似","يشبه إيقاعًا منشورًا من قبل","Terdengar seperti beat yang sudah terbit","Ça sonne comme un beat déjà publié","Suona come un beat già pubblicato"],
+ de:["«{t}», de {n}","“{t}”, by {n}","《{t}》，作者 {n}","«{t}»، بقلم {n}","“{t}”, oleh {n}","« {t} », de {n}","«{t}», di {n}"],
+ ot:["Es de otra persona.","It belongs to someone else.","属于另一位用户。","تعود لشخص آخر.","Milik orang lain.","Cela appartient à quelqu’un d’autre.","È di un’altra persona."],
+ pl:["Si es tuya o tienes permiso, publícala. Una persona comparará las dos.","If it’s yours or you have permission, publish it. A person will compare them.","如果是你的作品或已获许可，可以发布。我们会人工比对两者。","إن كانت لك أو لديك إذن فانشرها. سيقارن شخص بينهما.","Kalau ini milikmu atau kamu punya izin, terbitkan saja. Seseorang akan membandingkan keduanya.","Si elles sont à toi ou si tu as l’autorisation, publie-les. Une personne comparera les deux.","Se è tua o hai il permesso, pubblicala. Una persona confronterà le due."],
+ pa:["Puede que uséis el mismo loop. Si es tuyo o tienes permiso, publícalo. Una persona comparará los dos.","You may both be using the same loop. If it’s yours or you have permission, publish it. A person will compare them.","可能是你们用了同一个 loop。如果是你的作品或已获许可，可以发布。我们会人工比对两者。","ربما تستخدمان الـ loop نفسه. إن كان لك أو لديك إذن فانشره. سيقارن شخص بينهما.","Mungkin kalian memakai loop yang sama. Kalau ini milikmu atau kamu punya izin, terbitkan saja. Seseorang akan membandingkan keduanya.","Vous utilisez peut-être le même loop. S’il est à toi ou si tu as l’autorisation, publie-le. Une personne comparera les deux.","Forse usate lo stesso loop. Se è tuo o hai il permesso, pubblicalo. Una persona confronterà i due."],
+ no:["Revisar antes","Check first","先检查","راجع أولًا","Periksa dulu","Vérifier d’abord","Controlla prima"],
+ si:["Publicar igualmente","Publish anyway","仍然发布","انشر على أي حال","Tetap terbitkan","Publier quand même","Pubblica comunque"],
+ mi:["Comprobando el beat…","Checking the beat…","正在检查伴奏…","جارٍ فحص الإيقاع…","Memeriksa beat…","Vérification du beat…","Verifica del beat…"],
+ co:["Coincidencia: {n} %","Match: {n}%","重合度：{n}%","التطابق: {n}%","Kecocokan: {n}%","Correspondance : {n} %","Corrispondenza: {n} %"],
+ nu:["La denunciada","The reported one","被举报的作品","المُبلَّغ عنها","Yang dilaporkan","Celle signalée","Quella segnalata"],
+ or:["La otra","The other one","另一作品","الأخرى","Yang satunya","L’autre","L’altra"],
+ ve:["Versos que coinciden","Matching lines","重合的歌词","الأسطر المتطابقة","Baris yang cocok","Vers en commun","Versi che coincidono"],
+ sg:["empieza a coincidir en {s}","starts matching at {s}","从 {s} 开始重合","يبدأ التطابق عند {s}","mulai cocok pada {s}","commence à correspondre à {s}","inizia a coincidere a {s}"],
+ fe:["La fecha es la de publicación en Lyricist: no prueba quién la creó antes.","The date is when it was published on Lyricist: it doesn’t prove who created it first.","日期为在 Lyricist 上的发布时间，不能证明谁先创作。","التاريخ هو تاريخ النشر في Lyricist ولا يثبت من أبدعها أولًا.","Tanggalnya adalah saat terbit di Lyricist: bukan bukti siapa yang lebih dulu membuatnya.","La date est celle de la publication sur Lyricist : elle ne prouve pas qui l’a créée en premier.","La data è quella di pubblicazione su Lyricist: non prova chi l’ha creata prima."],
+ ya:["La otra obra ya no está publicada.","The other work is no longer published.","另一作品已不再公开。","لم يعد العمل الآخر منشورًا.","Karya yang satunya sudah tidak terbit.","L’autre œuvre n’est plus publiée.","L’altra opera non è più pubblicata."]};
+const ix=()=>{const i=S.lang|0;return i>=0&&i<7?i:0},x=(k,o)=>{let s=T[k][ix()];if(o)for(const z in o)s=s.split("{"+z+"}").join(o[z]);return s};
 const c=()=>window.lyricSB,tope=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("tarda")),ms))]);
 let D=null;
 const pregunta=(tipo,r)=>new Promise(ok=>{let hecho=0;const m=document.getElementById("modal"),z=m.style.zIndex,fin=v=>{if(hecho)return;hecho=1;clearInterval(iv);D=null;if(V.modal==="parecido"){V.modal=false;modal()}setTimeout(()=>{m.style.zIndex=z},420);ok(v)};
@@ -45,7 +45,7 @@ const late=()=>{raf=0;const on=au&&!au.paused&&!au.ended&&(suya?suya():window.ly
 window.beatLate=async(a,b)=>{au=a;id=b.id;suya=b.suya||null;G=null;luz=med=0;amp=.08;const va=()=>{if(au===a&&!raf)raf=requestAnimationFrame(late)};["play","pause","ended"].forEach(k=>a.addEventListener(k,va));va();
   try{let o=b.onda?await b.onda():ON.get(b.path);if(o==null){const r=await c().from("beat_ondas").select("onda").eq("path",b.path).maybeSingle();if(r.error)return;o=(r.data&&r.data.onda)||"";ON.set(b.path,o)}
     if(!o||au!==a)return;const[p,g]=o.split(".");a._pk=valores(p);G=valores(g);window.pUI&&pUI()}catch(e){}};
-const fecha=d=>{try{return new Date(d).toLocaleDateString(["es","en","zh","ar","id","fr"][ix()],{day:"numeric",month:"short",year:"numeric"})}catch(e){return""}},seg=n=>Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
+const fecha=d=>{try{return new Date(d).toLocaleDateString(["es","en","zh","ar","id","fr","it"][ix()],{day:"numeric",month:"short",year:"numeric"})}catch(e){return""}},seg=n=>Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
 window.parecidoVer=async n=>{const d=una(await c().rpc("ver_parecido",{p_report:n.ref_id}));if(!d)return"";n.par=d;
   const lado=(k,t,q,f,s)=>`<div class="parl"><span class="mut">${esc(x(k))}</span><b dir="auto">${esc(t||"—")}</b><span class="mut" dir="auto">${esc([q,f&&fecha(f)].filter(Boolean).join(" · "))}</span>${s!=null?`<span class="mut">${esc(x("sg",{s:seg(s)}))}</span>`:""}</div>`;
   return `<div class="parv"><b>${esc(x("co",{n:d.grado}))}</b><div class="parg">${lado("nu",d.titulo||n.ref,n.from_handle?"@"+n.from_handle:n.from_name,d.desde,d.seg)}${lado("or",d.con_titulo,d.con_handle?"@"+d.con_handle:d.con_nombre,d.con_desde,d.con_seg)}</div>${d.sigue?"":`<p class="mut">${esc(x("ya"))}</p>`}${d.versos&&d.versos.length?`<div><span class="mut">${esc(x("ve"))}</span><p class="ntex" dir="auto">${d.versos.map(esc).join("<br>")}</p></div>`:""}${d.tipo==="audio"?`<div class="parb"></div>`:""}<p class="mut">${esc(x("fe"))}</p></div>`};

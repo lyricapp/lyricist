@@ -71,10 +71,10 @@ async function dtRevisa(l,ab,buf){if(!l||l.dt||l.video||l.credit||DTR.has(l.id))
     else{l.bpm=r.bpm;l.key=r.key}
     save();if(typeof pUI==="function")pUI()}catch(e){}}
 const DTR=new Set();
-const DTX={q:["¿Cuál es el correcto?","Which one is right?","哪个正确？","أيهما الصحيح؟","Mana yang benar?","Lequel est juste ?"],o:["Otro","Other","其他","آخر","Lainnya","Autre"],n:["No lo sé","Not sure","不确定","لا أعرف","Tidak tahu","Je ne sais pas"],c:["Corregir","Fix","更正","تصحيح","Perbaiki","Corriger"],k:["Tono","Key","调性","المقام","Nada dasar","Tonalité"],
-  d:["Lo detecta Lyricist","Detected by Lyricist","由 Lyricist 检测","يكتشفه Lyricist","Dideteksi Lyricist","Détecté par Lyricist"],
-  f:["Confirma el BPM y el tono antes de publicar.","Confirm the BPM and key before publishing.","发布前请确认 BPM 和调性。","أكّد الـBPM والمقام قبل النشر.","Konfirmasi BPM dan nada dasar sebelum menerbitkan.","Confirme le BPM et la tonalité avant de publier."]};
-const dtx=k=>DTX[k][(S.lang|0)>=0&&(S.lang|0)<6?S.lang|0:0];
+const DTX={q:["¿Cuál es el correcto?","Which one is right?","哪个正确？","أيهما الصحيح؟","Mana yang benar?","Lequel est juste ?","Qual è quello giusto?"],o:["Otro","Other","其他","آخر","Lainnya","Autre","Altro"],n:["No lo sé","Not sure","不确定","لا أعرف","Tidak tahu","Je ne sais pas","Non lo so"],c:["Corregir","Fix","更正","تصحيح","Perbaiki","Corriger","Correggi"],k:["Tono","Key","调性","المقام","Nada dasar","Tonalité","Tonalità"],
+  d:["Lo detecta Lyricist","Detected by Lyricist","由 Lyricist 检测","يكتشفه Lyricist","Dideteksi Lyricist","Détecté par Lyricist","Rilevato da Lyricist"],
+  f:["Confirma el BPM y el tono antes de publicar.","Confirm the BPM and key before publishing.","发布前请确认 BPM 和调性。","أكّد الـBPM والمقام قبل النشر.","Konfirmasi BPM dan nada dasar sebelum menerbitkan.","Confirme le BPM et la tonalité avant de publier.","Conferma BPM e tonalità prima di pubblicare."]};
+const dtx=k=>DTX[k][(S.lang|0)>=0&&(S.lang|0)<7?S.lang|0:0];
 const dtIn=(x,k)=>x.querySelector(k==="b"?'[data-f="bpm"],[data-pf="bpm"]':'[data-f="music_key"],[data-pf="key"]');
 const dtLib=x=>x.dataset.id?S.lib.find(l=>l.id===x.dataset.id):null;
 const dtBox=(id,b,k,inp)=>`<div class="dtb" data-id="${esc(id||"")}"${b?' data-b="1"':""}${k?' data-k="1"':""}><div class="dtv"></div><div class="bk2 dti" hidden>${inp}</div></div>`;

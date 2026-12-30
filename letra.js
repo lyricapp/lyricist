@@ -73,17 +73,17 @@ window.autUI=()=>{const s=song(),g=$("#aut"),ta=$("#ta");if(!g||!ta||!s||!s._pc)
   const t=y[0].toFixed(1),h=Math.max(18,y[1]-y[0]).toFixed(1);if(b._t!==t){b._t=t;b.style.transform="translateY("+t+"px)"}if(b._h!==h){b._h=h;b.style.height=h+"px"}})};
 const tx1=k=>tx(k);
 
-const X={tu:["Tú","You","你","أنت","Kamu","Toi"],esc:["Escrito por {q}","Written by {q}","由 {q} 写下","كتبه {q}","Ditulis oleh {q}","Écrit par {q}"],escT:["Escrito por ti","Written by you","由你写下","بقلمك","Ditulis olehmu","Écrit par toi"],
- sub:["Copias automáticas de este texto. Toca una para verla.","Automatic copies of this text. Tap one to see it.","此文本的自动副本。点按即可查看。","نسخ تلقائية من هذا النص. اضغط على واحدة لعرضها.","Salinan otomatis teks ini. Ketuk salah satu untuk melihatnya.","Copies automatiques de ce texte. Touches-en une pour la voir."],
- dd:["Se guardan hasta 90 días en este dispositivo. Las tres más útiles viajan con tu cuenta.","Kept for up to 90 days on this device. The three most useful travel with your account.","在本设备上最多保存 90 天。其中最有用的三份会随你的账号同步。","تُحفظ حتى 90 يومًا على هذا الجهاز. وتنتقل أهم ثلاث نسخ مع حسابك.","Disimpan hingga 90 hari di perangkat ini. Tiga yang paling berguna ikut dengan akunmu.","Gardées jusqu’à 90 jours sur cet appareil. Les trois plus utiles suivent ton compte."],
- hoy:["Hoy","Today","今天","اليوم","Hari ini","Aujourd’hui"],ayer:["Ayer","Yesterday","昨天","أمس","Kemarin","Hier"],
- f1:["1 línea que ya no está","1 line no longer there","1 行已不在","سطر واحد لم يعد موجودًا","1 baris yang sudah tidak ada","1 ligne qui n’y est plus"],
- fn:["{n} líneas que ya no están","{n} lines no longer there","{n} 行已不在","{n} أسطر لم تعد موجودة","{n} baris yang sudah tidak ada","{n} lignes qui n’y sont plus"],
- f0:["No falta nada en tu texto","Nothing missing from your text","你的文本没有缺失","لا ينقص نصك شيء","Tidak ada yang hilang dari teksmu","Rien ne manque à ton texte"],
- solo:["Recuperar solo lo que falta","Bring back only what’s missing","仅恢复缺失内容","استعادة الناقص فقط","Kembalikan yang hilang saja","Récupérer seulement ce qui manque"],
- todo:["Volver a esta versión","Go back to this version","恢复到此版本","العودة إلى هذه النسخة","Kembali ke versi ini","Revenir à cette version"],
- ok:["Recuperado","Recovered","已恢复","تمت الاستعادة","Dipulihkan","Récupéré"],
- des:["Lo resaltado ya no está en tu texto.","Highlighted lines are no longer in your text.","高亮部分已不在你的文本中。","الأسطر المميزة لم تعد في نصك.","Yang disorot sudah tidak ada di teksmu.","Ce qui est surligné n’est plus dans ton texte."]};
+const X={tu:["Tú","You","你","أنت","Kamu","Toi","Tu"],esc:["Escrito por {q}","Written by {q}","由 {q} 写下","كتبه {q}","Ditulis oleh {q}","Écrit par {q}","Scritto da {q}"],escT:["Escrito por ti","Written by you","由你写下","بقلمك","Ditulis olehmu","Écrit par toi","Scritto da te"],
+ sub:["Copias automáticas de este texto. Toca una para verla.","Automatic copies of this text. Tap one to see it.","此文本的自动副本。点按即可查看。","نسخ تلقائية من هذا النص. اضغط على واحدة لعرضها.","Salinan otomatis teks ini. Ketuk salah satu untuk melihatnya.","Copies automatiques de ce texte. Touches-en une pour la voir.","Copie automatiche di questo testo. Toccane una per vederla."],
+ dd:["Se guardan hasta 90 días en este dispositivo. Las tres más útiles viajan con tu cuenta.","Kept for up to 90 days on this device. The three most useful travel with your account.","在本设备上最多保存 90 天。其中最有用的三份会随你的账号同步。","تُحفظ حتى 90 يومًا على هذا الجهاز. وتنتقل أهم ثلاث نسخ مع حسابك.","Disimpan hingga 90 hari di perangkat ini. Tiga yang paling berguna ikut dengan akunmu.","Gardées jusqu’à 90 jours sur cet appareil. Les trois plus utiles suivent ton compte.","Si conservano fino a 90 giorni su questo dispositivo. Le tre più utili viaggiano con il tuo account."],
+ hoy:["Hoy","Today","今天","اليوم","Hari ini","Aujourd’hui","Oggi"],ayer:["Ayer","Yesterday","昨天","أمس","Kemarin","Hier","Ieri"],
+ f1:["1 línea que ya no está","1 line no longer there","1 行已不在","سطر واحد لم يعد موجودًا","1 baris yang sudah tidak ada","1 ligne qui n’y est plus","1 riga che non c’è più"],
+ fn:["{n} líneas que ya no están","{n} lines no longer there","{n} 行已不在","{n} أسطر لم تعد موجودة","{n} baris yang sudah tidak ada","{n} lignes qui n’y sont plus","{n} righe che non ci sono più"],
+ f0:["No falta nada en tu texto","Nothing missing from your text","你的文本没有缺失","لا ينقص نصك شيء","Tidak ada yang hilang dari teksmu","Rien ne manque à ton texte","Non manca nulla nel tuo testo"],
+ solo:["Recuperar solo lo que falta","Bring back only what’s missing","仅恢复缺失内容","استعادة الناقص فقط","Kembalikan yang hilang saja","Récupérer seulement ce qui manque","Recupera solo ciò che manca"],
+ todo:["Volver a esta versión","Go back to this version","恢复到此版本","العودة إلى هذه النسخة","Kembali ke versi ini","Revenir à cette version","Torna a questa versione"],
+ ok:["Recuperado","Recovered","已恢复","تمت الاستعادة","Dipulihkan","Récupéré","Recuperato"],
+ des:["Lo resaltado ya no está en tu texto.","Highlighted lines are no longer in your text.","高亮部分已不在你的文本中。","الأسطر المميزة لم تعد في نصك.","Yang disorot sudah tidak ada di teksmu.","Ce qui est surligné n’est plus dans ton texte.","Ciò che è evidenziato non è più nel tuo testo."]};
 const tx=(k,o)=>{let s=X[k][L]||X[k][0];if(o)for(const q in o)s=s.replace("{"+q+"}",o[q]);return s};
 let vs=[],de="";
 const dia=t=>{const d=new Date(t),h=new Date();h.setHours(0,0,0,0);return t>=+h?tx("hoy"):t>=h-DIA?tx("ayer"):d.toLocaleDateString(LC[L],{day:"numeric",month:"long"})},

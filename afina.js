@@ -1,16 +1,16 @@
 "use strict";
 (()=>{
 const P={
- af:["Afinador","Tuner","调音器","الموالف","Penala","Accordeur"],me:["Metrónomo","Metronome","节拍器","المترونوم","Metronom","Métronome"],
- afH:["Toca una cuerda cerca del micrófono. El sonido no se graba ni sale de tu móvil.","Play a string near the microphone. The sound isn’t recorded and never leaves your phone.","在麦克风附近拨动一根弦。声音不会被录制，也不会离开你的手机。","اعزف وترًا قرب الميكروفون. لا يُسجَّل الصوت ولا يغادر هاتفك.","Petik satu senar di dekat mikrofon. Suara tidak direkam dan tidak keluar dari ponselmu.","Joue une corde près du micro. Le son n’est pas enregistré et ne quitte pas ton téléphone."],
- go:["Empezar a afinar","Start tuning","开始调音","ابدأ الضبط","Mulai menyetel","Commencer"],stop:["Parar","Stop","停止","إيقاف","Berhenti","Arrêter"],
- lis:["Toca una cuerda","Play a string","拨动一根弦","اعزف وترًا","Petik satu senar","Joue une corde"],ok:["Afinada","In tune","已调准","مضبوط","Pas","Juste"],
- up:["Aprieta un poco","Tighten a little","稍微调紧","شُدّ قليلًا","Kencangkan sedikit","Tends un peu"],dn:["Afloja un poco","Loosen a little","稍微调松","أرخِ قليلًا","Kendurkan sedikit","Détends un peu"],
- gu:["Guitarra","Guitar","吉他","غيتار","Gitar","Guitare"],dd:["Drop D","Drop D","Drop D","Drop D","Drop D","Drop D"],hb:["Medio tono abajo","Half step down","降半音","نصف درجة أدنى","Turun setengah","Demi-ton plus bas"],ba:["Bajo","Bass","贝斯","باص","Bas","Basse"],uk:["Ukelele","Ukulele","尤克里里","يوكوليلي","Ukulele","Ukulélé"],cr:["Cromático","Chromatic","半音阶","كروماتي","Kromatik","Chromatique"],
- inst:["Instrumento","Instrument","乐器","الآلة","Instrumen","Instrument"],ref:["Oír la nota","Hear the note","听音","اسمع النغمة","Dengar nada","Écouter la note"],
- play:["Empezar","Start","开始","ابدأ","Mulai","Démarrer"],tap:["Marcar el ritmo","Tap the beat","点按节拍","انقر الإيقاع","Ketuk irama","Taper le rythme"],tapH:["Toca al menos cuatro veces siguiendo la canción","Tap at least four times along with the song","跟着歌曲至少点按四次","انقر أربع مرات على الأقل مع الأغنية","Ketuk minimal empat kali mengikuti lagu","Tape au moins quatre fois en suivant la chanson"],
- cmp:["Compás","Time","拍号","الميزان","Birama","Mesure"]};
-const x=k=>P[k][(S.lang|0)>=0&&(S.lang|0)<6?S.lang|0:0];
+ af:["Afinador","Tuner","调音器","الموالف","Penala","Accordeur","Accordatore"],me:["Metrónomo","Metronome","节拍器","المترونوم","Metronom","Métronome","Metronomo"],
+ afH:["Toca una cuerda cerca del micrófono. El sonido no se graba ni sale de tu móvil.","Play a string near the microphone. The sound isn’t recorded and never leaves your phone.","在麦克风附近拨动一根弦。声音不会被录制，也不会离开你的手机。","اعزف وترًا قرب الميكروفون. لا يُسجَّل الصوت ولا يغادر هاتفك.","Petik satu senar di dekat mikrofon. Suara tidak direkam dan tidak keluar dari ponselmu.","Joue une corde près du micro. Le son n’est pas enregistré et ne quitte pas ton téléphone.","Suona una corda vicino al microfono. Il suono non viene registrato e non esce dal tuo telefono."],
+ go:["Empezar a afinar","Start tuning","开始调音","ابدأ الضبط","Mulai menyetel","Commencer","Inizia ad accordare"],stop:["Parar","Stop","停止","إيقاف","Berhenti","Arrêter","Ferma"],
+ lis:["Toca una cuerda","Play a string","拨动一根弦","اعزف وترًا","Petik satu senar","Joue une corde","Suona una corda"],ok:["Afinada","In tune","已调准","مضبوط","Pas","Juste","Accordata"],
+ up:["Aprieta un poco","Tighten a little","稍微调紧","شُدّ قليلًا","Kencangkan sedikit","Tends un peu","Tendi un po’"],dn:["Afloja un poco","Loosen a little","稍微调松","أرخِ قليلًا","Kendurkan sedikit","Détends un peu","Allenta un po’"],
+ gu:["Guitarra","Guitar","吉他","غيتار","Gitar","Guitare","Chitarra"],dd:["Drop D","Drop D","Drop D","Drop D","Drop D","Drop D"],hb:["Medio tono abajo","Half step down","降半音","نصف درجة أدنى","Turun setengah","Demi-ton plus bas","Mezzo tono sotto"],ba:["Bajo","Bass","贝斯","باص","Bas","Basse","Basso"],uk:["Ukelele","Ukulele","尤克里里","يوكوليلي","Ukulele","Ukulélé","Ukulele"],cr:["Cromático","Chromatic","半音阶","كروماتي","Kromatik","Chromatique","Cromatico"],
+ inst:["Instrumento","Instrument","乐器","الآلة","Instrumen","Instrument","Strumento"],ref:["Oír la nota","Hear the note","听音","اسمع النغمة","Dengar nada","Écouter la note","Ascolta la nota"],
+ play:["Empezar","Start","开始","ابدأ","Mulai","Démarrer","Inizia"],tap:["Marcar el ritmo","Tap the beat","点按节拍","انقر الإيقاع","Ketuk irama","Taper le rythme","Batti il tempo"],tapH:["Toca al menos cuatro veces siguiendo la canción","Tap at least four times along with the song","跟着歌曲至少点按四次","انقر أربع مرات على الأقل مع الأغنية","Ketuk minimal empat kali mengikuti lagu","Tape au moins quatre fois en suivant la chanson","Tocca almeno quattro volte seguendo la canzone"],
+ cmp:["Compás","Time","拍号","الميزان","Birama","Mesure","Tempo"]};
+const x=k=>P[k][(S.lang|0)>=0&&(S.lang|0)<7?S.lang|0:0];
 const NN=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"],nom=m=>NN[((m%12)+12)%12],hz=(m,a)=>a*Math.pow(2,(m-69)/12);
 const INS={gu:[40,45,50,55,59,64],dd:[38,45,50,55,59,64],hb:[39,44,49,54,58,63],ba:[28,33,38,43],uk:[67,60,64,69],cr:[]};
 const Z=()=>S.afi=Object.assign({i:"gu",a:440,b:90,c:4},S.afi||{});

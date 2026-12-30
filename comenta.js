@@ -9,28 +9,28 @@ function sitio(L,verso,linea){let q=-1,d=1e9;L.forEach((l,i)=>{if(l.trim()===ver
 window.comenta={sitio,parecido};
 if(typeof document==="undefined"||typeof PC==="undefined")return;
 
-const X={t:["Comentarios","Comments","评论","التعليقات","Komentar","Commentaires"],
- add:["Comentar este verso","Comment on this line","评论这一行","علّق على هذا السطر","Komentari baris ini","Commenter ce vers"],
- ph:["Escribe un comentario","Write a comment","写条评论","اكتب تعليقًا","Tulis komentar","Écris un commentaire"],
- env:["Enviar","Send","发送","إرسال","Kirim","Envoyer"],
- re:["Responder","Reply","回复","ردّ","Balas","Répondre"],
- ok:["Marcar como resuelto","Mark as resolved","标记为已解决","وضع علامة «محلول»","Tandai selesai","Marquer comme résolu"],
- ab:["Volver a abrir","Reopen","重新打开","إعادة الفتح","Buka lagi","Rouvrir"],
- era:["El verso decía: «{q}»","The line said: “{q}”","原句：「{q}」","كان السطر: «{q}»","Barisnya dulu: “{q}”","Le vers disait : « {q} »"],
- no:["Este verso ya no está en la letra","This line is no longer in the lyrics","这一行已不在歌词中","لم يعد هذا السطر في الكلمات","Baris ini sudah tidak ada di lirik","Ce vers n’est plus dans le texte"],
- del:["Comentario borrado","Comment deleted","评论已删除","حُذف التعليق","Komentar dihapus","Commentaire supprimé"],
- delB:["Borrar mi comentario","Delete my comment","删除我的评论","حذف تعليقي","Hapus komentarku","Supprimer mon commentaire"],
- delQ:["¿Borrar?","Delete?","删除？","حذف؟","Hapus?","Supprimer ?"],
- n0:["Aún no hay comentarios. Toca un verso y después el bocadillo del margen.","No comments yet. Tap a line, then the bubble in the margin.","还没有评论。点按一行，再点页边的气泡。","لا تعليقات بعد. اضغط على سطر ثم على الفقاعة في الهامش.","Belum ada komentar. Ketuk sebuah baris, lalu balon di tepi.","Pas encore de commentaires. Touche un vers, puis la bulle dans la marge."],
- res:["Resueltos","Resolved","已解决","المحلولة","Selesai","Résolus"],
- nue:["Comentario nuevo","New comment","新评论","تعليق جديد","Komentar baru","Nouveau commentaire"],
- fin:["La colaboración terminó: los comentarios ya no se pueden cambiar.","The collaboration ended: comments can no longer be changed.","合作已结束，评论无法再更改。","انتهى التعاون: لم يعد بالإمكان تغيير التعليقات.","Kolaborasi berakhir: komentar tidak bisa diubah lagi.","La collaboration est terminée : les commentaires ne changent plus."],
- red:["Sin conexión. Tu comentario sigue aquí: envíalo al volver.","You’re offline. Your comment is still here: send it when you’re back.","离线中。评论仍在此处，恢复后再发送。","لا اتصال. تعليقك ما زال هنا: أرسله عند العودة.","Offline. Komentarmu masih di sini: kirim saat kembali.","Hors ligne. Ton commentaire est toujours là : envoie-le à ton retour."],
- many:["Demasiados comentarios seguidos. Prueba en unos minutos.","Too many comments in a row. Try again in a few minutes.","评论过于频繁，请几分钟后再试。","تعليقات كثيرة متتالية. حاول بعد دقائق.","Terlalu banyak komentar. Coba beberapa menit lagi.","Trop de commentaires d’affilée. Réessaie dans quelques minutes."],
- tu:["Tú","You","你","أنت","Kamu","Toi"],voz:["Nota de voz","Voice note","语音","رسالة صوتية","Catatan suara","Note vocale"]};
+const X={t:["Comentarios","Comments","评论","التعليقات","Komentar","Commentaires","Commenti"],
+ add:["Comentar este verso","Comment on this line","评论这一行","علّق على هذا السطر","Komentari baris ini","Commenter ce vers","Commenta questo verso"],
+ ph:["Escribe un comentario","Write a comment","写条评论","اكتب تعليقًا","Tulis komentar","Écris un commentaire","Scrivi un commento"],
+ env:["Enviar","Send","发送","إرسال","Kirim","Envoyer","Invia"],
+ re:["Responder","Reply","回复","ردّ","Balas","Répondre","Rispondi"],
+ ok:["Marcar como resuelto","Mark as resolved","标记为已解决","وضع علامة «محلول»","Tandai selesai","Marquer comme résolu","Segna come risolto"],
+ ab:["Volver a abrir","Reopen","重新打开","إعادة الفتح","Buka lagi","Rouvrir","Riapri"],
+ era:["El verso decía: «{q}»","The line said: “{q}”","原句：「{q}」","كان السطر: «{q}»","Barisnya dulu: “{q}”","Le vers disait : « {q} »","Il verso diceva: «{q}»"],
+ no:["Este verso ya no está en la letra","This line is no longer in the lyrics","这一行已不在歌词中","لم يعد هذا السطر في الكلمات","Baris ini sudah tidak ada di lirik","Ce vers n’est plus dans le texte","Questo verso non è più nel testo"],
+ del:["Comentario borrado","Comment deleted","评论已删除","حُذف التعليق","Komentar dihapus","Commentaire supprimé","Commento eliminato"],
+ delB:["Borrar mi comentario","Delete my comment","删除我的评论","حذف تعليقي","Hapus komentarku","Supprimer mon commentaire","Elimina il mio commento"],
+ delQ:["¿Borrar?","Delete?","删除？","حذف؟","Hapus?","Supprimer ?","Eliminare?"],
+ n0:["Aún no hay comentarios. Toca un verso y después el bocadillo del margen.","No comments yet. Tap a line, then the bubble in the margin.","还没有评论。点按一行，再点页边的气泡。","لا تعليقات بعد. اضغط على سطر ثم على الفقاعة في الهامش.","Belum ada komentar. Ketuk sebuah baris, lalu balon di tepi.","Pas encore de commentaires. Touche un vers, puis la bulle dans la marge.","Ancora nessun commento. Tocca un verso e poi il fumetto a margine."],
+ res:["Resueltos","Resolved","已解决","المحلولة","Selesai","Résolus","Risolti"],
+ nue:["Comentario nuevo","New comment","新评论","تعليق جديد","Komentar baru","Nouveau commentaire","Nuovo commento"],
+ fin:["La colaboración terminó: los comentarios ya no se pueden cambiar.","The collaboration ended: comments can no longer be changed.","合作已结束，评论无法再更改。","انتهى التعاون: لم يعد بالإمكان تغيير التعليقات.","Kolaborasi berakhir: komentar tidak bisa diubah lagi.","La collaboration est terminée : les commentaires ne changent plus.","La collaborazione è finita: i commenti non si possono più modificare."],
+ red:["Sin conexión. Tu comentario sigue aquí: envíalo al volver.","You’re offline. Your comment is still here: send it when you’re back.","离线中。评论仍在此处，恢复后再发送。","لا اتصال. تعليقك ما زال هنا: أرسله عند العودة.","Offline. Komentarmu masih di sini: kirim saat kembali.","Hors ligne. Ton commentaire est toujours là : envoie-le à ton retour.","Senza connessione. Il tuo commento resta qui: invialo quando torna."],
+ many:["Demasiados comentarios seguidos. Prueba en unos minutos.","Too many comments in a row. Try again in a few minutes.","评论过于频繁，请几分钟后再试。","تعليقات كثيرة متتالية. حاول بعد دقائق.","Terlalu banyak komentar. Coba beberapa menit lagi.","Trop de commentaires d’affilée. Réessaie dans quelques minutes.","Troppi commenti di seguito. Riprova tra qualche minuto."],
+ tu:["Tú","You","你","أنت","Kamu","Toi","Tu"],voz:["Nota de voz","Voice note","语音","رسالة صوتية","Catatan suara","Note vocale","Nota vocale"]};
 const tx=(k,q)=>{const s=X[k][L]||X[k][0];return q==null?s:s.replace("{q}",q)};
 window.comTx=tx;
-PCT.k_comment=["ha comentado en vuestra canción","commented on your song","评论了你们的歌曲","علّق على أغنيتكم","mengomentari lagu kalian","a commenté votre chanson"];
+PCT.k_comment=["ha comentado en vuestra canción","commented on your song","评论了你们的歌曲","علّق على أغنيتكم","mengomentari lagu kalian","a commenté votre chanson","ha commentato nella vostra canzone"];
 
 const CM={},VK="lyricist-pc-cv";
 const visto=()=>{try{return JSON.parse(localStorage.getItem(VK)||"{}")}catch(e){return{}}};

@@ -1,7 +1,7 @@
 (()=>{const K="lyr-giro",DOE=window.DeviceOrientationEvent,hay=!!DOE&&navigator.maxTouchPoints>0,TX={
- t:["Movimiento 3D","3D motion","3D 动态","حركة ثلاثية الأبعاد","Gerak 3D","Mouvement 3D"],
- d:["Inclina el móvil y la barra y el reproductor se mueven y cambian de luz.","Tilt your phone and the bar and player move and catch the light.","倾斜手机，导航栏和播放器会随之移动并变换光影。","أمِل هاتفك فيتحرك الشريط والمشغّل ويتغير ضوؤهما.","Miringkan ponsel: bilah dan pemutar bergerak dan berganti cahaya.","Inclinez le téléphone : la barre et le lecteur bougent et changent de lumière."],
- n:["El móvil no ha dado permiso para usar el movimiento.","Your phone didn’t allow motion access.","手机未允许使用动作传感器。","لم يسمح الهاتف باستخدام الحركة.","Ponsel tidak mengizinkan akses gerak.","Le téléphone n’a pas autorisé l’accès au mouvement."]};
+ t:["Movimiento 3D","3D motion","3D 动态","حركة ثلاثية الأبعاد","Gerak 3D","Mouvement 3D","Movimento 3D"],
+ d:["Inclina el móvil y la barra y el reproductor se mueven y cambian de luz.","Tilt your phone and the bar and player move and catch the light.","倾斜手机，导航栏和播放器会随之移动并变换光影。","أمِل هاتفك فيتحرك الشريط والمشغّل ويتغير ضوؤهما.","Miringkan ponsel: bilah dan pemutar bergerak dan berganti cahaya.","Inclinez le téléphone : la barre et le lecteur bougent et changent de lumière.","Inclina il telefono e la barra e il lettore si muovono e cambiano luce."],
+ n:["El móvil no ha dado permiso para usar el movimiento.","Your phone didn’t allow motion access.","手机未允许使用动作传感器。","لم يسمح الهاتف باستخدام الحركة.","Ponsel tidak mengizinkan akses gerak.","Le téléphone n’a pas autorisé l’accès au mouvement.","Il telefono non ha dato il permesso di usare il movimento."]};
 let on=false,viva=false,raf=0,bx=null,by=null,tx=0,ty=0,x=0,y=0,tp=0,P=[];
 const guarda=v=>{try{v?localStorage.setItem(K,"1"):localStorage.removeItem(K)}catch(e){}},puesto=()=>{try{return localStorage.getItem(K)==="1"}catch(e){return false}},cap=(v,m)=>v>m?m:v<-m?-m:v;
 const piezas=()=>{const a=document.querySelector("#player .lqp"),n=document.querySelector("#bar .nav"),c=n&&n.querySelector(".nclip");if(P.length&&P.every(p=>p.e.isConnected&&p.i.isConnected)&&P.length===(!!a+!!c))return P;

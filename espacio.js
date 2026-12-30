@@ -1,27 +1,27 @@
 "use strict";
 (()=>{
 const P={
- h:["Espacio en la nube","Cloud space","云端空间","مساحة السحابة","Ruang cloud","Espace cloud"],
- de:["{a} de {b}","{a} of {b}","{a} / {b}","{a} من {b}","{a} dari {b}","{a} sur {b}"],
- sin:["{a} · sin tope","{a} · no limit","{a} · 无上限","{a} · بلا حد","{a} · tanpa batas","{a} · sans limite"],
- d:["Tus beats, tomas y portadas, guardados por si cambias de móvil.","Your beats, takes and covers, kept safe if you change phones.","你的伴奏、录音和封面都有备份，换手机也不会丢。","بيتاتك وتسجيلاتك وأغلفتك محفوظة إن غيّرت هاتفك.","Beat, rekaman, dan sampulmu tersimpan kalau ganti ponsel.","Tes beats, prises et pochettes, à l’abri si tu changes de téléphone."],
- casi:["Te queda poco sitio. Quita lo que no uses.","You’re running low. Remove what you don’t use.","空间所剩不多，可删除不用的内容。","بقيت مساحة قليلة. احذف ما لا تستخدمه.","Ruang hampir habis. Hapus yang tidak dipakai.","Il reste peu de place. Retire ce que tu n’utilises pas."],
- lleno:["Está lleno. Lo nuevo se queda solo en este dispositivo hasta que hagas sitio.","It’s full. New audio stays only on this device until you make room.","空间已满。腾出空间前，新音频只保存在此设备。","امتلأت. يبقى الجديد على هذا الجهاز فقط حتى تفسح مكانًا.","Sudah penuh. Audio baru hanya tersimpan di perangkat ini sampai ada ruang.","C’est plein. Le nouveau reste seulement sur cet appareil jusqu’à ce que tu fasses de la place."],
- mas:["Lo que más ocupa","What takes the most","占用最多","الأكثر استهلاكًا","Yang paling besar","Ce qui prend le plus"],
- pap:["En la papelera","In the trash","回收站中","في المهملات","Di sampah","Dans la corbeille"],
- papD:["Sigue ocupando sitio hasta que se borre del todo.","It still takes space until it’s deleted for good.","彻底删除前仍占用空间。","يظل يشغل مساحة حتى يُحذف نهائيًا.","Masih memakai ruang sampai dihapus permanen.","Ça occupe encore de la place jusqu’à la suppression définitive."],
- pub:["Publicados y colaboraciones","Published and collabs","已发布与合作","المنشور والتعاونات","Terbitan dan kolaborasi","Publiés et collaborations"],
- otr:["Portadas y otros","Covers and others","封面及其他","الأغلفة وغيرها","Sampul dan lainnya","Pochettes et autres"],
- seg:["¿Seguro?","Sure?","确定？","متأكد؟","Yakin?","Sûr ?"],
- fin:["Borrar del todo","Delete for good","彻底删除","حذف نهائي","Hapus permanen","Supprimer définitivement"],
- no:["No se ha podido mirar ahora.","Couldn’t check right now.","暂时无法查看。","تعذّر الفحص الآن.","Belum bisa diperiksa sekarang.","Vérification impossible pour l’instant."],
- vac:["Aún no hay nada en la nube.","Nothing in the cloud yet.","云端还没有内容。","لا شيء في السحابة بعد.","Belum ada apa-apa di cloud.","Rien dans le cloud pour l’instant."],
- av:["Has usado el {n} % de tu espacio en la nube.","You’ve used {n}% of your cloud space.","你已使用 {n}% 的云端空间。","استخدمت {n}% من مساحتك في السحابة.","Kamu sudah memakai {n}% ruang cloud.","Tu as utilisé {n} % de ton espace cloud."],
- ver:["Ver","See","查看","عرض","Lihat","Voir"]};
-const x=(k,o)=>{const l=S.lang|0;let q=P[k][l>=0&&l<6?l:0];for(const n in o||{})q=q.replace("{"+n+"}",o[n]);return q};
+ h:["Espacio en la nube","Cloud space","云端空间","مساحة السحابة","Ruang cloud","Espace cloud","Spazio nel cloud"],
+ de:["{a} de {b}","{a} of {b}","{a} / {b}","{a} من {b}","{a} dari {b}","{a} sur {b}","{a} di {b}"],
+ sin:["{a} · sin tope","{a} · no limit","{a} · 无上限","{a} · بلا حد","{a} · tanpa batas","{a} · sans limite","{a} · senza limite"],
+ d:["Tus beats, tomas y portadas, guardados por si cambias de móvil.","Your beats, takes and covers, kept safe if you change phones.","你的伴奏、录音和封面都有备份，换手机也不会丢。","بيتاتك وتسجيلاتك وأغلفتك محفوظة إن غيّرت هاتفك.","Beat, rekaman, dan sampulmu tersimpan kalau ganti ponsel.","Tes beats, prises et pochettes, à l’abri si tu changes de téléphone.","I tuoi beat, take e copertine, salvati nel caso cambi telefono."],
+ casi:["Te queda poco sitio. Quita lo que no uses.","You’re running low. Remove what you don’t use.","空间所剩不多，可删除不用的内容。","بقيت مساحة قليلة. احذف ما لا تستخدمه.","Ruang hampir habis. Hapus yang tidak dipakai.","Il reste peu de place. Retire ce que tu n’utilises pas.","Ti resta poco spazio. Togli quello che non usi."],
+ lleno:["Está lleno. Lo nuevo se queda solo en este dispositivo hasta que hagas sitio.","It’s full. New audio stays only on this device until you make room.","空间已满。腾出空间前，新音频只保存在此设备。","امتلأت. يبقى الجديد على هذا الجهاز فقط حتى تفسح مكانًا.","Sudah penuh. Audio baru hanya tersimpan di perangkat ini sampai ada ruang.","C’est plein. Le nouveau reste seulement sur cet appareil jusqu’à ce que tu fasses de la place.","È pieno. Le novità restano solo su questo dispositivo finché non fai spazio."],
+ mas:["Lo que más ocupa","What takes the most","占用最多","الأكثر استهلاكًا","Yang paling besar","Ce qui prend le plus","Cosa occupa di più"],
+ pap:["En la papelera","In the trash","回收站中","في المهملات","Di sampah","Dans la corbeille","Nel cestino"],
+ papD:["Sigue ocupando sitio hasta que se borre del todo.","It still takes space until it’s deleted for good.","彻底删除前仍占用空间。","يظل يشغل مساحة حتى يُحذف نهائيًا.","Masih memakai ruang sampai dihapus permanen.","Ça occupe encore de la place jusqu’à la suppression définitive.","Continua a occupare spazio finché non si elimina del tutto."],
+ pub:["Publicados y colaboraciones","Published and collabs","已发布与合作","المنشور والتعاونات","Terbitan dan kolaborasi","Publiés et collaborations","Pubblicati e collaborazioni"],
+ otr:["Portadas y otros","Covers and others","封面及其他","الأغلفة وغيرها","Sampul dan lainnya","Pochettes et autres","Copertine e altro"],
+ seg:["¿Seguro?","Sure?","确定？","متأكد؟","Yakin?","Sûr ?","Sicuro?"],
+ fin:["Borrar del todo","Delete for good","彻底删除","حذف نهائي","Hapus permanen","Supprimer définitivement","Elimina del tutto"],
+ no:["No se ha podido mirar ahora.","Couldn’t check right now.","暂时无法查看。","تعذّر الفحص الآن.","Belum bisa diperiksa sekarang.","Vérification impossible pour l’instant.","Ora non è stato possibile controllare."],
+ vac:["Aún no hay nada en la nube.","Nothing in the cloud yet.","云端还没有内容。","لا شيء في السحابة بعد.","Belum ada apa-apa di cloud.","Rien dans le cloud pour l’instant.","Ancora niente nel cloud."],
+ av:["Has usado el {n} % de tu espacio en la nube.","You’ve used {n}% of your cloud space.","你已使用 {n}% 的云端空间。","استخدمت {n}% من مساحتك في السحابة.","Kamu sudah memakai {n}% ruang cloud.","Tu as utilisé {n} % de ton espace cloud.","Hai usato il {n} % del tuo spazio nel cloud."],
+ ver:["Ver","See","查看","عرض","Lihat","Voir","Vedi"]};
+const x=(k,o)=>{const l=S.lang|0;let q=P[k][l>=0&&l<7?l:0];for(const n in o||{})q=q.replace("{"+n+"}",o[n]);return q};
 const E={d:null,t:0,u:"",job:null,mal:false,cf:"",de:""};
 const quien=()=>!GUEST&&typeof UID!=="undefined"&&UID||"";
-const peso=b=>{const m=b/1048576,g=m/1024,u=S.lang===5?["Go","Mo"]:["GB","MB"],n=(v,d)=>v.toLocaleString(["es","en","zh","ar-u-nu-latn","id","fr"][S.lang|0]||"es",{maximumFractionDigits:d});return`\u2066${g>=1?n(g,1)+" "+u[0]:n(m<10&&m>0?Math.max(.1,m):m,m<10?1:0)+" "+u[1]}\u2069`};
+const peso=b=>{const m=b/1048576,g=m/1024,u=S.lang===5?["Go","Mo"]:["GB","MB"],n=(v,d)=>v.toLocaleString(["es","en","zh","ar-u-nu-latn","id","fr","it"][S.lang|0]||"es",{maximumFractionDigits:d});return`\u2066${g>=1?n(g,1)+" "+u[0]:n(m<10&&m>0?Math.max(.1,m):m,m<10?1:0)+" "+u[1]}\u2069`};
 const parte=()=>E.d&&E.d.tope?Math.min(1,E.d.usado/E.d.tope):0;
 async function mira(ya){const u=quien();if(!u||!window.lyricSB)return null;if(E.u!==u){E.d=null;E.t=0;E.u=u}
  if(!ya&&E.d&&Date.now()-E.t<6e4)return E.d;if(E.job)return E.job;
