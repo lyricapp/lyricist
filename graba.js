@@ -51,9 +51,10 @@ window.planFila=()=>window.lgFounder&&lgFounder()?swR("plansw","",x("pro"),x("pr
 window.tkLat=k=>k.ms!=null?k.ms:(k.lat||k.io||0);
 const CK="lyricist-retraso",cals=()=>{try{return JSON.parse(localStorage.getItem(CK)||"{}")}catch(e){return{}}};
 const clave=st=>{try{return(st.getAudioTracks()[0].label||"mic").slice(0,80)}catch(e){return"mic"}};
+const oido=()=>window.MIC?MIC.oido():"";
 const calUlt=()=>{const c=cals();return c._u&&c[c._u]!=null?c[c._u]:null};
-window.gbIo=(st,cx)=>{const c=cals(),k=clave(st);if(c[k]!=null)return c[k];let il=0;try{il=st.getAudioTracks()[0].getSettings().latency||0}catch(e){}return Math.min(400,Math.round(((cx.baseLatency||0)+(cx.outputLatency||0)+il)*1000))};
-const esBt=(st,cx)=>/bluetooth|airpods|buds|hands-?free|headset \(|wh-\d|wf-\d/i.test(clave(st))||(cx.outputLatency||0)>.14;
+window.gbIo=(st,cx)=>{const c=cals(),k=clave(st)+oido();if(c[k]!=null)return c[k];let il=0;try{il=st.getAudioTracks()[0].getSettings().latency||0}catch(e){}return Math.min(400,Math.round(((cx.baseLatency||0)+(cx.outputLatency||0)+il)*1000))};
+const esBt=(st,cx)=>/bluetooth|airpods|buds|hands-?free|headset \(|wh-\d|wf-\d/i.test(clave(st))||!!window.MIC&&MIC.bt()||(cx.outputLatency||0)>.14;
 
 /* ---------- clics ---------- */
 const tic=window.gbTic=(cx,t,a,v)=>{const o=cx.createOscillator(),g=cx.createGain();o.type="triangle";o.frequency.setValueAtTime(a?1760:1240,t);o.frequency.exponentialRampToValueAtTime(a?1100:820,t+.03);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.5,t+.0015);g.gain.exponentialRampToValueAtTime(.0008,t+.06);o.connect(g);g.connect(cx.destination);o.start(t);o.stop(t+.07);return o};
@@ -97,7 +98,7 @@ async function calibra(){
   const t0=cx.currentTime+.7;r.start(250);const tr=cx.currentTime;PAT.forEach(t=>tic(cx,t0+t,true,.9));
   await tWait(700+2510+900);r.stop();await Promise.race([fn,tWait(3000)]);
   const b=await decAudio(await new Blob(ch,{type:r.mimeType}).arrayBuffer()),ms=gbBusca(b.getChannelData(0),b.sampleRate,t0-(t1||tr));
-  if(ms==null||ms<-40||ms>650)G.cal="no";else{const c=cals(),k=clave(st);c[k]=ms;c._u=k;const K=Object.keys(c).filter(z=>z!=="_u");if(K.length>12)delete c[K[0]];try{localStorage.setItem(CK,JSON.stringify(c))}catch(e){}G.cal="ok"}
+  if(ms==null||ms<-40||ms>650)G.cal="no";else{const c=cals(),k=clave(st)+oido();c[k]=ms;c._u=k;const K=Object.keys(c).filter(z=>z!=="_u");if(K.length>12)delete c[K[0]];try{localStorage.setItem(CK,JSON.stringify(c))}catch(e){}G.cal="ok"}
  }catch(e){G.cal="no"}
  cierra();if(V.modal==="takes")modal()}
 

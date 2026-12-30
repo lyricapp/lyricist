@@ -69,11 +69,11 @@ function hoja(m){const s=song();if(!s){V.modal=false;modal();return}
  if(T==="g"){const R=lineas(),k=ts.find(q=>q.id===C.nu),d=datos();
   h=(on?"":`<div class="rmode"><button class="${TK.wb?"":"on"}" aria-pressed="${!TK.wb}" data-a="rwb" data-v="0">${ic("mic")}<span>${t("acap")}</span></button><button class="${TK.wb?"on":""}" aria-pressed="${!!TK.wb}" data-a="rwb" data-v="1">${ic("wave")}<span>${t("withBeat")}</span></button></div>`)
   +(TK.wb&&!buf?`<p class="mut hn warn">${t("needBeat")}</p>`:"")+(V.mic?micCard(V.mic):"")
-  +(C.op&&!on?`<div class="zko">${C.L.length?`<div class="mixr"><span class="mut">${x("ve")}</span>${seg("cbpas",[[2,x("v2")],[4,x("v4")],[8,x("v8")]],d.n)}</div>${d.m.length>1?`<button class="pill" data-a="cbolv">${x("re")}</button>`:""}`:""}${gbOpc()}<p class="mut hn">${t(TK.wb?"hintBeat":"hintAcap")}</p></div>`
+  +(C.op==="mic"&&!on?`<div class="zko miz">${micPanel()}</div>`:C.op&&!on?`<div class="zko">${C.L.length?`<div class="mixr"><span class="mut">${x("ve")}</span>${seg("cbpas",[[2,x("v2")],[4,x("v4")],[8,x("v8")]],d.n)}</div>${d.m.length>1?`<button class="pill" data-a="cbolv">${x("re")}</button>`:""}`:""}${gbOpc()}<p class="mut hn">${t(TK.wb?"hintBeat":"hintAcap")}</p></div>`
   :`<div class="zkw"><div class="zkl" id="zkl" tabindex="-1">${R.map(q=>q.k==="b"?"<i></i>":q.k==="t"?`<small dir="auto">${esc(q.s)}</small>`:`<button dir="auto" data-a="cblin" data-v="${q.i}">${esc(q.s)}</button>`).join("")}</div></div>
   <p class="mut hn zkh" id="zkh">${C.L.length?x(vivo()?"tap2":"tap"):x("no")}</p>`
   +(k&&!on?oyeFila(k,x("ul"),k.off!=null&&beatOk(s),true):""))
-  +`<div class="zkf">${gbNivel()}<div class="zkb"><span class="rtm" id="rtm">${TK.rec?fmt((performance.now()-TK.t0)/1000):"0:00"}</span>${boton()}${on?"<span></span>":`<button class="ib${C.op?" on":""}" data-a="cbop" aria-expanded="${C.op}" aria-label="${x("op")}">${ic("eq")}</button>`}</div></div>`}
+  +`<div class="zkf">${gbNivel()}<div class="zkb">${on?`<span class="rtm" id="rtm">${TK.rec?fmt((performance.now()-TK.t0)/1000):"0:00"}</span>`:micChip()}${boton()}${on?"<span></span>":`<button class="ib${C.op===true?" on":""}" data-a="cbop" aria-expanded="${C.op===true}" aria-label="${x("op")}">${ic("eq")}</button>`}</div></div>`}
  else if(T==="m"){const k=ts.find(q=>q.id===TK.pid&&TK.au)||ts.find(q=>q.id===C.nu)||ts.find(q=>q.chosen)||ts[ts.length-1];
   const mz=window.mesaHoja?mesaSeg()+mesaHoja():"";C.mz=mz.includes("mzh");
   h=C.mz?mz:mz+(window.mesaPie&&mesaPie()||(k?oyeFila(k,x("oi"),k.off!=null?beatOk(s):true):`<p class="mut">${x("pr")}</p>`))
@@ -93,7 +93,7 @@ window.cabNueva=(id,bucle)=>{C.nu=id;C.sel=null;C.op=false;/* listo para repetir
 Object.assign(A,{
  takes:()=>{V.tkt="g";C.nu=null;C.op=false;V.modal="takes";modal()},
  tktab:(id,v)=>{if(TK.rec||TK.cd)return;V.tkt=v;modal();const q=document.querySelector("#modal .sheet");if(q)q.scrollTop=0},
- cbop:()=>{C.op=!C.op;modal()},
+ cbop:()=>{C.op=C.op!==true;modal()},
  cbpas:(id,v)=>{datos(true).n=+v;touch();modal()},
  cbolv:()=>{datos(true).m=[];touch();modal()},
  cblin:(id,v)=>{const i=+v;C.toca=0;if(TK.cd)return;if(vivo())ancla(i,reloj());else{C.sel=i;if(con()&&anclas(datos()).length){const u=tiempos()[i];if(u>=0&&u<dur())seekTo(u)}}hap("paso");marca(i)},

@@ -5441,14 +5441,27 @@ async function micFail(e,ms){
    si otra app o una grabación anterior lo retiene: se suelta cualquier
    flujo previo, se espera un instante y se reintenta una vez. El permiso
    denegado no se reintenta: se explica cómo activarlo. */
-async function micStream(wbm){
-  const md=navigator.mediaDevices;
+/* Cuál se abre y si lleva filtro de llamada lo decide micro.js. uso: false = solo voz, true = con el
+   beat sonando, "nota" = hablar. Los nombres solo se ven con el permiso dado: la primera vez se abre,
+   se mira qué hay y, si toca otro, se cambia. */
+async function micStream(uso){
+  const md=navigator.mediaDevices,M=window.MIC;
+  if(window.micCalla)micCalla();
   if(!md||!md.getUserMedia||!window.MediaRecorder)throw{name:"NoAPI"};
-  audSes("auto")
+  audSes("auto");
   try{if(TK.stream){TK.stream.getTracks().forEach(x=>x.stop());TK.stream=null}}catch(e){}
+  let q=M?await M.prep(uso):{id:"",ec:!!uso,sabe:true},st=await micAbre(q);
+  if(!q.sabe){const r=await M.prep(uso);let ya="";try{ya=st.getAudioTracks()[0].getSettings().deviceId||""}catch(e){}
+    if(r.sabe&&(r.ec!==q.ec||r.id&&r.id!==ya)){st.getTracks().forEach(x=>x.stop());st=await micAbre(r)}q=r}
+  if(M)M.anota(st,q);
+  return st;
+}
+async function micAbre(q){
+  const md=navigator.mediaDevices,ec=q.ec,base={echoCancellation:{ideal:ec},noiseSuppression:{ideal:ec},autoGainControl:{ideal:false},channelCount:{ideal:1},sampleRate:{ideal:48000}};
   const ladder=[
-    {audio:{echoCancellation:{ideal:!!wbm},noiseSuppression:{ideal:!!wbm},autoGainControl:{ideal:false},channelCount:{ideal:1},sampleRate:{ideal:48000}}},
-    {audio:{echoCancellation:!!wbm,noiseSuppression:!!wbm}},
+    ...(q.id?[{audio:{...base,deviceId:{exact:q.id}}},{audio:{echoCancellation:ec,deviceId:{exact:q.id}}}]:[]),
+    {audio:base},
+    {audio:{echoCancellation:ec,noiseSuppression:ec}},
     {audio:true},
     {audio:{channelCount:1}}
   ];
@@ -5498,6 +5511,7 @@ async function recStart(){
   /* el permiso puede llegar tarde, con el panel ya cerrado: no se graba a escondidas */
   if(V.modal!=="takes"||V.id!==id){st.getTracks().forEach(x=>x.stop());V.mic="";return}
   if(V.mic||had){V.mic="";modal()}
+  {const f=window.micFalta&&micFalta();if(f)msg(f)}
   const mt=micMime();
   let r;try{r=micRecorder(st,mt)}catch(e){st.getTracks().forEach(x=>x.stop());micFail(e);return}
   r.onerror=e=>{try{window.lyricReport&&lyricReport("mic","mic:recorder-"+((e&&e.error&&e.error.name)||"Error"))}catch(x){}try{recStop()}catch(x){}micFail((e&&e.error)||{name:"AbortError"})};
@@ -7523,7 +7537,7 @@ boot();
 })();
 </script>
 <!-- los programas del final se anuncian aquí, detrás de la entrada para no retrasarla: bajan mientras se lee el resto de la página y no después. Si se añade uno abajo, se añade aquí -->
-<link rel="preload" as="script" href="./lectura.js" fetchpriority="low"><link rel="preload" as="script" href="./horizontal.js" fetchpriority="low"><link rel="preload" as="script" href="./detecta.js" fetchpriority="low"><link rel="preload" as="script" href="./iconos.js" fetchpriority="low"><link rel="preload" as="script" href="./productor.js" fetchpriority="low"><link rel="preload" as="script" href="./eco.js" fetchpriority="low"><link rel="preload" as="script" href="./letra.js" fetchpriority="low"><link rel="preload" as="script" href="./comenta.js" fetchpriority="low"><link rel="preload" as="script" href="./ideas.js" fetchpriority="low"><link rel="preload" as="script" href="./llamada.js" fetchpriority="low"><link rel="preload" as="script" href="./avisos.js" fetchpriority="low"><link rel="preload" as="script" href="./tono.js" fetchpriority="low"><link rel="preload" as="script" href="./ventas.js" fetchpriority="low"><link rel="preload" as="script" href="./equipo.js" fetchpriority="low"><link rel="preload" as="script" href="./banner.js" fetchpriority="low"><link rel="preload" as="script" href="./strikes.js" fetchpriority="low"><link rel="preload" as="script" href="./parecido.js" fetchpriority="low"><link rel="preload" as="script" href="./guia.js" fetchpriority="low"><link rel="preload" as="script" href="./afina.js" fetchpriority="low"><link rel="preload" as="script" href="./graba.js" fetchpriority="low"><link rel="preload" as="script" href="./taller.js" fetchpriority="low"><link rel="preload" as="script" href="./comp.js" fetchpriority="low"><link rel="preload" as="script" href="./cabina.js" fetchpriority="low"><link rel="preload" as="script" href="./mesa.js" fetchpriority="low"><link rel="preload" as="script" href="./clip.js" fetchpriority="low"><link rel="preload" as="script" href="./prim.js" fetchpriority="low"><link rel="preload" as="script" href="./inclina.js" fetchpriority="low"><link rel="preload" as="script" href="./barra.js" fetchpriority="low"><link rel="preload" as="script" href="./tacto.js" fetchpriority="low"><link rel="preload" as="script" href="./teclado.js" fetchpriority="low"><link rel="preload" as="script" href="./idioma.js" fetchpriority="low"><link rel="preload" as="script" href="./llegan.js" fetchpriority="low">
+<link rel="preload" as="script" href="./lectura.js" fetchpriority="low"><link rel="preload" as="script" href="./horizontal.js" fetchpriority="low"><link rel="preload" as="script" href="./detecta.js" fetchpriority="low"><link rel="preload" as="script" href="./iconos.js" fetchpriority="low"><link rel="preload" as="script" href="./productor.js" fetchpriority="low"><link rel="preload" as="script" href="./eco.js" fetchpriority="low"><link rel="preload" as="script" href="./letra.js" fetchpriority="low"><link rel="preload" as="script" href="./comenta.js" fetchpriority="low"><link rel="preload" as="script" href="./ideas.js" fetchpriority="low"><link rel="preload" as="script" href="./llamada.js" fetchpriority="low"><link rel="preload" as="script" href="./avisos.js" fetchpriority="low"><link rel="preload" as="script" href="./tono.js" fetchpriority="low"><link rel="preload" as="script" href="./ventas.js" fetchpriority="low"><link rel="preload" as="script" href="./equipo.js" fetchpriority="low"><link rel="preload" as="script" href="./banner.js" fetchpriority="low"><link rel="preload" as="script" href="./strikes.js" fetchpriority="low"><link rel="preload" as="script" href="./parecido.js" fetchpriority="low"><link rel="preload" as="script" href="./guia.js" fetchpriority="low"><link rel="preload" as="script" href="./afina.js" fetchpriority="low"><link rel="preload" as="script" href="./graba.js" fetchpriority="low"><link rel="preload" as="script" href="./taller.js" fetchpriority="low"><link rel="preload" as="script" href="./comp.js" fetchpriority="low"><link rel="preload" as="script" href="./micro.js" fetchpriority="low"><link rel="preload" as="script" href="./cabina.js" fetchpriority="low"><link rel="preload" as="script" href="./mesa.js" fetchpriority="low"><link rel="preload" as="script" href="./clip.js" fetchpriority="low"><link rel="preload" as="script" href="./prim.js" fetchpriority="low"><link rel="preload" as="script" href="./inclina.js" fetchpriority="low"><link rel="preload" as="script" href="./barra.js" fetchpriority="low"><link rel="preload" as="script" href="./tacto.js" fetchpriority="low"><link rel="preload" as="script" href="./teclado.js" fetchpriority="low"><link rel="preload" as="script" href="./idioma.js" fetchpriority="low"><link rel="preload" as="script" href="./llegan.js" fetchpriority="low">
 <script>window.hap=window.hap||function(){}</script><script>/* v0.3: sincronización con la cuenta (Supabase · user_data) */
 (function(){
 const TX={
@@ -9388,7 +9402,7 @@ function openEditor(mode){
     const a=box.querySelector("#cxvrec"),b=box.querySelector("#cxvstop"),c=box.querySelector("#cxvrm");if(a)a.onclick=startRec;if(b)b.onclick=stopRec;if(c)c.onclick=()=>{if(st.vurl)URL.revokeObjectURL(st.vurl);st.voice=null;st.vurl="";vr()};bindPlayers(box)}
   async function startRec(){
     if(TK.ask)return;TK.ask=1;const q0=performance.now(),end=micWait(k=>msg(micTx(k)+(k==="slow"?" "+micSteps(k)[0]:"")));
-    let ms;try{ms=await micStream(true)}catch(e){end();const k=await micWhy(e,performance.now()-q0,"collab-");msgErr(micTx(k),null,null,micSteps(k).join(" "));return}finally{end();TK.ask=0}
+    let ms;try{ms=await micStream("nota")}catch(e){end();const k=await micWhy(e,performance.now()-q0,"collab-");msgErr(micTx(k),null,null,micSteps(k).join(" "));return}finally{end();TK.ask=0}
     if(!$e("#cxvr")){ms.getTracks().forEach(x=>x.stop());return}
     let r;try{r=micRecorder(ms,micMime())}catch(e){ms.getTracks().forEach(x=>x.stop());try{window.lyricReport&&lyricReport("mic","mic:collab-"+((e&&e.name)||"Error"))}catch(x){}msgErr(cx("mic"));return}
     const ch=[],t0=Date.now();
@@ -16111,7 +16125,7 @@ const s0=grpSpacer;grpSpacer=function(){if(!open)s0.apply(this,arguments)};
 <script src="./banner.js"></script>
 <script src="./strikes.js"></script><script src="./parecido.js"></script>
 <script src="./guia.js"></script>
-<script src="./afina.js"></script><script src="./graba.js"></script><script src="./taller.js"></script><script src="./comp.js"></script><script src="./cabina.js"></script><script src="./mesa.js"></script><script src="./clip.js"></script><script src="./prim.js"></script>
+<script src="./afina.js"></script><script src="./graba.js"></script><script src="./taller.js"></script><script src="./comp.js"></script><script src="./micro.js"></script><script src="./cabina.js"></script><script src="./mesa.js"></script><script src="./clip.js"></script><script src="./prim.js"></script>
 <script src="./inclina.js"></script>
 <script src="./barra.js"></script>
 <script defer src="./tacto.js"></script><script defer src="./teclado.js"></script>
