@@ -88,7 +88,7 @@ function dibuja(){const c=Z.c;if(!c||!c.isConnected)return;const g=Z.g||(Z.g=c.g
  /* el arco de luz de detrás roza los cantos del micro: cálido, siguiendo la cúpula y luego los lados */
  g.globalCompositeOperation="source-atop";g.globalAlpha=1;for(const[q,a]of[[g.createRadialGradient(180,183,118,180,183,178),[0,0,360,183]],[g.createLinearGradient(0,0,360,0),[0,183,360,FH]]]){const L=a[1]>0,p=L?[[.03,.3],[.048,.09],[.1,0],[.9,0],[.952,.09],[.97,.3]]:[[0,0],[.55,0],[.8,.09],[.93,.3]];for(const[u,o]of p)q.addColorStop(u,`rgba(255,172,96,${o})`);g.fillStyle=q;g.fillRect(...a)}
  g.globalCompositeOperation="source-over";const h=c.closest(".mcbt").querySelector(".mcpa");if(h){/* la luz llega a la tarjeta y, al inclinar, la pared del fondo se desplaza menos que el micro */const[s,l]=h.children;l.style.opacity=Math.min(1,Z.lv).toFixed(3);s.style.transform=l.style.transform=`translateX(${(-Z.gx*7).toFixed(2)}px)`}c.style.transform=`translateY(${(2+Z.gy*2).toFixed(2)}px)`}
-function late(){Z.raf=0;const b=TK.rec||M.st?.2:TK.cd?.12:0,to=Math.max(b,TK.rec||M.st?b+Z.to*.8:0),d=to-Z.lv;Z.to*=.9;Z.lv=Math.abs(d)<.004?to:Z.lv+d*(d>0?.42:.13);dibuja();if((b||Z.lv>.004)&&Z.c&&Z.c.isConnected&&!document.hidden)Z.raf=requestAnimationFrame(late)}
+function late(n){Z.raf=0;const b=TK.rec||M.st?.2:TK.cd?.12:0,to=Math.max(b,TK.rec||M.st?b+Z.to*.8:0),d=to-Z.lv;Z.to*=.9;Z.lv=Math.abs(d)<.004?to:Z.lv+d*(d>0?.42:.13);if(!n||RIT.va(n)||Z.lv===to)dibuja();if((b||Z.lv>.004)&&Z.c&&Z.c.isConnected&&!document.hidden)Z.raf=requestAnimationFrame(late)}
 const anda=()=>{if(!Z.raf)Z.raf=requestAnimationFrame(late)};
 window.micLuz=v=>{if(v>Z.to)Z.to=v;anda()};
 window.micGiro=(x,y)=>{Z.gx=x;Z.gy=y;if(Z.c&&Z.c.isConnected&&!Z.raf)dibuja()};

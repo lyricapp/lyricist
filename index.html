@@ -163,9 +163,21 @@ if(/^(lyricapp\.github\.io|lyricist-go74\.vercel\.app)$/.test(location.hostname)
    llega. Misma escena y mismos colores, con el cielo en foto fija y sin desenfoques en vivo. Lo medido caduca a los 14 días. */
 (()=>{const H=document.documentElement,K="lyr-lite",A=/Android/.test(navigator.userAgent);let v="";try{v=localStorage.getItem(K)||""}catch(e){}
  const t=+v||0,med=t>0&&Date.now()-t<12096e5,L=A&&(med||(navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4);
- if(L)H.classList.add("lite");window.LITE=L;window.liteMal=()=>{if(A)try{localStorage.setItem(K,Date.now())}catch(e){}};
+ if(L)H.classList.add("lite");window.LITE=L;
+ /* pantallas de hasta 800 puntos reales de ancho: las texturas grandes llegan ya a esa medida (reglas html.pq) */
+ const an=Math.min(screen.width,screen.height),dp=devicePixelRatio||1;if(an<=500&&dp<=2&&an*dp<=800)H.classList.add("pq");
+ window.liteMal=()=>{if(A)try{localStorage.setItem(K,Date.now())}catch(e){}};
  /* con la app ya abierta y quieta se cuentan unos fotogramas: si la mitad tarda más de 40 ms, el próximo arranque será ligero */
- if(A&&!L)addEventListener("load",()=>setTimeout(()=>{if(document.hidden)return;const d=[];let a=0;const f=n=>{if(document.hidden)return;if(a)d.push(n-a);a=n;if(d.length<45)requestAnimationFrame(f);else if(d.sort((x,y)=>x-y)[22]>40)liteMal()};requestAnimationFrame(f)},5000))})()</script><script>/* Qué hay abierto, anotado como clases en html y body. Antes lo preguntaban los estilos con :has() y cada cambio mínimo
+ if(A&&!L)addEventListener("load",()=>setTimeout(()=>{if(document.hidden)return;const d=[];let a=0;const f=n=>{if(document.hidden)return;if(a)d.push(n-a);a=n;if(d.length<45)requestAnimationFrame(f);else if(d.sort((x,y)=>x-y)[22]>40)liteMal()};requestAnimationFrame(f)},5000));
+ /* Ritmo de los adornos (luces y ondas que siguen la música), según lo que el móvil aguanta de verdad. Se mide mientras suena:
+    si las imágenes no llegan a tiempo, los adornos pintan a 30 por segundo y, si aún cuesta, a 20. El dedo, la letra y el
+    sonido van siempre a su paso. Con un rato bueno se recupera, cada vez con más cautela para no ir y venir. */
+ let ms=L?30:0,mdn=0,ult=-1,ok=true,last=0,a=0,D=[],bien=0,pide=10;
+ const mide=n=>{const g=n-a;a=n;if(g>250||g<=0){D=[];return}D.push(g);if(D.length<60)return;const m=mdn=D.sort((x,y)=>x-y)[30];D=[];
+  /* 33 ms fijos es el ahorro de batería, que ya pinta a 30: solo se baja a 20 si pasa de 40 */
+  if(m>26&&ms<30||m>40&&ms<50){ms=ms<30?30:50;bien=0;pide*=3;if(ms===50)liteMal()}
+  else if(m<20&&ms>(L?30:0)){if(++bien>=pide){ms=ms>30?30:0;bien=0}}else bien=0};
+ window.RIT={ms:()=>ms,va:n=>{if(n===ult)return ok;ult=n;mide(n);/* si cada imagen ya llega tarde, se deja libre una de cada dos */const lim=mdn>40?Math.min(110,mdn*1.5):ms-4;ok=!ms||n-last>=lim||n<last;if(ok)last=n;return ok}}})()</script><script>/* Qué hay abierto, anotado como clases en html y body. Antes lo preguntaban los estilos con :has() y cada cambio mínimo
    de la página obligaba a recalcularla entera: en móviles modestos eso atascaba el arranque. */
 (()=>{const D=document,H=D.documentElement,c=n=>D.getElementsByClassName(n),i=n=>D.getElementById(n),ovc=c("ovc in"),fs=c("fscr"),xi=c("xov in"),xo=c("xov"),pc=c("pcconfirm"),stk=c("stk"),E=new Map(),
  pon=(e,k,v)=>{if(E.get(k)!==v){E.set(k,v);e.classList.toggle(k,v)}};
@@ -1095,7 +1107,7 @@ body.mlock{overflow:hidden}
 /* Zona táctil de iOS: todo control llega a 44 pt de alto aunque se dibuje más pequeño; a los lados crece hasta 6 px para no invadir al vecino */
 /* sin posición propia, la zona se extendería por toda la pantalla y se tragaría los toques */
 :where(.ib,.dot,.pill,.pri,.pri2,.nb1,.seg2 button,.stseg button,.rmode button,.chip .lk,#toast .tx){position:relative}
-:is(.ib,.dot,.pill,.pri,.pri2,.nb1,.seg2 button,.stseg button,.rmode button,.chip .lk,#toast .tx)::after{content:"";position:absolute;inset:min(0px,(100% - 44px)/2) max(-6px,min(0px,(100% - 44px)/2))}
+.ib:not(#_z)::after,.dot:not(#_z)::after,.pill:not(#_z)::after,.pri:not(#_z)::after,.pri2:not(#_z)::after,.nb1:not(#_z)::after,:where(.seg2 button):not(#_z._z)::after,:where(.stseg button):not(#_z._z)::after,:where(.rmode button):not(#_z._z)::after,:where(.chip .lk).lk:not(#_z)::after,:where(#toast .tx).tx:not(#_z)::after{content:"";position:absolute;inset:min(0px,(100% - 44px)/2) max(-6px,min(0px,(100% - 44px)/2))}
 .fsw>.sw{overflow:visible}.fsw>button.sw::after{content:"";position:absolute;top:-7px;right:-7px;bottom:-7px;left:-7px}
 .pk input[type=color]{top:-11px;right:-11px;bottom:-11px;left:-11px;width:auto;height:auto}
 .fsw .sw.cus input{top:-7px;right:-7px;bottom:-7px;left:-7px;width:auto;height:auto}
@@ -3078,7 +3090,7 @@ function xTake(el){
   if(el===bel||el._noxp){xEnd();return}
   XT=el;try{el.volume=volG;el.muted=volM}catch(e){}
   pst="";pUI();xSync();cancelAnimationFrame(xRaf);xT0=performance.now();
-  const f=n=>{if(!XT||XT.paused)return;wph+=Math.min(100,Math.max(0,n-xT0))/900;xT0=n;pUI();xRaf=requestAnimationFrame(f)};xRaf=requestAnimationFrame(f);
+  const f=n=>{if(!XT||XT.paused)return;wph+=Math.min(100,Math.max(0,n-xT0))/900;xT0=n;if(RIT.va(n))pUI();xRaf=requestAnimationFrame(f)};xRaf=requestAnimationFrame(f);
 }
 function xEnd(stop){const el=XT;if(!el)return;XT=null;cancelAnimationFrame(xRaf);if(stop&&!el.paused)el.pause();pst="";pUI();xSync()}
 /* con una pantalla abierta encima, el reproductor sube con ella */
@@ -3153,7 +3165,7 @@ function wstep(){
   if(playing)wph+=Math.min(100,tn-wlast)/900;wlast=tn;
 }
 let tkRun=0;
-function tick(){gKick();slKick();karKick();if(tkRun)return;tkRun=1;const f=()=>{wstep();pUI();if(playing||lvl>.012)requestAnimationFrame(f);else tkRun=0};requestAnimationFrame(f)}
+function tick(){gKick();slKick();karKick();if(tkRun)return;tkRun=1;const f=n=>{const va=RIT.va(n);wstep();if(va||!playing)pUI();if(playing||lvl>.012)requestAnimationFrame(f);else tkRun=0};requestAnimationFrame(f)}
 let WOC=null;
 const hs=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 const sd=str=>{let a=7;for(let i=0;i<str.length;i++)a=(a*31+str.charCodeAt(i))%9973;return a};
@@ -3684,7 +3696,7 @@ let gRun=0,gDraw=0;
 function gKick(){if(gRun)return;gRun=1;gDraw=performance.now();requestAnimationFrame(gLoop)}
 function gLoop(ts){
   if(!document.querySelector("canvas.gas")||document.hidden){gRun=0;return}
-  if(ts-gDraw>=(playing?33:90)){const dt=Math.min(120,ts-gDraw);gDraw=ts;wstep();if(!gas(dt)){gRun=0;return}}
+  if(RIT.va(ts)&&ts-gDraw>=(playing?RIT.ms()?RIT.ms()-4:33:90)){const dt=Math.min(120,ts-gDraw);gDraw=ts;wstep();if(!gas(dt)){gRun=0;return}}
   requestAnimationFrame(gLoop);
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)gKick()});
@@ -5840,7 +5852,7 @@ const emptyCard=(txt,second)=>`<div class="emc"><div class="emg"><svg viewBox="0
 /* ---------- v27c: la ranura late con la música de la tarjeta ---------- */
 const slD=new Uint8Array(128);let slV=0,slL=0,slR=0,slP=0,slA=0,slK=.08,slId=null;
 function slKick(){if(slotLoop.run)return;slotLoop.run=1;requestAnimationFrame(slotLoop)}
-function slotLoop(){
+function slotLoop(ts){
   if((typeof playing!=="undefined"&&playing&&curId)||slV>=.002)requestAnimationFrame(slotLoop);else slotLoop.run=0;
   if(slotLoop.dv!==DV){slotLoop.dv=DV;const m=new Map();document.querySelectorAll(".card .slot,.fld .slot").forEach(el=>{const cd=el.closest("[data-id]"),f=cd?null:el.closest(".fld"),k=cd?"s:"+cd.dataset.id:(f&&f.dataset.a==="afopen"?"a:":"f:")+(f&&f.dataset.v);el._b=el.firstElementChild;if(!m.has(k))m.set(k,[]);m.get(k).push(el)});slotLoop.m=m;slotLoop.n=m.size;slotLoop.bbs=document.querySelectorAll(".rkb[data-bid]");if(!slotLoop.live)slotLoop.live=[];slotLoop.z=-1}
   const M=slotLoop.m,bbs=slotLoop.bbs;if(!slotLoop.n&&!bbs.length)return;
@@ -5855,6 +5867,9 @@ function slotLoop(){
     slA+=(raw-slA)*.05;const d=raw-slA;slK=Math.max(slK*.992,Math.abs(d),.04);
     tg=Math.max(0,Math.min(1,Math.pow(Math.max(0,.5+.5*d/slK*1.5),1.25)+fx));}catch(e){}}
   slV+=(tg-slV)*(tg>slV?.92:.45);if(slotLoop.c!==curId||idle){slotLoop.c=curId;slR=0}if(!idle)slR=Math.min(1,slR+.05);
+  slL+=(slV-slL)*(slV>slL?.6:.13);
+  /* la cuenta va en cada imagen, para que el golpe caiga en su sitio; pintar, al ritmo que aguante el móvil */
+  if(!idle&&ts&&!RIT.va(ts))return;
   /* medidor: una tapa que se corre sobre los LED. mando: por dónde va el beat, en 90 pasos */
   bbs.forEach(el=>{const cur=el.dataset.bid===curId,on=playing&&cur;if(el.classList.contains("on")!==on)el.classList.toggle("on",on);
     const v=on?Math.round(slV*20)*5:0;if(el._lv!==v){el._lv=v;(el._vu||(el._vu=el.querySelector(".vu>i"))).style.transform=v?`translateX(${v}%)`:""}
@@ -5863,7 +5878,6 @@ function slotLoop(){
   /* Solo opacidad y escala: la luz ya está dibujada y no se vuelve a pintar. slL sube rápido y baja
      despacio, para que cada golpe se vea: i es el calor de todo el contorno y b el filo, que crece
      con el golpe. Al parar se enfría sola (transición en el CSS). */
-  slL+=(slV-slL)*(slV>slL?.6:.13);
   const lz=(el,v)=>{if(el._lv===v)return;el._lv=v;const off=v==="0";el._b.style.opacity=off?0:(slR*(.08+.92*Math.pow(slL,1.5))).toFixed(2);
     if(off&&!el._k)return;if(!el._k)el._k=el.appendChild(document.createElement("b"));el._k.style.opacity=off?0:slR.toFixed(2);if(!off)el._k.style.transform=`scale(${(.5+slL*.5).toFixed(2)},${(.3+slL*.7).toFixed(2)})`},lv=slR.toFixed(2)+slL.toFixed(2);
   slotLoop.live.forEach(el=>{if(!tg2.includes(el)){el.classList.remove("live");lz(el,"0")}});
@@ -6682,7 +6696,7 @@ function vtx(){
      escalado al entrar/salir de carpetas) y se asentaba en 260ms: ese
      fotograma desplazado se leía como un salto/micro-parpadeo y la escala
      como un encogimiento de Componer. */
-  const app=$("#app");if(app){app.getAnimations().forEach(a=>a.cancel());app.style.transform="";app.style.transformOrigin="";}
+  const app=$("#app");if(app&&(app.style.transform||app.style.transformOrigin)){app.style.transform="";app.style.transformOrigin=""} /* nada anima #app: preguntar por sus animaciones obligaba a recalcular toda la página en cada cambio */
 }
 const txFrom=el=>{if(!el)return null;const r=el.getBoundingClientRect(),ap=$("#app").getBoundingClientRect();return `${Math.round(r.left+r.width/2-ap.left)}px ${Math.round(r.top+r.height/2-(ap.top+scrollY))}px`};
 let introRQ=0;
@@ -11300,9 +11314,11 @@ window.bar=function(){
 const meIc=()=>`<i class="nbav">${avIn((S.artist||{}).photo,(S.artist||{}).name||"",ic("user"))}</i>`;
 /* Cada botón tiene su lamparita detrás del cristal. Al cambiar de sección una se apaga despacio y la otra se enciende: la luz no viaja
    y solo cambia de opacidad, que es lo más barato de pintar */
+/* la medida de la pantalla se anota al girarla: preguntarla en cada cambio obligaba a recolocar toda la página antes de tiempo */
+let nlitN=0,nlitK="0";const nlitNo=()=>{nlitK=String(++nlitN)};
 function placeLit(){const nav=document.querySelector("#bar .nav");if(!nav)return;
-  nav.querySelectorAll(".nlit").forEach(l=>{const b=nav.querySelector(l.dataset.l==="+"?".plus":`.nb1[data-v="${l.dataset.l}"]`);if(!b)return;const k=innerWidth+"|"+innerHeight+document.documentElement.lang+document.documentElement.dir+(document.fonts?document.fonts.status:""),x=l._k===k&&l._b===b?l._x:b.offsetLeft+b.offsetWidth/2;if(x){l._k=k;l._b=b}if(x&&(l._x!==x||b._l!==l)){l._x=x;b._l=l;l.style.left=x+"px";{const i=b.querySelector("svg,.nbav"),q=i&&i.getBoundingClientRect(),z=b.getBoundingClientRect();if(q&&q.height){l.style.setProperty("--lb",(nav.offsetHeight-b.offsetTop-(q.top-z.top)-q.height/2-66).toFixed(2)+"px");b.style.setProperty("--icy",(q.top-z.top).toFixed(2)+"px");b.style.setProperty("--ich",q.height.toFixed(2)+"px")}l.style.setProperty("--nbw",Math.max(48,Math.min(66,b.offsetWidth-10))+"px");l.style.setProperty("--nbc",(nav.clientHeight-b.offsetTop+nav.clientTop-b.offsetHeight/2).toFixed(2)+"px");}}if(l.dataset.tex){const v=texSaved();if(l.dataset.tex!==v)l.dataset.tex=v}l.classList.toggle("onda",b.classList.contains("onda"));l.classList.toggle("luce",b.classList.contains("on"));l.classList.toggle("hund",l.dataset.l==="+"&&!!V.menu);if(!document.querySelector("#bar .nlit.pulsa"))l.classList.toggle("cede",!!V.menu)})}
-addEventListener("resize",placeLit);
+  nav.querySelectorAll(".nlit").forEach(l=>{const b=nav.querySelector(l.dataset.l==="+"?".plus":`.nb1[data-v="${l.dataset.l}"]`);if(!b)return;const k=nlitK+document.documentElement.lang+document.documentElement.dir,x=l._k===k&&l._b===b?l._x:b.offsetLeft+b.offsetWidth/2;if(x){l._k=k;l._b=b}if(x&&(l._x!==x||b._l!==l)){l._x=x;b._l=l;l.style.left=x+"px";{const i=b.querySelector("svg,.nbav"),q=i&&i.getBoundingClientRect(),z=b.getBoundingClientRect();if(q&&q.height){l.style.setProperty("--lb",(nav.offsetHeight-b.offsetTop-(q.top-z.top)-q.height/2-66).toFixed(2)+"px");b.style.setProperty("--icy",(q.top-z.top).toFixed(2)+"px");b.style.setProperty("--ich",q.height.toFixed(2)+"px")}l.style.setProperty("--nbw",Math.max(48,Math.min(66,b.offsetWidth-10))+"px");l.style.setProperty("--nbc",(nav.clientHeight-b.offsetTop+nav.clientTop-b.offsetHeight/2).toFixed(2)+"px");}}if(l.dataset.tex){const v=texSaved();if(l.dataset.tex!==v)l.dataset.tex=v}l.classList.toggle("onda",b.classList.contains("onda"));l.classList.toggle("luce",b.classList.contains("on"));l.classList.toggle("hund",l.dataset.l==="+"&&!!V.menu);if(!document.querySelector("#bar .nlit.pulsa"))l.classList.toggle("cede",!!V.menu)})}
+addEventListener("resize",()=>{nlitNo();placeLit()});try{document.fonts.addEventListener("loadingdone",()=>{nlitNo();placeLit()})}catch(e){}
 /* Explorar como pestaña: la barra queda por encima del explorador */
 const sync=()=>{const on=expOpen()&&!document.querySelector(OVL);const was=document.body.classList.contains("exon");document.body.classList.toggle("exon",on);if(on!==was||expOpen()!==sync.e){sync.e=expOpen();if(V.name!=="song")bar()}};
 new MutationObserver(sync).observe(document.body,{childList:true,attributes:true,attributeFilter:["hidden"],subtree:true});
