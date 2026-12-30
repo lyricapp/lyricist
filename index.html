@@ -7828,6 +7828,7 @@ noSongs:["Aún no tienes canciones publicadas. Cambia su estado a Publicada dent
 link:["Tu enlace","Your link","你的链接","رابطك","Tautanmu","Ton lien"],
 copy:["Copiar","Copy","复制","نسخ","Salin","Copier"],
 copied:["Enlace copiado","Link copied","链接已复制","تم نسخ الرابط","Tautan disalin","Lien copié"],
+noCan:["Esa canción ya no está publicada","That song is no longer published","这首歌已不再公开","لم تعد هذه الأغنية منشورة","Lagu itu sudah tidak dipublikasikan","Cette chanson n’est plus publiée"],
 share:["Compartir","Share","分享","مشاركة","Bagikan","Partager"],
 qr:["Código QR","QR code","二维码","رمز QR","Kode QR","Code QR"],
 saveQr:["Guardar QR","Save QR","保存二维码","حفظ رمز QR","Simpan QR","Enregistrer le QR"],
@@ -7875,6 +7876,9 @@ const cli=()=>window.lyricSB||null;
 const BASE=location.origin+location.pathname;
 /* en lyricist.es, enlace corto con tarjeta propia (api/perfil.js); fuera de ahí, el de siempre. q: lo que se añada, sin signo delante */
 const linkOf=(h,q)=>/(^|\.)lyricist\.es$/.test(location.hostname)?location.origin+"/@"+encodeURIComponent(h)+(q?"?"+q:""):BASE+"?a="+encodeURIComponent(h)+(q?"&"+q:"");
+/* una canción publicada: el mismo enlace, con la canción detrás. Se abre con su letra y su reproductor */
+const songLink=(h,id)=>/(^|\.)lyricist\.es$/.test(location.hostname)?linkOf(h)+"/"+encodeURIComponent(id):linkOf(h,"c="+encodeURIComponent(id));
+const songShare=async(h,id,ti)=>{const l=songLink(h,id);try{if(navigator.share){await navigator.share({title:ti||"Lyricist",url:l});return}}catch(e){if(e&&e.name==="AbortError")return}try{await navigator.clipboard.writeText(l);toast(px("copied"))}catch(e){toast(l)}};
 const slug=v=>String(v||"").trim().replace(/^@+/,"").toLowerCase();
 const okH=h=>/^[a-z0-9._-]{3,30}$/.test(h);
 const safeUrl=u=>{u=String(u||"").trim();if(!u)return "";if(!/^https?:\/\//i.test(u))u="https://"+u;try{const x=new URL(u);return /^https?:$/.test(x.protocol)&&x.hostname.includes(".")?x.href:""}catch(e){return ""}};
@@ -8341,6 +8345,7 @@ Object.assign(A,{
   pubshowfol:async()=>{const v=S.artist.showfol=!S.artist.showfol;save();render();if(!(await syncShowFol())&&S.artist.showfol===v){S.artist.showfol=!v;save();render();toast(noCambia())}},
   trshow:(id,v)=>{const T=trSel();if(T.shown.includes(v)){T.shown=T.shown.filter(x=>x!==v);T.feat=T.feat.filter(x=>x!==v)}else T.shown.push(v);save();render()},
   trfeat:(id,v)=>{const T=trSel();if(T.feat.includes(v))T.feat=T.feat.filter(x=>x!==v);else{if(T.feat.length>=5){toast(px2("featMax"));return}T.feat.push(v);if(!T.shown.includes(v))T.shown.push(v)}save();render()},
+  pubsongsh:(id,v)=>{const s=S.songs.find(x=>String(x.id)===String(v));if(s&&s.pub)songShare(slug(S.artist.handle),String(s.id),s.title)},
   pubsong:(id,v)=>{const s=S.songs.find(x=>String(x.id)===String(v));if(!s||!isRel(s))return;s.pub=!s.pub;OCUS[s.pub?"delete":"add"](String(s.id));if(!s.pub&&S.artist.pub)OCU=1;PLFO[s.pub?"add":"delete"](String(s.id));save();render()},
   pubcopy:async()=>{const l=linkOf(slug(S.artist.handle));try{await navigator.clipboard.writeText(l);toast(px("copied"))}catch(e){toast(l)}},
   pubshare:async()=>{const l=linkOf(slug(S.artist.handle));try{if(navigator.share){await navigator.share({title:(S.artist.name||"Lyricist"),url:l});return}}catch(e){if(e&&e.name==="AbortError")return}try{await navigator.clipboard.writeText(l);toast(px("copied"))}catch(e){toast(l)}},
@@ -8684,7 +8689,7 @@ const plfHTML=(z,one)=>{const id=String(z.id),L=plfCut((S.artist||{})["pl_"+id])
   return `<details class="plf" data-plf="${E(id)}"${one||PLFO.has(id)?" open":""}><summary><span class="plfco" style="background-image:url(${cov(z)})"></span><span class="sm1"><b>${E(z.title||t("untitled"))}</b><span class="mut plfs">${E(plfSum(L,id))}</span></span>${icn("next","plc")}</summary>
   <div class="plfb0"><b class="flt">${px("plfT")}</b><p class="mut">${px("oUno")}</p>${plfIns(id,L)}<p class="mut nac2" data-nl="${E(id)}">${E(nacLn(id))}</p>
   ${saHTML(id,"")}${krHTML(id,"")}<label class="fl">${typeof IXDED!=="undefined"?IXDED():"@"}<input data-i="art:dd_${E(id)}" value="${E((S.artist||{})["dd_"+id]||"")}" maxlength="31" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@"></label>
-  <div class="row"><button type="button" class="pill" data-a="pubsong" data-v="${E(id)}">${icn("x")}<span>${px("oQuit")}</span></button></div></div></details>`};
+  <div class="row">${S.artist.pub&&S.artist.handle?`<button type="button" class="pill" data-a="pubsongsh" data-v="${E(id)}">${icn("send")}<span>${px("share")}</span></button>`:""}<button type="button" class="pill" data-a="pubsong" data-v="${E(id)}">${icn("x")}<span>${px("oQuit")}</span></button></div></div></details>`};
 /* fin=1: se ha pegado algo o se ha salido de la fila */
 function plfIn(d,x,fin){const id=d.dataset.plf,mu=id==="*",B=d.querySelector(".plfl"),I=()=>[...B.querySelectorAll("input")];
   if(x&&fin&&/https?:\/\//i.test(x.value)){const L=plfCut(x.value);if(L[0]!==x.value)x.value=L[0];
@@ -8827,16 +8832,16 @@ function openLyric(s,col,dir,ctx){
   try{lyricKb.hide()}catch(e){}
   const old=document.getElementById("publ");if(old)old.remove();
   const el=document.createElement("div");el.id="publ";el._s={title:s.title,genre:s.genre,cover:cov(s)};el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");if(dir)el.dir=dir;
-  const meta=[s.coauthor_handle&&window.pcWith?pcWith(s.coauthor_handle,s.coautores):"",s.genre,s.music_key,s.bpm?s.bpm+" BPM":""].filter(Boolean);
+  const meta=[s.by||"",s.coauthor_handle&&window.pcWith?pcWith(s.coauthor_handle,s.coautores):"",s.genre,s.music_key,s.bpm?s.bpm+" BPM":""].filter(Boolean);
   el.innerHTML=`<div class="pvin"><div class="pubtop"><button class="ib" id="publx" aria-label="${px("back")}">${icn("back","flip")}</button><b>${htt("letra")}</b>${ctx&&!(typeof UID!=="undefined"&&UID===ctx.owner)?`<button class="ib favb${window.favHas&&favHas(ctx)?" on":""}" id="publfav" aria-label="${t("favSave")}" aria-pressed="${window.favHas&&favHas(ctx)?"true":"false"}">${icn("star")}</button>`:"<span></span>"}</div>
-  <div class="card hc publh" style="--sc:${col}"><span class="cbw"><i style="background-image:url(${cov(s)})"></i></span><span class="tile big" style="background:center/cover url(${cov(s)})"></span><h2>${E(s.title||t("untitled"))}</h2>${meta.length?`<div class="pfm">${meta.map(x=>`<span>${E(x)}</span>`).join("")}</div>`:""}</div>
+  <div class="card hc publh" style="--sc:${col}"><span class="cbw"><i style="background-image:url(${cov(s)})"></i></span><span class="tile big" style="background:center/cover url(${cov(s)})"></span><h2>${E(s.title||t("untitled"))}</h2>${meta.length?`<div class="pfm">${meta.map(x=>`<span>${E(x)}</span>`).join("")}</div>`:""}${ctx&&ctx.handle&&ctx.sid&&(!(typeof UID!=="undefined"&&UID===ctx.owner)||S.artist.pub)?`<button class="pill publsh" type="button" aria-label="${px("share")}">${icn("send")}<span>${px("share")}</span></button>`:""}</div>
   ${listenHTML(s)}
-  ${s.by?`<p class="mut" style="text-align:center;margin:0 0 10px">${E(s.by)}</p>`:""}
   ${ctx&&!(typeof UID!=="undefined"&&UID===ctx.owner)?`<p class="mut rxhint">${px("rxHint")}</p>`:""}
   <div class="card publy">${lyricHTML(s.lyrics,ctx&&!(typeof UID!=="undefined"&&UID===ctx.owner))}</div>${ctx&&s.audio&&!(typeof UID!=="undefined"&&UID===ctx.owner)?`<div class="pubrp sarp"><button class="lk" type="button" data-r="o">${icn("flag")}${px("saRep")}</button>${window.lgFounder&&lgFounder()?`<button class="lk" type="button" data-r="m">${icn("ban")}${px("saMod")}</button>`:""}<div class="sarf" hidden><textarea class="nt" maxlength="1000" placeholder="${E(px("saRepPh"))}"></textarea><div class="row"><button class="pri" type="button" data-r="s">${px("reportSend")}</button></div></div><p class="mut" aria-live="polite"></p></div>`:""}</div>`;
   document.body.appendChild(el);try{window.ix2LyricHook&&window.ix2LyricHook(el,s,ctx)}catch(e){}el.classList.add("in");
   const close=()=>scrOut(el);
   el.querySelector("#publx").onclick=close;
+  {const b=el.querySelector(".publsh");if(b)b.onclick=()=>songShare(slug(ctx.handle),String(ctx.sid),s.title)}
   {const f=el.querySelector(".pldk:not([hidden]) iframe"),e=f&&embedOf((Array.isArray(s.links)&&s.links[0])||s.link);if(e)emOwn(f,e,el._s,false)}
   const fv=el.querySelector("#publfav");if(fv&&window.favBind)favBind(fv,ctx);
   if(ctx){bindRx(el,ctx);krMount(el,s,ctx)}
@@ -8937,7 +8942,7 @@ const PUBC=new Map();window.pubCopia=h=>PUBC.get(slug(h));
    y se refresca detrás; (2) el propio perfil se pinta al instante desde
    los datos locales; (3) tras el perfil, todo lo demás viaja en
    paralelo en un solo viaje de ida y vuelta. */
-async function openPub(h,linkMode){
+async function openPub(h,linkMode,cual){/* cual: canción del enlace, se abre encima del perfil en cuanto está */
   try{lyricKb.hide()}catch(e){}
   h=slug(h);const stop=!linkMode&&!pvOn()&&!(S.artist&&slug(S.artist.handle)===h);if(stop)pvLoad();const old=document.getElementById("pubv");if(old)old.remove();
   const cc=stop?null:PUBC.get(h),hasCC=!!(cc&&Date.now()-cc.t<300000);
@@ -9013,6 +9018,7 @@ if(rbn){const f=body.querySelector("#pubrpf"),m=body.querySelector("#pubrpm");
   }}
     painted=true;sig=sigOf();
   };
+  const irCancion=()=>{if(!cual||!el.isConnected)return;const i=songs.findIndex(z=>String(z.song_id)===cual);cual="";const b=i>=0&&body.querySelector(`.pubsc:not(.pubes):not(.prt)[data-i="${i}"]`);if(b){songs[i].by=p.name||"@"+p.handle;b.click()}else body.insertAdjacentHTML("afterbegin",`<p class="mut pubmsg pubnoc" role="status">${px("noCan")}</p>`)};
   const fetchAll=async()=>{
     const sP=k=>c.from("profiles").select("user_id,handle,name,tagline,genre,photo,links,music,mood,is_public,trophies,open_collab,writing,influences,wlang,mentor_ok,mentor_note,account_type,updated_at"+k).eq("handle",h).maybeSingle();
     const pP=(async()=>{let r=await sP(",roles");if(r.error)r=await sP("");
@@ -9076,11 +9082,11 @@ if(rbn){const f=body.querySelector("#pubrpf"),m=body.querySelector("#pubrpm");
       return;
     }
     if(!(await fetchAll())){nf();return}
-    paint();
+    paint();irCancion();
   }catch(e){if(!painted&&el.isConnected)body.innerHTML=`<p class="mut pubmsg">${noCarga()}</p>`}
 }
 window.lyricOpenPub=openPub;
-try{const qa=new URLSearchParams(location.search).get("a");if(qa){if(new URLSearchParams(location.search).get("eco"))window.ecoIr=1;openPub(qa,true)}}catch(e){}
+try{const qa=new URLSearchParams(location.search).get("a");if(qa){const qc=new URLSearchParams(location.search).get("c")||"";if(new URLSearchParams(location.search).get("eco"))window.ecoIr=1;openPub(qa,true,/^[\w-]{1,64}$/.test(qc)?qc:"")}}catch(e){}
 })();
 </script>
 <script>/* v0.3: Busco colaboración */
