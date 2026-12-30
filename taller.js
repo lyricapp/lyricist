@@ -5,6 +5,8 @@ const P={
  nrD:["Baja el soplido de fondo y suaviza las eses","Lowers background hiss and softens S sounds","降低底噪，柔化齿音","يخفّض الهسيس ويلطّف حرف السين","Mengurangi desis latar dan melembutkan huruf S","Baisse le souffle et adoucit les « s »"],
  pj:["Frases parejas","Even phrases","句句均衡","جُمل متوازنة","Frasa merata","Phrases égales"],
  pjD:["Sube las frases flojas y baja las que se pasan, sin aplastar la voz","Lifts quiet phrases and eases loud ones, without squashing the voice","提升偏轻的乐句，压低过响的乐句，不挤压人声","يرفع الجمل الخافتة ويخفض العالية دون ضغط الصوت","Menaikkan frasa pelan dan menurunkan yang terlalu keras, tanpa menekan suara","Relève les phrases faibles et baisse les trop fortes, sans écraser la voix"],
+ cp:["Compresor","Compressor","压缩器","الضاغط","Kompresor","Compresseur"],cp0:["No","Off","关","بدون","Mati","Non"],cp1:["Natural","Natural","自然","طبيعي","Alami","Naturel"],cp2:["Firme","Firm","紧实","متماسك","Tegas","Ferme"],
+ cpD:["Sujeta los golpes y mantiene la voz delante, sin aplastarla","Catches the peaks and keeps the voice up front, without squashing it","控制突出的峰值，让人声始终靠前，不压扁","يضبط القمم ويُبقي الصوت في المقدمة دون سحقه","Menahan puncak dan menjaga suara tetap di depan, tanpa menekannya","Retient les pics et garde la voix devant, sans l’écraser"],
  hu:["El beat hace sitio","Beat makes room","伴奏让位","الإيقاع يفسح المجال","Beat memberi ruang","Le beat fait de la place"],
  huD:["Mientras cantas se aparta un poco donde va tu voz. Al callar, vuelve entero","While you sing it steps back a little where your voice sits, then returns in full","演唱时伴奏在人声频段稍稍后退，停唱即恢复","أثناء غنائك يتراجع قليلًا حيث يقع صوتك، ثم يعود كاملًا","Saat bernyanyi, beat sedikit mundur di wilayah suaramu, lalu kembali penuh","Pendant que tu chantes, il s’efface un peu là où est ta voix, puis revient en entier"],
  cu:["Dobles a tiempo","Doubles in time","叠唱对齐","المضاعفة في وقتها","Dobel tepat waktu","Doublages calés"],
@@ -49,16 +51,17 @@ window.keyT=l=>{const n=tnDe(l.id),k=n?tono(l.key,n):null;return k?NT[k.n]+(k.m?
 const nom=k=>x(k.m?"men":"may",(S.lang===1||S.lang===2||S.lang===4?NT:SOL)[k.n]);
 const escala=b=>{const l=S.lib.find(q=>q.id===b),k=l&&tono(l.key,tnDe(b)),e=Array(12).fill(k?0:1);if(k)(k.m?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11]).forEach(i=>e[(k.n+i)%12]=1);return e};
 
-const VC=new Map(),NIV=-20;
-window.vozLista=async(q,b,beat,mx=MIX())=>{const af=esPro()?mx.af|0:0,esc=af?escala(beat):0,key=[q.id,mx.nr|0,mx.pm|0,mx.pj|0,af,af?esc.join(""):""].join("|");
+const VC=new Map(),NIV=-20,GR=new WeakMap();window.vozGr=b=>GR.get(b);
+window.vozLista=async(q,b,beat,mx=MIX())=>{const af=esPro()?mx.af|0:0,esc=af?escala(beat):0,cm=mx.cm|0,key=[q.id,mx.nr|0,mx.pm|0,mx.pj|0,cm,af,af?esc.join(""):""].join("|");
  if(VC.has(key)){const v=VC.get(key);VC.delete(key);VC.set(key,v);return v}
- let r=b;try{let C=copia(b);const sr=b.sampleRate;if(af&&C.length>1){const m=C[0];for(let i=0;i<m.length;i++)m[i]=(m[i]+C[1][i])/2;C=[m]}
+ let r=b,gr=null;try{let C=copia(b);const sr=b.sampleRate;if(af&&C.length>1){const m=C[0];for(let i=0;i<m.length;i++)m[i]=(m[i]+C[1][i])/2;C=[m]}
   if(mx.nr||af||mx.pm||mx.pj){const S2=C.slice(1);C=(await dsp({t:"voz",C:[C[0]],sr,nr:mx.nr,pm:mx.pm,pj:mx.pj,af,esc})).C;for(const d of S2)C.push((await dsp({t:"voz",C:[d],sr,nr:mx.nr,pm:mx.pm,pj:mx.pj,af:0})).C[0])}
-  C=(await dsp({t:"vol",C,sr,meta:NIV})).C;r=caja(C,sr)}catch(e){falla("voz",e);return b}
+  if(cm){const q=await dsp({t:"comp",C,sr,n:cm});C=q.C;gr=q.gr}
+  C=(await dsp({t:"vol",C,sr,meta:NIV})).C;r=caja(C,sr);if(gr)GR.set(r,gr)}catch(e){falla("voz",e);return b}
  VC.set(key,r);while(VC.size>4)VC.delete(VC.keys().next().value);return r};
 const LB=new Map();const beatNivel=async(id,b)=>{const k=id+"|"+tnDe(id)+"|"+b.length;if(!LB.has(k))try{LB.set(k,(await dsp({t:"mide",C:copia(b),sr:b.sampleRate})).lufs)}catch(e){falla("mide",e);return null}return LB.get(k)};
 const SALE=[-20,-19.1,-18.6],SV=new WeakMap();
-const vozSale=async(v,f)=>{const m=SALE[f|0];if(!f||!v)return m;const q=SV.get(v)||{},k=f+"|"+(MIX().pm|0);if(q[k]!=null)return q[k];let r=m;
+const vozSale=async(v,f)=>{const m=SALE[f|0];if(!f||!v)return m;const q=SV.get(v)||{},k=f+"|"+(MIX().pm|0)+"|"+(MIX().cm|0);if(q[k]!=null)return q[k];let r=m;
  try{const sr=v.sampleRate,d=v.getChannelData(0),n=Math.min(d.length,30*sr);let o=0;if(d.length>n){const P=sr,E=[];for(let i=0;i<d.length;i+=P){let e=0;for(let j=i;j<Math.min(d.length,i+P);j+=16)e+=d[j]*d[j];E.push(e)}let s=0,x0=-1;for(let i=0;i<E.length;i++){s+=E[i];if(i>=30)s-=E[i-30];if(i>=29&&s>x0){x0=s;o=(i-29)*P}}o=Math.min(o,d.length-n)}
   const oc=new OfflineAudioContext(1,n,sr),s=oc.createBufferSource();s.buffer=caja([d.slice(o,o+n)],sr);vchain(s,f,oc,null).out.connect(oc.destination);s.start();const l=(await dsp({t:"mide",C:[(await oc.startRendering()).getChannelData(0)],sr})).lufs;if(l>-60)r=Math.max(m-5,Math.min(m+5,l))}catch(e){falla("sale",e)}
  q[k]=r;SV.set(v,q);return r};
@@ -91,7 +94,7 @@ async function tnAplica(id){const j=++TN.job,ab=await aget(id);if(!ab||curId!==i
 
 const seg=(a,arr,c)=>`<div class="seg2">${arr.map(([v,l])=>`<button class="${v===c?"on":""}" aria-pressed="${v===c}" data-a="${a}" data-v="${v}">${l}</button>`).join("")}</div>`;
 window.vozFilas=b=>{const mx=MIX(),k=(()=>{const l=S.lib.find(q=>q.id===b);return l&&tono(l.key,tnDe(b))})();
- return `${window.micSon?micSon():""}${swR("mixnr",mx.nr?0:1,x("nr"),x("nrD"),mx.nr)}${swR("mixpj",mx.pj?0:1,x("pj"),x("pjD"),!!mx.pj)}${b?swR("mixhu",mx.hu?0:1,x("hu"),x("huD"),!!mx.hu):""}${esPro()?swR("mixcu",mx.cu?0:1,x("cu"),x("cuD"),!!mx.cu):""}${esPro()?`<div class="mixr"><span class="mut">${x("af")}</span>${seg("mixaf",[0,1,2].map(i=>[i,x("af"+i)]),mx.af|0)}</div><p class="mut hn"${mx.af?"":' style="opacity:.5"'}>${k?x("afK",nom(k)):x("afC")}</p>`:""}`};
+ return `${window.micSon?micSon():""}${swR("mixnr",mx.nr?0:1,x("nr"),x("nrD"),mx.nr)}${swR("mixpj",mx.pj?0:1,x("pj"),x("pjD"),!!mx.pj)}<div class="mixr"><span class="mut">${x("cp")}</span>${seg("mixcm",[0,1,2].map(i=>[i,x("cp"+i)]),mx.cm|0)}</div>${window.mesaGr?mesaGr():""}<p class="mut hn">${x("cpD")}</p>${b?swR("mixhu",mx.hu?0:1,x("hu"),x("huD"),!!mx.hu):""}${esPro()?swR("mixcu",mx.cu?0:1,x("cu"),x("cuD"),!!mx.cu):""}${esPro()?`<div class="mixr"><span class="mut">${x("af")}</span>${seg("mixaf",[0,1,2].map(i=>[i,x("af"+i)]),mx.af|0)}</div><p class="mut hn"${mx.af?"":' style="opacity:.5"'}>${k?x("afK",nom(k)):x("afC")}</p>`:""}`};
 
 const f1=s=>{s=Math.max(0,s);return Math.floor(s/60)+":"+(s%60).toFixed(1).padStart(4,"0")};
 const tramo=(id,a,z,D,pk)=>`<div class="trm" id="${id}" dir="ltr" style="--a:${(a/D*100).toFixed(2)}%;--z:${(z/D*100).toFixed(2)}%"><div class="trw"><svg viewBox="0 0 240 40" preserveAspectRatio="none" aria-hidden="true"><path d="${Array.from({length:80},(_,i)=>{const n=pk&&pk.length?pk[Math.floor(i*pk.length/80)]:.1,h=Math.max(1,n*18);return`M${i*3+1.5} ${(20-h).toFixed(1)}V${(20+h).toFixed(1)}`}).join("")}"/></svg><i></i><input type="range" min="0" max="${D}" step=".05" value="${a}" data-tr="a" aria-label="${x("ini")}"><input type="range" min="0" max="${D}" step=".05" value="${z}" data-tr="z" aria-label="${x("fin")}"></div><div class="trt"><span data-tt="a">${f1(a)}</span><b data-tt="d">${f1(z-a)}</b><span data-tt="z">${f1(z)}</span></div></div>`;
@@ -154,6 +157,7 @@ let stw=false;
 window.stFila=()=>esPro()?`<div class="gbc stf"><span class="sm1"><b>${x("st")}</b><span class="mut" id="stt" role="status">${x(stw?"stW":"stD")}</span></span><button class="ib" id="stb" data-a="pistas" aria-label="${x("st")}"${stw?" disabled":""}>${ic("share")}</button></div>`:"";
 Object.assign(A,{
  ...Object.fromEntries(["pj","hu","cu"].map(k=>["mix"+k,(id,v)=>{MIX()[k]=+v;save();modal();tkCambia()}])),
+ mixcm:(id,v)=>{MIX().cm=+v;save();modal();tkCambia()},
  mixnr:(id,v)=>{MIX().nr=+v;save();modal();tkCambia()},
  mixaf:(id,v)=>{if(!esPro())return;MIX().af=+v;save();modal();tkCambia()},
  mixlp:(id,v)=>{MIX().lp=+v;save();modal()},

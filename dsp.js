@@ -59,6 +59,19 @@ function pareja(x,sr){const{H,L,M}=nivel(x,sr),n=M.length,F=[];
  const S=new Float32Array(n+1);for(let i=0;i<=n;i++){let a=0,b=0;for(let j=-4;j<=4;j++){const w=5-Math.abs(j),q=i+j<0?0:i+j>=n?n-1:i+j;a+=G[q]*w;b+=w}S[i]=10**(a/b/20)}
  const y=new Float32Array(x.length);for(let i=0;i<x.length;i++){const p=Math.max(0,i/H-.5),k=Math.floor(p),t=p-k;y[i]=x[i]*(S[k]*(1-t)+S[Math.min(n,k+1)]*t)}return y}
 
+const CMP=[null,{t1:8,r1:3,w1:6,t2:-4,r2:2,w2:10},{t1:5,r1:4,w1:5,t2:-7,r2:3,w2:8}];
+function compresor(C,sr,q){const K=CMP[q|0],n=C[0].length,no={C,gr:null};if(!K||!n)return no;const x=C.length>1?C[0].map((v,i)=>(v+C[1][i])/2):C[0],{M}=nivel(x,sr),F=frases(M,.3,.16);if(!F.length)return no;
+ let e=0,c=0;for(const[a,b]of F){let m=-200;for(let i=a;i<b;i++)if(M[i]>m)m=M[i];for(let i=a;i<b;i++)if(M[i]>m-20){e+=10**(M[i]/10);c++}}const ref=10*Math.log10(e/c+1e-12);
+ const B=8,nb=Math.ceil(n/B),dt=B/sr,k=s=>1-Math.exp(-dt/s),kh=1-Math.exp(-6.283*110/sr),W=Math.max(1,Math.round(sr*.0012/B)),G=new Float32Array(nb+W+2).fill(1),D=new Float32Array(Math.ceil(n/(sr*HF))+1);
+ const cod=(u,w,z)=>u<=-w/2?0:u>=w/2?u*z:z*(u+w/2)**2/(2*w),z1=1-1/K.r1,z2=1-1/K.r2,a1=k(.0004),s1=k(.055),s1b=k(.3),am=k(.012),af=k(.009),sf=k(.07),ag=k(.13),sg=k(.9),qf=k(1.2),qg=k(6);
+ let lo=0,g1=0,h1=0,ms=0,gf=0,gs=0;
+ for(let b=0;b<nb;b++){let p=0,r=0;const i0=b*B,i1=Math.min(n,i0+B);for(let i=i0;i<i1;i++){lo+=kh*(x[i]-lo);const v=x[i]-lo,u=v<0?-v:v;if(u>p)p=u;r+=v*v}r/=i1-i0;
+  const o1=cod(20*Math.log10(p+1e-9)-ref-K.t1,K.w1,z1);h1+=(o1-h1)*(o1>h1?a1*.25:s1b);const m1=Math.max(o1,h1*.35);g1+=(m1-g1)*(m1>g1?a1:s1);
+  ms+=(r-ms)*am;const l=10*Math.log10(ms+1e-12)-g1,o2=cod(l-ref-K.t2,K.w2,z2),ca=l<ref-26;gf+=(o2-gf)*(o2>gf?af:ca?qf:sf);gs+=(o2-gs)*(o2>gs?ag:ca?qg:sg);
+  const d=g1+.55*gf+.45*gs;G[b+1]=10**(-d/20);const j=Math.floor(i0/sr/HF);if(d>D[j])D[j]=d}
+ for(let b=nb+1;b<G.length;b++)G[b]=G[nb];
+ const Y=C.map(d=>{const y=new Float32Array(n);for(let i=0;i<n;i++){const u=i/B+W,b=Math.floor(u),t=u-b;y[i]=d[i]*(G[b]*(1-t)+G[b+1]*t)}return y});return{C:Y,gr:D}}
+
 const BF=[150,300,500,800,1300,2100,3400,5200,8000];
 function rasgos(x,sr){const N=1024,H=Math.round(sr*.005),K=BF.length-1,w=hann(N),n=Math.ceil(x.length/H),R=new Float32Array(n*K),re=new Float64Array(N),im=new Float64Array(N),B=BF.map(f=>Math.max(1,Math.round(f*N/sr)));
  for(let f=0;f<n;f+=2){const o=f*H-N/2,q=o+H;for(let i=0;i<N;i++){re[i]=(x[o+i]||0)*w[i];im[i]=(x[q+i]||0)*w[i]}fft(re,im);for(let b=0;b<K;b++){let u=0,v=0;for(let k=B[b];k<Math.max(B[b]+1,B[b+1]);k++){const a=re[k]+re[N-k],c=im[k]-im[N-k],d=im[k]+im[N-k],e=re[N-k]-re[k];u+=a*a+c*c;v+=d*d+e*e}R[f*K+b]=u;if(f+1<n)R[(f+1)*K+b]=v}}
@@ -125,6 +138,6 @@ function afina(x,sr,esc,fz){const{f0,H,c}=sigue(x,sr),n=x.length,F=f0.length,cr=
  for(let i=0;i<n;i++)o[i]=W[i]>.05?o[i]/W[i]:x[i];return o}
 
 if(typeof self!=="undefined"&&typeof window==="undefined"&&typeof postMessage==="function")self.onmessage=e=>{const m=e.data;try{let C=m.C,x={};
- if(m.t==="voz"){let v=C[0];if(m.nr)v=limpia(v,m.sr);if(m.pm)v=micro(v,m.sr);if(m.pj)v=pareja(v,m.sr);if(m.af)v=afina(v,m.sr,m.esc,m.af);C=[v]}else if(m.t==="cuadra"){x.seg=cuadra(C[0],C[1],m.sr,m.ext);C=[]}else if(m.t==="mide"){x.lufs=mide(C,m.sr);C=[]}else if(m.t==="tono")C=tono(C,m.sr,m.sem);else if(m.t==="vol"){const r=volumen(C,m.sr,m.meta);C=r.C;x.lufs=r.lufs}
+ if(m.t==="voz"){let v=C[0];if(m.nr)v=limpia(v,m.sr);if(m.pm)v=micro(v,m.sr);if(m.pj)v=pareja(v,m.sr);if(m.af)v=afina(v,m.sr,m.esc,m.af);C=[v]}else if(m.t==="cuadra"){x.seg=cuadra(C[0],C[1],m.sr,m.ext);C=[]}else if(m.t==="mide"){x.lufs=mide(C,m.sr);C=[]}else if(m.t==="tono")C=tono(C,m.sr,m.sem);else if(m.t==="vol"){const r=volumen(C,m.sr,m.meta);C=r.C;x.lufs=r.lufs}else if(m.t==="comp"){const r=compresor(C,m.sr,m.n);C=r.C;x.gr=r.gr}
  postMessage({id:m.id,C,...x},[...new Set(C.map(a=>a.buffer))])}catch(q){postMessage({id:m.id,err:String(q&&q.message||q)})}};
-if(typeof module!=="undefined"&&module.exports)module.exports={nivel,frases,pareja,rasgos,cuadra,retrato,correccion,micro,VOZ,limpia,mide,volumen,tono,afina,sigue,fft};
+if(typeof module!=="undefined"&&module.exports)module.exports={nivel,frases,pareja,compresor,rasgos,cuadra,retrato,correccion,micro,VOZ,limpia,mide,volumen,tono,afina,sigue,fft};
