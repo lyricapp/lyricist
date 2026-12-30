@@ -747,8 +747,8 @@ html.thswap *,html.thswap *::before,html.thswap *::after{transition:none!importa
    ========================================================================== */
 .hd .hdtop{min-height:60px}
 .hd .hdtop>.row{align-self:flex-end}
-.hd .duo.dh{transform:translateX(6px)}
-[dir="rtl"] .hd .duo.dh{transform:translateX(-6px)}
+/* el escudo, con su canto de 4 px, termina en el mismo margen que el resto de la portada */
+.hd .duo.dh{margin-inline-end:4px}
 .hd .duo.dh{width:56px;height:56px;--rw:2px}
 .hd .duo.dh>.avbtn{width:56px;height:56px}
 .hd .duo.dh>.avbtn .i{width:1.6rem;height:1.6rem}
@@ -6126,3 +6126,11 @@ html.pubopen #gate,html.pubopen #gate *{visibility:hidden!important;transition:v
 .ctlp img{display:block;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .3s var(--ease)}.ctlp img.in{opacity:1}
 .ctlb{display:grid;gap:10px;margin-top:4px}.ctlb button{width:100%;min-height:50px;margin:0;display:inline-flex;align-items:center;justify-content:center;gap:9px}
 @media (orientation:landscape) and (max-height:520px){.ovc.ctl{max-width:560px;grid-template-columns:auto minmax(0,1fr);align-items:center}.ctl .ovh{grid-column:1/-1}.ctlp{height:calc(100dvh - 150px)}}
+
+/* portada: aire entre el nombre y el buscador */
+html:root .gfix.on .artwrap+.row.sr{margin-top:10px}
+
+/* Móviles modestos (html.lite): las mismas texturas del fondo a la resolución de sus pantallas; de 1,2 MB a unos 0,25 */
+html.lite:root[data-theme]{--esc:url("./tex-luzestucol-v1.webp");--mrl:url("./tex-estucol-v1.webp")}
+html.lite:root[data-theme="gray"]{--esc:url("./tex-luzpizarral-v1.webp");--mrl:url("./tex-pizarral-v1.webp")}
+html.lite:root[data-theme="light"]{--esc:url("./tex-luzcall-v1.webp");--mrl:url("./tex-call-v1.webp")}
