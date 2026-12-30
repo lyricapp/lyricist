@@ -42,7 +42,7 @@ async function decorado(mat){
 const YL=1386,LH=16;/* la tira */
 function halo(){const c=lienzo(W,760),g=c.getContext("2d");g.save();g.translate((X0+X1)/2,380);g.scale(1,.5);const q=g.createRadialGradient(0,0,0,0,0,680);[[0,.62],[.12,.44],[.28,.26],[.48,.12],[.72,.04],[1,0]].forEach(([a,b])=>q.addColorStop(a,`rgba(255,158,74,${b})`));g.fillStyle=q;g.fillRect(-900,-800,1800,1600);g.restore();return c}
 async function marca(){try{const s=LWM.W.replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="1469" height="460" ').replace(/var\(--wmf,([^)]*)\)/g,"$1");return await carga("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s))}catch(e){return null}}
-async function prepara(){await letraF();const s=song(),mat=C.mat,[bg,mk,cv]=await Promise.all([decorado(mat),marca(),carga(cov(s)).catch(()=>null)]);return{mat,bg,mk,cv,ha:halo(),ti:(s.title||"").trim()||t("untitled"),ar:(S.artist&&S.artist.name||"").trim()}}
+async function prepara(){await letraF();const s=song(),mat=C.mat,[bg,mk,cv]=await Promise.all([decorado(mat),marca(),carga(covG(s)).catch(()=>null)]);return{mat,bg,mk,cv,ha:halo(),ti:(s.title||"").trim()||t("untitled"),ar:(S.artist&&S.artist.name||"").trim()}}
 
 /* ---------- la letra: se parte en renglones una vez ---------- */
 const TAM=80,INT=94,HUE=46;
@@ -84,7 +84,7 @@ Object.assign(C,{pinta,prepara,renglones,graves,W,H,FPS});
 function corta(){const m=C.mix,sr=m.sampleRate;C.ini=Math.max(0,Math.min(C.ini,Math.max(0,m.duration-3)));const n=Math.max(1,Math.min(m.length-Math.floor(C.ini*sr),Math.round(C.len*sr))),a=Math.floor(C.ini*sr),b=new AudioBuffer({length:n,numberOfChannels:2,sampleRate:sr}),f1=a?Math.round(sr*.25):1,f2=Math.min(n,Math.round(sr*.9)),cola=a+n<m.length-sr*.05;
  for(let c=0;c<2;c++){const d=m.getChannelData(Math.min(c,m.numberOfChannels-1)).slice(a,a+n);for(let i=0;i<f1&&i<n;i++)d[i]*=i/f1;if(cola)for(let i=0;i<f2;i++)d[n-1-i]*=i/f2;b.copyToChannel(d,c)}return b}
 async function trozo(){const j=C.job;suelta();C.blob=null;C.seg=corta();C.gr=graves(C.seg);const w=await tkWav(C.seg);if(j!==C.job)return;
- const au=C.au||new Audio();if(!C.au){C.au=au;mediaOwn(au,song().title||x("t"));au._xt={name:x("t")+" · "+(song().title||""),cover:cov(song())};["play","pause","ended"].forEach(e=>au.addEventListener(e,()=>{boton();if(e==="play")vivo()}));au.addEventListener("seeked",()=>vivo())}
+ const au=C.au||new Audio();if(!C.au){C.au=au;mediaOwn(au,song().title||x("t"));au._xt={name:x("t")+" · "+(song().title||""),cover:covG(song())};["play","pause","ended"].forEach(e=>au.addEventListener(e,()=>{boton();if(e==="play")vivo()}));au.addEventListener("seeked",()=>vivo())}
  au._pk=mkPeaks(C.seg);C.url=URL.createObjectURL(w);au.src=C.url;C.ph="";modal()}
 function suelta(){if(C.au)C.au.pause();if(C.url){URL.revokeObjectURL(C.url);C.url=""}}
 const boton=()=>{const b=document.getElementById("clp");if(b&&C.au)b.innerHTML=ic(C.au.paused?"play":"pause")};
