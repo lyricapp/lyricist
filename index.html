@@ -123,12 +123,20 @@
           if (navigator.onLine === false) addEventListener("online", pide); else setTimeout(pide, 1200 * otra.__n * otra.__n);
           return;
         }
-        /* Una pieza propia que no llega al arrancar deja la app a medias: se vuelve a cargar sola, una vez cada
-           10 minutos como mucho, y nunca si ya hay algo escribiéndose. */
-        var ae = document.activeElement;
-        if (new URL(url).origin === location.origin && document.readyState !== "complete" && !document.getElementById("ta") && !(ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName))) {
-          var k = "lyr-pieza", z = +sessionStorage.getItem(k) || 0;
-          if (Date.now() - z > 6e5) { sessionStorage.setItem(k, Date.now()); setTimeout(function () { location.reload(); }, 900); }
+        /* Una pieza propia que no llega al arrancar deja la app a medias. Se pone ya la copia del móvil (sw.js), que pide
+           cada pieza varias veces, y se vuelve a cargar con ella: tres veces como mucho cada 10 minutos, y nunca si
+           ya hay algo escribiéndose. */
+        if (tag === "SCRIPT" && new URL(url).origin === location.origin && !window.__repite) {
+          var ocupado = function () { var ae = document.activeElement; return !!document.getElementById("ta") || !!(ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName)); };
+          if (document.readyState === "complete" || ocupado()) return;
+          var k = "lyr-pieza", v = (sessionStorage.getItem(k) || "0,0").split(","), n = Date.now() - v[0] > 6e5 ? 0 : +v[1] || 0;
+          if (n >= 3) return;
+          window.__repite = 1; sessionStorage.setItem(k, (n ? v[0] : Date.now()) + "," + (n + 1));
+          var hecho = 0, ya = function () { if (hecho) return; hecho = 1; removeEventListener("online", ya); if (!ocupado()) location.reload(); };
+          var sw = navigator.serviceWorker;
+          if (sw && !sw.controller && /^https?:/.test(location.protocol)) {
+            sw.addEventListener("controllerchange", function () { setTimeout(ya, 200); }); sw.register("sw.js").catch(function () {}); setTimeout(ya, 15000);
+          } else if (navigator.onLine === false) addEventListener("online", ya); else setTimeout(ya, [900, 3000, 8000][n]);
         }
       } catch (x) {}
     }, true);

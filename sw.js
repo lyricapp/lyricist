@@ -1,10 +1,23 @@
-const C="lyricist-0.4.0-420";
+const C="lyricist-0.4.0-421";
 /* Archivos con versión en el nombre (fuentes/…-v1.woff2, tex-…-v1.webp): su contenido no cambia nunca,
    así que se conservan al publicar. Si uno cambia, debe estrenar nombre (v2). */
 const F="lyricist-fijos",FIJO=/\/(fonts-v\d+\.css|tex-[a-z0-9]+-v\d+\.webp|(fcov|fuentes)\/[a-z0-9-]+-v\d+\.woff2)$/;
 const deCopia=new Set();
 const wait=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("t")),ms))]);
-self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.allSettled(["./index.html","./improvements.css","./teclado.css","./teclado.js","./tacto.js","./barra.js","./lectura.js","./horizontal.js","./horizontal.css","./graba.js","./taller.js","./comp.js","./cartel.js","./dsp.js","./cabina.js","./pantalla.js","./micro.js","./mesa.js","./clip.js","./prim.js","./voznota.js","./productor.css","./productor.js","./eco.css","./eco.js","./banner.css","./banner.js","./equipo.css","./equipo.js","./idioma.js","./llegan.js","./letra.js","./letra.css","./comenta.js","./llamada.js","./ideas.js","./ideas.css","./rimas.js","./prim-ondas-v1.js","./icon.svg","./apple-touch-icon.png","./avisos.js","./tono.js","./tex-vidriocanto-v3.webp","./tex-microfrente-v1.webp","./tex-microluz-v1.webp","./tex-microsombra-v1.webp","./tex-microhalo-v1.webp","./tex-vidriofino-v1.webp","./avisos.css","./ventas.js","./ventas.css","./comenta.css","./llamada.css","./strikes.css","./strikes.js","./parecido.js","./guia.css","./guia.js","./detecta.js","./iconos.js","./afina.js","./inclina.js","./manifest.webmanifest","./mp3enc.js","./umami-loader.js","./que-es-lyricist.html","./icon-192.PNG","./icon-512.PNG"].map(u=>c.add(u)))).then(()=>caches.open(F)).then(c=>c.match("./fonts-v2.css").then(m=>m||c.add("./fonts-v2.css"))).catch(()=>{}))});
+/* Piezas sin las que la app queda a medias (SI) y las que pueden llegar después (YA).
+   Una versión nueva solo sustituye a la anterior cuando tiene todas las SI: si la red se corta a mitad, sigue la
+   copia buena de antes y la próxima vez se baja solo lo que falte. */
+const SI=["./index.html","./improvements.css","./teclado.css","./teclado.js","./tacto.js","./barra.js","./lectura.js","./horizontal.js","./horizontal.css","./graba.js","./taller.js","./comp.js","./cartel.js","./dsp.js","./cabina.js","./pantalla.js","./micro.js","./mesa.js","./clip.js","./prim.js","./voznota.js","./productor.css","./productor.js","./eco.css","./eco.js","./banner.css","./banner.js","./equipo.css","./equipo.js","./idioma.js","./llegan.js","./letra.js","./letra.css","./comenta.js","./llamada.js","./ideas.js","./ideas.css","./rimas.js","./prim-ondas-v1.js","./avisos.js","./tono.js","./avisos.css","./ventas.js","./ventas.css","./comenta.css","./llamada.css","./strikes.css","./strikes.js","./parecido.js","./guia.css","./guia.js","./detecta.js","./iconos.js","./afina.js","./inclina.js","./manifest.webmanifest","./retofinal.css"];
+const YA=["./icon.svg","./apple-touch-icon.png","./tex-vidriocanto-v3.webp","./tex-microfrente-v1.webp","./tex-microluz-v1.webp","./tex-microsombra-v1.webp","./tex-microhalo-v1.webp","./tex-vidriofino-v1.webp","./mp3enc.js","./umami-loader.js","./que-es-lyricist.html","./icon-192.PNG","./icon-512.PNG"];
+const pausa=ms=>new Promise(r=>setTimeout(r,ms));
+async function trae(c,u,veces){if(await c.match(u))return;for(let i=0;;i++){try{const r=await fetch(u,{cache:"no-cache"});if(!r.ok)throw 0;await c.put(u,r);return}catch(e){if(i+1>=veces)throw e;await pausa(700*(i+1)*(i+1))}}}
+self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil((async()=>{
+  const antes=(await caches.keys()).some(k=>k!==C&&k!==F&&k.indexOf("lyricist-")===0),c=await caches.open(C);
+  const r=await Promise.allSettled(SI.map(u=>trae(c,u,4)));
+  if(antes&&r.some(x=>x.status==="rejected"))throw new Error("incompleta");
+  await Promise.allSettled(YA.map(u=>trae(c,u,2)));
+  try{const f=await caches.open(F);if(!await f.match("./fonts-v2.css"))await f.add("./fonts-v2.css")}catch(_){}
+})())});
 /* Al activar una versión nueva solo se retiran las cachés antiguas de
    Lyricist. Los datos del usuario (IndexedDB y localStorage) no se tocan
    nunca: una actualización no debe perder audios ni canciones. */
@@ -31,7 +44,9 @@ self.addEventListener("fetch",e=>{
     /* si la página salió de la copia, sus piezas también: así nunca se mezclan dos versiones */
     if(!appNav&&deCopia.has(e.clientId)){const m=await copia();if(m)return m}
     try{const res=await wait(red,3500);if(res.status<500)return res}catch(_){}
-    const m=await copia();if(m&&appNav&&e.resultingClientId){if(deCopia.size>20)deCopia.clear();deCopia.add(e.resultingClientId)}
+    let m=await copia();
+    /* sin copia y sin red: una pieza de la app se vuelve a pedir antes de darla por perdida */
+    if(!m&&/\.(js|css)$/.test(u.pathname))for(let i=0;i<4&&!m;i++){try{const res=await(i?fetch(r,{cache:"no-cache"}):red);if(res.status<500){if(i&&res.status===200){const cp=res.clone();e.waitUntil(caches.open(C).then(c=>c.put(r,cp)).catch(()=>{}))}return res}}catch(_){}await pausa(600*(i+1)*(i+1));m=await copia()}if(m&&appNav&&e.resultingClientId){if(deCopia.size>20)deCopia.clear();deCopia.add(e.resultingClientId)}
     return m||red;
   })());
 });
