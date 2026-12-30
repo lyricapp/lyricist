@@ -28,6 +28,8 @@ const P={
  and:["En Android a veces decide el sistema. Da un toque suave junto a cada micrófono y mira cuál mueve la barra.","On Android the system sometimes decides. Tap gently next to each microphone and see which one moves the bar.","在 Android 上有时由系统决定。轻敲各麦克风旁，看哪个使指示条变化。","في أندرويد يقرر النظام أحيانًا. انقر برفق قرب كل ميكروفون وانظر أيّها يحرّك الشريط.","Di Android kadang sistem yang menentukan. Ketuk pelan di dekat tiap mikrofon dan lihat mana yang menggerakkan batang.","Sur Android, le système décide parfois. Tapote près de chaque micro et regarde lequel fait bouger la barre."],
  uno:["Ahora solo hay este. Si conectas otro, aparecerá aquí.","Only this one for now. Connect another and it will show here.","目前仅此一个。连接其他麦克风后会显示在这里。","هذا فقط الآن. إن وصلت آخر فسيظهر هنا.","Sekarang hanya ini. Jika menyambungkan yang lain, akan muncul di sini.","Seul celui-ci pour l’instant. Branche-en un autre et il apparaîtra ici."],
  fal:["«{n}» no está conectado. Se graba con otro.","“{n}” isn’t connected. Recording with another one.","“{n}”未连接，将使用其他麦克风录音。","«{n}» غير متصل. سيُسجَّل بغيره.","“{n}” tidak terhubung. Merekam dengan yang lain.","« {n} » n’est pas connecté. Enregistrement avec un autre."],
+ son:["Micrófono Lyricist","Lyricist microphone","Lyricist 麦克风","ميكروفون Lyricist","Mikrofon Lyricist","Micro Lyricist"],
+ sonD:["Le da a tu voz el carácter de un gran micrófono: cuerpo, claridad y calor. La toma original no se toca.","Gives your voice the character of a great microphone: body, clarity and warmth. The original take stays untouched.","让人声拥有优质麦克风的质感：饱满、清晰、温暖。原始录音不会改动。","يمنح صوتك طابع ميكروفون عظيم: امتلاء ووضوح ودفء. ويبقى التسجيل الأصلي كما هو.","Memberi suaramu karakter mikrofon hebat: tebal, jernih, dan hangat. Rekaman asli tidak diubah.","Donne à ta voix le caractère d’un grand micro : corps, clarté et chaleur. La prise d’origine reste intacte."],
  cor:["El micrófono se ha cortado. Se guarda lo grabado hasta ahí.","The microphone cut out. What was recorded so far is being saved.","麦克风中断，已录内容会保存。","انقطع الميكروفون. يُحفظ ما سُجّل حتى الآن.","Mikrofon terputus. Rekaman sampai di sini disimpan.","Le micro s’est coupé. Ce qui est enregistré est conservé."]};
 const x=(k,n)=>{const l=S.lang|0,q=P[k][l>=0&&l<6?l:0];return n==null?q:q.replace("{n}",n)};
 const K="lyricist-micro",md=navigator.mediaDevices;
@@ -70,6 +72,32 @@ async function prueba(){if(TK.rec||TK.cd||TK.ask)return;stopTake();if(playing)pa
  try{const cx=gbMotor();await gbVivo(cx);if(M.st!==st){cx.close().catch(()=>{});return}gbMide(st,cx)}catch(e){}
  const t0=performance.now();M.tm=setInterval(()=>{if(!visto()||performance.now()-t0>45e3){micCalla();audSes("auto");pinta()}},400);pinta()}
 
+/* ---------- el micrófono Lyricist, asomado ----------
+   Es una pieza modelada en 3D y fotografiada girando. Quieto son dos fotos: el cuerpo y su luz. El giro completo
+   (17 posturas) solo se descarga si el movimiento 3D está puesto. La cápsula se enciende con la voz. */
+const FW=360,FH=598,NP=17,COLS=6,Z=window.MICRO3D={c:null,g:null,f:{},lv:0,to:0,gx:0,gy:0,raf:0,ya:""};
+const foto=n=>{if(!Z.f[n]){const i=Z.f[n]=new Image();i.onload=()=>{i.ok=1;dibuja()};i.onerror=()=>{delete Z.f[n]};i.src="./tex-micro"+n+"-v1.webp"}return Z.f[n].ok?Z.f[n]:null};
+function dibuja(){const c=Z.c;if(!c||!c.isConnected)return;const g=Z.g||(Z.g=c.getContext("2d"));if(!g)return;const gira=Math.abs(Z.gx)>.004&&!window.LITE,G=gira&&foto("giro"),GL=gira&&foto("girol"),F=foto("frente"),L=foto("luz");
+ /* entre dos posturas no se funden fotos (la malla saldría doble): se coge la más cercana y su superficie se corre por tiras
+    lo que falta de giro, como en un cilindro: mucho en el centro, nada en los bordes */
+ const pon=(im,sola,a)=>{g.globalAlpha=a;if(sola){g.drawImage(im,0,0);return}const p=(NP-1)/2*(1+Math.max(-1,Math.min(1,Z.gx))),k=Math.round(p),d=(p-k)*.02618*168,X=k%COLS*FW,Y=Math.floor(k/COLS)*FH;
+  for(let x=0;x<FW;x+=8){const u=(x+4-180)/168,m=d*Math.sqrt(Math.max(0,1-u*u));g.drawImage(im,X+Math.max(0,Math.min(FW-8,x-m)),Y,8,FH,x,0,8,FH)}};
+ g.globalCompositeOperation="source-over";g.globalAlpha=1;g.clearRect(0,0,FW,FH);if(G)pon(G,false,1);else if(F)pon(F,true,1);else return;
+ if(F&&Z.lv>.01&&(GL||L)){g.globalCompositeOperation="lighter";G&&GL?pon(GL,false,Z.lv):pon(L||GL,!!L,Z.lv);
+  /* la luz no debe pintar fuera de la silueta */g.globalCompositeOperation="destination-in";g.globalAlpha=1;g.drawImage(F,0,0)}
+ g.globalAlpha=1;const h=c.parentElement.previousElementSibling;if(h){/* la luz llega a la tarjeta y, al inclinar, la pared del fondo se desplaza menos que el micro */const[s,l]=h.children;l.style.opacity=Math.min(1,Z.lv).toFixed(3);s.style.transform=l.style.transform=`translateX(${(-Z.gx*7).toFixed(2)}px)`}c.style.transform=`translateY(${(2+Z.gy*2).toFixed(2)}px)`}
+function late(){Z.raf=0;const b=TK.rec||M.st?.2:TK.cd?.12:0,to=Math.max(b,TK.rec||M.st?b+Z.to*.8:0),d=to-Z.lv;Z.to*=.9;Z.lv=Math.abs(d)<.004?to:Z.lv+d*(d>0?.42:.13);dibuja();if((b||Z.lv>.004)&&Z.c&&Z.c.isConnected&&!document.hidden)Z.raf=requestAnimationFrame(late)}
+const anda=()=>{if(!Z.raf)Z.raf=requestAnimationFrame(late)};
+window.micLuz=v=>{if(v>Z.to)Z.to=v;anda()};
+window.micGiro=(x,y)=>{Z.gx=x;Z.gy=y;if(Z.c&&Z.c.isConnected&&!Z.raf)dibuja()};
+/* el lienzo es siempre el mismo: la hoja se vuelve a escribir a menudo y así no parpadea ni vuelve a subir */
+window.micMonta=m=>{const h=m.querySelector(".mcbt");if(!h){Z.ya="";return}if(!Z.c){const c=Z.c=document.createElement("canvas");c.width=FW;c.height=FH;c.setAttribute("aria-hidden","true")}
+ h.lastElementChild.append(Z.c);foto("frente");foto("luz");if(!Z.ya&&!matchMedia("(prefers-reduced-motion:reduce)").matches)h.classList.add("sube");Z.ya=1;dibuja();anda()};
+window.micBoton=(on,tx)=>`<div class="mcbt" role="button" tabindex="0" data-a="rec" aria-label="${tx}" aria-pressed="${on}"><div class="mcpa" aria-hidden="true"><i></i><i></i></div><div></div></div>`;
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("mcbt")){e.preventDefault();e.target.click()}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Z.c&&Z.c.isConnected)anda()});
+window.micSon=()=>swR("mixpm",MIX().pm?0:1,x("son"),x("sonD"),!!MIX().pm);
+
 /* ---------- pantalla ---------- */
 const nom=d=>d.k==="int"?x("int"):d.k==="cab"?x("cab"):d.k==="bt"&&/^bluetooth headset$/i.test(d.n)?x("bt"):d.k==="usb"&&/^usb( audio)?$/i.test(d.n)?x("usb"):d.n;
 const breve=()=>{const d=M.L.length?toca():null,q=quiere();return d?nom(d):q.k==="auto"?x("auto"):q.k==="int"?x("int"):q.k==="cab"?x("cab"):q.n||x("t")};
@@ -78,11 +106,12 @@ const fila=(v,n,d,on,ya)=>`<button class="mirw${on?" on":""}" role="radio" aria-
 window.micPanel=()=>{const L=M.L,q=quiere(),d=L.length?toca():null,el=q.k!=="auto"&&!M.fal&&d?d.id:"auto",i=M.info,vivo=!!M.st;
  return `<div class="mipn"><div><b>${x("t")}</b><p class="mut hn" role="status">${vivo&&i?`${x(i.ec?"pro":"nat")}${i.sr?` · <bdi>${(i.sr/1000).toFixed(1).replace(".0","")} kHz</bdi>`:""}${i.sr&&i.sr<=24000?" · "+x("tel"):""}`:x("d")}</p></div><div class="milt" role="radiogroup" aria-label="${x("t")}">${fila("auto",x("auto"),x("autoD"),el==="auto",false)}${L.map(m=>fila(m.id,nom(m),x({int:"intD",cab:"cabD",bt:"btD",usb:"usbD",ext:"extD"}[m.k]),el===m.id,vivo&&d===m)).join("")}</div>
  ${M.fal?`<p class="mut hn warn">${esc(x("fal",M.fal))}</p>`:""}${L.length===1?`<p class="mut hn">${x("uno")}</p>`:""}${MIC_ANDROID&&L.length>1?`<p class="mut hn">${x("and")}</p>`:""}
- ${TK.wb?swR("micas",cascos()?0:1,x("cas"),x("casD"),cascos()):""}
+ ${micSon()}${TK.wb?swR("micas",cascos()?0:1,x("cas"),x("casD"),cascos()):""}
  ${vivo?`<p class="mut hn">${x("hab")}</p>`:`<button class="pill" data-a="mioye"${M.ask?" disabled":""}>${ic("mic")}${x("oye")}</button>`}</div>`};
 Object.assign(A,{
  mipan:()=>{if(CAB.op==="mic"){CAB.op=false;micCalla();modal();return}CAB.op="mic";modal();prueba()},
  mioye:()=>prueba(),
+ mixpm:(id,v)=>{MIX().pm=+v;save();modal();tkCambia()},
  misel:(id,v)=>{const d=M.L.find(q=>q.id===v);M.q=d?{k:d.k,id:d.id,n:d.n}:{k:"auto"};try{localStorage.setItem(K,JSON.stringify(M.q))}catch(e){}hap("paso");modal();prueba()},
  micas:(id,v)=>{M.cas=!!+v;modal();prueba()}
 });

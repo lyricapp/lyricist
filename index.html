@@ -5410,7 +5410,7 @@ function scard(s){
   ${o?`<div class="scx${V.jo===s.id?" jo":""}">${missBlock(s)}<div class="row cdots">${dots2("scol",s.id,s.color,"s")}${s.color&&lbl(s.color)?`<span class="mut">${esc(lbl(s.color))}</span>`:""}</div><div class="row"><select data-c="smove" data-id="${s.id}" aria-label="${t("folders")}"><option value="">${t("none")}</option>${S.folders.map(x=>`<option value="${x.id}"${x.id===s.folder?" selected":""}>${esc(x.name)}</option>`).join("")}</select><button class="ib sm" data-a="sdup" data-id="${s.id}" aria-label="${t("duplicate")}">${ic("copy")}</button><button class="ib sm" data-a="scopy" data-id="${s.id}" aria-label="${t("copyAct")}">${ic("layers")}</button><button class="ib sm${V.clip&&V.clip.id===s.id&&V.clip.mode==="cut"?" on":""}" data-a="scut" data-id="${s.id}" aria-label="${t("cutAct")}">${ic("scissors")}</button><button class="ib" data-lp="del:song:${s.id}" aria-label="${t("holdToDelete")}">${ic("trash")}</button></div><div class="row scxa">${window.pcInviteBtn?pcInviteBtn(s):""}<button class="pri" data-a="open" data-id="${s.id}">${t("open")}</button></div></div>`:""}</div>`;
 }
 /* ---------- v27: grabación de voz (solo micrófono) y filtro de escucha ---------- */
-const MIX=()=>S.mix=Object.assign({f:1,bal:.5,rv:0,rq:.5,met:0,mb:90},S.mix||{});
+const MIX=()=>S.mix=Object.assign({pm:S.mix&&S.mix.f===0?0:1,f:1,bal:.5,rv:0,rq:.5,met:0,mb:90},S.mix||{});
 const MIC_ANDROID=/Android/i.test(navigator.userAgent||"");
 /* El aviso de permiso lo pinta el navegador y a veces no sale: sitio bloqueado,
    Android sin permiso para el navegador o navegador interno de otra app. No se
@@ -5487,7 +5487,7 @@ function micRecorder(st,mt){
   throw last||{name:"NotSupportedError"};
 }
 function takeRow(k){
-  const y=TK.pid===k.id&&TK.au,on=y&&!TK.au.paused&&!TK.busy,pl=y&&!TK.pb,pb=y&&TK.pb,mx=MIX(),wb=k.off!=null?song().beats.some(Boolean):mx.rv||mx.f;
+  const y=TK.pid===k.id&&TK.au,on=y&&!TK.au.paused&&!TK.busy,pl=y&&!TK.pb,pb=y&&TK.pb,mx=MIX(),wb=k.off!=null?song().beats.some(Boolean):mx.rv||mx.f||mx.pm;
   return `<div class="li tk${k.chosen?" ch":""}"><span class="sm1"><b>${esc(k.name)}</b><span class="mut">${fmt(k.dur)} · ${esc(whenS(k.created))}${k.off!=null?" · "+t("withBeat"):""}${k.sat?" · "+gbx("satT"):""}</span><span class="mut" data-tkp="${k.id}" role="status"${TK.busy&&TK.pid===k.id?"":" hidden"}>${gbx("prep")}</span></span>
   <button class="ib${pl?" on":""}" data-a="tplay" data-id="${k.id}" aria-label="▶">${ic(pl&&on?"pause":"play")}</button>
   ${wb?`<button class="ib${pb?" on":""}" data-a="tplayb" data-id="${k.id}" aria-label="${k.off!=null?t("withBeat"):gbx("fx")}">${ic(pb&&on?"pause":"wave")}</button>`:""}
@@ -5540,7 +5540,7 @@ async function recStart(){
 }
 function vchain(src,f,cx,gate,tap){
   const mk=(ty,fr,g,q)=>{const b=cx.createBiquadFilter();b.type=ty;b.frequency.value=fr;if(g!=null)b.gain.value=g;if(q)b.Q.value=q;return b};
-  const hp=mk("highpass",f===2?120:85),mud=mk("peaking",280,f===2?-4:-2,1),pr=mk("peaking",3200,f===2?4:2,.9),lp=mk("lowpass",f===2?9500:13000);
+  const hp=mk("highpass",f===2?120:85),mud=mk("peaking",280,f===2?-4:-2,1),pr=mk("peaking",3200,MIX().pm?(f===2?2.5:1):f===2?4:2,.9),lp=mk("lowpass",MIX().pm?(f===2?14000:17500):f===2?9500:13000);
   const cp=cx.createDynamicsCompressor();cp.threshold.value=f===2?-30:-24;cp.ratio.value=f===2?5:3;cp.attack.value=.004;cp.release.value=.2;
   const gt=cx.createGain();
   src.connect(hp);hp.connect(mud);mud.connect(pr);pr.connect(lp);lp.connect(cp);cp.connect(gt);if(tap)pr.connect(tap);

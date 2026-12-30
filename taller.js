@@ -50,10 +50,10 @@ const escala=b=>{const l=S.lib.find(q=>q.id===b),k=l&&tono(l.key,tnDe(b)),e=Arra
 
 /* ---------- voz lista para mezclar: limpia, afinada y a un volumen parejo (se guarda la última cuenta) ---------- */
 const VC=new Map(),NIV=-20;
-window.vozLista=async(q,b,beat)=>{const mx=MIX(),af=esPro()?mx.af|0:0,esc=af?escala(beat):0,key=[q.id,mx.nr|0,af,af?esc.join(""):""].join("|");
+window.vozLista=async(q,b,beat)=>{const mx=MIX(),af=esPro()?mx.af|0:0,esc=af?escala(beat):0,key=[q.id,mx.nr|0,mx.pm|0,af,af?esc.join(""):""].join("|");
  if(VC.has(key)){const v=VC.get(key);VC.delete(key);VC.set(key,v);return v}
  let r=b;try{let C=copia(b);const sr=b.sampleRate;if(af&&C.length>1){const m=C[0];for(let i=0;i<m.length;i++)m[i]=(m[i]+C[1][i])/2;C=[m]}
-  if(mx.nr||af){const S2=C.slice(1);C=(await dsp({t:"voz",C:[C[0]],sr,nr:mx.nr,af,esc})).C;for(const d of S2)C.push((await dsp({t:"voz",C:[d],sr,nr:mx.nr,af:0})).C[0])}
+  if(mx.nr||af||mx.pm){const S2=C.slice(1);C=(await dsp({t:"voz",C:[C[0]],sr,nr:mx.nr,pm:mx.pm,af,esc})).C;for(const d of S2)C.push((await dsp({t:"voz",C:[d],sr,nr:mx.nr,pm:mx.pm,af:0})).C[0])}
   C=(await dsp({t:"vol",C,sr,meta:NIV})).C;r=caja(C,sr)}catch(e){falla("voz",e);return b}
  VC.set(key,r);while(VC.size>4)VC.delete(VC.keys().next().value);return r};
 /* cuánto suena el beat, para poner la voz a su altura */
@@ -78,7 +78,7 @@ async function tnAplica(id){const j=++TN.job,ab=await aget(id);if(!ab||curId!==i
 /* ---------- filas de voz en los dos paneles ---------- */
 const seg=(a,arr,c)=>`<div class="seg2">${arr.map(([v,l])=>`<button class="${v===c?"on":""}" aria-pressed="${v===c}" data-a="${a}" data-v="${v}">${l}</button>`).join("")}</div>`;
 window.vozFilas=b=>{const mx=MIX(),k=(()=>{const l=S.lib.find(q=>q.id===b);return l&&tono(l.key,tnDe(b))})();
- return `${swR("mixnr",mx.nr?0:1,x("nr"),x("nrD"),mx.nr)}${esPro()?`<div class="mixr"><span class="mut">${x("af")}</span>${seg("mixaf",[0,1,2].map(i=>[i,x("af"+i)]),mx.af|0)}</div>${mx.af?`<p class="mut hn">${k?x("afK",nom(k)):x("afC")}</p>`:""}`:""}`};
+ return `${window.micSon?micSon():""}${swR("mixnr",mx.nr?0:1,x("nr"),x("nrD"),mx.nr)}${esPro()?`<div class="mixr"><span class="mut">${x("af")}</span>${seg("mixaf",[0,1,2].map(i=>[i,x("af"+i)]),mx.af|0)}</div>${mx.af?`<p class="mut hn">${k?x("afK",nom(k)):x("afC")}</p>`:""}`:""}`};
 
 /* ---------- elegir un tramo: dos topes sobre la onda ---------- */
 const f1=s=>{s=Math.max(0,s);return Math.floor(s/60)+":"+(s%60).toFixed(1).padStart(4,"0")};

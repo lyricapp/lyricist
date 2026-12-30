@@ -11,6 +11,35 @@ function fft(re,im,inv){const N=re.length;let t=TB[N];
  if(inv)for(let i=0;i<N;i++){re[i]/=N;im[i]/=N}}
 const hann=N=>Float64Array.from({length:N},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/N));
 
+/* ---------- el micrófono Lyricist: acerca la voz del móvil al carácter de un gran micrófono de voz ----------
+   1) mira el reparto de graves y agudos de esta toma y corrige a medias lo que se aparta de una voz normal: eso es
+      sobre todo el móvil (cada modelo tiene el suyo), y a medias para no borrar el timbre de quien canta;
+   2) añade el carácter: cuerpo de cerca, menos cartón, presencia y aire;
+   3) un punto de válvula: el segundo armónico, siempre en la misma proporción, se cante flojo o fuerte. */
+/* reparto medio de una voz por tercios de octava (Byrne y otros, 1994, media de hombres y mujeres) */
+const VOZ=[[125,57.7],[160,56.8],[200,60.2],[250,60.3],[315,59],[400,62.1],[500,62.1],[630,60.5],[800,56.8],[1000,53.7],[1250,53],[1600,52],[2000,48.7],[2500,48.1],[3150,46.8],[4000,45.6],[5000,44.5],[6300,44.3],[8000,43.7],[10000,43.4],[12500,41.3],[16000,40.7]];
+const CAR=[[50,-9],[80,-1],[125,2],[200,2.2],[320,0],[450,-2],[800,-.8],[1600,0],[3000,1.4],[5000,2],[8000,2],[12000,3.4],[16000,3],[20000,0]];
+const curva=(P,f)=>{if(f<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++)if(f<=P[i][0]){const a=P[i-1],b=P[i];return a[1]+(b[1]-a[1])*Math.log(f/a[0])/Math.log(b[0]/a[0])}return P[P.length-1][1]};
+function retrato(x,sr){const N=4096,w=hann(N),n=x.length,F=Math.max(1,Math.min(500,Math.floor((n-N)/2048)+1)),re=new Float64Array(N),im=new Float64Array(N),T=[];
+ for(let m=0;m<F;m++){const o=F>1?Math.floor(m*(n-N)/(F-1)):0;let e=0;for(let i=0;i<N;i++){re[i]=(x[o+i]||0)*w[i];e+=re[i]*re[i]}T.push([e,o])}
+ const mx=T.reduce((a,b)=>Math.max(a,b[0]),0),on=T.filter(q=>q[0]>mx*.003),B=VOZ.map(()=>0);if(!(mx>1e-7)||on.length<3)return null;
+ for(const[,o]of on){for(let i=0;i<N;i++){re[i]=(x[o+i]||0)*w[i];im[i]=0}fft(re,im);VOZ.forEach(([f],b)=>{const a=Math.max(1,Math.round(f*.891*N/sr)),z=Math.min(N/2-1,Math.max(a,Math.round(f*1.122*N/sr)-1));let s=0;for(let k=a;k<=z;k++)s+=re[k]*re[k]+im[k]*im[k];B[b]+=s/on.length})}
+ return B.map(v=>10*Math.log10(v+1e-12))}
+function correccion(x,sr){const r=retrato(x,sr);if(!r)return VOZ.map(q=>[q[0],0]);const d=VOZ.map((q,i)=>q[1]-r[i]);let m=0;for(let i=3;i<14;i++)m+=d[i]/11;
+ /* alisado de una octava larga: se corrige la inclinación del micrófono, nunca una nota */
+ const s=d.map((_,i)=>{let a=0,b=0;for(let j=0;j<d.length;j++){const w=Math.exp(-(((i-j)/2.4)**2));a+=(d[j]-m)*w;b+=w}return a/b});
+ return VOZ.map((q,i)=>[q[0],Math.max(-5,Math.min(q[0]<160?3:q[0]>9000?3.5:5,s[i]*.5))])}
+function micro(x,sr){const c=correccion(x,sr),N=2048,H=1024,K=N/2+1,w=hann(N).map(Math.sqrt),n=x.length,F=Math.ceil((n+N)/H),re=new Float64Array(N),im=new Float64Array(N),out=new Float32Array(n),g=new Float64Array(K);
+ for(let k=0;k<K;k++){const f=Math.max(20,k*sr/N);g[k]=10**((curva(c,f)+curva(CAR,f))/20)}
+ /* el filtro es real y simétrico: dos trozos viajan juntos en cada transformada (uno en cada mitad) */
+ for(let f=0;f<F;f+=2){const o=f*H-N+H,o2=o+H;for(let i=0;i<N;i++){const j=o+i,q=o2+i;re[i]=j>=0&&j<n?x[j]*w[i]:0;im[i]=q>=0&&q<n?x[q]*w[i]:0}fft(re,im);
+  for(let k=0;k<K;k++){re[k]*=g[k];im[k]*=g[k];if(k&&k<K-1){re[N-k]*=g[k];im[N-k]*=g[k]}}fft(re,im,1);
+  for(let i=0;i<N;i++){const j=o+i,q=o2+i;if(j>=0&&j<n)out[j]+=re[i]*w[i];if(q>=0&&q<n)out[q]+=im[i]*w[i]}}
+ /* válvula: la envolvente fija la proporción; lo agudo no pasa, así no hay silbidos nuevos */
+ const kl=1-Math.exp(-6.283*5000/sr),ks=Math.exp(-1/(.12*sr)),kd=Math.exp(-6.283*25/sr);let l=0,l2=0,e=0,p=0,h=0;
+ for(let i=0;i<n;i++){l+=kl*(out[i]-l);l2+=kl*(l-l2);const a=l2<0?-l2:l2;e=a>e?a:e*ks;const q=e>1e-4?l2*l2/e:0;h=kd*(h+q-p);p=q;out[i]+=h*.045}
+ return out}
+
 /* ---------- limpiar la voz: soplido de fondo y eses, en una sola pasada ---------- */
 function limpia(x,sr){const N=2048,H=512,K=N/2+1,w=hann(N),n=x.length,F=Math.ceil((n+N)/H),re=new Float64Array(N),im=new Float64Array(N),out=new Float32Array(n);
  const lee=(f,b)=>{const o=f*H-N+H;for(let i=0;i<N;i++){const j=o+i;b[i]=j>=0&&j<n?x[j]*w[i]:0}};
@@ -94,6 +123,6 @@ function afina(x,sr,esc,fz){const{f0,H,c}=sigue(x,sr),n=x.length,F=f0.length,cr=
  for(let i=0;i<n;i++)o[i]=W[i]>.05?o[i]/W[i]:x[i];return o}
 
 if(typeof self!=="undefined"&&typeof window==="undefined"&&typeof postMessage==="function")self.onmessage=e=>{const m=e.data;try{let C=m.C,x={};
- if(m.t==="voz"){let v=C[0];if(m.nr)v=limpia(v,m.sr);if(m.af)v=afina(v,m.sr,m.esc,m.af);C=[v]}else if(m.t==="mide"){x.lufs=mide(C,m.sr);C=[]}else if(m.t==="tono")C=tono(C,m.sr,m.sem);else if(m.t==="vol"){const r=volumen(C,m.sr,m.meta);C=r.C;x.lufs=r.lufs}
+ if(m.t==="voz"){let v=C[0];if(m.nr)v=limpia(v,m.sr);if(m.pm)v=micro(v,m.sr);if(m.af)v=afina(v,m.sr,m.esc,m.af);C=[v]}else if(m.t==="mide"){x.lufs=mide(C,m.sr);C=[]}else if(m.t==="tono")C=tono(C,m.sr,m.sem);else if(m.t==="vol"){const r=volumen(C,m.sr,m.meta);C=r.C;x.lufs=r.lufs}
  postMessage({id:m.id,C,...x},[...new Set(C.map(a=>a.buffer))])}catch(q){postMessage({id:m.id,err:String(q&&q.message||q)})}};
-if(typeof module!=="undefined"&&module.exports)module.exports={limpia,mide,volumen,tono,afina,sigue,fft};
+if(typeof module!=="undefined"&&module.exports)module.exports={retrato,correccion,micro,VOZ,limpia,mide,volumen,tono,afina,sigue,fft};

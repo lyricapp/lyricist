@@ -69,7 +69,7 @@ window.gbMide=(st,cx)=>{try{G.sat=false;G.bt=esBt(st,cx);G.s=cx.createMediaStrea
  const f=n=>{if(!G.an)return;G.raf=requestAnimationFrame(f);if(n-last<30)return;last=n;G.an.getFloatTimeDomainData(d);let p=0;for(let i=0;i<d.length;i++){const a=d[i]<0?-d[i]:d[i];if(a>p)p=a}
   const y=p>0?Math.max(0,Math.min(1,1+20*Math.log10(p)/48)):0;v=y>v?y:v+(y-v)*.16;if(y>h||n-ht>1100){h=y;ht=n}
   if(p>=.985){sT=n;if(TK.rec)G.sat=true}mx=Math.max(mx,p);let q=e||"ok";if(n-sT<2200&&sT)q="sat";else if(n-mt>2600){q=mx<.045?"low":"ok";mx=0;mt=n}else if(e==="sat")q="ok";
-  const b=document.getElementById("gbm");if(!b)return;b.style.setProperty("--v",v.toFixed(3));b.style.setProperty("--h",h.toFixed(3));if(q!==e||b.dataset.e!==q){e=q;b.dataset.e=q;const t=document.getElementById("gbt");if(t)t.textContent=x(q)}};
+  if(window.micLuz)micLuz(v);const b=document.getElementById("gbm");if(!b)return;b.style.setProperty("--v",v.toFixed(3));b.style.setProperty("--h",h.toFixed(3));if(q!==e||b.dataset.e!==q){e=q;b.dataset.e=q;const t=document.getElementById("gbt");if(t)t.textContent=x(q)}};
  G.raf=requestAnimationFrame(f)};
 window.gbFin=()=>{cancelAnimationFrame(G.raf);clearInterval(G.tm);G.tm=0;try{G.s&&G.s.disconnect()}catch(e){}G.s=G.an=null;G.mon.forEach(s=>{try{s.stop()}catch(e){}});G.mon=[];if(G.own){const c=G.own;G.own=null;c.close().catch(()=>{})}};
 window.gbMotor=()=>{const C=window.AudioContext||window.webkitAudioContext;return G.own=new C()};

@@ -58,7 +58,7 @@ const ES=[{f:2,rv:1,rq:.45,nr:1,af:0},{f:1,rv:2,rq:.5,nr:1,af:1},{f:1,rv:2,rq:.2
 const esCual=mx=>ES.findIndex(e=>mx.f===e.f&&mx.rv===e.rv&&Math.abs(mx.rq-e.rq)<.02&&!!mx.nr===!!e.nr&&(!esPro()||(mx.af|0)===e.af));
 
 /* ---------- pantalla ---------- */
-const boton=()=>{const on=TK.rec||TK.cd;return `<button class="recb${on?" on":""}" data-a="rec" aria-label="${t(on?"stopRec":"rec")}">${on?'<i class="sq"></i>':ic("mic")}</button>`};
+const boton=()=>{const on=TK.rec||TK.cd;return micBoton(!!on,t(on?"stopRec":"rec"))};
 const suena=k=>TK.pid===k.id&&TK.au&&!TK.au.paused&&!TK.busy;
 const oyeFila=(k,tx,wb,del)=>`<div class="zku"><span class="sm1"><b>${tx}</b><span class="mut">${esc(k.name)} · ${fmt(k.dur)}</span><span class="mut" data-tkp="${k.id}" role="status"${TK.busy&&TK.pid===k.id?"":" hidden"}>${gbx("prep")}</span></span><button class="ib${TK.pid===k.id&&TK.au?" on":""}" data-a="${wb?"tplayb":"tplay"}" data-id="${k.id}" aria-label="${tx}">${ic(suena(k)?"pause":wb?"wave":"play")}</button>${del?`<button class="ib" data-a="tkdel" data-id="${k.id}" aria-label="${t("del")}">${ic("trash")}</button>`:""}</div>`;
 function hoja(m){const s=song();if(!s){V.modal=false;modal();return}
@@ -73,7 +73,7 @@ function hoja(m){const s=song();if(!s){V.modal=false;modal();return}
   :`<div class="zkw"><div class="zkl" id="zkl" tabindex="-1">${R.map(q=>q.k==="b"?"<i></i>":q.k==="t"?`<small dir="auto">${esc(q.s)}</small>`:`<button dir="auto" data-a="cblin" data-v="${q.i}">${esc(q.s)}</button>`).join("")}</div></div>
   <p class="mut hn zkh" id="zkh">${C.L.length?x(vivo()?"tap2":"tap"):x("no")}</p>`
   +(k&&!on?oyeFila(k,x("ul"),k.off!=null&&beatOk(s),true):""))
-  +`<div class="zkf">${gbNivel()}<div class="zkb">${on?`<span class="rtm" id="rtm">${TK.rec?fmt((performance.now()-TK.t0)/1000):"0:00"}</span>`:micChip()}${boton()}${on?"<span></span>":`<button class="ib${C.op===true?" on":""}" data-a="cbop" aria-expanded="${C.op===true}" aria-label="${x("op")}">${ic("eq")}</button>`}</div></div>`}
+  +`<div class="zkf">${gbNivel()}<div class="zkb">${on?`<span class="rtm" id="rtm">${TK.rec?fmt((performance.now()-TK.t0)/1000):"0:00"}</span>`:micChip()}${boton()}${on?`<button class="ib mcst" data-a="rec" aria-label="${t("stopRec")}"><i class="sq"></i></button>`:`<button class="ib${C.op===true?" on":""}" data-a="cbop" aria-expanded="${C.op===true}" aria-label="${x("op")}">${ic("eq")}</button>`}</div></div>`}
  else if(T==="m"){const k=ts.find(q=>q.id===TK.pid&&TK.au)||ts.find(q=>q.id===C.nu)||ts.find(q=>q.chosen)||ts[ts.length-1];
   const mz=window.mesaHoja?mesaSeg()+mesaHoja():"";C.mz=mz.includes("mzh");
   h=C.mz?mz:mz+(window.mesaPie&&mesaPie()||(k?oyeFila(k,x("oi"),k.off!=null?beatOk(s):true):`<p class="mut">${x("pr")}</p>`))
@@ -81,7 +81,7 @@ function hoja(m){const s=song();if(!s){V.modal=false;modal();return}
   <div class="mixc"><div class="mixr"><span class="mut">${t("mixF")}</span>${seg("mixf",[[0,t("fOff")],[1,t("fSoft")],[2,t("fPro")]],mx.f)}</div>${rvFilas()}${vozFilas(k&&k.beat||curId||(s.beats||[]).find(Boolean))}<div class="mixr"><span class="mut">${t("mixBal")}</span><input type="range" min="0" max="100" value="${Math.round(mx.bal*100)}" data-i="mixbal" aria-label="${t("mixBal")}"></div></div>`}
  else h=`<div class="row zki"><label class="pill">${ic("plus")}${t("importVoice")}<input type="file" accept="audio/*" data-c="takein" hidden></label>${window.cmpFila?cmpFila():""}</div>${ts.length?ts.map(takeRow).join(""):`<p class="mut">${t("noTakes")}</p>`}`;
  const o=m.querySelector(".sheet.cab"),y=o&&o.dataset.t===T&&T!=="g"?o.scrollTop:0,l0=lista(),ly=l0?l0.scrollTop:null;
- m.innerHTML=`<div class="sheet cab${on?" rec":""}" data-t="${T}"${T==="m"&&C.mz?' data-mz="1"':""} aria-label="${t("takes")}"><div class="row zkt">${top}<button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div>${h}</div>`;instWire(m);
+ m.innerHTML=`<div class="sheet cab${on?" rec":""}" data-t="${T}"${T==="m"&&C.mz?' data-mz="1"':""} aria-label="${t("takes")}"><div class="row zkt">${top}<button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div>${h}</div>`;instWire(m);micMonta(m);
  if(y)m.querySelector(".sheet").scrollTop=y;
  if(window.mesaViva)mesaViva(m);
  if(T==="g"&&lista()){const l=lista();if(ly!=null)l.scrollTop=ly;const c=C.cur;C.cur=-2;if(C.L.length&&c>=0&&c<C.L.length&&ly!=null){C.cur=c;l.querySelectorAll("button").forEach(b=>{const n=+b.dataset.v;b.classList.toggle("on",n===c);b.classList.toggle("ya",n<c)});requestAnimationFrame(()=>centra(l.querySelector("button.on")))}else if(C.L.length)requestAnimationFrame(()=>marca(C.sel!=null?C.sel:donde(),true));

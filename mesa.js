@@ -42,7 +42,7 @@ function estrena(){const s=song();if(!s||!bi()||s.mesa&&s.mesa[curId])return;con
 const uid=()=>Math.random().toString(36).slice(2,9);
 
 /* ---------- motor en vivo ---------- */
-const clave=k=>{const m=MIX();return[k.id,m.nr|0,esPro()?m.af|0:0,tnDe(curId),m.f===2?1:0].join("|")};
+const clave=k=>{const m=MIX();return[k.id,m.nr|0,m.pm|0,esPro()?m.af|0:0,tnDe(curId),m.f===2?1:0].join("|")};
 let CJ=0;
 async function carga(){const a=arr();if(!a)return true;const j=++CJ,K=[...new Set(vivos(a).map(c=>c.t))].map(id=>toma({t:id})).filter(k=>!M.B.has(clave(k)));
  const U=new Set(vivos(a).map(c=>clave(toma(c))));for(const q of M.B.keys())if(!U.has(q))M.B.delete(q);
