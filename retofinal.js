@@ -61,7 +61,7 @@ async function rfAbre(ch,nombre){
   el.innerHTML=`<div class="pvin"><div class="pubtop"><button class="ib" id="rtx" aria-label="${t("atras")}">${I("back")}</button><b>${E(nombre||t("fin"))}</b><span style="width:40px"></span></div><div class="rfiz"><p class="mut rf0">${t("carga")}</p></div><div class="rfde"></div></div>`;
   el._sy=window.scrollY||0;document.body.appendChild(el);el.classList.add("in");document.documentElement.classList.add("pubopen");
   const iz=el.querySelector(".rfiz"),de=el.querySelector(".rfde");let e=null,vt=null,fin=false,k=-1,mis={},tm=0,ocu=0;
-  el.querySelector("#rtx").onclick=()=>{clearTimeout(tm);if(!document.querySelector("#pubv"))document.documentElement.classList.remove("pubopen");scrOut(el);window.scrollTo(0,el._sy);const b=document.getElementById("rtbox");if(b)window.rfPinta(b)};
+  el.querySelector("#rtx").onclick=()=>{clearTimeout(tm);capaSync(el);scrOut(el);window.scrollTo(0,el._sy);const b=document.getElementById("rtbox");if(b)window.rfPinta(b)};
   const carga=async()=>{try{e=await trae(ch,1)}catch(x){if(!e)iz.innerHTML=`<p class="mut rf0">${t("mal")}</p>`;return}
     if(!el.isConnected)return;if(!e){iz.innerHTML=`<p class="mut rf0">${t("mal")}</p>`;return}
     if(e.fase==="votar"&&!vt)try{vt=await rpc("rf_votables",{p_reto:ch,p_desde:0});fin=vt.length<30}catch(x){vt=null}

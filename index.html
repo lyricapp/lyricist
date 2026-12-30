@@ -185,7 +185,7 @@ const mira=()=>{const B=D.body;if(!B)return;let e=i("gate");pon(H,"ent",e?!e.cla
  const o=ovc.length>0;pon(H,"h-ovc",o);e=i("modal");pon(H,"h-hoja",o||!!e&&!e.hidden);pon(B,"h-fscr",fs.length>0);pon(B,"h-tour",!!i("tour"));pon(B,"h-nbp",!!i("nbp"));
  pon(B,"h-xov",xi.length>0);pon(B,"h-pub",["pubv","publ","cxed","rted","chv"].some(n=>{const x=i(n);return !!x&&!x.hidden})||c("evov").length>0);e=i("drw");pon(B,"h-drw",!!e&&e.classList.contains("in"));const b=B.classList;pon(H,"h-edi",b.contains("edlock")||b.contains("kbo")||b.contains("lkb-on"));
  e=i("app");if(e){const k=stk.length?[...e.querySelectorAll(":scope>.stk .pnl:not([hidden])")]:[];pon(e,"h-pnl",k.length>0);pon(e,"h-pnl2",k.some(x=>x.id==="p-info"||x.id==="p-sheets"))}
- pon(H,"h-cved",!!i("cved"));pon(B,"h-pcc",pc.length>0);pon(H,"h-capa",!!(i("expv")||i("pubv")||i("chv"))||xo.length>0)};
+ pon(H,"h-cved",!!i("cved"));pon(B,"h-pcc",pc.length>0);pon(H,"h-capa",["expv","pubv","chv"].some(n=>{const x=i(n);return !!x&&!x.hidden})||xo.length>0)};
 H.classList.add("ent");new MutationObserver(mira).observe(H,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden"]});mira()})()</script><meta name="color-scheme" content="dark light"><meta name="theme-color" content="#5d3419"><script>/* Color de la barra de estado según el tema guardado, antes de pintar nada */
 /* Tono de pantalla (solo Android, se guarda en el aparato): compensa las pantallas que avivan los colores.
    Cada nivel es [cuánta saturación quita, cuántos grados gira]: el 2 devuelve la madera a su color en una pantalla P3 en modo «Intenso» y el 3, en un
@@ -2268,6 +2268,12 @@ const RMQ=matchMedia("(prefers-reduced-motion: reduce)");
 function goOut(el,kf,ms){return new Promise(ok=>{if(!el){ok();return}el.inert=true;el.style.pointerEvents="none";
   if(RMQ.matches||document.hidden){ok();return}
   const a=el.animate(kf||{opacity:0},{duration:ms||MO.t,easing:MO.ease,fill:"forwards"});a.onfinish=a.oncancel=ok;setTimeout(ok,(ms||MO.t)+120)})}
+/* Página bloqueada (pubopen) mientras haya una pantalla completa delante. Una sola cuenta para todas: lo que está guardado y oculto
+   (Explorar, al salir) o ya se está yendo no cuenta. La usan todas al cerrarse, y además se repasa sola tras cada cambio (slSync):
+   así la app nunca se queda bloqueada sin nada delante */
+const capaSync=window.capaSync=va=>{const H=document.documentElement,hay=q=>[...document.querySelectorAll(q)].some(e=>e!==va&&!e.hidden&&!e.inert),ab=H.classList.contains("pubopen"),
+  on=hay("#expv,#pubv,#cxed,#rted,#chv,.xov")||ab&&hay("#publ");if(on!==ab)H.classList.toggle("pubopen",on);
+  if(H.classList.contains("cvsee")&&!document.getElementById("cved"))H.classList.remove("cvsee")};
 const scrOut=el=>{if(!el||el.inert||!el.isConnected)return;el.classList.remove("in");goOut(el).then(()=>el.remove())};
 /* Hojas inferiores: el velo se funde y la hoja sube; al cerrar, al revés. Redibujar la hoja no repite la entrada. */
 let shT=0,shN=0;
@@ -6309,7 +6315,7 @@ addEventListener("click",e=>{const t=e.target;if(t!==velT||!t.matches||!t.matche
     e.stopPropagation();const x=h.querySelector(".ovh .ib,#vupl");if(x)x.click();return}
   if(typeof V!=="undefined"&&V.name==="song"&&V.pn&&!V.modal){const k=document.querySelector("#app>.stk");if(k&&e.clientY>k.getBoundingClientRect().top){e.stopPropagation();A.pn(0,V.pn)}}},true);
 function slSync(){
-  fondo();
+  fondo();capaSync();
   const open=slAnyOpen();
   if(open===SLK.on)return;
   if(open){SLK.y=window.scrollY||document.documentElement.scrollTop||0;SLK.view=(typeof V!=="undefined"&&V)?V.name:"";SLK.on=true;
@@ -6804,7 +6810,7 @@ function cpalette(){if(cpal||!cimg)return cpal||[];const c=document.createElemen
 let CMO=null;
 const MOR=[[["album","sc"],["ig1","ig45","story"],["ytt","xp"],["ytb","fb"],["xh","sph"],["scb"]],[["album","sc","ig1","ig45","story"],["ytt","xp","ytb"],["xh","sph"],["fb","scb"]]];
 function cmosaic(){
-  if(CMO||CE||!cimg)return;
+  if(CE&&!CE.el.isConnected)CE=null;if(CMO&&!CMO.ca.isConnected)CMO=null;if(CMO||CE||!cimg)return;
   const O=ov("cvmos",t("cvAll"),10001),el=O.el,ca=document.createElement("div");ca.className="cmz";ca.setAttribute("role","group");ca.setAttribute("aria-label",t("platformPreview"));
   O.body.innerHTML=`<p class="mut cmzh">${t("cvAllH")}</p>`;O.body.appendChild(ca);
   O.body.insertAdjacentHTML("beforeend",`<button type="button" class="pri up cmzs" data-a="cvall">${ic("dock")}<span aria-live="polite">${t("cvSave")}</span></button>`);
@@ -6827,7 +6833,7 @@ async function cvAll(btn){
   const zip=async L=>{const F=[];for(const f of L)F.push({n:f.name,d:new Uint8Array(await f.arrayBuffer())});suelta(zipMake(F),"lyricist-"+t("covers").toLowerCase()+".zip")};
   const da=async L=>{let si=false;try{si=ios&&!!navigator.canShare&&navigator.canShare({files:L})}catch(e){}
     if(!si){await zip(L);return true}
-    try{await navigator.share({files:L});return true}catch(e){if(e&&e.name==="AbortError")return true;if(e&&e.name==="NotAllowedError")return false;await zip(L);return true}};
+    try{await comparte({files:L});return true}catch(e){if(e&&e.name==="AbortError")return true;if(e&&e.name==="NotAllowedError")return false;await zip(L);return true}};
   if(cbusy)return;cbusy=true;btn.setAttribute("aria-busy","true");
   const off=document.createElement("canvas");let full=null,listo=false;
   try{
@@ -6842,6 +6848,8 @@ async function cvAll(btn){
 }
 /* ---- exportar: aquí sí se usa la imagen original ---- */
 let cbusy=false;
+/* a veces el iPhone cierra su hoja de compartir sin avisar: si se vuelve a tocar la app, esa hoja ya no está y no se espera más */
+const comparte=o=>{let f=null,tm=0;const p=navigator.share(o),q=new Promise(r=>{f=()=>r();tm=setTimeout(()=>addEventListener("pointerdown",f,true),1200)});p.catch(()=>{});return Promise.race([p,q]).finally(()=>{clearTimeout(tm);removeEventListener("pointerdown",f,true)})};
 async function cfile(off,pr,full){
   drawCover(off,1,false,pr,full||cimg);const type=C.fmt==="jpg"?"image/jpeg":"image/png",blob=await new Promise(r=>off.toBlob(r,type,C.q));if(!blob)throw new Error("img");
   return new File([blob],"lyricist-"+pr.id+"-"+pr.w+"x"+pr.h+"."+C.fmt,{type});
@@ -6851,7 +6859,7 @@ async function exportCover(){
   try{
     let full=null;if(cimg){const o=await aget("cover-img").catch(()=>null);if(o&&o.ab)full=await cdec(cblob(o),4000).catch(()=>null)}
     await cfuEsp();const file=await cfile(off,pr,full);if(full)full.width=full.height=0;
-    try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e&&e.name==="AbortError")return}
+    try{if(navigator.canShare&&navigator.canShare({files:[file]})){await comparte({files:[file]});return}}catch(e){if(e&&e.name==="AbortError")return}
     const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
   }catch(e){msgErr(t("cfail"))}finally{off.width=off.height=0;cbusy=false;if(b){b.disabled=false;b.removeAttribute("aria-busy")}}
 }
@@ -6878,7 +6886,7 @@ function cpanel(tab){
 const CZ0=.2,CZ1=6,czv=z=>z<=1?50*(z-CZ0)/(1-CZ0):50+50*Math.log(z)/Math.log(CZ1),cvz=v=>v<=50?CZ0+(1-CZ0)*v/50:Math.exp((v-50)/50*Math.log(CZ1));
 function cclamp(f,W,H){if(!cimg)return;const [sw,sh]=cdims(cimg,f),s=(f.fit==="cover"?Math.max(W/sw,H/sh):Math.min(W/sw,H/sh))*f.z,mx=Math.abs(sw*s-W)/2/W,my=Math.abs(sh*s-H)/2/H;f.x=Math.max(-mx,Math.min(mx,f.x));f.y=Math.max(-my,Math.min(my,f.y))}
 function copen(id){
-  if(CE||!CA)return;const pr=PRE.find(x=>x.id===id);if(!pr)return;const HO=CMO&&CMO.ca.isConnected?CMO:CA,i=PRE.indexOf(pr),card=HO.cards[i];
+  if(CE&&!CE.el.isConnected)CE=null;if(CE||!CA)return;const pr=PRE.find(x=>x.id===id);if(!pr)return;const HO=CMO&&CMO.ca.isConnected?CMO:CA,i=PRE.indexOf(pr),card=HO.cards[i];
   if(card._v!==CVV)HO.fill(i);C.pre=id;csave();
   const from=card.querySelector(".cart").getBoundingClientRect(),root=document.documentElement;
   const O=ov("cved",pr.p,10002),el=O.el;el.classList.add("cvmove");root.classList.add("cvsee");card.style.visibility="hidden";
@@ -6933,7 +6941,7 @@ function copen(id){
   fly(from,false).then(()=>{if(!done){el.classList.remove("cvmove");root.classList.remove("cvsee")}});
   x.onclick=()=>{if(done)return;done=true;let c=null,end=false;
     /* pase lo que pase, la página queda libre y sin restos del editor */
-    const fin=()=>{if(end)return;end=true;card.style.visibility="";root.classList.remove("cvsee");el.style.animation="none";try{O.close()}catch(e){}el.remove();if(!document.querySelector("#pubv,#publ,#cxed,#rted,#chv:not([hidden]),#expv:not([hidden]),.xov"))root.classList.remove("pubopen");if(CA&&CA.ca.isConnected)CA.queue();if(HO.ca.isConnected){HO.queue();if(c)c.focus({preventScroll:true})}csave()};
+    const fin=()=>{if(end)return;end=true;card.style.visibility="";root.classList.remove("cvsee");el.style.animation="none";try{O.close()}catch(e){}el.remove();capaSync(el);if(CA&&CA.ca.isConnected)CA.queue();if(HO.ca.isConnected){HO.queue();if(c)c.focus({preventScroll:true})}csave()};
     setTimeout(fin,700);
     try{
       me.commit();clearTimeout(csT);csT=0;const a=document.activeElement;if(a&&el.contains(a))a.blur();if(window.lyricKb&&lyricKb.hide)lyricKb.hide();ro.disconnect();kmo.disconnect();if(window.visualViewport)visualViewport.removeEventListener("resize",kb);CE=null;cancelAnimationFrame(raf);CVV++;
@@ -8365,7 +8373,7 @@ function krOpen(id){
   const time=()=>{q(".krt").innerHTML=tim()},ch=()=>{z.dirty=1;z.bye=0};
   /* sin música, la muestra pasa sola unos versos para ver el efecto */
   const show2=()=>{clearInterval(demo);let i=0,t0=performance.now();if(RMQ.matches)return;demo=setInterval(()=>{if(!el.isConnected){clearInterval(demo);return}if(z.run||document.hidden)return;const m=performance.now()-t0,n=Math.floor(m/2200)%Math.max(1,Math.min(6,L.length-z.l));krGo(pv,n,(m%2200)/1900)},50)};
-  const close=()=>{clearInterval(demo);if(z.run)dmStop();scrOut(el);document.documentElement.classList.toggle("pubopen",[...document.querySelectorAll("#publ,#pubv,.xov")].some(e=>e!==el&&!e.inert))};
+  const close=()=>{clearInterval(demo);if(z.run)dmStop();scrOut(el);capaSync(el)};
   const run=(mode,at,len)=>{z.run=mode;time();show();krGo(pv,mode===1?-1:-1,0);dmPlay(au.path,at,{len,name:s.title||"Lyricist",ok:()=>el.isConnected&&!el.inert,
     tick:v=>{z.now=Math.round((at+v)*1000);if(mode===2)krTick(pv,z.t,z.now,0);else{const n=z.t.length-1;if(n>=0)krGo(pv,n,(z.now-z.t[n])/3000)}},
     end:()=>fin(),off:()=>fin()})};
@@ -8766,7 +8774,7 @@ function openExplore(){
   el.innerHTML=`<div class="pvin"><div class="exhd"><div class="pubtop">${hmb()}<button class="ib" id="expx" aria-label="${px("close")}">${icn("x")}</button><b class="ext">${ex("title")}</b><span style="width:40px"></span></div>
   <div class="sbx exq">${icn("search")}<input id="expq" class="q" type="search" placeholder="${E(ex("srch"))}" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></div></div><div id="expad"></div><div id="expvid"></div><div id="expwa"></div><div id="expres" hidden></div><div id="expbody"></div></div>`;
   el._sy=window.scrollY||0;document.body.appendChild(el);el.classList.add("in");document.documentElement.classList.add("pubopen");
-  const close=()=>{el.classList.remove("in");if(!document.getElementById("pubv"))document.documentElement.classList.remove("pubopen");el.hidden=true;if(el._sy!=null)window.scrollTo(0,el._sy)};
+  const close=()=>{el.classList.remove("in");capaSync(el);el.hidden=true;if(el._sy!=null)window.scrollTo(0,el._sy)};
   el.querySelector("#expx").onclick=close;
   const body=el.querySelector("#expbody"),res=el.querySelector("#expres"),q=el.querySelector("#expq");
   expRender(body);try{window.adPaint&&window.adPaint();window.adLoad&&window.adLoad();window.banLoad&&window.banLoad()}catch(e){}
@@ -9107,7 +9115,7 @@ async function openPub(h,linkMode,cual){/* cual: canción del enlace, se abre en
   const top=`<div class="pubtop">${linkMode?`<span class="pubbrand">Lyricist</span><button class="pri" id="pubgo">${px("open")}</button>`:`<button class="ib" id="pubx" aria-label="${px("close")}">${icn("x")}</button><b>${t("profile")}</b><span></span>`}</div>`;
   const kn=!cc&&(typeof EXC!=="undefined"?(EXC.list||[]).find(x=>x.handle===h):null);const knH=kn?`<div class="card pfh hc pubhd"><span class="avw duo dp"><span class="av big">${avIn(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(kn.photo||"")?kn.photo:"",kn.name||kn.handle,icn("user"))}</span></span><b class="pfn">${E(kn.name||kn.handle)}</b><div class="pfm"><span>&lrm;@${E(kn.handle)}</span>${kn.genre?`<span>${E(kn.genre)}</span>`:""}</div></div>`:"";el.innerHTML=`<div class="pvin">${top}<div id="pubbody">${cc?"":(knH||`<p class="mut pubmsg">${px("loading")}</p>`)}</div></div>`;
   el._sy=window.scrollY||0;document.body.appendChild(el);el.classList.add("in");document.documentElement.classList.add("pubopen");
-  const close=()=>{try{window.collabStop&&window.collabStop()}catch(e){}const l=document.getElementById("publ");if(l)l.remove();document.documentElement.classList.remove("pubopen");scrOut(el);if(el._sy!=null)window.scrollTo(0,el._sy)};
+  const close=()=>{try{window.collabStop&&window.collabStop()}catch(e){}const l=document.getElementById("publ");if(l)l.remove();capaSync(el);scrOut(el);if(el._sy!=null)window.scrollTo(0,el._sy)};
   const x=el.querySelector("#pubx");if(x)x.onclick=close;
   const go=el.querySelector("#pubgo");if(go)go.onclick=()=>{try{history.replaceState(null,"",BASE)}catch(e){}close()};
   const body=el.querySelector("#pubbody"),nf=()=>{if(el.isConnected)body.innerHTML=`<p class="mut pubmsg">${px("notFound")}</p>`};
@@ -9450,7 +9458,7 @@ function openEditor(mode){
   <button class="pri cxgo" id="cxgo">${icn("send")}${cx(CH?"chPub":"pub")}</button><p class="mut" id="cxmsg" aria-live="polite"></p>`:`<p class="mut pubmsg">${cx("noBeat")}</p>`}</div>`;
   el._sy=window.scrollY||0;document.body.appendChild(el);el.classList.add("in");document.documentElement.classList.add("pubopen");
   let pv=null;const stopPv=()=>{if(pv){try{pv.src.stop()}catch(e){}try{pv.ac.close()}catch(e){}pv=null;const b=el.querySelector("#cxpv");if(b)b.innerHTML=icn("play")+cx("prev")}};
-  const close=()=>{stopPv();stopRec();if(st.vurl)URL.revokeObjectURL(st.vurl);document.documentElement.classList.remove("pubopen");scrOut(el);if(el._sy!=null)window.scrollTo(0,el._sy)};
+  const close=()=>{stopPv();stopRec();if(st.vurl)URL.revokeObjectURL(st.vurl);capaSync(el);scrOut(el);if(el._sy!=null)window.scrollTo(0,el._sy)};
   el.querySelector("#cxx").onclick=close;if(!songs.length)return;
   const $e=q=>el.querySelector(q),m=x=>{$e("#cxmsg").textContent=x||""};
   const beatId=()=>{const s=S.songs.find(x=>x.id===st.sid);return (s.beats||[]).find(b=>b&&S.lib.some(l=>l.id===b))};
@@ -10058,7 +10066,7 @@ async function openEntry(j){
   <button class="pri cxgo" id="rtgo">${icn("send")}${sx("send")}</button><p class="mut" id="rtm" aria-live="polite"></p>${RT.mine?`<div class="rtq"><button class="pill dgr" id="rtq">${icn("x")}<span class="q2"><i>${sx("rtQ")}</i><i>${sx("sure")}</i></span></button><p class="mut">${sx("rtQd")}</p></div>`:""}</div>`;
   el._sy=window.scrollY||0;document.body.appendChild(el);el.classList.add("in");document.documentElement.classList.add("pubopen");
   try{window.cxBind&&window.cxBind(el)}catch(e){}
-  const close=()=>{try{window.collabStop&&window.collabStop()}catch(e){}document.documentElement.classList.remove("pubopen");scrOut(el);if(el._sy!=null)window.scrollTo(0,el._sy)};
+  const close=()=>{try{window.collabStop&&window.collabStop()}catch(e){}capaSync(el);scrOut(el);if(el._sy!=null)window.scrollTo(0,el._sy)};
   el.querySelector("#rtx").onclick=close;txGuarda(el.querySelector("#rtly"),"reto:"+ch.id,el.querySelector("#rtm"));txGuarda(el.querySelector("#rttl"),"retot:"+ch.id);
   if(rfSi())rfCarga().then(()=>{if(el.isConnected)rfEdita(el,ch.id)},()=>{});
   if(!(S.artist||{}).pub&&!el.querySelector("#rtm").textContent)el.querySelector("#rtm").textContent=sx("needPub");
@@ -10344,7 +10352,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.getElem
       else if(o.id==="drw"){V.drawer=false;drawerUI()}
       else if(o.id==="tbub")tbClose();
       else if(o.classList.contains("fpanel"))A.fp();
-      else{const b=o.querySelector(".nbx,.xovx,#expx,#chx,#publx,#cxx,#rtx,.ovh .ib,#vupl,.pubtop .ib,.exhd .ib");if(b)b.click();else if(!o.classList.contains("ovc"))o.remove()}
+      else{const b=o.querySelector("#expx")||o.querySelector(".nbx,.xovx,#chx,#publx,#cxx,#rtx,.ovh .ib,#vupl,.pubtop .ib,.exhd .ib");if(b)b.click();else if(!o.classList.contains("ovc"))o.remove()}
       return true}
     if(document.getElementById("wel"))return clk(["#wsk"],()=>{try{sqWelOff()}catch(e){}return true});
     if(document.getElementById("wn"))return clk(["#wnx"]);
@@ -10376,7 +10384,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.getElem
     if(e.touches.length!==1)return;
     const t=e.touches[0],el=e.target,rtl=document.documentElement.dir==="rtl",d=rtl?innerWidth-t.clientX:t.clientX;
     if(d>EDGE||!el||!el.closest||el.closest("#lkb,#wel"))return;
-    if(d>16&&(el.closest("canvas,input[type=range],[role=slider]")||hscroll(el)))return;
+    if(d>16&&(el.closest("canvas,input[type=range],[role=slider]")&&!el.closest(".cmt")||hscroll(el)))return;
     g={id:t.identifier,x0:t.clientX,y0:t.clientY,rtl,on:false,el,s:[{x:0,t:e.timeStamp}]};
   },{capture:true,passive:true});
   addEventListener("touchmove",e=>{
@@ -10738,7 +10746,7 @@ async function openChain(id){
   const el=document.createElement("div");el.id="chv";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");if((S.lang|0)===3)el.dir="rtl";
   el.innerHTML=`<div class="pvin"><div class="pubtop"><button class="ib" id="chx" aria-label="${E(ix("closeReq"))}">${I("back","flip")}</button><b>${htt("cadena")}</b><span></span></div><div id="chb"><p class="mut pubmsg">${ix("loading")}</p></div></div>`;
   el._sy=window.scrollY||0;document.body.appendChild(el);el.classList.add("in");document.documentElement.classList.add("pubopen");
-  const close=()=>{if(!document.getElementById("pubv")&&!document.getElementById("expv"))document.documentElement.classList.remove("pubopen");scrOut(el);if(el._sy!=null)window.scrollTo(0,el._sy)};
+  const close=()=>{capaSync(el);scrOut(el);if(el._sy!=null)window.scrollTo(0,el._sy)};
   el.querySelector("#chx").onclick=close;
   const b=el.querySelector("#chb");let cf=null;
   const draw=async()=>{
@@ -10882,7 +10890,7 @@ const br=v=>E(v||"").replace(/\n/g,"<br>");
 const ov=(id,title,z)=>{const old=document.getElementById(id);if(old)old.remove();const el=document.createElement("div");el.id=id;el.className="xov";if(old)el.style.animation="none";el.style.zIndex=z;el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");if((S.lang|0)===3)el.dir="rtl";
   el.innerHTML=`<div class="pvin"><div class="pubtop"><button type="button" class="ib xovx" style="visibility:visible" aria-label="${E(typeof t==="function"?t("back"):"Volver")}">${I("back","flip")}</button><b class="ext">${E(title)}</b><span style="width:40px"></span></div><div class="xovb"></div></div>`;
   el._sy=window.scrollY||0;document.body.appendChild(el);el.classList.add("in");document.documentElement.classList.add("pubopen");
-  let closed=false;const close=()=>{if(closed)return;closed=true;scrOut(el);if(!document.querySelector("#pubv:not([inert]),#expv,#chv:not([inert]),.xov:not([inert])"))document.documentElement.classList.remove("pubopen")};
+  let closed=false;const close=()=>{if(closed)return;closed=true;scrOut(el);capaSync(el)};
   el.querySelector(".xovx").onclick=close;return {el,body:el.querySelector(".xovb"),close}};
 const AU={a:null,id:null};
 const auOn=id=>!!(AU.a&&AU.id===id&&!AU.a.paused);
@@ -11467,6 +11475,7 @@ function navBack(){
   dbackClose();
   const back=V.name===s.name&&V.name==="settings";
   Object.assign(V,{name:s.name,sset:s.sset,aacc:s.aacc,lf:s.lf,stats:s.stats,learn:s.learn,tools:s.tools,alf:s.alf,prev:s.prev,menu:false,cf:"",drawer:false});
+  if(s.name==="song"&&s.id)V.id=s.id;
   V.sdir="back";
   V.dfrom=NAV.length>0;
   render();
@@ -11477,6 +11486,10 @@ function navBack(){
   return true;
 }
 window.navBack=navBack;
+/* saltos que nacen en Explorar o en otra pantalla completa: se apunta de dónde se sale para que «atrás» devuelva allí */
+window.navIr=f=>{const s=snap(),n=NAV.slice();s.id=V.id;const x=f();if(V.name==="song"||V.name===s.name&&expAb()===s.exp&&(V.sset||null)===s.sset)return x;NAV.length=0;NAV.push(...n,s);if(NAV.length>30)NAV.shift();navSync();return x};
+addEventListener("load",()=>{["exgopb","apgo","appub","escgo","colabopen","tonover"].forEach(k=>{const f=A[k];if(f)A[k]=function(...a){return navIr(()=>f.apply(this,a))}});
+  const o=window.ixOpenNotice;if(o)window.ixOpenNotice=n=>navIr(()=>o(n));const g=window.adGo;if(g)window.adGo=adGo=ad=>navIr(()=>g(ad))});
 {const d0=A.dgo;A.dgo=(id,v,b)=>{if(expAb()){if(v==="explore"){V.drawer=false;drawerUI();return}navPush();const x=document.getElementById("expx");if(x)x.click()}else navPush();const s=NAV[NAV.length-1];if(s)s.drawer=true;d0(id,v,b);V.dfrom=true;dbackUI()}}
 {const s0=A.scat;A.scat=(id,v,b)=>{navPush();s0(id,v,b);navSync()}}
 {const s0=A.sback;A.sback=(id,v,b)=>{if(!navBack())s0(id,v,b)}}
@@ -13549,7 +13562,7 @@ async function pcNotice(n){
 try{
   window.pcAbre=(id,k)=>pcNotice({ref_id:id,kind:"pc_"+k});
   const _kt=window.ixKindTxt;if(_kt)window.ixKindTxt=k=>{const kk=String(k||"");return kk.startsWith("pc_")?pct("k_"+kk.slice(3)):_kt(k)};
-  const _n2=window.ix2Notice;if(_n2)window.ix2Notice=n=>{if(n&&String(n.kind||"").startsWith("pc_")){pcNotice(n);return}_n2(n)};
+  const _n2=window.ix2Notice;if(_n2)window.ix2Notice=n=>{if(n&&String(n.kind||"").startsWith("pc_")){pcNotice(n);return true}return _n2(n)};
 }catch(e){}
 try{const _bk=A.back;if(_bk)A.back=(...a)=>{PC.flushAll();return _bk(...a)}}catch(e){}
 addEventListener("pagehide",()=>PC.flushAll());
@@ -14022,7 +14035,7 @@ function evOpenCountry(){
     </div></div>`;
   document.body.appendChild(el);el.classList.add("in");
   document.documentElement.classList.add("pubopen");
-  const close=()=>{scrOut(el);if(!document.getElementById("expv")||document.getElementById("expv").hidden)document.documentElement.classList.remove("pubopen")};
+  const close=()=>{scrOut(el);capaSync(el)};
   el.querySelector("#evcx").onclick=close;
   el.querySelector("#evcsave").onclick=async()=>{
     const p=el.querySelector("#evcpais").value;
@@ -14297,8 +14310,7 @@ function evOverlay(id,html){
 }
 function evCloseOverlay(el){
   if(el)scrOut(el);
-  const exp=document.getElementById("expv");
-  if(!document.querySelector(".evpage:not([inert])")&&(!exp||exp.hidden))document.documentElement.classList.remove("pubopen");
+  capaSync(el);
 }
 async function evBlockedIds(){
   try{
