@@ -52,5 +52,18 @@
             "source": "/:t(reto|duelo|evento)/:id([0-9a-fA-F-]{36})",
             "destination": "/api/enlace?t=:t&id=:id"
         }
+    ],
+    "redirects": [
+        {
+            "source": "/:p(@.*|reto.*|duelo.*|evento.*|privacidad\\.html|que-es-lyricist\\.html)",
+            "has": [
+                {
+                    "type": "host",
+                    "value": "lyricist-go74.vercel.app"
+                }
+            ],
+            "destination": "https://lyricist.es/:p",
+            "permanent": false
+        }
     ]
 }

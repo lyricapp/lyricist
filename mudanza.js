@@ -1,4 +1,4 @@
-/* Mudanza: solo se carga en la dirección antigua (lyricapp.github.io). Espera a que las letras y los beats de este móvil
+/* Mudanza: solo se carga en las direcciones antiguas (lyricapp.github.io y lyricist-go74.vercel.app). Espera a que las letras y los beats de este móvil
    estén guardados en la cuenta (audSync, en index.html) y entonces pasa solo a lyricist.es. Quien la abre desde un icono instalado ve cómo poner el nuevo, porque el móvil no
    deja cambiar la dirección de un icono ya puesto. Nunca borra nada de aquí. */
 (function(){
@@ -29,6 +29,8 @@ const N="https://lyricist.es/",T={
  re:["Reintentar","Try again","重试","إعادة المحاولة","Coba lagi","Réessayer"],
  x:["Ahora no","Not now","暂不","ليس الآن","Nanti saja","Pas maintenant"]};
 const li=()=>{const i=(typeof S!=="undefined"&&S&&S.lang)|0;return i>=0&&i<6?i:0},x=k=>T[k][li()];
+/* el enlace con el que se llegó (un reto, un perfil…) viaja también; nunca una llave de sesión */
+const cola=/access_token|[?&#]code=|error=/.test(location.search+location.hash)?"":location.search+location.hash;
 const algo=()=>!!S&&((S.songs||[]).some(s=>(s.takes||[]).length||(s.sheets||[]).some(h=>String(h.text||"").trim()))||(S.lib||[]).length);
 /* ¿Hay en este móvil datos de alguna cuenta o de un visitante? */
 const restos=()=>{try{return Object.keys(localStorage).some(k=>{if(k.indexOf("cuaderno-v2")!==0||/:antes-sync$/.test(k))return false;const d=JSON.parse(localStorage.getItem(k)||"null");return!!d&&((d.lib||[]).length||(d.songs||[]).some(s=>(s.takes||[]).length||(s.sheets||[]).some(h=>String(h.text||"").trim())))})}catch(e){return true}};
@@ -62,9 +64,9 @@ const pinta=m=>{const M=window.lyricMud||{},n=M.faltan||0,to=M.total||0,le=alDia
   el.dir=li()===3?"rtl":"ltr";const guia=m==="ok"&&icono,fin=m==="ok";
   const be=to||n?`<div><span>${x("l2")}</span><b>${n?x("de").replace("{a}",Math.max(0,to-n)).replace("{b}",Math.max(to,n)):x(M.hecho&&M.ok?"g2":m==="no"?"pe":"gu")}</b></div>`:"";
   const lis=`<div class="lis" aria-live="polite"><div><span>${x("l1")}</span><b>${le?x("g1"):x(m==="no"?"pe":"gu")}</b></div>${be}${m==="no"?"":`<div><span>lyricist.es</span><i>${x("au")}</i></div>`}</div>`;
-  el.innerHTML=`<div><h2 id="mudt">${x(guia?"ni":"t")}</h2><p${m==="no"?' class="al"':""} aria-live="polite">${x(guia?"ns":fin?"ok":m)}</p>${guia?`<ol>${paso(ios?DB.sh:DB.me,x(ios?"a1":"b1"),x(ios?"a2":"b2"))}${paso(`<span class="fi">${DB.ad}${x("c0")}</span>`,x("c1"),x("c2"))}${paso(`<span class="pa"><span>${IM}</span><span class="vi">${IM}</span></span>`,x("d1"),x("d2"))}</ol>`:via(fin?1:m==="s"?(to?Math.max(.12,.9*(to-n)/to):.4):.12)+(m==="g"?"":lis)}<div class="pi">${fin?`<a class="p" href="${N}"${guia?' target="_blank" rel="noopener"':""}>${x("go")}</a>`:m==="no"?`<button class="p" type="button">${x("re")}</button>`:""}${fin&&!guia?"":`<button class="x" type="button">${x("x")}</button>`}</div></div>`;
+  el.innerHTML=`<div><h2 id="mudt">${x(guia?"ni":"t")}</h2><p${m==="no"?' class="al"':""} aria-live="polite">${x(guia?"ns":fin?"ok":m)}</p>${guia?`<ol>${paso(ios?DB.sh:DB.me,x(ios?"a1":"b1"),x(ios?"a2":"b2"))}${paso(`<span class="fi">${DB.ad}${x("c0")}</span>`,x("c1"),x("c2"))}${paso(`<span class="pa"><span>${IM}</span><span class="vi">${IM}</span></span>`,x("d1"),x("d2"))}</ol>`:via(fin?1:m==="s"?(to?Math.max(.12,.9*(to-n)/to):.4):.12)+(m==="g"?"":lis)}<div class="pi">${fin?`<a class="p" href="${N+cola.replace(/&/g,"&amp;").replace(/"/g,"%22").replace(/</g,"%3C")}"${guia?' target="_blank" rel="noopener"':""}>${x("go")}</a>`:m==="no"?`<button class="p" type="button">${x("re")}</button>`:""}${fin&&!guia?"":`<button class="x" type="button">${x("x")}</button>`}</div></div>`;
   /* pasa solo, y vuelve a mirar justo antes: si algo ha dejado de estar guardado, no salta */
-  clearTimeout(salto);if(fin&&!icono)salto=setTimeout(()=>{if(!fuera&&listo())location.replace(N);else modo=""},1600)};
+  clearTimeout(salto);if(fin&&!icono)salto=setTimeout(()=>{if(!fuera&&listo())location.replace(N+cola);else modo=""},1600)};
 const mira=()=>{
   const g=document.getElementById("gate");if(g&&!g.classList.contains("gone")&&!conCuenta())return;
   if(!conCuenta()){if(algo())pinta("g");return}
