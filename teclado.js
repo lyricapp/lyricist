@@ -997,8 +997,6 @@ function hook(){
   }else if(dock&&!dock.hidden&&!(target&&document.contains(target)&&isField(target))){
     showDock(false);
   }
-  var accs=document.querySelectorAll("details.acc[open]");
-  if(accs.length>1&&!document.body._accTidy){document.body._accTidy=1;accs.forEach(function(d,i){if(i>0)d.removeAttribute("open")})}
   armAll(document);
   if(dock&&!dock.hidden&&target&&!document.contains(target))showDock(false);
 }

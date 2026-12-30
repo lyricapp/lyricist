@@ -6787,7 +6787,6 @@ async function apLoadDuels(){
     V.apDuels=open.length;V.apDuelId=open.length?open[0].id:null;
   }catch(e){V.apDuels=-1;V.apDuelId=null}
   V.apDuelBusy=false;
-  if(V.learn&&V.name==="web"&&scrollY<8&&!V.apOpen&&!V.apGrp)render();
 }
 function apCardHTML(c,open,ini){
   const x=apTxt(c),seen=!!apSeen()[c.id];
@@ -12181,7 +12180,7 @@ function pcTrackSec(s){
 window.pcInviteBtn=s=>(pcSigned()&&!GUEST&&!LST())?`<button class="pill" data-a="pcxinv" data-id="${s.id}">${ic("send")}${pct("invite")}</button>`:"";
 window.pcCard=()=>{
   if(!pcSigned()||GUEST)return"";
-  if(!PC.loaded&&!PC._p&&!(PC.mal&&Date.now()-PC.mal<1e4))PC.load().then(()=>{if((V.name==="web"||V.name==="artist")&&!V.modal)render()});
+  if(!PC.loaded&&!PC._p&&!(PC.mal&&Date.now()-PC.mal<1e4))PC.load().then(()=>{if((V.name==="web"&&!V.learn&&!V.stats&&!V.tools||V.name==="artist")&&!V.modal)render()});
   const inv=PC.inv||[],rows=(PC.rows||[]).filter(x=>x._pc.status==="pending"||x._pc.status==="active");
   const invH=inv.map(i=>`<div class="pcrow"><span class="pcav">${avIn(pcOkPh(i.owner_photo)?i.owner_photo:"",i.owner_name||i.owner_handle,ic("user"))}</span><span class="sm1"><b>${esc(i.title||t("untitled"))}</b><span class="mut">&lrm;@${esc(i.owner_handle)} ${pct("invFrom")}</span><span class="pcpq">${pct("pt_"+(i.permiso||"escribe"))}</span>${i.gente&&i.gente.length?`<span class="mut">${pct("with")} ${esc(pcLista(i.gente.map(x=>"@"+x)))}</span>`:""}</span><span class="pcacts">${pcTrackBtn(i.id,i.track_path,i.track_name,!!i.agreement_at)}<button class="pill sm pri2" data-a="pcxacc" data-id="${i.id}"${i.agreement_at?"":" disabled"}>${pct("accept")}</button><button class="pill sm" data-a="pcxdec" data-id="${i.id}">${pct("decline")}</button></span>${pcAgreeHTML(i.id,i.agreement_at)}</div>`).join("");
   const rowH=rows.map(s=>{
@@ -12423,7 +12422,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)PC.flushAll
 setInterval(()=>PC.mira(),1e4);
 {let u="",n=0,z=0;setInterval(()=>{if(!pcSigned()||!UID||UID===PC._uid){n=z=0;return}if(u!==UID){u=UID;n=z=0}
   if(!navigator.onLine||Date.now()<z||(PC._p&&PC._pu===UID&&Date.now()-PC._pt<25000))return;
-  z=Date.now()+Math.min(6e4,3000*2**n++);PC.load(true).then(()=>{if(V.name==="web"&&!V.modal)render()})},3000)}
+  z=Date.now()+Math.min(6e4,3000*2**n++);PC.load(true).then(()=>{if(V.name==="web"&&!V.learn&&!V.stats&&!V.tools&&!V.modal)render()})},3000)}
 setTimeout(()=>PC.load(),1200);
 
 Object.assign(D,{
