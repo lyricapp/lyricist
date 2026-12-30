@@ -1887,7 +1887,7 @@ const pideUna=(u,o)=>{
   if(typeof u!=='string'||o.signal||url.indexOf(SUPABASE_URL+'/rest/v1/')!==0)return fetch(u,o);
   const k=url+'\n'+[...new Headers(o.headers)].join('\n'),a=enCamino.get(k);
   if(a&&Date.now()-a.t<2500)return a.p.then(r=>r.clone());
-  const x={t:Date.now(),p:fetch(u,o)},fin=()=>{if(enCamino.get(k)===x)enCamino.delete(k)};enCamino.set(k,x);
+  const ac=new AbortController(),tope=setTimeout(()=>ac.abort(new TypeError("Failed to fetch")),25e3),x={t:Date.now(),p:fetch(u,Object.assign({},o,{signal:ac.signal})).finally(()=>clearTimeout(tope))},fin=()=>{if(enCamino.get(k)===x)enCamino.delete(k)};enCamino.set(k,x);
   return x.p.then(r=>{fin();return r.clone()},e=>{fin();throw e});
 };
 const sb=window.supabase&&window.supabase.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true},global:{fetch:pideUna}}):null;
