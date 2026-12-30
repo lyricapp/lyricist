@@ -130,7 +130,7 @@ window.primNom=()=>apto()?x("t"):"";
 let esp=0;window.primEspera=()=>esp>0;
 const w0=welEnd;welEnd=function(done){const v=!!WLC;w0.apply(this,arguments);if(!v||!done||S.songs.length)return;clearInterval(esp);let n=0;
  esp=setInterval(()=>{const fin=()=>{clearInterval(esp);esp=0};if(++n>400||S.songs.length||LST())return fin();
-  if(!GUEST&&!S.acctType||document.querySelector("#wel,#tch,#tour,.ovc.in")||V.modal||V.name!=="home")return;fin();if(apto())A.prim()},300)};
+  if(!GUEST&&!S.acctType||document.querySelector("#wel,#tch,#tour,.ovc.in")||V.modal||V.name!=="home")return;fin();if(apto()&&!(window.enlaceVuelve&&enlaceVuelve()))A.prim()},300)};
 
 /* ---------- panel del recuento, solo para la cuenta del dueño ---------- */
 const Q={

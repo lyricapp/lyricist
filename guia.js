@@ -11,7 +11,7 @@ const piece=()=>{const b=document.querySelector("#player .lqp");return b&&!$i("p
 let G=null,tm=0;
 const pend=()=>{const h=H(),r=[];if(!h.gp&&piece())r.push("up","dn");if(!h.gb)r.push("bk");return r};
 /* sin nada más en escena: ni bienvenida, ni avisos, ni hojas, ni teclado, ni un dedo en la pantalla */
-const libre=()=>{const g=$i("gate"),c=document.body.classList;return !document.hidden&&(!g||g.classList.contains("gone"))&&!$i("splash")&&introState==="done"&&!sqOn&&!SQ.length&&!sqTourOn&&!sqNotices().some(n=>n.p<5)&&!tBusy()&&!document.querySelector(".ovc.in")&&
+const libre=()=>{const g=$i("gate"),c=document.body.classList;return !document.hidden&&!(window.enlaceVuelve&&enlaceVuelve())&&(!g||g.classList.contains("gone"))&&!$i("splash")&&introState==="done"&&!sqOn&&!SQ.length&&!sqTourOn&&!sqNotices().some(n=>n.p<5)&&!tBusy()&&!document.querySelector(".ovc.in")&&
   V.name!=="song"&&!V.modal&&!V.drawer&&!V.menu&&!TL.on&&!["nonav","lqmv","lqdrag","kbo","lkb-on","lkb-field"].some(k=>c.contains(k))&&!document.querySelector(".xov.in,.xov:not([hidden]),#pubv,#publ,#nbp,.fpanel")&&
   (GUEST||!window.__syncReady||__syncReady())};
 const place=()=>{if(!G)return;const k=G.q[G.i],b=piece(),f=G.f,top=b?b.getBoundingClientRect().top:$i("bar").getBoundingClientRect().top;

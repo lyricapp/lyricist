@@ -7895,8 +7895,8 @@ const BASE=location.origin+location.pathname;
 const linkOf=(h,q)=>/(^|\.)lyricist\.es$/.test(location.hostname)?location.origin+"/@"+encodeURIComponent(h)+(q?"?"+q:""):BASE+"?a="+encodeURIComponent(h)+(q?"&"+q:"");
 /* una canción publicada: el mismo enlace, con la canción detrás. Se abre con su letra y su reproductor */
 const songLink=(h,id)=>/(^|\.)lyricist\.es$/.test(location.hostname)?linkOf(h)+"/"+encodeURIComponent(id):linkOf(h,"c="+encodeURIComponent(id));
-/* enlaces con tarjeta de los retos y los duelos (api/enlace.js) */
-window.enlaceDe=(k,id)=>/(^|\.)lyricist\.es$/.test(location.hostname)?location.origin+"/"+k+"/"+id:BASE+"#n="+(k==="reto"?"reto":"duel:"+id);
+/* enlaces con tarjeta de los retos, los duelos y los eventos (api/enlace.js) */
+window.enlaceDe=(k,id)=>/(^|\.)lyricist\.es$/.test(location.hostname)?location.origin+"/"+k+"/"+id:BASE+"#n="+(k==="reto"?"reto":(k==="evento"?"ev:":"duel:")+id);
 window.enlaceSh=(k,id,ti)=>comparteL(enlaceDe(k,id),ti);
 const songShare=(h,id,ti)=>comparteL(songLink(h,id),ti);
 const comparteL=async(l,ti)=>{try{if(navigator.share){await navigator.share({title:ti||"Lyricist",url:l});return}}catch(e){if(e&&e.name==="AbortError")return}try{await navigator.clipboard.writeText(l);toast(px("copied"))}catch(e){toast(l)}};
@@ -12539,8 +12539,9 @@ window.pushPubDiff=(P0,nue,habia)=>{try{
 function pushRoute(){
   const m=(location.hash||"").match(/^#n=([a-z]+)(?::([^:]+))?(?::([^:]+))?$/);if(!m)return;
   const k=m[1],a=m[2]?decodeURIComponent(m[2]):null;
-  const gate=document.getElementById("gate"),libre=k==="reto"||k==="duel"&&a;
+  const gate=document.getElementById("gate"),libre=k==="reto"||(k==="duel"||k==="ev")&&a;
   if(gate&&!gate.classList.contains("gone")&&!(libre&&gate.classList.contains("show-login"))){setTimeout(pushRoute,libre?200:600);return}
+  if(libre&&gate&&!gate.classList.contains("gone"))try{sessionStorage.setItem(VK,JSON.stringify({h:m[0],t:Date.now()}));vuelve()}catch(e){}
   try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
   const goArtist=()=>{try{A.tab(null,"artist")}catch(e){}};
   setTimeout(()=>{try{
@@ -12562,6 +12563,14 @@ function pushRoute(){
     else goArtist();
   }catch(e){}},500);
 }
+/* quien llegó por un enlace sin haber entrado vuelve a lo que vino a ver en cuanto entra, también si pasó por Google.
+   Espera a que acaben la bienvenida y las guías; caduca a la media hora y solo pasa una vez */
+const VK="lyricist-vuelve",pend=()=>{try{const v=JSON.parse(sessionStorage.getItem(VK));return v&&Date.now()-v.t<18e5?v:null}catch(e){return null}};
+let vt=0;window.enlaceVuelve=()=>!!pend();
+function vuelve(){let q=0;clearInterval(vt);vt=setInterval(()=>{const v=pend(),g=document.getElementById("gate");if(!v){clearInterval(vt);try{sessionStorage.removeItem(VK)}catch(e){}return}
+  if(g&&!g.classList.contains("gone")||typeof WLC!=="undefined"&&WLC||document.querySelector("#wel,#tch,#tour,#splash,.ovc.in")||V.modal||window.primEspera&&primEspera()||typeof sqBusy==="function"&&sqBusy()){q=0;return}
+  if(++q<4)return;clearInterval(vt);try{sessionStorage.removeItem(VK)}catch(e){}if(GUEST||pSigned()){location.hash=v.h}},700)}
+if(pend())vuelve();
 addEventListener("hashchange",pushRoute);
 setTimeout(pushRoute,1200);})();
 </script>
@@ -14246,7 +14255,7 @@ async function evOpenEvent(idOrRow){
     <div class="evticketwrap">${evTicketHTML(ev)}<p class="evnotice">${E(notice)}</p></div></div>`);
   el.querySelector("#evback").onclick=()=>evCloseOverlay(el);
   el.querySelector("#evshare").onclick=async()=>{
-    const url="https://lyricist.es/#n=ev:"+ev.id;
+    const url=enlaceDe("evento",ev.id);
     try{if(navigator.share){await navigator.share({title:String(ev.titulo||"Lyricist"),url});return}}catch(e){if(e&&e.name==="AbortError")return}
     try{await navigator.clipboard.writeText(url);msgOk(evx("copied"))}catch(e){msg(url)}
   };
