@@ -2060,7 +2060,7 @@ ctop:"Arriba|Top|顶部|أعلى|Atas",cmid:"Centro|Center|居中|وسط|Tengah"
 badimg:"No se pudo abrir la imagen.|Could not open the image.|无法打开图片。|تعذّر فتح الصورة.|Tidak bisa membuka gambar.",rolePh:"Rol (ej. Compositor)|Role (e.g. Composer)|角色（如：作曲人）|الدور (مثل: ملحّن)|Peran (mis. Komposer)",
 cfail:"No se pudo crear la imagen.|Could not create the image.|无法生成图片。|تعذّر إنشاء الصورة.|Tidak bisa membuat gambar.",
 savedCovers:"Tus portadas guardadas|Your saved covers|已保存的封面|أغلفتك المحفوظة|Sampul tersimpan",
-cedit:"Editar portada|Edit cover|编辑封面|تعديل الغلاف|Edit sampul|Modifier la pochette",cchange:"Cambiar imagen|Change image|更换图片|تغيير الصورة|Ganti gambar|Changer l’image",
+cvAll:"Los 12 formatos|All 12 formats|全部 12 种格式|كل الصيغ الـ12|Semua 12 format|Les 12 formats",cvAllH:"Toca uno para ajustarlo.|Tap one to adjust it.|点按一个即可调整。|المس صيغة لضبطها.|Ketuk salah satu untuk mengaturnya.|Touche-en un pour l’ajuster.",cvSave:"Guardar los 12|Save all 12|保存全部 12 张|حفظ الـ12|Simpan semua 12|Enregistrer les 12",cvPrep:"Preparando {n} de 12|Preparing {n} of 12|正在准备 {n}/12|جارٍ تجهيز {n} من 12|Menyiapkan {n} dari 12|Préparation {n} sur 12",cvReady:"Listas. Toca para guardar|Ready. Tap to save|已就绪，点按保存|جاهزة. المس للحفظ|Siap. Ketuk untuk menyimpan|Prêtes. Touche pour enregistrer",cedit:"Editar portada|Edit cover|编辑封面|تعديل الغلاف|Edit sampul|Modifier la pochette",cchange:"Cambiar imagen|Change image|更换图片|تغيير الصورة|Ganti gambar|Changer l’image",
 cdelI:"Quitar imagen|Remove image|移除图片|إزالة الصورة|Hapus gambar|Retirer l’image",cchg:"Imagen cambiada|Image changed|图片已更换|تم تغيير الصورة|Gambar diganti|Image changée",cgone:"Imagen quitada|Image removed|图片已移除|أُزيلت الصورة|Gambar dihapus|Image retirée",
 cframe:"Encuadre|Framing|构图|التأطير|Bingkai|Cadrage",ctext:"Texto|Text|文字|النص|Teks|Texte",csaveT:"Guardar|Save|保存|حفظ|Simpan|Enregistrer",csize:"Tamaño|Size|大小|الحجم|Ukuran|Taille",
 ccen:"Centrar|Center|居中|توسيط|Tengahkan|Centrer",csafe:"Zona segura|Safe area|安全区域|المنطقة الآمنة|Area aman|Zone sûre",callf:"Usar en todos|Use on all|应用到全部|تطبيق على الكل|Pakai di semua|Appliquer à tous",
@@ -6319,12 +6319,12 @@ function cmock(pr){
   if(pr.k==="kPost")return `<div class="cmk phone"><div class="pvrow"><span class="pvav"${av}></span><b>${an}</b></div>${art()}</div>`;
   return `<div class="cmk disc">${art(`<span class="pvplayb covl">${ic("play")}</span>`)}<div class="cmcap">${cap}</div></div>`;
 }
-const cdim=x=>(x.k&&x.p.indexOf(t(x.k))<0?t(x.k)+" · ":"")+x.w+" × "+x.h+" px";
+const cdim=x=>(x.k&&x.p.indexOf(t(x.k))<0?t(x.k)+" · ":"")+"\u2066"+x.w+" × "+x.h+" px\u2069";/* las medidas se leen igual en árabe */
 function cpaint(box,pr,max){const cv=box&&box.querySelector(".cvl");if(!cv)return;const w=cv.parentNode.clientWidth;if(!w)return;
   drawCover(cv,Math.min(1,w*Math.min(devicePixelRatio||1,max||2)/pr.w),false,pr)}
 /* ---- carrusel: al deslizar solo se mueven capas; no se pinta ni se mide nada ---- */
 let CA=null,cqT=0;
-function cinv(){CVV++;if(CA)CA.queue()}
+function cinv(){CVV++;if(CA)CA.queue();if(CMO)CMO.queue()}
 function cdraw(){cinv();if(CE)CE.draw()}
 function cGo(id,smooth){if(!CA)return;const i=PRE.findIndex(x=>x.id===id);if(i>=0)CA.go(i,smooth)}
 function caBind(){
@@ -6378,17 +6378,59 @@ function cpalette(){if(cpal||!cimg)return cpal||[];const c=document.createElemen
   for(let i=0;i<d.length;i+=4){const k=(d[i]>>5)+","+(d[i+1]>>5)+","+(d[i+2]>>5),o=m.get(k)||[0,0,0,0];o[0]+=d[i];o[1]+=d[i+1];o[2]+=d[i+2];o[3]++;m.set(k,o)}
   const out=[];[...m.values()].sort((a,b)=>b[3]-a[3]).forEach(o=>{const q=[0,1,2].map(i=>Math.round(o[i]/o[3]));if(out.length<4&&out.every(p=>Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])>58))out.push(q)});
   return cpal=out.map(q=>"#"+q.map(v=>v.toString(16).padStart(2,"0")).join(""))}
+/* ---- los doce formatos a la vez: filas de la misma altura, cada lámina en su proporción real ---- */
+let CMO=null;
+const MOR=[[["album","sc"],["ig1","ig45","story"],["ytt","xp"],["ytb","fb"],["xh","sph"],["scb"]],[["album","sc","ig1","ig45","story"],["ytt","xp","ytb"],["xh","sph"],["fb","scb"]]];
+function cmosaic(){
+  if(CMO||CE||!cimg)return;
+  const O=ov("cvmos",t("cvAll"),10001),el=O.el,ca=document.createElement("div");ca.className="cmz";ca.setAttribute("role","group");ca.setAttribute("aria-label",t("platformPreview"));
+  O.body.innerHTML=`<p class="mut cmzh">${t("cvAllH")}</p>`;O.body.appendChild(ca);
+  O.body.insertAdjacentHTML("beforeend",`<button type="button" class="pri up cmzs" data-a="cvall">${ic("dock")}<span aria-live="polite">${t("cvSave")}</span></button>`);
+  const cards=PRE.map(x=>{const b=document.createElement("div");b.tabIndex=0;b.setAttribute("role","button");b.className="cmt";b.dataset.a="cved";b.dataset.v=x.id;b.style.flexGrow=(x.w/x.h).toFixed(4);b.setAttribute("aria-label",`${x.p}, ${cdim(x)}. ${t("cedit")}`);
+    b.innerHTML=`<span class="cart" style="aspect-ratio:${x.w}/${x.h}"><canvas class="cvl"></canvas></span><span class="cmtn"><b>${esc(x.p)}${x.w/x.h>1.7&&x.k&&!/\d/.test(x.p)?" · "+t(x.k):""}</b><small><bdi dir="ltr">${x.w} × ${x.h}</bdi></small></span>`;return b});
+  let wide=null,tm=0;
+  const lay=()=>{const w=ca.clientWidth;if(!w)return;const g=w>=600?1:0;if(g===wide)return;wide=g;ca.replaceChildren(...MOR[g].map(r=>{const d=document.createElement("div");d.className="cmr";d.append(...r.map(id=>cards[PRE.findIndex(p=>p.id===id)]));return d}))};
+  const queue=()=>{clearTimeout(tm);const step=()=>{if(CMO!==me||!ca.isConnected)return;const i=cards.findIndex(c=>c._v!==CVV);if(i<0)return;me.fill(i);tm=setTimeout(step,16)};tm=setTimeout(step,0)};
+  const me=CMO={ca,cards,queue,go(){},fill:i=>{const c=cards[i];cpaint(c,PRE[i],2);c._v=CVV}};
+  ca.addEventListener("keydown",e=>{const c=e.target.closest(".cmt");if(c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();copen(c.dataset.v)}});
+  lay();queue();
+  let w0=ca.clientWidth;const ro=new ResizeObserver(()=>{if(!el.isConnected){ro.disconnect();return}const w=ca.clientWidth;if(!w||w===w0)return;w0=w;lay();cards.forEach(c=>c._v=-1);queue()});ro.observe(ca);
+  const mo=new MutationObserver(()=>{if(el.isConnected)return;mo.disconnect();ro.disconnect();clearTimeout(tm);if(CMO===me)CMO=null});mo.observe(document.body,{childList:true});
+}
+/* Guardar los doce: de uno en uno, para no llenar la memoria. En iPhone salen juntos a Compartir; en lo demás, en un ZIP. */
+let cvLs=null;
+async function cvAll(btn){
+  const nm=btn.querySelector("span"),ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const suelta=(blob,name)=>{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
+  const zip=async L=>{const F=[];for(const f of L)F.push({n:f.name,d:new Uint8Array(await f.arrayBuffer())});suelta(zipMake(F),"lyricist-"+t("covers").toLowerCase()+".zip")};
+  const da=async L=>{let si=false;try{si=ios&&!!navigator.canShare&&navigator.canShare({files:L})}catch(e){}
+    if(!si){await zip(L);return true}
+    try{await navigator.share({files:L});return true}catch(e){if(e&&e.name==="AbortError")return true;if(e&&e.name==="NotAllowedError")return false;await zip(L);return true}};
+  if(cbusy)return;cbusy=true;btn.setAttribute("aria-busy","true");
+  const off=document.createElement("canvas");let full=null,listo=false;
+  try{
+    let L=cvLs&&cvLs.v===CVV&&cvLs.f===C.fmt+C.q?cvLs.L:null;cvLs=null;
+    if(!L){L=[];const o=await aget("cover-img").catch(()=>null);if(o&&o.ab)full=await cdec(cblob(o),4000).catch(()=>null);await cfuEsp();
+      for(const pr of PRE){if(!btn.isConnected)return;nm.textContent=t("cvPrep").replace("{n}",L.length+1);await new Promise(r=>setTimeout(r,0));L.push(await cfile(off,pr,full))}}
+    if(!btn.isConnected)return;
+    /* preparar tarda, y el iPhone solo deja compartir justo después de un toque: si ya pasó, se pide otro */
+    if(!await da(L)){cvLs={v:CVV,f:C.fmt+C.q,L};listo=true}
+  }catch(e){msgErr(t("cfail"))}
+  finally{if(full)full.width=full.height=0;off.width=off.height=0;cbusy=false;btn.removeAttribute("aria-busy");nm.textContent=t(listo?"cvReady":"cvSave")}
+}
 /* ---- exportar: aquí sí se usa la imagen original ---- */
 let cbusy=false;
+async function cfile(off,pr,full){
+  drawCover(off,1,false,pr,full||cimg);const type=C.fmt==="jpg"?"image/jpeg":"image/png",blob=await new Promise(r=>off.toBlob(r,type,C.q));if(!blob)throw new Error("img");
+  return new File([blob],"lyricist-"+pr.id+"-"+pr.w+"x"+pr.h+"."+C.fmt,{type});
+}
 async function exportCover(){
   if(cbusy)return;cbusy=true;const pr=pre(),b=document.querySelector('[data-a="cexp"]'),off=document.createElement("canvas");if(b){b.disabled=true;b.setAttribute("aria-busy","true")}
   try{
     let full=null;if(cimg){const o=await aget("cover-img").catch(()=>null);if(o&&o.ab)full=await cdec(cblob(o),4000).catch(()=>null)}
-    await cfuEsp();drawCover(off,1,false,pr,full||cimg);if(full)full.width=full.height=0;
-    const type=C.fmt==="jpg"?"image/jpeg":"image/png",blob=await new Promise(r=>off.toBlob(r,type,C.q));if(!blob){msgErr(t("cfail"));return}
-    const name="lyricist-"+pr.id+"-"+pr.w+"x"+pr.h+"."+C.fmt,file=new File([blob],name,{type});
+    await cfuEsp();const file=await cfile(off,pr,full);if(full)full.width=full.height=0;
     try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e&&e.name==="AbortError")return}
-    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
   }catch(e){msgErr(t("cfail"))}finally{off.width=off.height=0;cbusy=false;if(b){b.disabled=false;b.removeAttribute("aria-busy")}}
 }
 /* ---- editor: la tarjeta tocada crece hasta casi su tamaño real ---- */
@@ -6414,8 +6456,8 @@ function cpanel(tab){
 const CZ0=.2,CZ1=6,czv=z=>z<=1?50*(z-CZ0)/(1-CZ0):50+50*Math.log(z)/Math.log(CZ1),cvz=v=>v<=50?CZ0+(1-CZ0)*v/50:Math.exp((v-50)/50*Math.log(CZ1));
 function cclamp(f,W,H){if(!cimg)return;const [sw,sh]=cdims(cimg,f),s=(f.fit==="cover"?Math.max(W/sw,H/sh):Math.min(W/sw,H/sh))*f.z,mx=Math.abs(sw*s-W)/2/W,my=Math.abs(sh*s-H)/2/H;f.x=Math.max(-mx,Math.min(mx,f.x));f.y=Math.max(-my,Math.min(my,f.y))}
 function copen(id){
-  if(CE||!CA)return;const pr=PRE.find(x=>x.id===id);if(!pr)return;const i=PRE.indexOf(pr),card=CA.cards[i];
-  if(card._v!==CVV)CA.fill(i);C.pre=id;csave();
+  if(CE||!CA)return;const pr=PRE.find(x=>x.id===id);if(!pr)return;const HO=CMO&&CMO.ca.isConnected?CMO:CA,i=PRE.indexOf(pr),card=HO.cards[i];
+  if(card._v!==CVV)HO.fill(i);C.pre=id;csave();
   const from=card.querySelector(".cart").getBoundingClientRect(),root=document.documentElement;
   const O=ov("cved",pr.p,10002),el=O.el;el.classList.add("cvmove");root.classList.add("cvsee");card.style.visibility="hidden";
   const top=el.querySelector(".pubtop"),x=top.querySelector(".xovx");
@@ -6469,12 +6511,12 @@ function copen(id){
   fly(from,false).then(()=>{if(!done){el.classList.remove("cvmove");root.classList.remove("cvsee")}});
   x.onclick=()=>{if(done)return;done=true;let c=null,end=false;
     /* pase lo que pase, la página queda libre y sin restos del editor */
-    const fin=()=>{if(end)return;end=true;card.style.visibility="";root.classList.remove("cvsee");el.style.animation="none";try{O.close()}catch(e){}el.remove();if(!document.querySelector("#pubv,#publ,#cxed,#rted,#chv:not([hidden]),#expv:not([hidden]),.xov"))root.classList.remove("pubopen");if(CA&&CA.ca.isConnected){CA.queue();if(c)c.focus({preventScroll:true})}csave()};
+    const fin=()=>{if(end)return;end=true;card.style.visibility="";root.classList.remove("cvsee");el.style.animation="none";try{O.close()}catch(e){}el.remove();if(!document.querySelector("#pubv,#publ,#cxed,#rted,#chv:not([hidden]),#expv:not([hidden]),.xov"))root.classList.remove("pubopen");if(CA&&CA.ca.isConnected)CA.queue();if(HO.ca.isConnected){HO.queue();if(c)c.focus({preventScroll:true})}csave()};
     setTimeout(fin,700);
     try{
       me.commit();clearTimeout(csT);csT=0;const a=document.activeElement;if(a&&el.contains(a))a.blur();if(window.lyricKb&&lyricKb.hide)lyricKb.hide();ro.disconnect();kmo.disconnect();if(window.visualViewport)visualViewport.removeEventListener("resize",kb);CE=null;cancelAnimationFrame(raf);CVV++;
       root.classList.add("cvsee");el.classList.add("cvmove","cvout");el.style.pointerEvents="none";
-      if(CA&&CA.ca.isConnected){const j=PRE.findIndex(q=>q.id===pr.id);CA.go(j,false);CA.fill(j);c=CA.cards[j]}
+      {const j=PRE.findIndex(q=>q.id===pr.id);if(CA&&CA.ca.isConnected)CA.go(j,false);if(HO.ca.isConnected){HO.fill(j);c=HO.cards[j]}}
       card.style.visibility=c===card?"hidden":"";
       (c?fly(c.querySelector(".cart").getBoundingClientRect(),true):Promise.resolve()).then(fin,fin);
     }catch(e){CE=null;fin()}};
@@ -6485,7 +6527,7 @@ function cin(x){const k=x.dataset.i.slice(2);
 /* cada mando cambia lo suyo: ni la página ni el carrusel se vuelven a crear */
 const cact=fn=>{fn(cfr(C.pre));if(CE){CE.fix();CE.tab();CE.draw();CE.commit()}else{csave();cinv()}};
 function cbarUI(){const b=document.querySelector(".ccta");if(b)b.innerHTML=cbarH();const ca=document.querySelector(".cca");if(ca)ca.classList.toggle("noimg",!cimg)}
-const cbarH=()=>cimg?`<button type="button" class="pri" data-a="cved">${ic("pencil")}${t("cedit")}</button><label class="pill">${ic("image")}${t("cchange")}<input type="file" accept="image/*" data-c="newcover" hidden></label>`
+const cbarH=()=>cimg?`<button type="button" class="pri" data-a="cved">${ic("pencil")}${t("cedit")}</button><label class="pill">${ic("image")}${t("cchange")}<input type="file" accept="image/*" data-c="newcover" hidden></label><button type="button" class="pill cmzb" data-a="cvmos">${ic("mosaic")}${t("cvAll")}</button>`
   :`<label class="pri">${ic("image")}${t("cimg")}<input type="file" accept="image/*" data-c="newcover" hidden></label>`;
 function coversV(){
   $("#app").innerHTML=head("covers")+`<div class="cca${cimg?"":" noimg"}" role="group" aria-label="${t("platformPreview")}">${PRE.map(x=>`<div class="csl" data-a="cved" data-v="${x.id}" role="button" tabindex="0" aria-label="${esc(x.p)}, ${cdim(x)}. ${t("cedit")}">${cmock(x)}</div>`).join("")}</div>
@@ -6725,6 +6767,7 @@ location.reload()},
   play1:(id,v)=>{if(V.modal){V.modal=false;render()}return tpGo("l:"+v)},cardplay:(id,v)=>tpGo(v),
   ldel:(id,v)=>{const l=S.lib.find(x=>x.id===v);if(!l)return;const links=[];S.songs.forEach(s=>s.beats.forEach((b,i)=>{if(b===v)links.push([s.id,i])}));S.lib=S.lib.filter(x=>x.id!==v);S.songs.forEach(s=>s.beats=s.beats.map(b=>b===v?null:b));if(S.last===v)S.last=null;if(curId===v){pause();curId=null;buf=null;peaks=[]}const e=toTrash("audio",l,{links});save();render();msg(t("movedTrash"),()=>restoreTrash(e.id))},
   cved:(id,v)=>copen(v||C.pre),
+  cvmos:()=>cmosaic(),cvall:()=>{const b=document.querySelector("#cvmos .cmzs");if(b)cvAll(b)},
   cvt:(id,v)=>{if(CE)CE.tab(v)},
   cundo:()=>{if(CE)CE.step(true)},credo:()=>{if(CE)CE.step(false)},
   cfit:(id,v)=>cact(f=>{f.fit=v;f.z=1;f.x=f.y=0}),
