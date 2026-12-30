@@ -23,6 +23,7 @@ const json = (obj: unknown, status = 200) =>
 
 const SOMEONE = ["Alguien", "Someone", "有人", "شخص ما", "Seseorang", "Quelqu'un", "Qualcuno"];
 const TXT: Record<string, string[]> = {
+  pro_si: ["Ya tienes Pro. Tu carné te espera en Lyricist.", "You now have Pro. Your card is waiting in Lyricist.", "你已拥有 Pro，会员卡在 Lyricist 等你。", "لديك برو الآن. بطاقتك تنتظرك في Lyricist.", "Kini kamu punya Pro. Kartumu menunggu di Lyricist.", "Tu as maintenant Pro. Ta carte t’attend dans Lyricist.", "Ora hai Pro. La tua tessera ti aspetta in Lyricist."],
   duel: ["{n} te reta a un duelo: «{r}»", "{n} challenged you to a duel: “{r}”", "{n} 向你发起对决:「{r}」", "{n} يتحداك في مبارزة: «{r}»", "{n} menantangmu duel: “{r}”", "{n} te défie en duel : « {r} »", "{n} ti sfida a un duello: «{r}»"],
   duelacc: ["{n} aceptó tu duelo «{r}». ¡A escribir!", "{n} accepted your duel “{r}”. Time to write!", "{n} 接受了你的对决「{r}」,开始写吧!", "{n} قبل مبارزتك «{r}». حان وقت الكتابة!", "{n} menerima duelmu “{r}”. Saatnya menulis!", "{n} a accepté ton duel « {r} ». À tes couplets !", "{n} ha accettato il tuo duello «{r}». Si scrive!"],
   duelbars: ["{n} escribió sus barras en «{r}»", "{n} dropped their bars in “{r}”", "{n} 在「{r}」中写下了歌词", "{n} كتب أبياته في «{r}»", "{n} menulis baitnya di “{r}”", "{n} a écrit ses couplets dans « {r} »", "{n} ha scritto le sue barre in «{r}»"],
@@ -131,6 +132,10 @@ async function row(table: string, cols: string, filters: Record<string, string>)
 
 async function verify(kind: string, sender: string, to: string | null, refId: string | null): Promise<string | null> {
   switch (kind) {
+    case "pro_si": {
+      if (!to || sender !== "3bc4c63b-08a4-4867-b89d-1e4f5282556e") return null;
+      return await exists("notices", { user_id: to, kind: "pro_si", from_user: sender }) ? "" : null;
+    }
     case "duel": {
       if (!to || !refId) return null;
       const d = await row("duels", "title", { id: refId, challenger: sender, opponent: to });
