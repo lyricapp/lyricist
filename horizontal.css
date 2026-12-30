@@ -13,7 +13,9 @@ html:root:root[data-theme] body:not(#_a):not(#_b) #bar .nav{pointer-events:auto;
  display:grid;grid-template-columns:100%;grid-template-rows:repeat(5,minmax(0,1fr));gap:0;align-items:center}
 html:root:root[data-theme] body:not(#_a):not(#_b) #bar .nav .nb1{width:100%;height:100%;min-height:0;justify-content:center;gap:2px;padding:0!important}
 html:root:root[data-theme] body:not(#_a):not(#_b) #bar .nav .nb1 span{font-size:.64rem;max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-html:root:root[data-theme] body:not(#_a):not(#_b) #bar#bar .nav .nlit{bottom:var(--lb,0px)}
+/* de pie, los botones van uno sobre otro: la luz se apaga antes de llegar al de arriba y al de abajo */
+#bar#bar .nav .nlit{--celda:linear-gradient(180deg,transparent 41px,#000 55px,#000 92px,transparent 110px)}
+html:root:root[data-theme] body:not(#_a):not(#_b) #bar#bar .nav .nlit::before{bottom:var(--lb,0px)}
 html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) #bar .barmenu .menu{position:fixed;bottom:auto;top:50%;left:auto;right:auto;inset-inline-start:calc(var(--hzL) + 4px);transform:none;translate:0 -50%;animation:hzm .3s cubic-bezier(.22,.7,.2,1) both!important;margin:0;pointer-events:auto;max-height:calc(100dvh - 16px);overflow-y:auto}
 #bar .barmenu .scr{pointer-events:auto}
 @keyframes hzm{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){#bar .barmenu .menu{animation:none!important}}
