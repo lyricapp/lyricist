@@ -17,9 +17,11 @@ const P={
  no:["No se ha podido mirar ahora.","Couldn’t check right now.","暂时无法查看。","تعذّر الفحص الآن.","Belum bisa diperiksa sekarang.","Vérification impossible pour l’instant.","Ora non è stato possibile controllare."],
  vac:["Aún no hay nada en la nube.","Nothing in the cloud yet.","云端还没有内容。","لا شيء في السحابة بعد.","Belum ada apa-apa di cloud.","Rien dans le cloud pour l’instant.","Ancora niente nel cloud."],
  av:["Has usado el {n} % de tu espacio en la nube.","You’ve used {n}% of your cloud space.","你已使用 {n}% 的云端空间。","استخدمت {n}% من مساحتك في السحابة.","Kamu sudah memakai {n}% ruang cloud.","Tu as utilisé {n} % de ton espace cloud.","Hai usato il {n} % del tuo spazio nel cloud."],
+ q:["Te quedan {a}","{a} left","还剩 {a}","بقي لك {a}","Sisa {a}","Il te reste {a}","Ti restano {a}"],
+ mm:["Ver más","Show more","显示更多","عرض المزيد","Lihat lainnya","Voir plus","Mostra altro"],
  ver:["Ver","See","查看","عرض","Lihat","Voir","Vedi"]};
 const x=(k,o)=>{const l=S.lang|0;let q=P[k][l>=0&&l<7?l:0];for(const n in o||{})q=q.replace("{"+n+"}",o[n]);return q};
-const E={d:null,t:0,u:"",job:null,mal:false,cf:"",de:""};
+const E={n:40,d:null,t:0,u:"",job:null,mal:false,cf:"",de:""};
 const quien=()=>!GUEST&&typeof UID!=="undefined"&&UID||"";
 const peso=b=>{const m=b/1048576,g=m/1024,u=S.lang===5?["Go","Mo"]:["GB","MB"],n=(v,d)=>v.toLocaleString(["es","en","zh","ar-u-nu-latn","id","fr","it"][S.lang|0]||"es",{maximumFractionDigits:d});return`\u2066${g>=1?n(g,1)+" "+u[0]:n(m<10&&m>0?Math.max(.1,m):m,m<10?1:0)+" "+u[1]}\u2069`};
 const parte=()=>E.d&&E.d.tope?Math.min(1,E.d.usado/E.d.tope):0;
@@ -48,13 +50,14 @@ window.IDM=window.IDM||{};
 IDM.esp=m=>{const o=m.querySelector(".espv"),y=o?o.scrollTop:0,y2=o?o.parentNode.scrollTop:0,R=E.d?reparte():null;
  const cu=!R?`<p class="mut">${E.mal?x("no"):"…"}</p>`:!R.L.length&&!R.T.length&&!R.pub&&!R.otr?`<p class="mut">${x("vac")}</p>`:
  (R.T.length?`<section><h4>${x("pap")}</h4><p class="mut hn">${x("papD")}</p>${R.T.map(q=>linea("trash",q.it.data.title||q.it.data.name,"",q.b,`<button class="${E.cf===q.it.id?"pill on":"ib"}" data-a="espx" data-v="${q.it.id}" aria-label="${x("fin")}">${E.cf===q.it.id?x("seg"):ic("x")}</button>`)).join("")}</section>`:"")
- +(R.L.length?`<section><h4>${x("mas")}</h4>${R.L.slice(0,40).map(q=>linea(q.i,q.t,q.s,q.b,`<button class="ib" data-a="espq" data-v="${q.n}" aria-label="${t("del")}">${ic("trash")}</button>`)).join("")}</section>`:"")
+ +(R.L.length?`<section><h4>${x("mas")}</h4>${R.L.slice(0,E.n).map(q=>linea(q.i,q.t,q.s,q.b,`<button class="ib" data-a="espq" data-v="${q.n}" aria-label="${t("del")}">${ic("trash")}</button>`)).join("")}${R.L.length>E.n?`<button class="pill espm" data-a="espm"><span>${x("mm")}</span></button>`:""}</section>`:"")
  +(R.pub||R.otr?`<section>${R.pub?linea("globe",x("pub"),"",R.pub):""}${R.otr?linea("image",x("otr"),"",R.otr):""}</section>`:"");
- m.innerHTML=`<div class="sheet esps" aria-label="${x("h")}"><div class="row zkt">${E.de==="t"?`<button class="ib" data-a="espat" aria-label="${t("back")}">${ic("back","flip")}</button>`:""}<b class="sm1">${x("h")}</b><button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div><div class="espc"><b class="espg">${cifra()}</b>${barra()}<p class="mut hn">${x(parte()>=1?"lleno":parte()>=.8?"casi":"d")}</p></div><div class="espv">${cu}</div></div>`;
+ m.innerHTML=`<div class="sheet esps" aria-label="${x("h")}"><div class="row zkt">${E.de==="t"?`<button class="ib" data-a="espat" aria-label="${t("back")}">${ic("back","flip")}</button>`:""}<b class="sm1">${x("h")}</b><button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div><div class="espc"><div class="espt"><b class="espg">${cifra()}</b>${E.d&&E.d.elite?`<span class="espe">Elite</span>`:""}</div>${barra()}<p class="mut hn">${parte()>=.8?x(parte()>=1?"lleno":"casi"):(E.d&&E.d.elite&&E.d.tope?x("q",{a:peso(E.d.tope-E.d.usado)})+". ":"")+x("d")}</p></div><div class="espv">${cu}</div></div>`;
  if(y)m.querySelector(".espv").scrollTop=y;if(y2)m.querySelector(".esps").scrollTop=y2};
 const luego=()=>{clearTimeout(E.w);E.w=setTimeout(()=>mira(true),1600)};
 Object.assign(A,{
- esp:(id,v)=>{if(V.modal!=="esp")E.de=v==="t"||V.modal==="takes"?"t":"";E.cf="";V.modal="esp";modal();mira(true)},
+ esp:(id,v)=>{if(V.modal!=="esp")E.de=v==="t"||V.modal==="takes"?"t":"";E.cf="";E.n=40;V.modal="esp";modal();mira(true)},
+ espm:()=>{E.n+=60;modal()},
  espat:()=>{V.modal="takes";V.tkt="t";modal()},
  espq:(id,v)=>{if(v.startsWith("take-")){const i=v.slice(5),s=S.songs.find(s=>(s.takes||[]).some(k=>k.id===i));if(!s)return;const n=s.takes.findIndex(k=>k.id===i);if(TK.pid===i||TK.pb)stopTake();try{mqQuita(i)}catch(e){}const e=toTrash("take",s.takes.splice(n,1)[0],{songId:s.id,idx:n});s.updated=Date.now();save();msg(t("movedTrash"),()=>{restoreTrash(e.id);if(V.modal==="esp")modal()})}
   else A.ldel(null,v);if(V.modal==="esp")modal()},
