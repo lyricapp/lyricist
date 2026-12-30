@@ -80,7 +80,7 @@ const beatOk=s=>s.beats.some(Boolean);
 window.cabHoja=hoja;
 window.cabNueva=(id,bucle)=>{C.nu=id;C.sel=null;C.op=false;if(C.ini!=null&&TK.wb&&buf&&C.ini<dur())try{seekTo(C.ini)}catch(e){}C.ini=null;V.tkt=bucle?"t":"g"};
 Object.assign(A,{
- takes:()=>{V.tkt="g";C.nu=null;C.op=false;V.modal="takes";modal()},
+ takes:()=>{V.tkt=window.mesaTab?mesaTab():"g";C.nu=null;C.op=false;V.modal="takes";modal()},
  tktab:(id,v)=>{if(TK.rec||TK.cd)return;V.tkt=v;modal();const q=document.querySelector("#modal .sheet");if(q)q.scrollTop=0},
  cbop:()=>{C.op=C.op!==true;modal()},
  cbpas:(id,v)=>{datos(true).n=+v;touch();modal()},
