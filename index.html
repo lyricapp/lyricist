@@ -8379,9 +8379,11 @@ const ghost=(msg,act)=>`<div class="exg"><p>${E(msg)}</p>${act||""}</div>`;
 const exRow=(k,list,empty,extra,act)=>{const n=list&&list.length||0;return `<section class="exs" data-k="${k}"><div class="exh"><h3>${ex(k)}</h3>${n?`<span class="pcnt">${n}</span>`:""}</div>${extra||""}${n?`<div class="exr">${list.slice(0,16).map(card).join("")}</div>`:empty?ghost(empty,act):""}</section>`};
 const myInfl=()=>String((S.artist||{}).infl||"").split(",").map(nrm).filter(Boolean);
 function simScore(a,b){let s=0;if(a.genre&&b.genre&&nrm(a.genre)===nrm(b.genre))s+=2;const ia=(Array.isArray(a.influences)?a.influences:a.inflArr||[]).map(nrm),ib=(Array.isArray(b.influences)?b.influences:[]).map(nrm);ia.forEach(x=>{if(x&&ib.includes(x))s+=3});return s}
+/* hora redondeada a 10 min: la dirección no cambia en cada consulta y el navegador no repite el permiso previo (OPTIONS) */
+window.h10=()=>new Date(Math.floor(Date.now()/6e5)*6e5).toISOString();
 async function expExtra(){
   if(EXC.col&&Date.now()-EXC.xt<120000)return{col:EXC.col,rt:EXC.rt};
-  const c=cli(),nowI=new Date().toISOString();let colIds=new Set(),rtIds=null;
+  const c=cli(),nowI=h10();let colIds=new Set(),rtIds=null;
   try{const [r1,r2]=await Promise.all([c.from("collabs").select("user_id").gt("expires_at",nowI).limit(200),c.from("challenges").select("id").lte("starts_at",nowI).gte("ends_at",nowI).limit(3)]);
     (r1.data||[]).forEach(x=>colIds.add(x.user_id));
     const ch=(r2.data||[]).map(x=>x.id);if(ch.length){const r3=await c.from("challenge_entries").select("user_id").in("challenge_id",ch).limit(300);rtIds=new Set((r3.data||[]).map(x=>x.user_id))}}catch(e){}
@@ -9174,7 +9176,7 @@ let joiT=0;
 async function checkJoins(){
   if(!signed()||!cli()||!navigator.onLine||!(S.artist||{}).pub)return;joiT=Date.now();
   let seen=0;try{seen=+localStorage.getItem(SEENK())||0}catch(e){}
-  try{const c=cli();const mine=await c.from("collabs").select("id,title").eq("user_id",UID).gt("expires_at",new Date().toISOString());const ids=(mine.data||[]).map(x=>x.id);if(!ids.length)return;
+  try{const c=cli();const mine=await c.from("collabs").select("id,title").eq("user_id",UID).gt("expires_at",h10());const ids=(mine.data||[]).map(x=>x.id);if(!ids.length)return;
     const j=await c.from("collab_joins").select("name,handle,collab_id,created_at").in("collab_id",ids).gt("created_at",new Date(seen||0).toISOString()).order("created_at",{ascending:true});
     const nw=j.data||[];if(!nw.length)return;
     try{localStorage.setItem(SEENK(),String(Date.parse(nw[nw.length-1].created_at)))}catch(e){}
@@ -9345,7 +9347,10 @@ beat:["Beat del reto","Challenge beat","挑战节拍","إيقاع التحدي",
 join:["Participar","Take part","参加","شارك","Ikut","Participer"],edit:["Editar mi versión","Edit my version","编辑我的版本","تعديل نسختي","Ubah versiku","Modifier ma version"],
 mine:["Tu versión","Your version","你的版本","نسختك","Versimu","Ta version"],
 vers:["Versiones","Versions","版本","النسخ","Versi","Versions"],noVers:["Todavía no hay versiones. ¡Sé el primero!","No versions yet. Be the first!","还没有版本，快来第一个！","لا توجد نسخ بعد. كن الأول!","Belum ada versi. Jadilah yang pertama!","Pas encore de versions. Sois le premier !"],
-newCh:["Crear reto","Create challenge","创建挑战","إنشاء تحدٍّ","Buat tantangan","Créer un défi"],endNow:["Terminar reto","End challenge","结束挑战","إنهاء التحدي","Akhiri tantangan","Terminer le défi"],sure:["¿Seguro? Toca otra vez","Sure? Tap again","确定吗？再点一次","متأكد؟ المس مرة أخرى","Yakin? Ketuk lagi","Sûr ? Touche encore"],
+newCh:["Crear reto","Create challenge","创建挑战","إنشاء تحدٍّ","Buat tantangan","Créer un défi"],rtQ:["Retirar mi participación","Withdraw my entry","撤回我的参赛作品","سحب مشاركتي","Tarik karyaku","Retirer ma participation"],
+rtQd:["Se borra tu versión del reto y su trofeo. Puedes volver a participar hasta que cierre.","Your version and its trophy are removed. You can enter again until it closes.","将删除你的参赛版本及其奖杯。截止前可以再次参加。","ستُحذف نسختك من التحدي وكأسها. يمكنك المشاركة مجددًا حتى الإغلاق.","Versimu dan trofinya dihapus. Kamu bisa ikut lagi sampai ditutup.","Ta version et son trophée sont supprimés. Tu peux participer à nouveau jusqu’à la clôture."],
+rtQok:["Participación retirada","Entry withdrawn","已撤回参赛作品","تم سحب المشاركة","Karya ditarik","Participation retirée"],
+endNow:["Terminar reto","End challenge","结束挑战","إنهاء التحدي","Akhiri tantangan","Terminer le défi"],sure:["¿Seguro? Toca otra vez","Sure? Tap again","确定吗？再点一次","متأكد؟ المس مرة أخرى","Yakin? Ketuk lagi","Sûr ? Touche encore"],
 from:["Partir de una canción","Start from a song","从歌曲开始","ابدأ من أغنية","Mulai dari lagu","Partir d’une chanson"],blank:["Escribir aquí","Write here","在这里写","اكتب هنا","Tulis di sini","Écrire ici"],
 title:["Título","Title","标题","العنوان","Judul","Titre"],lyr:["Tu letra","Your lyrics","你的歌词","كلماتك","Liriknya","Tes paroles"],
 send:["Enviar mi versión","Submit my version","提交我的版本","إرسال نسختي","Kirim versiku","Envoyer ma version"],sent:["Versión enviada","Version submitted","版本已提交","تم إرسال النسخة","Versi terkirim","Version envoyée"],
@@ -9401,7 +9406,7 @@ async function loadCM(){
     if(ids.length){const since=new Date(Date.now()-30*864e5).toISOString();
       const [pr,a,b,d]=await Promise.all([c.from("profiles").select("user_id,handle,name,updated_at,genre").in("user_id",ids).eq("is_public",true).then(async r=>{const l=bien(r);await fotosDe(l);return l}),
         c.from("public_songs").select("user_id,title,cover,updated_at").in("user_id",ids).gt("updated_at",since).order("updated_at",{ascending:false}).limit(30),
-        c.from("collabs").select("user_id,title,created_at").in("user_id",ids).gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(20),
+        c.from("collabs").select("user_id,title,created_at").in("user_id",ids).gt("expires_at",h10()).order("created_at",{ascending:false}).limit(20),
         c.from("challenge_entries").select("user_id,title,updated_at").in("user_id",ids).gt("updated_at",since).order("updated_at",{ascending:false}).limit(20)]);profs=pr;
       const P=Object.fromEntries(profs.map(p=>[p.user_id,p]));
       bien(a).forEach(x=>feed.push({k:"pubSong",u:x.user_id,t:x.title,d:x.updated_at,img:x.cover}));
@@ -9798,7 +9803,7 @@ async function openEntry(j){
   <div class="card">${songs.length?`<label class="fl">${sx("from")}<select id="rtsrc"><option value="">${sx("blank")}</option>${songs.map(s=>`<option value="${E(s.id)}">${E(s.title||t("untitled"))}</option>`).join("")}</select></label>`:""}
   <label class="fl">${sx("title")}<input id="rttl" maxlength="120" value="${E(RT.mine?RT.mine.title||"":"")}"></label>
   <label class="fl">${sx("lyr")}<textarea class="nt" id="rtly" maxlength="8000" rows="12">${E(RT.mine?RT.mine.lyrics:"")}</textarea></label></div>
-  <button class="pri cxgo" id="rtgo">${icn("send")}${sx("send")}</button><p class="mut" id="rtm" aria-live="polite"></p></div>`;
+  <button class="pri cxgo" id="rtgo">${icn("send")}${sx("send")}</button><p class="mut" id="rtm" aria-live="polite"></p>${RT.mine?`<div class="rtq"><button class="pill dgr" id="rtq">${icn("x")}<span class="q2"><i>${sx("rtQ")}</i><i>${sx("sure")}</i></span></button><p class="mut">${sx("rtQd")}</p></div>`:""}</div>`;
   el._sy=window.scrollY||0;document.body.appendChild(el);el.classList.add("in");document.documentElement.classList.add("pubopen");
   try{window.cxBind&&window.cxBind(el)}catch(e){}
   const close=()=>{try{window.collabStop&&window.collabStop()}catch(e){}document.documentElement.classList.remove("pubopen");scrOut(el);if(el._sy!=null)window.scrollTo(0,el._sy)};
@@ -9806,6 +9811,15 @@ async function openEntry(j){
   if(rfSi())rfCarga().then(()=>{if(el.isConnected)rfEdita(el,ch.id)},()=>{});
   if(!(S.artist||{}).pub&&!el.querySelector("#rtm").textContent)el.querySelector("#rtm").textContent=sx("needPub");
   const src=el.querySelector("#rtsrc");if(src)src.onchange=()=>{const s=S.songs.find(x=>x.id===src.value);if(!s)return;const sh=(s.sheets||[]).find(x=>(x.type||"lyric")!=="score"&&x.text&&x.text.trim());el.querySelector("#rtly").value=(sh&&sh.text||"").slice(0,8000);if(!el.querySelector("#rttl").value.trim())el.querySelector("#rttl").value=(s.title||"").slice(0,120);["#rtly","#rttl"].forEach(q=>{const x=el.querySelector(q);x._gt&&x._gt()})};
+  const qt=el.querySelector("#rtq");if(qt)qt.onclick=async()=>{const m=el.querySelector("#rtm"),pon=v=>{if(v)qt.dataset.s="1";else delete qt.dataset.s;qt.setAttribute("aria-label",sx(v?"sure":"rtQ"))};
+    if(!qt.dataset.s){pon(1);setTimeout(()=>{if(qt.isConnected&&!qt.disabled)pon(0)},4000);return}
+    if(!navigator.onLine||!cli()){m.textContent=sx("offline");return}
+    const go=el.querySelector("#rtgo");qt.disabled=go.disabled=true;m.textContent="";
+    try{const {error}=await cli().from("challenge_entries").delete().eq("challenge_id",ch.id).eq("user_id",UID);
+      /* sin respuesta: se mira si sigue ahí; si ya no está, se retiró */
+      if(error&&(error.code||await rtMia(ch.id)))throw error;
+      txFin("reto:"+ch.id,"retot:"+ch.id);toast(sx("rtQok"));close();RT.mine=null;RT.loaded=false;loadRT()}
+    catch(e){qt.disabled=go.disabled=false;pon(0);m.textContent=sx("fail")}};
   el.querySelector("#rtgo").onclick=async()=>{const m=el.querySelector("#rtm"),ly=el.querySelector("#rtly").value.trim();if(!ly){m.textContent=sx("empty");return}
     if(!navigator.onLine||!cli()){m.textContent=sx("offline");return}
     const b=el.querySelector("#rtgo");b.disabled=true;
@@ -11233,7 +11247,7 @@ drawerHTML=function(){
   ${li("settings","set","#7d8a99",t("settings"))}${li("acct","user","#d98a3d",t("sAcct"),ACCT&&ACCT.email||"")}${li("data","disk","#c99a3e",t("bkT"))}${li("trash","trash","#8a8078",t("trash"),S.trash.length?String(S.trash.length):"")}
   <p class="dcap">${nx("cHelp")}</p>
   ${li("help","help","#5aa0c8",t("sHelp"))}${li("fb","pencil","#e0a040",t("fbT"))}${window.primNom&&primNom()?li("prim","note","#c98a4a",primNom()):""}${li("tour","star","#e8873c",dxl("tour"))}${li("wel","bulb","#e2896a",dxl("wel"))}
-  <p class="dleg"><b>Lyricist</b> · v${esc(VER)}<br>© ${new Date().getFullYear()} ${esc(OWNER)}<br>Todos los derechos reservados</p></div></div></nav>`;
+  <p class="dleg"><b>Lyricist</b> · v${esc(VER)}<br>© ${new Date().getFullYear()} ${esc(OWNER)}<br>${t("rights")}</p></div></div></nav>`;
 };
 /* las filas se ajustan hasta 44 px, el mínimo táctil de iOS; si aun así no caben, se desplaza la lista (.dsl) dentro de la tarjeta */
 const dFit=c=>{if(!c)return;const z=c.querySelector(".dsl");const k=innerWidth+"|"+innerHeight+"|"+S.fs+"|"+document.documentElement.lang;if(c._k===k){if(z.scrollTop)z.scrollTop=0;return}c._k=k;let h=48;c.style.setProperty("--drh",h+"px");c.style.setProperty("--dcm","12px");
@@ -13704,7 +13718,7 @@ function evCountryOptions(sel){
 async function evHasEvents(pais){
   if(!cli()||!navigator.onLine)return null;
   try{
-    let q=cli().from("eventos").select("id").in("estado",["publicado","cancelado"]).gt("termina_at",new Date().toISOString()).limit(1);
+    let q=cli().from("eventos").select("id").in("estado",["publicado","cancelado"]).gt("termina_at",h10()).limit(1);
     if(pais)q=q.eq("pais",pais);
     const r=await q;if(r.error)return null;
     return !!(r.data&&r.data.length);
