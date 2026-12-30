@@ -72,7 +72,7 @@ Deno.serve(async (req) => {
         await webpush.sendNotification(
           { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
           JSON.stringify({ title: k.t[l], body, url: k.url, tag: "resumen-" + r.tipo }),
-          { TTL: 43200, topic: "resumen-" + r.tipo },
+          { TTL: 43200, topic: ("resumen-" + r.tipo).slice(0, 32).padEnd(32, "-") },
         );
         sent++;
       } catch (e) {

@@ -281,7 +281,7 @@ async function estrena(sender: string): Promise<Response> {
     for (const s of subs) {
       if (!PUSH_ENDPOINT.test(s.endpoint)) continue;
       try {
-        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 259200, topic: "idioma_si-" + cod });
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 259200, topic: ("idioma_si-" + cod).slice(0, 32).padEnd(32, "-") });
         sent++;
       } catch (e) {
         const status = (e as { statusCode?: number }).statusCode;
@@ -418,7 +418,7 @@ Deno.serve(async (req) => {
         await webpush.sendNotification(
           { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
           payload,
-          { TTL: llama ? 45 : 86400, ...(llama ? { urgency: "high" as const } : {}), topic: tag.replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 32) },
+          { TTL: llama ? 45 : 86400, ...(llama ? { urgency: "high" as const } : {}), topic: tag.replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 32).padEnd(32, "-") },
         );
         sent++;
       } catch (e) {
