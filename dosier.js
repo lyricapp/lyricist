@@ -10,11 +10,12 @@ const P={
  fp:["Elegir foto","Choose photo","选择照片","اختر صورة","Pilih foto","Choisir une photo","Scegli foto"],
  fc:["Cambiar foto","Change photo","更换照片","غيّر الصورة","Ganti foto","Changer la photo","Cambia foto"],
  fq:["Quitar foto","Remove photo","移除照片","أزل الصورة","Hapus foto","Retirer la photo","Togli foto"],
- fn:["Sale entera, sin recortar. Si no pones ninguna, saldrá la de tu perfil.","Shown whole, never cropped. If you don’t add one, your profile photo is used.","完整显示，不裁剪。若不添加，将使用主页照片。","تظهر كاملة دون قص. إن لم تضع صورة فستظهر صورة ملفك.","Tampil utuh, tanpa dipotong. Jika kosong, foto profilmu yang dipakai.","Affichée en entier, sans recadrage. Sans photo, celle de ton profil sera utilisée.","Si vede intera, senza ritagli. Se non la metti, compare quella del profilo."],
+ fn:["Ocupa toda la portada. Mejor vertical y con buena luz. Sin foto, la portada lleva tu nombre y el sello de Lyricist.","It fills the whole cover. Best upright and well lit. Without a photo, the cover carries your name and the Lyricist seal.","照片铺满整个封面，建议竖幅且光线好。没有照片时，封面显示你的名字和 Lyricist 印章。","تملأ الغلاف كله. الأفضل عمودية وبإضاءة جيدة. من دون صورة يحمل الغلاف اسمك وختم Lyricist.","Memenuhi seluruh sampul. Sebaiknya vertikal dan terang. Tanpa foto, sampul memuat namamu dan segel Lyricist.","Elle occupe toute la couverture. De préférence verticale et bien éclairée. Sans photo, la couverture porte ton nom et le sceau Lyricist.","Occupa tutta la copertina. Meglio verticale e con buona luce. Senza foto, la copertina porta il tuo nome e il sigillo Lyricist."],
+ nu:["Tu número de artista","Your artist number","你的艺人编号","رقمك الفني","Nomor artismu","Ton numéro d’artiste","Il tuo numero d’artista"],
  b:["Biografía","Biography","简介","السيرة","Biografi","Biographie","Biografia"],
  bp:["Quién eres y qué haces, como se lo contarías a alguien que no te conoce.","Who you are and what you do, as you’d tell someone who doesn’t know you.","像对陌生人介绍那样，说说你是谁、做什么。","من أنت وماذا تقدّم، كما تحكيه لمن لا يعرفك.","Siapa kamu dan apa karyamu, seperti bercerita ke orang yang belum mengenalmu.","Qui tu es et ce que tu fais, comme tu le dirais à quelqu’un qui ne te connaît pas.","Chi sei e cosa fai, come lo diresti a chi non ti conosce."],
  h:["Trayectoria","Highlights","经历","محطات","Perjalanan","Parcours","Percorso"],
- hp:["Uno por línea, hasta 6: conciertos, premios, lanzamientos.","One per line, up to 6: shows, awards, releases.","每行一条，最多 6 条：演出、奖项、发行。","واحد في كل سطر، حتى 6: حفلات وجوائز وإصدارات.","Satu per baris, maksimal 6: konser, penghargaan, rilisan.","Un par ligne, jusqu’à 6 : concerts, prix, sorties.","Uno per riga, fino a 6: concerti, premi, uscite."],
+ hp:["Uno por línea, hasta 4: conciertos, premios, lanzamientos.","One per line, up to 4: shows, awards, releases.","每行一条，最多 4 条：演出、奖项、发行。","واحد في كل سطر، حتى 4: حفلات وجوائز وإصدارات.","Satu per baris, maksimal 4: konser, penghargaan, rilisan.","Un par ligne, jusqu’à 4 : concerts, prix, sorties.","Uno per riga, fino a 4: concerti, premi, uscite."],
  c:["Canciones","Songs","歌曲","الأغاني","Lagu","Chansons","Canzoni"],
  cp:["Hasta 5 de las que tienes publicadas.","Up to 5 of your published songs.","最多选择 5 首已发布的歌曲。","حتى 5 من أغانيك المنشورة.","Maksimal 5 dari lagu yang sudah terbit.","Jusqu’à 5 parmi tes chansons publiées.","Fino a 5 tra quelle pubblicate."],
  c0:["Aún no tienes canciones publicadas.","You haven’t published any songs yet.","你还没有发布歌曲。","لم تنشر أغاني بعد.","Belum ada lagu yang terbit.","Tu n’as pas encore publié de chansons.","Non hai ancora canzoni pubblicate."],
@@ -41,7 +42,7 @@ const LN=["Español","English","中文","العربية","Bahasa Indonesia","Fra
 const li=()=>{const i=S.lang|0;return i>=0&&i<7?i:0},x=k=>P[k][li()];
 const E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const cu=()=>typeof UID!=="undefined"&&UID&&!GUEST?UID:"",elite=()=>!!(window.esPro&&esPro()&&window.lgFounder&&lgFounder());
-const CAMPOS="activo,bio,foto,foto_w,foto_h,hitos,canciones,contacto,correo,tel,wa,idioma";
+const CAMPOS="numero,activo,bio,foto,foto_w,foto_h,hitos,canciones,contacto,correo,tel,wa,idioma";
 let D=null,C=[],du="",blob=null,url="",vieja="",mal=0,tk=0,ocupa=0,hecho=0;
 const nuevo=()=>({activo:false,bio:"",foto:"",foto_w:0,foto_h:0,hitos:[],canciones:[],contacto:"",correo:"",tel:"",wa:false,idioma:li()});
 const caja=()=>document.getElementById("dsrz"),quita=()=>{if(url)URL.revokeObjectURL(url);url="";blob=null};
@@ -52,19 +53,19 @@ const carga=async()=>{const u=cu(),n=++tk;mal=0;if(du!==u){D=null;quita();du=u}i
   C=b.data||[];D=Object.assign(nuevo(),a.data||{});D.canciones=D.canciones.filter(i=>C.some(c=>c.song_id===i));vieja=D.foto;hecho=a.data?1:0}catch(e){if(n!==tk)return;mal=1}pinta()};
 const campo=(k,l,v,o)=>`<label class="fl">${l}<input class="nt" data-dsr="${k}" value="${E(v)}" ${o}></label>`;
 const pie=()=>{const e=document.getElementById("dsrp");if(!e)return;const l=enlace(),pub=!!(S.artist&&S.artist.pub),va=hecho&&D.activo&&l&&pub;
- e.innerHTML=`${D.activo&&!pub?`<p class="dsra">${x("pr")}</p>`:""}<button type="button" class="pri" data-a="dosierg"${ocupa?" disabled":""}>${ocupa?x("gu"):x("g")}</button>${va?`<div class="dsrb"><button type="button" class="pill" data-a="dosierv">${x("v")}</button><button type="button" class="pill" data-a="dosiere">${x("e")}</button></div><p class="dsru"><bdi dir="ltr">${E(l.replace("https://",""))}</bdi></p>`:""}`};
+ e.innerHTML=`${D.activo&&!pub?`<p class="dsra">${x("pr")}</p>`:""}<button type="button" class="pri" data-a="dosierg"${ocupa?" disabled":""}>${ocupa?x("gu"):x("g")}</button>${va?`<div class="dsrb"><button type="button" class="pill" data-a="dosierv">${x("v")}</button><button type="button" class="pill" data-a="dosiere">${x("e")}</button></div><p class="dsru"><bdi dir="ltr">${E(l.replace("https://",""))}</bdi></p>`:""}${D.numero?`<p class="dsru">${x("nu")} <bdi dir="ltr">${String(D.numero).padStart(6,"0").replace(/(...)/,"$1 ")}</bdi></p>`:""}`};
 const retrato=()=>{const e=document.getElementById("dsrf");if(!e)return;const f=verFoto();e.innerHTML=`${f?`<img src="${E(f)}" alt="${x("fo")}">`:""}<div class="dsrb"><button type="button" class="pill" data-a="dosierf">${x(f?"fc":"fp")}</button>${f?`<button type="button" class="pill" data-a="dosierq">${x("fq")}</button>`:""}</div><p class="dsrn">${x("fn")}</p>`};
 const lista=()=>{const e=document.getElementById("dsrc");if(!e)return;e.innerHTML=C.length?C.map(c=>{const i=D.canciones.indexOf(c.song_id);return`<button type="button" class="dsri" data-a="dosierc" data-v="${E(c.song_id)}" aria-pressed="${i>=0}"${i<0&&D.canciones.length>=5?" disabled":""}><bdi>${E(c.title||x("st"))}</bdi><i aria-hidden="true">${i>=0?i+1:""}</i></button>`}).join(""):`<p class="dsrn">${x("c0")}</p>`};
 const pinta=()=>{const m=caja();if(!m)return;if(mal){m.innerHTML=`<div class="dsrw"><p>${x("ec")}</p><button type="button" class="pri" data-a="dosierr">${x("ot")}</button></div>`;return}
  m.innerHTML=`${swR("dosiero","",x("on"),x("od"),D.activo)}
  <h4>${x("fo")}</h4><div id="dsrf"></div>
- <h4><label for="dsrbio">${x("b")}</label></h4><textarea class="nt" id="dsrbio" data-dsr="bio" maxlength="1500" rows="7" dir="auto" placeholder="${E(x("bp"))}">${E(D.bio)}</textarea>
- <h4><label for="dsrhit">${x("h")}</label></h4><textarea class="nt" id="dsrhit" data-dsr="hitos" maxlength="980" rows="5" dir="auto" placeholder="${E(x("hp"))}">${E(D.hitos.join("\n"))}</textarea>
+ <h4><label for="dsrbio">${x("b")}</label></h4><textarea class="nt" id="dsrbio" data-dsr="bio" maxlength="800" rows="7" dir="auto" placeholder="${E(x("bp"))}">${E(D.bio)}</textarea>
+ <h4><label for="dsrhit">${x("h")}</label></h4><textarea class="nt" id="dsrhit" data-dsr="hitos" maxlength="460" rows="4" dir="auto" placeholder="${E(x("hp"))}">${E(D.hitos.join("\n"))}</textarea>
  <h4>${x("c")}</h4><p class="dsrn">${x("cp")}</p><div id="dsrc" role="group" aria-label="${x("c")}"></div>
  <h4>${x("k")}</h4><p class="dsrn">${x("kp")}</p>${campo("contacto",x("kn"),D.contacto,'maxlength="80" dir="auto" autocomplete="off"')}${campo("correo",x("km"),D.correo,'type="email" inputmode="email" maxlength="120" dir="ltr" autocomplete="off" autocapitalize="off"')}${campo("tel",x("kt"),D.tel,'type="tel" inputmode="tel" maxlength="24" dir="ltr" autocomplete="off"')}${swR("dosierw","",x("wa"),"",D.wa)}
  <h4><label for="dsrid">${x("l")}</label></h4><select id="dsrid" data-dsr="idioma">${LN.map((n,i)=>`<option value="${i}"${i===D.idioma?" selected":""}>${n}</option>`).join("")}</select><div id="dsrp"></div>`;retrato();lista();pie()};
 const hoja=m=>{m.innerHTML=`<div class="sheet dsrm"><h3>${x("t")}</h3><p class="dsrs">${x("p")}</p><div id="dsrz"></div></div>`;
- m.querySelector(".dsrm").addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset.dsr;if(!k||!D)return;const v=e.target.value;D[k]=k==="hitos"?v.split("\n").map(s=>s.trim().slice(0,160)).filter(Boolean).slice(0,6):k==="idioma"?+v:v});carga()};
+ m.querySelector(".dsrm").addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset.dsr;if(!k||!D)return;const v=e.target.value;D[k]=k==="hitos"?v.split("\n").map(s=>s.trim().slice(0,110)).filter(Boolean).slice(0,4):k==="idioma"?+v:v});carga()};
 window.IDM=Object.assign(window.IDM||{},{dosier:hoja});
 window.dosierFila=()=>elite()?`<button type="button" class="cfsn0 dsrn0" data-a="dosier"><span><b>${x("t")}</b><small>${x("s")}</small></span><i aria-hidden="true"><i></i></i></button>`:"";
 const talla=async f=>{const u=URL.createObjectURL(f);try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u}),w=im.naturalWidth,h=im.naturalHeight;if(!w||!h)throw 0;
@@ -82,6 +83,6 @@ Object.assign(A,{
  dosierv:()=>{open(enlace(),"_blank","noopener")},
  dosiere:()=>enlaceManda(enlace(),(S.artist.name||"Lyricist")+" · "+x("t")),
  dosierg:async()=>{if(ocupa||!D)return;const m=D.correo.trim(),t=D.tel.trim();if(m&&!/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/.test(m))return msgErr(x("em"));if(t&&!/^\+?[0-9 ().-]{6,23}$/.test(t))return msgErr(x("et"));
-  ocupa=1;pie();let sube="";try{if(blob){sube=await covUp(blob);D.foto=sube}const r=await window.lyricSB.rpc("dosier_pon",{p:D});if(r.error)throw r.error;if(vieja&&vieja!==D.foto)covRm(vieja);vieja=D.foto;if(blob)quita();hecho=1;msgOk(x("ok"))}catch(e){if(sube){covRm(sube);D.foto=vieja}msgErr(x("er"))}
+  ocupa=1;pie();let sube="";try{if(blob){sube=await covUp(blob);D.foto=sube}const r=await window.lyricSB.rpc("dosier_pon",{p:D});if(r.error)throw r.error;D.numero=+r.data||0;if(vieja&&vieja!==D.foto)covRm(vieja);vieja=D.foto;if(blob)quita();hecho=1;msgOk(x("ok"))}catch(e){if(sube){covRm(sube);D.foto=vieja}msgErr(x("er"))}
   ocupa=0;if(caja()){pie();retrato()}}});
 })();
