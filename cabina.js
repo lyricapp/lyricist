@@ -73,7 +73,7 @@ function hoja(m){const s=song();if(!s){V.modal=false;modal();return}
   :`<div class="zkw"><div class="zkl" id="zkl" tabindex="-1">${R.map(q=>q.k==="b"?"<i></i>":q.k==="t"?`<small dir="auto">${esc(q.s)}</small>`:`<button dir="auto" data-a="cblin" data-v="${q.i}">${esc(q.s)}</button>`).join("")}</div></div>
   <p class="mut hn zkh" id="zkh">${C.L.length?x(vivo()?"tap2":"tap"):x("no")}</p>`
   +(k&&!on?oyeFila(k,x("ul"),k.off!=null&&beatOk(s),true):""))
-  +`<div class="zkf">${gbNivel()}<div class="zkb">${on?`<span class="rtm" id="rtm">${TK.rec?fmt((performance.now()-TK.t0)/1000):"0:00"}</span>`:micChip()}${boton()}${on?`<button class="ib mcst" data-a="rec" aria-label="${t("stopRec")}"><i class="sq"></i></button>`:`<button class="ib${C.op===true?" on":""}" data-a="cbop" aria-expanded="${C.op===true}" aria-label="${x("op")}">${ic("eq")}</button>`}</div></div>`}
+  +`<div class="zkf">${gbNivel()}<div class="zkb">${on?`<span class="rtp"><led-t class="rtm" id="rtm" g="27x11">${TK.rec?fmt((performance.now()-TK.t0)/1000):"0:00"}</led-t></span>`:micChip()}${boton()}${on?`<button class="ib mcst" data-a="rec" aria-label="${t("stopRec")}"><i class="sq"></i></button>`:`<button class="ib${C.op===true?" on":""}" data-a="cbop" aria-expanded="${C.op===true}" aria-label="${x("op")}">${ic("eq")}</button>`}</div></div>`}
  else if(T==="m"){const k=ts.find(q=>q.id===TK.pid&&TK.au)||ts.find(q=>q.id===C.nu)||ts.find(q=>q.chosen)||ts[ts.length-1];
   const mz=window.mesaHoja?mesaSeg()+mesaHoja():"";C.mz=mz.includes("mzh");
   h=C.mz?mz:mz+(window.mesaPie&&mesaPie()||(k?oyeFila(k,x("oi"),k.off!=null?beatOk(s):true):`<p class="mut">${x("pr")}</p>`))

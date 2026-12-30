@@ -184,7 +184,7 @@ Object.assign(A,{
  mixnr:(id,v)=>{MIX().nr=+v;save();modal();tkCambia()},
  mixaf:(id,v)=>{if(!esPro())return;MIX().af=+v;save();modal();tkCambia()},
  mixlp:(id,v)=>{MIX().lp=+v;save();modal()},
- tnmas:(id,v)=>{const l=cur();if(!l||TK.rec||TK.cd)return;l.tn=Math.max(-6,Math.min(6,(l.tn|0)+ +v));if(!l.tn)delete l.tn;save();tnPinta();document.querySelectorAll('.mt em').forEach(e=>{const c=e.closest('[data-id]');if(!c||c.dataset.id===l.id)e.textContent=keyT(l)});pUI();clearTimeout(TN.tm);TN.job++;const i=l.id;TN.tm=setTimeout(()=>tnAplica(i),450)},
+ tnmas:(id,v)=>{const l=cur();if(!l||TK.rec||TK.cd)return;l.tn=Math.max(-6,Math.min(6,(l.tn|0)+ +v));if(!l.tn)delete l.tn;save();tnPinta();document.querySelectorAll('.mt em').forEach(e=>{const c=e.closest('[data-id]');if(!c||c.dataset.id===l.id)(e.querySelector('led-t')||e).textContent=keyT(l)});pUI();clearTimeout(TN.tm);TN.job++;const i=l.id;TN.tm=setTimeout(()=>tnAplica(i),450)},
  tked:async id=>{if(TK.rec||TK.cd||TK.ask)return;const k=(song().takes||[]).find(q=>q.id===id);if(!k)return;try{const b=await tkDec(id);if(!b)throw 0;if(V.modal!=="takes")return;stopTake();const D=Math.floor(b.duration*20)/20;Object.assign(E,{id,b,D,a:0,z:D,pk:mkPeaks(b),ph:""});V.mic="";V.modal="tked";modal()}catch(e){msgErr(t("takeGone"))}},
  tkedx:()=>{if(E.ph)return;V.modal="takes";V.tkt="t";modal()},
  tkpunx:()=>{E.ph="";setTimeout(()=>{if(V.modal==="tked")modal()},60)},

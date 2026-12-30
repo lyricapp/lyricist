@@ -33,20 +33,19 @@ window.__afPitch=pitch;
 const F={on:false,st:null,cx:null,an:null,buf:null,raf:0,h:[],t:0,ref:null,err:"",ok0:0};
 const card=()=>{const z=Z(),I=INS[z.i]||INS.gu;
   return `<div class="card atbox afb" id="afb"><p class="mut">${x("afH")}</p>
-  <div class="afn" aria-live="polite"><b id="afno">–</b><span class="mut" id="afhz" dir="ltr">&nbsp;</span></div>
-  <div class="afg" aria-hidden="true"><i class="afc"></i><i class="afp" id="afp"></i></div><div class="afe" dir="ltr" aria-hidden="true"><span>−50</span><span>0</span><span>+50</span></div>
+  <div class="afn" aria-live="polite"><span class="pant"><led-t id="afno" g="69x27" x="2" esc="">–</led-t></span><span class="mut" id="afhz" dir="ltr">&nbsp;</span></div>
   <p class="afm" id="afm">${F.on?x("lis"):"&nbsp;"}</p>
   ${I.length?`<div class="afs" dir="ltr">${I.map((m,i)=>`<button type="button" data-a="afref" data-v="${m}" data-afs="${m}" aria-label="${x("ref")}: ${nom(m)}"><b>${nom(m)}</b><small>${I.length-i}</small></button>`).join("")}</div>`:""}
   ${F.err?`<p class="mut">${F.err}</p>`:""}
   <div class="row afrow"><button class="pri" data-a="afgo">${ic(F.on?"pause":"mic")}${x(F.on?"stop":"go")}</button></div>
   <div class="bk2 afo"><label class="fl">${x("inst")}<select data-afx="i">${Object.keys(INS).map(k=>`<option value="${k}"${k===z.i?" selected":""}>${x(k)}</option>`).join("")}</select></label><label class="fl">${"La / A4"}<select data-afx="a">${[432,438,440,441,442,443,444,445].map(v=>`<option value="${v}"${v===z.a?" selected":""}>${v} Hz</option>`).join("")}</select></label></div></div>`};
 function paint(r){const z=Z(),I=INS[z.i],q=s=>document.getElementById(s),no=q("afno");if(!no)return;
-  if(!r){if(performance.now()-F.t>1400){F.h=[];no.textContent="–";no.parentNode.classList.remove("ok");q("afhz").innerHTML="&nbsp;";q("afm").textContent=x("lis");q("afp").style.opacity=.25;document.querySelectorAll("[data-afs]").forEach(b=>b.classList.remove("on"))}return}
+  if(!r){if(performance.now()-F.t>1400){F.h=[];no.textContent="–";no.closest(".afn").classList.remove("ok");q("afhz").innerHTML="&nbsp;";q("afm").textContent=x("lis");no.setAttribute("esc","");document.querySelectorAll("[data-afs]").forEach(b=>b.classList.remove("on"))}return}
   let m=69+12*Math.log2(r/z.a),g;if(I.length)g=I.reduce((a,b)=>Math.abs(b-m)<Math.abs(a-m)?b:a);else g=Math.round(m);
   const lejos=Math.abs(m-g)>3.5;if(lejos)g=Math.round(m);
   const c=(m-g)*100,cl=Math.max(-50,Math.min(50,c)),ok=Math.abs(c)<=3;F.t=performance.now();
-  no.textContent=nom(lejos||!I.length?g:g);q("afhz").textContent=r.toFixed(1)+" Hz · "+(c>0?"+":c<0?"−":"")+Math.abs(c).toFixed(Math.abs(c)<10?1:0)+" cent";
-  no.parentNode.classList.toggle("ok",ok);const p=q("afp");p.style.opacity=1;p.style.transform=`translateX(${cl}cqw)`;p.classList.toggle("ok",ok);
+  no.textContent=nom(lejos||!I.length?g:g);q("afhz").textContent=r.toFixed(1)+" Hz · "+(c>=.05?"+":c<=-.05?"−":"")+Math.abs(c).toFixed(Math.abs(c)<10?1:0)+" cent";
+  no.closest(".afn").classList.toggle("ok",ok);no.setAttribute("esc",Math.round(cl));
   q("afm").textContent=x(ok?"ok":c<0?"up":"dn");document.querySelectorAll("[data-afs]").forEach(b=>{const on=+b.dataset.afs===g;b.classList.toggle("on",on);if(on&&ok)b.classList.add("ok")})}
 let last=0;
 function loop(ts){if(!F.on)return;if(!document.getElementById("afb")||document.hidden){stop();return}F.raf=requestAnimationFrame(loop);if(ts-last<70)return;last=ts;
@@ -67,12 +66,12 @@ function refe(m){try{RC=RC||new(window.AudioContext||window.webkitAudioContext)(
 
 /* ---- metrónomo: los golpes se programan en el reloj del audio, no en el de la pantalla ---- */
 const M={on:false,t:0,n:0,id:0,q:[],tp:[]};
-const mcard=()=>{const z=Z();return `<div class="card atbox afb meb" id="meb"><div class="mebp" aria-live="polite"><button class="ib" data-a="mebd" data-v="-1" aria-label="−1">−</button><span><b id="mebn">${z.b}</b><small class="mut">BPM</small></span><button class="ib" data-a="mebd" data-v="1" aria-label="+1">+</button></div>
-  <input type="range" min="40" max="240" step="1" value="${z.b}" data-afx="b" aria-label="BPM"><div class="medo" dir="ltr">${Array.from({length:z.c},(_,i)=>`<i${i?"":' class="ac"'}></i>`).join("")}</div>
+const mcard=()=>{const z=Z();return `<div class="card atbox afb meb" id="meb"><div class="mebp" aria-live="polite"><button class="ib" data-a="mebd" data-v="-1" aria-label="−1">−</button><span><span class="pant"><led-t id="mebn" g="47x27" x="2" golpe="0/${z.c}">${z.b}</led-t></span><small class="mut">BPM</small></span><button class="ib" data-a="mebd" data-v="1" aria-label="+1">+</button></div>
+  <input type="range" min="40" max="240" step="1" value="${z.b}" data-afx="b" aria-label="BPM">
   <div class="row afrow"><button class="pri" data-a="mego">${ic(M.on?"pause":"play")}${x(M.on?"stop":"play")}</button><button class="pill" data-a="metap">${x("tap")}</button></div><p class="mut" id="mett">${x("tapH")}</p>
   <label class="fl">${x("cmp")}<select data-afx="c">${[2,3,4,5,6,7].map(v=>`<option value="${v}"${v===z.c?" selected":""}>${v}/${v>5?8:4}</option>`).join("")}</select></label></div>`};
 function tic(t,a){const c=M.cx,o=c.createOscillator(),g=c.createGain();o.frequency.value=a?1500:1000;g.gain.setValueAtTime(a?.5:.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.06)}
-function prog(){if(!M.on)return;if(!document.getElementById("meb")){mstop();return}const z=Z(),c=M.cx;if(M.t<c.currentTime-.2)M.t=c.currentTime+.05;while(M.t<c.currentTime+(document.hidden?1.3:.2)){const k=M.n%z.c;tic(M.t,k===0);const d=(M.t-c.currentTime)*1000;setTimeout(()=>{if(!M.on)return;document.querySelectorAll(".medo i").forEach((e,i)=>e.classList.toggle("on",i===k))},Math.max(0,d));M.t+=60/z.b;M.n++}}
+function prog(){if(!M.on)return;if(!document.getElementById("meb")){mstop();return}const z=Z(),c=M.cx;if(M.t<c.currentTime-.2)M.t=c.currentTime+.05;while(M.t<c.currentTime+(document.hidden?1.3:.2)){const k=M.n%z.c;tic(M.t,k===0);const d=(M.t-c.currentTime)*1000;setTimeout(()=>{if(!M.on)return;const e=document.getElementById("mebn");if(e)e.setAttribute("golpe",(k+1)+"/"+z.c)},Math.max(0,d));M.t+=60/z.b;M.n++}}
 function mgo(){try{if(typeof pause==="function"&&playing)pause()}catch(e){}stop();M.cx=M.cx||new(window.AudioContext||window.webkitAudioContext)();M.cx.resume();M.on=true;M.n=0;M.t=M.cx.currentTime+.08;clearInterval(M.id);M.id=setInterval(prog,60);prog();pinta()}
 function mstop(){if(!M.on)return;M.on=false;clearInterval(M.id);try{M.cx.suspend()}catch(e){}pinta()}
 const bpm=v=>{const z=Z();z.b=Math.max(40,Math.min(240,Math.round(v)));const n=document.getElementById("mebn"),r=document.querySelector('[data-afx="b"]');if(n)n.textContent=z.b;if(r)r.value=z.b;save()};
