@@ -1,4 +1,3 @@
--- Deshace migracion-aviso-denuncias.sql. Borra los avisos de denuncia, no las denuncias.
 begin;
 drop trigger if exists reports_aviso on public.reports;
 drop function if exists public.avisar_denuncia(), public.leer_denuncia(uuid);

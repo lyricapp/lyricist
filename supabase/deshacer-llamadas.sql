@@ -1,4 +1,3 @@
--- Quita las llamadas. Los avisos de llamada se borran porque el tipo deja de existir.
 drop policy if exists pc_llamada_oir on realtime.messages;
 drop policy if exists pc_llamada_hablar on realtime.messages;
 drop function if exists public.pc_llamada_salir(uuid,text);

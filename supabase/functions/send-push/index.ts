@@ -1,17 +1,3 @@
-// Lyricist · Edge Function send-push
-// Recibe { to_user_id, kind, ref_id } de un usuario autenticado. Los campos
-// antiguos ref y url se ignoran: título y enlace se construyen en el servidor.
-// Verifica el evento contra la base de datos (nadie puede inventarse un aviso),
-// construye el texto en el servidor en el idioma del destinatario y envía el
-// push a sus suscripciones. to_user_id = null difunde a los seguidores del
-// emisor (canción nueva, reto nuevo). Limpia suscripciones caducadas (404/410)
-// y limita el ritmo con la tabla push_sends.
-// kind = "pc" (colaboraciones): no lleva destinatario ni referencia. Los avisos los
-// acaba de crear la base de datos dentro de la misma acción; aquí se leen los del
-// emisor de los últimos dos minutos y se mandan al móvil de cada destinatario.
-// Cada persona elige qué recibe (user_data.data.pushNo, desde Ajustes).
-// Secretos necesarios: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT.
-// SUPABASE_URL, SUPABASE_ANON_KEY y SUPABASE_SERVICE_ROLE_KEY los inyecta Supabase.
 
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -35,8 +21,6 @@ const CORS = {
 const json = (obj: unknown, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
-// Textos por evento e idioma (0 es · 1 en · 2 zh · 3 ar · 4 id · 5 fr).
-// {n} = quien actúa, {r} = título o referencia del evento.
 const SOMEONE = ["Alguien", "Someone", "有人", "شخص ما", "Seseorang", "Quelqu'un"];
 const TXT: Record<string, string[]> = {
   duel: ["{n} te reta a un duelo: «{r}»", "{n} challenged you to a duel: “{r}”", "{n} 向你发起对决:「{r}」", "{n} يتحداك في مبارزة: «{r}»", "{n} menantangmu duel: “{r}”", "{n} te défie en duel : « {r} »"],
@@ -85,21 +69,17 @@ const TXT: Record<string, string[]> = {
   report: ["Nueva denuncia en Lyricist: «{r}»", "New report on Lyricist: “{r}”", "Lyricist 收到新举报:「{r}」", "بلاغ جديد في Lyricist: «{r}»", "Laporan baru di Lyricist: “{r}”", "Nouveau signalement sur Lyricist : « {r} »"],
 };
 const BROADCAST = new Set(["song", "challenge", "eco"]);
-// Lo que cada persona puede apagar. Lo que no está aquí (eventos, denuncias) llega siempre.
 const GROUP: Record<string, string> = {
   duel: "duelos", duelacc: "duelos", duelbars: "duelos", chain: "duelos", opin: "duelos", mentor: "duelos",
   dedic: "duelos", beat: "duelos", venta: "duelos", song: "sigo", eco: "sigo", challenge: "sigo",
   like: "reac", saved: "reac", follow: "reac",
 };
 const groupOf = (kind: string) => kind.startsWith("pc_") ? "colab" : GROUP[kind];
-// Como mucho uno al día: de cada artista seguido, y de cada clase de reacción
 const DAY_ARTIST = ["song", "eco", "challenge"];
 const DAY_KIND = new Set(["like", "saved", "follow"]);
 const PUSH_ENDPOINT = /^https:\/\/(fcm\.googleapis\.com|android\.googleapis\.com|updates\.push\.services\.mozilla\.com|([a-z0-9-]+\.)+push\.apple\.com|([a-z0-9-]+\.)+notify\.windows\.com)(:443)?\/[!-~]+$/;
 const NO_TITLE = ["Sin título", "Untitled", "无标题", "بدون عنوان", "Tanpa judul", "Sans titre"];
 
-// Texto seguro para una notificación: sin controles ni marcas que inviertan
-// la dirección de lectura, espacios colapsados y longitud acotada.
 function clean(value: unknown, max: number): string {
   return String(value ?? "")
     .replace(/[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, " ")
@@ -140,9 +120,6 @@ async function row(table: string, cols: string, filters: Record<string, string>)
   return error ? null : data;
 }
 
-// El evento tiene que existir de verdad y el emisor tiene que ser su autor.
-// Devuelve el título leído de la base de datos ("" si el evento no lleva
-// título) o null si no se verifica. Nunca se usa texto que mande el cliente.
 async function verify(kind: string, sender: string, to: string | null, refId: string | null): Promise<string | null> {
   switch (kind) {
     case "duel": {
@@ -177,8 +154,6 @@ async function verify(kind: string, sender: string, to: string | null, refId: st
     case "mentor": {
       if (!to || !refId) return null;
       const r = await row("opinion_requests", "section,song_title", { id: refId, mentor_id: to, user_id: sender });
-      // En la petición a mentor, song_title guarda el texto entero y section
-      // el mismo recortado a 40: se lee song_title para no acortar el aviso.
       return r ? clean(r.song_title || r.section, 80) : null;
     }
     case "venta": {
@@ -188,7 +163,6 @@ async function verify(kind: string, sender: string, to: string | null, refId: st
       return clean(c.titulo, 80);
     }
     case "ll_call":
-      // Solo si la base de datos ha dejado llamar: hay una llamada que suena ahora, de esta persona a esa
       if (!to || !refId) return null;
       return await exists("llamada_gente", { llamada_id: refId, user_id: to, por: sender, estado: "suena" }) ? "" : null;
     case "beat": {
@@ -235,8 +209,6 @@ async function verify(kind: string, sender: string, to: string | null, refId: st
       return ok ? "" : null;
     }
     case "ev_invite_cancel": {
-      // Solo Ricardo, tras retirar al invitado: reemplaza el push de
-      // invitación (misma etiqueta) aunque no lo haya visto.
       if (!to || !refId) return null;
       if (sender !== "3bc4c63b-08a4-4867-b89d-1e4f5282556e") return null;
       if (await exists("evento_gestores", { evento_id: refId, user_id: to })) return null;
@@ -257,7 +229,6 @@ async function verify(kind: string, sender: string, to: string | null, refId: st
       return c ? clean(c.title, 80) : null;
     }
     case "report": {
-      // Solo a la cuenta fundadora y solo si la base de datos creó el aviso.
       if (to !== "3bc4c63b-08a4-4867-b89d-1e4f5282556e" || !refId) return null;
       if (!await exists("reports", { id: refId, reporter: sender })) return null;
       const n = await row("notices", "ref,from_handle", { user_id: to, kind: "report", ref_id: refId });
@@ -268,7 +239,6 @@ async function verify(kind: string, sender: string, to: string | null, refId: st
   }
 }
 
-// Motivo del rechazo, sin la dirección ni nada de la persona: estado y la palabra que devuelve el servicio.
 const motivo = (e: unknown) => {
   const x = e as { statusCode?: number; body?: string; message?: string };
   const m = String(x.body || x.message || "").match(/"(?:reason|message|error)"\s*:\s*"([^"]{1,60})"/);
@@ -291,7 +261,6 @@ Deno.serve(async (req) => {
 
   const body = await req.json().catch(() => ({}));
   const kind = String(body.kind ?? "");
-  // body.ref y body.url de clientes antiguos se ignoran sin dar error.
   const refId = body.ref_id ? String(body.ref_id).slice(0, 120) : null;
   const to = body.to_user_id ? String(body.to_user_id) : null;
   const colab = kind === "pc";
@@ -299,7 +268,6 @@ Deno.serve(async (req) => {
   if ((colab || BROADCAST.has(kind)) !== (to === null)) return json({ error: "bad target" }, 400);
   if (to && to === sender) return json({ error: "self" }, 400);
 
-  // Cada envío: a quién, de qué clase, sobre qué y con qué título (siempre leído de la base de datos)
   type Job = { to: string; kind: string; ref: string | null; title: string };
   let jobs: Job[] = [];
   let title: string | null = "";
@@ -321,7 +289,6 @@ Deno.serve(async (req) => {
     if (title === null) return json({ error: "unverified" }, 403);
   }
 
-  // Destinatarios
   let recipients: string[] = [];
   if (colab) recipients = [...new Set(jobs.map((j) => j.to))];
   else if (to) recipients = [to];
@@ -331,10 +298,6 @@ Deno.serve(async (req) => {
   }
   if (!recipients.length) return json({ sent: 0, recipients: 0 });
 
-  // Bloqueo en cualquier dirección: no se envía, tampoco en difusión.
-  // Se consulta en grupos de 100 destinatarios: con 500, las dos listas
-  // in.(...) harían una dirección de unos 37 KB que puede ser rechazada.
-  // Si cualquier grupo falla, no se envía nada (puerta cerrada).
   const blockedIds = new Set<string>();
   for (let i = 0; i < recipients.length; i += 100) {
     const group = recipients.slice(i, i + 100);
@@ -350,13 +313,11 @@ Deno.serve(async (req) => {
     ? jobs.filter((j) => !blockedIds.has(j.to))
     : recipients.map((id) => ({ to: id, kind, ref: refId, title: title ?? "" }));
 
-  // Ritmo: máximo 60 destinatarios por hora y emisor (200 entre quienes ya colaboran)
   const hourAgo = new Date(Date.now() - 3600_000).toISOString();
   const { count: recent } = await admin.from("push_sends")
     .select("*", { count: "exact", head: true }).eq("sender", sender).gte("created_at", hourAgo);
   if ((recent ?? 0) >= (colab ? 200 : 60)) return json({ error: "rate" }, 429);
 
-  // Nombre del emisor e idiomas de los destinatarios
   const { data: sp } = await admin.from("profiles").select("name,handle").eq("user_id", sender).maybeSingle();
   const { data: langs } = await admin.from("user_data").select("user_id,lang:data->lang,no:data->pushNo").in("user_id", recipients);
   const langOf = new Map<string, number>();
@@ -374,7 +335,6 @@ Deno.serve(async (req) => {
   for (const { to: rcpt, kind, ref: refId, title } of jobs) {
     const group = groupOf(kind);
     if (group && offOf.get(rcpt)?.includes(group)) continue;
-    // Dedupe: mismo evento al mismo destinatario en 5 minutos se envía una vez
     let dq = admin.from("push_sends").select("*", { count: "exact", head: true })
       .eq("sender", sender).eq("recipient", rcpt).eq("kind", kind).gte("created_at", fiveMinAgo);
     dq = refId ? dq.eq("ref_id", refId) : dq.is("ref_id", null);
@@ -400,7 +360,7 @@ Deno.serve(async (req) => {
     const text = TXT[kind][lang].replace("{n}", () => who).replace("{r}", () => shownTitle);
     const url = linkFor(kind, refId, sp?.handle ?? null);
     const tag = (kind === "ev_invite_cancel" ? "ev_invite" : kind) + ":" + (refId ?? "");
-    const llama = kind === "ll_call" || kind === "pc_call"; // una llamada no sirve de nada un minuto tarde
+    const llama = kind === "ll_call" || kind === "pc_call";
     const payload = JSON.stringify({ title: "Lyricist", body: text, url, tag, ...(llama ? { llama: 1 } : {}) });
     reached++;
     for (const s of subs) {

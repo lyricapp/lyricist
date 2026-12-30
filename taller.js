@@ -1,6 +1,3 @@
-/* ===== Taller de la voz y del beat =====
-   Limpiar, afinar (Pro), igualar el volumen, tono del beat, recortar o regrabar un tramo, grabar en bucle y pistas por separado (Pro).
-   Los cálculos pesados van en dsp.js, en segundo plano. Todo ocurre en el dispositivo. */
 "use strict";
 (()=>{
 const P={
@@ -38,7 +35,6 @@ const P={
  stW:["Preparando las pistas…","Preparing the tracks…","正在准备分轨…","جارٍ تجهيز المسارات…","Menyiapkan trek…","Préparation des pistes…"]};
 const x=(k,n)=>{const l=S.lang|0,q=P[k][l>=0&&l<6?l:0];return n==null?q:q.replace("{n}",n)};window.tlx=x;
 
-/* ---------- hilo de cálculo ---------- */
 let W=null,wn=0;const esp=new Map();
 function dsp(m){return new Promise((ok,no)=>{try{if(!W){W=new Worker("./dsp.js");W.onmessage=e=>{const r=esp.get(e.data.id);esp.delete(e.data.id);r&&(e.data.err?r[1](new Error(e.data.err)):r[0](e.data))};W.onerror=e=>{const l=[...esp.values()];esp.clear();try{W.terminate()}catch(q){}W=null;l.forEach(r=>r[1](new Error("dsp")))}}
  const id=++wn;esp.set(id,[ok,no]);W.postMessage({...m,id},m.C.map(a=>a.buffer))}catch(e){no(e)}})}
@@ -46,7 +42,6 @@ const copia=b=>Array.from({length:Math.min(2,b.numberOfChannels)},(_,i)=>b.getCh
 const caja=(C,sr)=>{const b=new AudioBuffer({numberOfChannels:C.length,length:Math.max(1,C[0].length),sampleRate:sr});C.forEach((d,i)=>b.copyToChannel(d,i));return b};
 const falla=(q,e)=>{try{window.lyricReport&&lyricReport("audio","dsp:"+q+" "+(e&&e.message||e))}catch(z){}};
 
-/* ---------- escala del beat ---------- */
 const NT=["C","C♯","D","E♭","E","F","F♯","G","A♭","A","B♭","B"],SOL=["Do","Do♯","Re","Mi♭","Mi","Fa","Fa♯","Sol","La♭","La","Si♭","Si"];
 const tono=(k,d)=>{const m=/^([A-G])\s*([#♯b♭]?)\s*(m(?!aj)|min)?/i.exec(keyS(k)||"");if(!m)return null;let n={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1].toUpperCase()]+(m[2]?/[#♯]/.test(m[2])?1:-1:0);return{n:((n+(d||0))%12+12)%12,m:!!m[3]}};
 const tnDe=window.tnDe=id=>{const l=S.lib.find(q=>q.id===id);return l&&l.tn|0||0};
@@ -54,7 +49,6 @@ window.keyT=l=>{const n=tnDe(l.id),k=n?tono(l.key,n):null;return k?NT[k.n]+(k.m?
 const nom=k=>x(k.m?"men":"may",(S.lang===1||S.lang===2||S.lang===4?NT:SOL)[k.n]);
 const escala=b=>{const l=S.lib.find(q=>q.id===b),k=l&&tono(l.key,tnDe(b)),e=Array(12).fill(k?0:1);if(k)(k.m?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11]).forEach(i=>e[(k.n+i)%12]=1);return e};
 
-/* ---------- voz lista para mezclar: limpia, afinada y a un volumen parejo (se guarda la última cuenta) ---------- */
 const VC=new Map(),NIV=-20;
 window.vozLista=async(q,b,beat,mx=MIX())=>{const af=esPro()?mx.af|0:0,esc=af?escala(beat):0,key=[q.id,mx.nr|0,mx.pm|0,mx.pj|0,af,af?esc.join(""):""].join("|");
  if(VC.has(key)){const v=VC.get(key);VC.delete(key);VC.set(key,v);return v}
@@ -62,40 +56,28 @@ window.vozLista=async(q,b,beat,mx=MIX())=>{const af=esPro()?mx.af|0:0,esc=af?esc
   if(mx.nr||af||mx.pm||mx.pj){const S2=C.slice(1);C=(await dsp({t:"voz",C:[C[0]],sr,nr:mx.nr,pm:mx.pm,pj:mx.pj,af,esc})).C;for(const d of S2)C.push((await dsp({t:"voz",C:[d],sr,nr:mx.nr,pm:mx.pm,pj:mx.pj,af:0})).C[0])}
   C=(await dsp({t:"vol",C,sr,meta:NIV})).C;r=caja(C,sr)}catch(e){falla("voz",e);return b}
  VC.set(key,r);while(VC.size>4)VC.delete(VC.keys().next().value);return r};
-/* cuánto suena el beat, para poner la voz a su altura */
 const LB=new Map();const beatNivel=async(id,b)=>{const k=id+"|"+tnDe(id)+"|"+b.length;if(!LB.has(k))try{LB.set(k,(await dsp({t:"mide",C:copia(b),sr:b.sampleRate})).lufs)}catch(e){falla("mide",e);return null}return LB.get(k)};
-/* lo que sale del filtro cuando entra una voz a NIV (medido): sin filtro, suave, estudio */
 const SALE=[-20,-19.1,-18.6],SV=new WeakMap();
-/* cada voz sale del filtro a un volumen algo distinto: se mide la de verdad, en sus 30 segundos con más voz */
 const vozSale=async(v,f)=>{const m=SALE[f|0];if(!f||!v)return m;const q=SV.get(v)||{},k=f+"|"+(MIX().pm|0);if(q[k]!=null)return q[k];let r=m;
  try{const sr=v.sampleRate,d=v.getChannelData(0),n=Math.min(d.length,30*sr);let o=0;if(d.length>n){const P=sr,E=[];for(let i=0;i<d.length;i+=P){let e=0;for(let j=i;j<Math.min(d.length,i+P);j+=16)e+=d[j]*d[j];E.push(e)}let s=0,x0=-1;for(let i=0;i<E.length;i++){s+=E[i];if(i>=30)s-=E[i-30];if(i>=29&&s>x0){x0=s;o=(i-29)*P}}o=Math.min(o,d.length-n)}
   const oc=new OfflineAudioContext(1,n,sr),s=oc.createBufferSource();s.buffer=caja([d.slice(o,o+n)],sr);vchain(s,f,oc,null).out.connect(oc.destination);s.start();const l=(await dsp({t:"mide",C:[(await oc.startRendering()).getChannelData(0)],sr})).lufs;if(l>-60)r=Math.max(m-5,Math.min(m+5,l))}catch(e){falla("sale",e)}
  q[k]=r;SV.set(v,q);return r};
 window.vozAltura=async(id,b,f,v)=>{const l=await beatNivel(id,b),s=await vozSale(v,f);return l==null||l<-60?10**((-20-s)/20):Math.max(.2,Math.min(5,10**((l-1-s)/20)))};
-/* ---------- el beat hace sitio ----------
-   Ratos en los que la voz suena, en segundos de la toma: [[desde, hasta]…]. La voz ya viene a un volumen fijo, así que el umbral también lo es. */
 const HU=new WeakMap();window.vozRatos=b=>{let r=HU.get(b);if(r)return r;r=[];const d=b.getChannelData(0),n=Math.round(b.sampleRate*.05);let a=-1,f=0;for(let i=0;i<=d.length;i+=n){let e=0,c=0;for(let j=i;j<Math.min(d.length,i+n);j+=4){e+=d[j]*d[j];c++}const s=i/b.sampleRate;if(c&&e/c>.0004){if(a<0)a=s;f=s+.05}else if(a>=0&&s-f>=.3){r.push([a,f]);a=-1}}if(a>=0)r.push([a,f]);HU.set(b,r);return r};
-/* dos campanas suaves sobre el beat: donde se entiende la letra y donde está el cuerpo. Entre frases vuelven a cero */
 const HG=[[2400,.6,-3],[380,.8,-1.5]];
 window.beatSitio=cx=>{const N=HG.map(([f,q])=>{const b=cx.createBiquadFilter();b.type="peaking";b.frequency.value=f;b.Q.value=q;b.gain.value=0;return b});N[0].connect(N[1]);
- /* R: ratos en el reloj del contexto; t0: ahora */
  const pon=(R,t0)=>{const J=[];for(const[a,z]of R.slice().sort((p,q)=>p[0]-q[0])){const u=J[J.length-1];if(z<=t0)continue;if(u&&a<u[1]+.35)u[1]=Math.max(u[1],z);else J.push([a,z])}
   N.forEach((n,i)=>{const g=n.gain,v=HG[i][2];g.cancelScheduledValues(t0);if(!J.length||J[0][0]-.06>t0)g.setTargetAtTime(0,t0,.18);for(const[a,z]of J){g.setTargetAtTime(v,Math.max(t0,a-.06),.045);g.setTargetAtTime(0,Math.max(t0,z+.08),.18)}})};
  return{in:N[0],out:N[1],pon}};
-/* ---------- dobles a tiempo ----------
-   L: las principales y D: el doble, como {id,b,s,a,z}: el trozo a…z de b empieza a sonar en el segundo s. Devuelve [{a,z,d}…]: cada frase y cuánto se mueve */
 const CQ=new Map();window.dobleCuadra=async(L,D)=>{const sr=D.b.sampleRate,T=[{a:D.a,z:D.z,d:0}],fin=D.s+D.z-D.a;L=L.filter(l=>l.id!==D.id&&l.b.sampleRate===sr&&l.s<fin&&l.s+l.z-l.a>D.s);if(!L.length||D.z-D.a<.4)return T;
  const k=JSON.stringify([D.id,D.k,D.a,D.z,L.map(l=>[l.id,l.k,l.a,l.z,Math.round((l.s-D.s)*1e4)])]);if(CQ.has(k))return CQ.get(k);
  const E=.2,i0=Math.round(D.a*sr),n=Math.round((D.z-D.a)*sr),A=new Float32Array(n+Math.round(2*E*sr)),X=D.b.getChannelData(0).slice(i0,i0+n);
  for(const l of L){const d=l.b.getChannelData(0),o=Math.round((l.s-D.s+E)*sr),p=Math.round(l.a*sr),m=Math.min(d.length-p,Math.round((l.z-l.a)*sr));for(let i=Math.max(0,-o);i<m&&o+i<A.length;i++)A[o+i]+=d[p+i]}
  let r=T;try{r=(await dsp({t:"cuadra",C:[A,X],sr,ext:E})).seg.map(([a,z,d])=>({a:D.a+a,z:Math.min(D.z,D.a+z),d})).filter(q=>q.z-q.a>.02)}catch(e){falla("cuadra",e)}
  if(!r.length)r=T;CQ.set(k,r);while(CQ.size>40)CQ.delete(CQ.keys().next().value);return r};
-/* el mismo doble con sus frases ya puestas en su sitio, para la mezcla sin mesa */
 window.dobleListo=(b,Q)=>{if(!Q.some(q=>q.d))return b;const sr=b.sampleRate,C=copia(b).map(d=>{const o=new Float32Array(d.length);for(const q of Q){const i=Math.round(q.a*sr),n=Math.round(q.z*sr)-i,t=i+Math.round(q.d*sr),F=Math.min(Math.round(sr*.008),n>>1);for(let j=0;j<n;j++){if(t+j<0||t+j>=o.length||i+j>=d.length)continue;const w=q.a>0&&j<F?j/F:q.z<b.duration-.02&&n-j<F?(n-j)/F:1;o[t+j]+=d[i+j]*w}}return o});return caja(C,sr)};
-/* volumen final: el de las plataformas, con los picos sujetos y sin recortes */
 window.mezclaNivel=async m=>{const r=await dsp({t:"vol",C:copia(m),sr:m.sampleRate,meta:-14});r.C.forEach((d,i)=>m.copyToChannel(d,i));return m};
 
-/* ---------- tono del beat ---------- */
 const TN={id:"",n:0,b:null,job:0,tm:0,w:0};
 window.tnBuf=async(id,b)=>{const n=tnDe(id);if(!n||!b)return b;if(TN.b&&TN.id===id&&TN.n===n&&TN.l===b.length)return TN.b;
  try{TN.w++;tnPinta();const r=caja((await dsp({t:"tono",C:copia(b),sr:b.sampleRate,sem:n})).C,b.sampleRate);Object.assign(TN,{id,n,b:r,l:b.length});return r}catch(e){falla("tono",e);return b}finally{TN.w--;tnPinta()}};
@@ -107,12 +89,10 @@ window.tnPinta=tnPinta;
 async function tnAplica(id){const j=++TN.job,ab=await aget(id);if(!ab||curId!==id||j!==TN.job)return;try{const o=await decAudio(ab),b=await tnBuf(id,o);if(j!==TN.job||curId!==id||TK.rec||TK.cd||stud)return;
  const on=playing;if(on){pos=now();liveOff()}buf=b;peaks=mkPeaks(b);await trSync();pUI()}catch(e){falla("aplica",e)}}
 
-/* ---------- filas de voz en los dos paneles ---------- */
 const seg=(a,arr,c)=>`<div class="seg2">${arr.map(([v,l])=>`<button class="${v===c?"on":""}" aria-pressed="${v===c}" data-a="${a}" data-v="${v}">${l}</button>`).join("")}</div>`;
 window.vozFilas=b=>{const mx=MIX(),k=(()=>{const l=S.lib.find(q=>q.id===b);return l&&tono(l.key,tnDe(b))})();
  return `${window.micSon?micSon():""}${swR("mixnr",mx.nr?0:1,x("nr"),x("nrD"),mx.nr)}${swR("mixpj",mx.pj?0:1,x("pj"),x("pjD"),!!mx.pj)}${b?swR("mixhu",mx.hu?0:1,x("hu"),x("huD"),!!mx.hu):""}${esPro()?swR("mixcu",mx.cu?0:1,x("cu"),x("cuD"),!!mx.cu):""}${esPro()?`<div class="mixr"><span class="mut">${x("af")}</span>${seg("mixaf",[0,1,2].map(i=>[i,x("af"+i)]),mx.af|0)}</div><p class="mut hn"${mx.af?"":' style="opacity:.5"'}>${k?x("afK",nom(k)):x("afC")}</p>`:""}`};
 
-/* ---------- elegir un tramo: dos topes sobre la onda ---------- */
 const f1=s=>{s=Math.max(0,s);return Math.floor(s/60)+":"+(s%60).toFixed(1).padStart(4,"0")};
 const tramo=(id,a,z,D,pk)=>`<div class="trm" id="${id}" dir="ltr" style="--a:${(a/D*100).toFixed(2)}%;--z:${(z/D*100).toFixed(2)}%"><div class="trw"><svg viewBox="0 0 240 40" preserveAspectRatio="none" aria-hidden="true"><path d="${Array.from({length:80},(_,i)=>{const n=pk&&pk.length?pk[Math.floor(i*pk.length/80)]:.1,h=Math.max(1,n*18);return`M${i*3+1.5} ${(20-h).toFixed(1)}V${(20+h).toFixed(1)}`}).join("")}"/></svg><i></i><input type="range" min="0" max="${D}" step=".05" value="${a}" data-tr="a" aria-label="${x("ini")}"><input type="range" min="0" max="${D}" step=".05" value="${z}" data-tr="z" aria-label="${x("fin")}"></div><div class="trt"><span data-tt="a">${f1(a)}</span><b data-tt="d">${f1(z-a)}</b><span data-tt="z">${f1(z)}</span></div></div>`;
 const MINT=.4;
@@ -121,22 +101,18 @@ document.addEventListener("input",e=>{const i=e.target,k=i.dataset&&i.dataset.tr
  if(w.id==="trlp"){const l=cur();if(l)l.bu={a,b:z}}else{E.a=a;E.z=z}});
 document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.tr&&e.target.closest("#trlp"))save()});
 
-/* ---------- grabar en bucle ---------- */
 window.lpTramo=()=>{const l=cur();if(!l||!buf||!TK.wb||!MIX().lp)return null;const D=buf.duration;if(l.bu&&l.bu.b<=D+.1&&l.bu.b-l.bu.a>=1.5)return{a:l.bu.a,b:Math.min(D,l.bu.b)};
  const r=abL[curId],L=Math.min(D,60/(+l.bpm||90)*16),a=r&&r.b!=null?r.a:Math.min(pos,Math.max(0,D-L)),b=r&&r.b!=null?r.b:a+L;return l.bu={a:+a.toFixed(2),b:+Math.max(b,Math.min(D,a+2)).toFixed(2)}};
 window.lpFila=()=>{if(!TK.wb||!buf)return"";const r=lpTramo();return swR("mixlp",r?0:1,x("lp"),x("lpD"),!!r)+(r?tramo("trlp",r.a,r.b,+buf.duration.toFixed(2),peaks):"")};
-/* una grabación larga → una toma por vuelta, cada una en su sitio de la canción */
 window.lpParte=async(blob,s,off,inf)=>{const {a,b}=inf.lp,R=inf.rate||1,lat=(inf.io||0)/1000,B=await decAudio(await blob.arrayBuffer()),sr=B.sampleRate,d=B.getChannelData(0),V=(b-a)/R,t1=(a-off)/R+lat,inf2={...inf};delete inf2.lp;delete inf2.loop;let n=0,mal=0;s.takes=s.takes||[];const num=s.takes.length+1;
  for(let i=0;i<12;i++){const t0=t1+i*V,pre=.25,ini=Math.max(0,t0-pre),fin=Math.min(B.duration,t0+V+.35);if(B.duration-t0<V*.7)break;let e=0,q=0;for(let j=Math.floor(t0*sr);j<fin*sr;j+=3){e+=(d[j]||0)**2;q++}if(Math.sqrt(e/Math.max(1,q))<.0025)continue;
   const c=d.slice(Math.floor(ini*sr),Math.floor(fin*sr)),f=Math.round(sr*.01);for(let j=0;j<f&&j<c.length;j++){c[j]*=j/f;c[c.length-1-j]*=j/f}
   if(await nueva(s,caja([c],sr),t("take")+" "+num+" · "+x("vu")+" "+(i+1),{off:a-(t0-ini)*R+lat*R,...inf2}))n++;else mal++}
- /* alguna vuelta no se guardó: quien llama conserva la grabación entera */
  if(mal)throw new Error("sin guardar");
  msg(n?x("lpN",n):x("lp0"));return n};
 window.tkNueva=nueva;async function nueva(s,b,name,o){const id=uid(),w=await tkWav(b),ok=await aput("take-"+id,{ab:await w.arrayBuffer(),type:"audio/wav"});if(!ok){msg(t("notsaved"));return null}
  const k={id,name,dur:b.duration,created:Date.now(),off:null,...o,mime:"audio/wav",chosen:false};if(k.off!=null)k.off=Math.round(k.off*1000)/1000;s.takes.push(k);s.updated=Date.now();save();return k}
 
-/* ---------- editar una toma ---------- */
 const E={id:"",a:0,z:0,D:0,pk:null,b:null,ph:"",cx:0,au:null,url:""};window.TLE=E;
 const toma=()=>((song()||{}).takes||[]).find(q=>q.id===E.id);
 const base=k=>k.name.split(" · ")[0];
@@ -151,7 +127,6 @@ window.IDM=Object.assign(window.IDM||{},{tked:hoja});
 const trozo=(b,a,z)=>{const sr=b.sampleRate,i=Math.floor(a*sr),j=Math.min(b.length,Math.ceil(z*sr)),f=Math.round(sr*.008);return caja(copia(b).map(d=>{const c=d.slice(i,j);for(let q=0;q<f&&q<c.length;q++){c[q]*=q/f;c[c.length-1-q]*=q/f}return c}),sr)};
 const calla=()=>{if(E.au)E.au.pause()};
 
-/* regrabar: suena lo anterior, se graba el tramo y se cose con un fundido corto */
 async function regraba(){const k=toma(),s=song();if(!k||E.ph||TK.rec||TK.cd||TK.ask)return;calla();stopTake();if(playing)pause();const wb=k.off!=null&&!!k.beat&&S.lib.some(l=>l.id===k.beat),R=wb&&k.rate||1,q0=performance.now();TK.ask=1;V.mic="";
  const fin=micWait(z=>{V.mic=z;if(V.modal==="tked")modal()});let st;try{st=await micStream(wb)}catch(e){fin();TK.ask=0;V.mic=await micWhy(e,performance.now()-q0);if(V.modal==="tked")modal();return}fin();V.mic="";
  const id=E.id,{a,z,b}=E,srcs=[];let r=null,cx=null,mal=false;const vivo=()=>V.modal==="tked"&&E.id===id&&E.ph,hasta=async w=>{while(vivo()&&cx.currentTime<w)await tWait(12);return vivo()};
@@ -171,12 +146,10 @@ async function regraba(){const k=toma(),s=song();if(!k||E.ph||TK.rec||TK.cd||TK.
   r.stop();await Promise.race([para,tWait(3000)]);const N=await decAudio(await new Blob(ch,{type:r.mimeType}).arrayBuffer()),d0=t0-(c1||c0)+io;cierra();
   const nb=await cose(b,N,a,z,d0);const nk=await nueva(s,nb,base(k)+" · "+x("sPun"),{off:k.off,...hereda(k)});if(!nk)throw 0;V.modal="takes";V.tkt="t";modal();msg(x("ok",nk.name))
  }catch(e){falla("regraba",e);cierra();if(V.modal==="tked")modal();msgErr(x("bad"))}}
-/* b: toma; n: lo nuevo; d0: segundo de lo nuevo que cae en a */
 const cose=window.tlCose=async(b,n,a,z,d0)=>{const sr=b.sampleRate,F=.012,o=new OfflineAudioContext(b.numberOfChannels,b.length,sr),v=o.createGain(),w=o.createGain(),p=o.createBufferSource(),q=o.createBufferSource(),z2=Math.min(z,b.duration);p.buffer=b;q.buffer=n;p.connect(v);q.connect(w);v.connect(o.destination);w.connect(o.destination);
  const ra=(g,x0,x1,t)=>{g.setValueAtTime(x0,Math.max(0,t));g.linearRampToValueAtTime(x1,Math.max(0,t)+F)};v.gain.setValueAtTime(1,0);w.gain.setValueAtTime(0,0);ra(v.gain,1,0,a);ra(w.gain,0,1,a);if(z2<b.duration-.03){ra(v.gain,0,1,z2-F);ra(w.gain,1,0,z2-F)}
  p.start(0);const e=d0-a;if(e>=0)q.start(0,e);else q.start(-e);return o.startRendering()};
 
-/* ---------- pistas por separado (Pro) ---------- */
 let stw=false;
 window.stFila=()=>esPro()?`<div class="gbc stf"><span class="sm1"><b>${x("st")}</b><span class="mut" id="stt" role="status">${x(stw?"stW":"stD")}</span></span><button class="ib" id="stb" data-a="pistas" aria-label="${x("st")}"${stw?" disabled":""}>${ic("share")}</button></div>`:"";
 Object.assign(A,{

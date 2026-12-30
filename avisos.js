@@ -1,5 +1,3 @@
-/* Avisos al móvil: pedir el permiso cuando tiene sentido (al invitar o al entrar en una canción) y elegir cuáles llegan.
-   Lo elegido viaja con los ajustes de la cuenta (S.pushNo) y el servidor lo respeta al enviar. */
 (function(){
 "use strict";
 if(typeof document==="undefined"||!window.pushState)return;
@@ -28,11 +26,9 @@ const x=k=>{const a=X[k],i=S.lang|0;return a[i]||a[0]};
 const G=["colab","duelos","sigo","reac","altas"],KEY="lyricist-avisos-pide",DIAS=14;
 const no=()=>Array.isArray(S.pushNo)?S.pushNo:[],si=()=>Array.isArray(S.pushSi)?S.pushSi:[];
 const jefe=()=>{try{return AD.admin===true}catch(e){return false}};
-/* todo viene encendido menos el resumen semanal, que solo llega a quien lo pide */
 const act=g=>g==="semana"?si().includes(g):!no().includes(g);
 window.avisaQue=()=>`<div class="avq"><b>${x("q")}</b>${["colab","duelos","sigo","reac","semana"].concat(jefe()?["altas"]:[]).map(g=>swR("avisag",g,x(g),x(g+"d"),act(g))).join("")}</div>`;
 let mo="inv",ios=false;
-/* Se pide después de una acción que espera respuesta, nunca al entrar. Si se cierra, no vuelve hasta dentro de dos semanas. */
 window.avisaPide=async m=>{try{
   const st=await pushState();if(st!=="off"&&st!=="ios")return;
   if(Date.now()-(+localStorage.getItem(KEY)||0)<DIAS*864e5)return;

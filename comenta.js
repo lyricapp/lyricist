@@ -1,10 +1,6 @@
-/* Comentarios por verso en las colaboraciones privadas. El bocadillo vive en el margen izquierdo de la hoja, a la altura del verso.
-   Cada comentario recuerda el verso (texto y línea): si el verso cambia, se busca el que más se le parece cerca de donde estaba. */
 (function(){
 "use strict";
-/* notas de voz: grabarlas es de Pro (el servidor manda: pc_puede_voz); escucharlas, de todos */
 const VOZ=()=>!!(window.esPro&&esPro());
-/* ---------- dónde está ahora el verso comentado ---------- */
 const nrm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
 const par=s=>{const m=new Map(),n=" "+nrm(s)+" ";for(let i=0;i<n.length-1;i++){const k=n.slice(i,i+2);m.set(k,(m.get(k)||0)+1)}return m};
 function parecido(a,b){const x=par(a),y=par(b);let c=0,n=0;x.forEach((v,k)=>{n+=v;c+=Math.min(v,y.get(k)||0)});y.forEach(v=>n+=v);return n?2*c/n:0}
@@ -36,14 +32,12 @@ const tx=(k,q)=>{const s=X[k][L]||X[k][0];return q==null?s:s.replace("{q}",q)};
 window.comTx=tx;
 PCT.k_comment=["ha comentado en vuestra canción","commented on your song","评论了你们的歌曲","علّق على أغنيتكم","mengomentari lagu kalian","a commenté votre chanson"];
 
-/* ---------- datos ---------- */
 const CM={},VK="lyricist-pc-cv";
 const visto=()=>{try{return JSON.parse(localStorage.getItem(VK)||"{}")}catch(e){return{}}};
 const de=s=>CM[s.id]||(CM[s.id]={at:undefined,rows:[],p:null});
 async function carga(s,at){const c=de(s);if(c.p)return c.p;
  return c.p=(async()=>{try{const r=await pcCli().from("private_collab_comentarios").select("id,padre,autor,hoja,linea,verso,texto,voz_seg,onda,borrado,resuelto_at,created_at").eq("collab_id",s.id).order("created_at",{ascending:true}).limit(600);
   if(r.error)throw r.error;c.rows=r.data||[];c.at=at||null;c.v=(c.v||0)+1;repinta(s)}catch(e){if(c.at===undefined)c.at=null}finally{c.p=null}})()}
-/* PC.mira avisa aquí cuando alguien ha comentado */
 window.comMira=(s,at)=>{const c=de(s);if((at||null)!==(c.at===undefined?NaN:c.at))return carga(s,at)};
 const hilos=s=>{const c=de(s),m=new Map();c.rows.forEach(r=>{if(!r.padre)m.set(r.id,{r,q:[r]})});c.rows.forEach(r=>{const h=r.padre&&m.get(r.padre);if(h)h.q.push(r)});
  const v=visto()[s.id]||{};return[...m.values()].map(h=>{h.n=h.q.filter(x=>!x.borrado).length;h.nue=h.q.some(x=>x.autor!==UID&&!x.borrado&&Date.parse(x.created_at)>(v[h.r.id]||0));h.sh=s.sheets.find(x=>x.id===h.r.hoja);h.i=h.sh?sitio(h.sh.text.split("\n"),h.r.verso,h.r.linea):-1;return h}).filter(h=>h.n)};
@@ -55,7 +49,6 @@ const cuenta=s=>hilos(s).filter(h=>!h.r.resuelto_at).length+(window.ideaN?ideaN(
 window.comRows=s=>de(s).rows;window.comCuenta=s=>{const n=document.querySelector(".vcbtn i");if(n)n.textContent=cuenta(s)||""};
 window.comBoton=s=>`<button class="pill vcbtn" data-a="comlist">${ic("coment")}${esc(tx("t"))}<i>${cuenta(s)||""}</i></button>`;
 
-/* ---------- margen de la hoja ---------- */
 window.comUI=()=>{const s=song(),g=$("#com"),ta=$("#ta");if(!g||!ta||!s||!s._pc||!ta.offsetWidth)return;
  const c=de(s);if(c.at===undefined&&!c.p){carga(s);return}
  const sh=sheet(),tx0=ta.textContent,T=tx0.split("\n"),F=new Map();
@@ -68,20 +61,17 @@ window.comUI=()=>{const s=song(),g=$("#com"),ta=$("#ta");if(!g||!ta||!s||!s._pc|
  K.forEach((i,j)=>{let b=g.children[j];const f=F.get(i);if(!b){b=document.createElement("button");b.type="button";b.tabIndex=-1;b.dataset.a="comver";g.appendChild(b)}
   b.hidden=P[j]==null;b.dataset.v=i;const k=f.n+"|"+!!f.nue;if(b._k!==k){b._k=k;b.className=f.n?f.nue?"vcn vcx":"vcn":"vca";b.setAttribute("aria-label",f.n?tx("t")+" "+f.n:tx("add"));b.innerHTML=`<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M5.6 1.5h12.8a4.1 4.1 0 0 1 4.1 4.1v7.2a4.1 4.1 0 0 1-4.1 4.1h-7.1l-4.9 4v-4h-.8a4.1 4.1 0 0 1-4.1-4.1V5.600a4.1 4.1 0 0 1 4.1-4.100z"/>${f.n?"":'<path class="vcp" d="M12 5.700v7M8.500 9.200h7"/>'}</svg>${f.n?`<b>${f.n>9?"9+":f.n}</b>`:""}`}
   if(P[j]!=null&&b._y!==P[j]){b._y=P[j];b.style.transform="translateY("+P[j]+"px)"}})};
-/* quien comenta sin escribir: al tocar un verso aparece su botón en el margen */
 document.addEventListener("click",e=>{const ta=e.target.closest&&e.target.closest("#ta.ro"),s=ta&&song();if(!s||!s._pc||!pcCom(s)||!getSelection().isCollapsed)return;let n,o;if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(e.clientX,e.clientY);n=p&&p.offsetNode;o=p&&p.offset}else if(document.caretRangeFromPoint){const p=document.caretRangeFromPoint(e.clientX,e.clientY);n=p&&p.startContainer;o=p&&p.startOffset}
  if(!n||!ta.contains(n))return;const r=document.createRange();r.selectNodeContents(ta);r.setEnd(n,o);V.cmT={h:sheet().id,i:r.toString().split("\n").length-1};comUI()});
 let cq=0;document.addEventListener("selectionchange",()=>{if(!cq&&document.getElementById("com"))cq=requestAnimationFrame(()=>{cq=0;try{comUI()}catch(e){}})});
 ["pointerdown","mousedown"].forEach(k=>addEventListener(k,e=>{if(e.target.closest&&e.target.closest("#com button"))e.preventDefault()},true));
 
-/* ---------- hojas ---------- */
 const hora=t=>{const d=new Date(t),h=new Date(),o={hour:"2-digit",minute:"2-digit"};if(d.toDateString()!==h.toDateString())Object.assign(o,{day:"numeric",month:"short"});return d.toLocaleString(LC[L],o)};
 const quien=(s,a)=>a===UID?Object.assign({yo:1},S.artist||{}):pcDeUid(s,a);
 const cara=(s,a)=>{const p=quien(s,a),f=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.photo||"")?p.photo:"";return`<i class="vcc${p.yo?" yo":""}"${p.yo?"":` style="--q:${pcColor(s,((s._pc.gente||[]).find(m=>a&&m.uid===a)||{}).letra)}"`}>${avIn(f,p.name||p.handle||"",ic("user"))}</i>`};
 const cab=(a,b,c)=>`<div class="vch">${a}<b dir="auto">${b}</b>${c||""}<button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div>`;
 const grupo=s=>{const q=V.cm;return q.idea&&q.i<0?[]:hilos(s).filter(h=>h.r.hoja===q.hoja&&(q.id?h.r.id===q.id||(h.i>=0&&h.i===q.i&&!h.r.resuelto_at):h.i===q.i&&!h.r.resuelto_at))};
 const msgH=(s,m)=>`<div class="vcm${m.autor===UID?" yo":""}">${cara(s,m.autor)}<div class="vct"><small>${esc(m.autor===UID?tx("tu"):pcNm(pcDeUid(s,m.autor)))} · ${esc(hora(m.created_at))}</small>${m.borrado?`<p class="vcd">${esc(tx("del"))}</p>`:(m.voz_seg?window.vozH?vozH(m):`<p class="vcd">${esc(tx("voz"))}</p>`:"")+(m.texto?`<p dir="auto">${esc(m.texto)}</p>`:"")}</div>${m.autor===UID&&!m.borrado&&vivo(s)?`<button class="vcdel" data-a="comdel" data-v="${m.id}" aria-label="${esc(tx("delB"))}">${V.cm.del===m.id?esc(tx("delQ")):ic("trash")}</button>`:""}</div>`;
-/* solo los mensajes: lo que se está escribiendo no se toca */
 function cuerpo(){const s=song(),m=$("#modal");if(!s||!V.cm)return;if(V.cm.list){comHoja(m);return}const c=m.querySelector(".vcl");if(!c)return;
  const G=grupo(s);if(G[0]&&!V.cm.id)V.cm.id=G[0].r.id;const q=G.flatMap(h=>h.q).filter(x=>!x.borrado||!x.padre).sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at)),r=G[0]&&G[0].r,sh=s.sheets.find(x=>x.id===V.cm.hoja),ah=sh&&G[0]&&G[0].i>=0?sh.text.split("\n")[G[0].i].trim():"";
  const abajo=c.scrollHeight-c.scrollTop-c.clientHeight<40;c.innerHTML=(window.ideaH?ideaH(s,V.cm):"")+(r&&!ah?`<p class="vca2">${esc(tx("no"))}</p>`:r&&ah!==r.verso?`<p class="vca2" dir="auto">${esc(tx("era",r.verso))}</p>`:"")+q.map(x=>msgH(s,x)).join("");c.hidden=!c.innerHTML;if(abajo)c.scrollTop=1e6;
@@ -97,12 +87,10 @@ window.comHoja=m=>{const s=song(),q=V.cm;if(!s||!s._pc||!q){V.modal=false;return
  const ta=m.querySelector("textarea");if(ta){const f=()=>{q.txt=ta.value;ta.style.height="auto";ta.style.height=Math.min(132,ta.scrollHeight)+"px";m.querySelector(".vcg").disabled=!ta.value.trim()||!!q.env};ta.oninput=f;ta.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&matchMedia("(hover:hover)").matches){e.preventDefault();A.comenv()}};f();if(VOZ()&&window.vozMic)vozMic(m.querySelector(".vcvz"))}
  cuerpo();const c=m.querySelector(".vcl");c.scrollTop=1e6;if(ta&&c.hidden&&!q.volver&&!q.sinfoco)ta.focus({preventScroll:true})};
 const falla=e=>{const x=String((e&&e.message)||e||"");msgErr(!navigator.onLine||/fetch|network|load failed/i.test(x)?tx("red"):/pc_com_many|pc_voz_many/.test(x)?tx("many"):/pc_com_gone/.test(x)?tx("del"):pcErr(e))};
-/* voz (opcional): {datos,seg,onda} */
 window.comManda=async voz=>{const s=song(),q=V.cm;if(!s||!q||q.env)return false;const txt=(q.txt||"").trim();if(!txt&&!voz)return false;q.env=1;const b=document.querySelector(".vcg");if(b)b.disabled=true;
  try{const r=q.id&&de(s).rows.some(x=>x.id===q.id)?q.id:null,a={p_id:s.id,p_hoja:q.hoja,p_linea:Math.max(0,q.i),p_verso:(q.verso||"·").slice(0,300),p_texto:txt,p_padre:r};if(voz)Object.assign(a,{p_voz:voz.datos,p_seg:voz.seg,p_onda:voz.onda});
   const id=await pcRpc("pc_comentar",a);q.txt="";if(!r)q.id=id;const t=document.querySelector(".vce textarea");if(t&&V.cm===q){t.value="";t.oninput()}await tras(s);const c=document.querySelector(".vcl");if(c)c.scrollTop=1e6;return true}
  catch(e){falla(e);return false}finally{q.env=0;const t=document.querySelector(".vce textarea");if(t&&t.oninput)t.oninput()}};
-/* tras un cambio propio: se releen y se apunta la marca del servidor para no volver a pedirlos */
 async function tras(s){const c=de(s);if(c.p)await c.p;await carga(s,c.at);PC.mira()}
 Object.assign(A,{
  comver:(id,v)=>{const sh=sheet(),i=+v;V.cm={hoja:sh.id,i,verso:sh.text.split("\n")[i].trim()};V.modal="com";modal()},

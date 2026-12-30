@@ -1,10 +1,4 @@
--- Detectores de obras parecidas: letras copiadas y beats repetidos (recortados, convertidos o con otro volumen).
--- Nunca bloquean ni ponen strikes: avisan a quien publica y, si publica igualmente, dejan una denuncia automática para que decida una
--- persona. Lo guardado son huellas (números sin vuelta atrás) y se borran con la obra o con la cuenta.
--- Se deshace con deshacer-detectores.sql.
 
--- ---------- letras ----------
--- Trozos de tres palabras seguidas (cinco caracteres en chino y japonés), sin mayúsculas, acentos, signos ni etiquetas [Estribillo].
 create or replace function public.letra_trozos(p text) returns integer[]
 language sql immutable parallel safe set search_path to '' as $$
   with a as (select regexp_replace(lower(normalize(regexp_replace(left(coalesce(p, ''), 20000), '\[[^\]\n]{0,40}\]', ' ', 'g'), nfkd)), '[\u0300-\u036f\u064b-\u065f\u0670\u0640]', '', 'g') t),
@@ -21,9 +15,6 @@ create table if not exists public.letra_huellas (
   primary key (user_id, song_id));
 create index if not exists letra_huellas_h on public.letra_huellas using gin (h);
 
--- ---------- audio ----------
--- La huella la calcula el dispositivo (huella.js): pares de picos del espectro y el momento en que suenan. Solo de archivos ya sellados.
--- Una de cada ocho parejas, siempre las mismas para el mismo sonido: con ellas se eligen los candidatos y solo esos se comparan enteros.
 create or replace function public.audio_claves(p_h integer[]) returns integer[]
 language sql immutable parallel safe set search_path to '' as $$
   select coalesce(array_agg(distinct x), '{}') from unnest(p_h) x where ((x::bigint * 2654435761) >> 15) & 7 = 0 $$;
@@ -36,7 +27,6 @@ create table if not exists public.audio_huellas (
 create index if not exists audio_huellas_k on public.audio_huellas using gin (k);
 create index if not exists audio_huellas_u on public.audio_huellas (user_id);
 
--- ---------- lo encontrado ----------
 create table if not exists public.parecidos (
   id uuid primary key default gen_random_uuid(),
   tipo text not null check (tipo in ('letra', 'audio')),
@@ -53,8 +43,6 @@ alter table public.audio_huellas enable row level security;
 alter table public.parecidos enable row level security;
 revoke all on public.letra_huellas, public.audio_huellas, public.parecidos from anon, authenticated;
 
--- ---------- buscar ----------
--- La letra publicada por otra persona que más se parece. Quien firma la canción con otra persona no se copia.
 create or replace function public.letra_busca(p_user uuid, p_song text, p_h integer[])
 returns table(con_user uuid, con_song text, comunes integer, grado smallint)
 language sql stable security definer set search_path to '' as $$
@@ -69,7 +57,6 @@ language sql stable security definer set search_path to '' as $$
       and not exists (select 1 from yo where yo.coauthor_id = c.user_id or yo.coautores @> jsonb_build_array(jsonb_build_object('u', c.user_id)))
     order by c.k desc, c.song_id limit 1 $$;
 
--- El beat publicado por otra persona que suena igual: las mismas parejas de picos, con el mismo desfase de principio a fin.
 create or replace function public.audio_busca(p_user uuid, p_h integer[], p_t smallint[])
 returns table(con_user uuid, con_beat uuid, comunes integer, grado smallint, desde integer, desde_con integer)
 language sql stable security definer set search_path to '' as $$
@@ -79,7 +66,6 @@ language sql stable security definer set search_path to '' as $$
   cand as materialized (select a.path, a.user_id, a.h, a.t from public.audio_huellas a join (select l.path from lista l where l.c >= 5
       and exists (select 1 from public.beats b where b.path = l.path and b.status = 'published') order by l.c desc limit 12) l on l.path = a.path),
   par as (select c.path, (a.t - q.t) dif, q.t qt, a.t at from cand c cross join lateral unnest(c.h, c.t) a(h, t) join q on q.h = a.h),
-  -- desfases vecinos cuentan juntos: un recorte no cae justo en la misma rejilla
   g as (select path, dif, count(*) n, min(qt) qi, min(at) ai from par group by 1, 2),
   s as (select path, dif, sum(n) over w k, min(qi) over w qi, min(ai) over w ai from g window w as (partition by path order by dif range between 1 preceding and 1 following)),
   m as (select distinct on (path) path, k, qi, ai from s order by path, k desc)
@@ -87,7 +73,6 @@ language sql stable security definer set search_path to '' as $$
     from m join cand c on c.path = m.path join lateral (select x.id from public.beats x where x.path = c.path and x.status = 'published' limit 1) b on true
     where m.k >= 50 and m.k >= .09 * least(cardinality(c.h), cardinality(p_h)) order by m.k desc limit 1 $$;
 
--- ---------- anotar y avisar a la cuenta fundadora ----------
 create or replace function public.parecido_anota(p_tipo text, p_de uuid, p_ref text, p_con uuid, p_con_ref text, p_grado smallint, p_desde integer, p_desde_con integer)
 returns void language plpgsql security definer set search_path to '' as $$
 declare k uuid; r uuid;
@@ -95,7 +80,6 @@ begin
   if exists (select 1 from public.parecidos p where p.tipo = p_tipo and p.de_user = p_con and p.de_ref = p_con_ref and p.con_user = p_de and p.con_ref = p_ref) then return; end if;
   insert into public.parecidos (tipo, de_user, de_ref, con_user, con_ref, grado, desde, desde_con) values (p_tipo, p_de, p_ref, p_con, p_con_ref, p_grado, p_desde, p_desde_con)
     on conflict (tipo, de_user, de_ref, con_user, con_ref) do update set grado = greatest(public.parecidos.grado, excluded.grado) returning id, report_id into k, r;
-  -- una denuncia por pareja, y como mucho diez al día por persona; el resto queda anotado
   if r is not null or (select count(*) from public.parecidos p where p.de_user = p_de and p.report_id is not null and p.at > now() - interval '1 day') >= 10 then return; end if;
   insert into public.reports (reporter, target_user, song_id, reason)
     values (null, p_de, case when p_tipo = 'audio' then 'beat:' || p_ref else p_ref end,
@@ -108,7 +92,6 @@ create or replace function public.letra_vigila() returns trigger
 language plpgsql security definer set search_path to '' as $$
 declare v integer[]; m record;
 begin
-  -- pase lo que pase aquí, publicar no falla
   begin
     if tg_op = 'DELETE' then
       delete from public.letra_huellas where user_id = old.user_id and song_id = old.song_id;
@@ -143,8 +126,6 @@ end $$;
 drop trigger if exists f_audio_vigila on public.beats;
 create trigger f_audio_vigila after insert or update of status, path on public.beats for each row execute function public.audio_vigila();
 
--- ---------- lo que llama la app ----------
--- Antes de publicar: ¿se parece a algo público? De un perfil privado o bloqueado solo se dice que existe, no de quién es.
 create or replace function public.letra_parecida(p_song text, p_lyrics text)
 returns table(grado smallint, titulo text, handle text)
 language plpgsql stable security definer set search_path to '' as $$
@@ -166,7 +147,6 @@ declare u uuid := (select auth.uid()); m record;
 begin
   if u is null or not exists (select 1 from public.beat_huellas b where b.path = p_path and b.user_id = u) then raise exception 'no_permitido' using errcode = '42501'; end if;
   if cardinality(p_h) not between 1 and 4000 or cardinality(p_t) <> cardinality(p_h) or array_position(p_h, null) is not null or array_position(p_t, null) is not null then raise exception 'huella_mala' using errcode = '22023'; end if;
-  -- una huella con la misma pareja repetida sin fin haría lenta la búsqueda de los demás
   if exists (select 1 from unnest(p_h) x group by x having count(*) > 16) then raise exception 'huella_mala' using errcode = '22023'; end if;
   insert into public.audio_huellas (path, user_id, h, t, k) values (p_path, u, p_h, p_t, public.audio_claves(p_h)) on conflict (path) do nothing;
   select * into m from public.audio_busca(u, p_h, p_t);
@@ -176,7 +156,6 @@ begin
     cross join lateral (select coalesce(p.is_public, false) and not public.is_blocked_pair(b.user_id, u) ok) v where b.id = m.con_beat;
 end $$;
 
--- Solo la cuenta fundadora: las dos obras lado a lado, desde la denuncia automática.
 create or replace function public.ver_parecido(p_report uuid)
 returns table(tipo text, grado smallint, titulo text, desde timestamptz, seg integer, con_titulo text, con_nombre text, con_handle text, con_desde timestamptz, con_seg integer, versos text[], sigue boolean, beats uuid[])
 language plpgsql stable security definer set search_path to '' as $$
@@ -208,6 +187,5 @@ revoke all on function public.letra_trozos(text), public.audio_claves(integer[])
   public.letra_parecida(text, text), public.beat_parecido(text, integer[], smallint[]), public.ver_parecido(uuid) from public, anon, authenticated;
 grant execute on function public.letra_parecida(text, text), public.beat_parecido(text, integer[], smallint[]), public.ver_parecido(uuid) to authenticated;
 
--- Las letras que ya estaban publicadas, con su fecha. No genera avisos.
 insert into public.letra_huellas (user_id, song_id, h, at)
   select s.user_id, s.song_id, z.h, s.updated_at from public.public_songs s cross join lateral (select public.letra_trozos(s.lyrics) h) z where cardinality(z.h) >= 12 on conflict do nothing;

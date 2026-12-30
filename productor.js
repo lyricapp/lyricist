@@ -1,5 +1,3 @@
-/* Modo productor: cambia la hoja de letras por «Beats», un organizador propio. Se activa en Perfil y se quita cuando se quiera;
-   las letras no se tocan. Lo que se añade a cada audio de S.lib: gen, mood, tags, cov, note y stg ("" idea · "ok" terminado · "sold" vendido). */
 (function(){
 const P={
  t:["Modo productor","Producer mode","制作人模式","وضع المنتج","Mode produser","Mode producteur"],
@@ -30,25 +28,21 @@ const M={q:"",st:"all",ord:"new",key:"",gen:"",f:false,id:null,srv:new Map(),t:0
 const LOGO="icon-512.PNG";
 window.prodOn=()=>!LST()&&!!(S.artist&&S.artist.prod);
 
-/* ---- datos ---- */
 const mine=()=>S.lib.filter(l=>!l.video&&!l.del);
 const keyOk=k=>k&&k!=="–"?String(k):"";
 const srvOf=l=>l.pubBeat?M.srv.get(l.pubBeat):null;
 const live=l=>{const s=srvOf(l);return !!s&&(s.status||"published")==="published"};
 const stOf=l=>l.stg==="sold"?"sold":live(l)?"pub":l.stg==="ok"?"ok":"idea";
-/* estado y usos de lo publicado: lo dice el Mercado, no este dispositivo */
 window.pmSrv=async f=>{if(GUEST||typeof UID==="undefined"||!UID||!window.lyricSB||!navigator.onLine||(!f&&M.u===UID&&Date.now()-M.t<60000))return;const u=UID;if(M.u!==u){M.u=u;M.srv=new Map()}M.t=Date.now();
   try{const {data,error}=await window.lyricSB.from("beats").select("id,status,uses").eq("user_id",u).limit(500);if(error||UID!==u)return;const a=JSON.stringify([...M.srv]);M.srv=new Map((data||[]).map(b=>[b.id,{status:b.status,uses:b.uses||0}]));if(JSON.stringify([...M.srv])!==a&&prodOn()&&(V.name==="beats"||V.name==="artist")&&!V.modal)render()}catch(e){}};
 function lista(){const q=M.q.trim().toLowerCase();
   let r=mine().filter(l=>(M.st==="all"||stOf(l)===M.st)&&(!M.key||keyOk(l.key)===M.key)&&(!M.gen||String(l.gen||"").trim().toLowerCase()===M.gen)&&(!q||[l.name,l.gen,keyOk(l.key),l.bpm?Math.round(l.bpm)+" bpm":"",...(l.tags||[]),(S.libFolders.find(f=>f.id===l.folder)||{}).name].join(" ").toLowerCase().includes(q)));
   if(M.ord==="az")r.sort((a,b)=>a.name.localeCompare(b.name));else if(M.ord==="bpm")r.sort((a,b)=>(+a.bpm||999)-(+b.bpm||999));else r.sort((a,b)=>(b.created||0)-(a.created||0));return r}
 
-/* ---- tarjeta ---- */
 const cover=l=>`<img src="${esc(l.cov||LOGO)}" alt="" loading="lazy" decoding="async">`;
 const card=l=>{const st=stOf(l),on=tpOn("l:"+l.id),s=srvOf(l),n=s&&s.uses||0,f=S.libFolders.find(z=>z.id===l.folder);
   return `<div class="card pmb" data-id="${esc(l.id)}"><span class="bkcv">${cover(l)}<button type="button" class="ib xplay" data-a="play1" data-v="${esc(l.id)}" data-n="${esc(l.name)}" aria-label="${esc(tpLab(on,l.name))}">${ic(on?"pause":"play")}</button></span><button type="button" class="pmm" data-a="pmopen" data-id="${esc(l.id)}" aria-haspopup="dialog"><span class="pmt"><b>${esc(l.name)}</b><em class="pms" data-s="${st}">${x(st+"1")}</em></span><span class="pmd">${[l.bpm?Math.round(l.bpm)+" BPM":"",keyOk(l.key),l.gen].filter(Boolean).map(z=>`<bdi>${esc(z)}</bdi>`).join(" · ")||"—"}</span><span class="pmw" aria-hidden="true">${awave(l)}</span>${l.credit||n||(f&&!V.alf)?`<span class="pmf">${[l.credit?x("by")+" "+(l.credit.name||"@"+l.credit.by):"",f&&!V.alf?f.name:"",n?n+" "+x(n===1?"uses1":"uses"):""].filter(Boolean).map(esc).join(" · ")}</span>`:""}</button></div>`};
 
-/* ---- pantalla ---- */
 const TABS=["all","idea","ok","pub","sold"];
 const tabs=()=>{const A0=mine(),n={all:A0.length,idea:0,ok:0,pub:0,sold:0};A0.forEach(l=>n[stOf(l)]++);return `<div class="pmtabs" role="group" aria-label="${x("state")}">${TABS.map(k=>`<button type="button" class="${M.st===k?"on":""}" data-a="pmst" data-v="${k}" aria-pressed="${M.st===k}"><b>${n[k]}</b><span>${x(k)}</span></button>`).join("")}</div>`};
 const opts=(v,L)=>L.map(([k,n])=>`<option value="${esc(k)}"${k===v?" selected":""}>${esc(n)}</option>`).join("");
@@ -71,7 +65,6 @@ VIEWS.beats=beatsV;
 document.addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset.pm;if(k==="q"){M.q=e.target.value;pinta()}});
 document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.pm;if(k==="ord"||k==="key"||k==="gen"){M[k]=e.target.value;render()}});
 
-/* ---- ficha: se guarda sola ---- */
 const beat=()=>S.lib.find(l=>l.id===M.id);
 window.pmModal=m=>{const l=beat();if(!l){V.modal=false;m.hidden=true;return}const st=l.stg||"",s=srvOf(l),own=!l.credit;
   m.innerHTML=`<div class="sheet pmsh"><div class="row" style="justify-content:space-between"><b>${x("sheet")}</b><button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div>
@@ -93,7 +86,6 @@ document.addEventListener("change",async e=>{const k=e.target.dataset&&e.target.
   try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u}),w=im.naturalWidth,h=im.naturalHeight,m=Math.min(w,h);if(!m)throw 0;const n=Math.min(384,m),c=document.createElement("canvas");c.width=c.height=n;const g=c.getContext("2d");g.fillStyle="#2a1608";g.fillRect(0,0,n,n);g.imageSmoothingQuality="high";g.drawImage(im,(w-m)/2,(h-m)/2,m,m,0,0,n,n);
     const d=c.toDataURL("image/jpeg",.8);if(!/^data:image\/jpeg/.test(d))throw 0;l.cov=d;save();if(V.modal==="beat"&&M.id===l.id)modal()}catch(z){msgErr(x("covBad"))}finally{URL.revokeObjectURL(u)}});
 
-/* ---- acciones ---- */
 const poner=on=>{S.artist.prod=on;save();V.alf=null;V.afH=0;V.lf=null;if(V.modal)V.modal=false;render();msg(x(on?"on":"off"))};
 Object.assign(A,{
   pmtog:()=>poner(!S.artist.prod),pmon:()=>poner(true),
@@ -105,18 +97,14 @@ Object.assign(A,{
   pmmk:(id,v)=>{const i=M.id;A.mclose();openMarket(v,false,i)},
   pmadd:()=>{V.menu=false;bar();const p=document.createElement("input");p.type="file";p.accept=ACCEPT;p.multiple=true;p.hidden=true;document.body.appendChild(p);
     p.onchange=async()=>{const F=[...p.files];p.remove();const n0=S.lib.length;for(let i=0;i<F.length;i++){if(F.length>1)msgProg(x("rn").replace("{a}",i+1).replace("{b}",F.length));await upload({target:{files:[F[i]]}})}
-      /* uno solo: se abre su ficha para completarla */
       if(F.length===1&&S.lib.length===n0+1&&prodOn()&&!V.modal){M.id=S.lib[S.lib.length-1].id;V.modal="beat";modal()}};p.click()}});
 {const c0=A.mclose;A.mclose=function(){const b=V.modal==="beat";const r=c0.apply(this,arguments);if(b)render();return r}}
 window.pmMenu=()=>`<div class="scr" data-a="menu"></div><div class="menu"><button class="pri" data-a="pmadd">${ic("wave")}${x("add")}</button><button data-a="newafolder">${ic("folder")}${x("nf")}</button><label class="mlbl">${ic("image")}${t("cimg")}<input type="file" accept="image/*" data-c="newcover" hidden></label></div>`;
 
-/* ---- perfil ---- */
 window.pmCard=()=>LST()?"":`<button type="button" class="card stcard pmsw" data-a="pmtog" role="switch" aria-checked="${prodOn()}"><span class="sti">${ic("wave")}</span><span class="sm1"><b>${x("t")}</b><span class="mut">${x("d")}</span></span><span class="socsw${prodOn()?" on":""}" aria-hidden="true"><i></i></span></button>`;
 window.pmStats=()=>{setTimeout(pmSrv,0);const L0=mine(),n=k=>L0.filter(l=>stOf(l)===k).length;return `<div class="pfs"><span><b>${L0.length}</b>Beats</span><span><b>${n("ok")}</b>${x("ok")}</span><span><b>${n("pub")}</b>${x("pub")}</span></div>`};
-/* al elegir un rol de producción se propone; nunca se activa solo */
 window.pmRol=(m,on)=>{const si=!prodOn()&&!LST()&&on.some(i=>i>=0&&ROLES[i][6]===3);let e=m.querySelector(".pmro");if(!si){if(e)e.remove();return}if(e)return;e=document.createElement("div");e.className="pmro";e.innerHTML=`<span>${x("rol")}</span><button type="button" class="pill xs" data-a="pmon">${x("go")}</button>`;const g=m.querySelector(".rolg");if(g)g.before(e)};
 
-/* ---- la hoja, fuera mientras el modo está activo ---- */
 const cierra=()=>msg(x("gate"),()=>poner(false),x("back"));
 {const o0=openSong;openSong=function(){if(prodOn()){cierra();return}return o0.apply(this,arguments)}}
 {const n0=A.newsong;A.newsong=function(){if(prodOn()){V.menu=false;bar();cierra();return}return n0.apply(this,arguments)}}
@@ -125,7 +113,6 @@ const cierra=()=>msg(x("gate"),()=>poner(false),x("back"));
 for(const k of ["afopen","newafolder"]){const f0=A[k];A[k]=function(){if(prodOn())V.afH=1;return f0.apply(this,arguments)}}
 for(const k of ["afback","afdel"]){const f0=A[k];A[k]=function(){const h=prodOn()&&V.afH;if(!h)return f0.apply(this,arguments);V.afH=0;V.name="beats";const r=f0.apply(this,arguments);scrollTo(0,0);return r}}
 {const r0=libRowG;libRowG=function(l){return prodOn()&&!l.video?card(l):r0(l)}}
-/* Estudio: sin letras; quedan Mercado, Aprender, herramientas, bancos y papelera */
 window.pmStudio=()=>`${window.mkCard?mkCard():""}${learnCard()}${S.songs.length?`<button class="card stcard" data-a="pmtog"><span class="sti">${ic("note")}</span><span class="sm1"><b>${x("kept")}</b><span class="mut">${S.songs.length} · ${x("back")}</span></span>${ic("next","flip")}</button>`:""}`;
 if(prodOn()&&typeof introState!=="undefined")render();
 })();

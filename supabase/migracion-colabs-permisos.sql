@@ -1,19 +1,9 @@
--- Colaboraciones con tres permisos: leer, leer y comentar, escribir. Se puede ejecutar una vez; marcha atrás: deshacer-colabs-permisos.sql
---
---   lee      ve la letra, las hojas visibles y los comentarios; escucha la pista
---   comenta  además comenta, responde y cierra los comentarios que abrió
---   escribe  además escribe versos, propone versiones, vota, encarga, pone pista, invita, y decide publicar y repartir
---
--- Una cuenta de oyente puede leer o comentar, nunca escribir. Si alguien que escribía pasa a oyente, comenta
--- mientras lo sea y recupera la escritura al volver a artista. Quien ya puso versos sigue contando para
--- publicar y para el reparto aunque se le baje el permiso.
 begin;
 alter table public.private_collab_miembros add column permiso text not null default 'escribe' check (permiso in ('lee','comenta','escribe'));
 
 create function public.pc_oyente(p_uid uuid) returns boolean language sql stable security definer set search_path to '' as $$
   select exists (select 1 from public.profiles p where p.user_id = p_uid and p.account_type = 'listener')
       or exists (select 1 from public.account_roles r where r.user_id = p_uid and r.account_type = 'listener') $$;
--- lo que esa persona puede hacer ahora; nulo si no está dentro
 create function public.pc_permiso(p_id uuid, p_uid uuid) returns text language sql stable security definer set search_path to '' as $$
   select case when m.permiso = 'escribe' and public.pc_oyente(p_uid) then 'comenta' else m.permiso end
     from public.private_collab_miembros m where m.collab_id = p_id and m.user_id = p_uid and m.estado = 'active' $$;
@@ -21,7 +11,6 @@ create function public.pc_escribe(p_id uuid) returns boolean language sql stable
   select public.pc_soy(p_id) and coalesce(public.pc_permiso(p_id, auth.uid()) = 'escribe', false) $$;
 create function public.pc_mi_letra(p_id uuid) returns text language sql stable security definer set search_path to '' as $$
   select m.letra from public.private_collab_miembros m where m.collab_id = p_id and m.user_id = auth.uid() and m.estado = 'active' $$;
--- quien creó la canción, quien puede escribir y quien ya tiene versos en ella
 create function public.pc_autor(p_id uuid, p_letra text) returns boolean language sql stable security definer set search_path to '' as $$
   select p_letra is not null and (p_letra = 'o'
     or exists (select 1 from public.private_collab_miembros m where m.collab_id = p_id and m.letra = p_letra and public.pc_permiso(p_id, m.user_id) = 'escribe')
@@ -133,7 +122,6 @@ begin
     update public.private_collab_comentarios set resuelto_at = null, resuelto_por = null where id = p_padre and resuelto_at is not null;
   end if;
   update public.private_collabs set comentarios_at = clock_timestamp() where id = p_id;
-  -- un solo aviso por persona mientras no lo haya leído; en una hoja oculta no se avisa a nadie
   if not exists (select 1 from jsonb_array_elements(c.ocultas) o where o->>'id' = p_hoja) then
     perform public.pc_notify(m.user_id, 'pc_comment', me, p_id, c.title) from public.private_collab_miembros m
      where m.collab_id = p_id and m.estado = 'active' and m.user_id <> me and m.permiso <> 'lee'
@@ -153,7 +141,6 @@ declare me uuid := auth.uid(); v uuid;
 begin
   select c.id into v from public.private_collab_comentarios m join public.private_collabs c on c.id = m.collab_id
    where m.id = p_com and m.padre is null and c.status = 'active' and public.pc_soy(c.id) and public.pc_ve_hoja(c.id, m.hoja)
-     -- quien solo comenta cierra lo que abrió; quien escribe, cualquiera
      and (public.pc_escribe(c.id) or (m.autor = me and public.pc_permiso(c.id, me) = 'comenta'));
   if me is null or v is null then raise exception 'pc_com_gone'; end if;
   update public.private_collab_comentarios set resuelto_at = case when p_si then now() end, resuelto_por = case when p_si then me end where id = p_com;
@@ -179,7 +166,6 @@ begin
   if t = '' or char_length(t) > 120 then raise exception 'pc_idea_mal'; end if;
   if (select count(*) from public.private_collab_encargos e where e.collab_id = p_id and e.hecho_at is null) >= 60 then raise exception 'pc_idea_many'; end if;
   insert into public.private_collab_encargos (collab_id, de, para, texto) values (p_id, me, p_para, t) returning id into nuevo;
-  -- de lo ya hecho quedan los últimos 60
   delete from public.private_collab_encargos e where e.id in (select x.id from public.private_collab_encargos x where x.collab_id = p_id and x.hecho_at is not null order by x.hecho_at desc offset 60);
   update public.private_collabs set comentarios_at = clock_timestamp() where id = p_id;
   perform public.pc_avisa1(p_id, m.user_id, 'pc_task', me, c.title);
@@ -205,12 +191,10 @@ begin
   select e into h from jsonb_array_elements(c.lyrics) e where e->>'id' = p_hoja and coalesce(e->>'type', 'lyric') <> 'score' limit 1;
   n := case when h is null or v = '' then 0 else public.pc_donde(h->>'text', v, p_linea) end;
   if n = 0 then raise exception 'pc_idea_cambio'; end if;
-  -- quién lo escribió, según la firma de la línea; sin firma, quien añadió la hoja
   f := substr(coalesce(h->>'au', ''), n, 1);
   if f !~ '^[a-zA-Z]$' or length(h->>'au') <> cardinality(string_to_array(h->>'text', E'\n')) then f := coalesce(h->>'de', 'o'); end if;
   decide := public.pc_decide(p_id, f);
-  if decide = me then p_voto := true; end if;          -- en un verso propio no hay a quién pedir permiso: se vota
-  -- otra versión mía del mismo verso: se queda la última
+  if decide = me then p_voto := true; end if;
   delete from public.private_collab_ideas i where i.collab_id = p_id and i.autor = me and i.hoja = p_hoja and i.verso = v;
   if (select count(*) from public.private_collab_ideas i where i.collab_id = p_id) >= 100
      or (select count(*) from public.private_collab_ideas i where i.collab_id = p_id and i.autor = me) >= 30 then raise exception 'pc_idea_many'; end if;
@@ -235,7 +219,7 @@ declare me uuid := auth.uid(); i record; c record; r text; m uuid;
 begin
   if me is null then raise exception 'pc_no_session'; end if;
   select x.* into c from public.private_collabs x join public.private_collab_ideas y on y.collab_id = x.id where y.id = p_idea for update of x;
-  select * into i from public.private_collab_ideas where id = p_idea;      -- después de esperar el turno: puede haberse decidido
+  select * into i from public.private_collab_ideas where id = p_idea;
   if c.id is null or i.id is null or not public.pc_soy(c.id) or not public.pc_ve_hoja(c.id, i.hoja) then raise exception 'pc_idea_no'; end if;
   if c.status <> 'active' or not i.voto then raise exception 'pc_not_active'; end if;
   if not public.pc_escribe(c.id) then raise exception 'pc_permiso'; end if;
@@ -495,8 +479,7 @@ begin
      where not exists (select 1 from public.private_collab_ocultas o where o.collab_id = p_id and o.autor = p_uid and o.hoja = x->>'id')), '[]'::jsonb)
    where c.id = p_id;
   delete from public.notices where ref_id = p_id and kind = 'pc_invite' and user_id = p_uid;
-  if a then perform public.pc_sin_propuesta(p_id); end if;   -- quien solo lee o comenta no decide sobre publicar
-  -- quien sale por su cuenta conserva el porcentaje que ya había aceptado; si no, hay que proponerlo de nuevo
+  if a then perform public.pc_sin_propuesta(p_id); end if;
   delete from public.private_collab_partes r using public.private_collab_miembros m
    where r.collab_id = p_id and m.collab_id = p_id and m.user_id = p_uid and r.letra = m.letra and (p_estado = 'removed' or r.si is not true);
   if found then update public.private_collabs set reparto_at = null where id = p_id; end if;
@@ -523,7 +506,7 @@ begin
     if coalesce((select auth.role()), '') in ('anon','authenticated') and not public.mi_perfil_publico() then raise exception 'pc_need_public'; end if;
     if public.pc_bloqueo(p_id, me) then raise exception 'pc_blocked'; end if;
     update public.private_collab_miembros set estado = 'active' where id = m.id;
-    if public.pc_autor(p_id, m.letra) then   -- hay alguien más que escribe: se vuelve a preguntar, y el reparto se completa con su parte
+    if public.pc_autor(p_id, m.letra) then
       perform public.pc_sin_propuesta(p_id);
       update public.private_collabs set status = 'active', reparto_at = null where id = p_id;
     else update public.private_collabs set status = 'active', updated_at = now() where id = p_id; end if;
@@ -567,7 +550,6 @@ begin
   if found and m.estado = 'removed' and me <> c.owner_id then raise exception 'pc_bad_guest'; end if;
   if (select count(*) from public.private_collab_miembros x where x.collab_id = p_id and x.estado in ('pending','active')) >= 20 then raise exception 'pc_lleno'; end if;
   if (select count(*) from public.private_collab_miembros x where x.invitado_por = me and x.estado = 'pending') >= 40 then raise exception 'pc_too_many'; end if;
-  -- insistir a quien ya dijo que no: como mucho una vez al día
   if m.id is not null and exists (select 1 from public.private_collab_miembros x where x.id = m.id and x.estado = 'declined' and x.created_at > now() - interval '1 day') then
     raise exception 'pc_dijo_no';
   end if;
@@ -656,7 +638,6 @@ CREATE OR REPLACE FUNCTION public.profiles_guard()
 AS $function$
 declare tipo text;
 begin
-  -- Panel de Supabase y service_role: sin restricción
   if coalesce((select auth.role()),'') not in ('anon','authenticated') then return new; end if;
   if tg_op = 'INSERT' then
     new.fx_tier := null;
@@ -674,13 +655,11 @@ begin
     end if;
   end if;
   if new.fx_tier is null then new.photo_fx := false; end if;
-  -- una cuenta de oyente no se ofrece para colaborar ni para dar consejo
   if new.account_type = 'listener' then new.open_collab := false; new.mentor_ok := false; end if;
   return new;
 end $function$;
 
 
--- cambiar el permiso de alguien: quien creó la canción; en una invitación sin responder, también quien la mandó
 create function public.pc_permiso_poner(p_id uuid, p_user uuid, p_permiso text) returns text language plpgsql security definer set search_path to '' as $$
 declare me uuid := auth.uid(); c record; m record; a0 boolean; a1 boolean; i uuid;
 begin
@@ -718,7 +697,6 @@ $$;
 revoke all on function public.pc_permiso_poner(uuid, uuid, text), public.pc_sumar(uuid, uuid, text), public.pc_invitar(uuid[], text, jsonb, jsonb, text, jsonb), public.pc_my_invites() from public, anon, authenticated;
 grant execute on function public.pc_permiso_poner(uuid, uuid, text), public.pc_sumar(uuid, uuid, text), public.pc_invitar(uuid[], text, jsonb, jsonb, text, jsonb), public.pc_my_invites() to authenticated;
 
--- la pista la pone la función del almacén en nombre de alguien: se comprueba aquí, que es por donde pasa siempre
 create function public.pc_pista_permiso() returns trigger language plpgsql security definer set search_path to '' as $$
 begin
   if new.track_path is not null and new.track_path is distinct from old.track_path and new.track_by is not null
@@ -728,16 +706,13 @@ end $$;
 revoke all on function public.pc_pista_permiso() from public, anon, authenticated;
 create trigger pc_pista_permiso before update of track_path on public.private_collabs for each row execute function public.pc_pista_permiso();
 
--- escribir directamente en la letra, solo con ese permiso
 drop policy pc_update_miembro on public.private_collabs;
 create policy pc_update_miembro on public.private_collabs for update to authenticated using (status = 'active' and public.pc_escribe(id)) with check (status = 'active');
 drop policy pco_cambiar on public.private_collab_ocultas;
 create policy pco_cambiar on public.private_collab_ocultas for update to authenticated using (autor = (select auth.uid()) and public.pc_escribe(collab_id)) with check (autor = (select auth.uid()));
 
--- el resto de la app: duelos y anuncios de colaboración son entre artistas
 create policy duelo_entre_artistas on public.duels as restrictive for insert to authenticated
   with check (not exists (select 1 from public.profiles q where q.user_id = duels.opponent and q.account_type = 'listener'));
--- quien pasó a oyente no puede aceptar un duelo, pero sí decir que no
 drop policy no_listener_update on public.duels;
 create policy no_listener_update on public.duels as restrictive for update to authenticated using (true)
   with check (status = 'declined' or not exists (select 1 from public.profiles p where p.user_id = (select auth.uid()) and p.account_type = 'listener'));

@@ -1,5 +1,3 @@
--- Lyricist · Ecosistema: copia temporal de los datos públicos de YouTube (canal y últimos vídeos).
--- Evita preguntar a YouTube en cada visita. Solo la toca la función eco-youtube; la app no puede leerla ni escribirla.
 begin;
 create table public.eco_cache (
   clave text primary key check (char_length(clave) between 3 and 120),

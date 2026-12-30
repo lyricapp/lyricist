@@ -1,6 +1,3 @@
--- Deshace migracion-colabs-grupo.sql: vuelve a colaboraciones de dos. ATENCIÓN: las canciones con tres o más artistas se quedan
--- solo con quien las creó y la primera persona invitada, y las hojas que estuvieran ocultas vuelven a la letra solo si son de quien la creó.
--- Las funciones son las que había en producción el 28 de diciembre de 2026.
 update public.private_collabs c set lyrics=c.lyrics||(select jsonb_agg(o.datos) from public.private_collab_ocultas o where o.collab_id=c.id and o.autor=c.owner_id)
  where exists (select 1 from public.private_collab_ocultas o where o.collab_id=c.id and o.autor=c.owner_id);
 drop trigger pc_hojas on public.private_collabs;
@@ -9,7 +6,6 @@ drop policy pc_select_miembro on public.private_collabs;
 drop policy pc_update_miembro on public.private_collabs;
 drop policy pcc_leer on public.private_collab_comentarios;
 update public.private_collabs c set agreement_at=m.acuerdo_at,agreement_version=m.acuerdo_version from public.private_collab_miembros m where m.collab_id=c.id and m.user_id=c.guest_id;
--- si la primera persona invitada ya no está, entra la siguiente que siga activa
 update public.private_collabs c set guest_id=(select m.user_id from public.private_collab_miembros m where m.collab_id=c.id and m.letra<>'o' and m.estado='active' and m.user_id is not null order by m.created_at limit 1)
  where c.status='active' and not exists (select 1 from public.private_collab_miembros m where m.collab_id=c.id and m.user_id=c.guest_id and m.estado='active');
 update public.private_collabs set publish_requested_by=null where publish_requested_by is not null and publish_requested_by<>owner_id and publish_requested_by is distinct from guest_id;

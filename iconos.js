@@ -1,8 +1,5 @@
-/* ===== Iconos animados de los anuncios =====
-   Dibujos propios, con la misma técnica que los estados de ánimo (.mj). Se guarda el código; nadie lo ve. */
 "use strict";
 (()=>{
-/* código:[color, acento, nombres es|en|zh|ar|id|fr, dibujo]. g-*: gesto de cada pieza; --o: punto sobre el que gira */
 const o=(x,y)=>`style="transform-origin:${x}px ${y}px"`;
 const I={
 mega:["#ff9a3d","#ffe2b0","Megáfono|Megaphone|扩音器|مكبر صوت|Megafon|Mégaphone",`<g class="g-sw" ${o(7,14)}><path class="f" d="M4.4 10.2h4L17 5v13.4l-8.6-4.6h-4a1.2 1.2 0 01-1.2-1.2v-1.2a1.2 1.2 0 011.2-1.2z"/><path d="M6.6 14l1.2 5h2.4l-1-4.2" class="k2"/><path class="h" d="M9.6 11.2l4.8-2.8"/></g><path class="c2 g-tw" d="M19.4 8.6a4.4 4.4 0 010 6.2"/><path class="c2 g-tw d2" d="M21.4 6.4a7.6 7.6 0 010 10.6"/>`],
@@ -42,7 +39,6 @@ video:["#ff7272","#fff0e6","Vídeo|Video|视频|فيديو|Video|Vidéo",`<rect 
 foto:["#b98cff","#f1e6ff","Foto|Photo|照片|صورة|Foto|Photo",`<path class="f" d="M4.800 7h3l1.600-2.600h5.200L16.200 7h3A1.800 1.800 0 0121 8.800v9a1.800 1.800 0 01-1.800 1.800H4.800A1.800 1.800 0 013 17.800v-9A1.800 1.800 0 014.800 7z"/><circle class="c2" cx="12" cy="13" r="3.900" stroke-width="1.900"/><circle class="c2f g-pu" cx="12" cy="13" r="1.600"/><path class="c3 g-tw" d="M19.600 1.400v3.600M17.800 3.200h3.600"/>`],
 oferta:["#6ddc8c","#f0fff0","Oferta|Offer|优惠|عرض|Penawaran|Offre",`<g class="g-ring" ${o(6,6)}><path class="f" d="M3.600 4.800a1.200 1.200 0 011.200-1.200h7l8.600 8.600a1.700 1.700 0 010 2.400l-5.800 5.800a1.700 1.700 0 01-2.400 0L3.600 11.800z"/><circle class="ink" cx="7.400" cy="7.400" r="1.200" fill="currentColor"/><path class="ink" d="M10.400 15l4.400-4.400M10.800 11.200h.1M14.400 14.500h.1" stroke-width="1.900"/></g>`]
 };
-/* los de los avisos de la app: no salen en el selector */
 const X={
 _ok:["#6ddc8c","#f2fff4","",`<circle class="f" cx="12" cy="12" r="9"/><path class="c2 g-una" pathLength="10" d="M7.600 12.400l3 3 5.800-6.400" stroke-width="2.400"/>`],
 _info:["#ffc24d","#fff6dc","",`<circle class="f g-pu" cx="12" cy="12" r="9"/><path class="ink" d="M12 11.200v5M12 7.700v.1" stroke-width="2.300"/>`],
@@ -57,7 +53,6 @@ window.aicCampo=k=>{k=cod(k);return `<input type="hidden" id="adf-icono" value="
 window.aicModal=m=>{const c=cod((document.getElementById("adf-icono")||{}).value);
   m.innerHTML=`<div class="sheet moodsh aicsh"><div class="moodhd"><b>${TT[lng()]}</b><button class="mooda" data-a="mclose" aria-label="×">${ic("x")}</button></div><div class="mgr">${Object.keys(I).map((k,i)=>`<button class="mood${k===c?" on":""}" style="--rc:${I[k][0]};--mc:${I[k][0]};--i:${i%8}" data-a="adicset" data-v="${k}" aria-pressed="${k===c}"><span class="av">${aic(k)}</span><small class="t">${esc(nom(k))}</small></button>`).join("")}</div></div>`;
   const b=m.querySelector(".mood.on"),g=m.querySelector(".mgr");if(b&&g)g.scrollTop=Math.max(0,b.offsetTop-g.offsetTop-g.clientHeight/2+50)};
-/* se elige sin repintar el formulario: lo que ya esté escrito se queda */
 Object.assign(A,{adicopen:()=>{try{window.lyricKb&&lyricKb.hide()}catch(e){}V.modal="adic";modal()},
   adicset:(id,v)=>{const n=document.getElementById("adf-icono");if(n){const w=n.parentNode;n.nextElementSibling.remove();n.outerHTML=aicCampo(v)}V.modal=false;modal()}});
 })();

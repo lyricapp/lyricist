@@ -1,9 +1,4 @@
-/* Leer y cantar sin tocar el móvil: la pantalla no se apaga, y la letra se agranda con dos dedos. */
 (()=>{try{
-/* ---- Pantalla encendida ----
-   Solo mientras hace falta: grabando, con la letra propia y su beat sonando, o leyendo una canción
-   pública (que puede sonar en un reproductor de fuera, del que no siempre sabemos si suena).
-   Leyendo sin sonido se suelta a los 10 minutos sin tocar, para no gastar batería por olvido. */
 const RATO=6e5;let wl=null,pide=0,espera=0,toque=Date.now();
 const suena=()=>{try{return !!playing||!!(XT&&!XT.paused)}catch(e){return false}};
 const hace=()=>{if(document.hidden)return false;
@@ -15,7 +10,6 @@ async function mira(){
   if(!q){if(wl){const w=wl;wl=null;try{await w.release()}catch(e){}}return}
   if(wl||pide||Date.now()<espera)return;pide=1;
   try{const w=await navigator.wakeLock.request("screen");
-    /* el sistema la suelta solo al salir de la app; al volver se vuelve a pedir */
     w.addEventListener("release",()=>{if(wl===w)wl=null});
     if(hace())wl=w;else w.release().catch(()=>{})}
   catch(e){espera=Date.now()+8000}pide=0}
@@ -26,13 +20,8 @@ document.addEventListener("scroll",()=>{toque=Date.now()},{capture:true,passive:
 document.addEventListener("click",()=>setTimeout(mira,60),true);
 window.pantalla=()=>!!wl;
 
-/* ---- Pellizcar ----
-   En la canción pública y en el karaoke cambia el tamaño de lectura de este móvil; en el editor, el
-   tamaño de esa hoja, igual que los botones de Texto. El verso bajo los dedos no se mueve de su sitio. */
 const LS="lyricist-letra",MIN=.8,MAX=2,R=document.documentElement;
-/* hojas antiguas o de copias sin tamaño guardado: el mínimo de la app */
 const solo=()=>{const x=document.getElementById("ta");return!!x&&x.classList.contains("ro")};
-/* quien no escribe en una colaboración solo cambia lo que ve en este móvil */
 window.ROZ={};
 const hoja=()=>Math.max(16,solo()&&ROZ[sheet().id]||+sheet().style.size||16);
 const lim=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -53,7 +42,6 @@ document.addEventListener("touchstart",e=>{
   g={k,ed,d,z0:ed?hoja():z,on:0,y,sc:ed?k.parentElement:k.matches(".ksta")?k:rueda(k),cab:0};
   if(k.matches(".lyr"))try{if(kd&&kd.moved)TL.on=false;kd=null;const s=KAR[k.dataset.sid];if(s)s.dg=0}catch(x){}
   const r=k.getBoundingClientRect();g.f=(y-r.top)/Math.max(1,r.height);
-  /* el verso exacto bajo los dedos, si lo hay */
   const p=document.elementFromPoint((e.touches[0].clientX+e.touches[1].clientX)/2,y),v=p&&p.closest("p,b,.ln,#ta>*");
   if(v&&k.contains(v)&&v!==k){const u=v.getBoundingClientRect();g.v=v;g.f=(y-u.top)/Math.max(1,u.height)}
 },{capture:true,passive:true});
@@ -66,7 +54,6 @@ document.addEventListener("touchmove",e=>{
   if(!g.ed&&v===1||v===(g.ed?36:MAX)||v===(g.ed?16:MIN))hap("paso");
   if(g.k.matches(".lyr"))g.k._mk=g.k._p=g.k._y=null;
   if(g.k.matches(".krk")&&!g.k.matches(".ksta")){const i=[...g.k.children].find(x=>x.tagName==="I"),y=i&&(i.querySelector(".lk1")||i.firstElementChild);
-    /* el verso que se canta sigue en el centro */
     if(y)i.style.transform=`translateY(${-(y.offsetTop+y.offsetHeight/2)}px)`}
   const o=g.v&&g.v.isConnected?g.v:g.k,q=o.getBoundingClientRect(),dy=q.top+q.height*g.f-g.y;
   if(g.sc&&Math.abs(dy)>.5&&!g.k.matches(".lyr,.krk:not(.ksta)"))g.sc.scrollTop+=dy;
@@ -75,10 +62,6 @@ document.addEventListener("touchmove",e=>{
   if(h.ed){if(h.cab){touch();try{edStateQ()}catch(e){}}}else try{localStorage.setItem(LS,String(z))}catch(e){}
 },{capture:true,passive:true}));
 }catch(e){console.error(e)}})();
-/* ---- La letra avanza sola ----
-   En una canción pública, la hoja se mueve al paso de lo que suena: nuestro reproductor o el de la plataforma. Si la plataforma no
-   dice por dónde va (YouTube en iPhone), a paso de lectura. El dedo manda: al soltar sigue desde ahí, y de cada corrección aprende
-   el paso. Con karaoke marcado no hace falta: ya va verso a verso. */
 (()=>{try{
 const K="lyricist-sigue",i=()=>{const l=S.lang|0;return l>=0&&l<6?l:0};
 const T={a:["La letra avanza sola","Lyrics scroll by themselves","歌词自动滚动","الكلمات تتقدّم وحدها","Lirik bergulir sendiri","Les paroles avancent toutes seules"],
@@ -91,22 +74,20 @@ function monta(el,s){
   let on=false,toco=false,raf=0,ts0=0,dedo=0,libre=0,mano=0,sc=null,P=[],y=0,ve=0,puesto=0,m0=null,t0=0,an=null,quieto=0;
   const media=()=>{try{return XT||null}catch(e){return null}},fuera=()=>!!el.querySelector(".pldk[data-t]");
   const pos=e=>e.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop;
-  /* qué se mueve: la hoja (tumbado), la página entera (en pie) o el karaoke sin tiempos */
   const busca=()=>{const k=el.querySelector(".krk.ksta:not([hidden])");const n=k||(HZ()?hoja:el);if(n===sc&&P[0]&&P[0].isConnected)return;
     sc=n;P=[...(k?k.querySelectorAll("b"):hoja.querySelectorAll("p:not(.pubgap)"))];y=ve=puesto=sc.scrollTop;an=null;m0=null};
   const tramo=()=>Math.max(1,pos(P[P.length-1])-pos(P[0]));
-  /* una muestra de 30 segundos no marca el paso de la canción entera */
   const largo=a=>a&&a.duration>P.length*1.2&&!(a._ext&&a.duration<32&&P.length>8)?a.duration:0;
   const lee=()=>{const r=sc.getBoundingClientRect(),v=el.querySelector(".pldk.fijo:not(.libre):not([hidden])");let z=0,f=r.height;
     if(sc===el){z=top.getBoundingClientRect().bottom-r.top;if(v)z=Math.max(z,v.offsetHeight)}const p=document.getElementById("player").getBoundingClientRect();
     if(document.body.classList.contains("xpov")&&!HZ())f=Math.min(f,p.top-r.top);return z+(f-z)*.4};
-  let sab=0;/* paso aprendido: veces el que tocaría */
+  let sab=0;
   const paso=a=>tramo()/(largo(a)||P.length*3.6)*(sab||1);
   const lim=v=>Math.max(0,Math.min(sc.scrollHeight-sc.clientHeight,v));
   const situa=a=>{y=largo(a)?lim(pos(P[0])+tramo()*Math.min(1,a.currentTime/a.duration)*(sab||1)-lee()):sc.scrollTop;ve=puesto=sc.scrollTop;an=null};
   const va=ts=>{raf=0;if(!on||!el.isConnected||el.inert)return;raf=requestAnimationFrame(va);const dt=ts0?Math.min(.1,(ts-ts0)/1000):0;ts0=ts;busca();
     const a=media(),x=sc.scrollTop;
-    if(mano||dedo||ts<libre||Math.abs(x-puesto)>2){mano=1;/* la mueve la persona: se espera a que pare, inercia incluida */
+    if(mano||dedo||ts<libre||Math.abs(x-puesto)>2){mano=1;
       if(Math.abs(x-puesto)>.5){puesto=x;quieto=ts}if(dedo||ts<libre||ts-quieto<220)return;
       const t=a?a.currentTime:ts/1000;if(an&&t-an.t>12&&x>an.y+20)sab=Math.max(.4,Math.min(2.5,(sab||1)*(.4+.6*(x-an.y)/Math.max(20,y-an.y))));
       an={t,y:x};y=ve=puesto=x;t0=t;mano=0;return}

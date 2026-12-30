@@ -1,5 +1,3 @@
-/* Guía de gestos: enseña una sola vez, sobre la propia app, que el reproductor se desliza y que desde el borde se vuelve atrás.
-   Lo visto se guarda en la cuenta (S.hints.gp y S.hints.gb), así que no se repite en otro móvil. */
 (()=>{try{
 const T={
  up:[["Desliza hacia arriba","Salen más controles: volumen, velocidad y repetir."],["Swipe up","More controls come out: volume, speed and loop."],["向上滑动","显示更多控制：音量、速度和循环。"],["اسحب إلى الأعلى","تظهر عناصر تحكم أخرى: الصوت والسرعة والتكرار."],["Geser ke atas","Muncul kontrol lain: volume, kecepatan, dan ulangi."],["Glisse vers le haut","D’autres commandes apparaissent : volume, vitesse et répétition."]],
@@ -10,7 +8,6 @@ const L_=()=>{const i=S.lang|0;return i>=0&&i<6?i:0},$i=id=>document.getElementB
 const piece=()=>{const b=document.querySelector("#player .lqp");return b&&!$i("player").hidden&&document.body.classList.contains("lqon")&&!document.body.classList.contains("lqhid")&&b.getClientRects().length?b:null};
 let G=null,tm=0;
 const pend=()=>{const h=H(),r=[];if(!h.gp&&piece())r.push("up","dn");if(!h.gb)r.push("bk");return r};
-/* sin nada más en escena: ni bienvenida, ni avisos, ni hojas, ni teclado, ni un dedo en la pantalla */
 const libre=()=>{const g=$i("gate"),c=document.body.classList;return !document.hidden&&!(window.enlaceVuelve&&enlaceVuelve())&&(!g||g.classList.contains("gone"))&&!$i("splash")&&introState==="done"&&!sqOn&&!SQ.length&&!sqTourOn&&!sqNotices().some(n=>n.p<5)&&!tBusy()&&!document.querySelector(".ovc.in")&&
   V.name!=="song"&&!V.modal&&!V.drawer&&!V.menu&&!TL.on&&!["nonav","lqmv","lqdrag","kbo","lkb-on","lkb-field"].some(k=>c.contains(k))&&!document.querySelector(".xov.in,.xov:not([hidden]),#pubv,#publ,#nbp,.fpanel")&&
   (GUEST||!window.__syncReady||__syncReady())};
@@ -24,7 +21,6 @@ const paint=()=>{const k=G.q[G.i],l=L_(),fin=G.i===G.q.length-1,c=G.el.querySele
 const seen=k=>{const h=H();if(k==="bk")h.gb=1;else if(k==="dn")h.gp=1;else return;save()};
 const end=()=>{if(!G)return;const g=G;G=null;clearInterval(g.iv);removeEventListener("resize",place);g.f.remove();g.el.classList.remove("in");setTimeout(()=>g.el.remove(),320)};
 const next=()=>{if(!G)return;seen(G.q[G.i]);if(++G.i>=G.q.length)end();else paint()};
-/* hacer el gesto vale igual que tocar el botón */
 const mira=()=>{if(!G)return;if(!G.el.isConnected){const g=G;G=null;clearInterval(g.iv);g.f.remove();return}
   if(document.body.classList.contains("lqdrag"))return;
   const k=G.q[G.i],pl=$i("player");if(k!=="bk"&&!piece()||V.name==="song"||V.modal){end();return}
@@ -32,19 +28,17 @@ const mira=()=>{if(!G)return;if(!G.el.isConnected){const g=G;G=null;clearInterva
   else if(k==="dn"&&S.prest&&!G.pr){G.pr=1;setTimeout(()=>{if(G&&G.q[G.i]==="dn")next()},900)}
   place()};
 const go=()=>{if(G||!libre())return false;const q=pend();if(!q.length)return true;
-  sqClearMinor(); /* el consejo del día espera: vuelve otro rato */
+  sqClearMinor();
   const el=document.createElement("div"),f=document.createElement("div");el.id="guia";el.setAttribute("role","status");if(L_()===3)el.dir="rtl";
   el.innerHTML='<div class="gtx"></div><div class="gpie"><span class="gpt" aria-hidden="true"></span><button type="button"></button></div>';
   f.setAttribute("aria-hidden","true");document.body.append(f,el);G={q,i:0,el,f};G.pr=!!S.prest;el.querySelector("button").onclick=next;
   addEventListener("resize",place);paint();requestAnimationFrame(()=>el.classList.add("in"));G.iv=setInterval(mira,200);return true};
 const soon=ms=>{clearTimeout(tm);tm=setTimeout(()=>{if(G||H().gp&&H().gb)return;if(!pend().length)return;if(!go())soon(1500)},ms)};
 addEventListener("lyatras",()=>{if(G&&G.q[G.i]==="bk")next()});
-/* fit se llama en cada cambio de pantalla y cuando aparece el reproductor */
 {const f0=fit;fit=function(){const r=f0.apply(this,arguments);if(!G&&!(H().gp&&H().gb))soon(1600);return r}}
 soon(3000);
 window.guiaGestos=()=>{const h=H();delete h.gp;delete h.gb;save();soon(400)};
 }catch(e){console.error(e)}})();
-/* Ajustes > Reproductor: la guía dibujada. Un móvil pequeño por gesto, con el dedo haciéndolo, y las teclas con su nombre. */
 (()=>{try{
 const T={
  k:["Sus botones","Its buttons","按钮说明","أزراره","Tombolnya","Ses boutons"],g:["Sus gestos","Its gestures","手势说明","إيماءاته","Gesturnya","Ses gestes"],
@@ -64,8 +58,6 @@ window.repGuia=()=>{const i=S.lang|0,L=i>=0&&i<6?i:0,I=window.lqIc||{},key=(k,g)
  <figure class="rgf rgwide"><div class="rgm g-wv" aria-hidden="true"><div class="rgc">${pl}</div><span class="rgx"></span></div><figcaption><b>${T.wv[L][0]}</b><span class="mut">${T.wv[L][1]}</span></figcaption></figure></div>
  <div class="card rgcard"><b>${T.k[L]}</b><div class="rgks">${key("play",I.play)}${key("prev",I.prev)}${key("next",I.next)}${key("rep",I.loop)}${key("more",I.more)}${key("hide",HI)}</div></div>`}
 }catch(e){console.error("guia-rep",e)}})();
-/* Nadie te mueve de sitio: al redibujar la misma pantalla (borrar, deshacer, un cambio que llega de la nube) se conserva
-   la altura de la página, la de cada hoja de la letra y la de las ventanas con lista. */
 (()=>{try{
 const Y={},H={};let k0="",h0="",m0="";
 const key=()=>[V.name,V.sset,V.lf,V.alf,!!V.stats,!!V.learn,!!V.tools,V.name==="song"?V.id:""].map(x=>x||"").join("|"),
@@ -77,6 +69,5 @@ const r0=render;render=function(){const y=scrollY,s=hoja();if(s&&h0)H[h0]=s.scro
  h0=sid();const n=hoja();if(!h0)for(const i in H)delete H[i];else if(n&&k===k0&&H[h0]&&Math.abs(n.scrollTop-H[h0])>1)n.scrollTop=H[h0];
  k0=k;return r};
 const q0=modal;modal=function(){const a=m0,p=a?ms().map(e=>e.scrollTop):0,r=q0.apply(this,arguments);m0=mk();if(p&&a===m0)ms().forEach((e,i)=>{if(p[i]&&Math.abs(e.scrollTop-p[i])>1)e.scrollTop=p[i]});return r};
-/* borrar una carpeta estando dentro: se vuelve al punto desde el que se abrió */
 for(const[a,c]of[["fdel","lf"],["afdel","alf"]]){const f0=A[a];A[a]=function(id){const d=!!V[c],r=f0.apply(this,arguments);if(d&&!V[c])scrollTo(0,Y[key()]||0);return r}}
 }catch(e){console.error("sitio",e)}})();

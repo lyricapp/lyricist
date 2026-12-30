@@ -1,8 +1,3 @@
--- El servidor manda: fechas, firmas y metal de la chapa. Aplicar DESPUÉS de migracion-fecha-canciones.sql.
--- 1) Sello: created_at/updated_at los pone el reloj del servidor y el nombre y el @ salen del perfil, no de la app.
--- 2) Chapa del rol: el metal se calcula aquí con días reales de calendario; lo que mande la app en trophies.mt se ignora.
--- 3) Votos de duelo: solo cuentas con un día de vida.
--- Panel de Supabase, service_role y las funciones propias (security definer) no quedan limitados.
 begin;
 set local lock_timeout='5s';
 
@@ -29,7 +24,6 @@ begin
 end $$;
 revoke all on function public.sello() from public, anon, authenticated;
 do $$ declare t text; begin
-  -- «a_» para que vaya antes que los disparadores que ya había en cada tabla
   foreach t in array array['beats','chains','chain_verses','opinion_notes','word_bars'] loop
     execute format('create trigger a_sello before insert or update on public.%I for each row execute function public.sello(''identidad'')', t);
   end loop;
@@ -38,8 +32,6 @@ do $$ declare t text; begin
   end loop;
 end $$;
 
--- Días de escritura. marca: día que la app da por escrito; solo entra si es de ahora (tres días atrás por si se escribió sin
--- conexión), así que nadie puede fabricar meses de golpe. texto: palabras nuevas que el servidor vio llegar ese día.
 create table public.escritura_marcas (
   user_id uuid not null references auth.users(id) on delete cascade,
   dia date not null,
@@ -103,8 +95,6 @@ end $$;
 create trigger anotar_escritura after insert or update of data on public.user_data
   for each row execute function public.anotar_escritura();
 
--- Mismas reglas que explica la app: 1 por día escrito, 3 por canción terminada y 5 más si se publica; las canciones
--- no pasan del doble de los días. Un día de texto respalda como mucho cuatro marcas (lo escrito sin conexión).
 create function public.calcular_chapa(p_user uuid) returns table (puntos integer, metal smallint)
 language plpgsql security definer set search_path = '' as $$
 declare d integer; n integer; pt integer; m smallint;
@@ -134,7 +124,6 @@ begin
     where r.user_id = p_user and r.trophies->'mt' is distinct from to_jsonb(m);
   return query select pt, m;
 end $$;
--- La app pide la suya y no puede decir de quién.
 create function public.mi_chapa() returns table (puntos integer, metal smallint)
 language plpgsql security definer set search_path = '' as $$
 declare u uuid := (select auth.uid());
@@ -144,7 +133,6 @@ begin
   if not found then return query select x.puntos, x.metal from public.calcular_chapa(u) x; end if;
 end $$;
 
--- Perfil: fechas del servidor y metal del servidor, mande lo que mande la app.
 create function public.perfil_sello() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
   if coalesce((select auth.role()), '') not in ('anon','authenticated') then return new; end if;
@@ -155,7 +143,6 @@ begin
 end $$;
 create trigger a_sello before insert or update on public.profiles for each row execute function public.perfil_sello();
 
--- Un voto por cuenta ya estaba; ahora además la cuenta debe tener un día, para que no valga crear cuentas al momento.
 create function public.cuenta_madura() returns boolean language sql stable security definer set search_path = '' as $$
   select exists (select 1 from auth.users u where u.id = (select auth.uid()) and u.created_at < now() - interval '1 day') $$;
 create policy duel_votes_cuenta_madura on public.duel_votes as restrictive for insert to authenticated with check (public.cuenta_madura());
@@ -164,7 +151,6 @@ revoke all on function public.letra_texto(jsonb), public.letra_palabras(text), p
   public.mi_chapa(), public.perfil_sello(), public.cuenta_madura() from public, anon, authenticated;
 grant execute on function public.mi_chapa(), public.cuenta_madura() to authenticated;
 
--- Lo escrito antes de activar esto se da por bueno (hasta hoy).
 insert into public.escritura_marcas (user_id, dia, previa)
 select distinct u.user_id, x.key::date, true from public.user_data u, lateral (
   select key, value from jsonb_each_text(case when jsonb_typeof(u.data#>'{st,d}') = 'object' then u.data#>'{st,d}' else '{}'::jsonb end) where key < '2026-12-28'

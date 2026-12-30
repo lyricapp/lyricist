@@ -1,5 +1,3 @@
--- Cancelar una invitación la cierra también para el invitado:
--- retira su aviso de invitación y deja la pista y el acuerdo sin acceso.
 create or replace function public.pc_end(p_id uuid)
 returns text
 language plpgsql

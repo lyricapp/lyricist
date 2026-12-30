@@ -1,7 +1,3 @@
-/* ===== Tu primera canción =====
-   Cuatro pasos seguidos: beat, cuatro versos, voz y vídeo (quien no tiene los vídeos termina en tres y se lleva la canción). Los dos primeros son de aquí; grabar y crear el vídeo son las
-   pantallas de siempre (cabina.js y clip.js) con esta cabecera, así que lo aprendido vale para después.
-   S.prim: {s:id de la canción, f:cuándo se terminó, x:cuándo se cerró el aviso de Componer} */
 "use strict";
 (()=>{
 const P={
@@ -38,16 +34,13 @@ const P={
  ab:["Abrir mi canción","Open my song","打开我的歌","افتح أغنيتي","Buka laguku","Ouvrir ma chanson"]};
 const li=()=>{const i=S.lang|0;return i>=0&&i<6?i:0},x=(k,n)=>{const q=P[k][li()];return n==null?q:q.replace("{n}",n).replace("{m}",pasos())};
 const pasos=()=>esPro()?4:3,xv=k=>x(esPro()?k:k+"0");
-/* beats de ejemplo, hechos para Lyricist y libres de usar, también comercialmente. en: pulso en que entra la voz; n: pulsos por verso */
 const B=[["reggaeton",["Reggaetón","Reggaeton","雷鬼顿","ريغيتون","Reggaeton","Reggaeton"],94,"C",16],["hiphop",["Hip hop","Hip hop","嘻哈","هيب هوب","Hip hop","Hip-hop"],92,"F",16],["trap",["Trap","Trap","Trap","تراب","Trap","Trap"],132,"G",32],["afrobeat",["Afrobeat","Afrobeat","非洲节拍","أفروبيت","Afrobeat","Afrobeat"],104,"D",16]].map(([id,g,bpm,key,en])=>({id,f:"prim-"+id+"-v1.mp3",g,bpm,key,en,n:8}));
 const gn=b=>b.g[li()],nom=b=>x("ej")+" · "+gn(b);
 const G={on:"",p:0,au:null,b:"",job:0,ca:"",id:0};window.PRIM=G;
 const de=()=>S.songs.find(s=>s.id===(S.prim||{}).s),lin=s=>s.sheets[0].text.split("\n").map(q=>q.trim()).filter(q=>q&&!isTag(q)),beatDe=s=>(s.beats||[]).find(b=>b&&S.lib.some(l=>l.id===b));
-/* en qué paso va de verdad: se mira la canción, no lo que se apuntó */
 const paso=s=>!s||!beatDe(s)?1:lin(s).length<4?2:!(s.takes||[]).some(k=>k.off!=null||k.beat)?3:4;
 const cab=(p,d)=>`<div class="uch"><div class="ucg" role="img" aria-label="${x("pa",p)}">${Array.from({length:pasos()},(_,i)=>i+1).map(i=>`<i${i<=p?' class="on"':""}></i>`).join("")}</div><button class="ib" data-a="mclose" aria-label="${x("ce")}">${ic("x")}</button></div><h3 class="uct">${x("t"+p)}</h3>${d?`<p class="ucd">${d}</p>`:""}`;
 
-/* ---------- recuento: solo «un móvil más ha llegado aquí», una vez por móvil; nunca quién, ni la letra, ni la voz ---------- */
 const RK="lyricist-guia",rl=()=>{try{const r=JSON.parse(localStorage.getItem(RK));if(r&&Array.isArray(r.r)&&Array.isArray(r.q))return r}catch(e){}return{r:[],q:[]}},rs=r=>{try{localStorage.setItem(RK,JSON.stringify(r))}catch(e){}};
 const noMide=()=>navigator.doNotTrack==="1"||navigator.globalPrivacyControl===true||!!(window.lgFounder&&lgFounder());
 let env=false;const manda=async()=>{const q=rl().q,c=window.lyricSB;if(env||!q.length||!c||!navigator.onLine||noMide())return;env=true;
@@ -55,26 +48,21 @@ let env=false;const manda=async()=>{const q=rl().q,c=window.lyricSB;if(env||!q.l
 const cuenta=(n,b)=>{if(noMide())return;const r=rl(),k=[];for(let i=1;i<=n;i++)k.push(""+i);if(b&&!r.r.some(q=>q[0]==="b"))k.push("b-"+b);const f=k.filter(q=>!r.r.includes(q));if(!f.length)return;r.r.push(...f);r.q.push(...f);rs(r);manda()};
 setTimeout(manda,9000);
 
-/* ---------- 1: el beat ---------- */
 const suelta=()=>{const a=G.au;G.au=null;G.b="";if(a){a.pause();if(XT===a)xEnd();a.removeAttribute("src");a.load()}};
 const iconos=()=>document.querySelectorAll("#modal [data-a=primoye]").forEach(b=>{const on=!!G.au&&G.b===b.dataset.v&&!G.au.paused;b.innerHTML=ic(on?"pause":"play");b.setAttribute("aria-pressed",on);b.closest(".ucb").classList.toggle("on",G.b===b.dataset.v)});
-/* los golpes de los cuatro ejemplos vienen medidos: la fila que suena late como en el Mercado */
 let onP=null;const onda=id=>(onP||(onP=new Promise(ok=>{const s=document.createElement("script");s.src="./prim-ondas-v1.js";s.onload=()=>ok();s.onerror=()=>{s.remove();onP=null;ok()};document.head.append(s)}))).then(()=>(window.primOndas||{})[id]||"");
 const uno=()=>cab(1,x("d1"))+`<div class="ucl">${B.map(b=>`<div class="ucb" data-bk="prim-${b.id}"><span class="slot" aria-hidden="true"><i></i></span><button class="ib" data-a="primoye" data-v="${b.id}" aria-label="${t("play")||"▶"}: ${gn(b)}">${ic("play")}</button><span class="sm1"><b>${gn(b)}</b><span class="mut">${x("ej")}<i class="ucq"> · ${b.bpm} BPM</i></span></span><button class="pill" data-a="primel" data-v="${b.id}"${G.ca?" disabled":""}>${G.ca===b.id?`<i class="ucw"></i>`:""}${x("el")}</button></div>`).join("")}</div><p class="ucn2">${x("us")}</p><button class="pill ucm" data-a="primmio"${G.ca?" disabled":""}>${ic("plus")}${x("mi")}</button>`;
 async function monta(l,n,en){const s=de()||{id:uid(),title:x("t"),folder:"",color:"",beats:[null,null,null],sheets:[newSheet()],created:Date.now(),updated:Date.now()};
  if(!S.songs.includes(s))S.songs.push(s);s.beats[0]=l.id;s.lt=s.lt||{};delete s.lt[l.id];if(n)s.lt[l.id]={n,m:[[0,en,""]]};
  S.prim={s:s.id};G.on=s.id;const lb=S.lib.find(q=>q.id===l.id);cuenta(2,(lb&&lb.credit&&lb.credit.prim)||"propio");save();suelta();openSong(s.id);await loadTrack(l.id,true,false);G.p=2;V.modal="prim";modal();if(!loop){G.lp=1;setLoop(true)}try{start()}catch(e){}}
 
-/* ---------- 2: los versos ---------- */
 const val=()=>[0,1,2,3].map(i=>{const e=document.getElementById("prv"+i);return e?e.value.replace(/\s+/g," ").trim():""});
-/* sin preguntar: se llama como su primer verso, y se cambia cuando se quiera */
 const titulo=q=>{if(!q)return x("t");if(q.length<=36)return q;const c=q.slice(0,36),i=c.lastIndexOf(" ");return (i>12?c.slice(0,i):c).replace(/[,;:.\s]+$/,"")};
 const faltan=v=>v.filter(q=>!q).length;
 const bot2=n=>n?(n===1?x("f1"):x("fn",n)):x("n2");
 const dos=()=>{const s=de(),L=lin(s),v=G.v&&G.v.s===s.id?G.v.v:[0,1,2,3].map(i=>L[i]||"");
  return cab(2,x("d2"))+`<div class="ucv">${v.map((q,i)=>`<label><span>${P.v[li()][i]}</span><input id="prv${i}" data-prv="${i}" dir="auto" maxlength="90" autocomplete="off" enterkeyhint="${i<3?"next":"done"}" placeholder="${esc(P.e[li()][i])}" value="${esc(q)}"></label>`).join("")}</div>
  <button class="pri ucn${faltan(v)?" esp":""}" data-a="primgraba"><span>${bot2(faltan(v))}</span></button>`};
-/* lo escrito va a la hoja según se escribe; si alguien ya tenía más letra debajo, se respeta */
 const guarda=()=>{const s=de();if(!s||!document.getElementById("prv0"))return;const v=val(),h=s.sheets[0],R=lin(s).slice(4),tx=v.filter(Boolean).concat(R).join("\n");G.v={s:s.id,v};
  if(G.ti===undefined||s.title===G.ti||s.title===x("t"))s.title=G.ti=titulo(v.find(Boolean)||"");if(h.text!==tx)h.text=tx;
  Object.values(s.lt||{}).forEach(d=>{if(d.m.length===1)d.m[0]=[0,d.m[0][1],v.filter(Boolean)[0]||""]});s.updated=Date.now();clearTimeout(G.tg);G.tg=setTimeout(save,400);
@@ -84,7 +72,6 @@ document.addEventListener("keydown",e=>{const q=e.target;if(e.key!=="Enter"||!q.
 
 window.IDM=Object.assign(window.IDM||{},{prim:m=>{const p=G.p===2&&de()?2:1;m.innerHTML=`<div class="sheet prim" aria-label="${x("t")}">${p===1?uno():dos()}</div>`;instWire(m);if(p===1){iconos();cuenta(1)}}});
 
-/* ---------- 3 y 4: la cabina y el vídeo, con esta cabecera ---------- */
 const guiada=()=>G.on&&V.name==="song"&&V.id===G.on&&de();
 const c0=window.cabHoja;window.cabHoja=m=>{const g=guiada();if(g){V.tkt="g";if(!TK.wb&&!TK.rec&&!TK.cd)TK.wb=true}c0(m);if(!g)return;
  const h=m.querySelector(".sheet.cab");if(!h)return;h.classList.add("prim");if(TK.rec||TK.cd)return;const k=h.querySelector(".zku");
@@ -94,12 +81,10 @@ const f0=IDM.clip;IDM.clip=m=>{f0(m);if(!guiada())return;const h=m.querySelector
  const z=h.querySelector(".clz");if(!h.querySelector("[data-a=clipsh]"))return;const pr=S.prim;if(!pr.f){pr.f=Date.now();save();cuenta(5)}
  h.querySelector(".uct").textContent=x("fi");z.insertAdjacentHTML("beforeend",`<button class="pill" data-a="primfin">${x("ab")}</button>`)};
 const m0=modal;modal=function(){m0.apply(this,arguments);if(V.modal!=="prim"){if(G.au)suelta();if(G.lp){G.lp=0;setLoop(false)}G.v=null}if(!V.modal)G.on="";
- /* desde Componer, el reproductor baja al sitio del menú: la hoja cabe entera */
  const n=V.modal==="prim"&&V.name!=="song",c=document.body.classList;if(n!==!!G.nn){G.nn=n;if(n)c.add("nonav");else if(V.name!=="song"&&!HZ())c.remove("nonav");xSync()}};
 
-const abre=p=>{const s=de();G.on=s?s.id:"";if(p<3){G.p=p;V.modal="prim";modal()}else if(p===3){if(playing)pause();/* se empieza dos compases antes de la voz */const d=(s.lt||{})[curId],l=S.lib.find(q=>q.id===curId);try{seekTo(d&&d.m.length&&d.m[0][0]===0&&l&&l.bpm?Math.max(0,d.m[0][1]-8*60/l.bpm):0)}catch(e){}A.takes();const k=(s.takes||[]).slice(-1)[0];if(k){CAB.nu=k.id;modal()}}
+const abre=p=>{const s=de();G.on=s?s.id:"";if(p<3){G.p=p;V.modal="prim";modal()}else if(p===3){if(playing)pause();const d=(s.lt||{})[curId],l=S.lib.find(q=>q.id===curId);try{seekTo(d&&d.m.length&&d.m[0][0]===0&&l&&l.bpm?Math.max(0,d.m[0][1]-8*60/l.bpm):0)}catch(e){}A.takes();const k=(s.takes||[]).slice(-1)[0];if(k){CAB.nu=k.id;modal()}}
  else{const k=[...s.takes].reverse().find(q=>q.off!=null||q.beat);esPro()?A.clip(k.id):acaba(k.id)}};
-/* sin vídeo, el final es la canción ya mezclada: se escucha y se guarda */
 const acaba=id=>{const r=S.prim;if(!r.f){r.f=Date.now();save();cuenta(5)}G.on="";A.maq(id)};
 const nueva=()=>{G.on="";G.p=1;G.ca="";V.modal="prim";modal()};
 Object.assign(A,{
@@ -123,12 +108,9 @@ Object.assign(A,{
 const cb=A.clipb;A.clipb=()=>guiada()?abre(3):cb();
 const dg=A.dgo;A.dgo=function(id,v){const r=dg.apply(this,arguments);if(v==="prim")setTimeout(()=>A.prim(),320);return r};
 
-/* ---------- la puerta: Componer vacío, canción a medias y final de la bienvenida ---------- */
 const apto=()=>!LST()&&!(window.prodOn&&prodOn());
 window.primVacia=()=>apto()?`<div class="ucc"><b>${x("t")}</b><p>${xv("d")}</p><div class="emb"><button class="pri" data-a="prim">${x("go")}</button><button class="pill" data-a="newsong">${x("bl")}</button></div></div>`:"";
-/* cerrado con la X, vuelve a los tres días, como los demás avisos */
 const aviso=(a,id,tit,q,bt)=>`<div class="ucs"><button class="ucsb" data-a="${a}" data-id="${id}"><span class="sm1"><b>${esc(tit)}</b><span class="mut">${q}</span></span><span class="ucgo">${bt}${ic("next","flip")}</span></button><button class="ib" data-a="primx" aria-label="${x("ce")}">${ic("x")}</button></div>`;
-/* la última canción con letra y beat a la que le falta la voz. Solo hasta la primera grabación: después ya se sabe el camino */
 const sinVoz=()=>S.songs.some(s=>(s.takes||[]).length)?null:S.songs.filter(s=>!s.pcDe&&!s._pc&&(+((s.info||{}).status)||0)<3&&beatDe(s)&&(s.sheets||[]).some(h=>(h.text||"").split("\n").filter(q=>q.trim()&&!isTag(q.trim())).length>=4)).sort((a,b)=>(b.updated||0)-(a.updated||0))[0];
 window.primSigue=()=>{const q=S.prim||{},s=de();if(!apto()||q.x&&Date.now()-q.x<2592e5)return"";const p=s&&!q.f?paso(s):1;
  if(p>1)return aviso("prim",s.id,s.title,p===4?xv("q4"):x("q"+p),x("sg"));const v=sinVoz();return v?aviso("primvoz",v.id,v.title||t("untitled"),x("qv"),t("rec")):""};
@@ -138,7 +120,6 @@ const w0=welEnd;welEnd=function(done){const v=!!WLC;w0.apply(this,arguments);if(
  esp=setInterval(()=>{const fin=()=>{clearInterval(esp);esp=0};if(++n>400||S.songs.length||LST())return fin();
   if(!GUEST&&!S.acctType||document.querySelector("#wel,#tch,#tour,.ovc.in")||V.modal||V.name!=="home")return;fin();if(apto()&&!(window.enlaceVuelve&&enlaceVuelve()))A.prim()},300)};
 
-/* ---------- panel del recuento, solo para la cuenta del dueño ---------- */
 const Q={
  i:["Móviles que llegan a cada paso de «Tu primera canción».","Phones that reach each step of “Your first song”.","到达“你的第一首歌”每一步的手机数。","الهواتف التي تصل إلى كل خطوة من «أغنيتك الأولى».","Ponsel yang sampai ke tiap langkah “Lagu pertamamu”.","Téléphones qui atteignent chaque étape de « Ta première chanson »."],
  p1:["Ven la guía","See the guide","看到引导","يرون الدليل","Melihat panduan","Voient le guide"],p2:["Eligen beat","Pick a beat","选择伴奏","يختارون إيقاعًا","Memilih beat","Choisissent un beat"],p3:["Escriben los versos","Write the lines","写好歌词","يكتبون الأسطر","Menulis baris","Écrivent les vers"],p4:["Graban su voz","Record their voice","录制人声","يسجلون صوتهم","Merekam suara","Enregistrent leur voix"],p5:["Terminan el vídeo","Finish the video","完成视频","ينهون الفيديو","Menyelesaikan video","Terminent la vidéo"],

@@ -1,5 +1,3 @@
-/* Final de los retos: el público elige finalistas y el jurado decide (supabase/migracion-final-retos.sql).
-   El servidor manda: fases, plazos, votos y notas. Aquí solo se enseña y se pide. */
 (function(){
 const T={
  f0:["Escribir","Write","创作","الكتابة","Menulis","Écrire"],f1:["Votar","Vote","投票","التصويت","Voting","Voter"],f2:["Jurado","Jury","评审","لجنة التحكيم","Juri","Jury"],f3:["Resultado","Result","结果","النتيجة","Hasil","Résultat"],
@@ -40,12 +38,10 @@ const L=()=>typeof S!=="undefined"&&S.lang|0||0,t=(k,o)=>{let x=(T[k]||[k])[L()]
  E=x=>String(x==null?"":x).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),I=n=>{try{return ic(n)}catch(e){return""}},LO=["es","en","zh","ar","id","fr"],
  cu=d=>{try{return new Date(d).toLocaleString(LO[L()],{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}catch(e){return""}},nu=x=>x==null?"–":Number(x).toLocaleString(LO[L()],{minimumFractionDigits:1,maximumFractionDigits:1}),
  rpc=async(f,a)=>{const r=await window.lyricSB.rpc(f,a);if(r.error)throw r.error;return r.data},
- /* dentro de la pantalla y junto a lo que se tocó: los avisos flotantes esperan a que se cierre */
  err=(e,cerca)=>{const m=String(e&&e.message||"").match(/rf_[a-z_]+/),x=document.querySelector("#rted.rfc");if(!x)return;x.querySelectorAll(".rfer").forEach(q=>q.remove());const p=document.createElement("p");p.className="rfer";p.setAttribute("role","alert");p.textContent=t(m&&T[m[0]]?m[0]:"mal");
   const c=cerca&&cerca.isConnected&&(cerca.closest(".rfl,.card")||cerca),v=x.querySelector(".rfct");if(c&&c.matches(".rfok,.rfmas"))c.after(p);else if(c)c.append(p);else(v||x.querySelector(".rfde").firstChild||x.querySelector(".rfiz").lastChild).after(p);const g=cerca&&cerca.dataset&&cerca.dataset.ir?x.querySelector("#"+cerca.dataset.ir):0;if(g)g.closest("label").before(p);p.scrollIntoView({block:g?"start":"center"});setTimeout(()=>p.remove(),7000)},
  tit=x=>x.t||x.title||"…",FA={escribir:0,votar:1,espera:2,jurado:2,fin:3};
 const EST=new Map();
-/* sin la base de datos preparada, la función no existe: no se enseña nada */
 const trae=async(ch,ya)=>{const c=EST.get(ch);if(c&&!ya&&Date.now()-c.t<3e4)return c.e;const e=await rpc("rf_estado",{p_reto:ch});EST.set(ch,{e,t:Date.now()});return e};
 const fases=e=>`<div class="rfas" role="list">${[0,1,2,3].map(k=>{const n=FA[e.fase];return `<span role="listitem"${k===n?' aria-current="step"':""} class="${k===n?"ya":k<n?"si":""}">${t("f"+k)}</span>`}).join("")}</div>`;
 const lema=e=>e.resp===false||e.juez===false?"bInv":e.fase==="fin"?"bRes":e.fase==="jurado"&&e.juez?"bPunt":e.fase==="votar"&&e.puede_votar?"bVota":e.resp&&e.lista_abierta?"bJur":"abre";
@@ -66,7 +62,6 @@ async function rfAbre(ch,nombre){
     if(!el.isConnected)return;if(!e){iz.innerHTML=`<p class="mut rf0">${t("mal")}</p>`;return}
     if(e.fase==="votar"&&!vt)try{vt=await rpc("rf_votables",{p_reto:ch,p_desde:0});fin=vt.length<30}catch(x){vt=null}
     pinta();clearTimeout(tm);const q=Date.parse(e.fase==="escribir"?e.escribir:e.fase==="votar"?e.votar:e.fase==="jurado"?e.jurado:"")-Date.now();if(q>0&&q<864e5)tm=setTimeout(()=>{if(el.isConnected)carga()},q+2500)};
-  /* un toque, un envío: mientras viaja no se repite; al fallar se vuelve a leer lo que hay de verdad */
   const haz=async(b,f,a,luego)=>{if(ocu)return;ocu=1;if(b)b.disabled=true;try{const r=await rpc(f,a);ocu=0;if(luego)luego(r);else await carga()}catch(x){ocu=0;if(b)b.disabled=false;if(f==="rf_votar")try{const n=await trae(ch,1);if(n&&el.isConnected){const c=n.fase!==e.fase;e=n;if(c)pinta();else votos()}}catch(y){}const m=/rf_/.test(x&&x.message||"");if(f!=="rf_votar"||m||!b||b.classList.contains("on")!==!!a.p_si)err(x,b)}};
   const invit=()=>{const p=e.resp===false?"resp":e.juez===false&&e.lista_abierta?"juez":"";return p?`<div class="card rfin"><p>${t(p==="resp"?"iResp":"iJuez")}</p><div class="row"><button type="button" class="pri" data-rs="${p}" data-si="1">${t("si")}</button><button type="button" class="pill" data-rs="${p}">${t("no")}</button></div></div>`:""};
   const pinta=()=>{const F=e.fase,J=e.jueces||[];let a=fases(e),b="",nota="";
@@ -104,11 +99,9 @@ async function rfAbre(ch,nombre){
     q("[data-q]",x=>{const z=e.finalistas[k],m=mis[z.id],pon=()=>{m[x.dataset.q]=+x.value;x.classList.remove("vac");x.style.setProperty("--v",(x.value-1)/9*100+"%");x.previousElementSibling.textContent=x.value;const o=el.querySelector(".rfok"),l=m.every(v=>v);o.disabled=!l;o.textContent=t(l?"guarda":"faltan")};x.oninput=pon;x.onclick=pon});
     q(".rfok",x=>x.onclick=()=>{const z=e.finalistas[k],m=mis[z.id];haz(x,"rf_puntuar",{p_entry:z.id,p_letra:m[0],p_orig:m[1],p_beat:m[2]},()=>{z.mi=m.slice();const s=e.finalistas.findIndex(v=>!v.mi);if(s>=0)k=s;pinta();el.scrollTop=0})});
     q("[data-fu]",x=>x.onclick=()=>{const z=e.finalistas.find(v=>v.id===x.dataset.fu);if(z.fuera)return haz(x,"rf_fuera",{p_entry:z.id,p_motivo:""});const c=x.parentElement;c.innerHTML=`<input maxlength="200" placeholder="${E(t("mot"))}" aria-label="${E(t("mot"))}"><button type="button" class="pill xs dgr">${t("deja")}</button>`;const i=c.firstChild;i.focus();c.lastChild.onclick=()=>{const v=i.value.trim();if(!v)return i.focus();haz(c.lastChild,"rf_fuera",{p_entry:z.id,p_motivo:v})}})};
-  /* votar no repinta la lista: solo cambia lo que cambia */
   const votos=()=>{const M=new Set(e.mis_votos||[]);el.querySelectorAll("[data-v]").forEach(x=>{const on=M.has(x.dataset.v);if(on!==x.classList.contains("on")){x.classList.toggle("on",on);x.innerHTML=I(on?"check":"plus")}x.setAttribute("aria-pressed",on);const z=vt.find(v=>v.id===x.dataset.v);x.setAttribute("aria-label",t(on?"qvota":"vota")+": "+tit(z));x.disabled=!on&&M.size>2});const c=el.querySelector(".rfct");if(c)c.textContent=t("votN",{n:M.size})+". "+t("votC")};
   await carga();
 }
-/* Cómo se escribe la versión: solo cantidades. Más de 40 letras en un único cambio es pegar, dictar o autocompletar; lo demás, teclear. */
 window.rfEdita=(el,ch)=>{const x=el.querySelector("#rtly"),src=el.querySelector("#rtsrc"),K="lyricist-rfp:"+UID+":"+ch;let c={a:0,g:0,s:0,d:null};try{c=Object.assign(c,JSON.parse(localStorage.getItem(K)||"{}"))}catch(e){}
   let n=x.value.length,u=0;const gua=()=>{try{localStorage.setItem(K,JSON.stringify(c))}catch(e){}};
   x.addEventListener("input",()=>{const d=x.value.length-n,h=Date.now();n=x.value.length;if(d>40)c.g+=d;else if(d>0)c.a+=d;if(u&&h-u<6e4)c.s+=(h-u)/1000;u=h;gua()});

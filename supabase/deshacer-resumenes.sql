@@ -1,4 +1,3 @@
--- Deshace migracion-resumenes.sql. pg_net se deja puesta: no hace nada si nadie la usa.
 begin;
 select cron.unschedule('resumenes-push');
 drop trigger if exists anotar_estreno on public.public_songs;

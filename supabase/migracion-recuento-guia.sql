@@ -1,5 +1,3 @@
--- Recuento de «Tu primera canción»: cuántos móviles llegan a cada paso y qué beat eligen.
--- Solo totales por día: no se guarda quién, ni desde dónde, ni a qué hora. Se borra a los seis meses.
 create table if not exists public.guia_recuento (
   dia date not null default (now() at time zone 'Europe/Madrid')::date,
   paso text not null check (paso in ('1','2','3','4','5','b-reggaeton','b-hiphop','b-trap','b-afrobeat','b-propio')),
@@ -9,7 +7,6 @@ create table if not exists public.guia_recuento (
 alter table public.guia_recuento enable row level security;
 revoke all on public.guia_recuento from public, anon, authenticated;
 
--- Suma uno a cada paso. Las cuentas de app_admins no cuentan. Tope diario por paso, para que nadie pueda inflarlo sin fin.
 create or replace function public.guia_contar(p_pasos text[]) returns void
 language plpgsql security definer set search_path to '' as $f$
 declare h date := (now() at time zone 'Europe/Madrid')::date;
@@ -25,7 +22,6 @@ end $f$;
 revoke execute on function public.guia_contar(text[]) from public;
 grant execute on function public.guia_contar(text[]) to anon, authenticated;
 
--- Totales de los últimos días, solo para las cuentas de app_admins.
 create or replace function public.guia_resumen(p_dias integer default 30) returns table (paso text, n bigint)
 language plpgsql stable security definer set search_path to '' as $f$
 begin

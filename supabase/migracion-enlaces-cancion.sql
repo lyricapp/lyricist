@@ -1,6 +1,3 @@
--- Varios enlaces por canción publicada (desplegable «Escuchar en…»).
--- Solo añade una columna: no toca filas ni permisos. link sigue siendo el primero,
--- para quien aún tenga abierta la versión anterior de la app.
 begin;
 set local lock_timeout='5s';
 alter table public.public_songs add column if not exists links jsonb not null default '[]'::jsonb;

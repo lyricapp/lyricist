@@ -1,7 +1,3 @@
-// Lyricist · Edge Function eco-instagram (verify_jwt = false: los perfiles públicos se ven sin cuenta)
-// Recibe { handle }. Lee del perfil PUBLICADO (nunca de la petición) las publicaciones elegidas y dice cuáles no se dejan ver
-// fuera de Instagram: cuenta en privado, publicación borrada o inserción desactivada. Instagram no avisa de ello al navegador,
-// enseña una página casi vacía. Si no está claro, no se señala nada. Respuesta: { ok, fuera: ["p/…"] }.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -14,7 +10,6 @@ const CORS = {
 const json = (o: unknown, status = 200) =>
   new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
-// true: se ve · false: Instagram enseña su aviso de contenido no disponible · null: no se sabe
 export const lee = (h: string): boolean | null =>
   h.includes("EmbedBrokenMedia") ? false : /class="[^"]*EmbeddedMedia/.test(h) ? true : null;
 
@@ -37,7 +32,6 @@ Deno.serve(async (req) => {
   const ig = pf.data?.trophies?.eco?.ig;
   const L = (Array.isArray(ig) ? ig : []).filter((c: unknown): c is string => typeof c === "string" && /^(p|reel|tv)\/[\w-]{5,40}$/.test(c)).slice(0, 3);
   if (!L.length) return json({ ok: true, fuera: [] });
-  // Lo que se ve se recuerda 12 h; lo que no, 1 h, para que vuelva pronto si se abre la cuenta.
   const { data: g, error } = await admin.from("eco_cache").select("clave,datos,at").in("clave", L.map((c) => "ig:" + c));
   if (error) return json({ error: "server" }, 500);
   const S = new Map<string, boolean>();

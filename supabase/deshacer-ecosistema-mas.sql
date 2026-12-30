@@ -1,4 +1,3 @@
--- Deshace migracion-ecosistema-mas.sql. Borra los avisos y los toques guardados.
 begin;
 drop function public.eco_avisar(text);
 drop function public.eco_toque(text, text);

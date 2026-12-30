@@ -1,8 +1,3 @@
--- Lyricist · Mercado de beats: estado, ánimo, etiquetas y favoritos.
--- NO APLICAR hasta que Ricardo diga «publica».
--- Orden: 1) esta migración, 2) desplegar beats-r2 (consulta beats.status).
--- La app funciona antes y después: detecta si las columnas existen.
--- No borra datos; los beats existentes quedan publicados.
 
 begin;
 
@@ -16,7 +11,6 @@ alter table public.beats
 create index beats_explorar_idx on public.beats (created_at desc)
   where status = 'published';
 
--- Borradores y pausados: solo los ve su dueño.
 alter policy beats_read on public.beats using (
   (select auth.uid()) = user_id
   or (status = 'published' and exists (

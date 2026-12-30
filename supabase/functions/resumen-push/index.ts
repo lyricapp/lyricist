@@ -1,9 +1,3 @@
-// Lyricist · Edge Function resumen-push
-// La llama pg_cron una vez al día (19:00, hora de España), nunca la app. La clave va en
-// x-resumen y la comprueba la base de datos (Vault), que cuenta lo del día y apunta cada
-// resumen para no repetirlo. Aquí solo se escribe el texto en el idioma de cada persona
-// y se envía. Desplegar con verify_jwt = false: la puerta es la clave.
-// Secretos: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (los mismos de send-push).
 
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -17,7 +11,6 @@ const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE
 const json = (obj: unknown, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json" } });
 
-// 0 es · 1 en · 2 zh · 3 ar · 4 id · 5 fr. Con etiqueta y número no hay plurales que fallen.
 const T: Record<string, { t: string[]; p: string[][]; url: string }> = {
   dia: {
     t: ["Tu día en Lyricist", "Your day on Lyricist", "你今天的 Lyricist", "يومك في Lyricist", "Harimu di Lyricist", "Ta journée sur Lyricist"],
@@ -49,7 +42,6 @@ const T: Record<string, { t: string[]; p: string[][]; url: string }> = {
 };
 const PUSH_ENDPOINT = /^https:\/\/(fcm\.googleapis\.com|android\.googleapis\.com|updates\.push\.services\.mozilla\.com|([a-z0-9-]+\.)+push\.apple\.com|([a-z0-9-]+\.)+notify\.windows\.com)(:443)?\/[!-~]+$/;
 
-// Motivo del rechazo, sin la dirección ni nada de la persona: estado y la palabra que devuelve el servicio.
 const motivo = (e: unknown) => {
   const x = e as { statusCode?: number; body?: string; message?: string };
   const m = String(x.body || x.message || "").match(/"(?:reason|message|error)"\s*:\s*"([^"]{1,60})"/);

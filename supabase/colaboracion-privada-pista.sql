@@ -1,9 +1,3 @@
--- Colaboración privada: pista asociada + acuerdo verificable (2026-12-23)
--- Aditiva. La pista vive en el bucket privado «audios», en la carpeta del
--- dueño. Solo el dueño y el artista invitado (pendiente o activo, sin
--- bloqueo y con el acuerdo marcado y registrado) pueden leerla. Un
--- tercero no puede: ni la fila ni el objeto le son visibles. Sin URL
--- firmada compartible: el cliente descarga el blob con su sesión.
 begin;
 
 alter table public.private_collabs
@@ -15,7 +9,6 @@ alter table public.private_collabs
   add column if not exists agreement_at timestamptz,
   add column if not exists agreement_version int check (agreement_version is null or agreement_version >= 1);
 
--- El invitado pendiente ve la invitación con su pista y su acuerdo
 drop function if exists public.pc_my_invites();
 create function public.pc_my_invites()
 returns table (id uuid, owner_id uuid, owner_name text, owner_handle text, owner_photo text, title text, created_at timestamptz, track_path text, track_name text, track_mime text, agreement_at timestamptz)
@@ -34,7 +27,6 @@ $function$;
 revoke execute on function public.pc_my_invites() from public, anon;
 grant execute on function public.pc_my_invites() to authenticated;
 
--- Marcar el acuerdo: solo el invitado, pendiente o activo. Queda registrado.
 create or replace function public.pc_agree(p_id uuid)
 returns timestamptz
 language plpgsql
@@ -61,8 +53,6 @@ $function$;
 revoke execute on function public.pc_agree(uuid) from public, anon;
 grant execute on function public.pc_agree(uuid) to authenticated;
 
--- Compartir la pista asociada: solo el dueño, y solo un objeto de su
--- propia carpeta en «audios». Cambiarla exige un acuerdo nuevo.
 create or replace function public.pc_set_track(p_id uuid, p_path text, p_name text, p_mime text, p_size bigint)
 returns text
 language plpgsql
@@ -119,8 +109,6 @@ $function$;
 revoke execute on function public.pc_clear_track(uuid) from public, anon;
 grant execute on function public.pc_clear_track(uuid) to authenticated;
 
--- Aceptar con pista exige el acuerdo marcado y registrado. Sin pista se
--- mantiene el comportamiento anterior para no romper clientes antiguos.
 create or replace function public.pc_respond(p_id uuid, p_accept boolean)
 returns text
 language plpgsql
@@ -153,8 +141,6 @@ begin
 end;
 $function$;
 
--- Lectura de la pista: dueño siempre; invitado solo pendiente/activo,
--- sin bloqueo y con el acuerdo registrado. Nadie más.
 drop policy if exists audios_pc_track_select on storage.objects;
 create policy audios_pc_track_select on storage.objects
   for select to authenticated
@@ -178,10 +164,6 @@ create policy audios_pc_track_select on storage.objects
 
 commit;
 
--- Corrección de lectura: la subconsulta de la política quedaba sujeta a
--- la RLS de private_collabs (el invitado pendiente no ve su fila), así
--- que ni con acuerdo podía escuchar. La comprobación va en una función
--- security definer que solo responde sí/no para la sesión actual.
 begin;
 create or replace function public.pc_can_read_track(p_path text)
 returns boolean

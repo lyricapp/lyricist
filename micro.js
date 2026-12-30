@@ -1,7 +1,3 @@
-/* ===== El micrófono =====
-   Con cuál se graba y cómo. Sin esto manda el sistema: con auriculares puestos suele pasar al suyo, que por
-   Bluetooth suena a llamada. Aquí se ven todos los que el móvil deja ver, se elige uno y se recuerda.
-   La voz se pide natural (sin filtros de llamada) siempre que el beat no salga por el altavoz. */
 "use strict";
 (()=>{
 const P={
@@ -36,63 +32,48 @@ const K="lyricist-micro",md=navigator.mediaDevices;
 const M=window.MIC={L:[],q:null,cas:null,st:null,info:null,ask:0,job:0,tm:0,fal:""};
 const quiere=()=>{if(M.q)return M.q;try{M.q=JSON.parse(localStorage.getItem(K)||"null")}catch(e){}return M.q=M.q&&M.q.k?M.q:{k:"auto"}};
 
-/* qué es cada uno: el navegador solo da un nombre, en el idioma del sistema o en inglés */
 const tipo=n=>/bluetooth|hands-?free|airpods|\bbuds|galaxy buds|freebuds|earbuds|\bbeats\b|\bjbl\b|\bbose\b|\bjabra\b|soundcore|\btws\b|\bw[hf]-\d|蓝牙|بلوتوث/i.test(n)?"bt"
  :/usb|scarlett|focusrite|\br[øo]de\b|shure|yeti|motu|behringer|lightning audio/i.test(n)&&!/earpods/i.test(n)?"usb"
  :/iphone|ipad|built-?in|internal|speakerphone|integrad|interno|int[ée]gr|bawaan|内置|內建|المدمج|macbook|smartphone|earpiece/i.test(n)&&!/headset mic/i.test(n)?"int"
  :/headset|headphone|earpods|wired|auricular|casque|[ée]couteur|kabel|耳机|耳機|سماع/i.test(n)?"cab":"ext";
-/* Android repite el del teléfono dos veces («Speakerphone» y «Headset earpiece»); los alias del sistema no son micrófonos */
 async function mira(){if(!md||!md.enumerateDevices)return M.L;let a=[];try{a=(await md.enumerateDevices()).filter(d=>d.kind==="audioinput"&&d.label&&d.deviceId)}catch(e){}
  const r=a.filter(d=>!/^(default|communications)$/.test(d.deviceId)).map(d=>({id:d.deviceId,n:d.label,k:tipo(d.label)}));
  M.L=r.filter(d=>!(/^headset earpiece$/i.test(d.n)&&r.some(q=>/^speakerphone$/i.test(q.n))));return M.L}
 const casAuto=()=>M.L.some(d=>d.k==="bt"||d.k==="cab"||d.k==="usb");
 const cascos=()=>M.cas==null?casAuto():M.cas;
-/* el que toca: el elegido si sigue conectado; si no, el automático */
 function toca(){const q=quiere(),L=M.L,au=()=>L.find(d=>d.k==="usb")||L.find(d=>d.k==="int")||null;M.fal="";if(q.k==="auto")return au();
  const d=L.find(d=>d.id===q.id)||L.find(d=>d.n===q.n)||(q.k!=="ext"?L.find(d=>d.k===q.k):null);if(!d&&L.length)M.fal=q.n;return d||au()}
-/* uso: false = solo voz; true = con el beat sonando; "nota" = hablar (comentarios), ahí el filtro ayuda */
 M.prep=async uso=>{await mira();const d=toca();return{id:d&&M.L.length>1?d.id:"",ec:uso==="nota"||!!uso&&!cascos(),sabe:M.L.length>0}};
-/* lo que el navegador dice que ha dado, no lo que se pidió */
 M.anota=(st,q)=>{const a=st.getAudioTracks()[0];let s={};try{s=a.getSettings()||{}}catch(e){}M.info={ec:s.echoCancellation==null?q.ec:!!s.echoCancellation,sr:s.sampleRate||0,n:a.label||"",id:s.deviceId||""};
- /* se desenchufa, entra una llamada u otra app se lo queda: se cierra la toma con lo que ya hay */
  let z=0;const corta=()=>{if(TK.stream===st&&TK.rec){recStop();msg(x("cor"))}};a.addEventListener("ended",corta);a.addEventListener("mute",()=>{clearTimeout(z);z=setTimeout(()=>{if(a.muted)corta()},1500)});a.addEventListener("unmute",()=>clearTimeout(z))};
-/* con qué se escucha cuenta para el retraso: el mismo micrófono no llega igual por altavoz que por Bluetooth */
 M.oido=()=>M.L.some(d=>d.k==="bt")?"|bt":M.L.some(d=>d.k==="cab"||d.k==="usb")?"|cable":"";
 M.bt=()=>M.L.some(d=>d.k==="bt");
 
-/* ---------- probar: el nivel en directo, sin grabar nada ---------- */
 const visto=()=>V.modal==="takes"&&V.tkt==="g"&&!!window.CAB&&CAB.op==="mic"&&!document.hidden;
 const pinta=()=>{if(visto()&&!TK.rec&&!TK.cd)modal()};
 window.micCalla=()=>{M.job++;M.ask=0;clearInterval(M.tm);if(M.st){M.st.getTracks().forEach(t=>t.stop());M.st=null;gbFin()}};
 async function prueba(){if(TK.rec||TK.cd||TK.ask)return;stopTake();if(playing)pause();micCalla();const j=M.job+1,q0=performance.now();V.mic="";
  const fin=micWait(k=>{if(M.job===j){V.mic=k;pinta()}});let st;M.ask=1;
- try{const p=micStream(!!(TK.wb&&buf));/* micStream suelta la prueba anterior y estrena turno */M.ask=1;pinta();st=await p}catch(e){fin();if(M.job===j){M.ask=0;micFail(e,performance.now()-q0)}return}
+ try{const p=micStream(!!(TK.wb&&buf));M.ask=1;pinta();st=await p}catch(e){fin();if(M.job===j){M.ask=0;micFail(e,performance.now()-q0)}return}
  fin();if(M.job!==j||!visto()){st.getTracks().forEach(t=>t.stop());if(M.job===j)M.ask=0;return}
  M.ask=0;V.mic="";M.st=st;await mira();
  try{const cx=gbMotor();await gbVivo(cx);if(M.st!==st){cx.close().catch(()=>{});return}gbMide(st,cx)}catch(e){}
  const t0=performance.now();M.tm=setInterval(()=>{if(!visto()||performance.now()-t0>45e3){micCalla();audSes("auto");pinta()}},400);pinta()}
 
-/* ---------- el micrófono Lyricist, asomado ----------
-   Es una pieza modelada en 3D y fotografiada girando. Quieto son dos fotos: el cuerpo y su luz. El giro completo
-   (17 posturas) solo se descarga si el movimiento 3D está puesto. La cápsula se enciende con la voz. */
 const FW=360,FH=598,NP=17,COLS=6,Z=window.MICRO3D={c:null,g:null,f:{},lv:0,to:0,gx:0,gy:0,raf:0,ya:""};
 const foto=n=>{if(!Z.f[n]){const i=Z.f[n]=new Image();i.onload=()=>{i.ok=1;dibuja()};i.onerror=()=>{delete Z.f[n]};i.src="./tex-micro"+n+"-v1.webp"}return Z.f[n].ok?Z.f[n]:null};
 function dibuja(){const c=Z.c;if(!c||!c.isConnected)return;const g=Z.g||(Z.g=c.getContext("2d"));if(!g)return;const gira=Math.abs(Z.gx)>.004&&!window.LITE,G=gira&&foto("giro"),GL=gira&&foto("girol"),F=foto("frente"),L=foto("luz");
- /* entre dos posturas no se funden fotos (la malla saldría doble): se coge la más cercana y su superficie se corre por tiras
-    lo que falta de giro, como en un cilindro: mucho en el centro, nada en los bordes */
  const pon=(im,sola,a)=>{g.globalAlpha=a;if(sola){g.drawImage(im,0,0);return}const p=(NP-1)/2*(1+Math.max(-1,Math.min(1,Z.gx))),k=Math.round(p),d=(p-k)*.02618*168,X=k%COLS*FW,Y=Math.floor(k/COLS)*FH;
   for(let x=0;x<FW;x+=8){const u=(x+4-180)/168,m=d*Math.sqrt(Math.max(0,1-u*u));g.drawImage(im,X+Math.max(0,Math.min(FW-8,x-m)),Y,8,FH,x,0,8,FH)}};
  g.globalCompositeOperation="source-over";g.globalAlpha=1;g.clearRect(0,0,FW,FH);if(G)pon(G,false,1);else if(F)pon(F,true,1);else return;
  if(F&&Z.lv>.01&&(GL||L)){g.globalCompositeOperation="lighter";G&&GL?pon(GL,false,Z.lv):pon(L||GL,!!L,Z.lv);
-  /* la luz no debe pintar fuera de la silueta */g.globalCompositeOperation="destination-in";g.globalAlpha=1;g.drawImage(F,0,0)}
- /* el arco de luz de detrás roza los cantos del micro: cálido, siguiendo la cúpula y luego los lados */
+  g.globalCompositeOperation="destination-in";g.globalAlpha=1;g.drawImage(F,0,0)}
  g.globalCompositeOperation="source-atop";g.globalAlpha=1;for(const[q,a]of[[g.createRadialGradient(180,183,118,180,183,178),[0,0,360,183]],[g.createLinearGradient(0,0,360,0),[0,183,360,FH]]]){const L=a[1]>0,p=L?[[.03,.3],[.048,.09],[.1,0],[.9,0],[.952,.09],[.97,.3]]:[[0,0],[.55,0],[.8,.09],[.93,.3]];for(const[u,o]of p)q.addColorStop(u,`rgba(255,172,96,${o})`);g.fillStyle=q;g.fillRect(...a)}
- g.globalCompositeOperation="source-over";const h=c.closest(".mcbt").querySelector(".mcpa");if(h){/* la luz llega a la tarjeta y, al inclinar, la pared del fondo se desplaza menos que el micro */const[s,l]=h.children;l.style.opacity=Math.min(1,Z.lv).toFixed(3);s.style.transform=l.style.transform=`translateX(${(-Z.gx*7).toFixed(2)}px)`}c.style.transform=`translateY(${(2+Z.gy*2).toFixed(2)}px)`}
+ g.globalCompositeOperation="source-over";const h=c.closest(".mcbt").querySelector(".mcpa");if(h){const[s,l]=h.children;l.style.opacity=Math.min(1,Z.lv).toFixed(3);s.style.transform=l.style.transform=`translateX(${(-Z.gx*7).toFixed(2)}px)`}c.style.transform=`translateY(${(2+Z.gy*2).toFixed(2)}px)`}
 function late(n){Z.raf=0;const b=TK.rec||M.st?.2:TK.cd?.12:0,to=Math.max(b,TK.rec||M.st?b+Z.to*.8:0),d=to-Z.lv;Z.to*=.9;Z.lv=Math.abs(d)<.004?to:Z.lv+d*(d>0?.42:.13);if(!n||RIT.va(n)||Z.lv===to)dibuja();if((b||Z.lv>.004)&&Z.c&&Z.c.isConnected&&!document.hidden)Z.raf=requestAnimationFrame(late)}
 const anda=()=>{if(!Z.raf)Z.raf=requestAnimationFrame(late)};
 window.micLuz=v=>{if(v>Z.to)Z.to=v;anda()};
 window.micGiro=(x,y)=>{Z.gx=x;Z.gy=y;if(Z.c&&Z.c.isConnected&&!Z.raf)dibuja()};
-/* el lienzo es siempre el mismo: la hoja se vuelve a escribir a menudo y así no parpadea ni vuelve a subir */
 window.micMonta=m=>{const h=m.querySelector(".mcbt");if(!h){Z.ya="";return}if(!Z.c){const c=Z.c=document.createElement("canvas");c.width=FW;c.height=FH;c.setAttribute("aria-hidden","true")}
  h.lastElementChild.append(Z.c);foto("frente");foto("luz");if(!Z.ya&&!matchMedia("(prefers-reduced-motion:reduce)").matches)h.classList.add("sube");Z.ya=1;dibuja();anda()};
 window.micBoton=(on,tx)=>`<div class="mcbt" role="button" tabindex="0" data-a="rec" aria-label="${tx}" aria-pressed="${on}"><div class="mcpa" aria-hidden="true"><i></i><i></i></div><div class="lzar" aria-hidden="true"><i></i></div><div></div></div>`;
@@ -100,7 +81,6 @@ document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.tar
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Z.c&&Z.c.isConnected)anda()});
 window.micSon=()=>swR("mixpm",MIX().pm?0:1,x("son"),x("sonD"),!!MIX().pm);
 
-/* ---------- pantalla ---------- */
 const nom=d=>d.k==="int"?x("int"):d.k==="cab"?x("cab"):d.k==="bt"&&/^bluetooth headset$/i.test(d.n)?x("bt"):d.k==="usb"&&/^usb( audio)?$/i.test(d.n)?x("usb"):d.n;
 const breve=()=>{const d=M.L.length?toca():null,q=quiere();return d?nom(d):q.k==="auto"?x("auto"):q.k==="int"?x("int"):q.k==="cab"?x("cab"):q.n||x("t")};
 window.micChip=()=>`<button class="mich" data-a="mipan" aria-expanded="${CAB.op==="mic"}" aria-label="${x("t")}: ${esc(breve())}">${ic("mic")}<span>${esc(breve())}</span></button>`;
@@ -117,7 +97,6 @@ Object.assign(A,{
  misel:(id,v)=>{const d=M.L.find(q=>q.id===v);M.q=d?{k:d.k,id:d.id,n:d.n}:{k:"auto"};try{localStorage.setItem(K,JSON.stringify(M.q))}catch(e){}hap("paso");modal();prueba()},
  micas:(id,v)=>{M.cas=!!+v;modal();prueba()}
 });
-/* se enchufa o se quita algo: vuelve la detección y, si se está mirando, se rehace la prueba */
 if(md&&md.addEventListener)md.addEventListener("devicechange",async()=>{const a=M.L.map(d=>d.id).join();await mira();if(a===M.L.map(d=>d.id).join())return;M.cas=null;if(TK.rec||TK.cd||TK.ask)return;if(visto()){if(!M.ask)prueba()}else if(V.modal==="takes"&&V.tkt==="g")modal()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&M.st){micCalla();audSes("auto")}else if(!document.hidden)pinta()});
 window.micFalta=()=>M.fal?x("fal",M.fal):"";

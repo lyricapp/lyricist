@@ -1,8 +1,3 @@
-/* ===== Pantallas de equipo: puntos de luz =====
-   <led-t>88</led-t> escribe su texto con una letra de 5×7 puntos. Es vectorial y toma el color del texto, así que sirve en
-   cualquier tamaño y tema. Solo para lo que de verdad es la pantalla de un aparato.
-   g="27x11": rejilla entera, con los puntos apagados a la vista · x="2": letra al doble · esc="-12": escala de afinación (de −50 a 50)
-   golpe="1/4": los golpes del compás. Si falta una letra (o este archivo), se lee el texto normal. */
 "use strict";
 (()=>{
 if(!window.customElements||customElements.get("led-t"))return;

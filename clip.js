@@ -1,6 +1,3 @@
-/* ===== Vídeo para compartir =====
-   Un vídeo vertical de 1080 × 1920 con la maqueta, la letra al compás y la marca. Se hace entero en el móvil: nada se sube.
-   La luz de la tira avanza con la canción y respira con los graves. */
 "use strict";
 (()=>{
 const P={
@@ -19,7 +16,7 @@ const P={
  er:["No se pudo crear el vídeo. Prueba con uno más corto.","Couldn’t create the video. Try a shorter one.","无法生成视频，请缩短时长再试。","تعذّر إنشاء الفيديو. جرّب مدة أقصر.","Video tidak bisa dibuat. Coba yang lebih pendek.","Impossible de créer la vidéo. Essaie plus court."],
  sl:["Sin letra saldrán solo el título y la marca.","Without lyrics, only the title and brand appear.","没有歌词时仅显示标题和品牌。","بلا كلمات يظهر العنوان والعلامة فقط.","Tanpa lirik, hanya judul dan merek yang tampil.","Sans paroles, seuls le titre et la marque apparaissent."]};
 const x=k=>{const l=S.lang|0;return P[k][l>=0&&l<6?l:0]};
-const W=1080,H=1920,FPS=30,X0=90,X1=900;/* a la derecha, TikTok y Reels ponen sus botones */
+const W=1080,H=1920,FPS=30,X0=90,X1=900;
 const C={k:"",beat:"",ini:0,des:0,len:30,mat:0,mix:null,seg:null,L:[],T:[],au:null,url:"",ph:"",pct:0,blob:null,job:0,raf:0,tex:null};window.CLIP=C;
 const carga=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
 const lienzo=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;return c};
@@ -27,60 +24,49 @@ const sv=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
 let fuente=null;const FN='"Clip Lyricist",system-ui,sans-serif';
 const letraF=()=>fuente||(fuente=(async()=>{try{const f=new FontFace("Clip Lyricist","url(./fcov/inter-v1.woff2)",{weight:"100 900"});await f.load();document.fonts.add(f)}catch(e){}})());
 
-/* ---------- el decorado: el material a su tamaño real, nunca estirado ---------- */
 async function decorado(mat){
  const c=lienzo(W,H),g=c.getContext("2d"),i=await carga(["./tex-nogal-v2.webp","./tex-telacuero-v1.webp","./tex-telaterciopelo-v1.webp"][mat]);
- if(mat===0){/* dos tablas, con su junta */
+ if(mat===0){
   g.drawImage(i,60,0,W,960,0,0,W,960);g.save();g.translate(W,960);g.scale(-1,1);g.drawImage(i,940,12,W,960,0,0,W,960);g.restore();
   g.globalCompositeOperation="multiply";g.fillStyle="#9a5a30";g.fillRect(0,0,W,H);g.globalCompositeOperation="source-over";
   g.fillStyle="rgba(8,3,1,.85)";g.fillRect(0,958,W,3);g.fillStyle="rgba(255,205,150,.16)";g.fillRect(0,961,W,1.5)}
  else{g.save();g.transform(0,1,1,0,0,0);g.drawImage(i,0,0,H,W,0,0,H,W);g.restore()}
- /* luz cálida arriba a la izquierda; el centro, tranquilo para la letra */
  g.globalCompositeOperation="multiply";let q=g.createRadialGradient(200,60,60,420,760,1650);q.addColorStop(0,"#fff0dc");q.addColorStop(.28,mat?"#a99484":"#a88a74");q.addColorStop(.6,mat?"#51443d":"#4f3c31");q.addColorStop(1,"#1c130e");g.fillStyle=q;g.fillRect(0,0,W,H);
  q=g.createLinearGradient(0,380,0,1330);q.addColorStop(0,"#fff");q.addColorStop(.25,"#8d8580");q.addColorStop(.75,"#8d8580");q.addColorStop(1,"#fff");g.fillStyle=q;g.fillRect(0,380,W,950);
  g.globalCompositeOperation="source-over";return c}
-const YL=1386,LH=16;/* la tira */
+const YL=1386,LH=16;
 function halo(){const c=lienzo(W,760),g=c.getContext("2d");g.save();g.translate((X0+X1)/2,380);g.scale(1,.5);const q=g.createRadialGradient(0,0,0,0,0,680);[[0,.62],[.12,.44],[.28,.26],[.48,.12],[.72,.04],[1,0]].forEach(([a,b])=>q.addColorStop(a,`rgba(255,158,74,${b})`));g.fillStyle=q;g.fillRect(-900,-800,1800,1600);g.restore();return c}
 async function marca(){try{const s=LWM.W.replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="1469" height="460" ').replace(/var\(--wmf,([^)]*)\)/g,"$1");return await carga("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s))}catch(e){return null}}
 async function prepara(){await letraF();const s=song(),mat=C.mat,[bg,mk,cv]=await Promise.all([decorado(mat),marca(),carga(covG(s)).catch(()=>null)]);return{mat,bg,mk,cv,ha:halo(),ti:(s.title||"").trim()||t("untitled"),ar:(S.artist&&S.artist.name||"").trim()}}
 
-/* ---------- la letra: se parte en renglones una vez ---------- */
 const TAM=80,INT=94,HUE=46;
 function renglones(){const g=lienzo(8,8).getContext("2d");g.font=`800 ${TAM}px ${FN}`;let y=0;
  const parte=(U,sep,m)=>{const o=[];let q="";for(const w of U){const p=q?q+sep+w:w;if(q&&g.measureText(p).width>m){o.push(q);q=w}else q=p}if(q)o.push(q);return o};
- C.R=C.L.map(s=>{/* chino y japonés se parten por letra; lo demás, por palabra, con renglones parejos y sin partir nunca una palabra */
+ C.R=C.L.map(s=>{
   const cj=/[\u3040-\u30ff\u3400-\u9fff]/.test(s)&&!/\s/.test(s),U=cj?[...s]:s.split(/\s+/),sep=cj?"":" ",m=X1-X0;let o=parte(U,sep,m);if(o.length>1)for(let k=m-20;k>m*.45;k-=20){const p=parte(U,sep,k);if(p.length>o.length||p.some(l=>g.measureText(l).width>m))break;o=p}
   const an=Math.max(...o.map(l=>g.measureText(l).width)),e=Math.min(1,m/an);
   const r={o,y,e,h:o.length*INT,rtl:/[\u0590-\u08ff]/.test(s)};y+=r.h+HUE;return r})}
-/* graves del trozo, suavizados: suben rápido y caen despacio */
 function graves(b){const d=b.getChannelData(0),sr=b.sampleRate,n=Math.ceil(b.duration*FPS)+1,o=new Float32Array(n),k=1-Math.exp(-6.283*140/sr);let z=0;for(let i=0;i<n;i++){let e=0;const a=Math.floor(i*sr/FPS),f=Math.min(d.length,Math.floor((i+1)*sr/FPS));for(let j=a;j<f;j++){z+=k*(d[j]-z);e+=z*z}o[i]=Math.sqrt(e/Math.max(1,f-a))}
  const m=[...o].sort((a,b)=>a-b)[Math.floor(n*.96)]||1;let v=0;for(let i=0;i<n;i++){const q=Math.min(1,o[i]/m);v+=(q-v)*(q>v?.55:.13);o[i]=v}return o}
 
-/* ---------- un fotograma, siempre igual para el mismo segundo ---------- */
 function pinta(g,t){const D=C.seg?C.seg.duration:C.len,x0=C.tex;if(!x0)return;const ev=C.gr?C.gr[Math.min(C.gr.length-1,Math.max(0,Math.round(t*FPS)))]:0;
  g.globalAlpha=1;g.drawImage(x0.bg,0,0);
- /* la tira ilumina el material */
  const luz=.6+.4*ev;g.globalCompositeOperation="lighter";g.globalAlpha=luz*(x0.mat===2?.8:1);g.drawImage(x0.ha,0,YL-380);g.globalCompositeOperation="source-over";g.globalAlpha=1;
- /* portada y título */
  const cy=214,cz=176;g.save();g.shadowColor="rgba(0,0,0,.6)";g.shadowBlur=34;g.shadowOffsetX=8;g.shadowOffsetY=16;g.fillStyle="#120904";g.beginPath();g.roundRect(X0,cy,cz,cz,26);g.fill();g.restore();
  if(x0.cv){const i=x0.cv,m=Math.min(i.naturalWidth,i.naturalHeight);g.save();g.beginPath();g.roundRect(X0,cy,cz,cz,26);g.clip();g.imageSmoothingQuality="high";g.drawImage(i,(i.naturalWidth-m)/2,(i.naturalHeight-m)/2,m,m,X0,cy,cz,cz);g.restore()}
  g.textBaseline="alphabetic";g.direction="ltr";g.textAlign="left";const cabe=(s,p,f)=>{g.font=`${f} ${p}px ${FN}`;if(g.measureText(s).width<=X1-X0-cz-36)return s;while(s.length>1&&g.measureText(s+"…").width>X1-X0-cz-36)s=s.slice(0,-1);return s.trim()+"…"};
  const tx=X0+cz+36;let s=cabe(x0.ti,60,800);g.fillStyle="#fff3e2";g.fillText(s,tx,cy+(x0.ar?82:110));if(x0.ar){s=cabe(x0.ar,38,500);g.fillStyle="rgba(255,226,190,.78)";g.fillText(s,tx,cy+138)}
- /* la letra */
- if(C.R&&C.R.length){const T=C.T,R=C.R,q=t+C.ini-C.des;/* arranca con el verso elegido ya encendido, sin enseñar los de antes */let i=Math.min(C.i0||0,T.length-1);const i0=i;while(i<T.length-1&&T[i+1]<=q+.06)i++;const a=i>i0?sv(T[i]-.06,T[i]+.42,q):1,ya=R[i].y+R[i].h/2,yb=i>i0?R[i-1].y+R[i-1].h/2:ya,sc=yb+(ya-yb)*a,cn=800;
+ if(C.R&&C.R.length){const T=C.T,R=C.R,q=t+C.ini-C.des;let i=Math.min(C.i0||0,T.length-1);const i0=i;while(i<T.length-1&&T[i+1]<=q+.06)i++;const a=i>i0?sv(T[i]-.06,T[i]+.42,q):1,ya=R[i].y+R[i].h/2,yb=i>i0?R[i-1].y+R[i-1].h/2:ya,sc=yb+(ya-yb)*a,cn=800;
   g.font=`800 ${TAM}px ${FN}`;
   R.forEach((r,j)=>{if(j<i0)return;const y=cn+r.y-sc;if(y>1330||y+r.h<430)return;let o=j===i?.34+.66*a:j===i-1?1-.82*a:j<i?.18:.34;
    r.o.forEach((l,n)=>{const yy=y+n*INT+TAM*.86,m=yy-TAM*.35,f=sv(440,560,m)*(1-sv(1190,1300,m));if(f<=0)return;g.direction=r.rtl?"rtl":"ltr";g.textAlign=r.rtl?"right":"left";const px=r.rtl?X1:X0;if(r.e<1)g.font=`800 ${TAM*r.e}px ${FN}`;
     g.globalAlpha=o*f*.55;g.fillStyle="#0a0401";g.fillText(l,px+2,yy+4);g.globalAlpha=o*f;g.fillStyle="#fff6e9";g.fillText(l,px,yy);if(r.e<1)g.font=`800 ${TAM}px ${FN}`})});g.globalAlpha=1;g.direction="ltr";g.textAlign="left"}
- /* la tira: un surco en el material y la luz dentro */
  const w=X1-X0,p=Math.min(1,Math.max(0,t/D)),r=LH/2;g.fillStyle="rgba(255,214,165,.2)";g.beginPath();g.roundRect(X0-5,YL-4,w+10,LH+10,r+5);g.fill();g.fillStyle="#0e0603";g.beginPath();g.roundRect(X0-5,YL-5,w+10,LH+9,r+5);g.fill();
  g.save();g.beginPath();g.roundRect(X0,YL,w,LH,r);g.clip();g.fillStyle="rgba(255,166,82,.2)";g.fillRect(X0,YL,w,LH);const e=X0+w*p,gr=g.createLinearGradient(e-90,0,e+26,0);gr.addColorStop(0,"#ffb866");gr.addColorStop(.72,"#fff1d6");gr.addColorStop(1,"rgba(255,190,110,0)");g.globalAlpha=.8+.2*ev;g.fillStyle=gr;g.fillRect(X0,YL,Math.max(0,e-X0+26),LH);g.restore();g.globalAlpha=1;
- /* la marca */
  if(x0.mk){g.globalAlpha=.96;g.drawImage(x0.mk,X0-6,YL+66,284,284*460/1469);g.globalAlpha=1}
  g.font=`600 34px ${FN}`;g.textAlign="right";g.fillStyle="rgba(255,226,190,.8)";g.fillText("lyricist.es",X1,YL+122);g.textAlign="left"}
 Object.assign(C,{pinta,prepara,renglones,graves,W,H,FPS});
 
-/* ---------- el trozo de sonido ---------- */
 function corta(){const m=C.mix,sr=m.sampleRate;C.ini=Math.max(0,Math.min(C.ini,Math.max(0,m.duration-3)));const n=Math.max(1,Math.min(m.length-Math.floor(C.ini*sr),Math.round(C.len*sr))),a=Math.floor(C.ini*sr),b=new AudioBuffer({length:n,numberOfChannels:2,sampleRate:sr}),f1=a?Math.round(sr*.25):1,f2=Math.min(n,Math.round(sr*.9)),cola=a+n<m.length-sr*.05;
  for(let c=0;c<2;c++){const d=m.getChannelData(Math.min(c,m.numberOfChannels-1)).slice(a,a+n);for(let i=0;i<f1&&i<n;i++)d[i]*=i/f1;if(cola)for(let i=0;i<f2;i++)d[n-1-i]*=i/f2;b.copyToChannel(d,c)}return b}
 async function trozo(){const j=C.job;suelta();C.blob=null;C.seg=corta();C.gr=graves(C.seg);const w=await tkWav(C.seg);if(j!==C.job)return;
@@ -90,7 +76,6 @@ function suelta(){if(C.au)C.au.pause();if(C.url){URL.revokeObjectURL(C.url);C.ur
 const boton=()=>{const b=document.getElementById("clp");if(b&&C.au)b.innerHTML=ic(C.au.paused?"play":"pause")};
 function vivo(){cancelAnimationFrame(C.raf);const c=document.getElementById("clc");if(!c||!C.tex)return;const g=c.getContext("2d");if(C.ph==="en"){g.setTransform(1,0,0,1,0,0);g.scale(c.width/W,c.height/H);pinta(g,0);g.setTransform(1,0,0,1,0,0);return}g.setTransform(c.width/W,0,0,c.height/H,0,0);pinta(g,C.au&&C.url?C.au.currentTime:0);if(C.au&&!C.au.paused)C.raf=requestAnimationFrame(vivo)}
 
-/* ---------- crear el MP4 ---------- */
 async function crea(){const j=++C.job,ok=()=>j===C.job&&V.modal==="clip";if(C.au)C.au.pause();cancelAnimationFrame(C.raf);C.ph="en";C.pct=0;modal();let wl=null,out=null;try{wl=await navigator.wakeLock.request("screen")}catch(e){}
  try{const M=await import("./mb.js");let e=1;if(!await M.canEncodeVideo("avc",{width:W,height:H,bitrate:6e6})){e=2/3;if(!await M.canEncodeVideo("avc",{width:720,height:1280,bitrate:3e6}))throw Error("viejo")}
   if(!await M.canEncodeAudio("aac"))await M.aac();const c=lienzo(W*e,H*e),g=c.getContext("2d",{alpha:false});g.setTransform(e,0,0,e,0,0);
@@ -99,9 +84,7 @@ async function crea(){const j=++C.job,ok=()=>j===C.job&&V.modal==="clip";if(C.au
   await out.finalize();if(!ok())return;C.blob=new Blob([out.target.buffer],{type:"video/mp4"});C.ph="ok"}
  catch(e){try{out&&await out.cancel()}catch(q){}if(!ok())return;console.warn("clip",e);C.ph=e&&e.message==="viejo"?"no":"er"}finally{try{wl&&wl.release()}catch(e){}}modal()}
 
-/* ---------- pantalla ---------- */
 const seg=(a,arr,c,al,dis)=>`<div class="seg2" role="group" aria-label="${al}">${arr.map(([v,l])=>`<button class="${v===c?"on":""}" aria-pressed="${v===c}" data-a="${a}" data-v="${v}"${dis?" disabled":""}>${l}</button>`).join("")}</div>`;
-/* hacer vídeos: solo con el plan completo */
 window.clipFila=k=>!esPro()?"":`<button class="clf" data-a="clip" data-id="${k}"><span class="sm1"><b>${x("bt")}</b><span class="mut">${x("bd")}</span></span>${ic("share")}</button>`;
 function hoja(m){if(!song()||!C.k){V.modal=false;modal();return}const w=C.ph==="mx",e=C.ph==="en",r=w||e,g=C.L.length;
  m.innerHTML=`<div class="sheet clip"><div class="row" style="justify-content:space-between"><button class="ib" data-a="clipb" aria-label="${t("back")}">${ic("back","flip")}</button><b>${x("t")}</b><button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div>

@@ -1,12 +1,3 @@
--- Lyricist · Deshacer la migración de seguridad de tipo y cuotas
--- SOLO si hay que revertir supabase/migracion-seguridad-tipo-cuotas.sql.
--- Antes de ejecutarlo: volver a desplegar las versiones anteriores de
--- beats-r2 y delete-account, porque la beats-r2 nueva depende de
--- reservar_subida y r2_uploads y dejaría de firmar subidas.
--- Esto borra las tablas account_roles y r2_uploads (el tipo vigente en
--- servidor, las esperas de 30 días y la contabilidad de cuota). No borra
--- canciones, audios ni perfiles: profiles.account_type se queda como
--- esté en ese momento y vuelve a poder escribirse directamente.
 
 begin;
 
@@ -25,7 +16,6 @@ drop function if exists public.profiles_guard();
 drop table if exists public.r2_uploads;
 drop table if exists public.account_roles;
 
--- El plan vuelve a como estaba: el usuario puede borrar su fila.
 grant delete on public.entitlements to authenticated;
 drop policy if exists entitlements_delete_own on public.entitlements;
 create policy entitlements_delete_own on public.entitlements

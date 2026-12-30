@@ -1,6 +1,3 @@
-// Lyricist · Edge Function verify-release (verify_jwt = true)
-// Recibe { enlace_id }. Busca el código personal del artista en la descripción
-// pública de su canción. No guarda ni registra títulos, descripciones ni respuestas.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!;
@@ -15,7 +12,6 @@ const json = (o: unknown, status = 200) =>
   new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// Solo se llama a estas dos direcciones fijas; nunca a una dirección que mande el usuario.
 async function getJson(url: string): Promise<{ status: number; data: any }> {
   const r = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(8000), headers: { Accept: "application/json" } });
   const t = await r.text();

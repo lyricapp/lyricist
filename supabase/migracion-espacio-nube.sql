@@ -1,6 +1,3 @@
--- Espacio en la nube: tope por tipo de cuenta, uso sin contar dos veces y medidor para la app.
--- Todos los audios viven ya en R2; lo que quede en el almacenamiento anterior y ya esté en R2 no cuenta doble.
--- Nadie pierde nada: quien pase del tope conserva lo suyo y solo deja de subir audios nuevos.
 create or replace function public.tope_almacen(p_uid uuid) returns bigint
  language sql stable security definer set search_path to '' as $f$
   select case when not public.es_premium(p_uid) then 209715200
@@ -26,7 +23,6 @@ begin
   perform pg_advisory_xact_lock(hashtextextended(p_uid::text, 0));
   select u.bytes into previo from public.r2_uploads u where u.key = p_key and u.user_id = p_uid;
   tope := public.tope_almacen(p_uid);
-  -- cambiar un archivo por otro que no pesa más siempre se puede
   if tope is not null and p_bytes > coalesce(previo,0)
      and public.uso_almacen(p_uid) - coalesce(previo,0) + p_bytes > tope then
     return false;
@@ -43,7 +39,6 @@ create or replace function public.hay_espacio() returns boolean
     from (select public.tope_almacen((select auth.uid())) tope) t;
 $f$;
 
--- Lo que ve cada persona de su propio espacio: total, tope (null = sin tope) y los archivos que más ocupan.
 create or replace function public.mi_espacio() returns jsonb
  language plpgsql stable security definer set search_path to '' as $f$
 declare yo uuid := (select auth.uid());

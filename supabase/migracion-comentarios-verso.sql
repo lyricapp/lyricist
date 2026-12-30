@@ -1,11 +1,7 @@
--- Comentarios por verso en las colaboraciones privadas, escritos o de voz.
--- Solo los ven las dos personas de la colaboración. Se escribe únicamente por estas funciones: quién lo dice y cuándo lo pone
--- el servidor. Las notas de voz van en su propia tabla: se piden solo al escucharlas y desaparecen con el comentario.
 begin;
 
 alter table public.private_collabs add column if not exists comentarios_at timestamptz;
 
--- un comentario avisa a la otra persona sin contar como cambio de la letra
 create or replace function public.pc_touch()
 returns trigger
 language plpgsql
@@ -56,14 +52,11 @@ alter table public.private_collab_voces enable row level security;
 revoke all on public.private_collab_comentarios, public.private_collab_voces from anon, authenticated;
 grant select on public.private_collab_comentarios, public.private_collab_voces to authenticated;
 
--- quien puede leer la colaboración lee sus comentarios: se apoya en las reglas de private_collabs
 create policy pcc_leer on public.private_collab_comentarios for select to authenticated
   using (exists (select 1 from public.private_collabs c where c.id = collab_id));
 create policy pcv_leer on public.private_collab_voces for select to authenticated
   using (exists (select 1 from public.private_collab_comentarios m where m.id = comentario_id));
 
--- NOTAS DE VOZ: reservadas para Pro y, por ahora, apagadas para todo el mundo. Para abrirlas a Pro, cambiar «false» por
--- «public.es_premium(p_uid)» y VOZ en comenta.js. Escuchar una nota ya enviada no depende del plan.
 create or replace function public.pc_puede_voz(p_uid uuid)
 returns boolean
 language sql
@@ -107,12 +100,10 @@ begin
           case when p_voz is not null then coalesce(p_seg, 1) end, case when p_voz is not null then p_onda end)
   returning id into nuevo;
   if p_voz is not null then insert into public.private_collab_voces values (nuevo, p_voz); end if;
-  -- una respuesta vuelve a abrir la conversación
   if p_padre is not null then
     update public.private_collab_comentarios set resuelto_at = null, resuelto_por = null where id = p_padre and resuelto_at is not null;
   end if;
   update public.private_collabs set comentarios_at = clock_timestamp() where id = p_id;
-  -- un solo aviso mientras no lo haya leído, para no llenarle la bandeja
   otro := case when me = c.owner_id then c.guest_id else c.owner_id end;
   if not exists (select 1 from public.notices n where n.user_id = otro and n.kind = 'pc_comment' and n.ref_id = p_id and not coalesce(n.read, false)) then
     perform public.pc_notify(otro, 'pc_comment', me, p_id, c.title);
@@ -121,7 +112,6 @@ begin
 end;
 $function$;
 
--- resolver o volver a abrir: cualquiera de las dos personas
 create or replace function public.pc_com_resolver(p_com uuid, p_si boolean)
 returns void
 language plpgsql
@@ -140,7 +130,6 @@ begin
 end;
 $function$;
 
--- cada persona borra solo lo suyo. Si la otra ya había respondido, se queda el hueco para no llevarse sus respuestas
 create or replace function public.pc_com_borrar(p_com uuid)
 returns void
 language plpgsql

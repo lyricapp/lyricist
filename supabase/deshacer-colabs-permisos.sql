@@ -1,4 +1,3 @@
--- Deshace migracion-colabs-permisos.sql. Quien solo leía o comentaba SALE de la canción: sin permisos, quedarse sería poder escribir.
 begin;
 delete from public.notices where kind = 'pc_perm' or (kind = 'pc_invite' and exists (select 1 from public.private_collab_miembros m where m.collab_id = ref_id and m.user_id = notices.user_id and m.estado = 'pending' and m.permiso <> 'escribe'));
 update public.private_collab_miembros set estado = 'left', acuerdo_at = null, acuerdo_version = null, si = null where permiso <> 'escribe' and estado in ('pending','active');
@@ -116,7 +115,6 @@ begin
     update public.private_collab_comentarios set resuelto_at = null, resuelto_por = null where id = p_padre and resuelto_at is not null;
   end if;
   update public.private_collabs set comentarios_at = clock_timestamp() where id = p_id;
-  -- un solo aviso por persona mientras no lo haya leído; en una hoja oculta no se avisa a nadie
   if not exists (select 1 from jsonb_array_elements(c.ocultas) o where o->>'id' = p_hoja) then
     perform public.pc_notify(m.user_id, 'pc_comment', me, p_id, c.title) from public.private_collab_miembros m
      where m.collab_id = p_id and m.estado = 'active' and m.user_id <> me
@@ -160,7 +158,6 @@ begin
   if t = '' or char_length(t) > 120 then raise exception 'pc_idea_mal'; end if;
   if (select count(*) from public.private_collab_encargos e where e.collab_id = p_id and e.hecho_at is null) >= 60 then raise exception 'pc_idea_many'; end if;
   insert into public.private_collab_encargos (collab_id, de, para, texto) values (p_id, me, p_para, t) returning id into nuevo;
-  -- de lo ya hecho quedan los últimos 60
   delete from public.private_collab_encargos e where e.id in (select x.id from public.private_collab_encargos x where x.collab_id = p_id and x.hecho_at is not null order by x.hecho_at desc offset 60);
   update public.private_collabs set comentarios_at = clock_timestamp() where id = p_id;
   perform public.pc_avisa1(p_id, m.user_id, 'pc_task', me, c.title);
@@ -186,12 +183,10 @@ begin
   select e into h from jsonb_array_elements(c.lyrics) e where e->>'id' = p_hoja and coalesce(e->>'type', 'lyric') <> 'score' limit 1;
   n := case when h is null or v = '' then 0 else public.pc_donde(h->>'text', v, p_linea) end;
   if n = 0 then raise exception 'pc_idea_cambio'; end if;
-  -- quién lo escribió, según la firma de la línea; sin firma, quien añadió la hoja
   f := substr(coalesce(h->>'au', ''), n, 1);
   if f !~ '^[a-zA-Z]$' or length(h->>'au') <> cardinality(string_to_array(h->>'text', E'\n')) then f := coalesce(h->>'de', 'o'); end if;
   decide := public.pc_decide(p_id, f);
-  if decide = me then p_voto := true; end if;          -- en un verso propio no hay a quién pedir permiso: se vota
-  -- otra versión mía del mismo verso: se queda la última
+  if decide = me then p_voto := true; end if;
   delete from public.private_collab_ideas i where i.collab_id = p_id and i.autor = me and i.hoja = p_hoja and i.verso = v;
   if (select count(*) from public.private_collab_ideas i where i.collab_id = p_id) >= 100
      or (select count(*) from public.private_collab_ideas i where i.collab_id = p_id and i.autor = me) >= 30 then raise exception 'pc_idea_many'; end if;
@@ -216,7 +211,7 @@ declare me uuid := auth.uid(); i record; c record; r text; m uuid;
 begin
   if me is null then raise exception 'pc_no_session'; end if;
   select x.* into c from public.private_collabs x join public.private_collab_ideas y on y.collab_id = x.id where y.id = p_idea for update of x;
-  select * into i from public.private_collab_ideas where id = p_idea;      -- después de esperar el turno: puede haberse decidido
+  select * into i from public.private_collab_ideas where id = p_idea;
   if c.id is null or i.id is null or not public.pc_soy(c.id) or not public.pc_ve_hoja(c.id, i.hoja) then raise exception 'pc_idea_no'; end if;
   if c.status <> 'active' or not i.voto then raise exception 'pc_not_active'; end if;
   if not public.pc_is_artist(me) then raise exception 'pc_listener'; end if;
@@ -470,7 +465,6 @@ begin
    where c.id = p_id;
   delete from public.notices where ref_id = p_id and kind = 'pc_invite' and user_id = p_uid;
   perform public.pc_sin_propuesta(p_id);
-  -- quien sale por su cuenta conserva el porcentaje que ya había aceptado; si no, hay que proponerlo de nuevo
   delete from public.private_collab_partes r using public.private_collab_miembros m
    where r.collab_id = p_id and m.collab_id = p_id and m.user_id = p_uid and r.letra = m.letra and (p_estado = 'removed' or r.si is not true);
   if found then update public.private_collabs set reparto_at = null where id = p_id; end if;
@@ -498,7 +492,7 @@ begin
     if public.pc_bloqueo(p_id, me) then raise exception 'pc_blocked'; end if;
     update public.private_collab_miembros set estado = 'active' where id = m.id;
     perform public.pc_sin_propuesta(p_id);
-    update public.private_collabs set status = 'active', reparto_at = null where id = p_id;   -- hay alguien más: el reparto se completa con su parte
+    update public.private_collabs set status = 'active', reparto_at = null where id = p_id;
     k := 'pc_accept';
   else
     update public.private_collab_miembros set estado = 'declined', acuerdo_at = null, acuerdo_version = null where id = m.id;
@@ -537,7 +531,6 @@ begin
   if found and m.estado = 'removed' and me <> c.owner_id then raise exception 'pc_bad_guest'; end if;
   if (select count(*) from public.private_collab_miembros x where x.collab_id = p_id and x.estado in ('pending','active')) >= 20 then raise exception 'pc_lleno'; end if;
   if (select count(*) from public.private_collab_miembros x where x.invitado_por = me and x.estado = 'pending') >= 40 then raise exception 'pc_too_many'; end if;
-  -- insistir a quien ya dijo que no: como mucho una vez al día
   if m.id is not null and exists (select 1 from public.private_collab_miembros x where x.id = m.id and x.estado = 'declined' and x.created_at > now() - interval '1 day') then
     raise exception 'pc_dijo_no';
   end if;
@@ -625,7 +618,6 @@ CREATE OR REPLACE FUNCTION public.profiles_guard()
 AS $function$
 declare tipo text;
 begin
-  -- Panel de Supabase y service_role: sin restricción
   if coalesce((select auth.role()),'') not in ('anon','authenticated') then return new; end if;
   if tg_op = 'INSERT' then
     new.fx_tier := null;

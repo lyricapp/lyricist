@@ -1,6 +1,3 @@
--- Cada denuncia avisa a la cuenta fundadora en su campana.
--- La denuncia se guarda siempre, aunque el aviso falle o se omita.
--- Quien denuncia no figura en el aviso: solo se ve al abrir la denuncia.
 begin;
 alter table public.notices drop constraint notices_kind_check;
 alter table public.notices add constraint notices_kind_check check (kind = any (array[
@@ -11,8 +8,6 @@ create function public.avisar_denuncia() returns trigger
 language plpgsql security definer set search_path='' as $$
 declare jefe constant uuid := '3bc4c63b-08a4-4867-b89d-1e4f5282556e'; quien record; tit text;
 begin
-  -- Sin avalanchas: una misma cuenta genera un aviso por persona y canción
-  -- al día, y diez en total. Las demás denuncias quedan guardadas.
   if exists (select 1 from public.reports r where r.id <> new.id and r.reporter = new.reporter
       and r.target_user is not distinct from new.target_user and r.song_id is not distinct from new.song_id
       and r.created_at > now() - interval '1 day')
@@ -30,7 +25,6 @@ end $$;
 revoke all on function public.avisar_denuncia() from public, anon, authenticated;
 create trigger reports_aviso after insert on public.reports for each row execute function public.avisar_denuncia();
 
--- Lee una denuncia entera. Solo la cuenta fundadora.
 create function public.leer_denuncia(p_id uuid)
 returns table (motivo text, cancion text, titulo text, persona uuid, denuncia_nombre text, denuncia_handle text, audio_retirado boolean)
 language plpgsql stable security definer set search_path='' as $$

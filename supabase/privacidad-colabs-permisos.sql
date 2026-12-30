@@ -1,5 +1,3 @@
--- Política de privacidad, en los seis idiomas: tres permisos en las colaboraciones y quién puede invitar.
--- Solo cambia un texto si sigue siendo exactamente el que se revisó (huella md5); si no son seis, no guarda nada.
 do $$
 declare n int;
 begin

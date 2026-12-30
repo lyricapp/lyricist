@@ -1,5 +1,3 @@
-/* Vídeo anunciado en Explorar (2:1) y su ranura para subirlo en Ajustes > Anuncios. Los archivos y la lista los da la función
-   banner-video. El vídeo entra sin sonido, solo se mueve mientras se ve y nunca suena a la vez que el reproductor. */
 (function(){
 const F={w:1440,h:720,s:30,mb:10},FN="banner-video";
 const T={
@@ -43,13 +41,9 @@ const $id=i=>document.getElementById(i),S1='<path d="M4 9.5v5h3.6L12 18.5v-13L7.
 const I={son:SVG(S1+'<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>'),sil:SVG(S1+'<path d="M16 9.5l5 5M21 9.5l-5 5"/>'),pl:SVG('<path fill="currentColor" d="M8.5 5.8v12.4L18.5 12z"/>')};
 const llama=async b=>{const c=window.lyricSB;if(!c)throw Error("sb");const r=await c.functions.invoke(FN,{body:b});if(r.error){let e="fail";try{e=(await r.error.context.json()).error||e}catch(x){}throw Error(e)}if(!r.data||r.data.error)throw Error(r.data&&r.data.error||"fail");return r.data};
 
-/* ---- Explorar ---- */
-/* anuncios fijos: no se pueden cerrar. Si hay varios, cada entrada en Explorar enseña el siguiente, empezando por el más nuevo */
 const B={l:null,t:0,b:0,n:-1};let io=null;try{localStorage.removeItem("lyricist_ban_off")}catch(e){}
-/* la última lista guarda el sitio mientras llega la nueva. Los enlaces valen un día largo: pasadas 20 h solo queda el hueco */
 try{const o=JSON.parse(localStorage.getItem("lyricist_ban_l")),e=o?Date.now()-o.at:1/0;if(e<6048e5&&Array.isArray(o.l))B.l=e<72e6?o.l:o.l.map(x=>({...x,video:"",poster:""}))}catch(e){}
 const quieto=()=>matchMedia("(prefers-reduced-motion:reduce)").matches||!!(navigator.connection&&navigator.connection.saveData);
-/* una sola pieza, la misma en Explorar y en la vista previa */
 function pieza(x){const e=document.createElement("div");e.className="banv";e.setAttribute("role","group");e.setAttribute("aria-label",x.titulo||"");
  e.innerHTML=`<div class="banm"><img alt="" draggable="false"><video muted loop playsinline webkit-playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div><button class="banp" aria-label="${esc(t("pl"))}">${I.pl}</button>${x.boton&&x.destino?`<button class="bang"><span dir="auto">${esc(x.boton)}</span>${ic("next","flip")}</button>`:""}${x.sonido?`<button class="bans" aria-pressed="false" aria-label="${esc(t("son"))}">${I.sil}</button>`:""}`;
  const v=e.querySelector("video"),im=e.querySelector("img"),pb=e.querySelector(".banp"),sb=e.querySelector(".bans");v.muted=true;if(x.poster)im.src=x.poster;else im.remove();
@@ -68,7 +62,6 @@ function pinta(){const h=$id("expvid");if(!h)return;const l=B.l||[],x=l[Math.max
  const g=e.querySelector(".bang");if(g)g.onclick=()=>adGo(x);}
 async function carga(){B.n++;pinta();if(B.b||Date.now()-B.t<6e5||!navigator.onLine)return;B.b=1;try{B.l=(await llama({accion:"activos"})).lista||[];B.t=Date.now();try{localStorage.setItem("lyricist_ban_l",JSON.stringify({at:B.t,l:B.l}))}catch(e){}}catch(e){B.t=Date.now()-54e4}B.b=0;pinta()}
 
-/* ---- Ajustes > Anuncios ---- */
 const P={f:null,url:"",poster:null,purl:"",seg:0,son:false,ed:null,l:null,on:true,sube:0};
 const suelta=()=>{if(P.r){const q=P.r;P.r=null;q.fin()}[P.url,P.purl].forEach(u=>u&&URL.revokeObjectURL(u));Object.assign(P,{f:null,url:"",poster:null,purl:"",seg:0,son:false})};
 function panel(){suelta();const x=P.ed,d=x?x.destino||"":"",fin=x&&x.termina_at?new Date(Date.parse(x.termina_at)-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16):"";P.on=x?!!x.activo:true;
@@ -81,15 +74,12 @@ function hueco(){const h=$id("banh");if(!h)return;h.innerHTML="";const x=P.ed||(
  if(x){const e=pieza({...x,boton:"",destino:""});h.append(e);mira(e);if(P.ed)return;const b=document.createElement("button");b.className="pill bancb";b.textContent=t("ch");b.onclick=()=>$id("banf").click();h.append(b);return}
  h.innerHTML=`<button class="banhu"><i aria-hidden="true"></i><span>${ic("plus")}<b>${esc(t("up"))}</b><small>${esc(t("sg"))}</small></span></button>`;h.firstChild.onclick=()=>$id("banf").click()}
 const error=m=>{const e=$id("bane");if(e)e.textContent=m||""};
-/* se comprueba antes de subir: así un vídeo que no se vería en algún móvil no llega a publicarse */
 async function toma(f){error("");suelta();hueco();let m="";
  if(f.size<=F.mb*1048576)try{await directo(f);return}catch(e){m=typeof e==="string"?e:t("eV",{c:e&&e.name||"?"})}
  else m=t("eP",{n:(f.size/1048576).toFixed(1).replace(".",L===1||L===2?".":",")});
- /* no viene listo: se prepara aquí. Si el móvil es antiguo y no sabe convertir, se dice qué le falta al vídeo */
  const h=$id("banh");if(!h)return;h.innerHTML=`<div class="banhu banab"><span>${esc(t("ab"))}</span></div>`;
  try{const R=await(await import("./recorta.js")).abre(f,F);if($id("banh")!==h||P.f||P.r){R.cierra();return}taller(R,f)}
  catch(e){if($id("banh")!==h)return;hueco();const c=String(e&&e.message||"");error(c==="viejo"?m:c.startsWith("codec:")?t("eC",{c:({hevc:"HEVC",vp9:"VP9",av1:"AV1"})[c.slice(6)]||c.slice(6).toUpperCase()}):c==="nada"||/format/i.test(c)?t("eA"):navigator.onLine?t("eA"):adx("fail"))}}
-/* el taller: encuadre arriba, franja con el trozo debajo */
 function taller(R,f){const h=$id("banh"),max=F.s,min=Math.min(1,R.dur),lar=Math.min(max,R.dur),E={ini:0,len:lar,x:.5,y:.5,entero:false},libre=()=>!E.entero&&(R.mueveX||R.mueveY),url=URL.createObjectURL(f);let ocup=false,muerto=false,ped=0,pint=false,img=null;
  const mm=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0"),pc=v=>v/R.dur*100+"%";
  h.innerHTML=`<div class="bant"><div class="banm bantv"><canvas></canvas><video playsinline webkit-playsinline preload="none"></video><button class="bantp" aria-label="${esc(t("vt"))}">${I.pl}</button></div>
@@ -115,7 +105,6 @@ function taller(R,f){const h=$id("banh"),max=F.s,min=Math.min(1,R.dur),lar=Math.
  [w,a,z].forEach(n=>n.addEventListener("keydown",e=>{const k={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];if(!k||ocup)return;e.preventDefault();e.stopPropagation();pon(n,(n===z?E.ini+E.len:E.ini)+k*(e.shiftKey?5:1))}));
  arr(tv,e=>!e.target.closest("button")&&libre()&&{x:E.x,y:E.y,...lugar()},(d,x,y)=>{const u=n=>Math.min(1,Math.max(0,n));if(d.dx<-1)E.x=u(d.x+x/d.dx);if(d.dy<-1)E.y=u(d.y+y/d.dy);lugar()});
  h.querySelectorAll(".bantf button").forEach(b=>b.onclick=()=>{if(ocup)return;E.entero=!!b.dataset.e;h.querySelectorAll(".bantf button").forEach(o=>o.setAttribute("aria-pressed",o===b));q(".bantm").style.visibility=E.entero?"hidden":"";lugar()});
- /* ver el trozo, si el móvil sabe reproducir el original tal cual; si no, quedan los fotogramas */
  bp.onclick=()=>{if(ocup)return;if(playing)pause();if(!v.src)v.src=url;v.currentTime=E.ini;const p=v.play();p&&p.then(()=>tv.classList.add("suena")).catch(()=>{bp.hidden=true})};
  v.onclick=alto;v.onerror=()=>{if(v.src){alto();bp.hidden=true}};v.ontimeupdate=()=>{if(v.currentTime>=E.ini+E.len-.05)v.currentTime=E.ini;if(!v.muted&&playing)alto()};
  ot.onclick=()=>{if(ocup){R.para();return}$id("banf").click()};
@@ -124,13 +113,10 @@ function taller(R,f){const h=$id("banh"),max=F.s,min=Math.min(1,R.dur),lar=Math.
   catch(e){if(muerto)return;ocup=false;h.firstChild.classList.remove("ocup");us.disabled=false;s.textContent=t("us");ot.textContent=t("ch");if(!(e&&/cancel/i.test(e.name+e.message)))error(t("eK"))}};
  lugar();cuadra();foto();new ResizeObserver(()=>{if(!muerto)lugar()}).observe(tv);
  const n=Math.max(6,Math.round((fr.clientWidth||320)/34)),fi=q(".bansf");R.tira(n,c=>{if(muerto)return false;const k=document.createElement("canvas");k.width=c.width;k.height=c.height;k.getContext("2d").drawImage(c,0,0);fi.append(k)}).catch(()=>{});fi.style.setProperty("--n",n)}
-/* el que ya viene listo se usa tal cual, sin convertir */
 async function directo(f){
  try{  const u=new Uint8Array(await f.arrayBuffer()),busca=s=>{const a=[...s].map(c=>c.charCodeAt(0));for(let i=u.indexOf(a[0]);i>=0&&i<u.length;i=u.indexOf(a[0],i+1))if(u[i+1]===a[1]&&u[i+2]===a[2]&&u[i+3]===a[3])return i;return -1};
   if(String.fromCharCode(...u.slice(4,8))!=="ftyp"||(busca("avc1")<0&&busca("avc3")<0))throw t(busca("hvc1")>=0||busca("hev1")>=0?"eH":"eM");
   const url=URL.createObjectURL(f),v=document.createElement("video"),pausa=n=>new Promise(ok=>setTimeout(ok,n));
-  /* el iPhone solo da las medidas hasta que el vídeo se reproduce: se arranca en silencio para tener la imagen,
-     y si ni así la da (ahorro de batería), la portada es un fondo liso: el vídeo es bueno igualmente */
   v.muted=true;v.playsInline=true;v.setAttribute("muted","");v.setAttribute("playsinline","");v.preload="auto";v.style.cssText="position:fixed;left:0;top:0;width:2px;height:1px;opacity:.01;pointer-events:none";document.body.append(v);
   try{await new Promise((ok,no)=>{const c=setTimeout(()=>no(t("eV",{c:"T"})),15000);v.onloadedmetadata=()=>{clearTimeout(c);ok()};v.onerror=()=>{clearTimeout(c);no(t("eV",{c:v.error?v.error.code:0}))};v.src=url;v.load()});
    const a=v.videoWidth,h=v.videoHeight,s=v.duration;if(!(s<=F.s+.5))throw t("eS",{n:Number.isFinite(s)?Math.ceil(s):"∞"});if(!a||Math.abs(a/h-2)>.03)throw t("eR",{a,b:h});

@@ -1,9 +1,3 @@
--- SOLO PRUEBAS. No ejecutar en producción.
--- Prueba de la migración privacidad_bloqueos_is_blocked_pair (2026-12-20)
--- Se ejecuta entera dentro de BEGIN…ROLLBACK: no deja la migración aplicada
--- ni cuentas de prueba. Cuentas desechables e111/e222/e333 (nunca Ricardo).
--- Fase "antes": reproduce la fuga y el fallo de collab_joins.
--- Fase "después": aplica la migración y comprueba corrección y regresiones.
 
 begin;
 create temp table _res(n serial, fase text, paso text, esperado text, resultado text, detalle text);
@@ -31,7 +25,6 @@ insert into public.collabs (id, user_id, title, audio_path, expires_at) values
  ('e5555555-5555-4555-8555-555555555555','e1111111-1111-4111-8111-111111111111','Collab de A','x', now() + interval '7 days'),
  ('e6666666-6666-4666-8666-666666666666','e3333333-3333-4333-8333-333333333333','Collab de C','x', now() + interval '7 days');
 
--- ============ FASE ANTES (estado actual en producción) ============
 set local role authenticated;
 select set_config('request.jwt.claims', json_build_object('sub','e1111111-1111-4111-8111-111111111111','role','authenticated')::text, true);
 do $$ begin
@@ -57,7 +50,6 @@ end $$;
 set local role authenticated;
 select set_config('request.jwt.claims', json_build_object('sub','e2222222-2222-4222-8222-222222222222','role','authenticated')::text, true);
 do $$ declare v boolean; begin
-  -- La expresión de la restrictiva actual, tal cual quedó en producción:
   select public.is_blocked_pair('e1111111-1111-4111-8111-111111111111','e1111111-1111-4111-8111-111111111111') into v;
   insert into _res(fase,paso,esperado,resultado,detalle) values ('antes','La restrictiva actual evalúa is_blocked_pair(c.user_id, c.user_id)','false siempre = no protege', v::text, case when v=false then 'fallo reproducido' else 'protege' end);
   begin
@@ -69,8 +61,6 @@ end $$;
 reset role;
 delete from public.collab_joins where user_id='e2222222-2222-4222-8222-222222222222';
 
--- ============ MIGRACIÓN (misma que el archivo del repo) ============
--- 1) is_blocked_pair: solo responde a las partes; sin EXECUTE público.
 create or replace function public.is_blocked_pair(a uuid, b uuid)
 returns boolean
 language sql stable security definer set search_path = ''
@@ -86,8 +76,6 @@ $$;
 revoke all on function public.is_blocked_pair(uuid, uuid) from public, anon;
 grant execute on function public.is_blocked_pair(uuid, uuid) to authenticated;
 
--- 2) collab_joins: quien se une vs dueño de la collab (con el user_id
---    de quien se une bien calificado).
 drop policy if exists "no_blocked_insert" on public.collab_joins;
 create policy "no_blocked_insert" on public.collab_joins as restrictive
   for insert to authenticated
@@ -96,10 +84,8 @@ create policy "no_blocked_insert" on public.collab_joins as restrictive
     where c.id = collab_id and public.is_blocked_pair(collab_joins.user_id, c.user_id)
   ));
 
--- 3) La función del trigger no necesita EXECUTE para nadie.
 revoke all on function public.blocks_cleanup_follows() from public, anon, authenticated;
 
--- 4) auth.uid() como initplan en las políticas de bloqueo (mismo significado).
 drop policy if exists "no_blocked_select" on public.profiles;
 create policy "no_blocked_select" on public.profiles as restrictive
   for select to authenticated
@@ -163,9 +149,7 @@ create policy "own_blocks_delete" on public.user_blocks
   for delete to authenticated using (blocker = (select auth.uid()));
 
 
--- ============ FASE DESPUÉS ============
 set local role authenticated;
--- C, tercero: no puede averiguar nada
 select set_config('request.jwt.claims', json_build_object('sub','e3333333-3333-4333-8333-333333333333','role','authenticated')::text, true);
 do $$ declare v boolean; v2 boolean; n int; begin
   select public.is_blocked_pair('e1111111-1111-4111-8111-111111111111','e2222222-2222-4222-8222-222222222222') into v;
@@ -179,7 +163,6 @@ do $$ declare v boolean; v2 boolean; n int; begin
   select count(*) into n from public.my_blocked_ids();
   insert into _res(fase,paso,esperado,resultado,detalle) values ('después','my_blocked_ids de C','0', n::text, case when n=0 then 'ok' else 'FALLO' end);
 end $$;
--- Las partes sí obtienen la verdad
 select set_config('request.jwt.claims', json_build_object('sub','e1111111-1111-4111-8111-111111111111','role','authenticated')::text, true);
 do $$ declare v boolean; n int; begin
   select public.is_blocked_pair('e1111111-1111-4111-8111-111111111111','e2222222-2222-4222-8222-222222222222') into v;
@@ -236,7 +219,6 @@ do $$ declare v boolean; n int; begin
   exception when others then insert into _res(fase,paso,esperado,resultado,detalle) values ('después','B se une a la collab de C','permitido','RECHAZADO', sqlstate||' '||sqlerrm);
   end;
 end $$;
--- C interactúa con A sin bloqueo: todo sigue funcionando (incl. aviso por trigger)
 select set_config('request.jwt.claims', json_build_object('sub','e3333333-3333-4333-8333-333333333333','role','authenticated')::text, true);
 do $$ begin
   begin
@@ -262,7 +244,6 @@ do $$ declare n int; begin
   select count(*) into n from public.notices where user_id=(select auth.uid()) and from_user='e2222222-2222-4222-8222-222222222222';
   insert into _res(fase,paso,esperado,resultado,detalle) values ('después','A no recibió avisos de B (bloqueado)','0', n::text, case when n=0 then 'ok' else 'FALLO' end);
 end $$;
--- anon ya no puede ni llamarla
 set local role anon;
 select set_config('request.jwt.claims', json_build_object('role','anon')::text, true);
 do $$ declare v boolean; begin
@@ -270,7 +251,6 @@ do $$ declare v boolean; begin
   insert into _res(fase,paso,esperado,resultado,detalle) values ('después','anon llama a is_blocked_pair','rechazo 42501', v::text, 'FALLO');
 exception when others then insert into _res(fase,paso,esperado,resultado,detalle) values ('después','anon llama a is_blocked_pair','rechazo 42501','rechazado', sqlstate);
 end $$;
--- permisos y trigger tras la revocación
 reset role;
 do $$ declare a1 boolean; a2 boolean; a3 boolean; begin
   select has_function_privilege('anon','public.is_blocked_pair(uuid,uuid)','execute') into a1;
@@ -308,7 +288,6 @@ do $$ declare n int; begin
   exception when others then insert into _res(fase,paso,esperado,resultado,detalle) values ('después','C desbloquea a B','permitido','RECHAZADO', sqlstate||' '||sqlerrm);
   end;
 end $$;
--- Desbloqueo de A: todo vuelve
 select set_config('request.jwt.claims', json_build_object('sub','e1111111-1111-4111-8111-111111111111','role','authenticated')::text, true);
 do $$ declare n int; begin
   delete from public.user_blocks where blocker=(select auth.uid()) and blocked='e2222222-2222-4222-8222-222222222222';
@@ -330,7 +309,6 @@ do $$ begin
   exception when others then insert into _res(fase,paso,esperado,resultado,detalle) values ('después','Tras desbloquear, B se une a la collab de A','permitido','RECHAZADO', sqlstate||' '||sqlerrm);
   end;
 end $$;
--- Re-bloqueo: el camino del cliente sigue intacto
 select set_config('request.jwt.claims', json_build_object('sub','e1111111-1111-4111-8111-111111111111','role','authenticated')::text, true);
 do $$ declare n int; begin
   begin

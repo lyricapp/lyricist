@@ -1,8 +1,3 @@
-// Lyricist · Edge Function eco-tiktok (verify_jwt = true: solo la usa el editor del perfil, con sesión)
-// Recibe { url }. Sigue los enlaces cortos que da la app de TikTok hasta la dirección del vídeo y comprueba,
-// con el servicio público de TikTok (oembed), que no lo rechaza. Ese servicio también acepta vídeos que ya no existen:
-// si uno no se deja ver, lo dice el reproductor en el perfil. No guarda nada.
-// Respuestas: { ok, id, user } · { error: "no" } no es un vídeo público · { error: "luego" } no se ha podido saber.
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -12,7 +7,6 @@ const json = (o: unknown, status = 200) =>
   new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" } });
 const HOST = /^(www\.|m\.|vm\.|vt\.)?tiktok\.com$/;
 
-// Solo https y solo tiktok.com: la función nunca pide otra dirección, tampoco al seguir una redirección.
 export function limpia(s: unknown): URL | null {
   if (typeof s !== "string" || s.length > 300) return null;
   try {

@@ -1,6 +1,3 @@
-/* lyricist.es/@nombre y lyricist.es/@nombre/cancion — tarjeta de un perfil público o de una de sus canciones publicadas para WhatsApp, TikTok, Instagram y compañía.
-   Las redes no ejecutan la app: solo leen estas etiquetas. A las personas se las lleva al perfil de siempre.
-   Lee lo mismo que vería cualquiera sin cuenta, con la clave pública de la app; un perfil privado no enseña nada. */
 const SB = "https://rzlyaklxfxfuwuocfemr.supabase.co", KEY = "sb_publishable_acmN9ncqKat1bEBT7CGMzg_Drq7jVkr", WEB = "https://lyricist.es/";
 const E = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const uno = v => String(Array.isArray(v) ? v[0] : v || "");

@@ -1,5 +1,3 @@
--- Idiomas que faltan: cuántos móviles llegan con uno que no tenemos y cuántas personas lo piden.
--- Solo totales por día e idioma: no se guarda quién, ni desde dónde. Se borra al año. Se deshace con deshacer-idiomas-pedidos.sql.
 begin;
 create table public.idiomas_pedidos (
   dia date not null default (now() at time zone 'Europe/Madrid')::date,
@@ -11,7 +9,6 @@ create table public.idiomas_pedidos (
 alter table public.idiomas_pedidos enable row level security;
 revoke all on public.idiomas_pedidos from public, anon, authenticated;
 
--- El aviso nuevo se añade a la lista que haya, sin quitar ninguno.
 do $c$ declare d text := (select pg_get_constraintdef(oid) from pg_constraint where conrelid='public.notices'::regclass and conname='notices_kind_check'); begin
   if d is null then raise exception 'falta notices_kind_check'; end if;
   if position('''idioma''' in d) = 0 then
@@ -20,8 +17,6 @@ do $c$ declare d text := (select pg_get_constraintdef(oid) from pg_constraint wh
   end if;
 end $c$;
 
--- Suma uno. Topes por día para que nadie pueda llenarlo: 60 idiomas distintos y 2000 por idioma.
--- Avisa a la administración la primera vez que aparece un idioma, y al llegar a 1, 10, 50 y 200 peticiones.
 create function public.idioma_apunta(p_codigo text, p_pide boolean) returns void
 language plpgsql security definer set search_path to '' as $f$
 declare h date := (now() at time zone 'Europe/Madrid')::date; nuevo boolean; tot bigint; hecho boolean := false;

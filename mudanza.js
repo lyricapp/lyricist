@@ -1,6 +1,3 @@
-/* Mudanza: solo se carga en las direcciones antiguas (lyricapp.github.io y lyricist-go74.vercel.app). Espera a que las letras y los beats de este móvil
-   estén guardados en la cuenta (audSync, en index.html) y entonces pasa solo a lyricist.es. Quien la abre desde un icono instalado ve cómo poner el nuevo, porque el móvil no
-   deja cambiar la dirección de un icono ya puesto. Nunca borra nada de aquí. */
 (function(){
 const N="https://lyricist.es/",T={
  t:["Te llevamos a lyricist.es","We’re taking you to lyricist.es","正在带你前往 lyricist.es","ننقلك إلى lyricist.es","Kami antar ke lyricist.es","On t’emmène sur lyricist.es"],
@@ -29,14 +26,11 @@ const N="https://lyricist.es/",T={
  re:["Reintentar","Try again","重试","إعادة المحاولة","Coba lagi","Réessayer"],
  x:["Ahora no","Not now","暂不","ليس الآن","Nanti saja","Pas maintenant"]};
 const li=()=>{const i=(typeof S!=="undefined"&&S&&S.lang)|0;return i>=0&&i<6?i:0},x=k=>T[k][li()];
-/* el enlace con el que se llegó (un reto, un perfil…) viaja también; nunca una llave de sesión */
 const cola=/access_token|[?&#]code=|error=/.test(location.search+location.hash)?"":location.search+location.hash;
 const algo=()=>!!S&&((S.songs||[]).some(s=>(s.takes||[]).length||(s.sheets||[]).some(h=>String(h.text||"").trim()))||(S.lib||[]).length);
-/* ¿Hay en este móvil datos de alguna cuenta o de un visitante? */
 const restos=()=>{try{return Object.keys(localStorage).some(k=>{if(k.indexOf("cuaderno-v2")!==0||/:antes-sync$/.test(k))return false;const d=JSON.parse(localStorage.getItem(k)||"null");return!!d&&((d.lib||[]).length||(d.songs||[]).some(s=>(s.takes||[]).length||(s.sheets||[]).some(h=>String(h.text||"").trim())))})}catch(e){return true}};
 const conCuenta=()=>!GUEST&&typeof UID!=="undefined"&&!!UID;
 const alDia=()=>!!(window.__syncReady&&window.__syncReady())&&(S._mt||0)===(S._sy||0);
-/* Visita sin cuenta y sin nada guardado: directa a la dirección nueva, con su enlace */
 if(!conCuenta()&&!HAS_SB&&!/access_token|[?&#]code=|error=/.test(location.search+location.hash)&&!algo()&&!restos()){location.replace(N+location.search+location.hash);return}
 const st=document.createElement("style");st.textContent=`#mud{position:fixed;inset:0;z-index:2147483000;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--bgtop,#2c160b);background-color:var(--mudb);color:var(--fg);text-align:center;font-family:inherit}
 #mud>div{box-sizing:border-box;width:100%;max-width:393px;min-height:100%;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 44px) 16px calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;flex-direction:column}
@@ -50,7 +44,6 @@ const st=document.createElement("style");st.textContent=`#mud{position:fixed;ins
 #mud .fi{display:flex;align-items:center;gap:6px;max-width:78px;box-sizing:border-box;font-size:.6rem;font-weight:600;background:rgba(255,240,220,.16);border-radius:8px;padding:7px 8px;white-space:nowrap}#mud .fi svg{width:13px;height:13px;flex:none}#mud .pa{display:flex;gap:9px}#mud .pa span{position:relative;display:block}#mud .pa img{width:33px;height:33px;border-radius:9px;display:block}#mud .pa .vi::after{content:"";position:absolute;inset-inline-end:-5px;top:-5px;width:15px;height:15px;border-radius:50%;background:#e8e2da linear-gradient(#241106,#241106) 50%/7px 2px no-repeat}
 #mud .pi{margin-top:auto;padding-top:24px}#mud .p{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;box-sizing:border-box;border:0;border-radius:17px;font-weight:700;font-size:1.03rem;line-height:1.2;font-family:inherit;text-decoration:none;cursor:pointer;color:#2a1405;background:linear-gradient(180deg,#f3c684,#dfa355);box-shadow:inset 0 1px 0 rgba(255,245,225,.65),var(--mqsom)}#mud .x{display:block;text-align:center!important;width:100%;min-height:48px;margin-top:6px;border:0;background:none;box-shadow:none;color:var(--mut);font-weight:500;font-size:.95rem;line-height:1.2;font-family:inherit;cursor:pointer}
 :root{--mudb:#2c160b}:root[data-theme=light]{--mudb:#f7ebdb}:root[data-theme=gray]{--mudb:#363b48}`;document.body.appendChild(st);
-/* abierta desde un icono: el salto acabaría en una ventana con la dirección a la vista, así que se enseña a poner el nuevo */
 const icono=!!navigator.standalone||matchMedia("(display-mode:standalone)").matches,ios=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1;
 const sv=q=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${q}</svg>`,IM='<img src="./icon-192.PNG" alt="">';
 const DB={sh:sv('<path d="M12 3.5v11M8.2 7L12 3.2 15.8 7"/><path d="M8 10H6.5A1.5 1.5 0 0 0 5 11.5v7A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H16"/>'),me:sv('<path d="M12 5.5v.01M12 12v.01M12 18.5v.01" stroke-width="3.4"/>'),ad:sv('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>')};
@@ -65,13 +58,11 @@ const pinta=m=>{const M=window.lyricMud||{},n=M.faltan||0,to=M.total||0,le=alDia
   const be=to||n?`<div><span>${x("l2")}</span><b>${n?x("de").replace("{a}",Math.max(0,to-n)).replace("{b}",Math.max(to,n)):x(M.hecho&&M.ok?"g2":m==="no"?"pe":"gu")}</b></div>`:"";
   const lis=`<div class="lis" aria-live="polite"><div><span>${x("l1")}</span><b>${le?x("g1"):x(m==="no"?"pe":"gu")}</b></div>${be}${m==="no"?"":`<div><span>lyricist.es</span><i>${x("au")}</i></div>`}</div>`;
   el.innerHTML=`<div><h2 id="mudt">${x(guia?"ni":"t")}</h2><p${m==="no"?' class="al"':""} aria-live="polite">${x(guia?"ns":fin?"ok":m)}</p>${guia?`<ol>${paso(ios?DB.sh:DB.me,x(ios?"a1":"b1"),x(ios?"a2":"b2"))}${paso(`<span class="fi">${DB.ad}${x("c0")}</span>`,x("c1"),x("c2"))}${paso(`<span class="pa"><span>${IM}</span><span class="vi">${IM}</span></span>`,x("d1"),x("d2"))}</ol>`:via(fin?1:m==="s"?(to?Math.max(.12,.9*(to-n)/to):.4):.12)+(m==="g"?"":lis)}<div class="pi">${fin?`<a class="p" href="${N+cola.replace(/&/g,"&amp;").replace(/"/g,"%22").replace(/</g,"%3C")}"${guia?' target="_blank" rel="noopener"':""}>${x("go")}</a>`:m==="no"?`<button class="p" type="button">${x("re")}</button>`:""}${fin&&!guia?"":`<button class="x" type="button">${x("x")}</button>`}</div></div>`;
-  /* pasa solo, y vuelve a mirar justo antes: si algo ha dejado de estar guardado, no salta */
   clearTimeout(salto);if(fin&&!icono)salto=setTimeout(()=>{if(!fuera&&listo())location.replace(N+cola);else modo=""},1600)};
 const mira=()=>{
   const g=document.getElementById("gate");if(g&&!g.classList.contains("gone")&&!conCuenta())return;
   if(!conCuenta()){if(algo())pinta("g");return}
   const m=window.lyricMud||{};
-  /* las letras acaban de llegar de la nube y nombran audios que aún no se habían mirado: se revisan antes de dar nada por guardado */
   if(m.hecho&&m.ok&&alDia()&&m.cubre&&!m.cubre()&&rep<4&&Date.now()-tr>2500){rep++;tr=Date.now();m.otra()}
   if(listo())pinta("ok");
   else if((m.hecho&&!m.ok)||Date.now()-t0>180000&&!m.faltan||!navigator.onLine)pinta("no");

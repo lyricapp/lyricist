@@ -1,6 +1,3 @@
-/* ===== La mejor toma, verso a verso =====
-   Varias tomas sobre el mismo beat: de cada verso se elige la toma que mejor salió y se unen en una nueva.
-   El corte entre dos tomas busca el silencio más cercano al cambio de verso; las originales no se tocan. */
 "use strict";
 (()=>{
 const P={
@@ -20,23 +17,19 @@ const P={
 const x=(k,n)=>{const l=S.lang|0,q=P[k][l>=0&&l<6?l:0];return n==null?q:q.replace("{n}",n)};
 const MAX=6,H=.02,F=.014,E={sid:"",key:"",K:[],V:[],sel:[],job:0,au:null,url:"",id:"",w:0,mas:false},MEM=new Map();window.CMP=E;
 const lat=k=>tkLat(k)/1000,R0=k=>k.rate||1;
-/* las tomas que se pueden unir: mismo beat, misma velocidad y con su sitio en la canción */
 const grupo=s=>{const G=new Map(),hay=b=>b&&S.lib.some(l=>l.id===b);for(const k of (s&&s.takes)||[]){if(k.off==null)continue;const b=[k.beat,curId,...(s.beats||[])].find(hay);if(!b)continue;const g=b+"|"+R0(k).toFixed(3);if(!G.has(g))G.set(g,{b,r:R0(k),L:[]});G.get(g).L.push(k)}
  let m=null;for(const g of G.values())if(!m||g.L.length>m.L.length||g.L.length===m.L.length&&g.b===curId)m=g;return m&&m.L.length>1?m:null};
 window.cmpFila=()=>grupo(song())?`<button class="pill" data-a="cmp">${ic("star")}${x("h")}</button>`:"";
 
-/* ---------- lo que se oye en cada toma: volumen cada 20 ms ---------- */
 async function abre(k){const o=await aget("take-"+k.id);if(!o||!o.ab)return null;const b=await decAudio(o.ab),sr=b.sampleRate,n=b.length,c=b.numberOfChannels,d=new Int16Array(n),C=[...Array(c)].map((_,i)=>b.getChannelData(i));
  for(let i=0;i<n;i++){let v=0;for(let j=0;j<c;j++)v+=C[j][i];v/=c;d[i]=v>1?32767:v<-1?-32767:v*32767}
  const h=Math.round(sr*H),e=new Float32Array(Math.ceil(n/h));for(let i=0;i<e.length;i++){let q=0,m=0;for(let j=i*h;j<n&&j<(i+1)*h;j+=2){const v=d[j]/32767;q+=v*v;m++}e[i]=Math.sqrt(q/(m||1))}
  const o2=[...e].sort((a,b)=>a-b),pi=o2[Math.floor(o2.length*.95)]||0;let q=0,m=0;for(const v of e)if(v>pi*.25){q+=v*v;m++}
  return{k,sr,d,e,dur:n/sr,niv:Math.sqrt(q/(m||1))||1e-4}}
-/* segundo de la canción ↔ segundo de la toma */
 const den=(z,t)=>(t-z.k.off)/R0(z.k)+lat(z.k),fue=(z,t)=>(t-lat(z.k))*R0(z.k)+z.k.off;
 const fza=(z,t)=>{const i=Math.floor(den(z,t)/H);return i<0||i>=z.e.length?0:Math.max(z.e[i],z.e[i+1]||0,z.e[i-1]||0)/z.niv};
 const cubre=(z,a,b)=>{const p=den(z,a),q=den(z,b);if((Math.min(q,z.dur)-Math.max(p,0))/(q-p)<.6)return false;let m=0;for(let i=Math.max(0,Math.floor(p/H));i<q/H&&i<z.e.length;i++)if(z.e[i]>m)m=z.e[i];return m>.004&&m>z.niv*.2};
 
-/* ---------- versos ---------- */
 function versos(g){const A0=Math.min(...E.K.map(z=>fue(z,0))),Z0=Math.max(...E.K.map(z=>fue(z,z.dur))),q=cabTiempos(g.b),l=S.lib.find(y=>y.id===g.b);let V;
  if(q.L.length)V=q.L.map((s,i)=>({s,a:q.T[i],z:i+1<q.T.length?q.T[i+1]:q.T[i]+Math.min(6,i?q.T[i]-q.T[i-1]:3)}));
  else{const p=(l&&+l.bpm>0?gbPulso(+l.bpm):.65)*8,a=Math.max(0,A0),n=Math.min(200,Math.ceil((Z0-a)/p-.3));V=[...Array(Math.max(1,n))].map((_,i)=>({s:"",a:a+i*p,z:a+(i+1)*p}))}
@@ -44,15 +37,12 @@ function versos(g){const A0=Math.min(...E.K.map(z=>fue(z,0))),Z0=Math.max(...E.K
  while(V.length&&!V[0].c.some(Boolean))V.shift();while(V.length&&!V[V.length-1].c.some(Boolean))V.pop();return V}
 const mejor=v=>{let i=E.K.findIndex((z,j)=>z.k.chosen&&v.c[j]);if(i<0)for(i=v.c.length-1;i>=0&&!v.c[i];)i--;return i};
 
-/* ---------- montaje ---------- */
-/* el corte: cerca del cambio de verso, donde menos suenan las dos tomas */
 const corte=(p,q,t,a,z)=>{let u=t,m=1e9;for(let s=Math.max(a,t-.55);s<=Math.min(z,t+.4);s+=H){const c=(p?fza(p,s):0)+(q?fza(q,s):0)+Math.abs(s-t)*.12;if(c<m){m=c;u=s}}return u};
 function piezas(){const V=E.V,L=[];let c=null;
  V.forEach((v,i)=>{const z=E.K[E.sel[i]]||null;if(i&&z===(c?c.z:null)){if(c)c.b=v.z;return}
   const p=c,m=w=>(w.a+w.z)/2,u=i?corte(p&&p.z,z,v.a,m(V[i-1]),m(v)):z?Math.max(fue(z,0),v.a-4):v.a;if(p)p.b=u;c=z?{z,a:u,b:v.z}:null;if(c)L.push(c)});
  if(c)c.b=Math.min(fue(c.z,c.z.dur),V[V.length-1].z+4);return L.filter(q=>q.b-q.a>.05)}
 function monta(L){const r=R0(L[0].z.k),sr=L[0].z.sr,a=L[0].a,b=L[L.length-1].b,n=Math.max(1,Math.ceil((b-a)/r*sr)),o=new Float32Array(n),f=Math.round(F*sr);
- /* la toma que más se usa marca el volumen; las demás se acercan a ella, con tope */
  const T=new Map();L.forEach(q=>T.set(q.z,(T.get(q.z)||0)+q.b-q.a));const ref=[...T].sort((p,q)=>q[1]-p[1])[0][0].niv;
  for(const q of L){const z=q.z,g=Math.max(.5,Math.min(2,ref/z.niv))/32767,i0=Math.round((q.a-a)/r*sr)-(f>>1),m=Math.round((q.b-q.a)/r*sr)+f,s0=Math.round(den(z,q.a)*sr)-(f>>1);
   for(let i=0;i<m;i++){const s=s0+i,w=i0+i;if(s<0||w<0||w>=n||s>=z.d.length)continue;o[w]+=z.d[s]*g*Math.min(1,(i+1)/f,(m-i)/f)}}
@@ -60,7 +50,6 @@ function monta(L){const r=R0(L[0].z.k),sr=L[0].z.sr,a=L[0].a,b=L[L.length-1].b,n
  const B=new AudioBuffer({length:n,numberOfChannels:1,sampleRate:sr});B.copyToChannel(o,0);return{b:B,a}}
 const ficha=a=>{const k=E.K[0].k;return{off:a,rate:R0(k),beat:E.beat,ms:0,...(k.loop!=null?{loop:k.loop}:{})}};
 
-/* ---------- escuchar: siempre en el reproductor ---------- */
 const calla=()=>{E.job++;E.w=0;if(E.au)E.au.pause()};
 async function suena(b,nm,id){if(!E.au){E.au=new Audio();mediaOwn(E.au,"");["play","pause","ended"].forEach(e=>E.au.addEventListener(e,pinta))}
  const j=E.job,w=await tkWav(b);if(j!==E.job||V.modal!=="cmp")return;if(E.url)URL.revokeObjectURL(E.url);E.url=URL.createObjectURL(w);const au=E.au,s=song();au._nm=nm;au._xt={name:nm,cover:covG(s)};au._pk=mkPeaks(b);E.id=id;audSes("playback");au.src=E.url;await au.play().catch(()=>{})}
@@ -70,7 +59,6 @@ async function oye(){const au=E.au;if(au&&E.id==="todo"&&E.w===0&&!au.ended&&au.
  try{const m=monta(L),id="cmp"+Date.now();tkPon(id,m.b);const r=await tkMix({id,name:x("h"),...ficha(m.a)},()=>j===E.job&&V.modal==="cmp",{beat:E.beat,part:"cut"});tkPon(id);if(!r||j!==E.job)return;E.w=0;await suena(r,((song()||{}).title||t("untitled"))+" · "+x("h"),"todo")}
  catch(e){if(j===E.job){E.w=0;msgErr(x("bad"))}}finally{pinta()}}
 
-/* ---------- pantalla ---------- */
 const num=i=>`<bdi>${i+1}</bdi>`;
 function pinta(){const m=document.querySelector("#modal .cmps");if(!m)return;const on=E.au&&!E.au.paused&&!E.au.ended;
  m.querySelectorAll("[data-cv]").forEach(r=>{const i=+r.dataset.cv;r.classList.toggle("son",!!on&&E.id==="v"+i);r.querySelectorAll("button").forEach(b=>{const s=+b.dataset.v.split("|")[1]===E.sel[i];b.classList.toggle("on",s);b.setAttribute("aria-pressed",s)})});
@@ -83,7 +71,6 @@ function hoja(m){const s=song();if(!s||!E.K.length||E.sid!==s.id){V.modal="takes
  <div class="tlb cmpb"><button class="pill" data-a="cmpoye"></button><button class="pri" data-a="cmpune">${ic("check")}${x("une")}</button></div><p class="mut hn">${x("keep")}</p></div>`;
  instWire(m);pinta();if(y)m.querySelector(".cmps").scrollTop=y;if(vy)m.querySelector(".cmpv").scrollTop=vy}
 window.IDM=Object.assign(window.IDM||{},{cmp:hoja});
-/* al cerrar se sueltan las tomas; lo que suene sigue en el reproductor */
 const c0=A.mclose;A.mclose=function(){const b=V.modal==="cmp",r=c0.apply(this,arguments);if(b&&V.modal!=="cmp"){E.job++;E.w=0;E.K=[];E.V=[];E.sel=[]}return r};
 const guarda=()=>MEM.set(E.key,new Map(E.V.map((v,i)=>[i+"|"+v.s,(E.K[E.sel[i]]||{k:{}}).k.id])));
 const libera=()=>{calla();E.K=[];E.V=[];E.sel=[];E.id=""};

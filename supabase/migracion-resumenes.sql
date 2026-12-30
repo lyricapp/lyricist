@@ -1,16 +1,12 @@
--- Resúmenes al móvil (19:00, hora de España): el diario de reacciones, guardados y seguidores; el de personas nuevas, solo para
--- las cuentas de app_admins; y el semanal de canciones nuevas de artistas que no se siguen (domingo, solo si se activa).
--- pg_cron llama a la función resumen-push con una clave que se crea aquí mismo y vive en Vault: nadie la escribe ni la ve.
 begin;
 set local lock_timeout='5s';
 create extension if not exists pg_net with schema extensions;
 
--- Primera publicación de cada canción. La pone el servidor; volver a publicar o editar no la cambia.
 create table public.song_estrenos (
   user_id uuid not null references auth.users(id) on delete cascade,
   song_id text not null,
   at timestamptz not null default now(),
-  previa boolean not null default false,   -- ya estaba publicada al activar esto: no se sabe cuándo se publicó
+  previa boolean not null default false,
   primary key (user_id, song_id)
 );
 create index song_estrenos_at_idx on public.song_estrenos (at) where not previa;
@@ -27,7 +23,6 @@ revoke all on function public.anotar_estreno() from public, anon, authenticated;
 create trigger anotar_estreno after insert on public.public_songs for each row execute function public.anotar_estreno();
 insert into public.song_estrenos(user_id,song_id,previa) select user_id,song_id,true from public.public_songs on conflict do nothing;
 
--- Un resumen de cada tipo por persona y día, aunque la tarea se repita
 create table public.push_resumenes (
   user_id uuid not null references auth.users(id) on delete cascade,
   tipo text not null check (tipo in ('dia','altas','semana')),
@@ -37,7 +32,6 @@ create table public.push_resumenes (
 alter table public.push_resumenes enable row level security;
 revoke all on public.push_resumenes from public, anon, authenticated;
 
--- Qué toca enviar en el momento p_ahora. El día va de 19:00 a 19:00, hora de España (también en los cambios de hora).
 create function public.resumen_push_datos(p_ahora timestamptz)
 returns table(user_id uuid, tipo text, lang int, a int, b int, c int, d int)
 language sql stable security definer set search_path='' as $$
@@ -81,7 +75,6 @@ language sql stable security definer set search_path='' as $$
   union all select uid,'semana',lang,a,b,0,0 from semana;
 $$;
 
--- Lo pide la función resumen-push con la clave: devuelve lo que falta por enviar y lo deja apuntado
 create function public.resumen_push_tomar(p_clave text)
 returns table(user_id uuid, tipo text, lang int, a int, b int, c int, d int)
 language plpgsql security definer set search_path='' as $$
@@ -97,7 +90,6 @@ begin
     select t.* from t join n on n.user_id=t.user_id and n.tipo=t.tipo;
 end $$;
 
--- La tarea corre a las 17:00 y a las 18:00 UTC; solo sigue la que cae a las 19:00 en España
 create function public.resumen_push_lanzar() returns bigint language plpgsql security definer set search_path='' as $$
 declare k text;
 begin

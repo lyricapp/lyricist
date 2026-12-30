@@ -1,4 +1,3 @@
--- Lyricist · Probar Premium (solo fundador). NO APLICAR hasta que Ricardo diga «publica».
 
 create function public.probar_premium(p_on boolean) returns text
 language plpgsql security definer set search_path to '' as $$

@@ -1,5 +1,3 @@
--- Lyricist · Trofeos por canciones distribuidas. NO APLICAR hasta que Ricardo diga «publica».
--- Usa public.es_fundador(), public.is_blocked_pair() y public.account_roles, que ya existen.
 
 create table public.verif_codigos (
   user_id uuid primary key references auth.users(id) on delete cascade,
@@ -25,8 +23,8 @@ create table public.lanzamiento_enlaces (
   lanzamiento_id uuid not null references public.lanzamientos(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
   plataforma text not null,
-  clave text not null,                      -- identificador de la canción en la plataforma
-  url text not null,                        -- dirección limpia, construida aquí
+  clave text not null,
+  url text not null,
   estado text not null default 'pendiente' check (estado in ('pendiente','revision','verificado','rechazado')),
   metodo text check (metodo in ('codigo','manual')),
   prueba text check (char_length(prueba) <= 300),
@@ -35,7 +33,6 @@ create table public.lanzamiento_enlaces (
   created_at timestamptz not null default now(),
   unique (user_id, plataforma, clave)
 );
--- Un enlace verificado solo puede pertenecer a una cuenta.
 create unique index lanz_enlace_unico on public.lanzamiento_enlaces (plataforma, clave) where estado = 'verificado';
 create index lanz_enlaces_lanz_idx on public.lanzamiento_enlaces (lanzamiento_id);
 create index lanz_enlaces_revision_idx on public.lanzamiento_enlaces (created_at) where estado = 'revision';
@@ -48,7 +45,6 @@ create table public.trofeos_lanzamiento (
   primary key (user_id, trofeo)
 );
 
--- Reconoce la plataforma y limpia la dirección. Sin resultado = no admitida.
 create function public.leer_enlace(p_url text) returns table (plataforma text, clave text, url text)
 language plpgsql immutable set search_path to '' as $$
 declare u text := btrim(p_url); h text; p text; q text; m text[];
@@ -103,7 +99,6 @@ begin
   end if;
 end $$;
 
--- Código personal: siempre el mismo para la misma cuenta.
 create function public.mi_codigo_verificacion() returns text
 language plpgsql security definer set search_path to '' as $$
 declare v_uid uuid := (select auth.uid()); c text; b bytea; abc constant text := '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
@@ -122,7 +117,6 @@ begin
   raise exception 'reintenta';
 end $$;
 
--- Recalcula los trofeos de una cuenta. Los grandes esperan la revisión del fundador.
 create function public.recalcular_trofeos(p_user uuid) returns void
 language plpgsql security definer set search_path to '' as $$
 declare n int; pl int; r record;
@@ -181,7 +175,6 @@ begin
   perform public.recalcular_trofeos(v_uid);
 end $$;
 
--- Solo para la Edge Function verify-release (service_role).
 create function public.verif_preparar(p_user uuid, p_enlace uuid) returns table (plataforma text, clave text, url text, codigo text)
 language plpgsql security definer set search_path to '' as $$
 begin
@@ -204,7 +197,6 @@ begin
   perform public.recalcular_trofeos(p_user);
 end $$;
 
--- Panel del fundador.
 create function public.revisiones_pendientes() returns table
   (tipo text, id uuid, user_id uuid, handle text, name text, titulo text, plataforma text, url text, prueba text, codigo text, trofeo text, at timestamptz)
 language sql stable security definer set search_path to '' as $$
@@ -247,7 +239,6 @@ begin
   if not found then raise exception 'no_existe'; end if;
 end $$;
 
--- Lo que ven los demás: solo los trofeos ganados de un perfil público y no bloqueado.
 create function public.trofeos_de(p_user uuid) returns table (trofeo text, at timestamptz)
 language sql stable security definer set search_path to '' as $$
   select t.trofeo, t.at from public.trofeos_lanzamiento t

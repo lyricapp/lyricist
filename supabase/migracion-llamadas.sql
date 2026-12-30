@@ -1,6 +1,3 @@
--- Llamadas de voz y vídeo: dentro de una colaboración privada (arriba) y de persona a persona (abajo).
--- Empezar una llamada es de cuentas Pro (public.es_premium); entrar en una que ya está en marcha, de cualquiera que comente o escriba en esa canción (los oyentes, solo si se les invita).
--- La voz va de móvil a móvil: aquí solo se apunta quién está dentro, y se borra al salir. No se guarda ni voz ni duración.
 create table if not exists public.private_collab_llamadas (
   collab_id uuid primary key references public.private_collabs(id) on delete cascade,
   de uuid not null references auth.users(id) on delete cascade,
@@ -13,7 +10,6 @@ create table if not exists public.private_collab_llamada_gente (
   visto_at timestamptz not null default now(),
   primary key (collab_id, user_id)
 );
--- una cuenta de oyente solo entra en una llamada ajena si alguien que está dentro la invita
 create table if not exists public.private_collab_llamada_invita (
   collab_id uuid not null references public.private_collab_llamadas(collab_id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -30,7 +26,6 @@ revoke all on public.private_collab_llamadas, public.private_collab_llamada_gent
 alter table public.notices drop constraint notices_kind_check;
 alter table public.notices add constraint notices_kind_check check (kind = any (array['dedic','chain','opin','beat','saved','duel','mentor','pc_invite','pc_accept','pc_decline','pc_publish','pc_published','pc_preject','pc_unpub','pc_ended','ev_invite','ev_stats','report','strike','strike_no','strike_r','ad_invite','ad_rev','ad_ok','ad_no','pc_comment','pc_left','pc_removed','pc_split','pc_split_ok','pc_split_no','venta_pide','venta_pago','venta_ok','venta_no','venta_msg','venta_fin','eco_new','pc_idea','pc_idea_ok','pc_idea_no','pc_voto','pc_voto_si','pc_voto_no','pc_task','pc_task_ok','pc_perm','pc_call','ll_call']));
 
--- quien está dentro ahora mismo y sigue teniendo derecho a estarlo (75 s sin señales = fuera; 4 h como mucho)
 create or replace function public.pc_llamada_dentro_de(p_id uuid) returns table (u uuid, s text)
 language sql stable security definer set search_path to '' as $f$
   select g.user_id, g.sid from public.private_collab_llamada_gente g
@@ -41,7 +36,6 @@ language sql stable security definer set search_path to '' as $f$
      and not public.is_blocked_pair(c.owner_id, g.user_id)
 $f$;
 
--- ¿puede usar el canal en directo «llamada:<colaboración>»? Solo quien está dentro.
 create or replace function public.pc_llamada_canal(p_tema text) returns boolean
 language plpgsql stable security definer set search_path to '' as $f$
 begin
@@ -49,14 +43,12 @@ begin
   return exists (select 1 from public.pc_llamada_dentro_de(substr(p_tema, 9)::uuid) d where d.u = auth.uid());
 end $f$;
 
--- ¿puede entrar en la llamada en marcha? Los oyentes, solo con invitación
 create or replace function public.pc_llamada_puede(p_id uuid, p_uid uuid) returns boolean
 language sql stable security definer set search_path to '' as $f$
   select coalesce(public.pc_permiso(p_id, p_uid) in ('comenta','escribe'), false)
      and (not public.pc_oyente(p_uid) or exists (select 1 from public.private_collab_llamada_invita i where i.collab_id = p_id and i.user_id = p_uid))
 $f$;
 
--- estado para quien mira la canción
 create or replace function public.pc_llamada(p_id uuid) returns jsonb
 language sql stable security definer set search_path to '' as $f$
   select case when public.pc_soy(p_id) and public.pc_llamada_puede(p_id, auth.uid()) then
@@ -77,13 +69,11 @@ begin
   if coalesce(public.pc_permiso(p_id, me), '') not in ('comenta','escribe') then raise exception 'pc_permiso'; end if;
   if not exists (select 1 from public.private_collab_miembros m where m.collab_id = p_id and m.estado = 'active' and m.user_id <> me) then raise exception 'pc_llamada_solo'; end if;
   select count(*) into otros from public.pc_llamada_dentro_de(p_id) d where d.u <> me;
-  -- dos personas que se han bloqueado no comparten llamada
   if exists (select 1 from public.pc_llamada_dentro_de(p_id) d where d.u <> me and public.is_blocked_pair(d.u, me)) then raise exception 'pc_blocked'; end if;
   if otros > 0 and not public.pc_llamada_puede(p_id, me) then raise exception 'pc_llamada_invita'; end if;
   if otros >= 6 then raise exception 'pc_llamada_llena'; end if;
   if otros = 0 and not exists (select 1 from public.pc_llamada_dentro_de(p_id) d where d.u = me) then
     if not public.es_premium(me) then raise exception 'pc_llamada_pro'; end if;
-    -- una cuenta de oyente entra en la llamada, pero no hace sonar el móvil de los artistas
     if public.pc_oyente(me) then raise exception 'pc_listener'; end if;
     delete from public.private_collab_llamadas where collab_id = p_id;
     insert into public.private_collab_llamadas (collab_id, de) values (p_id, me);
@@ -92,7 +82,6 @@ begin
   insert into public.private_collab_llamada_gente as g (collab_id, user_id, sid) values (p_id, me, p_sid)
     on conflict (collab_id, user_id) do update set sid = excluded.sid, visto_at = now();
   if nueva then
-    -- un aviso por llamada; colgar y volver a llamar no lo repite hasta pasados dos minutos
     delete from public.notices n where n.kind = 'pc_call' and n.ref_id = p_id and n.created_at < now() - interval '2 minutes';
     perform public.pc_notify(m.user_id, 'pc_call', me, p_id, c.title) from public.private_collab_miembros m
       where m.collab_id = p_id and m.estado = 'active' and m.user_id <> me and public.pc_llamada_puede(p_id, m.user_id)
@@ -104,7 +93,6 @@ begin
     'gente', (select coalesce(jsonb_agg(jsonb_build_object('u', d.u, 's', d.s)), '[]'::jsonb) from public.pc_llamada_dentro_de(p_id) d));
 end $f$;
 
--- alguien que está dentro invita a una cuenta de oyente de la misma canción
 create or replace function public.pc_llamada_invitar(p_id uuid, p_user uuid) returns void
 language plpgsql security definer set search_path to '' as $f$
 declare me uuid := auth.uid(); c record;
@@ -122,7 +110,6 @@ begin
   update public.private_collabs set comentarios_at = clock_timestamp() where id = p_id;
 end $f$;
 
--- cada 25 s: «sigo aquí». Devuelve quién está dentro de verdad; vacío significa que yo ya no.
 create or replace function public.pc_llamada_sigue(p_id uuid, p_sid text) returns jsonb
 language plpgsql security definer set search_path to '' as $f$
 begin
@@ -136,7 +123,6 @@ end $f$;
 create or replace function public.pc_llamada_salir(p_id uuid, p_sid text) returns void
 language plpgsql security definer set search_path to '' as $f$
 begin
-  -- el mismo turno que al entrar: quien entra mientras la última persona sale no se queda sin llamada
   perform 1 from public.private_collabs where id = p_id for update;
   delete from public.private_collab_llamada_gente g where g.collab_id = p_id and g.user_id = auth.uid() and g.sid = p_sid;
   if not found then return; end if;
@@ -148,8 +134,6 @@ revoke execute on function public.pc_llamada_dentro_de(uuid), public.pc_llamada_
 revoke execute on function public.pc_llamada_canal(text), public.pc_llamada(uuid), public.pc_llamada_entrar(uuid,text), public.pc_llamada_invitar(uuid,uuid), public.pc_llamada_sigue(uuid,text), public.pc_llamada_salir(uuid,text) from public, anon;
 grant execute on function public.pc_llamada_canal(text), public.pc_llamada(uuid), public.pc_llamada_entrar(uuid,text), public.pc_llamada_invitar(uuid,uuid), public.pc_llamada_sigue(uuid,text), public.pc_llamada_salir(uuid,text) to authenticated;
 
--- ------------------------------------------------------------------ llamadas directas, de persona a persona
--- Cada cuenta decide quién puede llamarla. Sin fila o con la lista vacía: nadie.
 create table if not exists public.llamada_permisos (
   user_id uuid primary key references auth.users(id) on delete cascade,
   quien text[] not null default '{}' check (quien <@ array['sigo','colabora','artistas','oyentes'])
@@ -168,7 +152,6 @@ create table if not exists public.llamada_gente (
   visto_at timestamptz not null default now(),
   primary key (llamada_id, user_id)
 );
--- cuántas veces se ha llamado en la última hora, para que nadie insista sin parar; lo anterior se borra
 create table if not exists public.llamada_cuenta (
   de uuid not null references auth.users(id) on delete cascade,
   a uuid not null references auth.users(id) on delete cascade,
@@ -185,7 +168,6 @@ alter table public.llamada_gente enable row level security;
 alter table public.llamada_cuenta enable row level security;
 revoke all on public.llamada_permisos, public.llamadas, public.llamada_gente, public.llamada_cuenta from public, anon, authenticated;
 
--- ¿deja p_a que le llame p_b?
 create or replace function public.ll_permite(p_a uuid, p_b uuid) returns boolean
 language sql stable security definer set search_path to '' as $f$
   select p_a is not null and p_b is not null and p_a <> p_b and not public.is_blocked_pair(p_a, p_b) and exists (
@@ -205,7 +187,6 @@ language sql stable security definer set search_path to '' as $f$
    where g.llamada_id = p_id and g.estado = 'dentro' and g.visto_at > now() - interval '75 seconds'
 $f$;
 
--- mensaje del servidor por el canal en directo; si falla, la llamada sigue y el aviso normal llega igual
 create or replace function public.ll_di(p_tema text, p_ev text, p_msg jsonb) returns void
 language plpgsql security definer set search_path to '' as $f$
 begin perform realtime.send(p_msg, p_ev, p_tema, true); exception when others then null; end $f$;
@@ -230,7 +211,6 @@ language sql stable security definer set search_path to '' as $f$
   select coalesce(public.es_premium(auth.uid()) and public.ll_permite(p_user, auth.uid()), false)
 $f$;
 
--- a quién se puede llamar o invitar: gente que se conoce (se siguen o colaboran) y lo permite
 create or replace function public.ll_lista() returns jsonb
 language sql stable security definer set search_path to '' as $f$
   select coalesce(jsonb_agg(jsonb_build_object('u', p.user_id, 'name', p.name, 'handle', p.handle, 'photo', p.photo, 'account_type', p.account_type) order by lower(coalesce(p.name, p.handle))), '[]'::jsonb)
@@ -249,7 +229,6 @@ language sql stable security definer set search_path to '' as $f$
        from public.llamada_gente g left join public.profiles p on p.user_id = g.user_id where g.llamada_id = p_id) end
 $f$;
 
--- hace sonar a una persona: permiso, ritmo, aviso y timbre
 create or replace function public.ll_timbra(p_id uuid, p_user uuid) returns void
 language plpgsql security definer set search_path to '' as $f$
 declare me uuid := auth.uid();
@@ -279,14 +258,12 @@ begin
   if me is null then raise exception 'pc_no_session'; end if;
   if p_sid is null or p_sid !~ '^[a-z0-9]{12,32}$' then raise exception 'pc_llamada_mal'; end if;
   perform 1 from public.llamadas where id = p_id for update;
-  -- solo quien ha sido llamado o invitado, y mientras quede alguien dentro
   if not found or not exists (select 1 from public.llamada_gente g where g.llamada_id = p_id and g.user_id = me)
      or not exists (select 1 from public.ll_dentro_de(p_id) d where d.u <> me) then raise exception 'll_acabada'; end if;
   if exists (select 1 from public.ll_dentro_de(p_id) d where d.u <> me and public.is_blocked_pair(d.u, me)) then raise exception 'pc_blocked'; end if;
   if (select count(*) from public.ll_dentro_de(p_id) d where d.u <> me) >= 6 then raise exception 'pc_llamada_llena'; end if;
   update public.llamada_gente set estado = 'dentro', sid = p_sid, visto_at = now() where llamada_id = p_id and user_id = me;
   update public.notices set read = true where user_id = me and kind = 'll_call' and ref_id = p_id;
-  -- si sonaba también en otro dispositivo, que calle
   perform public.ll_di('timbre:' || me, 'timbre', jsonb_build_object('k', 'fin', 'id', p_id));
   return public.ll_datos(p_id);
 end $f$;
@@ -298,7 +275,6 @@ begin
   if me is null then raise exception 'pc_no_session'; end if;
   if p_sid is null or p_sid !~ '^[a-z0-9]{12,32}$' then raise exception 'pc_llamada_mal'; end if;
   perform pg_advisory_xact_lock(hashtextextended(least(me, p_user)::text || greatest(me, p_user)::text, 7));
-  -- si las dos personas se llaman a la vez, es la misma llamada
   select g.llamada_id into v from public.llamada_gente g, public.ll_dentro_de(g.llamada_id) d
    where g.user_id = me and g.estado = 'suena' and g.por = p_user and g.visto_at > now() - interval '45 seconds' and d.u = p_user limit 1;
   if v is not null then return public.ll_entrar(v, p_sid); end if;
@@ -321,7 +297,6 @@ begin
   perform public.ll_timbra(p_id, p_user);
 end $f$;
 
--- ¿me está llamando alguien ahora?
 create or replace function public.ll_suena() returns jsonb
 language sql stable security definer set search_path to '' as $f$
   select coalesce(jsonb_agg(jsonb_build_object('id', g.llamada_id, 'u', g.por, 'name', p.name, 'handle', p.handle, 'photo', p.photo, 'account_type', p.account_type,
@@ -362,7 +337,6 @@ begin
   end if;
 end $f$;
 
--- para la función que reparte el enlace de red: ¿está esta persona en alguna llamada?
 create or replace function public.llamada_estoy() returns boolean
 language sql stable security definer set search_path to '' as $f$
   select exists (select 1 from public.llamada_gente g, public.ll_dentro_de(g.llamada_id) d where g.user_id = auth.uid() and g.estado = 'dentro' and d.u = auth.uid())

@@ -1,4 +1,3 @@
--- Vuelve a dejarlo como antes de migracion-colabs-ideas.sql. BORRA las propuestas, los votos y los encargos que haya.
 begin;
 drop trigger if exists pc_ideas_fuera on public.private_collab_miembros;
 drop function if exists public.pc_ideas_fuera(), public.pc_proponer(uuid, text, integer, text, text, boolean), public.pc_idea_votar(uuid, boolean),

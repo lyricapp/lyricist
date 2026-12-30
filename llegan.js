@@ -1,5 +1,3 @@
-/* De qué red llega la gente. Cada artista ve cuántas visitas recibe su perfil desde cada sitio y copia un enlace propio para cada red;
-   el dueño ve el total de la app. Solo se suma uno por día y dispositivo: nunca se guarda quién. Con «No rastrear» no se cuenta nada. */
 (function(){
 "use strict";
 const X=window.ECOX;if(!X||typeof S==="undefined")return;
@@ -18,9 +16,7 @@ const NOM={ig:"Instagram",tt:"TikTok",yt:"YouTube",wa:"WhatsApp",fb:"Facebook",x
 const HOST=[["ig",/(^|\.)instagram\.com$/],["tt",/(^|\.)tiktok\.com$/],["yt",/(^|\.)(youtube\.com|youtu\.be)$/],["wa",/(^|\.)(whatsapp\.com|wa\.me)$/],["fb",/(^|\.)(facebook\.com|fb\.com|fb\.me)$/],["x",/^(t\.co|(.*\.)?(x|twitter)\.com)$/],["sp",/(^|\.)spotify\.com$/],["sc",/(^|\.)soundcloud\.com$/],["am",/^music\.apple\.com$/],["tg",/(^|\.)(t\.me|telegram\.(org|me))$/],
  ["ia",/^(chatgpt\.com|claude\.ai|gemini\.google\.com|copilot\.microsoft\.com|(www\.)?perplexity\.ai)$/],["bu",/(^|\.)(google\.[a-z.]{2,6}|bing\.com|duckduckgo\.com|ecosia\.org|yahoo\.com|baidu\.com|yandex\.[a-z]{2,3})$/]];
 const APP=[["ig",/Instagram|Barcelona/i],["tt",/TikTok|musical_ly|BytedanceWebview/i],["fb",/FBAN|FBAV/i],["wa",/WhatsApp/i],["tg",/Telegram/i]];
-/* manda el enlace; si no dice nada, la página de la que viene; si tampoco, la app que lo ha abierto */
 const de=()=>{const q=new URLSearchParams(location.search),d=(q.get("de")||"").toLowerCase();if(NOM[d])return d;
- /* r: de dónde venía quien ha pasado por el enlace corto */
  let h=(q.get("r")||"").toLowerCase().slice(0,80);if(!h)try{h=document.referrer?new URL(document.referrer).hostname.toLowerCase():""}catch(e){}
  if(h&&h!==location.hostname&&!/(^|\.)(lyricist\.es|supabase\.co|vercel\.app)$|^accounts\.google\./.test(h)){const m=HOST.find(r=>r[1].test(h));return m?m[0]:"ot"}
  if(h&&!q.get("a"))return"";const a=APP.find(r=>r[1].test(navigator.userAgent||""));return a?a[0]:""};
@@ -32,7 +28,6 @@ setTimeout(cuenta,4000);
 
 const barras=L=>{const m=L[0][1];return`<dl>${L.map(q=>`<div><dt>${nom(q[0])}</dt><dd><i style="width:${Math.max(3,q[1]/m*100)}%"></i></dd><dd>${q[1].toLocaleString()}</dd></div>`).join("")}</dl>`};
 const orden=o=>Object.entries(o).filter(q=>q[1]>0).sort((a,b)=>b[1]-a[1]);
-/* en el editor del ecosistema, debajo de los toques */
 let D=null,at=0;
 window.lleganPinta=async()=>{const c=document.querySelector(".ecoll");if(!c||!S.artist||!S.artist.handle||!S.artist.pub)return;
  const pinta=()=>{const d=document.querySelector(".ecoll");if(!d)return;const L=orden(D||{});
@@ -40,7 +35,6 @@ window.lleganPinta=async()=>{const c=document.querySelector(".ecoll");if(!c||!S.
  pinta();if(typeof UID==="undefined"||!UID||!X.cli()||D&&Date.now()-at<3e5)return;
  try{const r=await X.cli().from("llegadas").select("de,n").eq("user_id",UID).gte("dia",new Date(Date.now()-29*864e5).toISOString().slice(0,10));if(r.error)return;D={};(r.data||[]).forEach(q=>D[q.de]=(D[q.de]||0)+q.n);at=Date.now();pinta()}catch(e){}};
 A.llcopia=async(id,v)=>{if(!NOM[v])return;const u=X.linkOf(S.artist.handle,"eco=1&de="+v);try{await navigator.clipboard.writeText(u);msgOk(x("c",NOM[v]))}catch(e){msg(u)}};
-/* para el dueño: el total de la app, junto al recuento de la guía */
 let G=null;const cg=()=>G==="e"?`<p class="mut">${x("ge")}</p>`:!G?`<p class="mut grw"><i class="ucw"></i></p>`:orden(G).length?barras(orden(G)):`<p class="mut">${x("gv")}</p>`;
 const pp=window.primPanel;if(pp)window.primPanel=()=>{const h=pp();if(!h)return h;setTimeout(async()=>{try{const r=await X.cli().rpc("llegada_resumen");if(r.error)throw 0;G={};(r.data||[]).forEach(q=>G[q.de]=+q.n)}catch(e){if(!G)G="e"}const c=document.getElementById("llx");if(c)c.innerHTML=cg()},0);
  return h+`<div class="card bkc"><b>${x("g")}</b><div id="llx" class="ecoto" aria-live="polite">${cg()}</div></div>`};

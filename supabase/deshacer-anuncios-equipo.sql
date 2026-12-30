@@ -1,4 +1,3 @@
--- Deshace migracion-anuncios-equipo.sql. Lo que no estuviera aprobado se pausa para que no salga publicado sin revisar.
 begin;
 drop trigger anuncio_guarda on public.anuncios;
 drop trigger anuncio_avisa on public.anuncios; drop trigger anuncio_avisa on public.banners_video;

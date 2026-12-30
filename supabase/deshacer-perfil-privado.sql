@@ -1,4 +1,3 @@
--- Deshace migracion-perfil-privado.sql. Solo se pierden las fechas de la espera; ningún perfil cambia.
 begin;
 drop trigger if exists b_visibilidad on public.profiles;
 drop trigger if exists pc_perfil_publico on public.private_collabs;

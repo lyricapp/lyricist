@@ -1,18 +1,15 @@
--- Final de los retos: público → finalistas, jurado → resultado. Aplicada el 29-12-2026.
--- Nadie lee ni escribe estas tablas directamente: todo pasa por las funciones rf_*.
--- Mientras reto_ajustes.abierto sea false, solo la ve y la usa la cuenta administradora.
 create table if not exists public.reto_ajustes (id boolean primary key default true check (id), abierto boolean not null default false);
 insert into public.reto_ajustes default values on conflict do nothing;
 
 create table if not exists public.reto_finales (
   challenge_id uuid primary key references public.challenges(id) on delete cascade,
   responsable uuid references auth.users(id) on delete set null,
-  resp_ok boolean,                 -- null: invitada · true: acepta · false: no quiere
-  votar_fin timestamptz,           -- se fija al cerrar la escritura
+  resp_ok boolean,
+  votar_fin timestamptz,
   finalistas_at timestamptz,
   jurado_fin timestamptz,
   resultado_at timestamptz,
-  premio_desde timestamptz,        -- 48 h de revisión
+  premio_desde timestamptz,
   premiado boolean not null default false);
 create table if not exists public.reto_jurado (
   challenge_id uuid not null references public.reto_finales(challenge_id) on delete cascade,
@@ -41,7 +38,6 @@ create table if not exists public.reto_notas (
   beat smallint not null check (beat between 1 and 10),
   at timestamptz not null default now(),
   primary key (entry_id, juez));
--- Cómo se escribió cada versión: solo cantidades, nunca el texto. Es una pista para revisar, no una prueba.
 create table if not exists public.reto_proceso (
   entry_id uuid primary key references public.challenge_entries(id) on delete cascade,
   a_mano integer not null default 0, de_golpe integer not null default 0, segundos integer not null default 0,
@@ -53,7 +49,6 @@ do $d$ declare t text; begin
   end loop; end $d$;
 alter table public.challenge_trophies add column if not exists puesto smallint;
 
--- Avisos nuevos: se añaden a la lista que haya, sin quitar ninguno.
 do $d$ declare d text; k text; begin
   select pg_get_constraintdef(oid) into d from pg_constraint where conname = 'notices_kind_check' and conrelid = 'public.notices'::regclass;
   if d is null then raise exception 'falta notices_kind_check'; end if;
@@ -77,7 +72,6 @@ begin
     from public.challenges c left join public.profiles p on p.user_id = p_de where c.id = p_reto;
 end $f$;
 
--- Puestos: nota media; si empatan, letra, originalidad, votos y quién la envió antes.
 create or replace function public.rf_puestos(p_reto uuid) returns void language sql security definer set search_path to '' as $f$
   update public.reto_finalistas f set puesto = x.n from (
     select z.entry_id, case when z.fuera is null and z.media is not null then row_number() over (partition by z.fuera is null and z.media is not null
@@ -85,7 +79,6 @@ create or replace function public.rf_puestos(p_reto uuid) returns void language 
     from public.reto_finalistas z join public.challenge_entries e on e.id = z.entry_id where z.challenge_id = p_reto) x
   where x.entry_id = f.entry_id $f$;
 
--- Pasa de fase lo que toque. Todo depende de la hora del servidor; llamarla de más no cambia nada.
 create or replace function public.rf_avanza(p_reto uuid) returns void language plpgsql security definer set search_path to '' as $f$
 declare c record; f public.reto_finales; n int; tot int; r record;
 begin
@@ -106,11 +99,9 @@ begin
       update public.reto_finales set finalistas_at = now(), jurado_fin = now(), resultado_at = now(), premio_desde = now(), premiado = true where challenge_id = p_reto;
       return; end if;
     select count(*) into tot from public.reto_votos where challenge_id = p_reto;
-    -- más de 5 y ni un voto: la votación sigue de día en día
     if n > 5 and tot = 0 then
       update public.reto_finales set votar_fin = f.votar_fin + (floor(extract(epoch from now() - f.votar_fin) / 86400) + 1) * interval '1 day' where challenge_id = p_reto;
       return; end if;
-    -- sin 3 personas de jurado no se empieza: se espera a que acepten
     if (select count(*) from public.reto_jurado where challenge_id = p_reto and acepta) < 3 then return; end if;
     insert into public.reto_finalistas (entry_id, challenge_id, votos)
       select x.id, p_reto, x.v from (
@@ -128,7 +119,6 @@ begin
     if f.jurado_fin > now() then return; end if;
     select count(*) into tot from public.reto_finalistas where challenge_id = p_reto;
     if tot > 0 then
-      -- solo cuenta quien puntuó a todas las finalistas; hacen falta 2 personas
       select count(*) into n from (select t.juez from public.reto_notas t join public.reto_finalistas z on z.entry_id = t.entry_id
         join public.reto_jurado j on j.challenge_id = p_reto and j.user_id = t.juez and j.acepta
         where z.challenge_id = p_reto group by t.juez having count(*) = tot) q;
@@ -197,7 +187,6 @@ begin
   return o;
 end $f$;
 
--- Versiones para votar, en un orden distinto para cada persona y sin la propia.
 create or replace function public.rf_votables(p_reto uuid, p_desde integer default 0) returns table (id uuid, title text, lyrics text) language sql stable security definer set search_path to '' as $f$
   select e.id, e.title, e.lyrics from public.challenge_entries e join public.profiles p on p.user_id = e.user_id and p.is_public
   where public.rf_visible() and e.challenge_id = p_reto and e.user_id <> (select auth.uid()) and not public.is_blocked_pair(e.user_id, (select auth.uid()))
@@ -232,7 +221,6 @@ declare x uuid; begin
   if exists (select 1 from public.challenge_entries where challenge_id = p_reto and user_id = x) then raise exception 'rf_participa'; end if;
   return x; end $f$;
 
--- Solo la cuenta administradora designa a la persona responsable.
 create or replace function public.rf_designar(p_reto uuid, p_handle text) returns void language plpgsql security definer set search_path to '' as $f$
 declare x uuid; begin
   if not public.rf_admin() then raise exception 'rf_cerrado'; end if;
@@ -245,7 +233,6 @@ declare x uuid; begin
   perform public.rf_avisa(x, 'reto_resp', (select auth.uid()), p_reto);
 end $f$;
 
--- La persona responsable, y solo ella, elige al jurado.
 create or replace function public.rf_jurado(p_reto uuid, p_handle text, p_si boolean) returns void language plpgsql security definer set search_path to '' as $f$
 declare u uuid := (select auth.uid()); f public.reto_finales; x uuid; begin
   perform public.rf_avanza(p_reto);
@@ -303,7 +290,6 @@ begin
       cancion_dias = coalesce(excluded.cancion_dias, q.cancion_dias), at = now();
 end $f$;
 
--- En las 48 h de revisión la cuenta administradora puede dejar fuera una versión con votos sospechosos, siempre con motivo; vacío la devuelve.
 create or replace function public.rf_fuera(p_entry uuid, p_motivo text) returns void language plpgsql security definer set search_path to '' as $f$
 declare r uuid; begin
   if not public.rf_admin() then raise exception 'rf_cerrado'; end if;
@@ -314,13 +300,11 @@ declare r uuid; begin
   perform public.rf_puestos(r);
 end $f$;
 
--- Quien juzga o elige al jurado no participa.
 create or replace function public.rf_no_participa() returns trigger language plpgsql security definer set search_path to '' as $f$
 begin
   if exists (select 1 from public.reto_finales where challenge_id = new.challenge_id and responsable = new.user_id and resp_ok)
     or exists (select 1 from public.reto_jurado where challenge_id = new.challenge_id and user_id = new.user_id and acepta) then raise exception 'rf_jurado'; end if;
   return new; end $f$;
--- el nombre va detrás de entries_fill_trg a propósito: antes tiene que estar puesto quién envía
 drop trigger if exists final_no_participa on public.challenge_entries;
 create trigger final_no_participa before insert on public.challenge_entries for each row execute function public.rf_no_participa();
 
@@ -329,5 +313,4 @@ do $d$ declare p record; begin
     execute format('revoke all on function %s from public, anon, authenticated', p.s);
     if p.proname in ('rf_estado','rf_votables','rf_votar','rf_designar','rf_jurado','rf_responder','rf_puntuar','rf_fuera','rf_proceso') then execute format('grant execute on function %s to authenticated', p.s); end if;
   end loop; end $d$;
--- cada 10 minutos, aunque nadie abra la app
 select cron.schedule('final-retos', '*/10 * * * *', 'select public.rf_avanza_todos()');

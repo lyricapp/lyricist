@@ -1,9 +1,3 @@
--- SOLO PRUEBAS. No ejecutar en producción.
--- Prueba de la migración de colaboración privada (2026-12-21)
--- Se ejecuta entera dentro de BEGIN…ROLLBACK: aplica la migración, prueba
--- con cuentas desechables y no deja rastro. Nunca usa la cuenta de Ricardo.
--- Cuentas: a111 (dueño artista), b222 (invitado artista), c333 (tercero),
--- d444 (oyente), e555 (artista bloqueado por a111).
 
 begin;
 create temp table _res(n serial, paso text, esperado text, resultado text, detalle text);
@@ -26,14 +20,9 @@ insert into public.profiles (user_id, handle, name, is_public, account_type) val
 insert into public.user_blocks (blocker, blocked, blocked_name, blocked_handle)
 values ('a1111111-1111-4111-8111-111111111111','e5555555-5555-4555-8555-555555555555','Artista E','test-pc-e');
 
--- ============ MIGRACIÓN (misma que el archivo de migración) ============
--- (se incluye por \i en el ejecutor; aquí va el marcador)
--- __MIGRACION__
 
--- ============ PRUEBAS ============
 set local role authenticated;
 
--- A invita a B
 select set_config('request.jwt.claims', json_build_object('sub','a1111111-1111-4111-8111-111111111111','role','authenticated')::text, true);
 do $$ declare cid uuid; begin
   cid := public.pc_invite('b2222222-2222-4222-8222-222222222222','Tema secreto',
@@ -45,7 +34,6 @@ exception when others then
   insert into _res(paso,esperado,resultado,detalle) values ('A invita a B','permitido','RECHAZADO', sqlstate||' '||sqlerrm);
 end $$;
 
--- B en pending: pc_my_invites ve metadatos sin letra; SELECT directo 0 filas
 select set_config('request.jwt.claims', json_build_object('sub','b2222222-2222-4222-8222-222222222222','role','authenticated')::text, true);
 do $$ declare n int; t text; begin
   select count(*), max(title) into n, t from public.pc_my_invites();
@@ -54,7 +42,6 @@ do $$ declare n int; t text; begin
   insert into _res(paso,esperado,resultado,detalle) values ('B SELECT directo en pending','0 filas', case when n=0 then 'ok' else 'MAL' end, n::text);
 end $$;
 
--- C (tercero): nada
 select set_config('request.jwt.claims', json_build_object('sub','c3333333-3333-4333-8333-333333333333','role','authenticated')::text, true);
 do $$ declare n int; begin
   select count(*) into n from public.private_collabs;
@@ -69,7 +56,6 @@ do $$ declare n int; begin
   end;
 end $$;
 
--- B propone publicar antes de aceptar -> rechazado; B acepta -> active
 select set_config('request.jwt.claims', json_build_object('sub','b2222222-2222-4222-8222-222222222222','role','authenticated')::text, true);
 do $$ declare n int; lyr text; begin
   begin
@@ -93,7 +79,6 @@ do $$ declare n int; lyr text; begin
   end;
 end $$;
 
--- A lee la edición de B; A propone publicar; A no puede aprobarse a sí mismo; B aprueba
 select set_config('request.jwt.claims', json_build_object('sub','a1111111-1111-4111-8111-111111111111','role','authenticated')::text, true);
 do $$ declare lyr text; begin
   select lyrics->0->>'text' into lyr from public.private_collabs limit 1;
@@ -114,7 +99,6 @@ do $$ declare sid uuid; begin
   insert into _res(paso,esperado,resultado,detalle) values ('B aprueba publicar','permitido','permitido', sid::text);
 end $$;
 
--- C y anon ven la canción pública con coautor; A no puede borrarla ni editarla directo
 select set_config('request.jwt.claims', json_build_object('sub','c3333333-3333-4333-8333-333333333333','role','authenticated')::text, true);
 do $$ declare n int; h text; begin
   select count(*), max(coauthor_handle) into n, h from public.public_songs where song_id like 'pc:%';
@@ -135,14 +119,12 @@ do $$ declare n int; begin
   exception when others then
     insert into _res(paso,esperado,resultado,detalle) values ('A inserta coautor falso','rechazado','rechazado', sqlstate);
   end;
-  -- regresión: publicar normal sigue funcionando
   insert into public.public_songs (user_id, song_id, title, lyrics) values (auth.uid(),'normal1','Normal','letra normal');
   update public.public_songs set title='Normal 2' where song_id='normal1';
   delete from public.public_songs where song_id='normal1';
   insert into _res(paso,esperado,resultado,detalle) values ('Regresión public_songs normal','permitido','permitido','');
 end $$;
 
--- B retira de público; B termina la colaboración; B ya no ve; A conserva
 select set_config('request.jwt.claims', json_build_object('sub','b2222222-2222-4222-8222-222222222222','role','authenticated')::text, true);
 do $$ declare n int; begin
   perform public.pc_unpublish(current_setting('pc.cid')::uuid);
@@ -162,7 +144,6 @@ do $$ declare n int; lyr text; begin
   insert into _res(paso,esperado,resultado,detalle) values ('A sigue editando su copia','permitido','permitido','');
 end $$;
 
--- Oyente y bloqueados
 select set_config('request.jwt.claims', json_build_object('sub','d4444444-4444-4444-8444-444444444444','role','authenticated')::text, true);
 do $$ begin
   begin
@@ -189,7 +170,6 @@ do $$ begin
   end;
 end $$;
 
--- Avisos: kinds pc_* creados y sin letra en ref
 reset role;
 do $$ declare n int; bad int; begin
   select count(*) into n from public.notices where kind like 'pc\_%';

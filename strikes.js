@@ -1,5 +1,3 @@
-/* Strikes: tres avisos por publicar o vender obras ajenas o por hacer trampas. Los pone una persona desde una denuncia
-   (supabase/migracion-strikes.sql); aquí se explican, se leen y se responden. */
 (function(){
 const T={
  t:["Strikes","Strikes","违规警告","الإنذارات","Strike","Strikes"],
@@ -40,25 +38,20 @@ const x=(k,o)=>{const i=(S.lang|0)>=0&&(S.lang|0)<6?S.lang|0:0;let s=T[k][i];if(
 const c=()=>window.lyricSB,FU="3bc4c63b-08a4-4867-b89d-1e4f5282556e",COL="id,numero,motivo,obra,nota,at,retirado_at,respuesta,respuesta_at";
 const fecha=d=>{try{return new Date(d).toLocaleDateString(["es","en","zh","ar","id","fr"][S.lang|0]||"es",{day:"numeric",month:"short",year:"numeric"})}catch(e){return""}};
 const puntos=n=>`<span class="stkp" aria-hidden="true">${[1,2,3].map(i=>`<i${i<=n?' class="on"':""}></i>`).join("")}</span>`;
-/* frase corta donde se publica */
 window.stkNote=()=>`<p class="mut stkn">${esc(x("n"))}</p>`;
-/* lo que responde el servidor al publicar, en claro. "" si no es cosa de strikes */
 window.stkErr=e=>{const m=String((e&&(e.message||e.code))||e||"");return /beat_ajeno/.test(m)?x("aj"):/retirada/.test(m)?x("re"):/sancion/.test(m)?x("sa"):""};
 const uno=(s,ab)=>`<div class="stk1${s.retirado_at?" off":""}"><b>${esc(x(s.motivo))}</b><span class="mut">${esc([s.obra,fecha(s.at)].filter(Boolean).join(" · "))}</span><p>${esc(s.nota)}</p>${s.retirado_at?`<p class="mut">${esc(x("off"))}</p>`:s.respuesta?`<p class="mut">${esc(x("mine"))}: ${esc(s.respuesta)}</p>`:Date.now()-Date.parse(s.at)<12096e5?`<p class="mut">${esc(x("q"))}</p><textarea class="nt" rows="3" maxlength="1000" placeholder="${esc(x("ph"))}" aria-label="${esc(x("ph"))}"></textarea><div class="row"><button type="button" class="pill xs" data-stkr="${esc(s.id)}">${esc(x("go"))}</button></div><p class="mut stkm" aria-live="polite"></p>`:""}</div>`;
 const une=box=>box.querySelectorAll("[data-stkr]").forEach(b=>b.onclick=async ev=>{ev.stopPropagation();const w=b.closest(".stk1"),ta=w.querySelector("textarea"),v=ta.value.trim();if(!v){ta.focus();return}b.disabled=true;
   try{const r=await c().rpc("responder_strike",{p_id:b.dataset.stkr,p_texto:v.slice(0,1000)});if(r.error||!r.data)throw 0;ta.remove();b.parentElement.remove();w.querySelector(".stkm").textContent=x("sent")}catch(e){b.disabled=false;w.querySelector(".stkm").textContent=x("e")}});
-/* Ajustes, Cuenta */
 window.stkCard=()=>{setTimeout(carga,0);
   return `<div class="card bkc stkc"><div class="bkh"><span class="sic" style="--c:#c9793f">${ic("flag")}</span><b>${esc(x("t"))}</b><span class="stkh"></span></div><p class="mut bkl">${esc(x("i"))}</p><ol class="stkl">${["r1","r2","r3"].map(k=>`<li>${esc(x(k))}</li>`).join("")}</ol><div class="stkv"></div></div>`};
 async function carga(){const card=document.querySelector(".stkc");if(!card||GUEST||typeof UID==="undefined"||!UID||!c())return;
   try{const r=await c().from("strikes").select(COL).eq("user_id",UID).order("at",{ascending:false}).limit(20);if(r.error||!card.isConnected)return;const L=r.data||[],n=L.filter(s=>!s.retirado_at).length;
     card.querySelector(".stkh").innerHTML=puntos(n)+`<span class="mut">${esc(x("de",{n}))}</span>`;const v=card.querySelector(".stkv");v.innerHTML=L.map(s=>uno(s)).join("");une(v)}catch(e){}}
-/* campana */
 window.stkKind=k=>k==="strike"?x("k"):k==="strike_no"?x("k0"):k==="strike_r"?x("kr"):"";
 window.stkNt=async n=>{const r=await c().from("strikes").select(COL).eq("id",n.ref_id).maybeSingle();if(r.error)throw r.error;const s=r.data;if(!s)return"";
   if(n.kind!=="strike_r")return uno(s)+(n.kind==="strike"&&!s.retirado_at?`<p class="mut">${esc(x("r"+s.numero))}</p>`:"");
   return `<div class="stk1"><b>${esc(x(s.motivo))}</b><span class="mut">${esc([s.obra,fecha(s.at)].filter(Boolean).join(" · "))}</span><p>${esc(s.nota)}</p><p class="ntex">${esc(s.respuesta||"").replace(/\n/g,"<br>")}</p>${s.retirado_at?`<p class="mut">${esc(x("off"))}</p>`:`<div class="row"><button type="button" class="pill xs" data-stkq="${esc(s.id)}">${esc(x("rem"))}</button></div><p class="mut stkm" aria-live="polite"></p>`}</div>`};
-/* denuncia abierta por la cuenta fundadora */
 window.stkRep=async n=>{const r=await c().rpc("ver_strikes",{p_report:n.ref_id}),d=!r.error&&r.data&&r.data[0];if(!d)return"";n.stk=d;const ya=d.de_denuncia&&!d.retirado;
   return `<div class="stkf"><div class="stkh">${puntos(d.activos)}<span class="mut">${esc(x("act",{n:d.activos}))}</span></div>${ya?`<div class="row"><button type="button" class="pill xs" data-stkq="${esc(d.de_denuncia)}">${esc(x("rem"))}</button></div>`:d.activos<3?`<label class="fl">${esc(x("why"))}<select>${["ajena","venta","trampa"].map(k=>`<option value="${k}">${esc(x(k))}</option>`).join("")}</select></label><textarea class="nt" rows="3" maxlength="600" placeholder="${esc(x("nph"))}" aria-label="${esc(x("nph"))}"></textarea><div class="row"><button type="button" class="pill xs dgr" data-stkp>${esc(x("put"))}</button></div>`:""}${d.cerrable?`<p class="mut">${esc(x("cl2"))}</p><div class="row"><button type="button" class="pill xs dgr" data-stkx>${esc(x("cl"))}</button></div>`:""}<p class="mut stkm" aria-live="polite"></p></div>`};
 window.stkWire=(box,n,fin)=>{une(box);const m=t=>{const e=box.querySelector(".stkm");if(e)e.textContent=t};

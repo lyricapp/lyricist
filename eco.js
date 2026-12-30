@@ -1,7 +1,3 @@
-/* Ecosistema: las redes del artista reunidas en su perfil público. YouTube lleva nuestro diseño (datos de la función
-   eco-youtube); TikTok, Instagram, Spotify, Apple Music y SoundCloud salen en su propio recuadro oficial, sin cargar
-   código suyo en la app. El recuadro no se ve hasta que tiene algo que enseñar; si la red no lo deja mostrar
-   (cuenta privada, publicación borrada), sale nuestra tarjeta y solo su dueño ve por qué. Las cifras son siempre de cada red: nunca se suman entre ellas. */
 (function(){
 const X=window.ECOX;if(!X)return;
 const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
@@ -55,37 +51,30 @@ const hace=at=>{const s=(Date.parse(at)-Date.now())/1000,a=Math.abs(s),u=[["year
 const may=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const mmss=s=>{const h=s/3600|0,m=(s/60|0)%60,z=String(s%60).padStart(2,"0");return h?h+":"+String(m).padStart(2,"0")+":"+z:m+":"+z};
 
-/* ---------- orden y publicaciones elegidas ---------- */
 const BASE=["yt","tt","ig","sp","am","sc","x","fb","web"],DEN=["yt","tt","ig","sp","am","sc"];
 const orden=a=>{const o=String(a.socord||"").split(",").filter(k=>BASE.includes(k));return [...new Set(o.concat(BASE))]};
 const igCod=u=>{const m=/^https:\/\/(?:www\.|m\.)?instagram\.com\/(?:[\w.]+\/)?(p|reels?|tv)\/([\w-]{5,40})\/?(?:[?#]|$)/i.exec(X.safeUrl(u).replace(/^http:/,"https:"));return m&&!/instagram\.com\/share\//i.test(u)?(/^reel/i.test(m[1])?"reel":m[1].toLowerCase())+"/"+m[2]:""};
 const igL=v=>String(v||"").split("\n").map(s=>s.trim()).filter(Boolean);
 const ttCod=u=>(/^https:\/\/(?:www\.|m\.)?tiktok\.com\/@[\w.]{1,30}\/video\/(\d{8,25})\/?(?:[?#]|$)/i.exec(X.safeUrl(u).replace(/^http:/,"https:"))||[])[1]||"";
-/* los que da la app de TikTok al compartir: hay que seguirlos hasta el vídeo */
 const ttCor=u=>/^https:\/\/(?:v[mt]\.tiktok\.com\/[\w-]+|(?:www\.|m\.)?tiktok\.com\/t\/[\w-]+)\/?(?:[?#]|$)/i.test(X.safeUrl(u).replace(/^http:/,"https:"));
 window.ecoOrd=orden;
-/* viaja dentro de profiles.trophies: no necesita columna nueva */
 window.ecoPay=a=>{const L=(k,f)=>a["socon_"+k]===false?[]:[...new Set(igL(a["soc_"+k+"p"]).map(f).filter(Boolean))].slice(0,3),ig=L("ig",igCod),tt=L("tt",ttCod);
  const pr=proxDe(a),fij=fijDe(a.ecofij);
  return ig.length||tt.length||a.socord||pr||fij?Object.assign({ig,o:a.socord?1:0},tt.length?{tt}:null,pr?{prox:pr}:null,fij?{fij}:null):null};
 window.ecoKind=()=>x("kn");
 const corta=(v,n)=>String(v==null?"":v).replace(/\s+/g," ").trim().slice(0,n),hoy=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-/* pieza destacada: "yt:código|título", "tt:código" o "ig:p/código" */
 const fijDe=v=>{const m=/^(yt:[\w-]{6,20}|tt:\d{8,25}|ig:(?:p|reel|tv)\/[\w-]{5,40})(?:\|(.{0,100}))?$/.exec(String(v||""));return m?m[1]+(m[2]&&m[1].startsWith("yt")?"|"+m[2]:""):""};
-/* lo próximo: solo si tiene nombre y su fecha no ha pasado */
 const proxV=q=>{if(!q||typeof q!=="object"||!/^\d{4}-\d\d-\d\d$/.test(q.d||"")||isNaN(Date.parse(q.d+"T12:00:00"))||q.d<hoy()||!corta(q.n,80))return null;const u=X.safeUrl(q.u||"");return {t:q.t==="l"?"l":"c",n:corta(q.n,80),d:q.d,h:/^([01]\d|2[0-3]):[0-5]\d$/.test(q.h||"")?q.h:"",l:corta(q.l,80),u:u&&u.length<=300?u:""}};
 const proxDe=a=>proxV({t:a.px_t,n:a.px_n,d:a.px_d,h:a.px_h,l:a.px_l,u:a.px_u});
 const proxT=q=>{const d=new Date(q.d+"T12:00:00"),f=o=>{try{return new Intl.DateTimeFormat(loc()+(li()===3?"-u-nu-latn":""),o).format(d)}catch(e){return ""}};
  return `<div class="ecopx"><span class="ecofe" aria-hidden="true"><small>${E(f({month:"short"}))}</small><b>${d.getDate()}</b></span><span class="ecopt"><small>${x(q.t==="l"?"pl2":"pc")}</small><b dir="auto">${E(q.n)}</b><span>${E([f({weekday:"long",day:"numeric",month:"long",...(d.getFullYear()!==new Date().getFullYear()?{year:"numeric"}:{})}),q.h,q.l].filter(Boolean).join(" · "))}</span></span>${q.u?`<a class="ecopb" href="${E(q.u)}" target="_blank" rel="noopener noreferrer nofollow">${x(q.t==="l"?"po":"pe")}</a>`:""}</div>`};
 
-/* ---------- editor ---------- */
 window.ecoEd=a=>{const O=orden(a),lleno=k=>!!String(a["soc_"+k]||"").trim();let n=0;const prim=O.find(lleno);
  return `<div class="soced ecoed"><p class="mut">${x("en")}</p>${O.map(k=>{const v=a["soc_"+k]||"",on=a["socon_"+k]!==false,N=E(nom(k));if(v&&on)n++;
   return `<div class="ecof"><div class="socr${v?"":" emp"}${on?"":" off"}"><span class="soci">${X.socSvg(k)}</span><label class="ecol"><b>${N}<small>${x(k==="yt"?"solo":DEN.includes(k)&&k!=="ig"&&k!=="tt"?"aqui":"enl")}</small></b><input data-i="art:soc_${k}" value="${E(v)}" dir="ltr" placeholder="${k==="sp"||k==="am"||k==="web"?"https://…":"@"+E(X.px2("socUser"))}" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="url"></label>${v&&k!==prim?`<button type="button" class="ecoup" data-a="ecoup" data-v="${k}" aria-label="${E(x("up",{r:nom(k)}))}">${icn("down")}</button>`:""}<button type="button" class="socsw${on?" on":""}" data-a="socon" data-v="${k}" role="switch" aria-checked="${on}" aria-label="${E(X.px2("socShow"))} ${N}"><i></i></button></div>${k==="ig"&&v&&on?`<div class="ecoig"><span class="mut">${x("ig")}</span>${campos({at:'data-i="art:soc_igp"',v:a.soc_igp,n:3,l:240,sep:"\n",ph:"https://instagram.com/p/…",add:x("igp"),lab:x("ig")})}<p class="mut ecomal" aria-live="polite"${mal(a)?"":" hidden"}>${x("igm")}</p><p class="mut econo">${icn("lock")}<span>${x("ign")}</span></p></div>`:""}${k==="tt"&&v&&on?`<div class="ecoig"><span class="mut">${x("tt")}</span>${campos({at:'data-i="art:soc_ttp"',v:a.soc_ttp,n:3,l:240,sep:"\n",ph:"https://vm.tiktok.com/…",add:x("ttp"),lab:x("tt")})}<p class="mut ecomal ecott" aria-live="polite"${ttAv(a)?"":" hidden"}>${ttAv(a)}</p><p class="mut econo">${icn("lock")}<span>${x("ttn")}</span></p></div>`:""}</div>`}).join("")}${n>6?`<p class="mut">${x("mx")}</p>`:""}</div>${edProx(a)}${n?`<div class="ecoto"></div>`:""}<div class="ecoll"></div>`};
 const edProx=a=>{const algo=["n","d","h","l","u"].some(k=>String(a["px_"+k]||"").trim()),c=(k,ty,mx)=>`<label class="fl"><b class="flt">${x({n:"pn",d:"pd",h:"ph",l:"pw",u:"pu"}[k])}</b><input data-i="art:px_${k}" type="${ty}"${mx?` maxlength="${mx}"`:""}${ty==="date"?` min="${hoy()}"`:""}${k==="u"?' dir="ltr" placeholder="https://…" autocapitalize="none" spellcheck="false" inputmode="url"':""} value="${E(a["px_"+k]||"")}"></label>`;
  setTimeout(()=>{toquesPinta();window.lleganPinta&&lleganPinta()},0);
  return `<div class="ecopr"><b class="flt">${x("pi")}</b><p class="mut">${x("pj")}</p><div class="ecosg" role="group">${[["c","pc"],["l","pl2"]].map(q=>`<button type="button" data-a="ecoprt" data-v="${q[0]}" aria-pressed="${(a.px_t==="l"?"l":"c")===q[0]}">${x(q[1])}</button>`).join("")}</div>${c("n","text",80)}<div class="ecod2">${c("d","date")}${c("h","time")}</div>${c("l","text",80)}${c("u","url",300)}<p class="mut ecoprm" aria-live="polite"${algo&&!proxDe(a)?"":" hidden"}>${x("pm")}</p>${algo?`<button type="button" class="pill" data-a="ecoprx">${x("px2")}</button>`:""}</div>`};
-/* toques por red: solo los ve su dueño */
 let TOQ=null,toqT=0;
 const toquesPinta=async()=>{const c=document.querySelector(".ecoto");if(!c||typeof UID==="undefined"||!UID||!X.cli())return;
  if(!TOQ||Date.now()-toqT>3e5){try{const r=await X.cli().from("eco_toques").select("red,n").eq("user_id",UID).gte("dia",new Date(Date.now()-29*864e5).toISOString().slice(0,10));if(r.error)throw r.error;TOQ={};(r.data||[]).forEach(q=>{TOQ[q.red]=(TOQ[q.red]||0)+q.n});toqT=Date.now()}catch(e){return}}
@@ -96,7 +85,6 @@ const toque=(p,k)=>{const q=p.handle+":"+k;if(DADO.has(q)||(typeof UID!=="undefi
 window.ecoTit=()=>x("et");
 const icn=(n,c)=>{try{return ic(n,c)}catch(e){return ""}};
 const mal=a=>igL(a.soc_igp).some(u=>!igCod(u));
-/* TikTok: qué se sabe de cada enlace pegado. "" en marcha · ok · no · luego */
 const TTV=new Map();
 const ttAv=a=>{const L=igL(a.soc_ttp),e=L.map(u=>ttCod(u)||ttCor(u)?TTV.get(u):"mal");
  return e.includes("mal")?x("ttm"):e.includes("no")?x("ttx"):L.some((u,i)=>e[i]==="luego"&&!ttCod(u))?x("ttl"):e.includes("")?x("ttb"):""};
@@ -104,7 +92,6 @@ const ttDi=()=>{const m=document.querySelector(".ecott");if(m){const h=document.
 const ttMira=v=>igL(v).slice(0,3).forEach(async u=>{if(TTV.has(u)||!(ttCod(u)||ttCor(u)))return;TTV.set(u,"");ttDi();let r="luego",d;
  try{d=(await X.cli().functions.invoke("eco-tiktok",{body:{url:X.safeUrl(u).replace(/^http:/,"https:").split("?")[0]}})).data;if(d&&d.ok&&/^\d{8,25}$/.test(d.id))r="ok";else if(d&&d.error==="no")r="no"}catch(e){}
  if(r==="luego")setTimeout(()=>TTV.delete(u),15000);TTV.set(u,r);
- /* el enlace corto se cambia por el del vídeo, que es el que se guarda */
  if(r==="ok"&&!ttCod(u)){const w="https://www.tiktok.com/@"+(/^[\w.]{1,30}$/.test(d.user)?d.user:"v")+"/video/"+d.id,h=document.querySelector('[data-i="art:soc_ttp"]');TTV.set(w,"ok");
   if(h&&igL(h.value).includes(u)){const n=igL(h.value).map(q=>q===u?w:q).join("\n"),foc=h.parentNode.contains(document.activeElement);window.camposSet(h,n);h.dispatchEvent(new Event("input",{bubbles:true}));if(foc)h.parentNode.querySelector(".cma:not([hidden]),.cmi").focus({preventScroll:true})}}
  ttDi()});
@@ -113,7 +100,6 @@ document.addEventListener("input",e=>{const i=e.target.dataset&&e.target.dataset
  if(i==="art:soc_igp"){const m=document.querySelector(".ecomal:not(.ecott)");if(m)m.hidden=!mal({soc_igp:e.target.value});return}
  if(i==="art:soc_ttp"){const v=e.target.value;ttDi();clearTimeout(ttT);ttT=setTimeout(()=>ttMira(v),500);return}
  const r=e.target.closest(".socr");if(r)r.classList.toggle("emp",!e.target.value.trim())});
-/* al salir del campo aparecen las flechas y, en Instagram, las publicaciones */
 document.addEventListener("change",e=>{const i=e.target.dataset&&e.target.dataset.i;if(!i||!/^art:soc_(?!igp|ttp)/.test(i))return;setTimeout(()=>{const f=document.activeElement;if(!f||!/^(INPUT|TEXTAREA)$/.test(f.tagName))render()},60)});
  const pxm=()=>{const m=document.querySelector(".ecoprm"),a=S.artist;if(m)m.hidden=!["n","d","h","l","u"].some(k=>String(a["px_"+k]||"").trim())||!!proxDe(a)};
 document.addEventListener("input",e=>{const i=e.target.dataset&&e.target.dataset.i;if(i&&i.indexOf("art:px_")===0)setTimeout(pxm,0)});
@@ -123,18 +109,14 @@ Object.assign(A,{ecoprt:(id,v)=>{S.artist.px_t=v;publica();document.querySelecto
  ecoup:(id,v)=>{const a=S.artist,O=orden(a),i=O.indexOf(v);let j=i-1;while(j>0&&!String(a["soc_"+O[j]]||"").trim())j--;if(j<0)return;O.splice(i,1);O.splice(j,0,v);a.socord=O.join(",");save();render();
  const b=document.querySelector(`[data-a="ecoup"][data-v="${v}"]`)||document.querySelector(`[data-a="socon"][data-v="${v}"]`);if(b)b.focus({preventScroll:true});try{window.lyricPubQ&&window.lyricPubQ()}catch(e){}}});
 
-/* ---------- perfil público ---------- */
 const flecha='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16L16 8M9.5 8H16v6.5"/></svg>';
 const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.2v11.6l9.4-5.8z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 const abre=(u,tx)=>`<a class="ecoab" href="${E(u)}" target="_blank" rel="noopener noreferrer nofollow">${E(tx)}${flecha}</a>`;
 const marco=(src,t,al,cl)=>`<div class="emarco viene${cl?" "+cl:""}"><iframe src="${E(src)}" title="${E(t)}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox" allowfullscreen${al?` style="height:${al}px"`:""}></iframe></div>`;
-/* el recuadro aparece cuando la red avisa de que ya tiene contenido; las que no avisan, al terminar de cargar */
 const llega=f=>{const m=f.closest(".emarco");if(m)m.classList.remove("viene")};
 const espera=(c,k,u,own)=>{const f=c.querySelector("iframe"),av=k==="ig"||k==="tt";if(!f)return;f._cae=no=>{if(f.isConnected&&(no||f.closest(".viene")))c.innerHTML=(own?`<p class="econo ecoso" role="status">${icn("lock")}<span>${E(x("own",{r:nom(k)}))}</span></p>`:"")+(av?persi(k,u,no):tarj(k,u))};
  if(av)setTimeout(()=>f._cae(),12000);else f.addEventListener("load",()=>setTimeout(()=>llega(f),120),{once:true})};
-/* lo que la red no deja ver: persiana bajada con su candado */
 const persi=(k,u,no)=>{const r=nom(k);return`<div class="eper ${k}" role="status"><div class="epla" aria-hidden="true"></div><div class="epba"><b>${E(x(no?"pv":"nd"))}</b><small>${E(x(no?"pvs":"nds",{u:usr(u),r}))}</small></div></div>`};
-/* Instagram no avisa de que algo es privado: lo mira el servidor. Si no se sabe, se enseña lo que llegue */
 const FUE=new Map();
 const igFue=h=>{const g=FUE.get(h);if(g&&Date.now()-g.t<6e5)return g.p;const p=(async()=>{try{const {data,error}=await X.cli().functions.invoke("eco-instagram",{body:{handle:h}});return !error&&data&&Array.isArray(data.fuera)?data.fuera:[]}catch(e){return []}})();FUE.set(h,{t:Date.now(),p});return p};
 const usr=u=>{try{const q=decodeURIComponent(new URL(u).pathname).split("/").filter(Boolean);const h=(q[0]||"").replace(/^@/,"");return /^[\w.·-]{2,40}$/.test(h)&&!/^(channel|user|c|artist|intl-\w+|share)$/.test(h)?"@"+h:X.hostOf(u)}catch(e){return X.hostOf(u)}};
@@ -142,7 +124,6 @@ const tarj=(k,u)=>`<a class="ecotj" href="${E(u)}" target="_blank" rel="noopener
 const pie=(k,u,iz)=>`<div class="ecopie"><span>${iz||""}</span>${abre(u,x("ab",{r:nom(k)}))}</div>`;
 const scU=u=>(/^https:\/\/(?:www\.|m\.)?soundcloud\.com\/([\w-]{2,60})\/?(?:[?#]|$)/i.exec(u)||[])[1];
 const inc=u=>{const h=scU(u);return h?{src:"https://w.soundcloud.com/player/?url="+encodeURIComponent("https://soundcloud.com/"+h)+"&color=%23f0b46a&auto_play=false&visual=true&show_comments=false&hide_related=true",h:340}:X.embedOf(u)};
-/* ¿esta red enseña algo dentro, o solo se puede abrir? */
 const vive=(k,u,L)=>k==="yt"?!!X.embedOf(u)||/youtube\.com\/(@|channel\/|user\/)/.test(u):k==="tt"||k==="ig"?L[k].length>0:!!inc(u);
 const DAT=new Map();
 const ytDat=h=>{const g=DAT.get(h);if(g&&Date.now()-g.t<6e5)return g.p;const p=(async()=>{const {data,error}=await X.cli().functions.invoke("eco-youtube",{body:{handle:h}});if(error||!data||!data.ok)throw 0;return data.datos?Object.assign({leido:data.at},data.datos):null})();DAT.set(h,{t:Date.now(),p});p.catch(()=>DAT.delete(h));return p};
@@ -156,12 +137,10 @@ const ytPinta=(c,u,d,p,M)=>{let L=(d.lista||[]).filter(vOk);{const m=/^yt:([\w-]
 const minis=v=>`<span class="m"><img src="${mini(v.id)}" alt="" loading="lazy" decoding="async"></span><b dir="auto">${E(v.titulo)}</b>${v.visitas!=null?`<small>${E(cor(v.visitas))} ${x("vis")}</small>`:""}`;
 const toca=(c,id)=>{const e=X.embedOf("https://youtu.be/"+id),v=c.querySelector(".ecov");if(!e||!v)return;X.sonLibre();v.innerHTML=`<div class="epant vivo">${X.ytFrame(Object.assign({},e,{src:e.src+"?autoplay=1"}))}</div>`;
  const r=v.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight)v.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})};
-/* Instagram dice cuánto mide su recuadro; TikTok, si el vídeo está listo o no se deja ver */
 addEventListener("message",e=>{const ig=e.origin==="https://www.instagram.com";if(!ig&&e.origin!=="https://www.tiktok.com")return;let d=e.data;if(typeof d==="string")try{d=JSON.parse(d)}catch(q){return}if(!d)return;
  const f=[...document.querySelectorAll(ig?".emarco.ig iframe":".emarco.tt iframe")].find(q=>q.contentWindow===e.source);if(!f)return;
  if(ig){const h=d.type==="MEASURE"&&d.details&&+d.details.height;if(h>120&&h<2400){f.style.height=Math.ceil(h)+"px";(f._mir||Promise.resolve()).then(()=>llega(f))}}
  else if(d["x-tiktok-player"]){if(d.type==="onPlayerReady")llega(f);else if(d.type==="onPlayerError"&&f._cae)f._cae(1);else if(d.type==="onStateChange"&&d.value===1)X.sonLibre()}});
-/* botones que solo ve su dueño, y la marca de destacado */
 const suyo=p=>typeof UID!=="undefined"&&!!UID&&UID===p.user_id;
 const mio=(c,p,L,z,tit)=>{c.querySelectorAll(":scope>.ecofd,:scope>.ecomi").forEach(q=>q.remove());const f=(L.fij||"").split("|")[0]===z;
  if(f)c.insertAdjacentHTML("afterbegin",`<p class="ecofd"><span>${x("fd")}</span></p>`);if(!suyo(p))return;
@@ -179,7 +158,6 @@ const pinta=(c,k,u,p,L,i)=>{c.dataset.k=k;
   c.innerHTML=`<div class="ecocu">${marco(k==="tt"?"https://www.tiktok.com/player/v1/"+Q[i]+"?controls=1&description=0&music_info=0&rel=0":"https://www.instagram.com/"+Q[i]+"/embed/",nom(k),0,k)}</div>`+pie(k,u,nv);const w=c.querySelector(".ecocu");espera(w,k,u,own);mio(c,p,L,k+":"+Q[i]);
   if(k==="ig"){const f=w.querySelector("iframe"),q=igFue(p.handle).then(l=>{if(l.includes(Q[i]))f._cae(1)});f._mir=Promise.race([q,new Promise(r=>setTimeout(r,3500))])}return}
  const e=(k==="sp"||k==="am"||k==="sc")&&inc(u);c.innerHTML=e?marco(e.src,nom(k),e.h)+pie(k,u):tarj(k,u);if(e)espera(c,k,u,own)};
-/* redes que caben aquí; el resto (X, Facebook, web) sigue con su icono en la cabecera */
 const redes=p=>{if(p.account_type==="listener")return [];const eco=(p.trophies&&p.trophies.eco)||{},ig=(Array.isArray(eco.ig)?eco.ig:[]).filter(c=>/^(p|reel|tv)\/[\w-]{5,40}$/.test(c)).slice(0,3),tt=(Array.isArray(eco.tt)?eco.tt:[]).filter(c=>/^\d{8,25}$/.test(c)).slice(0,3),M={ig,tt},v=new Set();
  let L=(Array.isArray(p.links)?p.links:[]).map(X.safeUrl).filter(Boolean).map(u=>[X.socOf(u),u]).filter(q=>DEN.includes(q[0])&&!v.has(q[0])&&v.add(q[0]));
  if(!eco.o)L.sort((a,b)=>BASE.indexOf(a[0])-BASE.indexOf(b[0]));
@@ -199,6 +177,5 @@ window.ecoPinta=(p,box)=>{if(!box)return;const L=redes(p),pr=p.account_type==="l
  const ve=n=>{if(n===act&&c.innerHTML)return;act=n;B.forEach((b,i)=>{const s=i===n;b.classList.toggle("luce",s);b.setAttribute("aria-selected",s);b.tabIndex=s?0:-1});if(B[n]){const s=B[n].parentNode;if(s.scrollWidth>s.clientWidth)s.scrollTo({left:B[n].offsetLeft-(s.clientWidth-B[n].offsetWidth)/2,behavior:"smooth"})}pinta(c,L[n][0],L[n][1],p,L)};
  box.addEventListener("click",e=>{const b=e.target.closest("button");if(!b){if(e.target.closest(".ecop a"))toque(p,L[act][0]);return}if(b.dataset.n||b.dataset.yv||b.dataset.ig)toque(p,b.dataset.n?L[+b.dataset.n][0]:L[act][0]);if(b.dataset.n)ve(+b.dataset.n);else if(b.dataset.yv)toca(c,b.dataset.yv);else if(b.dataset.ig)pinta(c,L[act][0],L[act][1],p,L,+b.dataset.ig)});
  box.addEventListener("keydown",e=>{if(!e.target.classList.contains("esr")||!/^Arrow(Left|Right)$/.test(e.key))return;e.preventDefault();const d=(e.key==="ArrowRight"?1:-1)*(li()===3?-1:1),n=(act+d+L.length)%L.length;ve(n);B[n].focus()});
- /* el contenido se pide cuando la sección está a punto de verse */
  if("IntersectionObserver" in window){const o=new IntersectionObserver(q=>{if(q.some(z=>z.isIntersecting)){o.disconnect();if(!c.innerHTML)ve(act)}},{rootMargin:"300px"});o.observe(box)}else ve(0)};
 })();

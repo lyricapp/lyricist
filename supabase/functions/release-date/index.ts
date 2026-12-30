@@ -1,6 +1,3 @@
-// Lyricist · Edge Function release-date (verify_jwt = true)
-// Recibe { song_id, urls }. Pregunta a la plataforma cuándo se publicó cada enlace y lo guarda.
-// La fecha nunca viene de la app: aunque la mande, se ignora.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!;
@@ -14,7 +11,6 @@ const CORS = {
 const json = (o: unknown, status = 200) =>
   new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
-// Solo direcciones fijas; la clave ya viene limpia de leer_enlace().
 async function getJson(url: string): Promise<any> {
   const r = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(8000), headers: { Accept: "application/json" } });
   const t = await r.text();

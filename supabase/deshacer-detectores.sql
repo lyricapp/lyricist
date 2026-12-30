@@ -1,4 +1,3 @@
--- Deshace migracion-detectores.sql. Las denuncias ya creadas se conservan.
 drop trigger if exists f_letra_vigila on public.public_songs;
 drop trigger if exists f_audio_vigila on public.beats;
 drop function if exists public.ver_parecido(uuid), public.beat_parecido(text, integer[], smallint[]), public.letra_parecida(text, text),

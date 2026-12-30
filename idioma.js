@@ -1,5 +1,3 @@
-/* Avisos que faltaban: pedir un idioma que aún no tenemos, quedarse sin conexión y versión nueva con el mismo número.
-   Del idioma solo se cuenta cuál es, por día; nunca quién lo pide. */
 (function(){
 "use strict";
 if(typeof document==="undefined")return;
@@ -24,22 +22,18 @@ const X={
  k:["piden Lyricist en otro idioma:","are asking for another language:","请求其他语言：","يطلبون لغة أخرى:","meminta bahasa lain:","demandent une autre langue :"]};
 const li=()=>{const i=S.lang|0;return i>=0&&i<6?i:0},x=(k,o)=>{let s=X[k][li()];for(const q in o||{})s=s.replace("{"+q+"}",()=>o[q]);return s};
 const E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-/* idiomas que ya abre Lyricist (los que resuelve langDev) */
 const SI=["es","ca","gl","eu","en","zh","ar","id","in","fr"];
 const LISTA=["pt","de","it","ru","tr","ja","ko","hi","bn","ur","fa","he","vi","th","ms","fil","pl","uk","ro","nl","el","cs","hu","bg","sr","hr","sv","da","nb","fi","ca","gl","eu","sw","ha","yo","ig","am","wo","ln","so","zu","ta","te","mr","pa"];
 const cod=l=>{const c=String(l||"").toLowerCase().split(/[-_]/)[0];return /^[a-z]{2,3}$/.test(c)?(c==="iw"?"he":c==="no"||c==="nn"?"nb":c==="tl"?"fil":c):""};
 const nombre=(c,en)=>{try{const n=new Intl.DisplayNames([en||c],{type:"language",fallback:"none"}).of(c);if(n)return n.charAt(0).toLocaleUpperCase(c)+n.slice(1)}catch(e){}return c.toUpperCase()};
-/* solo falta si ninguno de los idiomas del dispositivo está; el que falta es el primero */
 const falta=()=>{const a=(navigator.languages&&navigator.languages.length?[...navigator.languages]:[navigator.language]).map(cod).filter(Boolean);return a.length&&!a.some(c=>SI.includes(c))?a[0]:""};
 
-/* ---------- recuento: uno por móvil e idioma; lo pendiente se manda cuando haya conexión ---------- */
 const K="lyricist-idioma",lee=()=>{let r=null;try{r=JSON.parse(localStorage.getItem(K))}catch(e){}r=r&&typeof r==="object"?r:{};r.v=r.v||[];r.p=r.p||[];r.q=r.q||[];return r},pon=r=>{try{localStorage.setItem(K,JSON.stringify(r))}catch(e){}};
 const noMide=()=>navigator.doNotTrack==="1"||navigator.globalPrivacyControl===true;
 let env=0;const manda=async()=>{const c=window.lyricSB,q=lee().q.slice(0,6);if(env||!q.length||!c||!navigator.onLine)return;env=1;
  try{for(const z of q){const e=await c.rpc("idioma_apunta",{p_codigo:z.slice(2),p_pide:z[0]==="p"});if(e.error)break;const r=lee();r.q=r.q.filter(k=>k!==z);pon(r)}}catch(e){}env=0};
 const apunta=(c,pide)=>{const r=lee(),l=pide?r.p:r.v;if(l.includes(c))return;l.push(c);r.q.push((pide?"p-":"v-")+c);pon(r);manda()};
 
-/* ---------- tarjeta ---------- */
 let F="",lib=false;
 const globo='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M3.6 12h16.8M12 3.4c2.6 2.4 3.9 5.3 3.9 8.6s-1.3 6.2-3.9 8.6c-2.6-2.4-3.9-5.3-3.9-8.6s1.3-6.2 3.9-8.6z"/></svg>';
 const hoja=m=>{const n=F?nombre(F):"",o=E(n);
@@ -51,27 +45,22 @@ Object.assign(A,{
  idabre:()=>{lib=true;F=falta()||"pt";if(!LISTA.includes(F))LISTA.push(F);V.modal="idioma";modal()}});
 window.idiFalta=()=>`<button type="button" class="pill idf" data-a="idabre">${x("f")}</button>`;
 
-/* Sale con la app ya abierta y nada delante. Si se cierra, vuelve al mes; si nadie la cierra, vuelve la próxima vez. */
 const libre=()=>{const g=document.getElementById("gate");return(!g||g.classList.contains("gone"))&&!V.modal&&V.name!=="song"&&!playing&&!document.hidden&&!document.querySelector("#acep,#wel,#tch,#tour,.ovc.in,.xov.in")};
 const mira=()=>{const c=falta(),r=lee();
- /* ya lo tenemos: se le dice una vez */
  const h=r.p.find(q=>SI.includes(q)&&!["ca","gl","eu"].includes(q));if(h){r.p=r.p.filter(q=>q!==h);pon(r);msgOk(x("ya",{l:nombre(h)}))}
  if(!c)return;if(!noMide())apunta(c,false);if(r.p.includes(c)||Date.now()-(r.x||0)<30*864e5)return;
  let n=0;const va=()=>{if(!libre()){if(n++<200)setTimeout(va,1500);return}lib=false;F=c;V.modal="idioma";modal();
   const o=setInterval(()=>{if(V.modal==="idioma")return;clearInterval(o);const q=lee();q.x=Date.now();pon(q)},400)};setTimeout(va,5000)};
 const ini=()=>{const g=document.getElementById("gate");if(g&&!g.classList.contains("gone")){setTimeout(ini,1500);return}mira();setTimeout(manda,6000)};setTimeout(ini,1500);
 
-/* ---------- sin conexión: se espera 4 s, para no avisar de un parpadeo de la red ---------- */
 let to=0,caida=false;const den=()=>{const g=document.getElementById("gate");return!g||g.classList.contains("gone")};
 const cae=()=>{clearTimeout(to);to=setTimeout(()=>{if(navigator.onLine||caida||!den())return;caida=true;msg(x(GUEST?"sig":"sin"))},4000)};
 addEventListener("offline",cae);if(!navigator.onLine)setTimeout(cae,2500);
 addEventListener("online",()=>{clearTimeout(to);if(caida){caida=false;if(den())msgOk(x("con"))}setTimeout(manda,3000)});
 
-/* ---------- mejoras publicadas sin cambiar el número: como mucho un aviso al día y nunca a un invitado, que perdería lo escrito ---------- */
 window.mejoraLista=()=>{const k="lyricist-mejora";try{if(GUEST||Date.now()-(+localStorage.getItem(k)||0)<864e5)return;localStorage.setItem(k,String(Date.now()))}catch(e){return}
  msg(x("nv"),()=>{try{save()}catch(e){}Promise.resolve(window.lyricSyncFlush&&window.lyricSyncFlush()).catch(()=>{}).then(()=>location.reload())},x("ac"))};
 
-/* ---------- para el dueño: qué piden, y su aviso en la campana ---------- */
 const kt=window.ixKindTxt;if(kt)window.ixKindTxt=k=>k==="idioma"?x("k"):kt(k);
 const n2=window.ix2Notice;window.ix2Notice=n=>{if(n&&n.kind==="idioma"){V.sset="primc";A.settings?A.settings():A.tab(null,"settings");return true}return n2?n2(n):false};
 const pp=window.primPanel;let D=null;

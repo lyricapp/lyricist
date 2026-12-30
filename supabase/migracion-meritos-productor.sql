@@ -1,8 +1,3 @@
--- Méritos de productor y dos arreglos. Aplicar DESPUÉS de migracion-servidor-manda.sql y ANTES de desplegar beats-r2 y la app.
--- 1) Huella: la función beats-r2 anota la huella que R2 calcula del archivo; la app no puede escribirla. Sin huella no se publica.
--- 2) Un audio, un dueño: quien publica primero un archivo se lo queda; una copia idéntica desde otra cuenta se rechaza.
---    Reclamación: borrar su fila de beat_dueno en el panel y retirar el beat que no toca.
--- 3) La chapa también sube produciendo (meritos_productor), y el metal solo viaja al perfil si hay rol a la vista.
 begin;
 set local lock_timeout='5s';
 
@@ -25,7 +20,6 @@ alter table public.beat_huellas enable row level security;
 alter table public.beat_dueno enable row level security;
 revoke all on public.beat_huellas, public.beat_dueno from public, anon, authenticated;
 
--- Solo la llama beats-r2 (service_role). Lo ya anotado de una ruta no se cambia. Devuelve si el audio es de otra cuenta.
 create function public.sellar_beat(p_user uuid, p_path text, p_etag text, p_play text, p_bytes bigint) returns boolean
 language plpgsql security definer set search_path = '' as $$
 begin
@@ -35,7 +29,6 @@ begin
     where h.path = p_path and d.user_id <> p_user);
 end $$;
 
--- «c_» para que vaya después del sello y de beats_bu, que ya fijan dueño y ruta.
 create function public.beat_original() returns trigger language plpgsql security definer set search_path = '' as $$
 declare h public.beat_huellas;
 begin
@@ -43,7 +36,6 @@ begin
   if tg_op = 'UPDATE' and old.status = 'published' and old.path = new.path then return new; end if;
   select * into h from public.beat_huellas x where x.path = new.path and x.user_id = new.user_id;
   if not found then raise exception 'sin_huella' using errcode = 'P0001'; end if;
-  -- La clave primaria decide si dos cuentas publican lo mismo a la vez. En orden, para que no se bloqueen entre sí.
   insert into public.beat_dueno (etag, user_id) select e, new.user_id from (select distinct unnest(array[h.etag, h.play]) e) z
     where e is not null order by e on conflict (etag) do nothing;
   if exists (select 1 from public.beat_dueno d where d.etag in (h.etag, h.play) and d.user_id <> new.user_id) then
@@ -60,9 +52,6 @@ begin
 end $$;
 create trigger d_huella_fuera after delete on public.beats for each row execute function public.beat_huella_fuera();
 
--- 3 por beat publicado y a la vista (uno por día y tres por semana; 400 KB o más, y tras 20 horas) y 1 por cada persona que lo
--- usa, hasta doblar lo de los beats. Una misma persona cuenta como mucho 3 veces; su cuenta debía tener 7 días y haber escrito
--- 3 días. Sin usos de otras personas, los beats no pasan de 70 (plata).
 create function public.meritos_productor(p_user uuid) returns integer language sql stable security definer set search_path = '' as $$
   with mios as (
     select b.id, d.at from public.beats b
@@ -122,7 +111,6 @@ revoke all on function public.sellar_beat(uuid, text, text, text, bigint), publi
 grant execute on function public.sellar_beat(uuid, text, text, text, bigint) to service_role;
 grant select on public.beat_huellas to service_role;
 
--- Perfiles sin rol a la vista: fuera el metal que quedó escrito.
 update public.profiles set trophies = trophies - 'mt' where jsonb_array_length(roles) = 0 and trophies ? 'mt';
 commit;
 notify pgrst,'reload schema';

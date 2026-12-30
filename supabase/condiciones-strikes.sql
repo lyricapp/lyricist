@@ -1,6 +1,3 @@
--- Añade a las Condiciones, en los seis idiomas, la regla de strikes. Aplicar junto con migracion-strikes.sql.
--- Solo cambia un texto si sigue siendo exactamente el que se revisó (huella md5); si no son seis, no guarda nada.
--- En las traducciones va antes del último párrafo, que avisa de que manda la versión en español.
 do $$
 declare n int;
 begin

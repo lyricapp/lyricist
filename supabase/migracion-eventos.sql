@@ -1,9 +1,8 @@
--- Lyricist · Eventos. NO APLICAR hasta que Ricardo diga «publica».
 
 create table public.eventos (
   id uuid primary key default gen_random_uuid(),
   estado text not null default 'borrador' check (estado in ('borrador','revision','publicado','cancelado')),
-  titulo text check (titulo is null or char_length(btrim(titulo)) between 1 and 80), -- borrador puede ir vacío
+  titulo text check (titulo is null or char_length(btrim(titulo)) between 1 and 80),
   descripcion text check (char_length(descripcion) <= 800),
   organizador text check (char_length(organizador) <= 80),
   cartel_path text check (cartel_path ~ '^[0-9a-f-]{36}/[A-Za-z0-9_-]{8,64}\.(jpg|png|webp)$'),
@@ -19,13 +18,13 @@ create table public.eventos (
   tz text,
   empieza_at timestamptz,
   termina_at timestamptz,
-  precio numeric(12,2) check (precio >= 0),            -- null = sin indicar, 0 = gratis
+  precio numeric(12,2) check (precio >= 0),
   moneda text check (moneda ~ '^[A-Z]{3}$'),
   pago_tipo text not null default 'pendiente' check (pago_tipo in ('pendiente','gratis','enlace','qr','texto')),
   pago_url text check (char_length(pago_url) <= 500 and pago_url ~ '^https://[a-z0-9.-]+\.[a-z]{2,}(/[!-~]*)?$'),
   pago_qr_path text check (pago_qr_path ~ '^[0-9a-f-]{36}/[A-Za-z0-9_-]{8,64}\.(png|jpg|webp)$'),
   pago_texto text check (char_length(pago_texto) <= 300),
-  artistas jsonb not null default '[]'::jsonb,         -- [{"n":"Nombre","u":"uuid opcional"}]
+  artistas jsonb not null default '[]'::jsonb,
   created_by uuid default auth.uid() references auth.users(id) on delete set null,
   updated_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default now(),
@@ -58,7 +57,6 @@ language sql stable security definer set search_path to '' as $$
   select exists (select 1 from public.app_admins a where a.user_id = (select auth.uid()));
 $$;
 
--- Solo Ricardo invita, retira invitados y autoriza estadísticas.
 create function public.es_ricardo() returns boolean
 language sql stable security definer set search_path to '' as $$
   select (select auth.uid()) = '3bc4c63b-08a4-4867-b89d-1e4f5282556e'::uuid;
@@ -76,9 +74,9 @@ language plpgsql security definer set search_path to '' as $$
 declare v jsonb; cliente boolean := coalesce((select auth.role()),'') in ('anon','authenticated');
 begin
   if new.dia is null or new.hora is null or new.tz is null then
-    new.empieza_at := null; new.termina_at := null;  -- borrador aún sin fecha
+    new.empieza_at := null; new.termina_at := null;
   else
-    new.empieza_at := (new.dia + new.hora) at time zone new.tz;   -- una zona inexistente da error
+    new.empieza_at := (new.dia + new.hora) at time zone new.tz;
     new.termina_at := new.empieza_at + make_interval(hours => new.duracion_h);
   end if;
   new.updated_at := now();
@@ -108,19 +106,16 @@ begin
     raise exception 'campo_bloqueado'; end if;
   if public.es_fundador() then return new; end if;
 
-  -- Gestor: prepara el borrador y lo envía a revisión. Solo el fundador publica.
   if old.estado = 'cancelado' then raise exception 'evento_cerrado'; end if;
   if new.estado <> old.estado and (old.estado, new.estado) not in
      (('borrador','revision'),('revision','borrador'),('publicado','cancelado')) then
     raise exception 'estado_no_permitido';
   end if;
-  -- Lo que se revisa es lo que se publica: en revisión no se cambia nada más.
   if old.estado = 'revision' and
      (to_jsonb(new) - 'estado' - 'updated_at' - 'updated_by')
      is distinct from (to_jsonb(old) - 'estado' - 'updated_at' - 'updated_by') then
     raise exception 'en_revision';
   end if;
-  -- Publicado: el gestor solo puede corregir texto y horario, nunca el cobro ni el cartel.
   if old.estado = 'publicado' and
      (to_jsonb(new) - array['estado','descripcion','direccion','sala','dia','hora','apertura','duracion_h','empieza_at','termina_at','updated_at','updated_by'])
      is distinct from
@@ -132,10 +127,6 @@ end $$;
 create trigger eventos_guardia_trg before insert or update on public.eventos
   for each row execute function public.eventos_guardia();
 
--- Devuelve true solo si la asignación es nueva: entonces llega el
--- aviso de invitación a su campana (kind ev_invite). Al acceder,
--- su panel de Eventos en Ajustes se activa hasta que el evento
--- termina/se cancela o el fundador le retira (quitar_gestor_evento).
 create function public.asignar_gestor_evento(p_evento uuid, p_handle text) returns boolean
 language plpgsql security definer set search_path to '' as $$
 declare v_user uuid; v_titulo text; v_me record; v_new boolean;
@@ -163,8 +154,6 @@ create function public.quitar_gestor_evento(p_evento uuid, p_user uuid) returns 
 language plpgsql security definer set search_path to '' as $$
 begin
   if not public.es_ricardo() then raise exception 'no_permitido' using errcode = '42501'; end if;
-  -- Cancelar la invitación elimina al invitado: acceso de gestor y de
-  -- estadísticas y sus avisos, vistos o no. El evento no se borra.
   delete from public.evento_gestores where evento_id = p_evento and user_id = p_user;
   delete from public.evento_stats_acceso where evento_id = p_evento and user_id = p_user;
   delete from public.notices where user_id = p_user and kind in ('ev_invite','ev_stats') and ref_id = p_evento;
@@ -218,7 +207,6 @@ grant execute on function public.es_fundador(), public.es_ricardo(), public.gest
   public.asignar_gestor_evento(uuid,text), public.quitar_gestor_evento(uuid,uuid), public.gestores_evento(uuid)
   to authenticated;
 
--- Imágenes: cartel y QR. Lectura por dirección pública, escritura solo de quien gestiona el evento.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
   values ('eventos','eventos',true,1572864,array['image/jpeg','image/png','image/webp']);
 create function public.gestiona_ruta_evento(p_name text) returns boolean
@@ -236,10 +224,6 @@ create policy eventos_files_select on storage.objects for select to authenticate
 create policy eventos_files_delete on storage.objects for delete to authenticated
   using (bucket_id = 'eventos' and public.gestiona_ruta_evento(name));
 
--- ============ Estadísticas por evento (solo fundador / autorizados) ============
--- Conteo anónimo y agregado: sin usuario, sin IP, sin GPS. El país es
--- el que la persona eligió en la app (o vacío). Sirve para optimizar
--- los siguientes eventos: tráfico, país y accesos frente a entradas.
 create table public.evento_estadisticas (
   evento_id uuid not null references public.eventos(id) on delete cascade,
   dia date not null default current_date,
@@ -276,8 +260,6 @@ begin
   do update set n = public.evento_estadisticas.n + 1;
 end $$;
 
--- Autorizar a cualquier cuenta a ver TODAS las estadísticas de ese
--- evento (sin darle edición). Devuelve true si es nuevo y avisa.
 create function public.asignar_stats_evento(p_evento uuid, p_handle text) returns boolean
 language plpgsql security definer set search_path to '' as $$
 declare v_user uuid; v_titulo text; v_me record; v_new boolean;

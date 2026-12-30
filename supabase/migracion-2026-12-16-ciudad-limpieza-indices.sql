@@ -1,11 +1,7 @@
--- Lyricist · Migraciones del 2026-12-16 (YA APLICADAS en Supabase; este archivo es solo registro para supabase/ del repositorio).
--- Nombres en el historial de Supabase: index_push_foreign_keys, limpieza_automatica_client_errors, ciudad_privada_perfil_upsert_arreglado
 
--- 1) Indices de cobertura para claves foraneas de las notificaciones push
 create index if not exists push_sends_recipient_idx on public.push_sends (recipient);
 create index if not exists push_subscriptions_user_id_idx on public.push_subscriptions (user_id);
 
--- 2) Limpieza diaria de avisos de error (03:17 UTC): borra los de mas de 30 dias y conserva como maximo 5000
 create extension if not exists pg_cron;
 select cron.unschedule(jobid) from cron.job where jobname = 'limpiar-client-errors';
 select cron.schedule('limpiar-client-errors','17 3 * * *',$job$
@@ -13,8 +9,6 @@ select cron.schedule('limpiar-client-errors','17 3 * * *',$job$
   delete from public.client_errors where id in (select id from public.client_errors order by created_at desc offset 5000);
 $job$);
 
--- 3) Ciudad privada: arregla "permission denied for table profiles" al guardar el perfil (upsert con city).
---    La ciudad real vive en public.profile_private; profiles.city es un "sumidero" que siempre vale ''.
 create table if not exists public.profile_private (
   user_id uuid primary key references auth.users(id) on delete cascade,
   city text not null,

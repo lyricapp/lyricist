@@ -1,30 +1,3 @@
-// Lyricist · Edge Function beats-r2
-// Firma subidas y lecturas de beats en el contenedor privado de R2 sin
-// exponer las claves. Comprueba en servidor a quién pertenece cada objeto:
-// - library: carpeta propia; el invitado de una colaboración privada solo
-//   lee la pista asociada si aceptó el acuerdo y no hay bloqueo.
-// - published: carpeta propia para escribir; lectura si el beat consta
-//   publicado, el perfil de su dueño es público y no hay bloqueo con
-//   quien pide. El dueño siempre puede leer lo suyo. Los archivos song-*
-//   son canciones propias (tabla song_audio), con sus propias reglas.
-// - collab: carpeta propia para escribir; lectura si el fragmento consta
-//   en una petición de colaboración vigente con perfil público y sin
-//   bloqueo, si quien pide se unió a esa petición, o si es el beat de un
-//   reto vigente.
-// La copia de reproducción viaja junto al original con sufijo .play.mp3
-// y hereda exactamente los mismos permisos.
-//
-// Cuota: antes de firmar una subida se reserva su tamaño en r2_uploads
-// (reservar_subida; el tope de cada cuenta lo da tope_almacen).
-// Sin reserva no hay firma. El borrado lo hace esta función (acción
-// "delete"), no una URL firmada, para liberar la cuota solo cuando R2
-// confirma que el objeto ya no está.
-//
-// Visitantes sin sesión: solo pueden pedir "sign-get" de published y
-// collab, con las mismas comprobaciones de perfil público. Todo lo demás
-// exige sesión válida comprobada aquí con auth.getUser(), porque la
-// función se despliega con verify_jwt=false (la clave publicable que
-// envía el visitante no es un JWT). Ver supabase/config.toml.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { createHash } from "node:crypto";
@@ -38,29 +11,17 @@ const R2_ENDPOINT = (Deno.env.get("R2_ENDPOINT") ?? "").replace(/\/$/, "");
 const R2_KEY = Deno.env.get("R2_ACCESS_KEY_ID") ?? "";
 const R2_SECRET = Deno.env.get("R2_SECRET_ACCESS_KEY") ?? "";
 const MAX_BYTES = 52428800;
-// venta: beats enteros retenidos hasta que se confirma el pago (nombres v-…).
-// prueba: justificantes de pago (nombres p-…). Ver migracion-venta-beats.sql.
 const AREAS = new Set(["library", "published", "collab", "venta", "prueba"]);
 const MAX_PRUEBA = 6291456;
-// En la biblioteca van también las tomas de voz (take-…) y las portadas, que
-// son las únicas imágenes que se aceptan ahí.
 const FOTO_RE = /^(cover-img|cov-[A-Za-z0-9_-]{1,120})$/;
 const MAX_FOTO = 10485760;
-// Sin plan, cada archivo de la biblioteca hasta 25 MB; la app sube entonces una copia ligera.
 const MAX_LIB = 26214400;
 const PATH_RE = /^[0-9a-f-]{36}\/[A-Za-z0-9][A-Za-z0-9._-]{0,180}$/;
 const UUID_RE = /^[0-9a-f-]{36}$/;
-// Cuenta fundadora, por id de usuario: el handle puede cambiar de manos.
 const FOUNDER_ID = "3bc4c63b-08a4-4867-b89d-1e4f5282556e";
 
-// Solo Lyricist puede pedir enlaces: un navegador siempre dice desde qué web
-// llama, y las demás reciben 403. No frena a un programa que mienta sobre su
-// origen; para eso están el archivo privado y los enlaces que caducan.
 const ORIGINS = new Set(["https://lyricist.es", "https://www.lyricist.es", "https://lyricist-go74.vercel.app"]);
-// La dirección antigua solo puede preguntar qué beats tiene ya guardados la
-// cuenta, para subir los que falten y mudarse a lyricist.es.
 const OLD_ORIGIN = "https://lyricapp.github.io";
-// El enlace de una canción entera caduca antes que el de un beat.
 const TTL = 3600, TTL_SONG = 1200;
 const CORS = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -87,7 +48,6 @@ async function signingKey(date: string): Promise<ArrayBuffer> {
 const uriEncode = (s: string) =>
   encodeURIComponent(s).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
 
-// URL firmada de corta vida para un objeto concreto.
 async function presign(method: string, key: string, expires: number, contentType?: string, size?: number): Promise<string> {
   const host = new URL(R2_ENDPOINT).host;
   const now = new Date();
@@ -117,8 +77,6 @@ async function presign(method: string, key: string, expires: number, contentType
   return `${R2_ENDPOINT}${canonicalUri}?${canonicalQs}&X-Amz-Signature=${sig}`;
 }
 
-// Petición firmada por cabecera, solo para uso interno de la función
-// (comprobar existencia, copiar, borrar, listar y fijar CORS).
 async function r2Fetch(method: string, key: string, query = "", body?: string, contentType?: string, extra?: Record<string, string>): Promise<Response> {
   const host = new URL(R2_ENDPOINT).host;
   const now = new Date();
@@ -150,9 +108,6 @@ async function r2Fetch(method: string, key: string, query = "", body?: string, c
   });
 }
 
-// Estado y tamaño de un objeto. status 0 = no se pudo comprobar; quien
-// vaya a sobrescribir o borrar debe distinguirlo de un 404.
-// etag: huella del contenido que calcula R2 al recibir el archivo.
 async function head(key: string): Promise<{ status: number; size: number; etag: string }> {
   try {
     const r = await r2Fetch("HEAD", key);
@@ -164,7 +119,6 @@ async function head(key: string): Promise<{ status: number; size: number; etag: 
   }
 }
 
-// Borra un objeto; 404 cuenta como borrado. false = sigue ahí o no consta.
 async function r2Delete(key: string): Promise<boolean> {
   try {
     const r = await r2Fetch("DELETE", key);
@@ -174,8 +128,6 @@ async function r2Delete(key: string): Promise<boolean> {
   }
 }
 
-// Copia un objeto dentro del contenedor. La copia S3 puede responder 200
-// con un error dentro del cuerpo: se comprueba también el cuerpo.
 async function r2Copy(from: string, to: string): Promise<boolean> {
   try {
     const r = await r2Fetch("PUT", to, "", undefined, undefined,
@@ -192,8 +144,6 @@ const xmlDecode = (s: string) =>
   s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')
     .replace(/&apos;/g, "'").replace(/&amp;/g, "&");
 
-// Lista completa de un prefijo con tamaños. null si alguna página falla:
-// con un listado parcial no se debe reconciliar la cuota.
 async function listR2(prefix: string): Promise<Map<string, number> | null> {
   const out = new Map<string, number>();
   let token = "";
@@ -223,7 +173,6 @@ async function listR2(prefix: string): Promise<Map<string, number> | null> {
   return null;
 }
 
-// ---- Cuota (r2_uploads) ----
 
 type UploadRow = { key: string; user_id: string; bytes: number };
 
@@ -248,9 +197,6 @@ async function upsertUploadRows(rows: UploadRow[]): Promise<boolean> {
   return !error;
 }
 
-// Reserva cuota antes de firmar o copiar. "quota" = no cabe; "error" =
-// no se pudo comprobar (p. ej. la migración aún no está aplicada) y no
-// se debe seguir adelante como si cupiera.
 async function reserve(uid: string, key: string, bytes: number): Promise<"ok" | "quota" | "error"> {
   const { data, error } = await admin.rpc("reservar_subida", {
     p_uid: uid, p_key: key, p_bytes: bytes,
@@ -259,11 +205,6 @@ async function reserve(uid: string, key: string, bytes: number): Promise<"ok" | 
   return data === true ? "ok" : "quota";
 }
 
-// Reconcilia las filas de cuota de un usuario contra el listado real de
-// R2: quita reservas de hace más de 20 minutos cuyo objeto no existe
-// (subida que nunca llegó; la URL firmada caduca a los 15), corrige
-// tamaños y registra objetos que aún no tenían fila. Solo toca claves
-// de las carpetas del propio usuario. false si el listado no es completo.
 async function reconcile(uid: string): Promise<boolean> {
   const prefixes = [...AREAS].map((a) => `${a}/${uid}/`);
   const listing = new Map<string, number>();
@@ -310,14 +251,12 @@ async function reconcile(uid: string): Promise<boolean> {
   return ok;
 }
 
-// ---- Permisos de lectura ----
 
 async function blocked(a: string, b: string): Promise<boolean> {
   if (!a || !b || a === b) return false;
   const { data, error } = await admin.from("user_blocks").select("blocker")
     .or(`and(blocker.eq.${a},blocked.eq.${b}),and(blocker.eq.${b},blocked.eq.${a})`)
     .limit(1);
-  // Ante un error no se abre la puerta: se trata como bloqueo.
   if (error) return true;
   return !!(data && data.length);
 }
@@ -328,8 +267,6 @@ async function isPublicProfile(uid: string): Promise<boolean> {
   return !error && !!data && data.is_public === true;
 }
 
-// Canción propia: consta, no está retirada, sigue publicada, su dueño es
-// artista con perfil público y no hay bloqueo con quien pide.
 async function canReadSong(uid: string | null, path: string): Promise<boolean> {
   const { data: a, error } = await admin.from("song_audio")
     .select("user_id,song_id,hidden").eq("path", path).maybeSingle();
@@ -343,29 +280,22 @@ async function canReadSong(uid: string | null, path: string): Promise<boolean> {
   return !(uid && (await blocked(a.user_id, uid)));
 }
 
-// uid null = visitante sin sesión (solo llega aquí para published/collab).
-// Quién participa en una colaboración privada (private_collab_miembros).
 async function miembro(collabId: string, uid: string): Promise<{ estado: string; acuerdo_at: string | null } | null> {
   const { data } = await admin.from("private_collab_miembros")
     .select("estado,acuerdo_at").eq("collab_id", collabId).eq("user_id", uid).maybeSingle();
   return data ?? null;
 }
 
-// Beat a la venta: lo abre quien lo produce, o quien lo compró después de
-// que quien produce marcara «Recibido». Ante un error, no se abre.
 async function canReadVenta(uid: string, path: string): Promise<boolean> {
   const { data, error } = await admin.from("beat_compras").select("id")
     .eq("archivo", path).eq("comprador", uid).eq("estado", "entregada").limit(1);
   return !error && !!data && data.length > 0;
 }
 
-// Justificante: además de quien lo subió, solo quien vende y, si hay
-// desacuerdo abierto, las cuentas administradoras.
 async function canReadPrueba(uid: string, path: string): Promise<boolean> {
   const { data, error } = await admin.from("beat_compra_pasos")
     .select("beat_compras!inner(productor,estado)").eq("prueba", path).limit(5);
   if (error || !data) return false;
-  // deno-lint-ignore no-explicit-any
   const c = data.map((x: any) => x.beat_compras);
   if (c.some((x) => x.productor === uid)) return true;
   if (!c.some((x) => x.estado === "disputa")) return false;
@@ -373,7 +303,6 @@ async function canReadPrueba(uid: string, path: string): Promise<boolean> {
   return !!a && a.length > 0;
 }
 
-// Un archivo de venta o de prueba no se borra mientras alguien dependa de él.
 async function ventaEnUso(area: string, path: string): Promise<boolean> {
   if (area === "prueba") {
     const { data, error } = await admin.from("beat_compra_pasos").select("id").eq("prueba", path).limit(1);
@@ -412,7 +341,6 @@ async function canRead(uid: string | null, area: string, path: string): Promise<
     for (const beat of data) {
       const owner = beat.user_id;
       if (uid && uid === owner) return true;
-      // Borradores y pausados: solo su dueño.
       if (beat.status !== "published") continue;
       if (!(await isPublicProfile(owner))) continue;
       if (uid && (await blocked(owner, uid))) continue;
@@ -420,7 +348,6 @@ async function canRead(uid: string | null, area: string, path: string): Promise<
     }
     return false;
   }
-  // collab: petición vigente (audio o voz) o beat de un reto vigente.
   const nowIso = new Date().toISOString();
   const [byAudio, byVoice, challenge] = await Promise.all([
     admin.from("collabs").select("id,user_id,expires_at").eq("audio_path", base).limit(5),
@@ -450,10 +377,6 @@ async function canRead(uid: string | null, area: string, path: string): Promise<
   return false;
 }
 
-// ¿Puede borrarse esta ruta como audio anterior de esta colaboración?
-// Solo si es una copia pc- de esta colaboración en la carpeta del dueño
-// o de la primera persona invitada, o un archivo pc- de la carpeta de quien pide. Nunca un
-// beat de biblioteca (sin pc-) ni la pista de otra colaboración ajena.
 function pcPathAllowed(
   prev: string,
   collabId: string,
@@ -495,8 +418,6 @@ async function handle(req: Request): Promise<Response> {
   const area = String(body.area ?? "");
   if (action !== "list" && req.headers.get("Origin") === OLD_ORIGIN) return json({ error: "origin" }, 403);
 
-  // La sesión se comprueba aquí siempre: con verify_jwt=false la pasarela
-  // deja pasar también la clave publicable del visitante sin sesión.
   const authHeader = req.headers.get("Authorization") ?? "";
   const userClient = createClient(
     Deno.env.get("SUPABASE_URL")!,
@@ -508,10 +429,6 @@ async function handle(req: Request): Promise<Response> {
   const anonRead = action === "sign-get" && (area === "published" || area === "collab");
   if (!uid && !anonRead) return json({ error: "unauthorized" }, 401);
 
-  // CORS del contenedor: solo orígenes de Lyricist. Lo fija la cuenta
-  // fundadora una vez; el resto de acciones no lo necesitan. Cambiar
-  // esta lista no actualiza el contenedor hasta que la fundadora vuelva
-  // a llamar a esta acción.
   if (action === "cors") {
     if (uid !== FOUNDER_ID) return json({ error: "forbidden" }, 403);
     const xml = `<?xml version="1.0" encoding="UTF-8"?><CORSConfiguration xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><CORSRule><AllowedOrigin>https://lyricist.es</AllowedOrigin><AllowedOrigin>https://www.lyricist.es</AllowedOrigin><AllowedOrigin>https://lyricist-go74.vercel.app</AllowedOrigin><AllowedMethod>GET</AllowedMethod><AllowedMethod>PUT</AllowedMethod><AllowedMethod>DELETE</AllowedMethod><AllowedMethod>HEAD</AllowedMethod><AllowedHeader>content-type</AllowedHeader><ExposeHeader>content-length</ExposeHeader><ExposeHeader>content-type</ExposeHeader><MaxAgeSeconds>3600</MaxAgeSeconds></CORSRule></CORSConfiguration>`;
@@ -529,10 +446,6 @@ async function handle(req: Request): Promise<Response> {
     return json({ ok: true, names });
   }
 
-  // Mudanza: pasa a R2 lo que la cuenta aún tenga solo en el almacenamiento
-  // anterior. Copia, comprueba tamaño y huella, y no borra el original. La
-  // app dice qué nombres le faltan; nunca se pisa lo que ya esté en R2. Se
-  // anota sin mirar el tope: es suyo desde antes y ya contaba.
   if (action === "mudar") {
     const pedidos = Array.isArray(body.names) ? body.names.slice(0, 40).map(String) : [];
     const names: string[] = [];
@@ -557,7 +470,7 @@ async function handle(req: Request): Promise<Response> {
         const md5 = createHash("md5").update(new Uint8Array(buf)).digest("hex");
         const ya = r.ok ? await head(k) : null;
         bien = !!ya && ya.status === 200 && ya.size === buf.byteLength && (etag || ya.etag) === md5;
-      } catch { /* se queda donde estaba */ }
+      } catch {  }
       if (bien) bien = await upsertUploadRows([{ key: k, user_id: uid, bytes: buf.byteLength }]);
       if (bien) names.push(n);
       else await r2Delete(k);
@@ -565,13 +478,6 @@ async function handle(req: Request): Promise<Response> {
     return json({ ok: true, names });
   }
 
-  // Confirma el audio nuevo de una colaboración. El temporal se copia a
-  // una ruta nueva, nunca encima del anterior: si algo falla, el audio
-  // anterior sigue intacto y vigente. Solo tras actualizar la fila se
-  // borran el temporal y el anterior. Al
-  // cambiar la pista, la base de datos (pc_pista_nueva) anula el acuerdo de
-  // todo el grupo menos el de quien la pone. La cuota de la copia
-  // nueva se carga a la carpeta donde vive: la del dueño.
   if (action === "pc-commit-track") {
     const collabId = String(body.collabId ?? "");
     const temp = String(body.tempPath ?? "");
@@ -602,7 +508,6 @@ async function handle(req: Request): Promise<Response> {
     let prevDeletable = !!prev && prev !== temp &&
       pcPathAllowed(prev, collabId, c.owner_id, c.guest_id, uid);
     if (prevDeletable && prev) {
-      // Si otra colaboración sigue usando esa ruta, no se toca.
       const { data: other } = await admin.from("private_collabs").select("id")
         .eq("track_path", prev).neq("id", collabId).limit(1);
       if (other && other.length) prevDeletable = false;
@@ -617,7 +522,6 @@ async function handle(req: Request): Promise<Response> {
       await upsertUploadRows([...savedRows.values()]);
     };
 
-    // Ruta nueva única para esta versión del audio.
     let stamp = Date.now();
     let slot = `${c.owner_id}/pc-${collabId}-${stamp}`;
     for (;;) {
@@ -643,11 +547,6 @@ async function handle(req: Request): Promise<Response> {
       await r2Delete(`library/${slot}.play.mp3`);
     }
 
-    // Cuota: se liberan primero las filas del temporal y del anterior
-    // (sus objetos se borran al final) para no contar dos veces la misma
-    // sustitución. Si la reserva no cabe o no se puede comprobar, se
-    // deshace la copia y se restauran las filas: el anterior queda como
-    // estaba.
     const rowsFreed = await deleteUploadRows([...tempKeys, ...prevKeys]);
     const undoCopy = async () => {
       await r2Delete(`library/${slot}`);
@@ -669,7 +568,6 @@ async function handle(req: Request): Promise<Response> {
     if (playCopied) {
       const playReserved = await reserve(c.owner_id, `library/${slot}.play.mp3`, tempPlaySize);
       if (playReserved !== "ok") {
-        // Sin sitio para la copia ligera se conserva el original sin ella.
         await r2Delete(`library/${slot}.play.mp3`);
         await deleteUploadRows([`library/${slot}.play.mp3`]);
         playCopied = false;
@@ -686,9 +584,6 @@ async function handle(req: Request): Promise<Response> {
       return json({ error: "db" }, 502);
     }
 
-    // La fila ya apunta a la copia nueva: ahora sí se borran el temporal
-    // y el anterior. Si un borrado falla, su fila de cuota se restaura
-    // para que el objeto huérfano siga contando hasta limpiarlo.
     const cleanup = async (key: string) => {
       if (await r2Delete(key)) return;
       const saved = savedRows.get(key);
@@ -711,10 +606,6 @@ async function handle(req: Request): Promise<Response> {
     return json({ ok: true, path: slot, prev: prevDeletable ? prev : null, play: playCopied });
   }
 
-  // Borra el audio anterior de una colaboración solo cuando ya no es el
-  // vigente en ninguna colaboración y es una copia pc- de esta
-  // colaboración (o de la carpeta de quien pide), nunca un beat de la
-  // biblioteca de un artista ni la pista de otra colaboración.
   if (action === "pc-delete-prev") {
     const collabId = String(body.collabId ?? "");
     const prev = String(body.path ?? "");
@@ -777,13 +668,10 @@ async function handle(req: Request): Promise<Response> {
       if (!path.split("/")[1].startsWith("v-")) return json({ error: "bad_path" }, 400);
       const { data, error } = await admin.rpc("puede_vender", { p_user: uid });
       if (error || data !== true) return json({ error: "forbidden" }, 403);
-      // El archivo de una venta no se cambia por otro después de ponerla.
       if (await ventaEnUso(area, path)) return json({ error: "in_use" }, 409);
     }
     let reserved = await reserve(uid, key, size);
     if (reserved === "quota") {
-      // Puede haber reservas de subidas que nunca llegaron: se reconcilia
-      // contra R2 una vez y se reintenta una vez.
       await reconcile(uid);
       reserved = await reserve(uid, key, size);
     }
@@ -792,9 +680,6 @@ async function handle(req: Request): Promise<Response> {
     return json({ ok: true, url: await presign("PUT", key, 900, contentType, size) });
   }
 
-  // Anota la huella de un beat ya subido. La lee de R2, no de la app, y no
-  // se puede cambiar después. Sin ella la base de datos no deja publicar.
-  // dup = ese audio ya lo publicó otra cuenta.
   if (action === "seal") {
     const venta = area === "venta" && path.startsWith(`${uid}/v-`);
     if ((!venta && (area !== "published" || path.startsWith(`${uid}/v-`))) || !path.startsWith(uid + "/") || path.endsWith(".play.mp3") ||
@@ -812,8 +697,6 @@ async function handle(req: Request): Promise<Response> {
     return json({ ok: true, dup: data === true });
   }
 
-  // Borrado en servidor: objeto y su copia de reproducción, liberando la
-  // cuota de cada uno solo cuando R2 confirma su borrado (404 cuenta).
   if (action === "delete") {
     if (!path.startsWith(uid + "/")) return json({ error: "forbidden" }, 403);
     const base = path.endsWith(".play.mp3") ? path.slice(0, -9) : path;
@@ -835,16 +718,10 @@ async function handle(req: Request): Promise<Response> {
 
   if (action === "sign-get") {
     if (!(await canRead(uid || null, area, path))) return json({ error: "forbidden" }, 403);
-    // Con preferencia de reproducción se sirve la copia ligera si existe;
-    // si no, el original. Sin objeto en R2 se responde 404 y el cliente
-    // cae al almacenamiento anterior para los beats antiguos.
     const candidates = body.preferPlay && !path.endsWith(".play.mp3")
       ? [`${key}.play.mp3`, key]
       : [key];
-    // Un beat con huella solo suena si el archivo sigue siendo el mismo:
-    // cambiarlo después de publicarlo no sirve de nada.
     let huella: { etag: string; play: string | null } | null = null;
-    // Lo entregado es exactamente lo que se selló al ponerlo a la venta.
     if (area === "venta" || (area === "published" && !path.split("/")[1]?.startsWith("song-"))) {
       const { data, error } = await admin.from("beat_huellas").select("etag,play")
         .eq("path", path.endsWith(".play.mp3") ? path.slice(0, -9) : path).maybeSingle();

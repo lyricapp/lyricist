@@ -1,19 +1,15 @@
--- Colaboraciones privadas de varios artistas en la misma letra, hojas que cada cual enseña u oculta, y publicar solo si aceptan todos.
--- private_collabs sigue siendo la canción compartida. Quién participa pasa a private_collab_miembros (guest_id queda como dato histórico).
--- Una hoja oculta sale de la fila compartida y vive en private_collab_ocultas, que solo lee quien la escribió: no viaja a nadie más.
 
--- ============ 1) Tablas ============
 create table public.private_collab_miembros (
   id uuid primary key default gen_random_uuid(),
   collab_id uuid not null references public.private_collabs(id) on delete cascade,
   user_id uuid references auth.users(id) on delete set null,
-  letra text not null check (letra ~ '^[a-zA-Z]$'),          -- firma sus versos; no se reutiliza aunque se vaya
+  letra text not null check (letra ~ '^[a-zA-Z]$'),
   estado text not null default 'pending' check (estado in ('pending','active','declined','left','removed')),
   invitado_por uuid references auth.users(id) on delete set null,
   acuerdo_at timestamptz,
   acuerdo_version integer check (acuerdo_version is null or acuerdo_version >= 1),
-  si text,                                                     -- huella de la letra que aceptó publicar
-  versos integer,                                              -- si se le retiró: cuántos versos había aportado (la marca que queda)
+  si text,
+  versos integer,
   created_at timestamptz not null default now(),
   unique (collab_id, user_id),
   unique (collab_id, letra)
@@ -33,19 +29,18 @@ create table public.private_collab_ocultas (
 );
 create index private_collab_ocultas_autor_idx on public.private_collab_ocultas (autor);
 
--- hoja de reparto: el porcentaje propuesto a cada artista. Hasta que lo acepta, el servidor solo se lo enseña a esa persona y a quien lo propone
 create table public.private_collab_partes (
   collab_id uuid not null references public.private_collabs(id) on delete cascade,
   letra text not null,
-  parte integer not null check (parte between 0 and 10000),     -- centésimas de %
-  si boolean,                                                  -- null sin contestar, false no
+  parte integer not null check (parte between 0 and 10000),
+  si boolean,
   at timestamptz,
   primary key (collab_id, letra)
 );
 
 alter table public.private_collabs
   add column ocultas jsonb not null default '[]'::jsonb check (jsonb_typeof(ocultas) = 'array'),
-  add column reparto_at timestamptz,                                                       -- cuándo lo aceptaron todos
+  add column reparto_at timestamptz,
   add column huella text generated always as (md5(title || lyrics::text)) stored;
 alter table public.private_collabs drop constraint private_collabs_check1;
 
@@ -62,7 +57,6 @@ grant update (datos, pos) on public.private_collab_ocultas to authenticated;
 grant select, update on public.private_collab_miembros to service_role;
 grant select, delete on public.private_collab_ocultas to service_role;
 
--- lo que ya existía
 insert into public.private_collab_miembros (collab_id, user_id, letra, estado)
   select id, owner_id, 'o', 'active' from public.private_collabs;
 insert into public.private_collab_miembros (collab_id, user_id, letra, estado, invitado_por, acuerdo_at, acuerdo_version)
@@ -71,8 +65,6 @@ insert into public.private_collab_miembros (collab_id, user_id, letra, estado, i
          owner_id, agreement_at, agreement_version
     from public.private_collabs where guest_id is not null;
 
--- ============ 2) Quién puede qué ============
--- participa ahora mismo (quien la creó, siempre)
 create or replace function public.pc_soy(p_id uuid)
 returns boolean language sql stable security definer set search_path to ''
 as $function$
@@ -80,7 +72,6 @@ as $function$
     or (c.status = 'active' and not public.is_blocked_pair(c.owner_id, auth.uid())
         and exists (select 1 from public.private_collab_miembros m where m.collab_id = c.id and m.user_id = auth.uid() and m.estado = 'active'))));
 $function$;
--- la hoja está a la vista de quien pregunta
 create or replace function public.pc_ve_hoja(p_id uuid, p_hoja text)
 returns boolean language sql stable security definer set search_path to ''
 as $function$
@@ -88,7 +79,6 @@ as $function$
     where c.id = p_id and o->>'id' = p_hoja
       and not exists (select 1 from public.private_collab_miembros m where m.collab_id = p_id and m.user_id = auth.uid() and m.letra = o->>'de'));
 $function$;
--- hay un bloqueo entre p_uid y alguien del grupo (o invitado)
 create or replace function public.pc_bloqueo(p_id uuid, p_uid uuid)
 returns boolean language sql stable security definer set search_path to ''
 as $function$
@@ -102,7 +92,6 @@ revoke execute on function public.pc_bloqueo(uuid, uuid) from public, anon, auth
 grant execute on function public.pc_soy(uuid) to authenticated;
 grant execute on function public.pc_ve_hoja(uuid, text) to authenticated;
 
--- un porcentaje se ve: el propio, el que ya está aceptado, o todos si la canción es de quien pregunta o el reparto está acordado
 create or replace function public.pc_ve_parte(p_id uuid, p_letra text, p_si boolean)
 returns boolean language sql stable security definer set search_path to ''
 as $function$
@@ -121,7 +110,6 @@ create policy pc_update_miembro on public.private_collabs for update to authenti
   using (status = 'active' and public.pc_soy(id)) with check (status = 'active');
 
 create policy pcm_leer on public.private_collab_miembros for select to authenticated using (public.pc_soy(collab_id));
--- lo oculto es solo de quien lo escribió, también si ya no está en el grupo: así puede recuperarlo
 create policy pco_leer on public.private_collab_ocultas for select to authenticated using (autor = (select auth.uid()));
 create policy pco_cambiar on public.private_collab_ocultas for update to authenticated
   using (autor = (select auth.uid()) and public.pc_soy(collab_id)) with check (autor = (select auth.uid()));
@@ -130,7 +118,6 @@ drop policy pcc_leer on public.private_collab_comentarios;
 create policy pcc_leer on public.private_collab_comentarios for select to authenticated
   using (public.pc_soy(collab_id) and public.pc_ve_hoja(collab_id, hoja));
 
--- ============ 3) Disparadores ============
 create or replace function public.pc_touch()
 returns trigger language plpgsql security definer set search_path to ''
 as $function$
@@ -150,7 +137,6 @@ returns trigger language plpgsql set search_path to ''
 as $function$ begin new.updated_at = clock_timestamp(); return new; end; $function$;
 create trigger pco_hora before update on public.private_collab_ocultas for each row execute function public.pc_hora();
 
--- de quién es cada hoja lo pone el servidor, y una hoja oculta no puede volver a la letra compartida desde un móvil atrasado
 create or replace function public.pc_hojas()
 returns trigger language plpgsql security definer set search_path to ''
 as $function$
@@ -175,21 +161,18 @@ create trigger pc_hojas before update on public.private_collabs for each row exe
 revoke execute on function public.pc_hojas() from public, anon, authenticated;
 revoke execute on function public.pc_hora() from public, anon, authenticated;
 
--- ============ 4) Ayudantes internos ============
 create or replace function public.pc_avisa(p_id uuid, p_kind text, p_from uuid, p_title text)
 returns void language sql security definer set search_path to ''
 as $function$
   select public.pc_notify(m.user_id, p_kind, p_from, p_id, p_title)
     from public.private_collab_miembros m where m.collab_id = p_id and m.estado = 'active' and m.user_id <> p_from;
 $function$;
--- la propuesta de publicar se cae al entrar o salir alguien
 create or replace function public.pc_sin_propuesta(p_id uuid)
 returns void language sql security definer set search_path to ''
 as $function$
   update public.private_collab_miembros set si = null where collab_id = p_id and si is not null;
   update public.private_collabs set publish_requested_by = null where id = p_id;
 $function$;
--- ¿están todos los síes y suman 100? Entonces el reparto queda acordado, con su fecha
 create or replace function public.pc_reparto_mira(p_id uuid)
 returns boolean language plpgsql security definer set search_path to ''
 as $function$
@@ -204,7 +187,6 @@ end;
 $function$;
 revoke execute on function public.pc_reparto_mira(uuid) from public, anon, authenticated;
 
--- una hoja sin los versos de una persona: devuelve la hoja, lo retirado y cuántos versos eran. Las etiquetas ([Estribillo]) se quedan
 create or replace function public.pc_sin_letra(h jsonb, l text)
 returns table (hoja jsonb, quitado text, n integer) language plpgsql immutable set search_path to ''
 as $function$
@@ -214,7 +196,7 @@ begin
   n := 0; hoja := h; quitado := '';
   if t = '' or length(au) <> cardinality(ln) then return next; return; end if;
   for i in 1..cardinality(ln) loop
-    largo := length(ln[i]) + length(regexp_replace(ln[i], '[^\U00010000-\U0010FFFF]', '', 'g')) + 1;   -- en unidades de JavaScript
+    largo := length(ln[i]) + length(regexp_replace(ln[i], '[^\U00010000-\U0010FFFF]', '', 'g')) + 1;
     va := substr(au, i, 1) = l and btrim(ln[i]) <> '' and ln[i] !~ '^\s*\[.*\]\s*$';
     if va then n := n + 1; q := q || ln[i]; corte := true;
     elsif btrim(ln[i]) = '' and corte and (cardinality(o) = 0 or btrim(o[cardinality(o)]) = '') then va := true;
@@ -237,7 +219,6 @@ end;
 $function$;
 revoke execute on function public.pc_sin_letra(jsonb, text) from public, anon, authenticated;
 
--- alguien deja de estar: sus hojas ocultas siguen siendo suyas (las recupera), pero el grupo las olvida con sus comentarios
 create or replace function public.pc_fuera(p_id uuid, p_uid uuid, p_estado text)
 returns void language plpgsql security definer set search_path to ''
 as $function$
@@ -251,7 +232,6 @@ begin
    where c.id = p_id;
   delete from public.notices where ref_id = p_id and kind = 'pc_invite' and user_id = p_uid;
   perform public.pc_sin_propuesta(p_id);
-  -- quien sale por su cuenta conserva el porcentaje que ya había aceptado; si no, hay que proponerlo de nuevo
   delete from public.private_collab_partes r using public.private_collab_miembros m
    where r.collab_id = p_id and m.collab_id = p_id and m.user_id = p_uid and r.letra = m.letra and (p_estado = 'removed' or r.si is not true);
   if found then update public.private_collabs set reparto_at = null where id = p_id; end if;
@@ -261,8 +241,6 @@ revoke execute on function public.pc_avisa(uuid, text, uuid, text) from public, 
 revoke execute on function public.pc_sin_propuesta(uuid) from public, anon, authenticated;
 revoke execute on function public.pc_fuera(uuid, uuid, text) from public, anon, authenticated;
 
--- ============ 5) Invitar ============
--- cualquiera que participe puede añadir artistas; tope de seguridad: 20 personas por canción
 create or replace function public.pc_sumar(p_id uuid, p_guest uuid)
 returns text language plpgsql security definer set search_path to ''
 as $function$
@@ -284,7 +262,6 @@ begin
   if found and m.estado = 'removed' and me <> c.owner_id then raise exception 'pc_bad_guest'; end if;
   if (select count(*) from public.private_collab_miembros x where x.collab_id = p_id and x.estado in ('pending','active')) >= 20 then raise exception 'pc_lleno'; end if;
   if (select count(*) from public.private_collab_miembros x where x.invitado_por = me and x.estado = 'pending') >= 40 then raise exception 'pc_too_many'; end if;
-  -- insistir a quien ya dijo que no: como mucho una vez al día
   if m.id is not null and exists (select 1 from public.private_collab_miembros x where x.id = m.id and x.estado = 'declined' and x.created_at > now() - interval '1 day') then
     raise exception 'pc_dijo_no';
   end if;
@@ -379,7 +356,7 @@ begin
     if public.pc_bloqueo(p_id, me) then raise exception 'pc_blocked'; end if;
     update public.private_collab_miembros set estado = 'active' where id = m.id;
     perform public.pc_sin_propuesta(p_id);
-    update public.private_collabs set status = 'active', reparto_at = null where id = p_id;   -- hay alguien más: el reparto se completa con su parte
+    update public.private_collabs set status = 'active', reparto_at = null where id = p_id;
     k := 'pc_accept';
   else
     update public.private_collab_miembros set estado = 'declined', acuerdo_at = null, acuerdo_version = null where id = m.id;
@@ -394,7 +371,6 @@ begin
 end;
 $function$;
 
--- ============ 6) Salir, quitar, terminar ============
 create or replace function public.pc_end(p_id uuid)
 returns text language plpgsql security definer set search_path to ''
 as $function$
@@ -415,7 +391,6 @@ begin
   else
     perform public.pc_avisa(p_id, 'pc_ended', me, c.title);
   end if;
-  -- termina para todos: quien la creó se queda con la letra y recupera lo que tuviera oculto
   update public.private_collab_miembros set estado = case estado when 'active' then 'left' else 'removed' end, acuerdo_at = null, acuerdo_version = null, si = null
    where collab_id = p_id and letra <> 'o' and estado in ('pending','active');
   update public.private_collabs x set ocultas = '[]'::jsonb,
@@ -430,8 +405,6 @@ begin
 end;
 $function$;
 
--- quitar a alguien (solo quien creó la canción): sus versos, comentarios y pista salen de la canción y pasan a ser solo suyos;
--- aquí queda la marca de que participó. Cancelar una invitación puede hacerlo también quien la envió.
 create or replace function public.pc_quitar(p_id uuid, p_user uuid)
 returns text language plpgsql security definer set search_path to ''
 as $function$
@@ -445,12 +418,10 @@ begin
   if m.id is null then raise exception 'pc_not_party'; end if;
   if me <> c.owner_id and not (m.estado = 'pending' and m.invitado_por = me) then raise exception 'pc_not_owner'; end if;
   if m.estado = 'pending' then
-    -- invitación cancelada: se puede volver a invitar
     update public.private_collab_miembros set estado = 'left', acuerdo_at = null, acuerdo_version = null where id = m.id;
     delete from public.notices where ref_id = p_id and kind = 'pc_invite' and user_id = p_user;
     update public.private_collabs set updated_at = now() where id = p_id;
   else
-    -- 1) de la letra compartida
     for hj in select e.h, e.i from jsonb_array_elements(c.lyrics) with ordinality e(h, i) order by e.i loop
       select * into v from public.pc_sin_letra(hj.h, m.letra);
       nv := nv + v.n;
@@ -458,11 +429,9 @@ begin
         insert into public.private_collab_ocultas (collab_id, hoja, autor, titulo, pos, datos)
           values (p_id, gen_random_uuid()::text, p_user, c.title, hj.i::int, (hj.h - 'au' - 'fmt' - 'de') || jsonb_build_object('text', v.quitado, 'fmt', null));
       end if;
-      -- su hoja, si no queda nada de nadie, se va entera
       if not (coalesce(hj.h->>'de', 'o') = m.letra and btrim(coalesce(v.hoja->>'text', ''), E' \n') = '') then nueva := nueva || jsonb_build_array(v.hoja); end if;
     end loop;
     if jsonb_array_length(nueva) = 0 then nueva := jsonb_build_array((c.lyrics->0 - 'fmt') || '{"text":"","au":"-"}'::jsonb); end if;
-    -- 2) de las hojas ocultas de otras personas, donde también pudo escribir
     for hj in select * from public.private_collab_ocultas where collab_id = p_id and autor <> p_user loop
       select * into v from public.pc_sin_letra(hj.datos, m.letra);
       if v.n > 0 then
@@ -472,12 +441,10 @@ begin
           values (p_id, gen_random_uuid()::text, p_user, c.title, 1000 + hj.pos, (hj.datos - 'au' - 'fmt' - 'de') || jsonb_build_object('text', v.quitado, 'fmt', null));
       end if;
     end loop;
-    -- 3) sus comentarios (si alguien respondió, queda «Comentario borrado»)
     delete from public.private_collab_voces z using public.private_collab_comentarios k where z.comentario_id = k.id and k.collab_id = p_id and k.autor = p_user;
     update public.private_collab_comentarios k set borrado = true, texto = '', voz_seg = null, onda = null where k.collab_id = p_id and k.autor = p_user and not k.borrado
        and exists (select 1 from public.private_collab_comentarios h where h.padre = k.id and h.autor is distinct from p_user);
     delete from public.private_collab_comentarios k where k.collab_id = p_id and k.autor = p_user and not k.borrado;
-    -- 4) la versión pública llevaba sus versos: se retira, y se puede volver a publicar sin ellos
     if c.published_song_id is not null then
       delete from public.public_songs where id = c.published_song_id and (coauthor_id is not null or coautores is not null);
     end if;
@@ -498,7 +465,6 @@ begin
 end;
 $function$;
 
--- ============ 7) Hojas visibles u ocultas ============
 create or replace function public.pc_hoja_ver(p_id uuid, p_hoja text, p_ver boolean)
 returns timestamptz language plpgsql security definer set search_path to ''
 as $function$
@@ -535,7 +501,6 @@ begin
 end;
 $function$;
 
--- borrar una hoja que está oculta (o recoger las que quedaron al salir del grupo)
 create or replace function public.pc_hoja_quitar(p_id uuid, p_hoja text)
 returns void language plpgsql security definer set search_path to ''
 as $function$
@@ -551,7 +516,6 @@ begin
 end;
 $function$;
 
--- una hoja que nace oculta (al recuperarla de la papelera): no pasa ni un momento por la letra compartida
 create or replace function public.pc_hoja_poner(p_id uuid, p_hoja text, p_datos jsonb, p_pos integer)
 returns timestamptz language plpgsql security definer set search_path to ''
 as $function$
@@ -573,7 +537,6 @@ begin
 end;
 $function$;
 
--- ============ 8) Publicar: aceptan todos, y todos aceptan la misma letra ============
 alter table public.public_songs add column coautores jsonb check (coautores is null or (jsonb_typeof(coautores) = 'array' and octet_length(coautores::text) <= 6000));
 grant select (coautores) on public.public_songs to anon, authenticated;
 create policy pc_coautores_insert_guard on public.public_songs as restrictive for insert to authenticated with check (coautores is null);
@@ -692,8 +655,6 @@ begin
 end;
 $function$;
 
--- ============ 8b) Hoja de reparto: quien creó la canción propone un porcentaje a cada artista y cada artista acepta el suyo ============
--- p_partes: {letra: centésimas de %}. Quien ya había aceptado la misma cifra no tiene que volver a hacerlo
 create or replace function public.pc_reparto(p_id uuid, p_partes jsonb)
 returns text language plpgsql security definer set search_path to ''
 as $function$
@@ -734,7 +695,6 @@ begin
   if not found or not public.pc_soy(p_id) then raise exception 'pc_not_party'; end if;
   if c.status <> 'active' then raise exception 'pc_not_active'; end if;
   select letra into l from public.private_collab_miembros where collab_id = p_id and user_id = me;
-  -- se acepta lo que se ha visto: si la propuesta cambió, hay que mirarla otra vez
   update public.private_collab_partes set si = coalesce(p_si, false), at = now() where collab_id = p_id and letra = l and parte = p_parte and si is not true;
   if not found then raise exception 'pc_reparto_cambio'; end if;
   delete from public.notices where ref_id = p_id and kind = 'pc_split' and user_id = me;
@@ -751,7 +711,6 @@ begin
 end;
 $function$;
 
--- ============ 9) Pista ============
 create or replace function public.pc_can_read_track(p_path text)
 returns boolean language sql stable security definer set search_path to ''
 as $function$
@@ -761,7 +720,6 @@ as $function$
                      and m.estado in ('pending','active') and m.acuerdo_at is not null))));
 $function$;
 
--- pista nueva: el acuerdo se vuelve a aceptar (menos quien la pone)
 create or replace function public.pc_pista_nueva()
 returns trigger language plpgsql security definer set search_path to ''
 as $function$
@@ -808,7 +766,6 @@ begin
 end;
 $function$;
 
--- ============ 10) Comentarios: los de todo el grupo ============
 create or replace function public.pc_comentar(p_id uuid, p_hoja text, p_linea integer, p_verso text, p_texto text,
                                               p_padre uuid default null, p_voz text default null,
                                               p_seg numeric default null, p_onda text default null)
@@ -842,7 +799,6 @@ begin
     update public.private_collab_comentarios set resuelto_at = null, resuelto_por = null where id = p_padre and resuelto_at is not null;
   end if;
   update public.private_collabs set comentarios_at = clock_timestamp() where id = p_id;
-  -- un solo aviso por persona mientras no lo haya leído; en una hoja oculta no se avisa a nadie
   if not exists (select 1 from jsonb_array_elements(c.ocultas) o where o->>'id' = p_hoja) then
     perform public.pc_notify(m.user_id, 'pc_comment', me, p_id, c.title) from public.private_collab_miembros m
      where m.collab_id = p_id and m.estado = 'active' and m.user_id <> me
@@ -865,7 +821,6 @@ begin
 end;
 $function$;
 
--- ============ 11) Permisos y avisos ============
 revoke execute on function public.pc_sumar(uuid, uuid), public.pc_invitar(uuid[], text, jsonb, jsonb, text), public.pc_my_invites(),
   public.pc_quitar(uuid, uuid), public.pc_hoja_ver(uuid, text, boolean), public.pc_hoja_quitar(uuid, text), public.pc_hoja_poner(uuid, text, jsonb, integer), public.pc_reparto(uuid, jsonb), public.pc_reparto_si(uuid, integer, boolean), public.pc_approve_publish(uuid, text) from public, anon;
 grant execute on function public.pc_sumar(uuid, uuid), public.pc_invitar(uuid[], text, jsonb, jsonb, text), public.pc_my_invites(),

@@ -1,6 +1,3 @@
-# Copias de las texturas grandes para pantallas de hasta 800 puntos de ancho (clase «pq» en <html>).
-# Cada una sale de su original a la medida a la que se enseña ahí, nunca menor: ni se estira ni pierde nitidez.
-# Uso: python3 herramientas/pequenas.py   (necesita Pillow; el nombre lleva una «p» antes de la versión)
 from PIL import Image,ImageFilter
 import numpy as np,os
 M=['cuero','esmeralda','grafito','marfil','medianoche','piano','terciopelo']
@@ -16,7 +13,6 @@ for n,t in T.items():
     if not os.path.exists(a):continue
     i=Image.open(a);i=i.convert('RGBA' if i.mode in('RGBA','LA','P') else 'RGB').resize(t,Image.LANCZOS)
     b=NOMBRE(a);q=78 if n.startswith(('nogal','corona','estucol','pizarral','call')) else 90
-    # el grano fino (estuco, pizarra, paño) es lo primero que se come la compresión: se sube la calidad hasta conservarlo
     while True:
         i.save(b,quality=q,alpha_quality=95,method=6)
         if i.mode=='RGBA' or q>=100 or grano(Image.open(b))>=.8*grano(i):break

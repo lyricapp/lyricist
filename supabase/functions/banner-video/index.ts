@@ -1,18 +1,3 @@
-// Lyricist · Edge Function banner-video
-// Vídeos que Lyricist anuncia en Explorar. Los archivos viven en el
-// contenedor privado de R2 (carpeta banners/), así que verlos no gasta el
-// tráfico de Supabase. La tabla banners_video no se puede leer ni escribir
-// desde la app: todo pasa por aquí.
-//
-// - "activos": pública. Los vídeos activos y en fecha, con enlaces firmados
-//   que no cambian en todo el día, para que el móvil los guarde en caché.
-// - "todos", "firmar", "crear", "guardar", "borrar": solo quien consta en
-//   app_admins o en anuncio_gestores, comprobado aquí con auth.getUser()
-//   (verify_jwt=false porque la clave publicable del visitante no es un JWT).
-//   Quien está en anuncio_gestores solo ve y toca lo suyo, y todo lo que
-//   envía o cambia queda pendiente hasta que se aprueba (anuncio_revisar).
-//
-// Formato único: MP4 (H.264), 2:1, hasta 30 segundos y 10 MB.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -53,7 +38,6 @@ async function signingKey(date: string): Promise<ArrayBuffer> {
 const uriEncode = (s: string) =>
   encodeURIComponent(s).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
 
-// URL firmada. Con fecha fija, la misma petición da siempre el mismo enlace.
 async function presign(method: string, key: string, expires: number, contentType?: string, size?: number, fijo?: Date, cache?: string): Promise<string> {
   const host = new URL(R2_ENDPOINT).host;
   const now = fijo ?? new Date();
@@ -84,7 +68,6 @@ async function presign(method: string, key: string, expires: number, contentType
   return `${R2_ENDPOINT}${canonicalUri}?${canonicalQs}&X-Amz-Signature=${sig}`;
 }
 
-// Petición firmada por cabecera, solo para uso interno.
 async function r2Fetch(method: string, key: string, query = "", body?: string, contentType?: string, extra?: Record<string, string>): Promise<Response> {
   const host = new URL(R2_ENDPOINT).host;
   const now = new Date();
@@ -134,7 +117,6 @@ async function borra(key: string): Promise<boolean> {
     return false;
   }
 }
-// Quita archivos que se subieron y nunca llegaron a guardarse.
 async function limpia() {
   try {
     const r = await r2Fetch("GET", "", "list-type=2&max-keys=1000&prefix=banners%2F");
@@ -148,7 +130,7 @@ async function limpia() {
       const t = m[1].match(/<LastModified>([^<]+)</);
       if (k && t && !vivos.has(k[2]) && Date.now() - Date.parse(t[1]) > 36e5) await borra(k[1]);
     }
-  } catch { /* la próxima vez */ }
+  } catch {  }
 }
 
 async function suyos(uid: string): Promise<number> {
@@ -156,7 +138,6 @@ async function suyos(uid: string): Promise<number> {
   return error ? MAX_SUYOS : count ?? 0;
 }
 const txt = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
-// Campos editables. null = algo no vale.
 function campos(b: Record<string, unknown>) {
   const titulo = txt(b.titulo, 120), boton = txt(b.boton, 40), destino = txt(b.destino, 500);
   if (!titulo) return null;
@@ -205,8 +186,6 @@ async function handle(req: Request): Promise<Response> {
     { global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } } });
   const { data: { user } } = await userClient.auth.getUser();
   if (!user) return json({ error: "unauthorized" }, 401);
-  // Con la sesión de quien llama: su política deja ver solo la fila propia, y
-  // la clave de servicio no tiene permiso de lectura en esta tabla.
   const { data: es, error: e0 } = await userClient.from("app_admins").select("user_id").eq("user_id", user.id).maybeSingle();
   if (e0) return json({ error: "db" }, 500);
   if (!es) {
@@ -247,15 +226,12 @@ async function handle(req: Request): Promise<Response> {
     const c = campos(b), s = Number(b.segundos);
     if (!c || !(s > 0.5 && s <= 31)) return json({ error: "bad_request" }, 400);
     if (!jefe && await suyos(user.id) >= MAX_SUYOS) return json({ error: "full5" }, 409);
-    // El enlace de subida sigue vivo unos minutos: lo de quien está designado
-    // se copia a un nombre que nunca lo tuvo, y eso es lo que se revisa y sale.
     const fin = jefe ? id : crypto.randomUUID();
     if (!jefe) {
       const copias = await Promise.all([[kv(id), kv(fin)], [kp(id), kp(fin)]].map(([de, a]) =>
         r2Fetch("PUT", a, "", undefined, undefined, { "x-amz-copy-source": `/${R2_BUCKET}/${de}` })));
       if (copias.some((x) => !x.ok)) return json({ error: "missing" }, 409);
     }
-    // El archivo tiene que estar de verdad, caber y ser un MP4.
     const r = await r2Fetch("GET", kv(fin), "", undefined, undefined, { range: "bytes=0-11" });
     const cab = r.ok ? new Uint8Array(await r.arrayBuffer()) : new Uint8Array();
     const total = Number((r.headers.get("content-range") ?? "").split("/")[1]);
@@ -278,7 +254,6 @@ async function handle(req: Request): Promise<Response> {
         .eq("id", id).eq("created_by", user.id).maybeSingle();
       if (e2) return json({ error: "db" }, 500);
       if (!v) return json({ error: "missing" }, 404);
-      // Pausar no necesita revisión; cambiar lo que se ve o a dónde lleva, sí.
       const igual = v.titulo === c.titulo && v.boton === c.boton && v.destino === c.destino &&
         (v.termina_at ? Date.parse(v.termina_at) : 0) === (c.termina_at ? Date.parse(c.termina_at) : 0);
       if (!igual) cambio = { ...c, estado: "pendiente", motivo: "" };
@@ -294,7 +269,7 @@ async function handle(req: Request): Promise<Response> {
     const { data, error } = await q.select("id");
     if (error) return json({ error: "db" }, 500);
     if (!data?.length) return json({ error: "missing" }, 404);
-    await Promise.all([borra(kv(id)), borra(kp(id))]); // si R2 falla, limpia() lo recoge después
+    await Promise.all([borra(kv(id)), borra(kp(id))]);
     return json({ ok: true });
   }
   return json({ error: "bad_request" }, 400);

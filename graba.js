@@ -1,6 +1,3 @@
-/* ===== Grabación y mezcla de la voz =====
-   Nivel del micrófono, entrada al ritmo del beat, retraso medido del móvil, ambientes y varias voces (Pro).
-   Todo ocurre en el dispositivo. La mezcla se hace en un solo sitio (tkMix): lo que se escucha es lo que se exporta. */
 "use strict";
 (()=>{
 const P={
@@ -35,21 +32,18 @@ const P={
  pro1:["Tu cuenta tiene todo lo de Pro.","Your account has everything in Pro.","你的账户拥有 Pro 的全部功能。","حسابك يضم كل مزايا برو.","Akunmu punya semua fitur Pro.","Ton compte a tout ce que Pro comprend."]};
 const x=(k,n)=>{const l=S.lang|0,q=P[k][l>=0&&l<6?l:0];return n==null?q:q.replace("{n}",n)};window.gbx=x;
 
-/* ---------- plan de la cuenta: lo decide el servidor (my_plan); aquí solo se recuerda para abrir sin esperar ---------- */
 const PK="lyricist-plan";let plan=null,planU=null;
 const uid=()=>typeof UID!=="undefined"&&UID&&!GUEST?UID:"";
 window.esPro=()=>{const u=uid();if(!u)return false;if(planU!==u){planU=u;try{const m=JSON.parse(localStorage.getItem(PK)||"{}");plan=m.u===u?m.p:null}catch(e){plan=null}planCarga()}return plan==="premium"};
 function planPon(p){const was=plan;plan=p;planU=uid();try{localStorage.setItem(PK,JSON.stringify({u:planU,p}))}catch(e){}
  try{if(window.__ev)__ev.EV.prem=p}catch(e){}
  if(was===p)return;
- /* el cambio se nota al momento en lo que haya en pantalla */
  try{if(TK.rec||TK.cd)return;if(V.modal==="takes"||V.modal==="maq"||V.modal==="tked"&&!TK.rec)modal();if(V.name==="artist"||V.name==="settings"){const y=scrollY;render();scrollTo(0,y)}if(window.comPinta)comPinta()}catch(e){}}
 window.planPon=planPon;
 async function planCarga(){const u=uid();if(!u||!window.lyricSB)return;try{const r=await lyricSB.rpc("my_plan");if(u===uid()&&!r.error&&typeof r.data==="string")planPon(r.data)}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&uid())planCarga()});
 window.planFila=()=>window.lgFounder&&lgFounder()?swR("plansw","",x("pro"),x("proD"),esPro()):"";
 
-/* ---------- retraso ---------- */
 window.tkLat=k=>k.ms!=null?k.ms:(k.lat||k.io||0);
 const CK="lyricist-retraso",cals=()=>{try{return JSON.parse(localStorage.getItem(CK)||"{}")}catch(e){return{}}};
 const clave=st=>{try{return(st.getAudioTracks()[0].label||"mic").slice(0,80)}catch(e){return"mic"}};
@@ -58,13 +52,10 @@ const calUlt=()=>{const c=cals();return c._u&&c[c._u]!=null?c[c._u]:null};
 window.gbIo=(st,cx)=>{const c=cals(),k=clave(st)+oido();if(c[k]!=null)return c[k];let il=0;try{il=st.getAudioTracks()[0].getSettings().latency||0}catch(e){}return Math.min(400,Math.round(((cx.baseLatency||0)+(cx.outputLatency||0)+il)*1000))};
 const esBt=(st,cx)=>/bluetooth|airpods|buds|hands-?free|headset \(|wh-\d|wf-\d/i.test(clave(st))||!!window.MIC&&MIC.bt()||(cx.outputLatency||0)>.14;
 
-/* ---------- clics ---------- */
 const tic=window.gbTic=(cx,t,a,v)=>{const o=cx.createOscillator(),g=cx.createGain();o.type="triangle";o.frequency.setValueAtTime(a?1760:1240,t);o.frequency.exponentialRampToValueAtTime(a?1100:820,t+.03);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.5,t+.0015);g.gain.exponentialRampToValueAtTime(.0008,t+.06);o.connect(g);g.connect(cx.destination);o.start(t);o.stop(t+.07);return o};
-/* cuenta de cuatro cómoda: un tempo doble o mitad cae en el mismo pulso */
 window.gbPulso=b=>{b=+b>0?+b:92;while(b>150)b/=2;while(b<62)b*=2;return 60/b};
 window.gbVivo=async cx=>{if(cx.state!=="running")await Promise.race([cx.resume().catch(()=>{}),tWait(1500)]);const c0=cx.currentTime;for(let i=0;i<60&&cx.currentTime===c0;i++)await tWait(10);return cx.state==="running"};
 
-/* ---------- nivel del micrófono: nunca puede estropear la grabación, así que todo va protegido ---------- */
 const G=window.GB={cx:null,own:null,an:null,s:null,raf:0,sat:false,bt:false,cal:"",tm:0,mon:[]};
 window.gbMide=(st,cx)=>{try{G.sat=false;G.bt=esBt(st,cx);G.s=cx.createMediaStreamSource(st);G.an=cx.createAnalyser();G.an.fftSize=2048;G.s.connect(G.an)}catch(e){G.an=null;return}
  const d=new Float32Array(2048);let v=0,h=0,ht=0,mx=0,mt=performance.now(),e="",sT=0,last=0;
@@ -75,12 +66,10 @@ window.gbMide=(st,cx)=>{try{G.sat=false;G.bt=esBt(st,cx);G.s=cx.createMediaStrea
  G.raf=requestAnimationFrame(f)};
 window.gbFin=()=>{cancelAnimationFrame(G.raf);clearInterval(G.tm);G.tm=0;try{G.s&&G.s.disconnect()}catch(e){}G.s=G.an=null;G.mon.forEach(s=>{try{s.stop()}catch(e){}});G.mon=[];if(G.own){const c=G.own;G.own=null;c.close().catch(()=>{})}};
 window.gbMotor=()=>{const C=window.AudioContext||window.webkitAudioContext;return G.own=new C()};
-/* metrónomo mientras se graba: los golpes se programan en el reloj del audio */
 window.gbMetro=(cx,t,p)=>{let n=0;const g=()=>{while(t<cx.currentTime+.3){tic(cx,t,n%4===0,.34);t+=p;n++}};g();G.tm=setInterval(g,80)};
 
-/* ---------- medir el retraso: se graba igual que una toma y se busca dónde caen los clics ---------- */
 const PAT=[0,.43,.98,1.37,2.02,2.51];
-window.gbBusca=(d,sr,off)=>{/* d: grabación; off: segundo de la grabación en el que se mandó el primer clic */
+window.gbBusca=(d,sr,off)=>{
  const H=Math.round(sr*.001),n=Math.floor(d.length/H),e=new Float32Array(n);let a=0,b=0;const k=Math.exp(-6.283*700/sr);
  for(let i=0;i<n;i++){let s=0;for(let j=0;j<H;j++){const v=d[i*H+j];b=k*(b+v-a);a=v;s+=b*b}e[i]=Math.sqrt(s/H)}
  const o=new Float32Array(n);for(let i=6;i<n;i++){let m=0;for(let j=2;j<7;j++)m+=e[i-j];o[i]=Math.max(0,e[i]-m/5*1.4)}
@@ -104,7 +93,6 @@ async function calibra(){
  }catch(e){G.cal="no"}
  cierra();if(V.modal==="takes")modal()}
 
-/* ---------- ambientes: salas propias, calculadas aquí (sin descargas). El mismo cálculo sirve para escuchar y para exportar ---------- */
 const AM={1:{rt:.28,pre:.003,hf:.5,er:[7,11,17,23],g:.5,w:.5},2:{rt:1,pre:.016,hf:.42,er:[13,21,34,47,61],g:.5,w:.9},3:{rt:2.3,pre:.034,hf:.36,er:[29,43,67,89,113],g:.46,w:1,eco:.2}};
 const IR=new Map();
 function sala(k,sr){const id=k+"|"+sr;if(IR.has(id))return IR.get(id);const a=AM[k],n=Math.ceil(sr*(a.rt*1.15+.05)),b=new AudioBuffer({numberOfChannels:2,length:n,sampleRate:sr});
@@ -114,14 +102,10 @@ function sala(k,sr){const id=k+"|"+sr;if(IR.has(id))return IR.get(id);const a=AM
   a.er.forEach((m,j)=>{const i=Math.round(sr*(m+(c?1.7*(j+1)%5:0))/1000);if(i<n)d[i]+=(j%2?-1:1)*(1.5-.22*j)*(c===j%2?1:.72)});
   const f=Math.min(n,Math.round(sr*.02));for(let i=0;i<f;i++)d[n-1-i]*=i/f}
  IR.set(id,b);return b}
-/* eco a tempo: corchea, corchea con puntillo o negra. Cada vuelta es más oscura y más floja, y salta de lado; no toca los graves */
 const EC=[0,.5,.75,1],EF=.36;
 window.ecoBus=(cx,k,bpm)=>{const T=gbPulso(bpm)*EC[k],i=cx.createGain(),hp=cx.createBiquadFilter(),lp=cx.createBiquadFilter(),d1=cx.createDelay(4),d2=cx.createDelay(4),fb=cx.createGain(),o=cx.createGain(),lado=(n,v)=>{if(!cx.createStereoPanner){n.connect(o);return}const p=cx.createStereoPanner();p.pan.value=v;n.connect(p);p.connect(o)};
  hp.type="highpass";hp.frequency.value=320;lp.type="lowpass";lp.frequency.value=3600;d1.delayTime.value=d2.delayTime.value=Math.min(3.9,T);fb.gain.value=EF;o.gain.value=.24;const g2=cx.createGain();g2.gain.value=EF;
  i.connect(hp);hp.connect(d1);d1.connect(lp);lado(lp,-.45);lp.connect(g2);g2.connect(d2);lado(d2,.45);d2.connect(fb);fb.connect(d1);return{in:i,out:o}};
-/* voz de teléfono y de megáfono. La misma cadena suena en vivo y sale en el archivo.
-   Teléfono: solo la banda de una llamada, con el nasal del auricular y una pizca de saturación.
-   Megáfono: la bocina resuena en dos puntos, el altavoz satura de verdad y la plaza devuelve un rebote corto. */
 const VX={1:{hp:380,lp:3100,pk:[[1500,1.1,5]],k:2.4,g:.52},2:{hp:520,lp:4300,pk:[[1050,2.2,8],[2500,2.6,7]],k:6,g:.27,eco:[.046,.24]}},VC={};
 window.vozFx=(cx,n)=>{const v=VX[n],i=cx.createGain(),o=cx.createGain();let p=i;const pon=q=>{p.connect(q);p=q},fi=(t,f,Q,g)=>{const b=cx.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=Q;if(g)b.gain.value=g;pon(b)};
  for(const Q of[-2.7,2.3])fi("highpass",v.hp,Q);for(const[f,Q,g]of v.pk)fi("peaking",f,Q,g);
@@ -132,28 +116,24 @@ window.rvCola=(mx,bpm)=>Math.max(mx.rv&&AM[mx.rv]?AM[mx.rv].rt*.9+.1:0,mx.ec?Mat
 window.rvBus=(cx,k,q,bpm)=>{const a=AM[k],i=cx.createGain(),hp=cx.createBiquadFilter(),dl=cx.createDelay(1),cv=cx.createConvolver(),lp=cx.createBiquadFilter(),o=cx.createGain();
  hp.type="highpass";hp.frequency.value=k===1?160:240;lp.type="lowpass";lp.frequency.value=k===3?7200:8800;dl.delayTime.value=a.pre;cv.buffer=sala(k,cx.sampleRate);
  i.connect(hp);hp.connect(dl);dl.connect(cv);cv.connect(lp);lp.connect(o);o.gain.value=a.g*Math.pow(Math.max(0,Math.min(1,q))*2,1.5)*1.25;
- if(a.eco){/* eco a tempo: corchea con puntillo, oscuro y corto */const e=cx.createDelay(2),fb=cx.createGain(),l2=cx.createBiquadFilter(),eg=cx.createGain();e.delayTime.value=gbPulso(bpm)*.75;fb.gain.value=.26;l2.type="lowpass";l2.frequency.value=3200;eg.gain.value=a.eco;hp.connect(e);e.connect(l2);l2.connect(fb);fb.connect(e);l2.connect(eg);eg.connect(o);eg.connect(dl)}
+ if(a.eco){const e=cx.createDelay(2),fb=cx.createGain(),l2=cx.createBiquadFilter(),eg=cx.createGain();e.delayTime.value=gbPulso(bpm)*.75;fb.gain.value=.26;l2.type="lowpass";l2.frequency.value=3200;eg.gain.value=a.eco;hp.connect(e);e.connect(l2);l2.connect(fb);fb.connect(e);l2.connect(eg);eg.connect(o);eg.connect(dl)}
  return{in:i,out:o}};
 const seg=(a,arr,c)=>`<div class="seg2">${arr.map(([v,l])=>`<button class="${String(v)===String(c)?"on":""}" aria-pressed="${String(v)===String(c)}" data-a="${a}" data-v="${v}">${l}</button>`).join("")}</div>`;
 window.rvFilas=()=>{const mx=MIX();return `<div class="mixr gbam"><span class="mut">${x("amb")}</span>${seg("mixrv",[0,1,2,3].map(i=>[i,x("a"+i)]),mx.rv)}</div><div class="mixr gbq${mx.rv?"":" no"}"><span class="mut">${x("amq")}</span><input type="range" min="5" max="100" value="${Math.round(mx.rq*100)}" data-gb="rq"${mx.rv?"":" disabled"} aria-label="${x("amb")}: ${x("amq")}"></div><div class="mixr gbam"><span class="mut">${x("ec")}</span>${seg("mixec",[0,1,2,3].map(i=>[i,x("ec"+i)]),mx.ec|0)}</div><div class="mixr gbam"><span class="mut">${x("vx")}</span>${seg("mixvx",[0,1,2].map(i=>[i,x("vx"+i)]),mx.vx|0)}</div>`};
 
-/* ---------- varias voces (Pro): las que se suman acompañan a la toma que se escucha, se graba o se exporta ---------- */
 const ROL=[[1,0],[.62,-.3],[.5,.55]];
 window.tkCapas=(k,beat)=>{if(!esPro())return[];const s=song();if(!s)return[];const R=(k&&k.rate)||(k?1:rate);return(s.takes||[]).filter(q=>q.mz&&q.off!=null&&(!k||q.id!==k.id)&&(!q.beat||q.beat===beat)&&Math.abs((q.rate||1)-R)<.001).slice(0,8)};
 window.tkVoz=k=>esPro()&&k.mz?{v:k.v==null?ROL[k.rol|0][0]:k.v,p:k.p==null?ROL[k.rol|0][1]:k.p}:{v:1,p:0};
 const DC=new Map();
 window.tkDec=async id=>{if(DC.has(id)){const b=DC.get(id);DC.delete(id);DC.set(id,b);return b}const o=await aget("take-"+id);if(!o||!o.ab)return null;const b=await decAudio(o.ab);DC.set(id,b);while(DC.size>4)DC.delete(DC.keys().next().value);return b};
-/* deja a mano una voz que aún no está guardada; sin audio, la suelta */
 window.tkPon=(id,b)=>{b?DC.set(id,b):DC.delete(id)};
 window.tkLado=(cx,n,p)=>{if(!p||!cx.createStereoPanner)return n;const s=cx.createStereoPanner();s.pan.value=p;n.connect(s);return s};
-/* al grabar se oyen las voces ya sumadas, cada una en su sitio */
 window.gbCapas=async()=>{const r=[];for(const q of tkCapas(null,curId)){const b=await tkDec(q.id);if(b)r.push({q,b})}return r};
 window.gbSuenan=(L,at)=>{for(const{q,b}of L){const s=ctx.createBufferSource(),g=ctx.createGain(),z=tkVoz(q),d=q.off/rate-tkLat(q)/1000-pos/rate;s.buffer=b;g.gain.value=z.v;s.connect(g);tkLado(ctx,g,z.p).connect(vgn);if(d>=0)s.start(at+d);else if(-d<b.duration)s.start(at,-d);G.mon.push(s)}};
 window.tkVozFila=k=>{if(!k.mz||!esPro())return"";const z=tkVoz(k);return `<div class="gbv">${seg("tkrol",[0,1,2].map(i=>[k.id+"|"+i,x("r"+i)]),k.id+"|"+(k.rol|0))}
  <label class="mixr"><span class="mut">${x("vol")}</span><input type="range" class="gbl" min="0" max="100" value="${Math.round(z.v*100)}" data-gb="v" data-id="${k.id}" aria-label="${x("vol")}"></label><label class="mixr"><span class="mut">${x("pan")}</span><input type="range" min="-100" max="100" value="${Math.round(z.p*100)}" data-gb="p" data-id="${k.id}" aria-label="${x("pan")}"></label></div>`};
 window.tkSuma=k=>k.off!=null&&esPro()?`<button class="pill${k.mz?" on":""}" aria-pressed="${!!k.mz}" data-a="tkmz" data-id="${k.id}">${ic(k.mz?"check":"plus")}${x("sum")}</button>`:"";
 
-/* ---------- panel de grabación ---------- */
 window.gbNivel=()=>`<div class="gbm" id="gbm" data-e="" aria-hidden="true"><i></i></div><p class="mut hn" id="gbt" role="status">${x("idle")}</p>`;
 window.gbOpc=()=>{const mx=MIX(),u=calUlt(),go=G.cal==="go";
  return (TK.wb?`<div class="gbc"><span class="sm1"><b>${x("cal")}</b><span class="mut" role="status">${go?x("calGo"):G.cal==="ok"?x("calN",u)+". "+x("calOk"):G.cal==="no"?x("calNo"):u!=null?x("calN",u):x("calD")}</span></span><button class="ib" data-a="gbcal" aria-label="${x("cal")}"${go||TK.rec||TK.cd?" disabled":""}>${ic("clock")}</button></div>${G.bt&&G.cal!=="ok"?`<p class="mut hn warn">${x("bt")}</p>`:""}${lpFila()}`
@@ -172,15 +152,12 @@ Object.assign(A,{
 document.addEventListener("input",e=>{const i=e.target,g=i.dataset&&i.dataset.gb;if(!g)return;if(g==="rq")MIX().rq=+i.value/100;else{const k=(song().takes||[]).find(q=>q.id===i.dataset.id);if(!k)return;let v=+i.value/100;if(g==="p"&&Math.abs(v)<.06)v=0;k[g]=v}});
 document.addEventListener("change",e=>{const g=e.target.dataset&&e.target.dataset.gb;if(!g)return;g==="rq"?save():touch();tkCambia()});
 
-/* ---------- escuchar una toma: siempre en el reproductor. Con el beat suena la misma mezcla que la maqueta ---------- */
 const MZ={au:null,url:"",key:"",job:0,tm:0,pk:null};
-/* un instante de silencio dentro del toque: el iPhone solo deja sonar después al elemento que ya se tocó */
 const SIL="data:audio/wav;base64,UklGRkQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==";
 const iconos=()=>{if(V.modal!=="takes")return;document.querySelectorAll('#modal [data-a="tplay"],#modal [data-a="tplayb"]').forEach(b=>{const w=b.dataset.a==="tplayb",y=TK.pid===b.dataset.id&&!!TK.pb===w,on=y&&TK.au&&!TK.au.paused&&!TK.busy;b.classList.toggle("on",!!y);const k=on?"pause":w?"wave":"play";if(b._k!==k){b._k=k;b.innerHTML=ic(k)}});
  document.querySelectorAll("#modal [data-tkp]").forEach(e=>e.hidden=!(TK.busy&&TK.pid===e.dataset.tkp))};
 window.tkIconos=iconos;
 const oye=au=>{["play","pause"].forEach(e=>au.addEventListener(e,()=>{if(TK.au===au)iconos()}));au.addEventListener("ended",()=>{if(TK.au===au&&!TK.busy){stopTake();iconos()}});
- /* con el panel ya cerrado, al pararla se suelta: el reproductor vuelve al beat */
  au.addEventListener("pause",()=>setTimeout(()=>{if(TK.au===au&&au.paused&&!TK.busy&&!V.modal){stopTake();iconos();if(XT===au)xEnd()}},60))};
 const clv=k=>JSON.stringify([k.id,tkLat(k),k.rate,k.off,MIX(),S.eq,k.beat,tnDe(k.beat||curId),esPro(),curId,tkVoz(k),k.off==null?0:tkCapas(k,k.beat||curId).map(q=>[q.id,tkLat(q),tkVoz(q)])]);
 const beatDe=k=>{if(k.off==null)return"";const b=[k.beat,curId].concat((song()||{}).beats||[]).find(b=>b&&S.lib.some(l=>l.id===b));return b||""};
@@ -203,7 +180,6 @@ window.takePlay=async(id,wb)=>{
  if(_audRecN>n0){try{msgOk(t("reupOk"))}catch(e){}}
  TK.url=URL.createObjectURL(new Blob([o.ab],{type:o.type||k.mime}));const au=new Audio(TK.url);mediaOwn(au,k.name);oye(au);dice(au,k);TK.au=au;TK.pid=id;TK.pb=false;
  try{await au.play()}catch(e){stopTake();msgErr(t("badfmt"),null,null,t("badfmtHint"))}iconos()};
-/* cambia el filtro, el ambiente, el balance o una voz mientras suena: se rehace y sigue por donde iba */
 window.tkCambia=()=>{clearTimeout(MZ.tm);if(V.modal==="maq"){window.mqRehaz&&mqRehaz();return}if(!TK.pb||!TK.au)return;MZ.tm=setTimeout(async()=>{const au=TK.au,k=(((song()||{}).takes)||[]).find(q=>q.id===TK.pid);if(!k||!TK.pb||TK.busy)return;const j=++MZ.job;
  try{if(!await mezcla(k,j)||TK.au!==au)return;const p=au.currentTime,on=!au.paused;au._pk=MZ.pk;au.src=MZ.url;au.currentTime=p;if(on)await au.play()}catch(e){}},260)};
 window.tkCalla=()=>{MZ.job++;TK.busy=false;clearTimeout(MZ.tm)};

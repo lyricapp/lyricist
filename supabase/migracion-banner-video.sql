@@ -1,5 +1,3 @@
--- Lyricist · Vídeos anunciados en Explorar. Solo los toca la función banner-video;
--- la app no puede leer ni escribir esta tabla directamente.
 begin;
 create table public.banners_video (
   id uuid primary key,

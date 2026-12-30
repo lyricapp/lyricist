@@ -1,5 +1,3 @@
-/* Tono de pantalla: cuatro niveles que se ven al momento en toda la app. Una web no puede saber si el móvil está en modo
-   «Intenso» o «Natural»: en un Samsung se empieza ya suavizado, se pregunta y decide la persona. */
 (function(){
 "use strict";
 if(typeof document==="undefined"||!window.TONO||!/Android/i.test(navigator.userAgent||""))return;
@@ -17,17 +15,14 @@ window.tonoCard=()=>`<div class="card"><b>${x("t")}</b><div class="fsr tnr" role
 let q=0;
 A.tono=(id,v)=>{v=+v;if(!(v in TONO.N))return;try{localStorage.setItem(K,String(v))}catch(e){}pon(v)};
 const pon=v=>{const de=TONO.v;TONO.v=v;
-  /* pasa de un tono a otro sin salto */
   clearTimeout(q);if(!RMQ.matches){R.style.filter=TONO.css(de)||"saturate(1) hue-rotate(0deg)";void R.offsetHeight;R.style.transition="filter .4s ease"}
   R.style.filter=TONO.css(v)||(RMQ.matches?"":"saturate(1) hue-rotate(0deg)");
   q=setTimeout(()=>{R.style.transition="";R.style.filter=TONO.css(v)},RMQ.matches?0:460);
   try{const c=getComputedStyle(R).getPropertyValue("--stb").trim();if(c)stbMeta(c)}catch(e){}
   document.querySelectorAll('[data-a="tono"]').forEach(b=>{const on=+b.dataset.v===v;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)})};
 A.tonover=()=>{V.sset="disp";A.tab(null,"settings");V.sset="disp";render();setTimeout(()=>{const e=document.querySelector(".tnr");e&&e.scrollIntoView({block:"center",behavior:RMQ.matches?"auto":"smooth"})},350)};
-/* En un Samsung se pregunta al rato de estar dentro; si no se elige nada, vuelve a los 30 días */
 const samsung=async()=>{const u=navigator.userAgent;if(/SamsungBrowser|\bSM-[A-Z]\d/i.test(u))return true;
   try{const h=await navigator.userAgentData.getHighEntropyValues(["model"]);return/^(SM-|Galaxy)/i.test(h.model||"")}catch(e){return false}};
-/* Chrome no dice el modelo hasta que se le pregunta: se apunta para que la próxima vez salga suavizado desde el primer instante */
 if(!TONO.sam)samsung().then(s=>{if(!s)return;TONO.sam=true;try{localStorage.setItem("lyricist-sam","1");if(localStorage.getItem(K)===null)pon(2)}catch(e){}});
 window.tonoPide=async()=>{try{if(localStorage.getItem(K)!==null||Date.now()-(+localStorage.getItem(KP)||0)<30*864e5||!await samsung())return false;
   if(V.modal||V.name!=="home"||document.hidden||/^(TEXTAREA|INPUT)$/.test((document.activeElement||{}).tagName||"")||GUEST)return false;

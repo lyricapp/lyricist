@@ -1,4 +1,3 @@
--- Deshace migracion-servidor-manda.sql. Se pierden los días anotados y los metales calculados; nada más.
 begin;
 do $$ declare t text; begin
   foreach t in array array['beats','chains','chain_verses','opinion_notes','word_bars','beat_favs','beat_uses','duel_votes','duel_bars','collections','collabs','opinion_requests','reports','feedback','client_errors','user_blocks','songs','public_songs','profiles'] loop

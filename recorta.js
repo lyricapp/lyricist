@@ -1,5 +1,3 @@
-/* Prepara en el propio móvil el vídeo de un anuncio que no viene listo: lo abre venga como venga, deja elegir el trozo y el encuadre
-   y lo convierte en MP4 H.264 de 1440 × 720. Solo se descarga cuando hace falta. No se sube nada hasta publicar. */
 import {Input,Output,Conversion,ALL_FORMATS,BlobSource,Mp4OutputFormat,BufferTarget,CanvasSink,canEncodeAudio,canEncodeVideo,aac} from "./mb.js";
 export async function abre(f,F){
  const inp=new Input({source:new BlobSource(f),formats:ALL_FORMATS}),v=await inp.getPrimaryVideoTrack().catch(()=>null);
@@ -13,7 +11,6 @@ export async function abre(f,F){
  const chico=new CanvasSink(v,{width:Math.round(96*Math.min(1,w/h)),height:Math.round(96*Math.min(1,w/h)*h/w),fit:"fill",poolSize:0});
  let vivo=null;
  return {dur,w,h,cod:({avc:"H.264",hevc:"HEVC",vp9:"VP9",vp8:"VP8",av1:"AV1"})[v.codec]||String(v.codec).toUpperCase(),mueveX:w-cw>4,mueveY:h-ch>4,
-  /* fotogramas para la franja, según van saliendo */
   async tira(n,pon){let i=0;for await(const c of chico.canvasesAtTimestamps(Array.from({length:n},(_,k)=>t0+dur*(k+.5)/n))){if(c&&pon(c.canvas,i)===false)return;i++}},
   async cuadro(s){const e=Math.min(1,960/w),k=new CanvasSink(v,{width:par(w*e),height:par(h*e),fit:"fill"}),c=await k.getCanvas(t0+Math.min(s,dur-.05));return c&&c.canvas},
   para(){vivo&&vivo.cancel().catch(()=>{})},

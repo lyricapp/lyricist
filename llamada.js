@@ -1,6 +1,3 @@
-/* Llamadas de voz dentro de una colaboración (empezarlas es de Pro; el servidor manda: pc_llamada_entrar).
-   La voz va cifrada de móvil a móvil; el canal en directo solo sirve para ponerse de acuerdo. Mientras se habla:
-   cada persona ve en qué verso está la otra, lo escrito llega al momento y el audio compartido suena a la vez para todas. */
 (function(){
 "use strict";
 if(typeof PC==="undefined"||typeof document==="undefined")return;
@@ -67,8 +64,7 @@ const hms=t=>{t=Math.max(0,Math.floor(t/1000));const h=Math.floor(t/3600),m=Math
 const nuevoSid=()=>[...crypto.getRandomValues(new Uint8Array(10))].map(b=>b.toString(16).padStart(2,"0")).join("");
 const rpc=async(n,a)=>{const r=await pcCli().rpc(n,a);if(r.error)throw r.error;return r.data};
 
-/* ---------- la llamada en curso ---------- */
-let K=null;const VIVA={};                                  /* VIVA[id]: lo que dice el servidor de cada canción */
+let K=null;const VIVA={};
 const can=()=>K&&(K.dir||PC.get(K.id)),enSitio=()=>K&&V.name==="song"&&V.id===K.id;
 const gente=()=>K?[...K.P.values()]:[],unida=p=>p.c&&/connected|completed/.test(p.c.iceConnectionState);
 function manda(k,d,a){if(!K||!K.listo)return;try{K.ch.send({type:"broadcast",event:"s",payload:Object.assign({k,de:K.sid,u:UID,a:a||""},d)})}catch(e){}}
@@ -78,7 +74,6 @@ async function redes(){const base=[{urls:"stun:stun.cloudflare.com:3478"}];
  try{const r=await Promise.race([pcCli().functions.invoke("llamada-red",{body:{}}),new Promise((_,n)=>setTimeout(()=>n(0),4000))]);
   if(r&&!r.error&&r.data&&Array.isArray(r.data.iceServers)&&r.data.iceServers.length)return r.data.iceServers}catch(e){}
  return base}
-/* la voz de una llamada pide lo contrario que una toma: sin eco, sin ruido y con el volumen parejo */
 const pideMic=()=>navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});
 async function ponMic(){const k=K,st=await pideMic();if(K!==k||k.graba){st.getTracks().forEach(t=>t.stop());return false}
  if(k.mic)k.mic.getTracks().forEach(t=>t.stop());k.mic=st;const t=st.getAudioTracks()[0];t.enabled=!k.mudo;t.onended=()=>{if(K===k&&!k.graba&&k.mic===st)setTimeout(()=>{if(K===k&&!k.graba)ponMic().catch(()=>{})},600)};
@@ -86,11 +81,10 @@ async function ponMic(){const k=K,st=await pideMic();if(K!==k||k.graba){st.getTr
 function oyeme(){try{const C=window.AudioContext||window.webkitAudioContext;if(!K.cx)K.cx=new C();K.cx.resume().catch(()=>{});if(K.fu)K.fu.disconnect();K.fu=K.cx.createMediaStreamSource(K.mic);K.an=K.an||Object.assign(K.cx.createAnalyser(),{fftSize:512});K.fu.connect(K.an)}catch(e){}}
 
 function persona(sid,u){let p=K.P.get(sid);if(p)return p;
- for(const q of [...K.P.values()])if(q.u===u)suelta(q);                /* ha vuelto a entrar: fuera lo anterior */
+ for(const q of [...K.P.values()])if(q.u===u)suelta(q);
  p={sid,u,cola:[],sale:[],t:performance.now(),n:0};K.P.set(sid,p);
  const c=p.c=new RTCPeerConnection({iceServers:K.ice}),au=p.au=new Audio();au.autoplay=true;au.setAttribute("playsinline","");au.muted=!!K.graba;
  const t=K.mic&&K.mic.getAudioTracks()[0];
- /* el hueco del vídeo se acuerda desde el principio: encender la cámara no corta la voz ni renegocia nada */
  if(sid>K.sid){p.tx=c.addTransceiver(t||"audio",{direction:"sendrecv"}).sender;p.vx=c.addTransceiver("video",{direction:"sendrecv"}).sender;camaraA(p)}
  c.ontrack=e=>{if(e.track.kind==="video"){p.vs=new MediaStream([e.track]);ventana();return}au.srcObject=e.streams[0]||new MediaStream([e.track]);au.play().catch(()=>{K&&(K.toca=1)});pinta()};
  c.onicecandidate=e=>{if(!e.candidate)return;p.sale.push(e.candidate.toJSON());if(!p.ts)p.ts=setTimeout(()=>{p.ts=0;const v=p.sale.splice(0);if(K&&K.P.get(sid)===p)manda("ice",{c:v},sid)},150)};
@@ -99,15 +93,12 @@ function persona(sid,u){let p=K.P.get(sid);if(p)return p;
   else if(s==="failed")otraVez(p);else if(s==="disconnected"&&!p.tr)p.tr=setTimeout(()=>{p.tr=0;if(!unida(p))otraVez(p)},4000);
   pinta()};
  return p}
-/* solo una de las dos partes propone (la de identificador menor): así nunca se cruzan dos propuestas */
 const propone=p=>K.sid<p.sid;
 async function ofrece(p,otra){try{if(p.of)return;p.of=1;const o=await p.c.createOffer(otra?{iceRestart:true}:{});await p.c.setLocalDescription(o);manda("sdp",{d:{type:o.type,sdp:o.sdp}},p.sid)}catch(e){}finally{p.of=0}}
 function otraVez(p){if(p.tr||!K||K.P.get(p.sid)!==p)return;p.tr=setTimeout(()=>{p.tr=0;if(!K||K.P.get(p.sid)!==p||unida(p))return;p.n++;if(propone(p))ofrece(p,true);else manda("otra",{},p.sid);otraVez(p)},Math.min(8000,p.n*2000))}
 function suelta(p){if(!K||K.P.get(p.sid)!==p)return;K.P.delete(p.sid);clearTimeout(p.tr);clearTimeout(p.ts);try{p.c.oniceconnectionstatechange=null;p.c.close()}catch(e){}p.au.pause();p.au.srcObject=null;verso();ventana();caudal();pinta();
- /* de persona a persona: si no queda nadie al otro lado, se acaba sola (con margen por si solo está volviendo) */
  const k=K;if(k.dir&&p.ya&&!k.P.size)setTimeout(()=>{if(K===k&&!k.P.size)cuelga("aca")},1200)}
 
-/* quién está dentro lo dice el servidor: a quien no figura no se le habla */
 async function sigue(){const k=K;if(!k||k.lat)return k&&k.lat;const t=performance.now();
  return k.lat=(async()=>{try{const L0=await rpc(k.dir?"ll_sigue":"pc_llamada_sigue",{p_id:k.id,p_sid:k.sid});if(K!==k)return;if(!Array.isArray(L0))return;
    if(!L0.length){const v=k.dir?null:await rpc("pc_llamada",{p_id:k.id}).catch(()=>null);if(K===k)cuelga(v&&v.gente&&v.gente.includes(UID)?"otr":"aca",true);return}
@@ -133,11 +124,9 @@ async function llega(m){if(K&&K.dir&&m&&m.k==="no"){const n=K.dir._pc.gente.find
  if(m.k==="cambio"){if(K.dir)return;clearTimeout(K.tm);K.tm=setTimeout(()=>PC.mira(),120);return}
  if(m.k==="pista")pistaLlega(p,m)}
 
-/* de persona a persona no hay canción: la llamada lleva su propia lista de gente, con la misma forma que una colaboración */
 const deDir=()=>({id:"",title:"",_pc:{status:"active",yo:"o",gente:[{uid:UID,letra:"o",estado:"active",p:S.artist||{}}]}});
 const ponGente=(d,L0)=>(L0||[]).forEach(g=>{if(!g||g.u===UID)return;const p={name:g.name||"",handle:g.handle||"",photo:g.photo||"",account_type:g.account_type},v=d._pc.gente.find(q=>q.uid===g.u);if(v){v.p=p;if(g.e!=="fuera")v.fuera=0;return}d._pc.gente.push({uid:g.u,estado:"active",p,letra:"gabcdefhijklmnpq"[d._pc.gente.length-1]||"q"})});
 async function conoce(k){if(k.cn)return k.cn;return k.cn=rpc("ll_personas",{p_id:k.id}).then(v=>{if(K===k){ponGente(k.dir,v);pinta()}},()=>{}).then(()=>{k.cn=null})}
-/* o: {a} para llamar a una persona; {id} para contestar o entrar con invitación */
 async function entra(id,o){
  if(K&&K.id===id&&id||A._ll)return;const s=o?null:PC.get(id);if(!s&&!o)return;if(!puede()){msgErr(micTx("api"));return}
  if(K)cuelga();A._ll=1;
@@ -166,16 +155,13 @@ function cuelga(m,sinPedir){const k=K;if(!k)return;manda("adios",{});clearInterv
  if(k.dentro)rpc(k.dir?"ll_salir":"pc_llamada_salir",{p_id:k.id,p_sid:k.sid}).catch(()=>{}).then(()=>k.dir||mira(s));delete VIVA[k.id];
  verso();ventana();pinta();if(m)msg(x(m))}
 
-/* ---------- cámara: siempre empieza apagada; el vídeo va en una ventana que flota y se puede mover ---------- */
 const camaraA=p=>{if(K&&K.cam&&p.vx)p.vx.replaceTrack(K.cam.getVideoTracks()[0]).then(()=>caudal()).catch(()=>{})};
-/* cuantas más personas, menos datos por cada una: la voz va primero */
 function caudal(){if(!K||!K.cam)return;const n=gente().length,[b,e]=n<2?[W.g?25e5:12e5,W.g?1:1.5]:n<4?[35e4,3]:[15e4,4];gente().forEach(p=>{if(!p.vx||!p.vx.track)return;try{const q=p.vx.getParameters();if(!q.encodings||!q.encodings.length)return;q.encodings[0].maxBitrate=b;q.encodings[0].scaleResolutionDownBy=e;p.vx.setParameters(q).catch(()=>{})}catch(e){}})}
 async function camara(on,cara){const k=K;if(!k||k.cz)return;k.cz=1;try{if(k.cam){k.cam.getTracks().forEach(t=>{t.onended=null;t.stop()});k.cam=null}
   if(on){const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:cara||k.fc||"user",width:{ideal:1280},height:{ideal:720},frameRate:{ideal:24,max:30}}});if(K!==k){st.getTracks().forEach(t=>t.stop());return}k.fc=cara||k.fc||"user";k.cam=st;st.getVideoTracks()[0].onended=()=>{if(K===k&&k.cam===st)camara(false)};gente().forEach(camaraA)}
   else gente().forEach(p=>p.vx&&p.vx.replaceTrack(null).catch(()=>{}))}
  catch(e){if(K===k){gente().forEach(p=>p.vx&&p.vx.replaceTrack(null).catch(()=>{}));msgErr(x("cno"))}}finally{k.cz=0;if(K===k){estado();pinta();ventana()}}}
 let W={d:1,y:null,g:false};
-/* la tarjeta es una pieza maciza: al arrastrarla, o al inclinar el móvil si «Movimiento 3D» está puesto, gira y la luz le cruza el cristal */
 window.llGiro=(a,b)=>{const c=document.querySelector("#llw .llwc");if(!c)return;const q=Math.abs(a)+Math.abs(b)<.012;c.style.transform=q?"":`perspective(620px) rotateX(${(-b*9).toFixed(2)}deg) rotateY(${(a*12).toFixed(2)}deg)`;c.firstChild.style.transform=q?"":`translate(${(a*46).toFixed(1)}%,${(b*30).toFixed(1)}%)`};
 function ventana(){let e=document.getElementById("llw");const s=can(),G=K?gente().filter(p=>p.cam&&p.vs):[];if(!s||!G.length&&!K.cam){if(e){e.classList.remove("ve");e.querySelectorAll("video").forEach(v=>v.srcObject=null);e.id="";setTimeout(()=>e.remove(),260)}return}
  if(!e){e=document.createElement("div");e.id="llw";e.innerHTML=`<div class="llwc"><i class="llwl" aria-hidden="true"></i><div class="llwg"></div><div class="llwb"><button class="ib" data-a="llgran"></button><button class="ib" data-a="llgira"></button></div></div>`;document.body.appendChild(e);arrastra(e);requestAnimationFrame(()=>e.classList.add("ve"))}
@@ -183,7 +169,6 @@ function ventana(){let e=document.getElementById("llw");const s=can(),G=K?gente(
  [...g.children].forEach(c=>{if(!z.some(q=>q.k===c.dataset.k)){c.firstChild.srcObject=null;c.remove()}});
  z.forEach(q=>{let c=[...g.children].find(c=>c.dataset.k===q.k);if(!c){c=document.createElement("figure");c.dataset.k=q.k;c.innerHTML='<video playsinline muted autoplay></video><figcaption dir="auto"></figcaption>'}g.appendChild(c);const v=c.firstChild;v.muted=true;if(v.srcObject!==q.st){v.srcObject=q.st;v.play().catch(()=>{})}c.className=q.yo?"yo"+(K.fc==="user"?" es":""):"";const f=c.lastChild;if(f.textContent!==q.n)f.textContent=q.n});
  e.dataset.n=G.length>1?"m":"1";e.classList.toggle("dos",G.length===1&&!!K.cam);e.classList.toggle("gr",W.g);const[b1,b2]=e.querySelectorAll(".llwb button");b1.innerHTML=GRA;b1.setAttribute("aria-label",x("gra2"));b1.setAttribute("aria-pressed",W.g);b2.innerHTML=GIR;b2.setAttribute("aria-label",x("gir"));b2.hidden=!K.cam;coloca(e)}
-/* se queda pegada a un lado, siempre entera y sin tapar el menú ni el reproductor */
 function limites(e){const t=document.getElementById("lls"),B=[t,document.getElementById("player"),document.getElementById("bar"),document.querySelector(".hnt"),document.querySelector(".tipf")].map(q=>{if(!q||q.hidden)return innerHeight;const r=q.getBoundingClientRect(),c=getComputedStyle(q);return r.height&&c.visibility!=="hidden"&&+c.opacity>.05&&r.top<innerHeight&&r.top>innerHeight*.3?r.top:innerHeight});let a=Math.max(8,parseFloat(getComputedStyle(e).getPropertyValue("--sat"))||0)+56,z=document.querySelector(".bt>.pcbar.llb"),zb=z?z.getBoundingClientRect().bottom+8:0;if(zb<innerHeight*.5)a=Math.max(a,zb);return[a,Math.max(a,Math.min(...B)-e.offsetHeight-8)]}
 function coloca(e){if(e._m)return;const[a,b]=limites(e),y=Math.min(b,Math.max(a,W.y==null?b:W.y)),X0=W.d?innerWidth-e.offsetWidth-12:12;e.style.transform=`translate(${X0}px,${Math.round(y)}px)`}
 function arrastra(e){let o=null,ux=0,uy=0,gx=0,gy=0,raf=0;const c=e.firstChild,gira=()=>{raf=0;gx+=(ux-gx)*.18;gy+=(uy-gy)*.18;ux*=.86;uy*=.86;llGiro(gx,gy);if(o||Math.abs(gx)+Math.abs(gy)>.01)raf=requestAnimationFrame(gira);else llGiro(0,0)};e.addEventListener("pointerdown",v=>{if(v.target.closest("button"))return;const r=e.getBoundingClientRect();o={x:v.clientX-r.left,y:v.clientY-r.top};e._m=1;e.classList.add("mv");try{e.setPointerCapture(v.pointerId)}catch(q){}});
@@ -191,13 +176,11 @@ function arrastra(e){let o=null,ux=0,uy=0,gx=0,gy=0,raf=0;const c=e.firstChild,g
  ["pointerup","pointercancel"].forEach(n=>e.addEventListener(n,()=>{if(!o)return;o=null;e._m=0;e.classList.remove("mv");coloca(e)}))}
 addEventListener("resize",()=>{const e=document.getElementById("llw");e&&coloca(e)});
 
-/* ---------- la pantalla no se apaga mientras se habla ---------- */
 async function despierta(){const k=K;if(!k||!navigator.wakeLock||document.hidden)return;try{const w=await navigator.wakeLock.request("screen");if(K===k)k.wl=w;else w.release()}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(!K||document.hidden)return;despierta();sigue();gente().forEach(p=>{p.au.play().catch(()=>{});if(!unida(p))otraVez(p)});const t=K.mic&&K.mic.getAudioTracks()[0];if(!K.graba&&(!t||t.readyState==="ended"))ponMic().catch(()=>{})});
 document.addEventListener("pointerup",()=>{if(!K||!K.toca)return;K.toca=0;gente().forEach(p=>p.au.play().catch(()=>{K&&(K.toca=1)}))},true);
 addEventListener("pagehide",()=>{if(K)cuelga()});
 
-/* ---------- grabar una toma o una nota: la llamada calla y luego vuelve sola ---------- */
 const mic0=window.micStream;
 if(mic0)window.micStream=async function(){const k=K;if(!k)return mic0.apply(this,arguments);
  k.graba=(k.graba||0)+1;gente().forEach(p=>{p.au.muted=true;p.tx&&p.tx.replaceTrack(null).catch(()=>{})});if(k.mic){k.mic.getTracks().forEach(t=>{t.onended=null;t.stop()});k.mic=null}estado();pinta();
@@ -205,7 +188,6 @@ if(mic0)window.micStream=async function(){const k=K;if(!k)return mic0.apply(this
  let st;try{st=await mic0.apply(this,arguments)}catch(e){vuelve();throw e}
  const iv=setInterval(()=>{if(st.getTracks().every(t=>t.readyState==="ended")){clearInterval(iv);vuelve()}},300);return st};
 
-/* ---------- en qué verso está cada persona ---------- */
 function linea(){if(!K||K.tl)return;K.tl=setTimeout(()=>{if(!K)return;K.tl=0;let o=null;const s=enSitio()&&song(),h=s&&sheet(),ta=document.getElementById("ta");
   if(h&&!h.oc&&ta){let i=-1;if(document.activeElement===ta){const e=edSel();if(e)i=ta.textContent.slice(0,e[0]).split("\n").length-1}else if(V.cmT&&V.cmT.h===h.id)i=V.cmT.i;else if(K.li&&K.li.h===h.id&&!pcEsc(s))i=K.li.i;
    const l=i>=0&&ta.textContent.split("\n")[i];if(l&&l.trim())o={h:h.id,i,v:l.trim().slice(0,120)}}
@@ -220,11 +202,9 @@ function verso(){const ta=document.getElementById("ta"),z=ta&&ta.parentElement;l
  [...c.children].forEach(e=>{if(!P.some(p=>p.sid===e.dataset.s)){e.classList.remove("on");if(!K||!K.P.has(e.dataset.s))setTimeout(()=>e.remove(),400)}});
  P.forEach(p=>{let e=[...c.children].find(q=>q.dataset.s===p.sid);if(!e){e=document.createElement("i");e.dataset.s=p.sid;c.appendChild(e)}e.style.cssText=`--q:${p.q};width:${(p.r-p.l+20).toFixed(1)}px;height:${(p.b-p.y+4).toFixed(1)}px;transform:translate(${(p.l-10).toFixed(1)}px,${(p.y-1).toFixed(1)}px)`;requestAnimationFrame(()=>e.classList.add("on"))})}
 const cu0=window.comUI;window.comUI=function(){const r=cu0&&cu0.apply(this,arguments);if(K)try{verso()}catch(e){}return r};
-/* lo guardado se anuncia: la otra persona lo ve al momento y no a los diez segundos */
 const di0=PC._dice;PC._dice=function(s){if(K&&!K.dir&&s&&s.id===K.id)manda("cambio",{});return di0.apply(this,arguments)};
 const rp0=window.pcRpc;window.pcRpc=async function(n){const r=await rp0.apply(this,arguments);if(K&&!K.dir&&/^pc_(comentar|com_|proponer|idea_|encarg|hoja_)/.test(n))manda("cambio",{});return r};
 
-/* ---------- escuchar juntos el audio compartido: suena en el reproductor de cada persona ---------- */
 const enC=()=>K&&pcAudio&&pcAudioId===K.id;
 function pistaDi(a){if(!enC())return;manda("pista",{p:!pcAudio.paused,t:pcAudio.currentTime,r:pcAudioPath},a)}
 const pe0=window.pcEnsure;window.pcEnsure=async function(){const a=await pe0.apply(this,arguments);if(a&&!a._ll){a._ll=1;["play","pause","seeked"].forEach(e=>a.addEventListener(e,()=>{if(!K||a!==pcAudio||pcAudioId!==K.id||performance.now()<(K.rem||0))return;K.pi={mia:!a.paused};clearTimeout(K.tp);K.tp=setTimeout(()=>pistaDi(),60)}))}return a};
@@ -238,7 +218,6 @@ async function pistaLlega(p,m){const k=K,s=can(),t0=performance.now();if(!s||!s.
   if(a.paused){try{if(typeof playing!=="undefined"&&playing)pause()}catch(e){}a.volume=1;await a.play();if(Math.abs(a.currentTime-en())>.12)a.currentTime=en()}}
  catch(e){}finally{if(K===k)K.rem=performance.now()+700}}
 
-/* ---------- lo que se ve ---------- */
 const letra=(s,u)=>((s._pc.gente||[]).find(m=>m.uid===u)||{}).letra;
 const quien=(s,u)=>u===UID?S.artist||{}:pcDeUid(s,u);
 const cara=(s,u,c,sid)=>{const p=quien(s,u);return`<i class="llc${c||""}"${sid?` data-s="${sid}"`:""} style="--q:${pcColor(s,letra(s,u))}">${avIn(pcOkPh(p.photo)?p.photo:"",p.name||p.handle||"",ic("user"))}</i>`};
@@ -256,7 +235,6 @@ window.pcBar=s=>{
 function pinta(){const s=V.name==="song"&&V.id&&PC.get(V.id),y=document.querySelector(".bt>.pcbar");
  if(s&&y&&!(y.contains(document.activeElement)&&y.querySelector("input"))){const q=y.querySelector("[data-pcsv]"),n=q?q.textContent:"",a=document.activeElement&&y.contains(document.activeElement)&&document.activeElement.dataset.a,h=pcBar(s);if(y._h!==h){y.outerHTML=h;const z=document.querySelector(".bt>.pcbar");z._h=h;if(n&&!/llb/.test(h))pcSv(s.id,n);if(a){const b=z.querySelector(`[data-a="${a}"]`);b&&b.focus({preventScroll:true})}pcPlayerPaint()}}
  tira()}
-/* fuera de la canción: una línea sobre el menú, con lo justo para seguir hablando */
 let ro=null;
 function tira(){let e=document.getElementById("lls");const s=K&&!enSitio()&&can();const tt=document.getElementById("toast");if(!s){if(e){e.remove();if(ro)ro.disconnect();if(tt)tt.style.marginBottom=""}return}
  const h=`<button class="llir" data-a="llir" aria-label="${esc(x(K.dir?"per":"ir"))}">${caras(s)}<span class="sm1"><b dir="auto">${esc(K.dir?nombres(s):s.title||t("untitled"))}</b><span class="mut llt" role="status">${esc(texto(s))}</span></span></button><span class="llac">${botones(s,1)}</span>`;
@@ -264,16 +242,13 @@ function tira(){let e=document.getElementById("lls");const s=K&&!enSitio()&&can(
  const k=h.replace(/<span class="mut llt".*?<\/span>/,"");if(e._h!==k){e._h=k;e.innerHTML=h}situa()}
 function situa(){const e=document.getElementById("lls");if(!e)return;const H=innerHeight,y=[document.getElementById("player"),document.getElementById("bar"),document.querySelector(".tipf")].map(q=>{if(!q||q.hidden)return H;const r=q.getBoundingClientRect(),c=getComputedStyle(q);return r.height&&c.visibility!=="hidden"&&+c.opacity>.05&&r.top<H?r.top:H}),b=Math.round(H-Math.min(...y))+8;if(e._b!==b){e._b=b;e.style.bottom=b+"px"}}
 const st0=situa;situa=function(){st0();const w=document.getElementById("llw");w&&coloca(w)};
-/* quien habla se ilumina; el reloj avanza sin rehacer nada */
 let D=null,seg=0;
 function tic(){if(!K)return;const s=can();if(!s){cuelga("aca");return}if(document.hidden)return;
  gente().forEach(p=>{let n=0;try{const r=p.c.getReceivers()[0],q=r&&r.getSynchronizationSources&&r.getSynchronizationSources()[0];n=q&&q.audioLevel||0}catch(e){}const h=!p.mudo&&n>.012;p.ha=h?performance.now():p.ha||0;document.querySelectorAll(`.llc[data-s="${p.sid}"]`).forEach(e=>e.classList.toggle("ha",performance.now()-p.ha<450))});
  if(K.an&&!K.mudo&&!K.graba){D=D||new Uint8Array(512);K.an.getByteTimeDomainData(D);let m=0;for(const v of D)m=Math.max(m,Math.abs(v-128));if(m>6)K.ha=performance.now()}
  document.querySelectorAll(".llm").forEach(b=>b.classList.toggle("ha",!K.mudo&&!K.graba&&performance.now()-(K.ha||0)<450));
- /* mientras alguien habla, el audio compartido baja; al callar, vuelve */
  if(enC()&&!pcAudio.paused){const o=gente().some(p=>performance.now()-(p.ha||0)<900)||performance.now()-(K.ha||0)<900,v=pcAudio.volume,q=o?.35:1;if(Math.abs(v-q)>.02)pcAudio.volume=Math.max(0,Math.min(1,v+Math.sign(q-v)*Math.min(.16,Math.abs(q-v))))}
  if(++seg%6===0){const v=texto(s);document.querySelectorAll(".llt").forEach(e=>{if(e.textContent!==v)e.textContent=v});if(!enSitio()!==!!document.getElementById("lls"))pinta();situa();if(seg%30===0&&K.pi&&K.pi.mia)pistaDi()}}
-/* ¿hay alguien llamando en esta canción? Se pregunta al abrirla y cuando el servidor dice que algo cambió */
 async function mira(s){if(!s||!s._pc||s._pc.status!=="active"||!pcCom(s)||!puede()||K&&K.id===s.id)return;try{const v=await rpc("pc_llamada",{p_id:s.id});if(v&&v.gente)VIVA[s.id]=v;else delete VIVA[s.id];clearTimeout(mira.t);if(v&&v.gente)mira.t=setTimeout(()=>{if(V.name==="song"&&V.id===s.id)mira(s)},20000);if(V.name==="song"&&V.id===s.id)pinta()}catch(e){}}
 const cm0=window.comMira;window.comMira=function(s,at){if(s&&s._llat!==at){s._llat=at;mira(s)}return cm0&&cm0.apply(this,arguments)};
 let ab="";const re0=window.render;window.render=function(){const r=re0.apply(this,arguments);const s=V.name==="song"&&V.id&&PC.get(V.id),k=s?s.id:"";if(k!==ab){ab=k;if(s)mira(s)}if(K){tira();linea();setTimeout(situa,90);setTimeout(situa,450);requestAnimationFrame(()=>{try{verso()}catch(e){}})}return r};
@@ -283,13 +258,10 @@ Object.assign(A,{llama:id=>entra(id),llfin:()=>cuelga(),
  llinv:async(id,u)=>{const k=K,s=can();if(!k||!s)return;try{await rpc("pc_llamada_invitar",{p_id:k.id,p_user:u});(k.inv=k.inv||{})[u]=1;try{window.pushPing&&pushPing(null,"pc")}catch(e){}msgOk(x("ivd",pcNm(quien(s,u))));pinta()}catch(e){msgErr(pcErr(e))}},
  llir:()=>{const s=can();if(!s)return;if(K.dir){const m=pcOtros(s)[0];if(m&&m.p.handle&&window.lyricOpenPub)lyricOpenPub(m.p.handle,false);return}V.modal=false;modal();openSong(s.id)}});
 
-/* ================= de persona a persona ================= */
-/* de momento solo se enseña en cuentas con el plan; al abrirlo a todo el mundo basta con quitar la condición */
 const abierto=()=>!!(window.esPro&&esPro())&&pcSigned();
 let QQ=null,TB=null,SN=null,tono=null;
 const poner=v=>{QQ=Array.isArray(v)?v:[];escucha()};
 async function carga(){if(!abierto()||QQ)return;try{poner(await rpc("ll_ver"))}catch(e){}suena()}
-/* el timbre: un canal propio en el que solo habla el servidor. Solo está abierto si alguien puede llamarte y la app se ve */
 async function escucha(){const q=QQ&&QQ.length&&!document.hidden&&abierto();if(!q){if(TB){const c=TB;TB=null;try{pcCli().removeChannel(c)}catch(e){}}return}
  if(TB||!pcCli().realtime)return;TB=1;try{const s=await pcCli().auth.getSession(),k=s&&s.data&&s.data.session&&s.data.session.access_token;if(!k){TB=null;return}pcCli().realtime.setAuth(k);
   TB=pcCli().channel("timbre:"+UID,{config:{private:true}}).on("broadcast",{event:"timbre"},m=>{const p=m.payload||{};if(p.k==="fin"&&SN&&SN.id===p.id)calla();else if(p.k==="suena")suena()});TB.subscribe()}catch(e){TB=null}}
@@ -297,7 +269,6 @@ document.addEventListener("visibilitychange",()=>{escucha();if(!document.hidden&
 async function suena(){if(!pcSigned())return;clearTimeout(suena.t);try{const v=await rpc("ll_suena"),m=(v||[]).find(q=>!K||K.id!==q.id);if(!m){calla();return}
   if(!SN||SN.id!==m.id){calla();SN=m;tarjeta();timbre()}suena.t=setTimeout(suena,Math.min(5000,Math.max(800,m.queda*1000+200)))}catch(e){if(SN)suena.t=setTimeout(suena,4000)}}
 function calla(){clearTimeout(suena.t);if(tono){clearInterval(tono.i);try{tono.c.close()}catch(e){}tono=null}try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}SN=null;const e=document.getElementById("lltj");if(e){e.id="";e.classList.remove("ve");e.classList.add("llva");setTimeout(()=>e.remove(),280)}}
-/* dos notas suaves, como un vibráfono; la de quien llama es más grave y espaciada */
 function nota(c,f,t0,g){[1,3.98].forEach((m,i)=>{const o=c.createOscillator(),a=c.createGain();o.frequency.value=f*m;a.gain.setValueAtTime(0,t0);a.gain.linearRampToValueAtTime(g/(i?7:1),t0+.012);a.gain.exponentialRampToValueAtTime(.0001,t0+(i?.35:1.5));o.connect(a).connect(c.destination);o.start(t0);o.stop(t0+1.6)})}
 function toca1(F,g,cada){try{const C=window.AudioContext||window.webkitAudioContext,c=new C(),d=()=>{if(c.state!=="running"){c.resume().catch(()=>{});return}F.forEach((f,i)=>nota(c,f,c.currentTime+.03+i*.19,g))};d();setTimeout(d,250*(c.state==="running"?1e6:1));return{c,i:setInterval(d,cada)}}catch(e){return null}}
 function timbre(){if(TK&&TK.rec||K)return;tono=toca1([659.26,987.77,880],.16,2600);try{window.tacto&&tacto.on()&&navigator.vibrate&&navigator.vibrate([240,140,240])}catch(e){}}
@@ -306,9 +277,7 @@ const foto=(p,c)=>`<i class="llc${c||""}" style="--q:var(--ac)">${avIn(pcOkPh(p.
 function tarjeta(){const m=SN;let e=document.getElementById("lltj");if(e)e.remove();e=document.createElement("div");e.id="lltj";e.setAttribute("role","alertdialog");e.setAttribute("aria-label",(m.name||"@"+m.handle)+" "+x(m.n>1?"llg":"lla"));if(L===3)e.dir="rtl";
  e.innerHTML=`<div class="llwc">${foto(m)}<span class="sm1"><b dir="auto">${esc(m.name||"@"+m.handle)}</b><span class="mut">${esc(x(m.n>1?"llg":"lla"))}</span></span><button class="ib llf" data-a="llno" aria-label="${esc(x("rec"))}">${FIN}</button><button class="ib llsi" data-a="llsi" aria-label="${esc(x("con2"))}">${TEL}</button></div>`;
  document.body.appendChild(e);requestAnimationFrame(()=>e.classList.add("ve"))}
-/* ajuste personal, en Cuenta */
 window.llAjuste=()=>{if(!abierto())return"";if(!QQ)carga().then(()=>{if(QQ&&V.name==="settings")render()});const q=QQ||[];return`<div class="card bkc"><div class="bkh"><span class="sic" style="--c:#4f9d74">${TEL}</span><b>${esc(x("aj"))}</b></div><p class="mut bkl">${esc(x("ajd"))}</p><div class="llaj">${["sigo","colabora","artistas","oyentes"].map(k=>swR("llquien",k,esc(x("q_"+k)),"",q.includes(k))).join("")}</div><p class="mut bkl">${q.length?"":esc(x("ajn"))+" "}${esc(x("ajc"))}</p></div>`};
-/* botón en el perfil de otra persona: solo aparece si esa persona permite que la llames */
 window.llPerfil=(p,b)=>{if(!b||!p||!abierto()||p.user_id===UID||!puede())return;rpc("ll_puedo",{p_user:p.user_id}).then(v=>{if(!v||!b.isConnected||b.parentElement.querySelector(".llpf"))return;const e=document.createElement("button");e.className="pill pubfol llpf";e.innerHTML=TEL+esc(x("ll"));e.onclick=()=>{if(K&&K.dir&&K.dir._pc.gente.some(g=>g.uid===p.user_id))return;entra("",{a:p.user_id,p:{u:p.user_id,name:p.name,handle:p.handle,photo:p.photo,account_type:p.account_type}})};b.insertAdjacentElement("afterend",e)}).catch(()=>{})};
 let LI=null;
 window.IDM=Object.assign(window.IDM||{},{llmas:m=>{const d=K&&K.dir,G=d?(LI||[]).filter(p=>!gente().some(g=>g.u===p.u)):[];m.innerHTML=`<div class="sheet"><div class="sh"><span class="sm1"><b>${esc(x("mas"))}</b></span><button class="ib" data-a="close" aria-label="${esc(t("close"))}">${ic("x")}</button></div>${LI?G.length?`<div class="llli">${G.map(p=>`<div class="llpe">${foto(p)}<span class="sm1"><b dir="auto">${esc(p.name||"@"+p.handle)}</b><span class="mut" dir="auto">@${esc(p.handle||"")}</span></span><button class="ib llt0" data-a="llinvd" data-v="${p.u}" ${(K.inv||{})[p.u]?"disabled":""} aria-label="${esc(x("inv",p.name||"@"+p.handle))}">${(K.inv||{})[p.u]?ic("check"):TEL}</button></div>`).join("")}</div>`:`<p class="mut">${esc(x("mav"))}</p>`:`<p class="mut">…</p>`}</div>`}});
@@ -319,7 +288,6 @@ Object.assign(A,{
  llmas:()=>{if(!K||!K.dir)return;LI=null;V.modal="llmas";modal();rpc("ll_lista").then(v=>{LI=v||[]},()=>{LI=[]}).then(()=>{if(V.modal==="llmas")modal()})},
  llinvd:async(id,u)=>{const k=K;if(!k||!k.dir)return;try{await rpc("ll_invitar",{p_id:k.id,p_user:u});(k.inv=k.inv||{})[u]=1;const p=(LI||[]).find(q=>q.u===u);ponGente(k.dir,p&&[p]);try{window.pushPing&&pushPing(u,"ll_call",null,k.id)}catch(e){}if(V.modal==="llmas")modal()}catch(e){const m=String(e&&e.message||"");msgErr(x(/ocup/.test(m)?"eoc":/espera/.test(m)?"ees":/llena/.test(m)?"lle":"eno"))}}});
 const kt0=window.ixKindTxt;window.ixKindTxt=k=>k==="ll_call"?x("av"):kt0?kt0(k):"";
-/* un aviso que se toca mientras aún suena abre la llamada; después, el perfil de quien llamó */
 const xn0=A.ixnotice;if(xn0)A.ixnotice=function(id,v){suena();return xn0.apply(this,arguments)};
 try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="llama"){suena();const s=V.name==="song"&&V.id&&PC.get(V.id);if(s)mira(s)}})}catch(e){}
 {let n=0;const i=setInterval(()=>{n++;if(pcSigned()&&window.esPro&&(esPro()||n>20)||n>60){clearInterval(i);carga()}},1500)}

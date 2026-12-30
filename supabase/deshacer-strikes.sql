@@ -1,4 +1,3 @@
--- Deshace migracion-strikes.sql. Se pierden los strikes y sus avisos; las obras retiradas siguen retiradas.
 begin;
 drop trigger if exists c_sancion on public.beats;
 drop trigger if exists c_sancion on public.public_songs;

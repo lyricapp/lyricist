@@ -1,6 +1,3 @@
-/* ===== Compartir con cartel =====
-   Al compartir una canción, un perfil, un reto, un duelo o un evento se puede mandar el enlace o una imagen vertical
-   para historias, con su código QR. Se dibuja en el dispositivo; ninguna foto se amplía por encima de su tamaño. */
 "use strict";
 (()=>{
 const P={
@@ -14,7 +11,6 @@ const P={
 const li=()=>{const l=S.lang|0;return l>=0&&l<6?l:0},x=k=>P[k][li()];
 const W=1080,H=1920,FT="'L Inter',system-ui,-apple-system,'Segoe UI',sans-serif";
 const foto=(u,ms)=>new Promise(ok=>{if(!u)return ok(null);const i=new Image(),t=setTimeout(()=>ok(null),ms||6000);if(/^https?:/.test(u)&&!u.startsWith(location.origin))i.crossOrigin="anonymous";i.onload=()=>{clearTimeout(t);ok(i.naturalWidth?i:null)};i.onerror=()=>{clearTimeout(t);ok(null)};i.src=u});
-/* parte el texto en líneas; si no cabe en las que hay, termina en puntos suspensivos */
 function lineas(g,s,w,n){s=String(s||"").replace(/\s+/g," ").trim();if(!s)return[];const cjk=/[\u3040-\u30ff\u3400-\u9fff]/.test(s),T=cjk?[...s]:s.split(" "),j=cjk?"":" ",L=[];let c="";
  const parte=q=>{while(g.measureText(q).width>w&&[...q].length>1){let k=[...q],a=k.length;while(a>1&&g.measureText(k.slice(0,a).join("")).width>w)a--;L.push(k.slice(0,a).join(""));q=k.slice(a).join("")}return q};
  for(const p of T){const v=c?c+j+p:p;if(g.measureText(v).width<=w)c=v;else{if(c)L.push(c);c=parte(p)}}if(c)L.push(c);
@@ -27,11 +23,9 @@ async function dibuja(o){
  try{await Promise.all([700,600,500].map(p=>document.fonts.load(p+" 40px "+FT,"Aá")))}catch(e){}
  g.fillStyle="#170c06";g.fillRect(0,0,W,H);
  if(cielo){const w=Math.min(W,cielo.naturalWidth),h=Math.min(H,cielo.naturalHeight);g.drawImage(cielo,0,0,w,h,0,0,W,H)}
- /* luz de arriba a la izquierda y pie en sombra */
  let q=g.createRadialGradient(140,60,20,140,60,1300);q.addColorStop(0,"rgba(240,168,96,.42)");q.addColorStop(.5,"rgba(190,104,48,.16)");q.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=q;g.fillRect(0,0,W,H);
  q=g.createLinearGradient(0,H*.6,0,H);q.addColorStop(0,"rgba(10,5,2,0)");q.addColorStop(1,"rgba(10,5,2,.6)");g.fillStyle=q;g.fillRect(0,0,W,H);
  if((S.lang|0)===3)g.direction="rtl";g.textAlign="center";g.textBaseline="alphabetic";
- /* medidas: la foto, como mucho a su tamaño real; el conjunto queda centrado dentro de lo que las redes no tapan */
  const red=o.k==="perfil",iw=im?im.naturalWidth:0,ih=im?im.naturalHeight:0,Q=im?240:340,tz=im?78:104,th=im?90:120,dz=im?40:46,dh=im?56:64;
  g.font="700 "+tz+"px "+FT;const T=lineas(g,o.t,W-180,im?2:4);g.font="500 "+dz+"px "+FT;const D=[].concat(o.s||[]).flatMap(l=>lineas(g,l,W-220,im?2:5)).slice(0,im?3:5);
  const fijo=60+T.length*th+(D.length?18+D.length*dh:0)+70+Q+44+76,z0=230,z1=1660,hueco=z1-z0-150-fijo-70,k=im?Math.min(1,(W-240)/iw,Math.min(860,hueco)/ih):0,pw=Math.round(iw*k),ph=Math.round(ih*k);
@@ -43,7 +37,6 @@ async function dibuja(o){
  g.fillStyle="#fff3e2";g.font="700 "+tz+"px "+FT;for(const l of T){y+=th;g.fillText(l,W/2,y-th*.2)}
  if(D.length){y+=18;g.fillStyle="#e2c5a5";g.font="500 "+dz+"px "+FT;for(const l of D){y+=dh;g.fillText(l,W/2,y-14)}}
  y+=70;const qr=CTH.qr(o.url,8),qa=(W-Q)/2;g.save();g.shadowColor="rgba(0,0,0,.5)";g.shadowBlur=40;g.shadowOffsetY=16;g.fillStyle="#fff";caja(g,qa,y,Q,Q,26);g.fill();g.restore();
- /* cada cuadro del código, a píxel entero: así se lee siempre */
  const n=qr.width/8,m=Math.max(1,Math.floor((Q-4)/n)),s=n*m,ax=Math.round((W-s)/2),ay=Math.round(y+(Q-s)/2),z=CTH.qr(o.url,m);g.imageSmoothingEnabled=false;g.save();caja(g,qa,y,Q,Q,26);g.clip();g.drawImage(z,ax,ay);g.restore();g.imageSmoothingEnabled=true;
  y+=Q+44;g.fillStyle="#fff3e2";g.font="600 34px "+FT;g.fillText(P.q[o.k][li()],W/2,y+22);
  g.fillStyle="#c9a27c";g.font="500 28px "+FT;g.direction="ltr";g.fillText("lyricist.es",W/2,y+66);
@@ -56,7 +49,7 @@ window.cartelAbre=o=>{
  let u="",blob=null,fuera=false;const cierra=()=>{if(fuera)return;fuera=true;el.classList.remove("in");velo.classList.remove("in");setTimeout(()=>{el.remove();velo.remove();if(u)URL.revokeObjectURL(u)},350);if(vuelve&&vuelve.isConnected)vuelve.focus({preventScroll:true})};
  el.querySelector("#ctlx").onclick=cierra;velo.onclick=cierra;el.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();cierra()}});el.querySelector("#ctlx").focus({preventScroll:true});
  el.querySelector('[data-ct="l"]').onclick=async()=>{await CTH.manda(o.url,o.ti||o.t);cierra()};
- const bi=el.querySelector('[data-ct="i"]');bi.onclick=async()=>{if(!blob)return;bi.disabled=true;/* copia y compartir salen del mismo toque: el teléfono solo los permite recién tocado */
+ const bi=el.querySelector('[data-ct="i"]');bi.onclick=async()=>{if(!blob)return;bi.disabled=true;
   let ya=Promise.resolve(false);try{ya=navigator.clipboard.writeText(o.url).then(()=>true,()=>false)}catch(e){}
   const n=String(o.t||"").replace(/[^\p{L}\p{N} ._-]/gu,"").trim().slice(0,60);await CTH.blob(blob,"lyricist"+(n?" - "+n:"")+".png");bi.disabled=false;cierra();if(await Promise.race([ya,new Promise(r=>setTimeout(()=>r(false),400))]))msgOk(x("cp"))};
  dibuja(o).then(b=>{if(fuera)return;blob=b;u=URL.createObjectURL(b);const i=new Image();i.alt="";i.onload=()=>i.classList.add("in");i.src=u;el.querySelector(".ctlp").append(i);bi.disabled=false}).catch(()=>{if(fuera)return;el.querySelector(".ctlp").remove();bi.remove();msg(x("mal"))})};

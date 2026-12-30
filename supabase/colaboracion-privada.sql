@@ -1,13 +1,6 @@
--- Migración: colaboración privada 1 a 1 (2026-12-21)
--- Aditiva: tabla nueva private_collabs + RPCs + columnas coauthor_* en
--- public_songs + kinds nuevos en notices. No borra ni altera datos
--- existentes; las políticas restrictivas nuevas sobre public_songs solo
--- afectan a filas con coautor (hoy ninguna). Reversible con el bloque
--- de rollback al final (comentado).
 
 begin;
 
--- ============ 1) Tabla private_collabs ============
 create table if not exists public.private_collabs (
   id uuid primary key default gen_random_uuid(),
   owner_id uuid not null references auth.users(id) on delete cascade,
@@ -40,7 +33,6 @@ grant update (title, lyrics, info, color) on public.private_collabs to authentic
 grant delete on public.private_collabs to authenticated;
 grant select, delete on public.private_collabs to service_role;
 
--- ============ 2) RLS de private_collabs ============
 create policy pc_select_owner on public.private_collabs
   for select to authenticated
   using (owner_id = (select auth.uid()));
@@ -89,7 +81,6 @@ create trigger private_collabs_touch
   before update on public.private_collabs
   for each row execute function public.pc_touch();
 
--- ============ 3) Ayudantes ============
 create or replace function public.pc_is_artist(p_uid uuid)
 returns boolean
 language sql
@@ -120,7 +111,6 @@ revoke execute on function public.pc_is_artist(uuid) from public, anon, authenti
 revoke execute on function public.pc_notify(uuid, text, uuid, uuid, text) from public, anon, authenticated;
 revoke execute on function public.pc_touch() from public, anon, authenticated;
 
--- ============ 4) RPCs de la colaboración privada ============
 create or replace function public.pc_invite(p_guest uuid, p_title text, p_lyrics jsonb, p_info jsonb, p_color text)
 returns uuid
 language plpgsql
@@ -372,7 +362,6 @@ grant execute on function public.pc_withdraw_publish(uuid) to authenticated;
 grant execute on function public.pc_unpublish(uuid) to authenticated;
 grant execute on function public.pc_end(uuid) to authenticated;
 
--- ============ 5) Coautoría en public_songs ============
 alter table public.public_songs
   add column if not exists coauthor_id uuid references auth.users(id) on delete set null,
   add column if not exists coauthor_handle text check (char_length(coauthor_handle) <= 30),
@@ -395,7 +384,6 @@ create policy pc_coauthor_read on public.public_songs
   for select to authenticated
   using (coauthor_id = (select auth.uid()));
 
--- ============ 6) Kinds nuevos en notices ============
 alter table public.notices drop constraint notices_kind_check;
 alter table public.notices add constraint notices_kind_check
   check (kind = any (array['dedic','chain','opin','beat','saved','duel','mentor',
@@ -404,28 +392,3 @@ alter table public.notices add constraint notices_kind_check
 
 commit;
 
--- ============ ROLLBACK (no ejecutar; referencia) ============
--- begin;
--- drop function if exists public.pc_end(uuid);
--- drop function if exists public.pc_unpublish(uuid);
--- drop function if exists public.pc_withdraw_publish(uuid);
--- drop function if exists public.pc_reject_publish(uuid);
--- drop function if exists public.pc_approve_publish(uuid);
--- drop function if exists public.pc_propose_publish(uuid);
--- drop function if exists public.pc_respond(uuid, boolean);
--- drop function if exists public.pc_my_invites();
--- drop function if exists public.pc_invite(uuid, text, jsonb, jsonb, text);
--- drop function if exists public.pc_notify(uuid, text, uuid, uuid, text);
--- drop function if exists public.pc_is_artist(uuid);
--- drop table if exists public.private_collabs;
--- drop function if exists public.pc_touch();
--- drop policy if exists pc_coauthor_read on public.public_songs;
--- drop policy if exists pc_coauthor_delete_guard on public.public_songs;
--- drop policy if exists pc_coauthor_update_guard on public.public_songs;
--- drop policy if exists pc_coauthor_insert_guard on public.public_songs;
--- alter table public.public_songs drop column if exists coauthor_id,
---   drop column if exists coauthor_handle, drop column if exists coauthor_name;
--- alter table public.notices drop constraint notices_kind_check;
--- alter table public.notices add constraint notices_kind_check
---   check (kind = any (array['dedic','chain','opin','beat','saved','duel','mentor']));
--- commit;

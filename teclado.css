@@ -1,16 +1,9 @@
-/* Paneles-dispositivo del editor.
-   Norma de la casa: fuera líneas rectas, todo redondeado, nada se sale
-   de su tarjeta y cada luz significa un estado real o no está.
-   Compacto respetando distancias: arriba no se come el texto. */
 
-/* Degradado encima del título: oscuro y corto en todos los temas,
-   relieve de superficie curva sin esquinas y sin línea. */
 .stk{overflow:visible;padding:4px 16px 2px}
 .stk::before{content:"";position:absolute;left:-16px;right:-16px;top:calc(-1 * env(safe-area-inset-top,0px) - 8px);height:56px;pointer-events:none;border-radius:0 0 50% 50%/0 0 100% 100%;
   background:radial-gradient(120% 130% at 50% -38%,rgba(0,0,0,.62),rgba(0,0,0,.34) 46%,rgba(0,0,0,0) 74%)}
 :root[data-theme="light"] .stk::before{background:radial-gradient(120% 130% at 50% -38%,rgba(74,44,18,.34),rgba(74,44,18,.16) 46%,rgba(74,44,18,0) 74%)}
 
-/* Barra superior compacta: iconos pequeños, pegados, sin aire de más */
 .stk .eh{grid-template-columns:34px 1fr auto;gap:6px}
 .stk .eh .ib{width:34px;height:34px}
 .stk .ti{font-size:1rem;padding:6px 2px;margin-block:-4px}
@@ -20,16 +13,12 @@
 .stk .pill.lb .aa{font-size:.95rem;line-height:1.05rem}
 .stk .pill.lb small.t{font-size:.58rem}
 .stk .sep{height:20px}
-/* Tomas de voz y beat: icono pequeño, fila baja */
 
-/* Paneles-dispositivo: compactos, pegados a la barra, dentro de su tarjeta */
 .pnl{border-radius:24px;padding:8px;margin-top:2px;overflow-x:hidden;overflow-y:auto;max-height:min(48dvh,420px);
   background:linear-gradient(180deg,color-mix(in srgb,var(--g1) 34%,var(--g2)),var(--g2));
   box-shadow:0 22px 44px -22px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.08),inset 0 -14px 26px -18px rgba(0,0,0,.55)}
 .pnl .pr{flex-wrap:wrap;gap:6px}
 .pnl button{border-radius:16px;max-width:100%}
-/* LED de mando: redondo, todos midiendo lo mismo, bien iluminado.
-   Apagado es cristal oscuro; encendido, luz cálida con su brillo. */
 .pnl .led2{display:block;width:7px;height:7px;margin:4px auto 0;border-radius:50%;
   background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.28),rgba(0,0,0,.55) 72%);
   box-shadow:inset 0 1px 2px rgba(0,0,0,.75),inset 0 -1px 1px rgba(255,255,255,.14),0 1px 0 rgba(255,255,255,.05)}
@@ -40,12 +29,10 @@
 #p-tags .tgb .i{width:1.15rem;height:1.15rem}
 #p-tags .tgb small.t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;font-size:.6rem}
 #p-tags .tgb.on{outline:1.5px solid var(--ac);outline-offset:-1.5px}
-/* Rimas como sampler compacto: luz solo en las ya usadas */
 #p-rhyme .rtop{gap:6px}
 #p-rhyme .rch2{display:flex;flex-wrap:wrap;gap:6px;max-height:30dvh}
 #p-rhyme .rc{flex:1 1 21%;min-width:0;padding:7px 4px 6px;border-radius:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.92rem}
 #p-rhyme .rc.lit{outline:1.5px solid var(--ac);outline-offset:-1.5px}
-/* Hojas como cuaderno: papel rayado suave, anilla, primera línea */
 #p-sheets .shg{display:flex;flex-wrap:wrap;gap:6px}
 #p-sheets .sht{position:relative;flex:1 1 27%;min-width:0;height:auto;min-height:54px;border-radius:17px;padding:8px 6px 7px;text-align:center;font-size:1rem;
   background:repeating-linear-gradient(180deg,rgba(255,255,255,.045) 0,rgba(255,255,255,.045) 1px,transparent 1px,transparent 17px),linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.14));
@@ -54,7 +41,6 @@
 #p-sheets .sht.on{outline:1.5px solid var(--ac);outline-offset:-1.5px}
 #p-sheets .sht .first{display:block;font-size:.7rem;opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px;font-style:italic}
 #p-sheets .sht.add{border-style:dashed;opacity:.85}
-/* Texto como cinta de Word compacta: grupos pegados, sin espacios muertos */
 #p-style .fbar{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
 #p-style .fbar>.pr{flex:1 1 100%;gap:6px}
 #p-style .grp{flex:1 1 auto;min-width:0;border-radius:17px;padding:6px;background:rgba(0,0,0,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
@@ -66,8 +52,6 @@
 #p-style .seg2 button{padding:5px 10px;font-size:.82rem}
 
 
-/* Teclado fijo de Lyricist: el único dentro de la app, ligero.
-   La página por capas descuenta su altura; el texto hace scroll. */
 body.lkb-on{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;overflow:hidden}
 body.lkb-on #app{position:fixed;left:0;right:0;top:0;height:calc(100dvh - var(--lkbh,300px));max-width:640px;margin:auto;
   padding:calc(env(safe-area-inset-top,0px) + 2px) 16px 0;display:flex;flex-direction:column;overflow:clip;box-sizing:border-box}
@@ -79,23 +63,14 @@ body.lkb-on .paper .phd{flex:none}
 body.lkb-on .tw{flex:1 1 0;min-height:0;position:relative;overflow:clip}
 body.lkb-on .tw #ta{position:absolute;top:0;right:0;bottom:0;left:0;height:auto!important;min-height:0;overflow-y:auto;
   padding-block:8px 56px;scroll-padding-block:10px 76px;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
-/* Recorrido amplio: gran espacio libre tras el último verso para subir
-   el texto hasta arriba y scrollear sin tope cercano, con y sin teclado.
-   El espejo de líneas lleva el mismo aire para no desalinearse. */
-/* Especificidad mayor que body.edlock (72px) y body.kbo.edlock (168px):
-   aquellas ganaban y el recorrido seguía corto en el iPhone. */
 body.edlock .paper .tw #ta::after,body.edlock .paper .tw .mir::after,
 body.lkb-on .paper .tw #ta::after,body.lkb-on .paper .tw .mir::after,
 .paper #ta::after,.paper .mir::after{content:"";display:block;height:68dvh}
 body.edlock .paper .tw #ta,body.lkb-on .paper .tw #ta{padding-bottom:56px}
-/* el alto de la tecla (--kh) sale del hueco real entre las filas que haya (--kr):
-   el teclado nunca se recorta ni se desplaza, ninguna fila queda fuera */
 #lkb{--kvh:1vh;--kh:clamp(34px,calc((52*var(--kvh) - 120px - env(safe-area-inset-bottom,0px))/var(--kr,4)),max(40px,min(5.6*var(--kvh),50px)));
   background:var(--g2)}
 @supports (height:1dvh){#lkb{--kvh:1dvh}}
-/* solo con los ajustes abiertos hay más de lo que cabe */
 #lkb.ajs{max-height:calc(52*var(--kvh));overflow-y:auto}
-/* tumbado: rimas y herramientas comparten fila para dejar sitio a las teclas */
 @media (max-height:430px) and (orientation:landscape){
   #lkb:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8px;align-items:center}
   #lkb>*{grid-column:1/-1}#lkb>.sugwrap{grid-column:1}#lkb>.tools{grid-column:2}
@@ -141,9 +116,6 @@ body.edlock .paper .tw #ta,body.lkb-on .paper .tw #ta{padding-bottom:56px}
 #lkb .accpop button{padding:0;flex:0 1 44px;min-width:0;white-space:nowrap;width:44px;height:46px;border:0;border-radius:13px;background:rgba(255,255,255,.09);color:var(--fg);font:inherit;font-size:1.1rem}
 
 
-/* Notas 2026-12-23: tarjetas desplegadas de tamaño normal.
-   Botones principales intactos; lo desplegado, mucho más pequeño,
-   con margen para escribir y mirar rimas con el teclado abierto. */
 .pnl{padding:12px;border-radius:20px;max-height:min(30dvh,260px)}
 .pnl .pr{gap:4px}
 .pnl .led2{width:6px;height:6px;margin-top:3px}
@@ -164,23 +136,17 @@ body.edlock .paper .tw #ta,body.lkb-on .paper .tw #ta{padding-bottom:56px}
 #p-style .seg2 button{padding:3px 8px;font-size:.76rem}
 #p-info .card{padding:8px;font-size:.85rem}
 
-/* Sesión: nada de la cuenta al descubierto bajo la hoja */
 #modal{background:linear-gradient(180deg,rgba(10,6,4,.72),rgba(10,6,4,.94))}
 #modal .sheet{box-shadow:0 -30px 60px rgba(0,0,0,.6)}
 body.mlock #app{visibility:hidden}
-/* Perfil elegante y ordenado, sin pesar: acordeones cerrados,
-   tarjetas con relieve suave y distancias normales */
 details.acc{border-radius:20px;margin-bottom:8px}
 details.acc>summary{padding:11px 14px;gap:10px}
 details.acc .accic{width:32px;height:32px;border-radius:11px}
 .pfh{border-radius:24px}
 .card{border-radius:20px}
-/* Fluidez: menos trabajo por tecla, sin tocar el scroll */
 .pnl,#lkb{contain:layout style}
 #lkb .krow button{transition:none}
 
-/* Rimas sin desplazar el texto: desplegable superpuesto bajo la barra,
-   el papel no cambia de sitio al abrir, cerrar ni tocar botones. */
 .stk{position:relative}
 #p-rhyme{position:absolute;left:16px;right:16px;top:calc(100% + 2px);z-index:35;margin-top:0}
 #p-rhyme .rc{min-height:40px;box-sizing:border-box}
@@ -188,23 +154,16 @@ details.acc .accic{width:32px;height:32px;border-radius:11px}
 #lkb .sugwrap .sug{margin-bottom:0}
 #lkb .sugwrap .asa{margin-bottom:0}
 
-/* Cierre Rimas en el teclado: sin botón Rimas arriba, sugerencias
-   vivas en tira superior deslizable y pulsable, quitables. */
 html:not(.kbsys) [data-a="pn"][data-v="rhyme"]{display:none!important}
 #lkb .sug{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
 #lkb .sug::-webkit-scrollbar{display:none}
 #lkb .sug button{flex:0 0 auto;min-width:76px;max-width:132px}
 #lkb .sug button:last-child{min-width:52px}
-/* Fila de herramientas de la misma casa: mismo material que las
-   teclas, nada prestado de otro sistema; ocultar se aprecia. */
 #lkb .tools button{background:rgba(255,255,255,.07);color:var(--fg);border-radius:14px;padding:9px 2px;font-size:.8rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
 #lkb .tools button.on{background:rgba(255,255,255,.07);color:var(--ac);outline:1.5px solid var(--ac);outline-offset:-1.5px}
 #lkb .tools button.hidekb{flex:1.15 1 0;color:var(--ac);font-weight:800}
-/* Verso elegante, sin rosa: superficie oscura de la casa y acento. */
 #lkb .krow button.verso{background:linear-gradient(180deg,color-mix(in srgb,var(--g1) 55%,#000),var(--g2));color:var(--ac);outline:1.5px solid color-mix(in srgb,var(--ac) 65%,transparent);outline-offset:-1.5px;font-family:Georgia,"Times New Roman",serif;font-style:italic;letter-spacing:.06em}
 
-/* Guía de rimas repetidas e interruptor consonantes/asonantes:
-   red flag roja si la última rima ya se repitió, green flag verde si es nueva. Sin desplazar. */
 #lkb .sug .rguide{position:relative;flex:0 0 auto;min-width:58px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;border-radius:16px;padding:5px 12px 5px 10px;background:rgba(255,255,255,.04)}
 #lkb .sug .rguide .rword{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;line-height:1.1}
 #lkb .sug .rguide .rword b{font-size:.95rem;font-weight:700;white-space:nowrap}
@@ -217,15 +176,11 @@ html:not(.kbsys) [data-a="pn"][data-v="rhyme"]{display:none!important}
 #lkb .sug button.rmodekb{flex:0 0 auto;min-width:96px;outline:1.5px solid color-mix(in srgb,var(--ac) 55%,transparent);outline-offset:-1.5px}
 #lkb .sug button.rmodekb b{font-size:.82rem;color:var(--ac)}
 
-/* Píldoras de rima limpias: la palabra entera, sin tres puntos y sin
-   repetir la información del interruptor; sílabas en superíndice. */
 #lkb .sug button.rpill{min-width:0;max-width:none;padding:10px 14px;border-radius:999px;display:flex;align-items:center}
 #lkb .sug button.rpill b{display:inline;overflow:visible;text-overflow:clip;white-space:nowrap;font-size:1rem}
 #lkb .sug button.rpill sup{font-size:.52rem;font-weight:700;opacity:.55;margin-left:2px;vertical-align:super;line-height:0}
 #lkb .sug button.rhide{flex:0 0 40px;min-width:40px;padding:10px 0;border-radius:999px}
 #lkb .sug button.rhide b{display:inline;font-size:1rem}
-/* Interruptor conso/aso de verdad, moderno y pequeño: icono arriba,
-   lado presionado hundido y encendido, sin la palabra alternar. */
 #lkb .sug button.rmodekb{min-width:0;padding:4px 5px 5px;border-radius:999px;outline:none;background:rgba(0,0,0,.28);box-shadow:inset 0 2px 5px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,255,255,.06);display:flex;flex-direction:column;align-items:center;gap:2px}
 #lkb .sug button.rmodekb .rico{font-size:.6rem;line-height:1;color:var(--ac);opacity:.9}
 #lkb .sug button.rmodekb .rseg{display:flex;gap:2px}
@@ -234,17 +189,12 @@ html:not(.kbsys) [data-a="pn"][data-v="rhyme"]{display:none!important}
 
 #lkb .sug .rguide sup{position:absolute;top:1px;right:5px;font-size:.58rem;font-weight:800;color:#ff6b63;line-height:1}
 
-/* Un solo cierre de rimas: ⌄ fijo fuera del desplazamiento de la tira,
-   misma familia redondeada; el guión de vacío no es botón. */
 #lkb .sugrow{display:flex;gap:6px;align-items:stretch}
 #lkb .sugrow .sug{flex:1 1 auto;min-width:0;margin-bottom:0}
 #lkb .sugrow button.rhide{flex:0 0 40px;min-width:40px;padding:10px 0;border-radius:999px;color:var(--fg);font:inherit;display:flex;align-items:center;justify-content:center}
 #lkb .sugrow button.rhide b{display:inline;font-size:1rem;line-height:1}
 #lkb .sug .rempty{flex:0 0 auto;display:flex;align-items:center;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.04);opacity:.45;font-weight:600}
 
-/* Texto en el teclado: fuera de la barra superior, tira deslizable
-   dentro del dock al pulsar Texto. Menos información, todo redondeado,
-   mismas funciones; el texto no se desplaza al abrirla ni usarla. */
 .stk #p-style,[data-a="pn"][data-v="style"]{display:none!important}
 #lkb .tools button{font-size:.74rem}
 #lkb .fmtwrap{margin-bottom:6px}
@@ -263,11 +213,7 @@ html:not(.kbsys) [data-a="pn"][data-v="rhyme"]{display:none!important}
 #lkb #p-style .seg2{margin:0;flex:none}
 #lkb #p-style .seg2 button{padding:6px 10px;font-size:.8rem;white-space:nowrap}
 
-/* Contención total, luz natural, franjas, muelle, píldoras y claro legible.
-   Norma: nada se escapa de su píldora o tarjeta; ninguna luz termina en
-   línea recta; elegancia de la casa, sin copiar a otro sistema. */
 
-/* Gráficos: relleno siempre dentro de su píldora, redondo también lleno */
 .stbarx,.cxbar,.atprog,.fld .fprog{overflow:hidden;border-radius:999px;isolation:isolate;contain:paint}
 .stbarx i,.cxbar i,.atprog i,.fld .fprog i{border-radius:999px;box-shadow:none;max-width:100%}
 .cxbar{height:5px}
@@ -277,7 +223,6 @@ button.stb{background:none;border:0;box-shadow:none;border-radius:14px;overflow:
 .stb.on i{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 70%,transparent)}
 .stc{overflow:hidden;border-radius:18px}
 
-/* Componentes con forma propia: la familia de botones no los deforma */
 button.srow,button.exk,button.extr,button.thc,button.sh,button.rs{box-shadow:none}
 button.srow{background:transparent;border:0;border-radius:0}
 
@@ -288,15 +233,12 @@ button.thc{background:none;border:0;border-radius:18px}
 
 .exsw,.socsw{box-shadow:inset 0 1px 3px rgba(0,0,0,.3)}
 
-/* Explorar: luz que nace y se apaga como luz real, sin corte al final */
 button.exk{background:radial-gradient(115% 72% at 50% -6%,color-mix(in srgb,var(--rc,var(--ac)) 34%,transparent),transparent 74%),linear-gradient(180deg,var(--pls),color-mix(in srgb,var(--rc,var(--ac)) 9%,var(--pls)))}
 .exhero{background:radial-gradient(115% 95% at 50% -12%,color-mix(in srgb,var(--ac) 30%,transparent),transparent 76%),var(--pls)}
 
 .exf button{border-radius:999px;overflow:hidden}
 .exf button.on{background:radial-gradient(120% 160% at 50% -30%,color-mix(in srgb,#fff 34%,transparent),transparent 62%),linear-gradient(135deg,var(--ac),var(--ac2))}
 
-/* Fondo y franjas: el degradado sobra por arriba y por abajo, nunca se
-   ve su límite al scrollear ni al rebotar; cabeceras con el mismo fondo */
 :root{--bgtop:
   radial-gradient(58% 30% at 22% 4%,var(--dp-lit),transparent 74%) 0 0/100vw calc(var(--fullh,100vh)*1.4) no-repeat,
   radial-gradient(34% 20% at 88% 20%,var(--dp-rim),transparent 72%) 0 0/100vw calc(var(--fullh,100vh)*1.4) no-repeat,
@@ -316,13 +258,11 @@ html::after{top:-14%;right:0;bottom:-14%;left:0}
 .hd::after,#expv .exhd::after{display:none}
 #app::after{display:none}
 
-/* Muelle reducido a la mitad, sin esconder la última tarjeta */
 #app{padding-bottom:60px}
 body[data-view="song"] #app{padding-bottom:calc(var(--nv,84px) + 120px)}
 body.exon #expv{padding-bottom:calc(var(--nv,84px) + 20px + var(--sbot))}
 #bar::before{height:calc(var(--nv) + 32px)!important}
 
-/* Píldoras perfectas: brillo curvo dentro, sin trazo que se escape */
 .pill{background-clip:padding-box}
 select.pill{overflow:hidden}
 button:not(.nb1):not(.plus):not(.lk):not(.pri):not(.pri2):not(.gbtn):not(.gmb):not(.glk),.pill:not(.pri):not(.pri2){
@@ -338,7 +278,6 @@ button.exk{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rc,var(--ac)) 30%,
 .seg2 button.on{box-shadow:inset 0 0 0 1px var(--ac)}
 .stseg button.on{background:radial-gradient(120% 160% at 50% -30%,color-mix(in srgb,#fff 32%,transparent),transparent 62%),linear-gradient(135deg,var(--ac),var(--ac2))}
 
-/* Modo claro legible, también en Ajustes */
 :root[data-theme="light"]{--fg:#241610;--mut:#5c4a38;--line:rgba(74,44,18,.2);--surf:rgba(255,253,249,.88);--surf2:#fffdf9}
 :root[data-theme="light"] .mut{color:var(--mut)}
 :root[data-theme="light"] .card,:root[data-theme="light"] .sgrp{background:rgba(255,253,249,.92)}
@@ -355,12 +294,9 @@ button.exk{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rc,var(--ac)) 30%,
 :root[data-theme="light"] #lkb .sug .rguide{background:rgba(255,253,249,.7)}
 :root[data-theme="light"] #lkb .sug button.rmodekb{background:rgba(74,44,18,.12)}
 :root[data-theme="light"] #lkb .sug button.rmodekb .rseg span.on{background:#fffdf9}
-/* Botón recoger/desplegar: misma forma siempre, solo cambia de sitio */
 #pm{width:40px;height:40px;flex:none;border-radius:50%}
 .pl.mini #pm,.pl:not(.mini) #pm{width:40px;height:40px}
 
-/* Legibilidad por modo: cada modo con sus colores, superficies sólidas,
-   primario protegido y cristal contenido. Nada translúcido al scroll. */
 :root{--fg:#f6efe6;--mut:#c9bcb0;--pls:#211712;--surf:#211712;--surf2:#2b1f18;--line:rgba(255,240,220,.16)}
 :root[data-theme="gray"]{--fg:#f6f1ea;--mut:#d8cec2;--pls:#3a332d;--surf:#3a332d;--surf2:#463d35;--line:rgba(255,245,230,.2)}
 :root[data-theme="light"]{--fg:#241610;--mut:#5c4a38;--pls:#fffaf2;--surf:#fffaf2;--surf2:#ffffff;--line:rgba(74,44,18,.22)}
@@ -373,18 +309,14 @@ button.on:not(.pri),.pill.on:not(.pri){color:var(--fg)}
 :root[data-theme="light"] .card,:root[data-theme="light"] .sgrp,:root[data-theme="light"] details.acc{background:#fffaf2;box-shadow:inset 0 1px 0 #fff,0 16px 30px -22px rgba(74,44,18,.45)}
 .hd,#expv .exhd,#expv{background-color:var(--g3)}
 .nav,#bar{background:var(--pls);color:var(--fg)}
-/* Puerta de acceso: paleta oscura fija, legible en cualquier modo */
 .gate{color:#f6efe6}
 .gate .gbtn{background:linear-gradient(135deg,#f0b46a,#e2896a);color:#1d1008}
 .gate .gmb,.gate .glk{color:#f6efe6;background:transparent;box-shadow:none}
 .gate .glk{color:#f0b46a}
 .gate .gin{color:#f6efe6;background:#241a13}
-/* Perfil público y Explorar: cristal sólido, luz dentro, sin escape */
 .exhero,.publh,.pubsc,button.exk{overflow:hidden;isolation:isolate;background:linear-gradient(160deg,color-mix(in srgb,#fff 10%,var(--pls)),var(--pls) 55%,color-mix(in srgb,#000 10%,var(--pls)));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px var(--line),0 18px 34px -24px rgba(0,0,0,.7)}
 :root[data-theme="light"] .exhero,:root[data-theme="light"] .publh,:root[data-theme="light"] .pubsc,:root[data-theme="light"] button.exk{background:linear-gradient(160deg,#ffffff,#fff6ea 55%,#f3e6d3);color:#241610}
 
-/* Primario y puerta con especificidad ganadora: nunca texto oscuro
-   sobre fondo oscuro ni claro sobre claro, en ningún modo. */
 button.pri:not(.nb1),.pill.pri:not(.nb1),.menu button.pri{background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--acf)}
 button.pri2:not(.nb1),.pill.pri2:not(.nb1){background:var(--ac);color:var(--acf)}
 .gate button.gbtn:not(.nb1){background:linear-gradient(135deg,#f0b46a,#e2896a);color:#1d1008}
@@ -392,9 +324,6 @@ button.pri2:not(.nb1),.pill.pri2:not(.nb1){background:var(--ac);color:var(--acf)
 .gate button.gmb:not(.nb1),.gate button.glk:not(.nb1){background:#241a13;color:#f6efe6}
 .gate button.glk:not(.nb1){color:#f0b46a}
 
-/* Glass tintado de la casa: transparente con tinte cálido, sin Liquid
-   Glass y sin trazos duros. El borde casi desaparece; la forma la da
-   la luz difusa interior y la sombra suave, contenida en cada pieza. */
 :root{--gtint:rgba(64,42,26,.74);--gtint2:rgba(34,23,16,.86);--gedge:rgba(255,235,210,.09);--ghi:rgba(255,244,226,.13);--line:rgba(255,240,220,.08)}
 :root[data-theme="gray"]{--gtint:rgba(96,85,74,.74);--gtint2:rgba(58,50,43,.88);--gedge:rgba(255,245,230,.11);--ghi:rgba(255,248,238,.14);--line:rgba(255,245,230,.1)}
 :root[data-theme="light"]{--gtint:rgba(255,252,246,.8);--gtint2:rgba(252,241,226,.9);--gedge:rgba(122,82,42,.1);--ghi:rgba(255,255,255,.65);--line:rgba(74,44,18,.1)}
@@ -411,7 +340,6 @@ button:not(.nb1):not(.plus):not(.lk):not(.pri):not(.pri2):not(.gbtn):not(.gmb):n
   border:1px solid var(--gedge);
   box-shadow:inset 0 16px 22px -18px var(--ghi),inset 0 -12px 18px -16px rgba(0,0,0,.32),0 8px 18px -12px rgba(0,0,0,.55)}
 
-/* Activo encendido: icono propio con luz y resplandor contenido */
 button.on:not(.nb1):not(.plus):not(.lk):not(.sw):not(.recb):not(.dot),.pill.on:not(.sw){
   background:radial-gradient(120% 150% at 50% -25%,color-mix(in srgb,var(--ac) 42%,transparent),transparent 68%),linear-gradient(155deg,color-mix(in srgb,var(--ac) 24%,var(--gtint)),color-mix(in srgb,var(--ac) 12%,var(--gtint2)));
   border-color:color-mix(in srgb,var(--ac) 42%,transparent);
@@ -421,8 +349,6 @@ button.on .i,.pill.on .i{color:var(--ac);filter:drop-shadow(0 0 5px color-mix(in
 .qftab .pill .i{width:.98rem;height:.98rem;opacity:.72}
 .qftab .pill.on .i{opacity:1}
 .qftab .pill.on .qlb{font-weight:750}
-/* Beats: forma anterior, tarjeta redondeada no ovalada, diseño actual */
-/* Perfil/Explorar en el mismo glass tintado, luz dentro sin trazo */
 .exhero,.publh,.pubsc,button.exk{
   background:linear-gradient(155deg,color-mix(in srgb,#fff 11%,var(--gtint)),var(--gtint) 50%,var(--gtint2));
   border:1px solid var(--gedge);
@@ -432,14 +358,11 @@ button.on .i,.pill.on .i{color:var(--ac);filter:drop-shadow(0 0 5px color-mix(in
 .nav,#bar{background:linear-gradient(180deg,var(--gtint),var(--gtint2));border-top:1px solid var(--gedge)}
 .qftab button.pill:not(.pri){border-radius:14px}
 .qftab button.pill{border-radius:14px!important}
-/* Texto arriba otra vez: botón visible en su hueco y panel que abre */
 [data-a="pn"][data-v="style"]{display:inline-flex!important}
 .stk #p-style:not([hidden]){display:block!important}
 #lkb .fmtwrap{display:none!important}
 
-/* Ajustes, Teclado */
 .kbops{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-/* los interruptores de toda la app se veían siempre apagados: la regla general de botones los pintaba de cristal */
 button.exsw:not(#_a){border:0;padding:0;border-radius:999px;background:color-mix(in srgb,var(--fg) 20%,transparent)}
 button.exsw.on:not(#_a){background:linear-gradient(135deg,#ffa25e,#f47f3e)}
 button.kbop:not(#_a){all:unset;box-sizing:border-box;min-width:0;display:flex;flex-direction:column;gap:4px;padding:10px 10px 12px;border-radius:20px;cursor:pointer;background:color-mix(in srgb,var(--fg) 6%,transparent);box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow .2s ease;-webkit-tap-highlight-color:transparent}
@@ -460,24 +383,15 @@ html.kbsys .stk>.pr>.pill.lb{padding-inline:1px}
 html.kbsys .stk>.pr small.t{font-size:.54rem;letter-spacing:-.02em}
 .kbnt{margin:12px 0 0;font-size:.84rem;line-height:1.45}
 
-/* Teclado en todos los campos: por encima de cualquier capa de la
-   app (invitar a colaborar vive en z 10003 y la puerta en 9999);
-   antes nacía tapado y parecía que no existía. */
 #lkb{z-index:10020}
 body.lkb-field #toast{z-index:10030;bottom:calc(var(--lkbh,300px) + 12px)}
-/* Aire bajo las capas para que nada quede tapado por el teclado */
 body.lkb-field .xovb{padding-bottom:calc(var(--lkbh,300px) + 28px)}
 body .ovc.kbon{bottom:calc(var(--kbo) + 12px);max-height:calc(var(--kbv) - 24px - env(safe-area-inset-top,0px))}
 body.lkb-field #pubv,body.lkb-field #publ,body.lkb-field #cxed,body.lkb-field #rted{
   padding-bottom:calc(var(--lkbh,300px) + 32px)}
-/* Fuera del editor la fila de herramientas respira: idioma y ocultar */
 #lkb .tools button.hidekb{flex:1.4 1 0}
 #lkb .tools button{justify-content:center}
 
-/* Colaboraciones privadas: la fila nunca estrangula el título.
-   Antes chip + Cancelar dejaban el texto en una columna letra a letra
-   que escapaba de la tarjeta. Ahora título horizontal a todo el ancho
-   y píldoras en su propia fila, contenidas y alineadas. */
 .pcrow{flex-wrap:wrap;row-gap:8px;column-gap:10px;padding:12px;border:1px solid var(--gedge,var(--line));border-radius:18px;margin-top:10px;background:linear-gradient(155deg,color-mix(in srgb,#fff 8%,var(--gtint,transparent)),var(--gtint2,transparent));overflow:hidden;box-sizing:border-box;max-width:100%}
 .pcrow:first-of-type{border-top:1px solid var(--gedge,var(--line))}
 .pcrow>.pcmain{flex:1 1 100%;min-width:0;max-width:100%;background:none;border:0;border-radius:14px;box-shadow:none;padding:2px}
@@ -490,7 +404,6 @@ body.lkb-field #pubv,body.lkb-field #publ,body.lkb-field #cxed,body.lkb-field #r
 .pcres .sm1,.pcbar .sm1{min-width:0;overflow:hidden}
 .pcres .sm1 b,.pcres .sm1 .mut{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
 button.pcres,button.pcmain{box-shadow:none}
-/* Colaboraciones: una sola sección con estadísticas */
 .colsec{margin-top:18px;min-width:0;max-width:100%}
 .colsec:first-child{margin-top:2px}
 .colsec>h4{margin:0 0 8px;font-size:.92rem;font-weight:750;color:var(--fg)}
@@ -502,7 +415,6 @@ button.pcres,button.pcmain{box-shadow:none}
 .colabbtn .sm1{min-width:0;overflow:hidden}
 .colabbtn .sm1 b,.colabbtn .sm1 .mut{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:360px){.colstats{grid-template-columns:repeat(2,minmax(0,1fr))}.pcrow>.pcchip{margin-inline-start:0}}
-/* Acuerdo de colaboración privada: documento breve, elegante y corporativo */
 .pcagree{flex:1 1 100%;box-sizing:border-box;max-width:100%;margin-top:6px;padding:16px 16px 14px;border-radius:18px;border:1px solid var(--gedge,var(--line));background:linear-gradient(160deg,color-mix(in srgb,#fff 10%,var(--gtint,transparent)),var(--gtint2,transparent));box-shadow:inset 0 20px 26px -22px var(--ghi,transparent),0 14px 28px -22px rgba(0,0,0,.55);overflow:hidden}
 .pcagree-t{display:block;font-size:1rem;font-weight:800;letter-spacing:.01em;color:var(--fg);margin-bottom:6px}
 .pcagree-l{margin:8px 0 12px;padding-inline-start:22px;color:var(--fg);font-size:.88rem;line-height:1.55}
@@ -515,7 +427,6 @@ button.pcres,button.pcmain{box-shadow:none}
 .pctrack{max-width:100%;white-space:normal}
 button[disabled].pill{opacity:.45}
 
-/* Reproductor de pista privada: controles básicos, glass tintado */
 .pcplayer{flex:1 1 100%;box-sizing:border-box;max-width:100%;min-width:0;margin-top:10px;padding:14px;border-radius:20px;border:1px solid var(--gedge,var(--line));background:linear-gradient(155deg,color-mix(in srgb,#fff 9%,var(--gtint,transparent)),var(--gtint2,transparent));box-shadow:inset 0 18px 24px -22px var(--ghi,transparent),0 14px 28px -24px rgba(0,0,0,.55);overflow:hidden;color:var(--fg)}
 .pcplayer.on{box-shadow:inset 0 18px 24px -22px var(--ghi,transparent),0 0 0 1px color-mix(in srgb,var(--ac) 35%,transparent),0 16px 32px -24px rgba(0,0,0,.6)}
 .pcp-top{display:flex;align-items:center;gap:10px;min-width:0}
@@ -537,7 +448,6 @@ button[disabled].pill{opacity:.45}
 .pl #bstop{position:relative}
 @media (max-width:360px){.pcp-ctl{gap:6px}.pcp-ctl .ib.big{width:52px;height:52px}}
 
-/* Confirmación flotante de colaboración: centro, blur y deslizar */
 body.mlock.h-pcc #app{visibility:visible}
 #modal:has(.pcconfirm){align-items:center;justify-content:center;padding:20px;background:rgba(12,7,4,.38);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2)}
 .pcconfirm{position:relative;overflow:hidden;width:min(340px,90vw);border-radius:30px;padding:22px 20px 18px;text-align:center;color:var(--fg);background:linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 45%,rgba(255,255,255,.1));border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -18px 34px rgba(0,0,0,.18),0 34px 70px -18px rgba(0,0,0,.75);animation:pccIn .34s cubic-bezier(.2,1.4,.4,1)}
@@ -562,8 +472,6 @@ body.mlock.h-pcc #app{visibility:visible}
 :root[data-theme="light"] .pcconfirm{background:linear-gradient(150deg,rgba(255,255,255,.92),rgba(255,246,232,.82));border-color:rgba(120,80,30,.18)}
 :root[data-theme="gray"] .pcconfirm{background:linear-gradient(150deg,rgba(70,70,74,.94),rgba(42,42,46,.94))}
 
-/* Cristal con grosor: canto inferior visible, luz trasera que se
-   transparenta y profundidad de contrapicado, sin mover el diseño. */
 .qftab,.pfh.hc.glassedge,details.acc.glassedge{
   background:
     radial-gradient(130% 90% at 50% -30%,color-mix(in srgb,var(--ac) 20%,transparent),transparent 62%),
@@ -598,8 +506,6 @@ body.mlock.h-pcc #app{visibility:visible}
     0 7px 0 -3px rgba(122,82,42,.24),
     0 22px 34px -24px rgba(74,44,18,.46)}
 
-/* Portadas: las vistas previas flotan sobre un abismo orientativo.
-   La elegida se acerca; las demás caen en profundidad, vertiginosas. */
 .cca{perspective:620px;perspective-origin:50% 38%;
   background:
     radial-gradient(58% 34% at 50% 88%,rgba(0,0,0,.62),transparent 72%),
@@ -614,8 +520,6 @@ body.mlock.h-pcc #app{visibility:visible}
     radial-gradient(90% 70% at 50% 30%,color-mix(in srgb,var(--ac) 16%,transparent),transparent 68%)}
 @media (prefers-reduced-motion:reduce){.csl.card{transition:none}}
 
-/* Portadas: la profundidad sigue al dedo, sin animación posterior que
-   llegue tarde. --d vale 0 en el centro y 1 lejos de él. */
 .csl.card{transition:none;opacity:calc(1 - var(--d,1)*.66);
   transform:translate3d(0,calc(var(--d,1)*16px),calc((1 - var(--d,1))*196px - 150px))
     rotateX(calc(2deg + var(--d,1)*7deg)) scale(calc(1.02 - var(--d,1)*.16));
@@ -624,8 +528,6 @@ body.mlock.h-pcc #app{visibility:visible}
 .csl .pvw,.csl.cur .pvw{filter:drop-shadow(0 26px 24px rgba(0,0,0,.58))}
 @media (prefers-reduced-motion:reduce){.csl.card{transition:none}}
 
-/* Explorar: tarjetas de artistas de cristal con borde más grueso que
-   el resto, listas para interactuar con su iluminación más adelante. */
 button.exk{
   border:2px solid color-mix(in srgb,var(--rc,var(--ac)) 42%,var(--gedge,var(--line)));
   background:
@@ -661,9 +563,6 @@ button.exk{
     radial-gradient(130% 80% at 50% -24%,color-mix(in srgb,var(--rc,var(--ac)) 30%,transparent),transparent 66%),
     linear-gradient(165deg,color-mix(in srgb,#fff 10%,var(--gtint,var(--pls))),var(--gtint,var(--pls)) 52%,var(--gtint2,var(--pls)))}
 
-/* Explorar: canto de cristal 3D bien perceptible en artistas, un
-   poco más grueso que perfil y botones para hacerlo brillar después.
-   La fila deja sitio abajo para que el canto no quede recortado. */
 .exr{padding:8px 6px 20px;margin-bottom:-12px}
 .exgrid{gap:18px 10px;padding-bottom:8px}
 button.exk{
@@ -693,11 +592,6 @@ button.exk{
 :root[data-theme="gray"] button.exk{
   border:3px solid color-mix(in srgb,var(--rc,var(--ac)) 58%,rgba(255,248,238,.5))}
 
-/* Explorar: el canto del artista es estructura, no solo sombra.
-   Borde inferior grueso dentro de la tarjeta, un poco más que el
-   de perfil y botones, con costura de luz encima: se marca y la
-   tarjeta se ve elevada en todas las filas, también en la de
-   artistas que buscan colaborar. */
 .exr{padding:12px 6px 26px;margin-bottom:-14px}
 button.exk{transform:translateY(-2px);
   border-width:3px 3px 9px;
@@ -736,16 +630,8 @@ button.exk{transform:translateY(-2px);
   border-bottom-color:color-mix(in srgb,var(--ac) 48%,rgba(122,82,42,.6));
   box-shadow:inset 0 3px 0 #fff,inset 0 -14px 18px -12px rgba(122,82,42,.45),0 6px 0 rgba(122,82,42,.36),0 20px 30px -18px rgba(74,44,18,.5)}
 
-/* Lupa: la tecla pulsada se hace grande sobre el dedo, cristal
-   tintado de la casa. Fija en pantalla y fuera del dock: ningún
-   repintado del teclado la desprende ni la recorta su scroll.
-   Entra sin fundido (opacidad al instante) y sale con fundido.
-   Las teclas no ceden el gesto al scroll: un dedo que rueda un
-   poco no cancela el toque ni apaga la lupa a mitad. */
 #lkb .krow button.hitpress{background:color-mix(in srgb,var(--ac) 34%,transparent)}
 #lkb .keys button{touch-action:none}
-/* Por encima del dock (#lkb vive en z 10020): con z menor la lupa
-   se encendía en cada toque pero quedaba tapada tras el teclado. */
 .kbloupe{position:fixed;z-index:10025;pointer-events:none;min-width:66px;height:76px;padding:0 14px;
   display:grid;place-items:center;border-radius:24px 24px 24px 24px/28px 28px 20px 20px;
   font-size:2.15rem;font-weight:650;color:var(--fg);white-space:nowrap;
@@ -763,10 +649,6 @@ button.exk{transform:translateY(-2px);
 :root[data-theme="light"] .kbloupe::after{background:linear-gradient(180deg,#f7ead6,rgba(247,234,214,.7))}
 :root[data-theme="gray"] .kbloupe{background:linear-gradient(180deg,#4a423a,#3a332d)}
 :root[data-theme="gray"] .kbloupe::after{background:linear-gradient(180deg,#3a332d,rgba(58,51,45,.7))}
-/* Ajustes del teclado: panel-dispositivo de la casa.
-   Cristal tintado con canto, iconografía propia de trazo fino,
-   LED que solo se enciende con un estado real. Todo redondeado,
-   nada se sale de su tarjeta y ningún subajuste queda a medias. */
 #lkb .tools .kbico{width:19px;height:19px;display:block;margin:auto}
 #lkb .kbset{margin-bottom:7px;padding:10px;border-radius:26px;overflow:hidden;
   background:radial-gradient(130% 90% at 50% -30%,color-mix(in srgb,var(--ac) 20%,transparent),transparent 58%),
@@ -858,14 +740,11 @@ button.exk{transform:translateY(-2px);
 :root[data-theme="gray"] #lkb .kbset{background:radial-gradient(130% 90% at 50% -30%,color-mix(in srgb,var(--ac) 18%,transparent),transparent 58%),
     linear-gradient(180deg,#4a423a,#3a332d)}
 @media (prefers-reduced-motion:reduce){#lkb .kbset{animation:none}#lkb .kbsw i{transition:none}}
-/* el interruptor invisible de cada tecla (tacto.js) se mide sobre la suya */
 #lkb .keys [data-k]{position:relative}
-/* espacio mantenido: las letras se apagan y el teclado mueve el cursor */
 #lkb .keys [data-k]{transition:opacity .16s}
 #lkb.curs .keys [data-k]:not(.space),#lkb.curs .tools,#lkb.curs .sugwrap{opacity:.22}
 #lkb.curs .space .wm2{opacity:.35}
 @media (prefers-reduced-motion:reduce){#lkb .keys [data-k]{transition:none}}
 
-/* La fila de herramientas reparte el ancho según lo que mide cada palabra: en ningún idioma se corta ni toca el borde */
 html:root #lkb .tools button,html:root #lkb .tools button:first-child,html:root #lkb .tools button.hidekb{flex:1 1 auto;padding-inline:3px}
 html[dir=rtl] #lkb .krow .verso{font-style:normal!important;letter-spacing:0!important}

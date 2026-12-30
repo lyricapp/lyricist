@@ -1,5 +1,3 @@
--- Lyricist · base del plan premium (aplicada en Supabase el 2026-12-16 como "planes_base_premium")
--- Sin fila = plan gratuito. Solo el servidor (service_role) puede dar o quitar premium.
 create table if not exists public.entitlements (
   user_id uuid primary key references auth.users(id) on delete cascade,
   plan text not null default 'free' check (plan in ('free','premium')),

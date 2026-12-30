@@ -23,4 +23,3 @@ drop function if exists public.asignar_gestor_evento(uuid,text);
 drop function if exists public.eventos_guardia();
 drop function if exists public.gestiona_evento(uuid);
 drop function if exists public.es_fundador();
--- El bucket «eventos» se vacía y se borra desde el panel de Storage.

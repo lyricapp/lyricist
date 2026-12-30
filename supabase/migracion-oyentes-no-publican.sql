@@ -1,8 +1,3 @@
--- Lyricist · Seccion B del tipo de cuenta (YA APLICADA en Supabase el 2026-12-16 como "oyentes_no_publican_restrictivas").
--- Archivo solo como registro para el repositorio (carpeta supabase/).
--- Una cuenta de oyente (profiles.account_type = 'listener') no puede CREAR publicaciones en el servidor.
--- Politicas RESTRICTIVE solo de INSERT: se suman a las existentes; no afectan a leer, editar ni borrar.
--- Sin fila de perfil cuenta como artista.
 do $$
 declare t text;
 begin
@@ -17,4 +12,3 @@ begin
                                  where p.user_id = (select auth.uid()) and p.account_type = ''listener''))', t);
   end loop;
 end $$;
--- Deshacer: drop policy no_listener_insert on public.<tabla>;  (en cada una de las 11 tablas)

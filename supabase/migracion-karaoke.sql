@@ -1,9 +1,3 @@
--- Karaoke de una canción publicada: su aspecto y, si tiene audio propio en Lyricist,
--- el momento en que entra cada verso. Sirve para la miniatura de Explorar y para el
--- perfil público. Tabla nueva: no toca filas existentes ni borra nada.
---   style: {f fuente, s tamaño, c/r/g colores, b fondo, l alineación, m movimiento, u mayúsculas}
---   path: audio sobre el que se marcó (si se cambia el archivo, los tiempos dejan de valer)
---   a: segundo en que empieza la demo de 10 s · t: ms de cada verso · x: esos versos
 begin;
 create function public.karaoke_valido(st jsonb, a integer, t jsonb, x jsonb)
 returns boolean language plpgsql immutable set search_path='' as $$
@@ -45,13 +39,11 @@ alter table public.song_karaoke enable row level security;
 revoke all on public.song_karaoke from public, anon, authenticated;
 grant select on public.song_karaoke to anon, authenticated;
 grant all on public.song_karaoke to service_role;
--- Se ve lo mismo que la canción: perfil público, publicada y sin bloqueo entre las dos personas.
 create policy song_karaoke_read on public.song_karaoke for select to anon, authenticated
   using ((select auth.uid()) = user_id or (on_ and exists (
     select 1 from public.public_songs s
     where s.user_id = song_karaoke.user_id and s.song_id = song_karaoke.song_id)));
 
--- Solo sobre canciones propias ya publicadas. El audio, si lo hay, tiene que ser el suyo.
 create function public.guardar_karaoke(p_song text, p_on boolean, p_style jsonb, p_path text, p_a integer, p_t jsonb, p_x jsonb)
 returns boolean language plpgsql security definer set search_path='' as $$
 declare v uuid := (select auth.uid());

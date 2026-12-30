@@ -1,9 +1,3 @@
--- Lyricist · Venta de beats con confirmación manual.
--- NO APLICAR hasta que Ricardo diga «publica».
--- Lyricist no toca el dinero: quien compra paga directamente a quien produce. Lo que se retiene es el archivo:
--- el beat entero vive en R2 bajo venta/ y solo se entrega cuando quien produce marca «Recibido».
--- La venta nace CERRADA: hasta que ventas_ajuste.abierta sea true solo venden las cuentas de app_admins.
--- Orden: 1) esta migración, 2) beats-r2, delete-account y send-push, 3) la app. Se deshace con deshacer-venta-beats.sql.
 begin;
 
 create table public.ventas_ajuste (uno boolean primary key default true check (uno), abierta boolean not null default false);
@@ -27,11 +21,9 @@ create index beat_tienda_user_idx on public.beat_tienda (user_id);
 alter table public.beat_tienda enable row level security;
 revoke all on public.beat_tienda from anon, authenticated;
 grant select on public.beat_tienda to anon, authenticated;
--- La subconsulta pasa por las reglas de beats: se ve el precio de los beats que se pueden ver.
 create policy beat_tienda_read on public.beat_tienda for select to anon, authenticated
   using (exists (select 1 from public.beats b where b.id = beat_id));
 
--- Cómo cobra cada quien: solo lo ve su dueño, y quien tiene una compra en curso a través de compra_ver.
 create table public.beat_cobros (
   user_id uuid primary key references auth.users(id) on delete cascade,
   metodos jsonb not null default '[]' check (jsonb_typeof(metodos) = 'array' and jsonb_array_length(metodos) <= 8),
@@ -42,7 +34,6 @@ revoke all on public.beat_cobros from anon, authenticated;
 grant select on public.beat_cobros to authenticated;
 create policy beat_cobros_read on public.beat_cobros for select to authenticated using ((select auth.uid()) = user_id);
 
--- Los nombres, el título, el precio y la licencia se copian: la compra vale aunque luego cambien o se borren.
 create table public.beat_compras (
   id uuid primary key default gen_random_uuid(),
   codigo text not null unique,
@@ -96,7 +87,6 @@ create policy beat_compras_read on public.beat_compras for select to authenticat
 create function public.puede_vender(p_user uuid) returns boolean language sql stable security definer set search_path = '' as $$
   select p_user is not null and ((select abierta from public.ventas_ajuste) or exists (select 1 from public.app_admins a where a.user_id = p_user)) $$;
 
--- Lo que la app necesita saber para enseñar o no la venta.
 create function public.ventas_estado() returns jsonb language sql stable security definer set search_path = '' as $$
   select jsonb_build_object('vendo', public.puede_vender((select auth.uid())), 'admin', public.venta_admin()) $$;
 
@@ -115,7 +105,6 @@ begin
   return m;
 end $$;
 
--- El beat se crea en borrador con el adelanto; aquí recibe precio y archivo, y se publica todo de una vez.
 create function public.beat_a_la_venta(p_beat uuid, p_archivo text, p_precio numeric, p_moneda text, p_licencia text, p_publicar boolean)
 returns void language plpgsql security definer set search_path = '' as $$
 declare u uuid := auth.uid(); b public.beats; h public.beat_huellas;
@@ -129,7 +118,6 @@ begin
   if not found then raise exception 'sin_huella' using errcode = 'P0001'; end if;
   insert into public.beat_dueno (etag, user_id) values (h.etag, u) on conflict (etag) do nothing;
   if exists (select 1 from public.beat_dueno d where d.etag = h.etag and d.user_id <> u) then raise exception 'beat_ajeno' using errcode = 'P0001'; end if;
-  -- Un beat retirado por denuncia o comprado a otra persona no vuelve por esta puerta.
   if exists (select 1 from public.beat_vetos v where v.user_id = u and v.etag = h.etag) then raise exception 'retirada' using errcode = 'P0001'; end if;
   insert into public.beat_tienda (beat_id, user_id, archivo, precio, moneda, licencia) values (p_beat, u, p_archivo, p_precio, p_moneda, p_licencia);
   if p_publicar then update public.beats set status = 'published' where id = p_beat; end if;
@@ -160,7 +148,6 @@ begin
   if not found then raise exception 'beat' using errcode = 'P0001'; end if;
   select * into b from public.beats where id = p_beat;
   if s.user_id = u then raise exception 'propio' using errcode = 'P0001'; end if;
-  -- Si ya hay una compra suya en curso o entregada, se vuelve a ella.
   select x.id into c from public.beat_compras x where x.beat_id = p_beat and x.comprador = u and (public.compra_viva(x) or x.estado = 'entregada') order by x.created_at desc limit 1;
   if found then return c; end if;
   if s.vendido or b.status <> 'published' or not public.puede_vender(s.user_id) or public.is_blocked_pair(s.user_id, u)
@@ -193,7 +180,6 @@ begin
   if c.estado not in ('abierta','disputa') then raise exception 'estado' using errcode = 'P0001'; end if;
   if p_prueba is not null and p_prueba !~ ('^' || u::text || '/p-') then raise exception 'prueba' using errcode = '42501'; end if;
   if p_prueba is null and btrim(coalesce(p_nota, '')) = '' then raise exception 'falta_prueba' using errcode = 'P0001'; end if;
-  -- Quien pagó tarde no pierde el rastro: si el exclusivo ya es de otra persona, entra directamente como desacuerdo.
   if c.estado = 'abierta' and (s.beat_id is null or s.vendido or (c.licencia = 'excl' and exists (select 1 from public.beat_compras x where x.beat_id = c.beat_id and x.id <> c.id and public.compra_viva(x))))
     then e := 'disputa'; tarde := true; end if;
   update public.beat_compras set estado = e, metodo = left(p_metodo, 20), pagada_at = coalesce(pagada_at, now()),
@@ -203,7 +189,6 @@ begin
   return e;
 end $$;
 
--- La única puerta que suelta el archivo.
 create function public.compra_recibido(p_compra uuid) returns void language plpgsql security definer set search_path = '' as $$
 declare u uuid := auth.uid(); c public.beat_compras; s public.beat_tienda; o record;
 begin
@@ -221,7 +206,6 @@ begin
   perform public.pc_notify(c.comprador, 'venta_ok', u, p_compra, c.titulo);
 end $$;
 
--- Desacuerdo: lo abre quien produce si el pago no ha llegado, o quien compra si pasan 72 horas sin respuesta.
 create function public.compra_desacuerdo(p_compra uuid, p_nota text) returns void language plpgsql security definer set search_path = '' as $$
 declare u uuid := auth.uid(); c public.beat_compras;
 begin
@@ -246,7 +230,6 @@ begin
   if u is distinct from c.productor then perform public.pc_notify(c.productor, 'venta_msg', u, p_compra, c.titulo); end if;
 end $$;
 
--- Quien compra puede retirarse cuando quiera; quien produce, antes de que le digan que han pagado o tras 7 días de desacuerdo.
 create function public.compra_cancelar(p_compra uuid, p_nota text) returns void language plpgsql security definer set search_path = '' as $$
 declare u uuid := auth.uid(); c public.beat_compras;
 begin
@@ -259,7 +242,6 @@ begin
   perform public.pc_notify(case when u = c.productor then c.comprador else c.productor end, 'venta_fin', u, p_compra, c.titulo);
 end $$;
 
--- Todo lo que enseña la ficha de una compra. Los datos de cobro solo salen mientras está en curso y solo a quien compra.
 create function public.compra_ver(p_compra uuid) returns jsonb language plpgsql stable security definer set search_path = '' as $$
 declare u uuid := auth.uid(); c public.beat_compras; soy text;
 begin
@@ -278,7 +260,6 @@ begin
       from public.beat_compra_pasos s where s.compra_id = c.id));
 end $$;
 
--- Con una compra en curso, el beat no se borra; vendido en exclusiva, no se vuelve a publicar.
 create function public.beat_venta_guardia() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
   if tg_op = 'DELETE' then
@@ -292,7 +273,6 @@ begin
 end $$;
 create trigger e_venta before update or delete on public.beats for each row execute function public.beat_venta_guardia();
 
--- Si una de las dos cuentas se cierra a mitad, la compra se cierra también; la otra persona conserva su registro.
 create function public.compra_huerfana() returns trigger language plpgsql set search_path = '' as $$
 begin
   if ((new.productor is null and old.productor is not null) or (new.comprador is null and old.comprador is not null)) and new.estado in ('abierta','pagada','disputa')

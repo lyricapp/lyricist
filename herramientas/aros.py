@@ -1,7 +1,3 @@
-# El aro de luz de los botones de la barra, sin fondo: transparente donde no hay luz.
-#   python3 herramientas/aros.py      (tex-aro*-v1.webp, negros y opacos → tex-aro*-v2.webp)
-# Con fondo negro opaco solo quedaba bien si el navegador recortaba el aro con la curva de la barra; el del iPhone a veces no lo hace.
-# La luz es la misma: alfa a y color S' cumplen a·f(S') = f(S), con f la suma de luz de cada mezcla.
 from PIL import Image
 import numpy as np,os
 K=np.exp(-np.arange(-4,5)**2/2.88);K/=K.sum()

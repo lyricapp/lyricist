@@ -1,5 +1,3 @@
-/* Llamadas: la barra de la colaboración se vuelve barra de llamada; fuera de la canción, una línea sobre el menú */
-/* cuatro botones y el nombre en una sola fila: no se le quita sitio a la letra */
 .llac{display:flex;align-items:center;gap:5px;flex:none}
 .llac .ib,.pcbar .llt0{width:38px;height:38px;min-width:38px;min-height:38px;flex:none;padding:0}
 .llac .ib .i,.pcbar .llt0 .i{width:20px;height:20px}
@@ -27,21 +25,18 @@ html[dir=rtl] :is(.llb,.llpe,#lltj) .sm1 :is(b,.mut),html[dir=rtl] #lls .sm1 b{t
 @keyframes llIn{from{opacity:0;transform:translateY(8px)}}
 #lls .llir{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:none;border:0;box-shadow:none;padding:0;text-align:start;color:inherit;font:inherit;min-height:44px}
 #lls .sm1{min-width:0}#lls .sm1 b,#lls .sm1 .mut{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#lls .sm1 .mut{font-size:.78rem}
-/* el verso de la otra persona: luz de su color que se apaga hacia los lados */
 #llv{position:absolute;inset:0 auto auto 0;width:0;height:0;pointer-events:none;z-index:0}
 #llv i{position:absolute;left:0;top:0;border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;opacity:0;transition:opacity .3s;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--q) 24%,transparent) 14%,color-mix(in srgb,var(--q) 24%,transparent) 86%,transparent)}
 #llv i::after{content:"";position:absolute;inset-inline:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,var(--q) 14%,var(--q) 86%,transparent)}
 #llv i.on{opacity:1}
 @media (max-width:359px){.llac{gap:4px}.llc{--av:30px}}
 @media (prefers-reduced-motion:reduce){.llc.es,#lls{animation:none}}
-/* vídeo: una pieza más de la máquina. Madera y metal del reproductor, cristal con canto y sombra; se arrastra y se queda a un lado */
 #llw{--sat:env(safe-area-inset-top,0px);position:fixed;left:0;top:0;z-index:23;width:148px;touch-action:none;opacity:0;transition:opacity .24s,transform .3s cubic-bezier(.2,.8,.3,1);cursor:grab;user-select:none;-webkit-user-select:none}
 #llw.ve{opacity:1}#llw.mv{transition:opacity .24s;cursor:grabbing}
 #llw.gr{width:min(292px,76vw)}#llw[data-n="m"]{width:212px}#llw[data-n="m"].gr{width:min(346px,88vw)}
 #llw .llwc{position:relative;padding:11px 11px 0;border-radius:26px;filter:drop-shadow(0 2px 1px rgba(0,0,0,.4)) drop-shadow(0 16px 18px rgba(0,0,0,.42));will-change:transform}
 #llw .llwc::before,#llw .llwc::after{content:"";position:absolute;inset:0;border-radius:26px;border:34px solid transparent;border-image:var(--mqrep) var(--s136) fill/34px stretch;clip-path:inset(0 round 25px);z-index:-1;pointer-events:none}
 #llw .llwc::after{border-image-source:var(--crc);z-index:-1}
-/* cristal: canto biselado, sombra del marco y un reflejo ancho que entra por arriba a la izquierda y se apaga */
 #llw .llwg{position:relative;border-radius:17px;overflow:hidden;background:#140c07;box-shadow:0 0 0 1px rgba(0,0,0,.75),0 1px 0 1px rgba(255,226,184,.32)}
 #llw .llwg::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:3;pointer-events:none;box-shadow:inset 0 3px 7px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,240,216,.16),inset 0 -1px 1px rgba(255,240,216,.22)}
 #llw .llwl{position:absolute;inset:11px 11px 54px;border-radius:17px;z-index:2;pointer-events:none;background:linear-gradient(128deg,rgba(255,250,240,.24),rgba(255,250,240,.07) 26%,transparent 46%)}
@@ -53,7 +48,6 @@ html[dir=rtl] :is(.llb,.llpe,#lltj) .sm1 :is(b,.mut),html[dir=rtl] #lls .sm1 b{t
 #llw .llwb{display:flex;justify-content:center;gap:12px;padding:7px 0;height:54px;box-sizing:border-box}
 #llw .llwb .ib{width:40px;height:40px;min-width:40px;min-height:40px;padding:0;color:#ffe2bd}#llw .llwb .i{width:19px;height:19px}
 @media (prefers-reduced-motion:reduce){#llw{transition:none}}
-/* te llaman: la misma pieza de madera y metal, arriba, por delante de todo */
 #lltj{position:fixed;z-index:10003;inset-inline:12px;top:calc(env(safe-area-inset-top,0px) + 10px);max-width:460px;margin:auto;opacity:0;transform:translateY(-18px);transition:opacity .24s,transform .3s cubic-bezier(.2,.8,.3,1)}
 #lltj.ve{opacity:1;transform:none}.llva{position:fixed;z-index:10003;inset-inline:12px;top:calc(env(safe-area-inset-top,0px) + 10px);max-width:460px;margin:auto;opacity:0;transform:translateY(-18px);transition:opacity .24s,transform .26s;pointer-events:none}
 :is(#lltj,.llva) .llwc{position:relative;display:flex;align-items:center;gap:12px;padding:17px 18px;border-radius:26px;filter:drop-shadow(0 2px 1px rgba(0,0,0,.4)) drop-shadow(0 16px 18px rgba(0,0,0,.42))}

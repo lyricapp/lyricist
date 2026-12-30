@@ -1,6 +1,3 @@
-/* lyricist.es/reto, /reto/<id>, /duelo/<id> y /evento/<id> — tarjeta de un reto, un duelo o un evento para WhatsApp, Instagram, TikTok y compañía.
-   Como api/perfil.js: las redes solo leen estas etiquetas; a las personas se las lleva a la app, con el reto o el duelo abierto.
-   Lee con la clave pública lo mismo que vería cualquiera sin cuenta. */
 const SB = "https://rzlyaklxfxfuwuocfemr.supabase.co", KEY = "sb_publishable_acmN9ncqKat1bEBT7CGMzg_Drq7jVkr", WEB = "https://lyricist.es/";
 const E = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const uno = v => String(Array.isArray(v) ? v[0] : v || "");

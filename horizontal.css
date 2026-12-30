@@ -1,36 +1,28 @@
-/* Móvil tumbado. Solo se carga y se aplica en horizontal (ver HZQ en index.html): el alto es lo que falta, así que nada va apilado.
-   La barra se pone de pie a un lado, el reproductor es una sola línea y la canción se abre en dos: mandos a un lado, hoja al otro. */
 :root{--hs:env(safe-area-inset-left,0px);--he:env(safe-area-inset-right,0px);--hrl:max(8px,var(--hs));--hrw:66px;
  --hzL:calc(var(--hrl) + var(--hrw) + 14px);--hzR:max(14px,var(--he));--hsb:max(8px,min(12px,env(safe-area-inset-bottom,0px)));--hcol:clamp(276px,35vw,316px);--hrh:calc(100dvh - 8px - var(--hsb))}
-/* medidas pares: girada, la pieza cae en píxeles enteros y no se le ven las juntas */
 @supports(width:round(down,1px,2px)){:root{--hrh:round(down,100dvh - 8px - var(--hsb),2px)}}
 :root[dir="rtl"]{--hs:env(safe-area-inset-right,0px);--he:env(safe-area-inset-left,0px)}
 body{padding-left:0!important;padding-right:0!important}
 
-/* === barra de pie === */
 html:root:root #bar{pointer-events:none;padding-bottom:0!important;height:0!important;min-height:0!important}
 html:root:root[data-theme] body:not(#_a):not(#_b) #bar .nav{pointer-events:auto;position:fixed;top:8px;bottom:auto;height:var(--hrh);inset-inline:var(--hrl) auto;width:var(--hrw);max-width:none;min-height:0;margin:0!important;padding:6px 0!important;
  display:grid;grid-template-columns:100%;grid-template-rows:repeat(5,minmax(0,1fr));gap:0;align-items:center}
 html:root:root[data-theme] body:not(#_a):not(#_b) #bar .nav .nb1{width:100%;height:100%;min-height:0;justify-content:center;gap:2px;padding:0!important}
 html:root:root[data-theme] body:not(#_a):not(#_b) #bar .nav .nb1 span{font-size:.64rem;max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* de pie, los botones van uno sobre otro: la luz se apaga antes de llegar al de arriba y al de abajo */
 #bar#bar .nav .nlit{--celda:linear-gradient(180deg,transparent 41px,#000 55px,#000 92px,transparent 110px)}
 html:root:root[data-theme] body:not(#_a):not(#_b) #bar#bar .nav .nlit::before{bottom:var(--lb,0px)}
 html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) #bar .barmenu .menu{position:fixed;bottom:auto;top:50%;left:auto;right:auto;inset-inline-start:calc(var(--hzL) + 4px);transform:none;translate:0 -50%;animation:hzm .3s cubic-bezier(.22,.7,.2,1) both!important;margin:0;pointer-events:auto;max-height:calc(100dvh - 16px);overflow-y:auto}
 #bar .barmenu .scr{pointer-events:auto}
 @keyframes hzm{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){#bar .barmenu .menu{animation:none!important}}
 
-/* la misma pieza de la barra, girada entera: ni la madera ni el cromo se estiran, y la luz le entra por la izquierda */
 html:root:root[data-theme] body:not(#_c) #bar#bar#bar:not(#_a):not(#_b) .nclip::before,html:root:root[data-theme] body:not(#_c) #bar#bar#bar:not(#_a):not(#_b) .nclip::after,html:root:root[data-theme] body:not(#_c) #bar#bar#bar:not(#_a):not(#_b) .nav::after,html:root:root[data-theme] body:not(#_c) #bar#bar#bar:not(#_a):not(#_b) .nav>.mqluz{inset:auto;top:50%;left:50%;width:var(--hrh);height:var(--hrw);transform:translate(-50%,-50%) rotate(-90deg)}
 
-/* === páginas: ocupan todo el ancho que deja la barra === */
 html:root:root body:not(#_a):not(.edlock):not(.kbo) #app{max-width:none!important;margin:0!important;padding-inline:var(--hzL) var(--hzR)!important}
 html:root:root body:not(#_a) #expv{padding-inline:var(--hzL) var(--hzR)!important}
 html:root:root body:not(#_a) #expv>.pvin{max-width:none!important}
 html:root:root body:not(#_a):not(#_b) .gfix.on{width:auto!important;margin:0!important;left:0;right:0;padding:0 0 4px!important;padding-inline:var(--hzL) var(--hzR)!important}
 html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) :where(#app>.hd).hd:not(#_z._z),html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) :where(#app .gfix>.hd).hd:not(#_z._z),html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) :where(#app>.eh).eh:not(#_z._z){padding-top:8px!important}
 
-/* Componer: menú, marca, buscador, campana y foto en una fila; los filtros, en otra */
 html:root:root body:not(#_a):not(#_b) #app .gfix>.hd{display:grid!important;grid-template-columns:44px auto minmax(0,1fr) 44px auto;align-items:center;gap:0 12px;margin:0!important}
 html:root:root body:not(#_a):not(#_b) #app .gfix>.hd>.hdtop{display:contents!important}
 html:root:root body:not(#_a):not(#_b) #app .gfix>.hd :where(.hdtop>*):not(._z),html:root:root body:not(#_a):not(#_b) #app .gfix>.hd .sr{margin:0!important;grid-row:1}
@@ -47,7 +39,6 @@ html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) .qfr.qftab>.pill{min-width:max-content!important;flex:1 0 auto!important;flex-direction:row!important;gap:7px;width:auto!important;height:40px!important;min-height:40px!important;padding:0 14px!important}
 html:root:root body:not(#_a):not(#_b) .qfr.qftab>.pill .qlb{white-space:nowrap}
 
-/* === reproductor de una línea === */
 html:root:root body:not(#_a):not(#_b) #player.lqd:not(.bub){left:auto!important;right:auto!important;inset-inline:var(--hzL) auto!important;width:calc(100vw - var(--hzL) - var(--hzR))!important;top:auto!important;bottom:var(--hsb)!important}
 #player.lqd .lqp #lqup{display:none!important}
 html:root:root body:not(#_a) #player.lqd #lqhide{display:grid!important}
@@ -61,7 +52,6 @@ html:root:root body:not(#_a):not(.edl) #player.lqd .lqtx{grid-area:2/1;justify-s
 html:root:root body:not(#_a):not(.edl) #player.lqd .lqpos{grid-area:1/2/3/3;margin:0;height:46px}
 html:root:root body:not(#_a):not(.edl) #player.lqd .lqp>.lqkeys{grid-area:1/3/3/4;margin:0}
 html:root:root body:not(#_a):not(.edl) #player.lqd #lqhide{grid-area:1/4/3/5;margin:0}
-/* guardado: baja del todo y deja una pestaña con el nombre */
 html:root:root body:not(#_a):not(#_b).hzh #player.lqd:not(.bub){transform:translateY(calc(100% + 24px));visibility:hidden!important;pointer-events:none;transition:transform .34s cubic-bezier(.45,0,.2,1),visibility 0s .34s!important}
 html:root:root body:not(#_a):not(#_b):not(.hzh) #player.lqd:not(.bub){transition:transform .36s cubic-bezier(.22,.7,.2,1)!important}
 html:root:root[data-theme] body:not(#_a):not(#_b) #bar #lqtab{position:fixed;top:auto;bottom:0;left:auto;right:auto;inset-inline-start:calc(var(--hzL) + (100vw - var(--hzL) - var(--hzR))/2);translate:-50% 0;transform:translateY(110%);
@@ -72,7 +62,6 @@ html:root:root[data-theme] body:not(#_a):not(#_b).hzh #bar #lqtab{opacity:1;visi
 html:root:root body:not(#_a) #lqtab::before{inset:-14px 0 0}
 html:root:root body.lqon{--fh:calc(var(--hsb) + var(--ph,60px)/2)}html:root:root body.hzh{--fh:0px}
 
-/* === canción: mandos a un lado, la hoja entera al otro === */
 html:root:root body:not(#_a).edlock:not(.kbo):not(.lkb-on) #app{max-width:none!important;margin:0!important;height:auto!important;bottom:0;display:grid!important;grid-template-columns:var(--hcol) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:14px;align-items:start;
  padding:8px 0 var(--hsb)!important;padding-inline:max(14px,var(--hs)) var(--hzR)!important}
 html:root:root body:not(#_a).edlock #app>:not(.paper){grid-column:1;min-width:0}
@@ -90,7 +79,6 @@ html:root:root:root body.edl{--fh:0px}
 html:root:root body:not(#_a).edlock .hl .rkt{flex:none;width:44px;padding:0;justify-content:center}
 html:root:root body:not(#_a):not(#_b).edl #player.lqd:not(.bub){inset-inline:max(14px,var(--hs)) auto!important;width:var(--hcol)!important}
 html:root:root body:not(#_a).edl #player.lqd .lqp{padding:9px 8px 2px}
-/* tumbado y muy bajo: los cuatro botones en una fila y el reproductor más prieto */
 @media(max-height:384px){
  :root{--hpt:114px}
  html:root:root[data-theme] body:not(#_a):not(#_b).edlock .stk .pr{grid-template-columns:repeat(4,1fr)}
@@ -99,44 +87,34 @@ html:root:root body:not(#_a).edl #player.lqd .lqp{padding:9px 8px 2px}
  html:root:root body:not(#_a).edl #player.lqd .lqp>.lqkeys button{height:42px}
 }
 
-/* escribiendo: solo la hoja, a todo el ancho; los mandos vuelven al cerrar el teclado */
 html:root:root body:not(#_a):is(.kbo,.lkb-on) #app{max-width:none!important;margin:0!important;display:flex!important;padding:8px 0 0!important;padding-inline:max(14px,var(--hs)) var(--hzR)!important}
 html:root:root body:not(#_a):is(.kbo,.lkb-on) #app>:where(.stk):not(#_z),html:root:root body:not(#_a):is(.kbo,.lkb-on) #app>#hl,html:root:root body:not(#_a):is(.kbo,.lkb-on) #app>.paper>.phd{display:none!important}
 html:root:root body:not(#_a):is(.kbo,.lkb-on) #app>.paper{margin:0 0 6px!important}
-/* apartados de la canción: Info se abre sobre la hoja, a todo su alto; Texto, Estructura y Hojas, bajo sus botones y con la letra a
-   la vista: mientras están abiertos el reproductor les deja su sitio */
 html:root:root:root body:not(#_a):not(#_b).edl .stk>.pnl{max-height:none!important;overflow-y:auto}
 html:root:root:root body:not(#_a):not(#_b).edl .stk>.pnl:not(#p-info){inset-inline:0!important;top:calc(100% + 8px)!important;width:auto!important;max-height:calc(100dvh - var(--hpt,158px) - var(--hsb))!important;margin:0!important}
 html:root:root:root body:not(#_a):not(#_b).edl .stk>#p-info{position:fixed!important;top:8px!important;bottom:var(--hsb)!important;left:auto!important;right:auto!important;inset-inline:calc(max(14px,var(--hs)) + var(--hcol) + 14px) var(--hzR)!important;width:auto!important;margin:0!important}
 html:root:root body:not(#_a):not(#_b).hzp #player.lqd:not(.bub){opacity:0!important;visibility:hidden!important;pointer-events:none;transition:opacity .18s ease,visibility 0s .18s!important}
 
-/* ventanas: caben enteras; con el reproductor a la vista, él se queda en su columna y la ventana ocupa el resto */
 html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) #modal>.sheet:not(.moodsh){width:min(620px,100vw - 2*max(14px,var(--hs)))!important;margin-block:auto!important;margin-inline:auto!important;max-height:calc(100dvh - 16px)!important;overflow-y:auto;overscroll-behavior:contain}
 html:root:root[data-theme] body.pmod:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) #modal:not(.kbon)>.sheet:not(.moodsh){width:auto!important;flex:1;min-width:0;margin:8px 0 var(--hsb)!important;margin-inline:calc(max(14px,var(--hs)) + var(--hcol) + 14px) var(--hzR)!important;align-self:stretch}
 html:root:root[data-theme] body.pmod:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) #modal:not(.kbon)>.sheet.cab{height:auto!important;padding-block:12px 6px!important}
-/* escribiendo en una ventana: ocupa justo el hueco que deja el teclado */
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) #modal.kbon>.sheet:not(.moodsh){margin-block:auto calc(var(--kbo) + 6px)!important;margin-inline:auto!important;max-height:calc(var(--kbv) - 12px)!important;padding-block:10px!important;transition:none!important}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) .ovc.kbon{bottom:calc(var(--kbo) + 6px)!important;max-height:calc(var(--kbv) - 12px)!important;overflow-y:auto!important;padding-block:10px!important}
-/* en comentarios, ese hueco es para la conversación: la cabecera y los botones de abajo vuelven al cerrar el teclado */
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) #modal.kbon>.sheet.vcs>:first-child,html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) #modal.kbon>.sheet.vcs>.vcpie{display:none!important}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) #modal.kbon>.sheet.vcs>.vcl{padding:2px 0 8px;-webkit-mask-image:none;mask-image:none}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) :is(#modal,.ovc).kbon textarea.nt{height:auto;min-height:0;max-height:calc(var(--kbv) - 76px)!important}
-/* texto de la portada con el teclado abierto: el panel ocupa el hueco entero y la lámina, a su lado, a la misma altura */
 html:root:root:root #cved#cved.kbon .pubtop{display:none!important}
 html:root:root:root #cved#cved.kbon .pvin{padding-top:6px!important;padding-bottom:calc(var(--cvkb,0px) + 6px)!important}
 html:root:root:root #cved#cved.kbon{padding-block:0!important}html:root:root:root #cved#cved.kbon .cpick{opacity:0!important;pointer-events:none}
 html:root:root:root #cved#cved.kbon .cpan{height:auto!important;flex:1;min-height:0}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) .ovc:not(.kbon) textarea.nt{height:auto;min-height:0;max-height:calc(100dvh - 282px)}
-/* roles: a un lado la chapa y sus datos, al otro la lista con su botón */
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #modal>.sheet.rolsh{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto auto auto auto minmax(0,1fr) auto;column-gap:22px;width:min(760px,100vw - 2*max(14px,var(--hs)))!important;height:calc(100dvh - 16px)}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #modal>.sheet.rolsh>*{grid-column:1;min-width:0}html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #modal>.sheet.rolsh>:first-child{grid-column:1/-1;grid-row:1}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #modal>.sheet.rolsh>.rolg{grid-column:2;grid-row:2/6;min-height:0;margin:0}html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #modal>.sheet.rolsh>[data-a=rolok]{grid-column:2;grid-row:6}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #modal>.sheet.rolsh>.chin{align-self:start}
 @media(max-height:345px){html:root:root body #modal>.sheet.rolsh>.chin p~p{display:none}}
-/* la lámina es pequeña: «Elegir imagen» sube para dejar ver el título */
 html:root:root #cved .cpick{translate:0 -46px}
 @media(max-width:720px){html:root:root #cved#cved .cpan .crw{gap:6px}html:root:root:root[data-theme] #cved#cved#cved .cpick{height:40px!important;min-height:0;padding:0 12px!important;font-size:.82rem!important;gap:6px;translate:0 -40px}html:root:root:root[data-theme] #cved#cved#cved .cpan .crw>.pill{padding:0 9px!important;font-size:.8rem!important;gap:5px}}
-/* canción a medias con otros: el grupo en una línea (cuántos son ya lo dice el título) y los cuatro botones en otra */
 html:root:root[data-theme] body:not(#_a):not(#_b).hzc.edlock .stk .pr{grid-template-columns:repeat(4,1fr)}
 html:root:root[data-theme] body:not(#_a):not(#_b).hzc.edlock .stk .pr>.pill{flex-direction:column!important;gap:1px;padding:0 2px!important}
 body.hzc{--hpt:114px}
@@ -151,14 +129,11 @@ html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d).hzc .bt>.pcb
 .zkt .seg2 button{padding-inline:4px!important}
 html:root:root body:not(#_a) #player.lqd .lqtx{white-space:nowrap}
 [dir=rtl] #bar#bar#bar .nav .nb1 span{font-size:.58rem;max-width:62px}
-/* móviles cortos: el buscador vale más que la marca */
 @media(max-width:700px){html:root:root body:not(#_a):not(#_b) #app .gfix>.hd .wm{display:none!important}
  html:root:root body:not(#_a):not(.edl) #player.lqd:not(.bub) .lqp{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 196px 28px;column-gap:8px;padding-inline:14px 10px}
  html:root:root body:not(#_a):not(.edl) #player.lqd .lqtx{font-size:.74rem}.zkt .seg2 button{font-size:.8rem!important}}
 .fpanel{max-height:calc(100dvh - 84px)!important}
 
-/* escuchar y leer (canción pública): lo que suena, a un lado y siempre a la vista; la letra, al otro, a todo el alto y con su
-   propio desplazamiento */
 :root{--hpl:clamp(264px,42vw,400px);--hpx:calc(max(14px,var(--hs)) + var(--hpl) + 14px)}
 html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #publ{padding:8px 0 calc(var(--hsb) + 4px)!important;padding-inline:max(14px,var(--hs)) 0!important}
 html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #publ .pvin{width:var(--hpl);max-width:none;margin:0;display:flex;flex-direction:column}
@@ -173,37 +148,29 @@ html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #publ .publh
 html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #publ .publh h2{align-self:end;font-size:1.15rem;overflow-wrap:anywhere}
 html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #publ .publh .pfm{align-self:start;justify-content:flex-start}
 html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #publ .publh h2:last-child{grid-row:1/3;align-self:center}
-/* compartir: solo el icono, a la derecha y centrado, sin quitarle sitio al título */
 html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #publ .publh:has(>.publsh){grid-template-columns:72px minmax(0,1fr) 44px}
 html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #publ .publh>.publsh{grid-column:3;grid-row:1/3;align-self:center;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center}
 html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #publ .publh>.publsh span{display:none}
 html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #publ .publh h2:nth-last-child(2):not(:last-child){grid-row:1/3;align-self:center}
-/* YouTube pide al menos 200 px de alto */
 #publ .pldk iframe{min-height:200px}
 html:root:root body:not(#_a):not(#_b):not(#_c).edl.hzl #player.lqd:not(.bub){width:var(--hpl)!important}
-/* aquí el vídeo no tapa nada: no hace falta soltarlo */
 html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #publ .pldk .dkm{display:none!important}
 html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #publ{overflow-x:hidden}
 #publ .publy{font-size:calc(1.12em*var(--lz,1))}
 html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d).hzl #publ{padding-bottom:calc(var(--ph,122px) + var(--hsb) + 20px)!important}
 #publ .krm .krk.ksta>s{margin-bottom:calc(60px + var(--hsb) - 100dvh)}
-/* perfil público: quién es, a un lado; sus canciones, al otro */
 html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #pubv{padding-top:8px!important;padding-inline:max(14px,var(--hs)) var(--hzR)!important;overflow-x:hidden}
 html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #pubv .pvin{max-width:none;margin:0}
 #pubv .pvin>div:last-child:has(>.pfh){display:flow-root}
 html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #pubv .pvin>div>.pfh,html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #pubv .pvin>div>.pdg{float:inline-start;clear:inline-start;width:var(--hpl);margin-inline:0;box-sizing:border-box}
 html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #pubv .pvin>div:has(>.pfh)>:not(.pfh):not(.pdg){margin-inline-start:calc(var(--hpl) + 14px)}
 html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d).xpov:not(.edl) #player.lqd:not(.bub){inset-inline:max(14px,var(--hs)) auto!important;width:calc(100vw - max(14px,var(--hs)) - var(--hzR))!important}
-/* el velo de la cabecera es solo de su columna */
 html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #publ .publy,html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d) #publ .krm{z-index:9}
 html:root:root body:not(#_a):not(#_b):not(#_c):not(#_d).hzx #player.lqd:not(.bub),html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d).hzx #bar #lqtab{opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:none!important}
 html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d).hzx.hzl #publ{padding-bottom:calc(var(--hsb) + 4px)!important}
 
-/* === cada pantalla, repartida en dos === lo que identifica, quieto a un lado; lo que se recorre, al otro.
-   --hbo: lo que tapa abajo el reproductor cuando está a la vista */
 body{--hbo:0px}html:root:root body.lqon:not(.hzh){--hbo:calc(var(--ph,64px) + 6px)}
 :root{--hpc:clamp(232px,34vw,330px)}
-/* Perfil: la ficha entera y siempre a la vista; los apartados se recorren a su lado */
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-view="artist"] #app{display:grid;grid-template-columns:var(--hpc) minmax(0,1fr);column-gap:16px;align-content:start}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-view="artist"] #app>*{grid-column:2;min-width:0}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-view="artist"] #app>.pfh{grid-column:1;grid-row:1/span 40;align-self:start;position:sticky!important;top:8px;height:calc(100dvh - 8px - var(--hsb) - var(--hbo));margin:0!important;
@@ -220,7 +187,6 @@ html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e
  html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .pfh>.pfn{font-size:1.2rem!important;text-align:start;max-width:calc(100% - 112px)}
  html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .pfh>.rolch{max-width:calc(100% - 104px)!important}
 }
-/* Ajustes: los grupos, en dos columnas */
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-view="settings"] .sgl.s2{display:block;columns:2;column-gap:16px;padding-top:4px!important}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-view="settings"] .sgl.s2>*{break-inside:avoid}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-view="settings"] .sgl.s2>.sgw{display:block;padding-bottom:4px}
@@ -228,7 +194,6 @@ html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-view="settings"] .sgl.s2>.shero{margin:0 0 2px!important;padding:10px 14px!important}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-view="settings"] .sgl.s2 .shok{font-size:0;padding:6px;gap:0}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-view="settings"] .sgl.s2 .srow{min-height:54px!important;gap:10px}html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-view="settings"] .sgl.s2 .srow .sval{flex:none;max-width:46%}
-/* Estudio: título y pestañas en la misma línea; los accesos, de dos en dos */
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):is([data-sub="est"],[data-view="covers"]) #app>.hd{display:grid!important;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:18px}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):is([data-sub="est"],[data-view="covers"]) #app>.hd>.stseg{margin:0!important}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):is([data-sub="est"],[data-view="covers"]) #app>.hd>.hdrow h2{text-align:start;margin-inline-start:6px}
@@ -243,14 +208,11 @@ html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-sub="est"] #app .fld .ffr .fsub{display:block!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-sub="est"] #app .ugcard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:26px}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-sub="est"] #app .ugcard>:not(.li){grid-column:1/-1}
-/* Estadísticas: nivel y cifras arriba; las dos gráficas, juntas */
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-sub="stats"] #app{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;align-items:stretch;align-content:start}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-sub="stats"] #app>*{margin:0!important;min-width:0}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-sub="stats"] #app>.eh{grid-column:1/-1;margin-bottom:-6px!important}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-sub="stats"] #app>.stg{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-/* Mis trofeos: cuatro vitrinas por fila; las dos grandes, a medias */
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-sub="stats"] #app>.stg small{white-space:normal;line-height:1.2;font-size:.74rem}
-/* Portadas: la lámina a un lado; su nombre, los puntos y los botones, al otro */
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-view="covers"] #app{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(220px,1fr);column-gap:18px;grid-template-rows:auto max(4px,(100dvh - 330px - var(--hbo))/2) auto auto auto auto;align-content:start}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-view="covers"] #app>*{grid-column:1/-1}html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-view="covers"] #app>.ccta~*{grid-column:2;grid-row:6;text-align:center;margin:12px 0 0!important}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-view="covers"] #app>.cca{grid-column:1;grid-row:2/7;align-self:start;margin:0!important;padding:14px 24% 20px;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(180deg,transparent,#000 14px,#000 calc(100% - 20px),transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(180deg,transparent,#000 14px,#000 calc(100% - 20px),transparent);mask-composite:intersect}
@@ -263,15 +225,12 @@ html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-view="trophies"] .trg>.vtg{grid-column:span 2}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-view="trophies"] .vtp{padding:9px 8px 9px}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-view="trophies"] .vtp b{font-size:.82rem}html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-view="trophies"] .vtp .vts,html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-view="trophies"] .vtp .vte{font-size:.7rem}
-/* Componer: las canciones, de dos en dos */
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-view="home"] :where(#res .shbin).shbin:not(#_z),html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-view="home"] #res:not(.grp){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-view="home"] :is(#res .shbin,#res:not(.grp))>*{grid-column:1/-1;margin:0!important}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-view="home"] :is(#res .shbin,#res:not(.grp))>.card.glass{grid-column:auto;min-width:0}
-/* Explorar: buscador junto al título */
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #expv .exhd{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:18px;padding-top:8px!important}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #expv .exhd .pubtop{margin:0!important}html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #expv .exhd .pubtop>span:empty{display:none}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #expv .exhd .ext{text-align:start;margin-inline-start:6px}html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #expv .exhd .exq{margin:0!important}
-/* los avisos de arriba, de dos en dos (si queda uno suelto, ocupa la línea); con vídeo, el vídeo a un lado y ellos al otro */
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #expv>.pvin{display:flex;flex-wrap:wrap;gap:0 12px;align-items:stretch}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #expbody{display:contents}html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #expv>.pvin>*,html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #expbody>*{flex:0 0 100%;min-width:0;box-sizing:border-box}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #expv .exhd{flex:0 0 calc(100% + 32px)}
@@ -284,7 +243,6 @@ html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #expv>.pvin:has(>#expvid:not(:empty))>*,html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #expv>.pvin:has(>#expvid:not(:empty))>#expbody>*{grid-column:1/-1}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #expv>.pvin:has(>#expvid:not(:empty))>#expvid{grid-column:1;grid-row:2/span 3;align-self:start}html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #expvid>*{margin:0!important}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #expv>.pvin:has(>#expvid:not(:empty))>#expad,html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #expv>.pvin:has(>#expvid:not(:empty))>#expwa,html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #expv>.pvin:has(>#expvid:not(:empty))>#expbody>.exhero.sm{grid-column:2}
-/* Mercado: a todo el ancho, con las pestañas junto al título y los beats de dos en dos */
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #mkv{padding-top:8px!important;padding-inline:max(14px,var(--hs)) var(--hzR)!important}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #mkv .pvin{max-width:none;margin:0;position:relative}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #mkv .xovb>.mut:first-child{display:none}
@@ -293,7 +251,6 @@ html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #mkv .bkfl{flex-wrap:nowrap}html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #mkv .bkfl>*{min-width:0}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #mkl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #mkl>*{margin:0!important}
 @media(max-width:760px){html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-sub="est"] #app .ugcard{grid-template-columns:minmax(0,1fr)}}
-/* los más pequeños: dos columnas no dan para leer, así que una */
 @media(max-width:640px){
  html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-view="settings"] .sgl.s2{columns:1}
  html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-sub="est"] #app>.hsg{grid-template-columns:1fr}html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-sub="est"] #app>.hsg>.stcard:nth-child(2)::before{display:block!important}
@@ -312,7 +269,6 @@ html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e
 @container ficha (max-height:294px) and (max-width:230px){html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .pfh>.rolch>i{display:none}html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k)[data-view="artist"] #app>.pfh>.avw.avw{zoom:.54}html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .pfh>.pfn,html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .pfh>.rolch,html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .pfh>.pfm{margin-inline-start:92px!important}html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .pfh>.pfn{max-width:calc(100% - 92px)}html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .pfh>.rolch{max-width:calc(100% - 86px)!important;font-size:.52rem!important;letter-spacing:.04em;padding-inline:4px;gap:4px}}
 @container ficha (max-height:215px){html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .pfh>.pfsoc{display:none!important}html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .pfh>.pfn{font-size:1.02rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 
-/* === hojas completas (colaboración, reto, cadena): a todo el ancho y en dos columnas === */
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #cxed,html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #rted,html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #chv{padding-top:8px!important;padding-inline:max(14px,var(--hs)) var(--hzR)!important;overflow-x:hidden}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) :is(#cxed,#rted,#chv)>.pvin{max-width:none!important;margin:0!important;padding-top:0!important}
 @media(min-width:641px){
@@ -327,7 +283,6 @@ html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .evov>.pvin>.evl,html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .evov>.pvin>.evr{display:grid;gap:var(--ev-gap,12px);min-width:0;align-content:start}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #chb:has(>.chl)>*{grid-column:1;margin-block:0!important;min-width:0}html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #chb>.chl{grid-column:2!important;grid-row:1/span 6}
 }
-/* perfil público: la tarjeta, compacta, para que se vea entera de un vistazo */
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #pubv .pfh.pubhd{padding:24px 22px 18px!important;row-gap:4px!important;grid-template-columns:auto minmax(0,1fr);column-gap:14px;justify-items:center;margin-top:4px!important}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #pubv .pfh.pubhd>*{grid-column:1/-1;margin-block:0}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #pubv .pfh.pubhd>.avw{grid-column:1;grid-row:1/span 3;zoom:.66;align-self:center;margin:14px 8px 8px 14px!important}
@@ -337,7 +292,6 @@ html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #pubv .pfh.pubhd>.rolch{max-width:100%;white-space:nowrap}html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #pubv .pfh.pubhd>.rolch span{min-width:0;overflow:hidden;text-overflow:ellipsis}html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #pubv .pfh.pubhd>.pfm{align-items:flex-start!important;justify-items:start!important}
 @media(max-width:640px){html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #pubv .pfh.pubhd>.rolch{font-size:.52rem!important}html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #pubv .pfh.pubhd>.rolch>i{display:none}}
 
-/* === duelo, colección y formulario de evento === */
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #duv,html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #clv{padding-top:8px!important;padding-inline:max(14px,var(--hs)) var(--hzR)!important;overflow-x:hidden}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) :is(#duv,#clv)>.pvin{max-width:none!important;margin:0!important;padding-top:0!important}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #duv .dlg{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:stretch;margin-block:12px}html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #duv .dls{margin:0!important;align-content:start}html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #duv .dlvs{align-self:center}
@@ -348,7 +302,6 @@ html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #evform>.evformtop:not(#_z),html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #evform>.evlock:not(#_z),html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #evform>.evorgf:not(#_z),html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #evform>.evimgrow:not(#_z),html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #evform>#evformmsg:not(._z),html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #evform>.evacts2:not(#_z),html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #evform>.evmgr:not(#_z),html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #evform>.evstats:not(#_z),html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #evform>:where(.fl:has(textarea)).fl:not(#_z),html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #evform>.fl:has(#evf-titulo){grid-column:1/-1}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #evform .evimgrow{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-/* renombrar con el teclado abierto: nombre, «Listo» y cerrar en la misma línea */
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #modal>.sheet:has(>#rnin){display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px 10px;align-items:center;align-content:start;padding:12px 14px!important}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #modal>.sheet>#rnin{grid-column:1;grid-row:1;margin:0!important}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #modal>.sheet>#rnin~.row{display:contents}html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #modal>.sheet>#rnin~.row>.pri{grid-column:2;grid-row:1;margin:0!important}
@@ -358,13 +311,11 @@ html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e
 @media(max-height:345px){html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k).lkb-on #modal>.sheet>#rnin~.row>.pill,html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #modal.kbon>.sheet>#rnin~.row>.pill{display:none}}
 @media(min-width:641px) and (max-width:780px){html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #evform>.ev2col:not(#_z),html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #evform>.fl:has(#evf-tz){grid-column:1/-1}}
 
-/* === la flecha suelta (al entrar desde el menú) va donde la cabecera, nunca sobre la barra === */
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #dback{transition:left .3s var(--ease),right .3s var(--ease)}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k).dfrom:not(.h-drw) #dback{top:13px!important}
 html:root:root:root[data-theme]:not([dir="rtl"]) body.dfrom.dfrom:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(.h-drw) #dback{left:var(--hzL)!important}
 html:root:root:root[data-theme][dir="rtl"] body.dfrom.dfrom:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(.h-drw) #dback{right:var(--hzL)!important}
 @media(prefers-reduced-motion:reduce){html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #dback{transition:none}}
-/* === editor de portadas: la portada usa todo el alto; título y mandos, al lado. Nada bajo la cámara del móvil === */
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #cved{padding-top:8px!important;padding-inline:max(14px,var(--hs)) var(--hzR)!important;padding-bottom:var(--hsb)!important;--cvw:min(400px,48%)}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #cved:not(.kbon)>.pvin{position:relative;padding-top:0!important}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #cved:not(.kbon) .pubtop{position:absolute!important;top:0!important;inset-inline-end:0;width:var(--cvw);z-index:3;margin:0!important;padding:0!important;min-height:46px}
@@ -375,12 +326,10 @@ html:root:root:root[data-theme]:not(.h-capa)[dir="rtl"] body.dfrom.dfrom:not(#_a
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #cved .cpan .crw{flex-wrap:wrap;overflow:visible!important}
 @media(max-width:640px){html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #cved:not(.kbon) .pubtop .ext small{display:none}}
 
-/* escribir en una hoja completa con el teclado abierto: el campo y su botón, juntos en el hueco que queda */
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) :is(#chv,#cxed,#rted,.xov:not(#cved,#mkv,#atril)).kbon .pubtop{display:none!important}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) :is(#chv,#cxed,#rted,.xov:not(#cved,#mkv,#atril)).kbon textarea{height:clamp(60px,var(--kbv) - 76px,150px)!important;min-height:0!important}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #cved.kbon{padding-block:0!important}
 html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) :is(#chv,#cxed,#rted,.xov:not(#cved,#mkv,#atril)).kbon>.pvin{padding-bottom:calc(var(--kbo,0px) + 16px)!important}
-/* mosaico: cuatro por fila; lista: dos columnas, para no dejar media pantalla vacía */
 @media (orientation:landscape) and (max-height:520px){
  html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .mosg,html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #mkl.mos{grid-template-columns:repeat(auto-fill,minmax(148px,1fr));align-items:stretch}
  html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .mosp,html:root:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #mkl.mos .bkcv{aspect-ratio:4/3}

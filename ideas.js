@@ -1,5 +1,3 @@
-/* Colaboraciones: otra versión de un verso (la decide quien lo firma o la vota el grupo), encargos, resumen al volver y la hoja de
-   reparto en PDF. Lo que cambia la letra lo hace el servidor: aquí solo se pide y se pinta. */
 (function(){
 "use strict";
 if(typeof document==="undefined"||typeof PC==="undefined")return;
@@ -63,7 +61,6 @@ Object.assign(PCT,{
  k_task:["te ha hecho un encargo en vuestra canción","gave you a task in your song","在你们的歌曲中给你分配了任务","أسند إليك مهمة في أغنيتكم","memberimu tugas di lagu kalian","t’a confié quelque chose dans votre chanson"],
  k_task_ok:["ha terminado lo que le encargaste","finished what you asked for","完成了你分配的任务","أنهى ما أسندته إليه","menyelesaikan tugas darimu","a terminé ce que tu lui avais confié"]});
 
-/* ---------- datos ---------- */
 const D={},de=s=>D[s.id]||(D[s.id]={at:undefined,I:[],E:[],p:null});
 const vivo=s=>s._pc.status==="active",grupoA=s=>(s._pc.gente||[]).filter(m=>m.estado==="active"&&m.uid),grupoE=s=>grupoA(s).filter(m=>pcPm(m)==="escribe");
 const nom=p=>p&&(p.name||(p.handle?"@"+p.handle:""))||pct("ctaX"),por=(s,l)=>(s._pc.gente||[]).find(m=>m.letra===l)||{p:{}},deU=(s,u)=>(s._pc.gente||[]).find(m=>u&&m.uid===u)||{p:{}};
@@ -74,20 +71,16 @@ async function carga(s,at){const c=de(s);if(c.p)return c.p;
   if(a.error||b.error)throw a.error||b.error;const I=a.data||[],ids=I.filter(x=>x.voto).map(x=>x.id),v=ids.length?await q.from("private_collab_votos").select("idea_id,user_id,si").in("idea_id",ids):{data:[]};if(v.error)throw v.error;
   I.forEach(x=>x.v=(v.data||[]).filter(y=>y.idea_id===x.id));c.I=I;c.E=b.data||[];c.at=at||null;repinta(s)}catch(e){if(c.at===undefined)c.at=null}finally{c.p=null}})()}
 {const m0=window.comMira;window.comMira=(s,at)=>{const c=de(s),r=m0&&m0(s,at);return(at||null)!==(c.at===undefined?NaN:c.at)?Promise.all([r,carga(s,at)]):r}}
-/* dónde está ahora cada propuesta: «i» es la línea; «x», si el verso ya no dice lo mismo */
 const ideas=s=>de(s).I.map(r=>{const sh=s.sheets.find(h=>h.id===r.hoja);if(!sh)return null;const T=sh.text.split("\n"),i=comenta.sitio(T,r.verso,r.linea);return{r,sh,i,x:i<0||T[i].trim()!==r.verso}}).filter(Boolean);
 const decide=(s,r)=>{const m=por(s,r.firma);return m.estado==="active"&&m.uid&&pcPm(m)==="escribe"?m:(s._pc.gente||[]).find(q=>q.uid===s._pc.owner_id)||m};
 const meToca=(s,k)=>vivo(s)&&!k.x&&(k.r.voto?pcEsc(s)&&!k.r.v.some(v=>v.user_id===UID):decide(s,k.r).uid===UID);
 const enc=s=>de(s).E,abiertos=s=>enc(s).filter(e=>!e.hecho_at);
 function repinta(s){if(song()!==s)return;try{comUI()}catch(e){}if(V.modal==="com"&&window.comCuerpo)comCuerpo();if(V.modal==="enc")pintaEnc();const n=document.querySelector(".encbtn i");if(n)n.textContent=abiertos(s).length||"";const g=document.querySelector(".pcg");if(g&&!V.modal)pcGPinta(s);comCuenta(s)}
-/* lo escrito aquí llega antes al servidor: las propuestas son sobre la letra que ven los demás */
 async function alDia(s){for(let i=0;i<4&&pcSucia(s);i++)await PC.flush(s);if(pcSucia(s))throw new Error(navigator.onLine?"":"fetch")}
 async function trae(s){try{const x=await PC._trae(s.id);if(x&&!PC._fl[s.id]){pcRebase(s,x);if(pcSucia(s))PC.saveSoon(s)}}catch(e){}const c=de(s);if(c.p)await c.p;await carga(s,c.at)}
 const falla=e=>{const m=String((e&&e.message)||e||"");msgErr(!navigator.onLine||/fetch|network|load failed/i.test(m)?pct("offl"):/pc_idea_cambio/.test(m)?tx("camE"):/pc_idea_mal/.test(m)?tx("mal"):/pc_idea_many/.test(m)?tx("muc"):/pc_(idea|enc)_no|pc_idea_ajena/.test(m)?tx("ya"):pcErr(e))};
 let ocu=0;const hace=async f=>{const s=song();if(ocu||!s||!s._pc)return false;ocu=1;const b=[...document.querySelectorAll("#modal .idb button")];b.forEach(x=>x.disabled=true);try{return await f(s)}catch(e){falla(e);await trae(s);return false}finally{ocu=0;b.forEach(x=>{if(x.isConnected)x.disabled=false})}};
 
-/* ---------- otra versión de un verso ---------- */
-/* palabras nuevas, marcadas: se ve de un vistazo qué cambia */
 const pal=t=>t.match(/\p{Script=Han}|[^\s\p{Script=Han}]+|\s+/gu)||[];
 function marca(a,b){const A=pal(a),B=pal(b),n=A.length,m=B.length;if(n*m>4e4)return esc(b);const T=Array.from({length:n+1},()=>new Uint16Array(m+1));
  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)T[i][j]=A[i]===B[j]?T[i+1][j+1]+1:Math.max(T[i+1][j],T[i][j+1]);
@@ -103,7 +96,6 @@ const ficha=(s,k)=>{const r=k.r,yo=r.autor===UID,a=deU(s,r.autor),q=esc(nom(a.p)
  return`<div class="idc">${cab}<p class="idt" dir="auto">${marca(r.verso,r.texto)}</p>${vivo(s)?mia?`<div class="row idb"><button class="pill pri2" data-a="idsi" data-v="${r.id}">${ic("check")}${esc(tx("ok"))}</button><button class="pill" data-a="idno" data-v="${r.id}">${esc(tx("no"))}</button></div>`:`<p class="idn">${esc(tx("dq",{q:nom(d.p)}))}</p>`:""}</div>`};
 window.ideaH=(s,q)=>delVerso(s,q).map(k=>ficha(s,k)).join("");
 window.ideaBot=s=>{const q=V.cm,sh=s.sheets.find(h=>h.id===q.hoja);return vivo(s)&&pcEsc(s)&&grupoE(s).length>1&&sh&&!sh.oc&&sh.type!=="score"&&q.i>=0?`<button class="pill idpb" data-a="idpro">${ic("otraver")}${esc(tx("pro"))}</button>`:""};
-/* en la lista de comentarios, lo que está por decidir va primero */
 window.ideaLista=s=>{const K=vivo(s)?ideas(s).sort((a,b)=>meToca(s,b)-meToca(s,a)):[];return K.length?`<p class="dcap">${esc(tx("pend"))}</p>${K.map(k=>{const a=deU(s,k.r.autor),d=decide(s,k.r);return`<button class="vcr" data-a="idir" data-v="${k.r.id}">${cara(s,a)}<span class="sm1"><b dir="auto">${esc(k.r.texto)}</b><small>${esc(k.r.voto?tx("fv",{n:k.r.v.length,t:grupoE(s).length}):d.uid===UID?tx("dt"):tx("dq",{q:nom(d.p)}))}</small></span>${meToca(s,k)?'<em class="vcnu"></em>':""}</button>`}).join("")}`:""};
 const firma=(s,h,i)=>{const a=(pcUna(s,h).au||"")[i];return a&&a!=="-"?a:pcDe(s,h)};
 window.ideaProp=m=>{const s=song(),q=V.cm,sh=s&&s.sheets.find(h=>h.id===q.hoja);if(!sh){V.modal=false;modal();return}const v=(sh.text.split("\n")[q.i]||"").trim(),f=firma(s,sh,q.i),d=decide(s,{firma:f}),mio=d.uid===UID,dn=esc(nom(d.p));if(mio)q.voto=1;
@@ -111,7 +103,6 @@ window.ideaProp=m=>{const s=song(),q=V.cm,sh=s&&s.sheets.find(h=>h.id===q.hoja);
  m.innerHTML=`<div class="sheet vcs idps"><div class="vch"><button class="ib" data-a="idatras" aria-label="${t("back")}">${ic("back","flip")}</button><b>${esc(tx("otr"))}</b><button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div><p class="idh"><small>${esc(tx("aho"))}</small><span dir="auto">${esc(v)}</span></p><div class="vce"><textarea rows="1" maxlength="300" dir="auto" enterkeyhint="done" aria-label="${esc(tx("otr"))}">${esc(q.ptx==null?v:q.ptx)}</textarea></div>${mio?"":`<div class="stseg idsg" role="radiogroup"><button role="radio" aria-checked="${!q.voto}" class="${q.voto?"":"on"}" data-a="idmodo" data-v=""><span>${tx("dq",{q:dn})}</span></button><button role="radio" aria-checked="${!!q.voto}" class="${q.voto?"on":""}" data-a="idmodo" data-v="1"><span>${esc(tx("gr"))}</span></button></div>`}<p class="idn idno">${esc(nota())}</p><div class="row idb idfi"><button class="pill pri2" data-a="idenv">${esc(tx(q.voto?"vot":"env"))}</button></div></div>`;
  const ta=m.querySelector("textarea"),b=m.querySelector('[data-a="idenv"]'),g=()=>{if(/[\n\r]/.test(ta.value))ta.value=ta.value.replace(/[\n\r]+/g," ");q.ptx=ta.value;ta.style.height="auto";ta.style.height=Math.min(132,ta.scrollHeight)+"px";b.disabled=!ta.value.trim()||ta.value.trim()===v};
  ta.oninput=g;ta.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();ta.blur()}};g();q._n=()=>{m.querySelectorAll(".idsg button").forEach(x=>{const o=!!x.dataset.v===!!q.voto;x.classList.toggle("on",o);x.setAttribute("aria-checked",o)});m.querySelector(".idno").textContent=nota();b.textContent=tx(q.voto?"vot":"env")}};
-/* cierra si en ese verso ya no queda nada que mirar */
 const sigue=s=>{const q=V.cm;if(V.modal!=="com"||!q)return;if(delVerso(s,q).length||(window.comHay&&comHay(s)))modal();else if(q.volver)A.comlist();else{V.modal=false;modal()}};
 const resuelve=(v,si)=>hace(async s=>{if(si)await alDia(s);await pcRpc("pc_idea_decidir",{p_idea:v,p_si:si});await trae(s);if(si)msgOk(tx("hec"));sigue(s)});
 Object.assign(A,{
@@ -124,9 +115,7 @@ Object.assign(A,{
  idir:(id,v)=>{const s=song(),k=ideas(s).find(x=>x.r.id===v);if(!k)return;V.cm={hoja:k.r.hoja,i:k.i,idea:v,verso:k.i>=0?k.sh.text.split("\n")[k.i].trim():k.r.verso,volver:1};V.modal="com";modal()}
 });
 
-/* ---------- encargos ---------- */
 window.encBoton=s=>`<button class="pill encbtn" data-a="enclist">${ic("tick")}${esc(tx("enc"))}<i>${abiertos(s).length||""}</i></button>`;
-/* bajo cada nombre, lo que le toca */
 window.encDe=(s,m)=>{const a=vivo(s)?abiertos(s).filter(e=>e.para===m.letra):[];return a.length?tx(m.uid===UID?"te":"le",{q:a[0].texto+(a.length>1?" +"+(a.length-1):"")}):""};
 const EQ={};
 const sug=s=>{const u=new Set(enc(s).filter(e=>!e.hecho_at).map(e=>e.texto.toLowerCase())),o=[];s.sheets.forEach(h=>h.text.split("\n").forEach(l=>{if(isTag(l))o.push(l.trim().slice(1,-1).trim())}));o.push(tx("enP"));return[...new Map(o.filter(x=>x&&x.length<40&&!u.has(x.toLowerCase())).map(x=>[x.toLowerCase(),x])).values()].slice(0,6)};
@@ -146,9 +135,6 @@ Object.assign(A,{
  encquita:(id,v)=>hace(async s=>{await pcRpc("pc_encargo_quitar",{p_enc:v});await trae(s)})
 });
 
-/* ---------- resumen al volver ----------
-   En este dispositivo se guarda la última letra que se vio de cada canción. Al volver se compara con la de ahora: quién ha puesto qué.
-   Mientras no se abra ni se cierre, el resumen sigue ahí la próxima vez, y lo nuevo se suma. */
 const VK="lyricist-pc-vis",VS={},PAUSA=5*6e4;
 const todo=()=>{try{return JSON.parse(localStorage.getItem(VK)||"{}")}catch(e){return{}}};
 const pon=(id,x)=>{try{const a=todo();if(x)a[id]=x;else delete a[id];const k=Object.keys(a);if(k.length>30)k.sort((p,q)=>a[p].t-a[q].t).slice(0,k.length-30).forEach(z=>delete a[z]);localStorage.setItem(VK,JSON.stringify(a))}catch(e){}};
@@ -183,7 +169,6 @@ window.vueltaHoja=m=>{const s=song(),r=V.vl;if(!s||!s._pc||!r){V.modal=false;ret
   r.Q.length?`<section class="vlg"><p class="idq"><span>${esc(tx("qu"))}</span></p>${r.Q.slice(0,6).map(v=>`<p class="vlq" dir="auto">${esc(v)}</p>`).join("")}${r.Q.length>6?`<p class="idn">${esc(tx("mas",{n:r.Q.length-6}))}</p>`:""}</section>`:""}${
   r.dec?fila(' data-a="comlist"',ic("coment"),esc(plu("d",r.dec))):""}${r.en.map(e=>fila(' data-a="enclist"',ic("tick"),esc(tx("te",{q:e.texto})))).join("")}${r.com?fila(' data-a="comlist"',ic("coment"),esc(plu("c",r.com))):""}${
   [...r.yoL.map(l=>tx("ent",{q:nom(por(s,l).p)})),...r.sa.map(l=>tx("sal",{q:nom(por(s,l).p)})),...(r.tr?[tx("pis")]:[])].map(x=>`<p class="vlo" dir="auto">${esc(x)}</p>`).join("")}</div></div>`};
-/* lleva al verso y lo ilumina un momento */
 function ir(s,id,i,v){const h=s.sheets.find(x=>x.id===id);if(!h)return;const k=s.sheets.indexOf(h);if(V.sheet!==k){V.sheet=k;V.pn="";render()}
  setTimeout(()=>{const ta=$("#ta"),g=$("#com");if(!ta||song()!==s)return;const T=ta.textContent.split("\n");if((T[i]||"").trim()!==v)i=comenta.sitio(T,v,i);if(i<0)return;let o=0;for(let j=0;j<i;j++)o+=T[j].length+1;const R=mkReader(ta).rects(o,o+Math.max(1,T[i].length));if(!R[0])return;
   const sc=ta.parentElement,y=ta.offsetTop+R[0].c;sc.scrollTo({top:Math.max(0,y-90),behavior:RMQ.matches?"auto":"smooth"});const p=document.querySelector(".paper"),r=p&&p.getBoundingClientRect();if(r&&(r.top>innerHeight*.6||r.top<0))p.scrollIntoView({block:"start",behavior:RMQ.matches?"auto":"smooth"});
@@ -194,11 +179,8 @@ Object.assign(A,{
 });
 const late=()=>{const s=V.name==="song"&&PC.get(V.id);if(!s||!vivo(s)||document.hidden||!navigator.onLine||!pcCli())return;const v=VS[s.id];if(v&&v.ok&&Date.now()-v.t<PAUSA){v.t=Date.now();if(!PC._fl[s.id]&&!PC._tm[s.id])fija(s)}else llega(s)};
 setInterval(late,5e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(late,400)});
-/* abrir la canción es siempre una visita nueva; volver a la app, solo si han pasado unos minutos */
 {const o0=openSong;openSong=function(id){const a=V.name==="song"&&V.id===id;if(!a&&VS[id])VS[id].ok=0;const r=o0.apply(this,arguments);setTimeout(late,120);return r}}
 
-/* ---------- hoja de reparto en PDF ----------
-   Se dibuja como imagen para que salgan bien todos los alfabetos y tipografías. A4 a 288 ppp. */
 function pdfFoto(jpg,w,h,tit){const e=new TextEncoder(),P=[],of=[];let n=0;const add=x=>{const u=typeof x==="string"?e.encode(x):x;P.push(u);n+=u.length},ob=x=>{of.push(n);add(x)};
  const hx="<FEFF"+[...tit].flatMap(c=>c.length>1?[c.charCodeAt(0),c.charCodeAt(1)]:[c.charCodeAt(0)]).map(c=>c.toString(16).padStart(4,"0")).join("").toUpperCase()+">",co=`q 595 0 0 842 0 0 cm /I Do Q`;
  add("%PDF-1.4\n");ob("1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n");ob("2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n");ob("3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>endobj\n");
@@ -208,7 +190,6 @@ async function hojaPdf(s){
  const K=4,W=595,H=842,M=52,c=document.createElement("canvas");c.width=W*K;c.height=H*K;const g=c.getContext("2d"),rtl=L===3,SA='-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Arabic","Noto Sans SC",system-ui,sans-serif',SE='"L Cormorant Garamond",Georgia,"Noto Serif",serif';
  try{await Promise.race([Promise.all([document.fonts.load(`600 34px ${SE}`),document.fonts.load(`500 34px ${SE}`)]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
  g.scale(K,K);g.fillStyle="#fff";g.fillRect(0,0,W,H);g.textBaseline="alphabetic";g.direction=rtl?"rtl":"ltr";
- /* papel de la casa: el emblema al agua, en un solo tono opaco para que los trazos no se sumen, y la marca arriba. Salen de los mismos trazos que el logotipo */
  const TR=[...LWM.W.replace(/<g class="fl"[\s\S]*?<\/g>/g,"").matchAll(/ d="([^"]+)" stroke="[^"]*" stroke-width="(\d+)"/g)].map(m=>[new Path2D(m[1]),+m[2]]),traza=(L0,x,y,k,col)=>{g.save();g.translate(x,y);g.scale(k,k);g.lineCap=g.lineJoin="round";g.strokeStyle=col;L0.forEach(q=>{g.lineWidth=q[1];g.stroke(q[0])});g.restore()};
  {const AG="#f5ecdf",cx=W/2,cy=562,r=146;g.strokeStyle=AG;g.lineWidth=2.4;g.beginPath();g.arc(cx,cy,r,0,7);g.stroke();const k=r/302;traza(TR.slice(0,1),cx-(512+13)*k,cy-(512-77)*k,k*.9,AG);
   const w=.054;traza(TR,rtl?M-425*w:W-M-1894*w,46-318*w+4,w,"#a8642c")}
@@ -230,6 +211,5 @@ window.repPdfB=s=>`<button class="pill" data-a="pcxreppdf" data-id="${s.id}">${i
 A.pcxreppdf=async id=>{const s=PC.get(id);if(!s||!s._pc.reparto_at||A._pf)return;A._pf=1;try{await saveFile(safeN(tx("hT")+" - "+(s.title||t("untitled")))+".pdf",await hojaPdf(s))}catch(e){msgErr(pct("errGen"))}finally{A._pf=0}};
 
 window.IDM=Object.assign(window.IDM||{},{enc:encHoja,vue:vueltaHoja});
-/* desde la campana */
 window.ideaAviso=(s,k)=>{const f=()=>{if(song()!==s||V.modal)return;if(/^pc_task/.test(k))A.enclist();else if(ideaN(s)&&/^pc_(idea|voto)$/.test(k)){const a=ideas(s).filter(q=>meToca(s,q));a.length===1?A.idir("",a[0].r.id):A.comlist()}};Promise.resolve(comMira(s,"")).then(f)};
 })();

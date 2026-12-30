@@ -1,5 +1,3 @@
-// Reparte los servidores de red de una llamada (Cloudflare Realtime TURN). Solo a quien está dentro de una.
-// Secretos: TURN_KEY_ID y TURN_KEY_TOKEN. Sin ellos devuelve solo STUN: la llamada funciona en casi todas las wifis.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const CORS = {
@@ -26,12 +24,11 @@ Deno.serve(async (req) => {
     const r = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${id}/credentials/generate-ice-servers`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ ttl: 14400 }), // lo que dura como mucho una llamada
+      body: JSON.stringify({ ttl: 14400 }),
       signal: AbortSignal.timeout(3000),
     });
     const d = await r.json();
     const lista = Array.isArray(d.iceServers) ? d.iceServers : d.iceServers ? [d.iceServers] : [];
-    // los navegadores bloquean el puerto 53
     const limpia = lista.map((s: { urls: string | string[] }) => ({ ...s, urls: [s.urls].flat().filter((u) => !/:53(\?|$)/.test(u)) }))
       .filter((s: { urls: string[] }) => s.urls.length);
     if (r.ok && limpia.length) return json({ iceServers: limpia });

@@ -1,5 +1,3 @@
--- Privacidad: tomas de voz y portadas pasan a Cloudflare R2, y el límite de espacio se consulta en la app.
--- Cambia solo esas tres frases en cada idioma; si alguna no está tal cual, no guarda nada. Se aplica al publicar la 423.
 do $t$ declare r record; n int; begin
  for r in select * from (values
   ('es','Tus tomas de voz se copian automáticamente a un almacenamiento privado de Supabase en la Unión Europea (Irlanda), y la imagen de portada que prepares en el diseñador de portadas también se guarda en Supabase.','Tus tomas de voz y las imágenes de portada que prepares también se copian automáticamente a ese almacenamiento privado de Cloudflare R2.'),

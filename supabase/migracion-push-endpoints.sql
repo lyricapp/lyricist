@@ -1,7 +1,3 @@
--- Lyricist · Solo direcciones push oficiales (Google, Mozilla, Apple, Microsoft)
--- Mantiene push_subscribe tal cual y solo añade la comprobación de dirección.
--- El grant de user_blocks es para que send-push pueda respetar los bloqueos
--- (arreglo 1): sin él, la consulta de bloqueo fallaría y no se enviaría nada.
 
 create or replace function public.push_subscribe(p_endpoint text, p_p256dh text, p_auth text)
 returns void language plpgsql security definer set search_path to '' as $function$

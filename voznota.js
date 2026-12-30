@@ -1,5 +1,3 @@
-/* Notas de voz en los comentarios. El servidor decide quién puede enviarlas (Pro); escucharlas no depende del plan. Suenan en el reproductor.
-   Se convierten siempre a MP3 mono: lo que graba un iPhone suena en Android y al revés. */
 (function(){
 "use strict";
 const MAX=60,N=36;let R=null,au=null,sona=null;const mem=new Map();
@@ -8,10 +6,8 @@ const b64=async b=>{const u=new Uint8Array(await b.arrayBuffer());let s="";for(l
 const caja=()=>document.querySelector(".vce"),calla=()=>{try{typeof playing!=="undefined"&&playing&&pause()}catch(e){}};
 window.vozH=m=>`<div class="vco" data-voz="${m.id}"><button data-a="vozplay" data-v="${m.id}" aria-label="${esc(comTx("voz"))}">${ic("play")}</button><span class="vcon">${onda(m.onda)}</span><time>${mmss(m.voz_seg)}</time></div>`;
 window.vozMic=e=>{e.innerHTML=`<button data-a="vozrec" aria-label="${esc(comTx("voz"))}">${ic("mic")}</button>`};
-/* conversor propio en segundo plano: 40 kbit/s, unos 300 KB por minuto */
 async function mp3(f){const src=await(await fetch("./mp3enc.js")).text(),u=URL.createObjectURL(new Blob([src+";onmessage=e=>{const f=e.data,k=new lamejs.Mp3Encoder(1,24000,40),p=[];for(let i=0;i<f.length;i+=1152){const b=new Int16Array(Math.min(1152,f.length-i));for(let j=0;j<b.length;j++)b[j]=Math.max(-32768,Math.min(32767,f[i+j]*32767));p.push(new Uint8Array(k.encodeBuffer(b)))}p.push(new Uint8Array(k.flush()));postMessage(new Blob(p,{type:'audio/mpeg'}))}"],{type:"text/javascript"})),w=new Worker(u);
  try{return await new Promise((ok,no)=>{w.onmessage=e=>ok(e.data);w.onerror=()=>no(new Error("mp3"));w.postMessage(f)})}finally{w.terminate();URL.revokeObjectURL(u)}}
-/* de lo grabado a MP3 mono de 24 kHz, con el volumen parejo y los silencios de los bordes fuera */
 async function prepara(blob){const C=window.AudioContext||window.webkitAudioContext,c=new C();let b;try{b=await c.decodeAudioData(await blob.arrayBuffer())}finally{c.close().catch(()=>{})}
  const o=new OfflineAudioContext(1,Math.max(1,Math.ceil(b.duration*24000)),24000),q=o.createBufferSource();q.buffer=b;q.connect(o.destination);q.start();const m=await o.startRendering(),d=m.getChannelData(0),W=480;
  let pico=0;for(const v of d)pico=Math.max(pico,Math.abs(v));if(pico<.004)throw new Error("silencio");

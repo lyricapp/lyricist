@@ -1,9 +1,3 @@
-/* Teclado fijo de Lyricist y paneles-dispositivo del editor.
-   Dentro de Lyricist manda este teclado: el del móvil no aparece
-   (inputmode=none en editor y buscadores) y nunca coexisten.
-   Ligero: se pinta una vez, sin observadores pesados; solo se
-   actualizan sugerencias y luces con pausa. Cada luz marca un
-   estado real o no está. Todo redondeado, nada se desborda. */
 (function(){
 "use strict";
 var LSR="lyricist-teclado-rimas",LSM="lyricist-rimas-modo";
@@ -13,7 +7,6 @@ var showRimas=true,showFmt=false;try{showRimas=localStorage.getItem(LSR)!=="0"}c
 var kbSet={lupa:true,smart:true,sys:false,open:false};
 try{var _ks=JSON.parse(localStorage.getItem("lyricist-teclado-ajustes")||"{}");if(_ks.lupa===false)kbSet.lupa=false;if(_ks.smart===false)kbSet.smart=false;if(_ks.sys===true)kbSet.sys=true;if(/^(es|en|fr)$/.test(_ks.lang||""))lang=_ks.lang}catch(e){}
 function saveKbSet(){try{localStorage.setItem("lyricist-teclado-ajustes",JSON.stringify({lupa:kbSet.lupa,smart:kbSet.smart,sys:kbSet.sys,lang:lang}))}catch(e){}}
-/* Textos del teclado, los mismos en su panel y en Ajustes: es, en, zh, ar, id, fr */
 var KT={
  title:["Teclado","Keyboard","键盘","لوحة المفاتيح","Papan ketik","Clavier"],
  sub:["A tu manera, sin salir del verso","Your way, without leaving the verse","随你所好，不离开歌词","على طريقتك، دون مغادرة البيت","Sesukamu, tanpa keluar dari bait","À ta façon, sans quitter le vers"],
@@ -66,11 +59,6 @@ var KT={
 function kt(k){var i=0;try{i=S.lang|0}catch(e){}return KT[k][i]||KT[k][0]}
 function ta(){return document.getElementById("ta")}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-/* Todos los campos donde se escribe en Lyricist usan este teclado:
-   editor, título, buscadores (Explorar, invitar a colaborar, etc.),
-   perfil, notas, comentarios, correo y código. Solo quedan fuera los
-   controles que no son de texto (archivo, color, rango, fecha, hora,
-   casilla) y los selectores, que abren su lista propia. */
 var TEXT_TYPES={"":1,text:1,search:1,url:1,tel:1,email:1,password:1,number:1};
 function isField(el){
   if(!el||!el.matches||el.disabled||el.readOnly)return false;
@@ -81,8 +69,6 @@ function isField(el){
 }
 function isEditor(el){return !!el&&el.id==="ta"}
 function isMulti(el){return !!el&&(el.id==="ta"||el.tagName==="TEXTAREA"||el.isContentEditable)}
-/* Sin mayúsculas automáticas donde estorban: correo, enlaces,
-   usuario, código y buscadores con autocapitalize=none. */
 function noCaps(el){
   if(!el)return false;
   if(el._lkbNoCaps!==undefined)return el._lkbNoCaps;
@@ -99,8 +85,6 @@ function numericField(el){
   return t==="number"||im==="numeric"||im==="decimal";
 }
 function fieldText(el){return el.id==="ta"||el.isContentEditable?el.textContent:(el.value||"")}
-/* Correo y número no soportan selección en el navegador: ahí se
-   escribe al final y se borra el último, sin errores. */
 function selRange(el){
   try{
     if(typeof el.selectionStart==="number")return[el.selectionStart,el.selectionEnd||el.selectionStart];
@@ -138,7 +122,6 @@ function beforeCursor(el){
   }
   return (el.value||"").slice(0,selRange(el)[0]);
 }
-/* el texto y sus marcas se desplazan juntos en .tw, no dentro de #ta */
 function scr(x){var p=x&&x.id==="ta"&&x.parentElement;return p&&p.classList.contains("tw")?p:x}
 function insert(txt){
   var el=target||ta();if(!el)return;
@@ -188,7 +171,6 @@ function del(){
   }
   queueSug();queueLights();
 }
-/* Mayúsculas inteligentes y doble espacio = punto, como el de iPhone */
 var lastSpace=0;
 function smartCaps(){
   var el=target||ta();if(!el||mode!=="letras")return;
@@ -203,13 +185,6 @@ function afterType(txt){
   if(txt===" "&&el0&&!noCaps(el0)&&!numericField(el0)&&elType!=="search"&&elType!=="tel"){
     var now=Date.now(),tail=beforeTail(el0,16);
     var m=tail.match(/([^\s.,;:!?…])([ \u00a0]{0,2})$/);
-    /* Doble toque al espacio = punto, como el de iPhone. No basta
-       buscar dos espacios en el texto: al final de la línea el
-       editor puede quedarse con uno solo (o ninguno visible), y
-       entonces el punto nunca llegaba. Se recuerda el primer
-       toque tras una palabra y el segundo, seguido y en el mismo
-       sitio, convierte. Una letra entre medias lo cancela: escribir
-       rápido "voy a casa y a ti" no crea ningún punto. */
     if(m&&lastSpace&&lastSpace.el===el0&&now-lastSpace.t<800&&
        tail.replace(/[ \u00a0]+$/,"")===lastSpace.tail){
       var n=m[2].length;lastSpace=null;
@@ -224,8 +199,6 @@ function afterType(txt){
 }
 function keepCaret(){if(isEditor(target)&&window.caretKeep)caretKeep(null)}
 
-/* Rimas sin desplazar: foto de scroll/cursor antes de tocar y
-   restauración después, también tras los repintados diferidos. */
 function snapText(){
   var x=ta();if(!x)return null;
   var a=null,b=null;
@@ -272,7 +245,6 @@ var RHYME_BTN='#lkb [data-k="tool"][data-v="texto"],#lkb .fmtwrap button,#p-rhym
 var rhymeSnap=null,rhymeInsert=false;
 document.addEventListener("pointerdown",function(e){
   var b=e.target.closest&&e.target.closest(RHYME_BTN);if(!b)return;
-  /* Sin robar el foco al texto: ahí nacía el salto del cursor. */
   e.preventDefault();
   rhymeSnap=snapText();
   rhymeInsert=b.dataset.a==="rins"||b.dataset.k==="sug";
@@ -281,18 +253,13 @@ document.addEventListener("click",function(e){
   var b=e.target.closest&&e.target.closest(RHYME_BTN);if(!b)return;
   var sn=rhymeSnap||snapText(),ins=rhymeInsert||b.dataset.a==="rins"||b.dataset.k==="sug";
   rhymeSnap=null;
-  /* Tras la acción de la app y sus repintados: mismo sitio siempre.
-     Al insertar una rima el cursor avanza, el scroll no. */
   setTimeout(function(){holdText(sn,!ins)},0);
 },true);
 
-/* ---------- sugerencias de rima, quitables ---------- */
 var rhymeKeyCache={};
 function rhymeSugs(){
   try{
     if(typeof rhFind!=="function")return[];
-    /* La rima sugerida viene de la última palabra escrita del
-       documento, no de la selección ni de la línea del cursor. */
     var lines=(ta()?ta().textContent:"").split("\n"),sel="",selLine=-1;
     for(var li=lines.length-1;li>=0&&!sel;li--){
       if(typeof isTag==="function"&&isTag(lines[li]))continue;
@@ -302,15 +269,10 @@ function rhymeSugs(){
     if(!sel)return[];
     var r={sel:sel};
     var lang=(typeof wlang==="function")?wlang():"es";
-    /* Asonantes siempre disponibles para el interruptor, sin tocar el ajuste de la app. */
     var prevMode;try{prevMode=S.rmode;S.rmode="a"}catch(e2){}
     var f=rhFind(r.sel,lang);
     try{if(prevMode!==undefined)S.rmode=prevMode}catch(e2){}
     var sel=r.sel.toLowerCase();
-    /* La última palabra se compara solo con las últimas palabras de
-       los versos anteriores ya escritos, nunca con las rimas
-       sugeridas ni con palabras sueltas de mitad de verso. Repetida
-       si ella misma o una rima suya ya cerró un verso anterior. */
     var written=[];
     lines.forEach(function(ln){
       if(typeof isTag==="function"&&isTag(ln))return;
@@ -338,7 +300,6 @@ function rhymeSugs(){
     var repeated=priorMatches>0,repCount=priorMatches+1;
     var out=[],kind=rimaMode==="c"?"consonante":"asonante";
     if(f)(rimaMode==="c"?(f.c||[]):(f.a||[])).forEach(function(w){
-      /* Solo rimas no usadas aún en esta hoja; mínimo 30 cuando haya. */
       if(out.length<40&&w.toLowerCase()!==sel&&!counts[w.toLowerCase()]&&!out.some(function(o){return o.w===w}))
         out.push({w:w,kind:kind});
     });
@@ -356,9 +317,6 @@ function paintSug(){
   if(mode!=="letras"||!inEditor){box.innerHTML="";fitDock();restoreText(sn,false);return}
   if(!showRimas){box.innerHTML='<button class="asa" data-k="showrimas">'+kt("kRim")+'</button>';fitDock();restoreText(sn,false);return}
   var s=rhymeSugs();
-  /* La rima, protagonista y entera: sin repetir consonante/asonante
-     en cada píldora (eso ya lo dice el interruptor); las sílabas, si
-     caben, solo como superíndice diminuto. */
   var cells=s.map(function(o,i){
     var syl="";try{if(typeof sylLine==="function")syl=sylLine(o.w,"es")}catch(e){}
     return '<button data-k="sug" data-v="'+esc(o.w)+'" class="rpill'+(i===0?" hot":"")+'" aria-label="'+esc(o.w)+(syl?", "+syl+" "+kt("kSil"):"")+'"><b>'+esc(o.w)+(syl?'<sup>'+esc(syl)+'</sup>':"")+'</b></button>';
@@ -368,8 +326,6 @@ function paintSug(){
   var gtitle=gw?kt(s.repeated?"kRepA":"kNueA").replace("{w}",()=>gw)+(s.repeated?(gr?" ("+gr+")":"")+" ×"+s.repCount:""):"";
   var guide='<span class="rguide '+(s.repeated?"red":"green")+'" title="'+esc(gtitle)+'" aria-label="'+esc(gtitle)+'"><i></i><span class="rword"><b>'+esc(gw)+'</b><small>'+esc(gstate)+'</small></span>'+(s.repeated&&s.repCount>1?'<sup>×'+s.repCount+'</sup>':"")+'</span>'+
     '<button data-k="rimamode" class="rmodekb" role="switch" aria-checked="'+(rimaMode==="a")+'" aria-label="'+kt("kMod")+'"><span class="rico" aria-hidden="true">⇄</span><span class="rseg"><span class="'+(rimaMode==="c"?"on":"")+'">'+kt("kCon")+'</span><span class="'+(rimaMode==="a"?"on":"")+'">'+kt("kAso")+'</span></span></button>';
-  /* Un solo cierre de rimas: el ⌄ fijo a la derecha de la tira. Sin
-     sugerencias, el guión es solo un hueco, nunca otro botón. */
   box.innerHTML='<div class="sugrow"><div class="sug">'+guide+(cells||'<span class="rempty" aria-hidden="true">—</span>')+
     '</div><button data-k="hidrimas" class="rhide" aria-label="'+kt("kMin")+'"><b>⌄</b></button></div>';
   fitDock();restoreText(sn,false);
@@ -377,15 +333,6 @@ function paintSug(){
 var sugT=0;
 function queueSug(){clearTimeout(sugT);sugT=setTimeout(paintSug,420)}
 
-/* ---------- pulsación inteligente, invisible ----------
-   Como el teclado del iPhone: las teclas que se ven no cambian,
-   pero el campo invisible que recoge la pulsación se adapta tras
-   cada letra. Con el prefijo escrito y la palabra anterior se
-   estima qué letra es probable (diccionario de la casa ordenado
-   por uso, más las palabras propias del texto) y, solo si el dedo
-   cae en el borde entre dos teclas, la frontera se desplaza hacia
-   la menos probable. En el centro de una tecla nunca se corrige:
-   ahí el dedo manda. Sin predicción visible ni palabras nuevas. */
 var probCache={},dictNorm={};
 function normW(w){return w.toLowerCase().replace(/[áàäâ]/g,"a").replace(/[éèëê]/g,"e").replace(/[íìïî]/g,"i").replace(/[óòöô]/g,"o").replace(/[úùüû]/g,"u").replace(/ç/g,"c")}
 function nextProbs(){
@@ -411,8 +358,6 @@ function nextProbs(){
       if(w.length>prefix.length&&w.indexOf(prefix)===0)add(w[prefix.length],wt);
     }else add(w[0],wt*.35);
   }
-  /* Vocabulario propio: lo que ya escribió en este texto pesa más,
-     y la palabra que suele seguir a la anterior, todavía más. */
   var own=normW(fieldText(el).slice(-6000)).match(/[a-zñ']+/g)||[];
   for(var j=0;j<own.length;j++){
     var ow=own[j];
@@ -424,7 +369,6 @@ function nextProbs(){
     }
   }
   if(!total){
-    /* Palabra inventada: manda la alternancia vocal/consonante. */
     var last=prefix.slice(-1),vowel="aeiou".indexOf(last)>=0;
     "abcdefghijklmnopqrstuvwxyzñ".split("").forEach(function(c){
       add(c,("aeiou".indexOf(c)>=0)!==vowel?1:.18);
@@ -436,10 +380,6 @@ function nextProbs(){
   probCache[key]=probs;
   return probs;
 }
-/* Tecla que corresponde al dedo. El punto que da el iPhone queda algo por encima
-   de donde se cree tocar: sin corregirlo, el borde superior de una tecla y el
-   hueco entre filas los ganaba la fila de arriba. La frontera sube un poco y
-   los huecos dejan de ser zona muerta. Se mide en el momento, sin fotos viejas. */
 function keyAt(e){
   var t=e.target;if(!t.closest||t.closest(".accpop,.fmtwrap,.sugwrap"))return t.closest?t.closest("[data-k]"):null;
   var b0=t.closest("[data-k]"),box=dock.querySelector(".keys");if(!box)return b0;
@@ -464,13 +404,6 @@ function resolveKey(e,b){
   var el=target||ta();
   if(!el||noCaps(el)||numericField(el))return b;
   var r=b.getBoundingClientRect();
-  /* La fila tocada manda siempre: el campo invisible solo desplaza
-     la frontera lateral entre vecinas de la misma fila, nunca salta
-     a la fila de arriba ni a la de abajo. Y solo cerca del borde
-     izquierdo o derecho; en el resto de la tecla, el dedo manda.
-     Sin posiciones guardadas: se miden en el momento, porque el
-     dock se mueve al abrir rimas o ajustes y una foto vieja de las
-     teclas elegía la fila equivocada. */
   var dx=e.clientX-(r.left+r.width/2);
   if(Math.abs(dx)<r.width*.32)return b;
   var row=b.closest(".krow");if(!row)return b;
@@ -478,7 +411,7 @@ function resolveKey(e,b){
   var p0=probs[normW(b.dataset.v)]||0,best=b,bestScore=1e9;
   [].forEach.call(row.querySelectorAll('[data-k="ch"]'),function(k){
     var kr=k.getBoundingClientRect();
-    if(Math.abs(kr.top-r.top)>2)return; /* misma fila, sin excepción */
+    if(Math.abs(kr.top-r.top)>2)return;
     var cx=kr.left+kr.width/2;
     var dist=Math.abs(e.clientX-cx);
     if(dist>kr.width*1.15)return;
@@ -489,13 +422,6 @@ function resolveKey(e,b){
   });
   return best;
 }
-/* Lupa elegante sobre la tecla pulsada: flota, no desplaza nada.
-   Vive fuera del dock, fija en pantalla: dentro, cualquier
-   repintado del teclado (paint al recuperar el foco al insertar,
-   abrir ajustes, cambiar de capa) la desprendía en ese mismo
-   toque y la lupa no se veía; al siguiente toque volvía. De ahí
-   el «cada dos toques». Fuera del dock ningún repintado la toca,
-   y tampoco la recorta el desplazamiento interno del teclado. */
 var loupeEl=null,loupeAt=0,loupeHideT=0,loupeGen=0;
 function showLoupe(b){
   clearTimeout(loupeHideT);loupeGen++;
@@ -513,21 +439,14 @@ function showLoupe(b){
     loupeEl.setAttribute("aria-hidden","true")}
   if(loupeEl.parentNode!==document.body)document.body.appendChild(loupeEl);
   loupeEl.textContent=label;
-  /* Sobre la tecla tocada, medido en el momento en coordenadas de
-     pantalla: ni una fila más arriba, sin contar desplazamientos. */
   var br=b.getBoundingClientRect();
   var w=loupeEl.offsetWidth,h=loupeEl.offsetHeight;
   loupeEl.style.left=Math.max(6,Math.min(br.left+br.width/2-w/2,window.innerWidth-w-6))+"px";
   loupeEl.style.top=Math.max(6,br.top-h-8)+"px";
-  /* Visible al instante, sin fundido de entrada: la clase .on no
-     transiciona la opacidad, así un toque rápido la ve entera. */
   loupeEl.classList.add("on");loupeAt=Date.now();
 }
 function hideLoupe(){
   if(!loupeEl)return;
-  /* Cada toque se ve: si el dedo soltó enseguida, la lupa aguanta
-     un mínimo antes de irse. El temporizador lleva la generación
-     de su toque: uno viejo nunca apaga la lupa de un toque nuevo. */
   var gen=loupeGen,left=260-(Date.now()-loupeAt);
   clearTimeout(loupeHideT);
   if(left>0&&loupeEl.classList.contains("on")){
@@ -537,7 +456,6 @@ function hideLoupe(){
   }else loupeEl.classList.remove("on");
 }
 
-/* ---------- capas del teclado ---------- */
 var LAYOUTS={
  es:[["q","w","e","r","t","y","u","i","o","p"],["a","s","d","f","g","h","j","k","l","ñ"],["MAY","z","x","c","v","b","n","m","⌫"]],
  en:[["q","w","e","r","t","y","u","i","o","p"],["a","s","d","f","g","h","j","k","l","'"],["MAY","z","x","c","v","b","n","m","⌫"]],
@@ -555,7 +473,6 @@ var ROWS={
        ["ABC",",","ESPACIO",".","verso"]]};
 var ACC={a:"áàäâãª",e:"éèêëē€",i:"íìïîī",o:"óòöôõº",u:"úüùûū",n:"ñń",c:"çćč",s:"ßśš",y:"ýÿ",z:"žźż",l:"ł",g:"ğ",r:"ř",t:"ť",d:"ď"};
 var ACCFR={a:"àâæáä",e:"éèêëē€",i:"îïíì",o:"ôœóòö",u:"ùûüú",c:"çćč",y:"ÿý"};
-/* número o signo de cada tecla de letras, por su sitio, como en los teclados del móvil */
 var POSV=[["1","2","3","4","5","6","7","8","9","0"],["@","#","$","_","&","-","+","(",")","/"],["*",'"',"'",":",";","!¡","?¿"]];
 var SYMV={"0":"°º⁰","1":"½⅓¼¹ª","2":"²⅔","3":"³¾","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹",
  "-":"–—•·","/":"\\÷|",":":";…",";":":…","(":"[{<«",")":"]}>»","€":"$£¥¢","&":"§+","@":"©®™",'"':"“”«»„",
@@ -613,8 +530,6 @@ function keysHtml(){
 }
 var KBICO='<svg class="i kbico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>';
 function toolsHtml(){
-  /* En el editor, sus herramientas. En cualquier otro campo, solo
-     idioma y ocultar: nada que apunte a paneles que no están. */
   var t=isEditor(target)?[["tags",kt("kEst")],["voz",kt("kVoz")],["solfeo",kt("kSol")],["lang",lang.toUpperCase()],["kbset",KBICO],["hide","⌄ "+kt("kOcu")]]
                         :[["lang",lang.toUpperCase()],["kbset",KBICO],["hide","⌄ "+kt("kOcu")]];
   return '<div class="tools">'+t.map(function(x){
@@ -622,19 +537,12 @@ function toolsHtml(){
     return '<button data-k="tool" data-v="'+x[0]+'" class="'+(hot?"on":"")+(x[0]==="hide"?" hidekb":"")+'"'+(x[0]==="hide"?' aria-label="'+kt("kOcuA")+'"':x[0]==="kbset"?' aria-label="'+kt("kSet")+'" aria-expanded="'+kbSet.open+'"':"")+(x[0]==="texto"?' aria-pressed="'+showFmt+'"':"")+'>'+x[1]+'</button>';
   }).join("")+'</div>';
 }
-/* Texto vive en el teclado: el botón Texto despliega su sección como
-   tira deslizable dentro del dock. Se mueve el nodo real del panel,
-   así fuente, tamaño, negrita, color y resaltado siguen siendo los
-   de la app, sin perder ninguna función ni desplazar el texto. */
 function paintFmt(){
-  /* Texto vuelve arriba, donde estaba: su botón y su panel viven en
-     la barra superior del editor, no en el teclado. */
   showFmt=false;
   if(dock){var wrap=dock.querySelector(".fmtwrap");if(wrap)wrap.hidden=true}
   fitDock();
 }
 var PHICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6.4" y="2.8" width="11.2" height="18.4" rx="2.8"/><path d="M9.4 14h.01M12 14h.01M14.6 14h.01M10 17.4h4"/></svg>';
-/* cambia de teclado sin recargar: los campos recuperan lo que traían y el foco se suelta para que abra el bueno */
 function setSys(v){
   v=!!v;if(kbSet.sys===v)return;
   kbSet.sys=v;kbSet.open=false;kbScroll0=null;kbScrollEl=null;saveKbSet();
@@ -698,13 +606,10 @@ function kbSetHtml(){
     '<span class="kbseg" role="group" aria-label="'+kt("order")+'">'+langs+'</span></div></div></section>';
 }
 function fitDock(){if(!dock)return;var k=dock.querySelector(".keys");if(k)dock.style.setProperty("--kr",k.children.length);if(!dock.hidden)document.documentElement.style.setProperty("--lkbh",dock.offsetHeight+"px");if(window.shKb)shKb()}
-/* cambia la letra sin arrancar de la tecla el interruptor que la hace vibrar */
 function letra(b,x){var n=b.firstChild;if(n&&n.nodeType===3)n.nodeValue=x;else b.insertBefore(document.createTextNode(x),n)}
 function vibraTeclas(){if(window.tacto&&dock)tacto.teclas(dock.querySelector(".keys"))}
 function paintKeys(){
   if(!dock)return;
-  /* Mayúsculas sin repintar el teclado: solo cambian las letras.
-     Repintar todo en cada tecla era latencia visible. */
   if(mode==="letras"){
     var done=false;
     dock.querySelectorAll('.keys [data-k="ch"]').forEach(function(b){
@@ -715,9 +620,6 @@ function paintKeys(){
     if(done)return;
   }
   if(mode==="solfeo"&&dock.querySelector('.keys [data-k="note"]')){
-    /* Solfeo sin repintar: solo luces y octava en su sitio.
-       Repintar las teclas en cada toque desprendía la tecla bajo
-       el dedo y el siguiente toque se perdía o caía en otra fila. */
     dock.querySelectorAll('.keys [data-k="dur"]').forEach(function(b){b.classList.toggle("on",dur===b.dataset.v)});
     dock.querySelectorAll('.keys [data-k="alt"]').forEach(function(b){b.classList.toggle("on",alt===b.dataset.v)});
     var ob=dock.querySelector('.keys [data-k="octshow"]');if(ob)letra(ob,String(oct));
@@ -744,8 +646,6 @@ function showDock(v){
   if(!dock){if(!v)return;build()}
   var wasHidden=dock.hidden,x=ta(),sc=x?scr(x):null;
   if(v){
-    /* Foto del scroll antes de mostrar: invocar el teclado no mueve
-       el texto ni un píxel; solo escribir lleva el cursor a la vista. */
     if(wasHidden&&kbScroll0===null&&sc){kbScrollEl=sc;kbScroll0=sc.scrollTop}
     dock.hidden=false;
     document.body.classList.toggle("lkb-on",isEditor(target));
@@ -754,7 +654,6 @@ function showDock(v){
     if(wasHidden){
       kbHoldScroll(kbScrollEl,kbScroll0);kbScroll0=null;kbScrollEl=null;
       if(isEditor(target)&&sc){
-        /* tumbado: si no quedan tres líneas, se recogen herramientas y beats */
         if(window.kbTop&&kbTop()-sc.getBoundingClientRect().top<96)document.body.classList.add("kbslim");
         setTimeout(function(){if(window.caretKeep)caretKeep(null,true)},320);
       }
@@ -762,8 +661,6 @@ function showDock(v){
       if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){
         dock.style.transform="";dock.style.transition="";
       }else{
-        /* Entra deslizando desde abajo, sin tocar la geometría de la
-           hoja: nada se recoloca, solo el teclado se posa encima. */
         dock.style.transition="none";
         dock.style.transform="translateY(105%)";
         void dock.offsetHeight;
@@ -780,8 +677,6 @@ function showDock(v){
     document.documentElement.style.removeProperty("--lkbh");
     if(window.shKb)shKb();
     dock.style.transform="";dock.style.transition="";
-    /* Cerrar tampoco recoloca: si el desenfoque movió el scroll,
-       vuelve exactamente al punto en el que estaba al cerrar. */
     kbHoldScroll(sc,st);
   }
 }
@@ -795,8 +690,6 @@ function hideDockSuave(){
 }
 var pressT=0,repT=0,longFired=false,resolvedBtn=null,resolvedAt=0,downDone=false,downChar="";
 var kbDrag=null,kbDraggedAt=0;
-/* Foto del texto antes de la tecla: si el toque acaba siendo un deslizamiento,
-   vuelve exactamente como estaba, tambien lo seleccionado y su formato. */
 function dragSnap(){
   var x=ta();if(!x||!isEditor(target))return null;
   try{return{t:x.textContent,f:JSON.stringify(sheet().fmt||[]),a:x.selectionStart,b:x.selectionEnd}}catch(e){return null}
@@ -817,8 +710,6 @@ function pressSolfeo(k,v){
   return k==="octshow";
 }
 function clearPress(){clearTimeout(pressT);clearInterval(repT)}
-/* ---- Espacio mantenido: el teclado pasa a mover el cursor, como en el del iPhone ----
-   El espacio que entró al tocar se retira: el gesto era mover, no escribir. */
 var CUR=null,ULTXY=null;
 function campoFoto(){var el=target||ta();if(!el||isEditor(el))return null;return{el:el,v:el.value,r:selRange(el)}}
 function cursorEntra(sn,cf){
@@ -830,7 +721,6 @@ function cursorEntra(sn,cf){
     try{el.dispatchEvent(new InputEvent("input",{bubbles:true,inputType:"deleteContentBackward"}))}catch(e2){}}
   CUR={id:ULTXY.id,x:ULTXY.x,y:ULTXY.y,el:el};dock.classList.add("curs");if(window.hap)hap("firme")}
 function cursorSale(){CUR=null;if(dock)dock.classList.remove("curs")}
-/* un paso: letra (izquierda o derecha, también en árabe) o renglón */
 function cursorPaso(dir,por){
   var el=CUR.el;
   if(isEditor(el)){
@@ -851,7 +741,6 @@ function cursorMueve(e){
   while(Math.abs(dx)>=PX&&n++<12){var d=dx>0?"right":"left";if(cursorPaso(d,"character"))hubo=true;CUR.x+=dx>0?PX:-PX;dx=e.clientX-CUR.x}
   n=0;while(Math.abs(dy)>=PY&&n++<6){if(cursorPaso(dy>0?"down":"up","line"))hubo=true;CUR.y+=dy>0?PY:-PY;dy=e.clientY-CUR.y}
   if(hubo){if(window.hap)hap("paso");if(isEditor(CUR.el)&&window.caretKeep)caretKeep(null,true)}}
-/* tecla cuyo interruptor (iPhone) recibe el dedo, y qué se hizo ya al apoyarlo */
 var PUL=new WeakMap(),ULT=null;
 function pulsada(e){var t=e.target;return t&&t.tagName==="L-H"&&t.hasAttribute("k")?t.parentNode:null}
 function build(){
@@ -860,7 +749,6 @@ function build(){
   dock.setAttribute("role","group");dock.setAttribute("aria-label","Teclado de Lyricist");
   document.body.appendChild(dock);
   dock.addEventListener("pointerdown",function(e){
-    /* Fuente y color personalizado necesitan su gesto nativo. */
     if(e.target.closest&&e.target.closest(".fmtwrap select,.fmtwrap input,.fmtwrap label"))return;
     e.preventDefault();
     var kbBase=0;
@@ -870,14 +758,10 @@ function build(){
     kbDrag={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,on:false,undo:false,snap:dragSnap(),base:kbBase,dy0:0};
     var b=keyAt(e);if(!b)return;
     var pul=pulsada(e),pf=null;if(pul){pf={pd:Date.now()};PUL.set(pul,pf);ULT=pf}
-    /* El campo invisible decide la tecla; la lupa y la luz van a
-       la elegida, para que lo que se ve sea lo que se escribe. */
     b=resolveKey(e,b);resolvedBtn=b;resolvedAt=Date.now();if(pf)pf.res=b;
     if(window.hap&&b.closest(".keys"))hap("tecla");
     if(b.closest(".keys")){b.classList.add("hitpress");showLoupe(b)}
     longFired=false;clearPress();downDone=false;downChar="";
-    /* Respuesta inmediata: la letra entra al tocar, no al soltar.
-       Esperar al click era la latencia que se sentía. */
     var dk=b.dataset.k,dv=b.dataset.v||"";
     if(dk==="ch"){downChar=may||mayLock?dv.toUpperCase():dv;insert(downChar);downDone=true}
     else if(dk==="space"){insert(" ");downDone=true}
@@ -902,13 +786,6 @@ function build(){
     dock.addEventListener(ev,function(e){if(CUR&&e.pointerId===CUR.id)cursorSale();clearPress();hideLoupe();
       dock.querySelectorAll(".hitpress").forEach(function(x){x.classList.remove("hitpress")})});
   });
-  /* Salir del dock con el dedo puesto no apaga la lupa: en el
-     iPhone ese aviso llega también al repintarse lo que hay bajo
-     el dedo, y apagaba la lupa a mitad de toque. Solo cancela la
-     pulsación larga; la lupa se va al soltar. */
-  /* Deslizar el teclado hacia abajo lo oculta, siguiendo el dedo;
-     si no llega, vuelve suave a su sitio. La letra que entró al
-     tocar se retira: el gesto era esconder, no escribir. */
   dock.addEventListener("pointermove",function(e){
     if(CUR){cursorMueve(e);return}
     if(ULTXY&&ULTXY.id===e.pointerId){ULTXY.x=e.clientX;ULTXY.y=e.clientY}
@@ -950,10 +827,6 @@ function build(){
   dock.addEventListener("pointerup",kbDragEnd);
   dock.addEventListener("pointercancel",kbDragEnd);
   dock.addEventListener("pointerleave",function(){clearPress()});
-  /* Respaldo táctil para Safari iOS: si un aviso de puntero se
-     pierde, el toque real enciende la lupa igual, en cada toque.
-     Es idempotente con pointerdown (misma tecla, mismo sitio) y
-     no inserta nada: la letra sigue entrando una sola vez. */
   dock.addEventListener("touchstart",function(e){
     var b=resolvedBtn&&Date.now()-resolvedAt<900?resolvedBtn:e.target.closest&&e.target.closest("[data-k]");
     if(b&&b.closest(".keys"))showLoupe(b);
@@ -962,8 +835,6 @@ function build(){
     dock.addEventListener(ev,function(){hideLoupe()},{passive:true});
   });
   dock.addEventListener("click",function(e){
-    /* Con vibración en el iPhone cada tecla da su propio clic al soltarla, también con dos pulgares a la
-       vez: se responde por la tecla de ese dedo y no por la última tocada, o se repetirían letras. */
     var pul=pulsada(e),suya=null;
     if(pul){var pf=PUL.get(pul);
       if(pf&&Date.now()-pf.pd<6e4){suya=pf.res||pul;var hecha=pf.hecha||pf.fin;pf.fin=true;
@@ -972,10 +843,8 @@ function build(){
     if(Date.now()-kbDraggedAt<400)return;
     var pop=e.target.closest(".accpop button");
     if(pop&&!longFired){pickAcc(pop);return}
-    /* soltar la pulsación larga no cierra los acentos que acaba de abrir */
     if(longFired){longFired=false;return}
     hideAcc();
-    /* manda siempre la tecla elegida al tocar, aunque el dedo cayera en otra o en un hueco */
     var b=suya||(resolvedBtn&&Date.now()-resolvedAt<900?resolvedBtn:e.target.closest("[data-k]"));
     if(!suya||b===resolvedBtn)resolvedBtn=null;if(!b)return;
     var k=b.dataset.k,v=b.dataset.v||"";
@@ -1018,7 +887,6 @@ function build(){
     }
   });
 }
-/* Acento bajo el dedo: se elige deslizando hasta él y soltando, como en iOS, o tocándolo después */
 function accAt(e){
   var p=dock.querySelector(".accpop");if(!p)return null;
   var x=document.elementFromPoint(e.clientX,e.clientY),hit=x&&x.closest?x.closest(".accpop button"):null;
@@ -1034,7 +902,6 @@ var accX0=0,accMv=false;
 function pickAcc(b){var v=b.dataset.v;if(downChar)del();insert(v);downChar="";hideAcc();if(document.activeElement!==target&&target&&target.focus&&!isEditor(target))target.focus({preventScroll:true})}
 function showAcc(b){
   hideAcc();hideLoupe();kbDrag=null;
-  /* la mayúscula ya se gastó al entrar la letra: manda la que se escribió */
   var up=may||mayLock||downChar!==downChar.toLowerCase();
   var opts=accOf(b);if(!opts.length)return;
   var pop=document.createElement("div");pop.className="accpop";
@@ -1050,7 +917,6 @@ function showAcc(b){
 }
 function hideAcc(){var p=dock&&dock.querySelector(".accpop");if(p)p.remove()}
 
-/* ---------- paneles-dispositivo: luces con sentido ---------- */
 function addLed(el){if(el&&!el.querySelector(".led2")){var i=document.createElement("i");i.className="led2";el.appendChild(i)}}
 function activeSection(){
   var x=ta();if(!x)return"";
@@ -1090,7 +956,6 @@ function dressPanels(){
   lights();
 }
 
-/* ---------- enganche ligero, sin observadores pesados ---------- */
 function dress(el){
   function put(k,v){if(v===null||v===undefined)el.removeAttribute(k);else el.setAttribute(k,v)}
   if(kbSet.sys){put("inputmode",el._lkbIm);put("autocomplete",el._lkbAc);return}
@@ -1100,8 +965,6 @@ function dress(el){
 function arm(el){
   if(!el||el._lkb)return;
   el._lkb=1;
-  /* La naturaleza del campo se lee ANTES de poner inputmode=none,
-     que es lo que impide que el teclado del iPhone aparezca. */
   el._lkbNoCaps=noCaps(el);
   el._lkbNum=numericField(el);
   el._lkbIm=el.getAttribute("inputmode");el._lkbAc=el.getAttribute("autocomplete");
@@ -1112,8 +975,6 @@ function arm(el){
 function focusField(el){
   arm(el);target=el;
   if(kbSet.sys)return;
-  /* Cada campo abre en su capa: código en números, resto en letras;
-     solfeo solo vive en el editor. */
   if(numericField(el))mode="nums";
   else if(mode==="solfeo"&&!isEditor(el))mode="letras";
   else if(mode==="nums"&&!numericField(el))mode="letras";
@@ -1139,11 +1000,8 @@ function hook(){
   var accs=document.querySelectorAll("details.acc[open]");
   if(accs.length>1&&!document.body._accTidy){document.body._accTidy=1;accs.forEach(function(d,i){if(i>0)d.removeAttribute("open")})}
   armAll(document);
-  /* Si el campo se fue (capa cerrada), el teclado se retira con él. */
   if(dock&&!dock.hidden&&target&&!document.contains(target))showDock(false);
 }
-/* Armar ANTES del foco: si inputmode llega en focusin, iOS ya decidió
-   abrir su teclado y coexisten. En pointerdown aún no hay foco. */
 document.addEventListener("pointerdown",function(e){
   if(isField(e.target)){
     arm(e.target);
@@ -1154,18 +1012,14 @@ document.addEventListener("pointerdown",function(e){
 },true);
 document.addEventListener("focusin",function(e){
   if(isField(e.target))focusField(e.target);
-  else if(e.target.closest&&e.target.closest("#lkb .fmtwrap")){/* fuente/color de Texto: el teclado se queda */}
+  else if(e.target.closest&&e.target.closest("#lkb .fmtwrap")){}
   else if(e.target.matches&&e.target.matches("input,textarea,select,[contenteditable]")){
-    /* Campo ajeno (cuenta, etc.): el nuestro se retira, nunca juntos */
     if(dock&&!dock.hidden)showDock(false);
   }
 });
 document.addEventListener("selectionchange",function(){
   if(target&&target.id==="ta"){queueSug();queueLights()}
 });
-/* Campos que nacen en capas (invitar a colaborar enfoca a los
-   340 ms): se arman al aparecer, antes de ese foco, para que el
-   teclado del iPhone ni asome. Solo mira nodos nuevos con campos. */
 try{
   var moT=0;
   new MutationObserver(function(muts){

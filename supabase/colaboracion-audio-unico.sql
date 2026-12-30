@@ -1,7 +1,3 @@
--- Audio único en la colaboración privada: el audio nuevo sustituye al
--- anterior. Puede subirlo el dueño (pendiente o activa) o el invitado
--- (solo activa). Devuelve la ruta anterior para borrarla de R2 solo
--- después de que la nueva haya quedado registrada.
 create or replace function public.pc_set_track(p_id uuid, p_path text, p_name text, p_mime text, p_size bigint)
 returns text
 language plpgsql
@@ -39,7 +35,6 @@ $function$;
 revoke execute on function public.pc_set_track(uuid, text, text, text, bigint) from public, anon;
 grant execute on function public.pc_set_track(uuid, text, text, text, bigint) to authenticated;
 
--- Retirar el audio: cualquiera de los dos, con la colaboración abierta.
 create or replace function public.pc_clear_track(p_id uuid)
 returns text
 language plpgsql

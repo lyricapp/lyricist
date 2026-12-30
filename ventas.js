@@ -1,6 +1,3 @@
-/* Venta de beats con confirmación manual (supabase/migracion-venta-beats.sql).
-   El dinero va directo de quien compra a quien produce, por la vía que elijan. Lyricist solo retiene el archivo:
-   el beat entero no se puede abrir hasta que quien produce marca «Recibido». El servidor lo exige; esto es la pantalla. */
 (function(){
 const T={
  tab:["Ventas","Sales","交易","المبيعات","Penjualan","Ventes"],
@@ -81,11 +78,9 @@ let EST=null,ESTU="";
 const estado=async()=>{const u=typeof UID!=="undefined"&&UID||"";if(!u||!cli())return{vendo:false,admin:false};if(EST&&ESTU===u)return EST;try{const d=await rpc("ventas_estado");ESTU=u;EST=d||{vendo:false};let q=null;if(!EST.vendo&&!EST.admin)q=await cli().from("beat_compras").select("id").limit(1);window.vtaVe=!q||!!(q.data&&q.data.length);return EST}catch(e){return{vendo:false,admin:false,no:1}}};
 window.vtaEstado=estado;window.vtaDe=tienda;window.vtaT=t2;window.vtaKind=k=>T["n_"+k]?t2("n_"+k):"";
 const icono=n=>ic(n);
-/* tocar dos veces para lo que no se deshace, sin que el botón cambie de tamaño */
 const doble=(b,k,f)=>{let a=0;const o=b.innerHTML;b.onclick=()=>{if(a){a=0;b.innerHTML=o;f();return}a=1;b.style.minWidth=b.offsetWidth+"px";b.textContent=t2(k||"seguro");setTimeout(()=>{if(a){a=0;b.innerHTML=o}},4000)}};
 const copia=async(x,b)=>{try{await navigator.clipboard.writeText(x);msgOk(t2("copiado"))}catch(e){const r=document.createRange();r.selectNodeContents(b);const s=getSelection();s.removeAllRanges();s.addRange(r)}};
 
-/* ---------- mercado ---------- */
 window.vtaBoton=(b,own)=>{const v=tienda(b);if(!v)return"";
   if(own)return`<span class="vtpz">${E(dinero(v.precio,v.moneda))}<i>${E(t2(v.vendido?"vendido":v.licencia+"C"))}</i></span>`;
   return v.vendido?`<span class="vtpz">${E(t2("vendido"))}</span>`:`<button type="button" class="pill xs vtbx" data-bbuy="${E(b.id)}"><b>${E(dinero(v.precio,v.moneda))}</b><span>${E(t2("comprar"))}</span></button><span class="vtl">${E(t2(v.licencia+"C"))}</span>`};
@@ -95,13 +90,11 @@ const campos=(v,dsd)=>`<div class="vtcf"><label class="fl">${t2("precio")}<input
 const leer=box=>{const q=k=>{const x=box.querySelector(`[data-v="${k}"]`);return x?x.value.trim():""},m=q("moneda"),s=q("precio").replace(/[\s\u00a0]/g,""),p=+(/^\d+([.,]\d{1,2})?$/.test(s)?s.replace(",","."):NaN);
   if(!(p>0&&p<=1e7)){msgErr(t2("malPrecio"));return null}if(ENT.test(m)&&p%1){msgErr(t2("sinDec"));return null}
   try{localStorage.setItem("vtam",m)}catch(e){}return{precio:p,moneda:m,licencia:q("licencia"),desde:Math.max(0,+q("desde")||0)}};
-/* interruptor en «Subir» */
 window.vtaSubir=async box=>{const e=await estado();if(!e.vendo||!box.isConnected)return;
   box.innerHTML=`<div class="vtsw"><button type="button" class="exsw" role="switch" aria-checked="false"><i></i></button><span><b>${t2("vender")}</b><small>${t2("venderH")}</small></span></div><div class="vtsf" hidden>${campos(null,1)}<button type="button" class="pill xs vtco">${icono("lock")}${t2("ponCobro")}</button></div>`;
   const s=box.querySelector(".exsw"),f=box.querySelector(".vtsf");box.querySelector(".vtsw").onclick=()=>{const on=s.getAttribute("aria-checked")!=="true";s.setAttribute("aria-checked",on);s.classList.toggle("on",on);f.hidden=!on};box.querySelector(".vtco").onclick=()=>cobros()};
 window.vtaActiva=box=>{const s=box&&box.querySelector(".exsw");return!!s&&s.getAttribute("aria-checked")==="true"};
 window.vtaLeer=leer;
-/* adelanto: hasta 60 s con entrada y salida suaves */
 async function adelanto(blob,desde){const AC=window.AudioContext||window.webkitAudioContext,ac=new AC();let b;try{b=await ac.decodeAudioData(await blob.arrayBuffer())}finally{try{ac.close()}catch(e){}}
   const d=Math.min(60,b.duration*.6),i=Math.min(desde,Math.max(0,b.duration-d)),sr=44100,n=Math.floor(d*sr),oc=new OfflineAudioContext(2,n,sr),s=oc.createBufferSource(),g=oc.createGain();
   s.buffer=b;s.connect(g);g.connect(oc.destination);g.gain.setValueAtTime(i>0?0:1,0);g.gain.linearRampToValueAtTime(1,.4);g.gain.setValueAtTime(1,Math.max(.4,d-3));g.gain.linearRampToValueAtTime(0,d);s.start(0,i,d);
@@ -109,8 +102,7 @@ async function adelanto(blob,desde){const AC=window.AudioContext||window.webkitA
   w(0,"RIFF");v.setUint32(4,36+n*4,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,sr,true);v.setUint32(28,sr*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*4,true);
   for(let k=0,p=44;k<n;k++,p+=4){v.setInt16(p,Math.max(-1,Math.min(1,A[k]))*32767,true);v.setInt16(p+2,Math.max(-1,Math.min(1,B[k]))*32767,true)}
   const m=await window.r2Beat.copy(new Blob([v],{type:"audio/wav"}),true);if(!m)throw new Error("adelanto");return m}
-/* sube el beat entero a la zona retenida, el adelanto al mercado, y lo pone a la venta de una vez */
-let colg=null;/* beat a medio poner a la venta que no se pudo retirar: se quita antes de volver a intentarlo */
+let colg=null;
 window.vtaPublicar=async({blob,ext,campos:f,venta:v,status,mm,cov,di})=>{const R=window.r2Beat,full=`${UID}/v-${uu()}.${ext}`,pre=`${UID}/${uu()}.mp3`;let id="",a=0,b=0;
   try{if(colg){const q=await cli().from("beats").delete().eq("id",colg.id);if(q.error)throw q.error;R.remove("published",colg.pre);R.remove("venta",colg.full);colg=null}di(t2("prep"));const m=await adelanto(blob,v.desde);di("");a=1;await R.put("venta",full,blob);const s=await R.call({action:"seal",area:"venta",path:full});if(s.dup)throw new Error("beat_ajeno");
     b=1;await R.put("published",pre,m);await R.call({action:"seal",area:"published",path:pre});
@@ -122,10 +114,8 @@ window.vtaErr=e=>{const m=String(e&&e.message||"");return m.includes("sin_cobro"
 window.vtaCampos=b=>{const v=tienda(b);return v&&!v.vendido?`<div class="vted">${campos(v)}</div>`:""};
 window.vtaGuarda=async(box,b)=>{const v=tienda(b),d=box.querySelector(".vted");if(!v||!d)return true;const n=leer(d);if(!n)return false;if(n.precio===+v.precio&&n.moneda===v.moneda&&n.licencia===v.licencia)return true;
   try{await rpc("beat_cambiar_venta",{p_beat:b.id,p_precio:n.precio,p_moneda:n.moneda,p_licencia:n.licencia});return true}catch(e){err(e);return false}};
-/* primero la fila (el servidor dice no si hay una compra en curso) y luego los archivos */
 window.vtaBorrar=async b=>{const v=tienda(b),r=await cli().from("beats").delete().eq("id",b.id);if(r.error){err(r.error);return false}window.r2Beat.remove("published",b.path);if(v&&v.archivo)window.r2Beat.remove("venta",v.archivo);return true};
 
-/* ---------- cómo cobro ---------- */
 async function cobros(){const O=ov("vtc",t2("ponCobro"),10014);let M=[];O.body.innerHTML=`<p class="mut vtin">${t2("cobroH")}</p><div class="vtcm"></div><button type="button" class="pill vtmas">${icono("plus")}${t2("masCobro")}</button><button type="button" class="pri">${t2("guardar")}</button>`;
   const l=O.body.querySelector(".vtcm"),mas=O.body.querySelector(".vtmas"),g=O.body.querySelector(".pri");
   const pinta=()=>{l.innerHTML=M.map((m,i)=>`<div class="card vtcr"><div><select data-i="${i}" data-k="t" aria-label="${E(t2("ponCobro"))}">${Object.keys(VIAS).map(k=>`<option value="${k}"${m.t===k?" selected":""}>${E(via(k))}</option>`).join("")}</select><button type="button" class="ib" data-q="${i}" aria-label="${E(t2("quitar")+": "+via(m.t))}">${icono("x")}</button></div><input class="nt" data-i="${i}" data-k="d" dir="auto" autocomplete="off" maxlength="120" placeholder="${E(pista(m.t))}" aria-label="${E(pista(m.t))}" value="${E(m.d||"")}"></div>`).join("");mas.hidden=M.length>=8;
@@ -135,7 +125,6 @@ async function cobros(){const O=ov("vtc",t2("ponCobro"),10014);let M=[];O.body.i
   g.onclick=async()=>{g.disabled=true;try{M=await rpc("guardar_cobros",{p_metodos:M});msgOk(t2("guardado"));O.close()}catch(e){err(e);g.disabled=false}}}
 window.vtaCobros=cobros;
 
-/* ---------- lista ---------- */
 const vivoE=c=>c.estado==="abierta"&&new Date(c.caduca_at)<new Date()?"caducada":c.estado;
 window.vtaLista=async box=>{const e=await estado(),r=await cli().from("beat_compras").select("id,titulo,precio,moneda,estado,caduca_at,comprador,productor,comprador_nombre,productor_nombre,updated_at").order("updated_at",{ascending:false}).limit(200);if(r.error)throw r.error;if(!box.isConnected)return;
   const D=r.data||[],fila=(c,q)=>`<button type="button" class="vtf" data-c="${E(c.id)}"><span><b dir="auto">${E(c.titulo)}</b><small dir="auto">${E(q)}</small></span><span class="vtfe"><b>${E(dinero(c.precio,c.moneda))}</b><small class="e-${vivoE(c)}">${t2("e_"+vivoE(c))}</small></span></button>`,
@@ -144,7 +133,6 @@ window.vtaLista=async box=>{const e=await estado(),r=await cli().from("beat_comp
   box.innerHTML=(A.length?sec("desac",A,c=>c.comprador_nombre+" → "+c.productor_nombre):"")+(e.vendo||V.length?sec("ventas",V,c=>c.comprador_nombre,"nadaV"):"")+(e.vendo?`<button type="button" class="pill vtco">${icono("lock")}${t2("ponCobro")}</button>`:"")+sec("compras",C,c=>c.productor_nombre,"nadaC");
   box.querySelectorAll("[data-c]").forEach(x=>x.onclick=()=>abrir(x.dataset.c,()=>{if(box.isConnected)window.vtaLista(box).catch(()=>{})}));const k=box.querySelector(".vtco");if(k)k.onclick=()=>cobros()};
 
-/* ---------- ficha de una compra ---------- */
 async function encoge(f){if(f.type==="application/pdf"){if(f.size>6e6)throw 0;return f}if(!/^image\//.test(f.type))throw 0;const u=URL.createObjectURL(f);
   try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u}),k=Math.min(1,1800/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.84));if(!b)throw 0;return b}finally{URL.revokeObjectURL(u)}}
 function licencia(c){const l=[t2("l_1"),t2("l_2"),t2(c.licencia==="excl"?"l_x":"l_u"),t2("l_3"),t2("l_4")],sub=[`${t2("l_cod")}: ${c.codigo}`,`${t2("l_por")}: ${c.productor_nombre}`,`${t2("l_para")}: ${c.comprador_nombre}`,`${t2("precio")}: ${(+c.precio).toFixed(+c.precio%1?2:0)} ${c.moneda}`,`${t2("l_fecha")} ${fecha(c.entregada_at)}`],sec=[{h:t2(c.licencia+"C"),text:c.titulo},{h:t2("l_cond"),text:l.map((x,i)=>i+1+". "+x).join("\n\n")}];

@@ -1,7 +1,3 @@
-// Lyricist · Edge Function eco-youtube (verify_jwt = false: los perfiles públicos se ven sin cuenta)
-// Recibe { handle }. Lee el canal del perfil PUBLICADO (nunca de la petición) y devuelve sus datos públicos.
-// Guarda la respuesta 12 h en eco_cache y limita las consultas, porque la cuota de YouTube
-// se comparte con release-date y verify-release, que no pueden quedarse sin ella.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -23,7 +19,6 @@ async function yt(ruta: string, q: Record<string, string>): Promise<any> {
   return await r.json();
 }
 
-// Dirección del canal → filtro de channels.list. Los enlaces /c/ no se pueden consultar y se dejan como enlace.
 export function canal(links: unknown): { clave: string; q: Record<string, string> } | null {
   for (const l of Array.isArray(links) ? links : []) {
     let u: URL;

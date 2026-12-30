@@ -1,6 +1,3 @@
--- Lyricist · Quién puede enviar anuncios, y revisión antes de publicar.
--- Ajustes > Anuncios solo existe para la cuenta fundadora y para quien ella designe. Quien está designado ve
--- únicamente lo suyo, y nada de lo que envía sale en Explorar hasta que la cuenta fundadora lo aprueba.
 begin;
 
 create table public.anuncio_gestores (
@@ -17,7 +14,6 @@ create function public.gestiona_anuncios() returns boolean language sql stable s
   select exists (select 1 from public.anuncio_gestores g where g.user_id = (select auth.uid()));
 $$;
 
--- lo que ya está publicado queda aprobado
 alter table public.anuncios
   add column estado text not null default 'aprobado' check (estado in ('pendiente', 'aprobado', 'rechazado')),
   add column motivo text not null default '' check (char_length(motivo) <= 200),
@@ -40,7 +36,6 @@ create policy anuncios_gestor_cambia on public.anuncios for update to authentica
 create policy anuncios_gestor_borra on public.anuncios for delete to authenticated
   using (created_by = (select auth.uid()) and (select public.gestiona_anuncios()));
 
--- El estado no lo decide quien envía: cualquier cambio de contenido vuelve a revisión. Pausar no.
 create function public.anuncio_guarda() returns trigger language plpgsql security definer set search_path to '' as $$
 begin
   new.updated_at := clock_timestamp();
@@ -63,7 +58,6 @@ begin
 end $$;
 create trigger anuncio_guarda before insert or update on public.anuncios for each row execute function public.anuncio_guarda();
 
--- avisos en la campana
 alter table public.notices drop constraint notices_kind_check;
 alter table public.notices add constraint notices_kind_check check (kind in (
   'dedic','chain','opin','beat','saved','duel','mentor','pc_invite','pc_accept','pc_decline','pc_publish','pc_published',
@@ -89,7 +83,6 @@ begin
 end $$;
 create trigger anuncio_avisa after insert or update of estado on public.anuncios for each row execute function public.anuncio_avisa();
 create trigger anuncio_avisa after insert or update of estado on public.banners_video for each row execute function public.anuncio_avisa();
--- un anuncio borrado no deja avisos que no llevan a nada
 create function public.anuncio_olvida() returns trigger language plpgsql security definer set search_path to '' as $$
 begin
   delete from public.notices where kind in ('ad_rev', 'ad_ok', 'ad_no') and ref_id = old.id;
@@ -98,7 +91,6 @@ end $$;
 create trigger anuncio_olvida after delete on public.anuncios for each row execute function public.anuncio_olvida();
 create trigger anuncio_olvida after delete on public.banners_video for each row execute function public.anuncio_olvida();
 
--- Designar y retirar: solo la cuenta fundadora.
 create function public.anuncio_gestor_poner(p_handle text) returns boolean language plpgsql security definer set search_path to '' as $$
 declare v uuid; p record; nuevo boolean;
 begin
@@ -115,14 +107,12 @@ begin
   end if;
   return coalesce(nuevo, false);
 end $$;
--- Al retirar a alguien pierde la sección. Lo suyo que ya estaba publicado sigue hasta que la cuenta fundadora lo quite.
 create function public.anuncio_gestor_quitar(p_user uuid) returns void language plpgsql security definer set search_path to '' as $$
 begin
   if not coalesce(public.es_ricardo(), false) then raise exception 'no_permitido' using errcode = '42501'; end if;
   delete from public.anuncio_gestores where user_id = p_user;
   delete from public.notices where user_id = p_user and kind = 'ad_invite';
 end $$;
--- Lo que hace falta para decidir y nada más: nombre público, si sigue designado y cuánto tiene pendiente y publicado.
 create function public.anuncio_equipo() returns table (user_id uuid, handle text, name text, gestor boolean, pendientes integer, publicados integer)
 language sql stable security definer set search_path to '' as $$
   with t as (select a.created_by u, a.estado from public.anuncios a union all select b.created_by, b.estado from public.banners_video b),
@@ -133,7 +123,6 @@ language sql stable security definer set search_path to '' as $$
   from q left join public.profiles p on p.user_id = q.u
   where public.es_fundador() and q.u <> auth.uid() order by p.name;
 $$;
--- p_visto: la versión que se estaba mirando. Si cambió mientras tanto, no se aprueba a ciegas.
 create function public.anuncio_revisar(p_id uuid, p_video boolean, p_visto timestamptz, p_ok boolean, p_motivo text default '') returns boolean
 language plpgsql security definer set search_path to '' as $$
 declare n integer; e text := case when p_ok then 'aprobado' else 'rechazado' end; m text := case when p_ok then '' else left(btrim(coalesce(p_motivo, '')), 200) end;

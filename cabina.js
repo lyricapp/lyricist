@@ -1,6 +1,3 @@
-/* ===== Cabina: la pantalla de grabar =====
-   Tres partes: Grabar (la letra en grande, que avanza con el beat), Mezclar (ajustes de un toque) y Tomas.
-   La letra va al tempo del beat y aprende de los toques: cada verso tocado queda anclado a su segundo. */
 "use strict";
 (()=>{
 const P={
@@ -20,11 +17,9 @@ const x=(k,n)=>{const l=S.lang|0,q=P[k][l>=0&&l<6?l:0];return n==null?q:q.replac
 const seg=(a,arr,c,al)=>`<div class="seg2" role="group"${al?` aria-label="${al}"`:""}>${arr.map(([v,l])=>`<button class="${String(v)===String(c)?"on":""}" aria-pressed="${String(v)===String(c)}" data-a="${a}" data-v="${v}">${l}</button>`).join("")}</div>`;
 const C={sel:null,cur:-2,tm:0,toca:0,viv:false,op:false,nu:null,sid:"",L:[]};window.CAB=C;
 
-/* ---------- la letra y su tiempo ---------- */
 const lineas=()=>{const L=[];let n=0;const R=(sheet().text||"").split("\n").map(q=>{const s=q.trim();if(!s)return{k:"b"};if(isTag(s))return{k:"t",s:s.slice(1,-1)};L.push(s);return{k:"l",s,i:n++}});C.L=L;return R};
 const con=()=>TK.wb&&!!buf,clave=()=>con()?curId:"-";
 const datos=mk=>{const s=song(),k=clave();if(!s)return{n:4,m:[]};if(!s.lt||!s.lt[k]){if(!mk)return{n:4,m:[]};s.lt=s.lt||{};s.lt[k]={n:4,m:[]}}return s.lt[k]};
-/* cada ancla recuerda el texto de su verso: si la letra cambia, se busca; si ya no está, no cuenta */
 const anclas=d=>{let u=-1;return d.m.map(([i,t,s])=>{if(C.L[i]!==s){let b=-1;C.L.forEach((q,j)=>{if(q===s&&(b<0||Math.abs(j-i)<Math.abs(b-i)))b=j});i=b}return[i,t,s]}).filter(q=>q[0]>=0&&q[0]>u&&((u=q[0]),true))};
 const paso=d=>{const l=con()&&cur();return l&&+l.bpm>0?d.n*gbPulso(+l.bpm):d.n*.7};
 function tiempos(d=datos(),p=paso(d),ini=0){const m=anclas(d),T=[];if(!m.length)return C.L.map((_,i)=>ini+i*p);
@@ -34,30 +29,24 @@ function ancla(i,t){const d=datos(true);t=Math.round(t*100)/100;d.m=anclas(d).fi
 const vivo=()=>TK.rec||TK.cd?1:con()&&playing&&!XT?2:0;
 const reloj=()=>con()?now():TK.rec?(performance.now()-TK.t0)/1000:0;
 
-/* para el vídeo: versos y segundos sobre un beat concreto; sin nada aprendido, la letra entra con la voz */
 window.cabTiempos=(b,ini)=>{lineas();const d=(song().lt||{})[b]||{n:4,m:[]},l=S.lib.find(q=>q.id===b);return{L:C.L.slice(),T:tiempos(d,l&&+l.bpm>0?d.n*gbPulso(+l.bpm):2.4,ini||0)}};
 
-/* para la mesa: dónde empieza cada parte de la canción, si ya se cantó con este beat */
 window.cabPartes=b=>{const d=(song()||{}).lt&&song().lt[b];if(!d||!d.m.length)return[];const R=lineas(),l=S.lib.find(q=>q.id===b);if(!anclas(d).length)return[];const T=tiempos(d,l&&+l.bpm>0?d.n*gbPulso(+l.bpm):2.4),o=[];R.forEach((q,i)=>{if(q.k!=="t")return;const n=R.slice(i+1).find(z=>z.k==="l");if(n&&T[n.i]>=0)o.push({t:T[n.i],s:q.s})});return o};
 
-/* ---------- mover la letra ---------- */
 const lista=()=>document.getElementById("zkl");
 function centra(b,ya){const l=lista();if(!l||!b)return;const y=b.offsetTop-l.clientHeight*.34;l.scrollTo({top:Math.max(0,y),behavior:ya||matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}
 function marca(i,ya){const l=lista();if(!l||i===C.cur&&!ya)return;C.cur=i;l.querySelectorAll("button").forEach(b=>{const n=+b.dataset.v;b.classList.toggle("on",n===i);b.classList.toggle("ya",n<i);n===i?b.setAttribute("aria-current","true"):b.removeAttribute("aria-current")});if(ya||performance.now()-C.toca>2600)centra(l.querySelector("button.on"),ya)}
 function late(){clearTimeout(C.tm);if(V.modal!=="takes"||V.tkt!=="g"||!lista()){C.viv=0;return}
  const e=document.getElementById("zks"),q=TK.rec?tlx("now"):tlx("pre");if(e&&e.textContent!==q){e.textContent=q;const r=document.getElementById("rtm");if(TK.rec&&r)r.classList.remove("ve")}
- const v=vivo();if(v===1&&C.viv!==1&&C.L.length){/* al empezar a grabar se ancla el verso de salida */const t=reloj(),m=anclas(datos());C.ini=con()?t:null;if(C.sel!=null)ancla(C.sel,t);else if(!m.length||!con()&&m[0][1]>0)ancla(0,t);C.sel=null}
+ const v=vivo();if(v===1&&C.viv!==1&&C.L.length){const t=reloj(),m=anclas(datos());C.ini=con()?t:null;if(C.sel!=null)ancla(C.sel,t);else if(!m.length||!con()&&m[0][1]>0)ancla(0,t);C.sel=null}
  if(v!==C.viv){C.viv=v;const h=document.getElementById("zkh");if(h)h.textContent=C.L.length?x(v?"tap2":"tap"):x("no")}
  if(C.L.length){let i;if(v){const T=tiempos(),t=reloj()+.12;i=0;while(i<T.length-1&&T[i+1]<=t)i++}else i=C.sel!=null?C.sel:donde();marca(i)}
  C.tm=setTimeout(late,v?50:220)}
-/* parado: el verso que toca en el punto del beat, si ya se conocen los tiempos */
 const donde=()=>{const m=anclas(datos());if(!con()||!m.length)return 0;const T=tiempos(),t=now()+.12;let i=0;while(i<T.length-1&&T[i+1]<=t)i++;return i};
 
-/* ---------- ajustes de un toque ---------- */
 const ES=[{f:2,rv:1,rq:.45,nr:1,af:0},{f:1,rv:2,rq:.5,nr:1,af:1},{f:1,rv:2,rq:.22,nr:1,af:0},{f:1,rv:3,rq:.45,nr:1,af:0}];
 const esCual=mx=>ES.findIndex(e=>mx.f===e.f&&mx.rv===e.rv&&Math.abs(mx.rq-e.rq)<.02&&!!mx.nr===!!e.nr&&(!esPro()||(mx.af|0)===e.af));
 
-/* ---------- pantalla ---------- */
 const boton=()=>{const on=TK.rec||TK.cd;return micBoton(!!on,t(on?"stopRec":"rec"))};
 const suena=k=>TK.pid===k.id&&TK.au&&!TK.au.paused&&!TK.busy;
 const oyeFila=(k,tx,wb,del)=>`<div class="zku"><span class="sm1"><b>${tx}</b><span class="mut">${esc(k.name)} · ${fmt(k.dur)}</span><span class="mut" data-tkp="${k.id}" role="status"${TK.busy&&TK.pid===k.id?"":" hidden"}>${gbx("prep")}</span></span><button class="ib${TK.pid===k.id&&TK.au?" on":""}" data-a="${wb?"tplayb":"tplay"}" data-id="${k.id}" aria-label="${tx}">${ic(suena(k)?"pause":wb?"wave":"play")}</button>${del?`<button class="ib" data-a="tkdel" data-id="${k.id}" aria-label="${t("del")}">${ic("trash")}</button>`:""}</div>`;
@@ -77,7 +66,6 @@ function hoja(m){const s=song();if(!s){V.modal=false;modal();return}
  else if(T==="m"){const k=ts.find(q=>q.id===TK.pid&&TK.au)||ts.find(q=>q.id===C.nu)||ts.find(q=>q.chosen)||ts[ts.length-1];
   const de=window.mesaHay&&mesaHay(),mz=de?mesaHoja():"";C.mz=!!de;
   const cl=k&&s.beats.some(b=>b&&S.lib.some(l=>l.id===b))?clipFila(k.id):"",es=`${seg("cbest",[0,1,2,3].map(i=>[i,x("p"+i)]),esCual(mx),x("es"))}<p class="mut hn">${x("pd")}</p>`,fi=`<div class="mixr"><span class="mut">${t("mixF")}</span>${seg("mixf",[[0,t("fOff")],[1,t("fSoft")],[2,t("fPro")]],mx.f)}</div>`,vo=vozFilas(k&&k.beat||curId||(s.beats||[]).find(Boolean)),ba=`<div class="mixr"><span class="mut">${t("mixBal")}</span><input type="range" min="0" max="100" value="${Math.round(mx.bal*100)}" data-i="mixbal" aria-label="${t("mixBal")}"></div>`;
-  /* con beat, la mesa: tres vistas y el reproductor siempre abajo, en el mismo sitio */
   h=de?mesaSeg()+(mz||`<div class="mzgr" id="mzgr"><section>${mesaComp()}</section><section><h4>${x("es")}</h4>${es}</section><section class="mixc">${rvFilas()}${ba}</section><section class="mixc">${fi}${vo}</section>${cl}</div>${mesaPie()}`)
   :(k?oyeFila(k,x("oi"),k.off!=null?beatOk(s):true):`<p class="mut">${x("pr")}</p>`)+cl+`<div class="zke"><b>${x("es")}</b>${es}</div>
   <div class="mixc">${fi}${rvFilas()}${vo}${ba}</div>`}
@@ -90,8 +78,7 @@ function hoja(m){const s=song();if(!s){V.modal=false;modal();return}
   ["pointerdown","wheel"].forEach(e=>l.addEventListener(e,()=>{C.toca=performance.now()},{passive:true}));late()}}
 const beatOk=s=>s.beats.some(Boolean);
 window.cabHoja=hoja;
-/* al terminar una toma: se queda aquí para oírla o repetir. En bucle, a elegir la mejor */
-window.cabNueva=(id,bucle)=>{C.nu=id;C.sel=null;C.op=false;/* listo para repetir desde el mismo verso */if(C.ini!=null&&TK.wb&&buf&&C.ini<dur())try{seekTo(C.ini)}catch(e){}C.ini=null;V.tkt=bucle?"t":"g"};
+window.cabNueva=(id,bucle)=>{C.nu=id;C.sel=null;C.op=false;if(C.ini!=null&&TK.wb&&buf&&C.ini<dur())try{seekTo(C.ini)}catch(e){}C.ini=null;V.tkt=bucle?"t":"g"};
 Object.assign(A,{
  takes:()=>{V.tkt="g";C.nu=null;C.op=false;V.modal="takes";modal()},
  tktab:(id,v)=>{if(TK.rec||TK.cd)return;V.tkt=v;modal();const q=document.querySelector("#modal .sheet");if(q)q.scrollTop=0},

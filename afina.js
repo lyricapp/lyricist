@@ -1,5 +1,3 @@
-/* ===== Afinador y metrónomo (Herramientas de audio) =====
-   Todo ocurre en el dispositivo: el micrófono solo se escucha, no se graba. */
 "use strict";
 (()=>{
 const P={
@@ -17,7 +15,6 @@ const NN=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"],nom=m=>NN[((m%12
 const INS={gu:[40,45,50,55,59,64],dd:[38,45,50,55,59,64],hb:[39,44,49,54,58,63],ba:[28,33,38,43],uk:[67,60,64,69],cr:[]};
 const Z=()=>S.afi=Object.assign({i:"gu",a:440,b:90,c:4},S.afi||{});
 
-/* ---- tono exacto: diferencia normalizada (YIN) y ajuste fino por interpolación ---- */
 function pitch(b,sr){const n=b.length;let e=0,md=0;for(let i=0;i<n;i++)md+=b[i];md/=n;for(let i=0;i<n;i++)e+=(b[i]-md)**2;const rms=Math.sqrt(e/n);if(rms<.0035)return{f:0,rms};
   const lo=Math.floor(sr/1400),hi=Math.min(Math.floor(sr/26),n>>1),W=n-hi-1,d=new Float32Array(hi+2),c=new Float32Array(hi+2);
   for(let t=1;t<=hi+1;t++){let s=0;for(let i=0;i<W;i+=2){const v=b[i]-b[i+t];s+=v*v}d[t]=s}
@@ -25,7 +22,7 @@ function pitch(b,sr){const n=b.length;let e=0,md=0;for(let i=0;i<n;i++)md+=b[i];
   let T=0;for(let t=lo;t<=hi;t++)if(c[t]<.12){while(t<hi&&c[t+1]<c[t])t++;T=t;break}
   if(!T){let m=1;for(let t=lo;t<=hi;t++)if(c[t]<m){m=c[t];T=t}if(m>.28)return{f:0,rms}}
   const pb=t=>{const a=d[t-1],m=d[t],z=d[t+1],q=a-2*m+z;return t+(q?(a-z)/(2*q):0)};
-  let P0=pb(T);/* más ciclos, más precisión */
+  let P0=pb(T);
   for(const k of [2,4,8]){const q=Math.round(P0*k);if(q+2>hi)break;let b0=q;for(let t=q-2;t<=q+2;t++)if(d[t]<d[b0])b0=t;if(c[b0]<.3)P0=pb(b0)/k}
   return{f:sr/P0,rms,c:c[T]}}
 window.__afPitch=pitch;
@@ -50,7 +47,6 @@ function paint(r){const z=Z(),I=INS[z.i],q=s=>document.getElementById(s),no=q("a
 let last=0;
 function loop(ts){if(!F.on)return;if(!document.getElementById("afb")||document.hidden){stop();return}F.raf=requestAnimationFrame(loop);if(ts-last<70)return;last=ts;
   F.an.getFloatTimeDomainData(F.buf);if(performance.now()<(F.mute||0))return;const r=pitch(F.buf,F.cx.sampleRate);if(!r.f){paint(0);return}
-  /* mediana de las últimas lecturas: fuera saltos sueltos; una nota nueva empieza de cero */
   if(F.h.length&&Math.abs(12*Math.log2(r.f/F.h[F.h.length-1]))>.8)F.h=F.nu&&Math.abs(12*Math.log2(r.f/F.nu))<.8?[]:F.h.concat();
   if(F.h.length&&Math.abs(12*Math.log2(r.f/F.h[F.h.length-1]))>.8){F.nu=r.f;return}
   F.nu=0;F.h.push(r.f);if(F.h.length>7)F.h.shift();const s=[...F.h].sort((a,b)=>a-b);paint(s[s.length>>1])}
@@ -60,11 +56,9 @@ async function go(){F.err="";const t0=performance.now();mstop();try{if(typeof pa
   catch(e){soltar();F.err=esc(micTx(await micWhy(e,performance.now()-t0,"afinador")));pinta()}}
 function soltar(){F.on=false;cancelAnimationFrame(F.raf);try{F.st&&F.st.getTracks().forEach(t=>t.stop())}catch(e){}F.st=null;try{F.cx&&F.cx.close()}catch(e){}F.cx=F.an=null}
 function stop(){if(!F.on&&!F.st)return;soltar();pinta()}
-/* nota de referencia: suena y el afinador no se escucha a sí mismo */
 let RC=null;
 function refe(m){try{RC=RC||new(window.AudioContext||window.webkitAudioContext)();RC.resume();const t=RC.currentTime+.02,f=hz(m,Z().a),g=RC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+2);g.connect(RC.destination);[[1,1],[2,.5],[3,.28],[4,.12]].forEach(([k,v])=>{const o=RC.createOscillator(),q=RC.createGain();o.frequency.value=f*k;q.gain.value=v*.5;o.connect(q);q.connect(g);o.start(t);o.stop(t+2.05)});F.mute=performance.now()+2100}catch(e){}}
 
-/* ---- metrónomo: los golpes se programan en el reloj del audio, no en el de la pantalla ---- */
 const M={on:false,t:0,n:0,id:0,q:[],tp:[]};
 const mcard=()=>{const z=Z();return `<div class="card atbox afb meb" id="meb"><div class="mebp" aria-live="polite"><button class="ib" data-a="mebd" data-v="-1" aria-label="−1">−</button><span><span class="pant"><led-t id="mebn" g="47x27" x="2" golpe="0/${z.c}">${z.b}</led-t></span><small class="mut">BPM</small></span><button class="ib" data-a="mebd" data-v="1" aria-label="+1">+</button></div>
   <input type="range" min="40" max="240" step="1" value="${z.b}" data-afx="b" aria-label="BPM">

@@ -1,6 +1,3 @@
--- Bloqueo de usuarios (requisito de Google Play para apps con contenido de usuarios)
--- Migración: bloqueo_usuarios
--- Reversión: DROP de las políticas no_blocked_* y de la tabla user_blocks (ver final).
 
 create table if not exists public.user_blocks (
   blocker uuid not null references auth.users(id) on delete cascade,
@@ -29,7 +26,6 @@ create policy "own_blocks_delete" on public.user_blocks
 revoke all on public.user_blocks from anon;
 grant select, insert, delete on public.user_blocks to authenticated;
 
--- ¿Existe bloqueo en cualquier dirección entre a y b?
 create or replace function public.is_blocked_pair(a uuid, b uuid)
 returns boolean
 language sql stable security definer set search_path = ''
@@ -40,8 +36,6 @@ as $$
   );
 $$;
 
--- IDs con los que el usuario actual tiene un bloqueo (en cualquier dirección),
--- para que el cliente oculte su contenido sin revelar la dirección.
 create or replace function public.my_blocked_ids()
 returns setof uuid
 language sql stable security definer set search_path = ''
@@ -54,7 +48,6 @@ $$;
 revoke all on function public.my_blocked_ids() from public, anon;
 grant execute on function public.my_blocked_ids() to authenticated;
 
--- Al bloquear, se eliminan los seguimientos en ambas direcciones.
 create or replace function public.blocks_cleanup_follows()
 returns trigger
 language plpgsql security definer set search_path = ''
@@ -72,7 +65,6 @@ create trigger user_blocks_cleanup
   after insert on public.user_blocks
   for each row execute function public.blocks_cleanup_follows();
 
--- Políticas restrictivas de interacción: un bloqueo impide interactuar en ambas direcciones.
 drop policy if exists "no_blocked_insert" on public.follows;
 create policy "no_blocked_insert" on public.follows as restrictive
   for insert to authenticated
@@ -129,8 +121,6 @@ create policy "no_blocked_insert" on public.notices as restrictive
   for insert to authenticated
   with check (not public.is_blocked_pair(from_user, user_id));
 
--- Políticas restrictivas de lectura: el contenido de una persona bloqueada
--- deja de verse (y viceversa) para usuarios con sesión. Sin sesión no cambia nada.
 drop policy if exists "no_blocked_select" on public.profiles;
 create policy "no_blocked_select" on public.profiles as restrictive
   for select to authenticated
@@ -181,10 +171,3 @@ create policy "no_blocked_select" on public.challenge_entries as restrictive
   for select to authenticated
   using (not public.is_blocked_pair(user_id, auth.uid()));
 
--- Reversión (si hiciera falta):
--- drop policy "no_blocked_insert" on public.follows; ... (todas las no_blocked_*)
--- drop trigger user_blocks_cleanup on public.user_blocks;
--- drop function public.blocks_cleanup_follows();
--- drop function public.my_blocked_ids();
--- drop function public.is_blocked_pair(uuid, uuid);
--- drop table public.user_blocks;

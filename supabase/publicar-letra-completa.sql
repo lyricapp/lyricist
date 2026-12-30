@@ -1,9 +1,3 @@
--- Migración: publicar la letra completa + higiene (2026-12-21)
--- 1) pc_approve_publish une TODAS las hojas de letra (antes solo la primera).
--- 2) pc_invite: tope de tamaño (200 kB letra / 20 kB info) y sin duplicados
---    pendientes o activos con el mismo invitado.
--- 3) Índices FK: private_collabs.publish_requested_by, public_songs.coauthor_id.
--- 4) push_subscribe: search_path='' (el cuerpo ya usa referencias cualificadas).
 
 create or replace function public.pc_approve_publish(p_id uuid)
 returns uuid

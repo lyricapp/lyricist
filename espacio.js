@@ -1,6 +1,3 @@
-/* ===== Tu espacio en la nube =====
-   Cuánto llevas, cuánto te queda y qué ocupa más. El tope lo pone el servidor; aquí solo se enseña.
-   Nada se borra solo: al llenarse, lo nuevo se queda en el dispositivo y cada persona decide qué quitar. */
 "use strict";
 (()=>{
 const P={
@@ -24,7 +21,6 @@ const P={
 const x=(k,o)=>{const l=S.lang|0;let q=P[k][l>=0&&l<6?l:0];for(const n in o||{})q=q.replace("{"+n+"}",o[n]);return q};
 const E={d:null,t:0,u:"",job:null,mal:false,cf:"",de:""};
 const quien=()=>!GUEST&&typeof UID!=="undefined"&&UID||"";
-/* megas como los cuenta el tope: 200 MB son 200 */
 const peso=b=>{const m=b/1048576,g=m/1024,u=S.lang===5?["Go","Mo"]:["GB","MB"],n=(v,d)=>v.toLocaleString(["es","en","zh","ar-u-nu-latn","id","fr"][S.lang|0]||"es",{maximumFractionDigits:d});return`\u2066${g>=1?n(g,1)+" "+u[0]:n(m<10&&m>0?Math.max(.1,m):m,m<10?1:0)+" "+u[1]}\u2069`};
 const parte=()=>E.d&&E.d.tope?Math.min(1,E.d.usado/E.d.tope):0;
 async function mira(ya){const u=quien();if(!u||!window.lyricSB)return null;if(E.u!==u){E.d=null;E.t=0;E.u=u}
@@ -33,11 +29,9 @@ async function mira(ya){const u=quien();if(!u||!window.lyricSB)return null;if(E.
 const cifra=()=>E.d?x(E.d.tope==null?"sin":"de",{a:peso(E.d.usado),b:peso(E.d.tope||0)}):E.mal?x("no"):"…";
 const barra=()=>`<div class="gbm espb${E.d&&E.d.tope==null?" libre":""}" style="--v:${E.d?Math.max(E.d.usado?.012:0,parte()).toFixed(3):0}" aria-hidden="true"><i></i></div>`;
 const dato=()=>`<span class="espt"><b>${x("h")}</b><span class="mut">${cifra()}</span></span>${barra()}${parte()>=.8?`<span class="mut hn">${x(parte()>=1?"lleno":"casi")}</span>`:""}`;
-/* fila en «Tomas» */
 window.espFila=()=>{if(!quien())return"";queueMicrotask(()=>mira());return`<div class="espf" role="button" tabindex="0" data-a="esp" data-v="t" aria-label="${x("h")}">${dato()}</div>`};
 function pinta(){document.querySelectorAll(".espf").forEach(e=>{e.innerHTML=dato()});if(V.modal==="esp")modal()}
 
-/* ---------- la hoja: qué ocupa cada cosa ---------- */
 function reparte(){const lib=new Map(S.lib.map(l=>[l.id,l])),tk=new Map(),ba=new Map();
  S.songs.forEach(s=>(s.takes||[]).forEach(k=>tk.set("take-"+k.id,{k,s})));
  S.trash.forEach(it=>{const d=it.data||{};if(it.kind==="audio")ba.set(d.id,it);else if(it.kind==="take")ba.set("take-"+d.id,it);else if(it.kind==="song")(d.takes||[]).forEach(k=>ba.set("take-"+k.id,it))});
@@ -58,17 +52,14 @@ IDM.esp=m=>{const o=m.querySelector(".espv"),y=o?o.scrollTop:0,y2=o?o.parentNode
  +(R.pub||R.otr?`<section>${R.pub?linea("globe",x("pub"),"",R.pub):""}${R.otr?linea("image",x("otr"),"",R.otr):""}</section>`:"");
  m.innerHTML=`<div class="sheet esps" aria-label="${x("h")}"><div class="row zkt">${E.de==="t"?`<button class="ib" data-a="espat" aria-label="${t("back")}">${ic("back","flip")}</button>`:""}<b class="sm1">${x("h")}</b><button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div><div class="espc"><b class="espg">${cifra()}</b>${barra()}<p class="mut hn">${x(parte()>=1?"lleno":parte()>=.8?"casi":"d")}</p></div><div class="espv">${cu}</div></div>`;
  if(y)m.querySelector(".espv").scrollTop=y;if(y2)m.querySelector(".esps").scrollTop=y2};
-/* tras borrar, el servidor tarda un momento en soltar el sitio */
 const luego=()=>{clearTimeout(E.w);E.w=setTimeout(()=>mira(true),1600)};
 Object.assign(A,{
  esp:(id,v)=>{if(V.modal!=="esp")E.de=v==="t"||V.modal==="takes"?"t":"";E.cf="";V.modal="esp";modal();mira(true)},
  espat:()=>{V.modal="takes";V.tkt="t";modal()},
- /* a la papelera, con «Deshacer», como desde su sitio de siempre */
  espq:(id,v)=>{if(v.startsWith("take-")){const i=v.slice(5),s=S.songs.find(s=>(s.takes||[]).some(k=>k.id===i));if(!s)return;const n=s.takes.findIndex(k=>k.id===i);if(TK.pid===i||TK.pb)stopTake();try{mqQuita(i)}catch(e){}const e=toTrash("take",s.takes.splice(n,1)[0],{songId:s.id,idx:n});s.updated=Date.now();save();msg(t("movedTrash"),()=>{restoreTrash(e.id);if(V.modal==="esp")modal()})}
   else A.ldel(null,v);if(V.modal==="esp")modal()},
  espx:(id,v)=>{if(E.cf!==v){E.cf=v;modal();return}E.cf="";const n=S.trash.findIndex(q=>q.id===v);if(n>=0){purgeItem(S.trash.splice(n,1)[0]);save()}if(E.d){const R=reparte();E.d.lista=E.d.lista.filter(q=>{const k=q.k.slice(q.k.indexOf("/")+1);return!q.k.startsWith("library/")||R.L.some(z=>z.n===k)||S.trash.some(it=>["take-"+(it.data||{}).id,(it.data||{}).id].includes(k)||(it.data&&it.data.takes||[]).some(z=>"take-"+z.id===k))||k.startsWith("cov")||k.startsWith("pc-")})}modal();luego()}
 });
-/* ---------- avisos: lleno (una vez por episodio) y cerca del tope (como mucho cada tres días) ---------- */
 window.espLleno=()=>{msgErr(t("quotaFull"),()=>A.esp(),x("ver"));E.t=0};
 window.espSube=()=>{E.t=0;clearTimeout(E.v);E.v=setTimeout(async()=>{const d=await mira(true),p=parte();if(!d||p<.8||p>=1)return;const K="lyricist-esp80-"+quien();let u=0;try{u=+localStorage.getItem(K)||0}catch(e){}
  if(Date.now()-u<2592e5||TK.rec||TK.cd)return;try{localStorage.setItem(K,Date.now())}catch(e){}msg(x("av",{n:Math.floor(p*100)}),()=>A.esp(),x("ver"))},5000)};

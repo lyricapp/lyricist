@@ -1,5 +1,3 @@
--- De qué red llegan las visitas: un número por día y procedencia, sin guardar quién. Se borra al año.
--- user_id = el artista cuyo perfil se visita; null = la app en general. Se deshace con deshacer-llegadas.sql.
 begin;
 create table public.llegadas (
   user_id uuid references auth.users(id) on delete cascade,

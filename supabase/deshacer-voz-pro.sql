@@ -1,4 +1,3 @@
--- Vuelve a cerrar las notas de voz para todo el mundo.
 create or replace function public.pc_puede_voz(p_uid uuid)
 returns boolean
 language sql

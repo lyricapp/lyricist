@@ -1,14 +1,9 @@
--- Fecha de creación protegida de cada canción.
--- La pone el servidor con su reloj la primera vez que recibe la canción. Desde la app (ni con la clave pública ni con la
--- sesión de una persona) no se puede crear, cambiar ni borrar: solo leer las propias. Solo el panel del proyecto puede.
--- No toca user_data ni frena el guardado: si la anotación fallara, la canción se guarda igual.
 begin;
 set local lock_timeout='5s';
 create table public.song_births (
   user_id uuid not null references auth.users(id) on delete cascade,
   song_id text not null check (char_length(song_id) between 1 and 40),
   born_at timestamptz not null default now(),
-  -- ya existía cuando se activó esto: se creó antes de born_at, no en ese momento
   previa boolean not null default false,
   primary key (user_id, song_id)
 );
@@ -43,15 +38,13 @@ select distinct u.user_id, s->>'id', true from public.user_data u,
   jsonb_array_elements(case when jsonb_typeof(u.data->'songs') = 'array' then u.data->'songs' else '[]'::jsonb end) s
 where jsonb_typeof(s) = 'object' and char_length(s->>'id') between 1 and 40
 on conflict do nothing;
--- Fecha de publicación según los enlaces pegados. La lee el servidor de la plataforma (función release-date): la app
--- manda enlaces, nunca fechas. Con varios enlaces vale la más antigua. No sustituye a song_births: se conservan las dos.
 create table public.song_release_dates (
   user_id uuid not null,
   song_id text not null,
   plataforma text not null,
   clave text not null,
   publicada timestamptz not null,
-  solo_dia boolean not null default false,   -- la plataforma da el día, sin hora
+  solo_dia boolean not null default false,
   leida_at timestamptz not null default now(),
   primary key (user_id, song_id, plataforma, clave),
   foreign key (user_id, song_id) references public.song_births(user_id, song_id) on delete cascade
@@ -69,7 +62,6 @@ create index fecha_consultas_idx on public.fecha_consultas (user_id, at);
 alter table public.fecha_consultas enable row level security;
 revoke all on public.fecha_consultas from public, anon, authenticated;
 
--- Solo para la función release-date (service_role). Quita las fechas de enlaces que ya no están y devuelve los que faltan.
 create function public.fechas_preparar(p_user uuid, p_song text, p_urls text[]) returns table (plataforma text, clave text)
 language plpgsql security definer set search_path = '' as $$
 begin

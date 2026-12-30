@@ -1,10 +1,3 @@
--- Lyricist · Eventos: solo Ricardo invita.
--- NO APLICAR hasta que Ricardo diga «publica» para esta rama.
--- El invitado/gestor no puede invitar a nadie ni autorizar
--- estadísticas, y no cambia el organizador. Si Ricardo cancela la
--- invitación, se elimina al invitado: acceso de gestor y de
--- estadísticas y sus avisos de campana, vistos o no. El evento
--- no se borra. El push de cancelación reemplaza al de invitación.
 
 create or replace function public.es_ricardo() returns boolean
 language sql stable security definer set search_path to '' as $$
@@ -16,9 +9,9 @@ language plpgsql security definer set search_path to '' as $$
 declare v jsonb; cliente boolean := coalesce((select auth.role()),'') in ('anon','authenticated');
 begin
   if new.dia is null or new.hora is null or new.tz is null then
-    new.empieza_at := null; new.termina_at := null;  -- borrador aún sin fecha
+    new.empieza_at := null; new.termina_at := null;
   else
-    new.empieza_at := (new.dia + new.hora) at time zone new.tz;   -- una zona inexistente da error
+    new.empieza_at := (new.dia + new.hora) at time zone new.tz;
     new.termina_at := new.empieza_at + make_interval(hours => new.duracion_h);
   end if;
   new.updated_at := now();
@@ -48,19 +41,16 @@ begin
     raise exception 'campo_bloqueado'; end if;
   if public.es_fundador() then return new; end if;
 
-  -- Gestor: prepara el borrador y lo envía a revisión. Solo el fundador publica.
   if old.estado = 'cancelado' then raise exception 'evento_cerrado'; end if;
   if new.estado <> old.estado and (old.estado, new.estado) not in
      (('borrador','revision'),('revision','borrador'),('publicado','cancelado')) then
     raise exception 'estado_no_permitido';
   end if;
-  -- Lo que se revisa es lo que se publica: en revisión no se cambia nada más.
   if old.estado = 'revision' and
      (to_jsonb(new) - 'estado' - 'updated_at' - 'updated_by')
      is distinct from (to_jsonb(old) - 'estado' - 'updated_at' - 'updated_by') then
     raise exception 'en_revision';
   end if;
-  -- Publicado: el gestor solo puede corregir texto y horario, nunca el cobro ni el cartel.
   if old.estado = 'publicado' and
      (to_jsonb(new) - array['estado','descripcion','direccion','sala','dia','hora','apertura','duracion_h','empieza_at','termina_at','updated_at','updated_by'])
      is distinct from
@@ -97,8 +87,6 @@ create or replace function public.quitar_gestor_evento(p_evento uuid, p_user uui
 language plpgsql security definer set search_path to '' as $$
 begin
   if not public.es_ricardo() then raise exception 'no_permitido' using errcode = '42501'; end if;
-  -- Cancelar la invitación elimina al invitado: acceso de gestor y de
-  -- estadísticas y sus avisos, vistos o no. El evento no se borra.
   delete from public.evento_gestores where evento_id = p_evento and user_id = p_user;
   delete from public.evento_stats_acceso where evento_id = p_evento and user_id = p_user;
   delete from public.notices where user_id = p_user and kind in ('ev_invite','ev_stats') and ref_id = p_evento;
@@ -151,7 +139,6 @@ language sql stable security definer set search_path to '' as $$
 $$;
 
 
--- Sin escritura directa en accesos: solo las funciones de Ricardo.
 revoke insert, update, delete on public.evento_gestores, public.evento_stats_acceso
   from public, anon, authenticated;
 revoke all on function public.es_ricardo() from public, anon, authenticated;

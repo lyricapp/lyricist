@@ -1,20 +1,3 @@
-// Lyricist · Edge Function delete-account
-// Borra de verdad la cuenta de quien la llama: primero sus datos en las
-// tablas y sus archivos, y al final su registro de acceso (auth.users).
-// Sin esta función, el borrado desde la app eliminaba los datos pero el
-// registro de acceso con Google quedaba en Supabase.
-// Solo actúa sobre el usuario del token recibido. Única excepción: la
-// cuenta fundadora puede cerrar una con tres strikes en vigor y 14 días
-// desde el último; lo decide la base de datos (puede_cerrar_cuenta).
-// SUPABASE_URL, SUPABASE_ANON_KEY y
-// SUPABASE_SERVICE_ROLE_KEY los inyecta Supabase.
-//
-// Actualización 2026-12-19 (copia de audios en la nube): se añade el
-// contenedor «audios» al borrado de archivos. Sin esto, al borrar la
-// cuenta quedarían en Supabase las copias privadas de los audios y tomas
-// del usuario, y el «se borran tu cuenta y todos tus datos» de la
-// política de privacidad dejaría de ser cierto. El listado se pagina
-// para no quedarse en los primeros 1000 archivos.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -31,16 +14,11 @@ const CORS = {
 const json = (obj: unknown, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
-// Borrado por tabla y columna; un fallo en una tabla no detiene las demás,
-// pero se anota para responder con el detalle.
 async function del(table: string, column: string, uid: string, fails: string[]): Promise<void> {
   const { error } = await admin.from(table).delete().eq(column, uid);
   if (error) fails.push(`${table}.${column}`);
 }
 
-// Borra todos los archivos de la carpeta del usuario en un contenedor,
-// de 1000 en 1000. Siempre se pide la primera página: lo ya borrado deja
-// de salir, y avanzar la página se saltaría archivos.
 async function delBucket(bucket: string, uid: string, fails: string[]): Promise<void> {
   for (let vuelta = 0; vuelta < 100; vuelta++) {
     const { data: files, error: listErr } = await admin.storage
@@ -56,9 +34,6 @@ async function delBucket(bucket: string, uid: string, fails: string[]): Promise<
   fails.push(`storage.${bucket}.resto`);
 }
 
-// Borrado en R2: los beats del usuario viven en library/, published/ y
-// collab/ bajo su carpeta. Se listan y borran todos sus objetos,
-// incluida la copia de reproducción de cada beat.
 const R2_BUCKET = Deno.env.get("R2_BUCKET") ?? "";
 const R2_ENDPOINT = (Deno.env.get("R2_ENDPOINT") ?? "").replace(/\/$/, "");
 const R2_KEY = Deno.env.get("R2_ACCESS_KEY_ID") ?? "";
@@ -95,8 +70,6 @@ async function r2Fetch(method: string, key: string, query = ""): Promise<Respons
   });
 }
 async function delR2(uid: string, fails: string[]): Promise<void> {
-  // Sin claves de R2 no se puede borrar esa parte: se anota como fallo
-  // para no dar por completo un borrado que dejó audios en el contenedor.
   if (!R2_BUCKET || !R2_ENDPOINT || !R2_KEY || !R2_SECRET) {
     fails.push("r2.config");
     return;
@@ -143,8 +116,6 @@ Deno.serve(async (req) => {
   const { data: { user } } = await userClient.auth.getUser();
   if (!user) return json({ error: "unauthorized" }, 401);
   let uid = user.id;
-  // Con «usuario» en la petición nunca se borra a quien llama.
-  // Una petición ilegible no borra nada.
   let target: unknown;
   try {
     const text = await req.text();
@@ -160,15 +131,11 @@ Deno.serve(async (req) => {
   }
   const fails: string[] = [];
 
-  // Archivos del usuario: collabs y beats publicados, y la copia privada
-  // de sus audios de biblioteca y tomas de voz (contenedor «audios»).
   for (const bucket of ["collab", "beats", "audios", "portadas"]) {
     await delBucket(bucket, uid, fails);
   }
   await delR2(uid, fails);
 
-  // Opiniones que otras personas dejaron en peticiones del usuario:
-  // se borran antes que las peticiones para no dejarlas huérfanas.
   const { data: reqs } = await admin.from("opinion_requests").select("id").eq("user_id", uid);
   const reqIds = (reqs ?? []).map((r) => r.id);
   if (reqIds.length) {
@@ -176,9 +143,6 @@ Deno.serve(async (req) => {
     if (error) fails.push("opinion_notes.request_id");
   }
 
-  // Datos del usuario en las tablas. Los registros compartidos con otras
-  // personas (p. ej. el resultado de un duelo ya jugado o un reto creado)
-  // se conservan sin su contenido, como dice la política de privacidad.
   await del("collab_joins", "user_id", uid, fails);
   await del("collabs", "user_id", uid, fails);
   await del("beats", "user_id", uid, fails);
@@ -212,17 +176,12 @@ Deno.serve(async (req) => {
   await del("profiles", "user_id", uid, fails);
   await del("user_data", "user_id", uid, fails);
 
-  // Duelos pendientes creados por el usuario (los ya jugados son registro
-  // compartido con la otra persona y se conservan sin sus barras).
   const { error: duelErr } = await admin.from("duels").delete()
     .eq("challenger", uid).eq("status", "pending");
   if (duelErr) fails.push("duels.challenger");
 
-  // Si algo no se pudo borrar, la cuenta sigue viva para poder repetirlo:
-  // sin registro de acceso nadie podría volver a pedir lo que quedó.
   if (fails.length) return json({ ok: false, stage: "data", fails }, 500);
 
-  // Por último, el registro de acceso, que arrastra lo que quede ligado a él.
   const { error: authErr } = await admin.auth.admin.deleteUser(uid);
   if (authErr) return json({ ok: false, stage: "auth", fails }, 500);
 

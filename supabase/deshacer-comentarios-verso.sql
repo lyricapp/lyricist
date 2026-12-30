@@ -1,4 +1,3 @@
--- Vuelve a dejarlo como antes de migracion-comentarios-verso.sql. BORRA los comentarios y las notas de voz.
 begin;
 drop function if exists public.pc_comentar(uuid, text, integer, text, text, uuid, text, numeric, text);
 drop function if exists public.pc_com_resolver(uuid, boolean);

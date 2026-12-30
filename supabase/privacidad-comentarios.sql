@@ -1,5 +1,3 @@
--- Añade a la política de privacidad, en los seis idiomas, los comentarios por verso de las colaboraciones privadas.
--- Solo cambia un texto si sigue siendo exactamente el que se revisó (huella md5); si no son seis, no guarda nada.
 do $$
 declare n int;
 begin

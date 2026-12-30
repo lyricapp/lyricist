@@ -1,10 +1,6 @@
-/* Huella de audio: parejas de picos del espectro y el momento en que suenan. Reconoce un beat aunque lo recorten, lo conviertan, le cambien
-   el volumen o le pongan voz encima. Se calcula en el dispositivo y solo salen números
-   (supabase/migracion-detectores.sql). */
 (function(){
 const SR=8000,N=1024,H=256,MAX=4000,REP=16;
 const decodifica=async b=>{const ab=await b.arrayBuffer(),X=window.OfflineAudioContext||window.webkitOfflineAudioContext;let o;
-  /* a 8 kHz ocupa seis veces menos; quien no lo admite, a 48 */
   try{o=new X(1,1,SR)}catch(e){o=new X(1,1,48000)}
   return new Promise((ok,no)=>{const p=o.decodeAudioData(ab,ok,no);if(p&&p.catch)p.catch(no)})};
 const mono=a=>{const k=Math.max(1,Math.round(a.sampleRate/SR)),n=Math.floor(a.length/k),y=new Float32Array(n),C=a.numberOfChannels;
@@ -19,7 +15,6 @@ const aire=()=>new Promise(r=>setTimeout(r,0));
 async function calcula(y){const F=Math.min(32000,Math.floor((y.length-N)/H)+1),B=N/2;if(F<40)return null;
   const E=new Float32Array(F*B),re=new Float32Array(N),im=new Float32Array(N);
   for(let f=0;f<F;f++){for(let i=0;i<N;i++){re[REV[i]]=y[f*H+i]*VEN[i]}im.fill(0);fft(re,im);for(let b=0;b<B;b++)E[f*B+b]=re[b]*re[b]+im[b]*im[b];if(f%400===399)await aire()}
-  /* pico: el más fuerte de su vecindad (±9 bandas, ±7 instantes) y por encima de la media de su instante */
   const T=[];for(let f=0;f<F;f++){let m=0;for(let b=8;b<440;b++)m+=E[f*B+b];m=m/432;const L=[];
     if(m>1e-6)for(let b=8;b<440;b++){const v=E[f*B+b];if(v<m*2)continue;let ok=1;for(let c=b-9;ok&&c<=b+9;c++)if(E[f*B+c]>v)ok=0;
       for(let g=Math.max(0,f-7);ok&&g<=f+7&&g<F;g++)for(let c=b-9;c<=b+9;c++)if(E[g*B+c]>v){ok=0;break}
@@ -28,9 +23,7 @@ async function calcula(y){const F=Math.min(32000,Math.floor((y.length-N)/H)+1),B
   const V=new Map(),P=[];for(let i=0;i<T.length;i++){let k=0;for(let j=i+1;j<T.length&&k<4;j++){const d=T[j][0]-T[i][0];if(d<2)continue;if(d>63)break;if(Math.abs(T[j][1]-T[i][1])>90)continue;
     const h=T[i][1]<<15|T[j][1]<<6|d,n=V.get(h)||0;k++;if(n>=REP)continue;V.set(h,n+1);P.push([mezcla(h),h,T[i][0]])}}
   if(P.length<60)return null;
-  /* si sobran, siempre las mismas: así un trozo y el entero guardan parejas comunes */
   P.sort((a,b)=>a[0]-b[0]||a[2]-b[2]);const Q=P.slice(0,MAX);return{h:Q.map(p=>p[1]),t:Q.map(p=>p[2])}}
-/* onda de 240 pasos y golpe de graves 20 veces por segundo, un carácter por valor */
 const LET="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_",car=v=>LET[Math.max(0,Math.min(63,Math.round(v*63)))];
 const onda=y=>{const n=y.length,W=SR/20,G=Math.min(24000,Math.floor(n/W));if(G<20)return"";const st=n/240,P=[],E=[];
   for(let i=0;i<240;i++){let m=0;for(let j=Math.floor(i*st),z=Math.min(n,Math.floor((i+1)*st));j<z;j+=2){const v=Math.abs(y[j]);if(v>m)m=v}P.push(m)}

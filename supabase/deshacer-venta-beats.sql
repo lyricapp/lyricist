@@ -1,4 +1,3 @@
--- Deshace migracion-venta-beats.sql. Borra las compras y los datos de cobro guardados.
 begin;
 drop trigger if exists e_venta on public.beats;
 drop table if exists public.beat_compra_pasos, public.beat_compras, public.beat_cobros, public.beat_tienda, public.ventas_ajuste cascade;

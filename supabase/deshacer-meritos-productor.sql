@@ -1,4 +1,3 @@
--- Deshace migracion-meritos-productor.sql. Antes hay que volver a la versión anterior de beats-r2. Se pierden las huellas; los metales ganados quedan.
 begin;
 drop trigger if exists c_original on public.beats;
 drop trigger if exists d_huella_fuera on public.beats;

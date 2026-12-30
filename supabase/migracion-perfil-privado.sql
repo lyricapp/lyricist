@@ -1,9 +1,3 @@
--- Regla de perfil privado y público. Aplicar DESPUÉS de migracion-servidor-manda.sql.
--- 1) Pasar a privado (u ocultar borrando el perfil público) es inmediato, siempre. Volver a público exige 7 días.
--- 2) Quien es artista y tiene el perfil en privado no puede seguir, reaccionar ni empezar o aceptar una colaboración privada nueva.
---    Los oyentes sí siguen y reaccionan sin perfil público (cambiar de tipo de cuenta ya exige 30 días).
---    Apuntarse a colaboraciones, opinar, retar y participar en cadenas o retos ya lo exigía. Lo empezado se conserva.
--- No cambia el estado de nadie: quien es público sigue público y quien es privado puede publicarse hoy por primera vez.
 begin;
 set local lock_timeout='5s';
 create table public.perfil_visibilidad (
@@ -17,7 +11,6 @@ create policy perfil_visibilidad_own on public.perfil_visibilidad for select to 
 
 create function public.perfil_visibilidad_regla() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
-  -- Panel de Supabase y service_role (borrado de cuenta): sin regla
   if coalesce((select auth.role()), '') not in ('anon','authenticated') then
     if tg_op = 'DELETE' then return old; end if; return new; end if;
   if tg_op = 'DELETE' then
@@ -32,7 +25,6 @@ begin
     end if;
     if old.is_public or not new.is_public then return new; end if;
   else
-    -- un «guardar» sobre un perfil que ya existe pasa primero por aquí: lo decide la parte de UPDATE
     if not new.is_public or exists (select 1 from public.profiles p where p.user_id = new.user_id) then return new; end if;
   end if;
   if exists (select 1 from public.perfil_visibilidad v where v.user_id = new.user_id and v.privado_at > now() - interval '7 days') then

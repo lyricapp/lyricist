@@ -1,5 +1,3 @@
--- Política de privacidad, en los seis idiomas: otras versiones de un verso, votos, encargos y resumen al volver.
--- Solo cambia un texto si sigue siendo exactamente el que se revisó (huella md5); si no son seis, no guarda nada.
 do $$
 declare n int;
 begin

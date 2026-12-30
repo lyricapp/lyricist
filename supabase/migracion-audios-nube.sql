@@ -1,8 +1,3 @@
--- Copia en la nube de los audios del usuario (biblioteca y tomas de voz).
--- Migración aplicada en Supabase el 2026-12-19 (audios_nube_privados).
--- Bucket privado «audios»: cada usuario solo accede a su carpeta (uid/...).
--- Reversión: drop policy audios_files_insert/select/update/delete on
--- storage.objects; delete from storage.buckets where id='audios';
 
 insert into storage.buckets (id, name, public, file_size_limit)
 values ('audios','audios',false,52428800)
