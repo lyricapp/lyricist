@@ -1,0 +1,11 @@
+begin;
+do $c$ begin perform cron.unschedule('cifras-limpia'); exception when others then null; end $c$;
+drop trigger if exists g_cifras on public.public_songs;
+drop trigger if exists g_cifras on public.beats;
+drop function if exists public.cifras_resumen(integer);
+drop function if exists public.obra_apunta(text, uuid, text, text, integer);
+drop function if exists public.obra_cifras_limpia();
+drop function if exists public.es_elite(uuid);
+drop table if exists public.obra_cifras;
+drop table if exists public.cifras_ajustes;
+commit;
