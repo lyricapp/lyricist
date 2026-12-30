@@ -60,6 +60,43 @@ function limpia(x,sr){const N=2048,H=512,K=N/2+1,w=hann(N),n=x.length,F=Math.cei
   fft(re,im,true);const o=f*H-N+H;for(let i=0;i<N;i++){const j=o+i;if(j>=0&&j<n)out[j]+=re[i]*w[i]/1.5}}
  return out}
 
+/* ---------- frases: dónde canta y dónde calla ---------- */
+const HF=.02;
+function nivel(x,sr){const H=Math.round(sr*HF),n=Math.ceil(x.length/H),L=new Float32Array(n),k=1-Math.exp(-6.283*140/sr);let z=0;for(let i=0;i<n;i++){let e=0;const b=Math.min(x.length,(i+1)*H);for(let j=i*H;j<b;j++){z+=k*(x[j]-z);const v=x[j]-z;e+=v*v}L[i]=e/Math.max(1,b-i*H)}
+ const M=new Float32Array(n);for(let i=0;i<n;i++)M[i]=10*Math.log10((L[Math.max(0,i-1)]+L[i]+L[Math.min(n-1,i+1)])/3+1e-12);return{H,L,M}}
+/* [[primer cuadro, último+1]…]: callar menos de «une» segundos no parte la frase */
+function frases(M,une,min){const s=[...M].sort((a,b)=>a-b),ref=s[Math.floor(s.length*.95)]||-120;if(ref<-75)return[];const u=Math.max(ref-26,Math.min(s[Math.floor(s.length*.08)]+8,ref-16)),o=[];let a=-1,f=0;for(let i=0;i<=M.length;i++){if(i<M.length&&M[i]>u){if(a<0)a=i;f=i+1}else if(a>=0&&(i===M.length||(i-f)*HF>=une)){if((f-a)*HF>=min)o.push([a,f]);a=-1}}return o}
+
+/* ---------- volumen parejo: cada frase se acerca al volumen del resto, como quien mueve el deslizador a mano ----------
+   No comprime: dentro de una frase todo sigue igual, así que la intención no se pierde. El aire entre frases nunca sube. */
+function pareja(x,sr){const{H,L,M}=nivel(x,sr),n=M.length,F=[];
+ /* una frase muy larga se parte por donde menos suena */
+ const parte=(a,b)=>{if((b-a)*HF<=5){F.push([a,b]);return}const m=Math.round(1.5/HF);let k=a+m,v=1e9;for(let i=a+m;i<b-m;i++){let e=0;for(let j=-4;j<=4;j++)e+=M[i+j];if(e<v){v=e;k=i}}parte(a,k);parte(k,b)};
+ for(const[a,b]of frases(M,.3,.16))parte(a,b);if(F.length<2)return x;
+ const P=F.map(([a,b])=>{let mx=0,e=0,c=0;for(let i=a;i<b;i++)mx=Math.max(mx,L[i]);for(let i=a;i<b;i++)if(L[i]>mx*.01){e+=L[i];c++}return 10*Math.log10(e/Math.max(1,c)+1e-12)});
+ const o=P.map((v,i)=>[v,F[i][1]-F[i][0]]).sort((a,b)=>a[0]-b[0]),T=o.reduce((s,q)=>s+q[1],0);let s=0,me=o[0][0];for(const q of o){s+=q[1];if(s>=T/2){me=q[0];break}}
+ const g=P.map(v=>Math.max(-6,Math.min(5,(me-v)*.65))),G=new Float32Array(n),D=4;
+ for(let k=0,i=0;i<n;i++){while(k<F.length-1&&i>=F[k+1][0]-D)k++;const den=i>=F[k][0]-D&&i<F[k][1]+D;G[i]=den?g[k]:Math.min(0,i<F[k][0]?g[k]:g[k],k<F.length-1&&i>=F[k][1]?g[k+1]:0)}
+ const S=new Float32Array(n+1);for(let i=0;i<=n;i++){let a=0,b=0;for(let j=-4;j<=4;j++){const w=5-Math.abs(j),q=i+j<0?0:i+j>=n?n-1:i+j;a+=G[q]*w;b+=w}S[i]=10**(a/b/20)}
+ const y=new Float32Array(x.length);for(let i=0;i<x.length;i++){const p=Math.max(0,i/H-.5),k=Math.floor(p),t=p-k;y[i]=x[i]*(S[k]*(1-t)+S[Math.min(n,k+1)]*t)}return y}
+
+/* ---------- dobles cuadrados: cada frase del doble entra a la vez que la principal ----------
+   Se compara cómo se mueve el sonido de las dos voces (ocho bandas, cada 5 ms), no la melodía: vale para una segunda voz a otro tono.
+   Solo se desplaza la frase entera, sin estirarla, y solo si de verdad se parecen: un coro que canta otra cosa se queda donde está. */
+const BF=[150,300,500,800,1300,2100,3400,5200,8000];
+function rasgos(x,sr){const N=1024,H=Math.round(sr*.005),K=BF.length-1,w=hann(N),n=Math.ceil(x.length/H),R=new Float32Array(n*K),re=new Float64Array(N),im=new Float64Array(N),B=BF.map(f=>Math.max(1,Math.round(f*N/sr)));
+ /* dos ventanas por transformada: una real y otra imaginaria */
+ for(let f=0;f<n;f+=2){const o=f*H-N/2,q=o+H;for(let i=0;i<N;i++){re[i]=(x[o+i]||0)*w[i];im[i]=(x[q+i]||0)*w[i]}fft(re,im);for(let b=0;b<K;b++){let u=0,v=0;for(let k=B[b];k<Math.max(B[b]+1,B[b+1]);k++){const a=re[k]+re[N-k],c=im[k]-im[N-k],d=im[k]+im[N-k],e=re[N-k]-re[k];u+=a*a+c*c;v+=d*d+e*e}R[f*K+b]=u;if(f+1<n)R[(f+1)*K+b]=v}}
+ for(let b=0;b<K;b++){let m=0;for(let i=0;i<n;i++)if(R[i*K+b]>m)m=R[i*K+b];for(let i=0;i<n;i++)R[i*K+b]=Math.max(-5,Math.log10(R[i*K+b]/(m||1)+1e-9))}return R}
+/* A: la principal, desde «ext» segundos antes del doble · X: el doble. Devuelve [[desde, hasta, cuánto se mueve]…] en segundos */
+function cuadra(A,X,sr,ext){const K=BF.length-1,h=Math.round(sr*.005)/sr,a=rasgos(A,sr),b=rasgos(X,sr),na=a.length/K,nb=b.length/K,off=Math.round(ext/h),MX=Math.round(.12/h),dur=X.length/sr,FR=frases(nivel(X,sr).M,.14,.16),O=[];
+ for(const[p,q]of FR){const i0=Math.max(0,Math.floor((p-2)*HF/h)),i1=Math.min(nb,Math.ceil((q+2)*HF/h)),n=i1-i0,mb=new Float64Array(K);let sb=0;for(let k=0;k<K;k++){for(let i=i0;i<i1;i++)mb[k]+=b[i*K+k]/n;for(let i=i0;i<i1;i++)sb+=(b[i*K+k]-mb[k])**2}
+  const sc=l=>{const j=off+l;if(i0+j<0||i1+j>na)return 0;let c=0,sa=0;for(let k=0;k<K;k++){let m=0;for(let i=i0;i<i1;i++)m+=a[(i+j)*K+k]/n;for(let i=i0;i<i1;i++){const u=a[(i+j)*K+k]-m;c+=u*(b[i*K+k]-mb[k]);sa+=u*u}}return sa>1e-6*n?c/Math.sqrt(sa*sb+1e-9):0};
+  const S=[];for(let l=-MX;l<=MX;l++)S.push(sc(l));let m=0;for(let i=1;i<S.length;i++)if(S[i]-.03*Math.abs(i-MX)/MX>S[m]-.03*Math.abs(m-MX)/MX)m=i;let d=0;
+  if(S[m]>.55&&m>0&&m<S.length-1&&S[m]>S[MX]+.01){const y=S[m-1]-2*S[m]+S[m+1];d=(m-MX+(y<0?.5*(S[m-1]-S[m+1])/y:0))*h;if(Math.abs(d)<.008)d=0}
+  O.push([p*HF,q*HF,d,S[m]])}
+ const r=[];O.forEach((q,i)=>{const z=i<O.length-1?(q[1]+O[i+1][0])/2:dur,u=r[r.length-1];if(u&&Math.abs(u[2]-q[2])<.001)u[1]=z;else r.push([u?u[1]:0,z,q[2]])});return r.length?r:[[0,dur,0]]}
+
 /* ---------- volumen: medida como la de las plataformas (BS.1770) y un limitador que no aplasta ---------- */
 function mide(C,sr){const n=C[0].length,B=Math.round(sr*.1),nb=Math.floor(n/B),E=new Float64Array(Math.max(0,nb));
  const f1=()=>{const G=3.999843853973347,Q=.7071752369554196,f=1681.974450955533,K=Math.tan(Math.PI*f/sr),Vh=10**(G/20),Vb=Vh**.4996667741545416,a=1+K/Q+K*K;return[(Vh+Vb*K/Q+K*K)/a,2*(K*K-Vh)/a,(Vh-Vb*K/Q+K*K)/a,2*(K*K-1)/a,(1-K/Q+K*K)/a]},f2=()=>{const f=38.13547087602444,Q=.5003270373238773,K=Math.tan(Math.PI*f/sr),a=1+K/Q+K*K;return[1,-2,1,2*(K*K-1)/a,(1-K/Q+K*K)/a]},A=f1(),D=f2();
@@ -123,6 +160,6 @@ function afina(x,sr,esc,fz){const{f0,H,c}=sigue(x,sr),n=x.length,F=f0.length,cr=
  for(let i=0;i<n;i++)o[i]=W[i]>.05?o[i]/W[i]:x[i];return o}
 
 if(typeof self!=="undefined"&&typeof window==="undefined"&&typeof postMessage==="function")self.onmessage=e=>{const m=e.data;try{let C=m.C,x={};
- if(m.t==="voz"){let v=C[0];if(m.nr)v=limpia(v,m.sr);if(m.pm)v=micro(v,m.sr);if(m.af)v=afina(v,m.sr,m.esc,m.af);C=[v]}else if(m.t==="mide"){x.lufs=mide(C,m.sr);C=[]}else if(m.t==="tono")C=tono(C,m.sr,m.sem);else if(m.t==="vol"){const r=volumen(C,m.sr,m.meta);C=r.C;x.lufs=r.lufs}
+ if(m.t==="voz"){let v=C[0];if(m.nr)v=limpia(v,m.sr);if(m.pm)v=micro(v,m.sr);if(m.pj)v=pareja(v,m.sr);if(m.af)v=afina(v,m.sr,m.esc,m.af);C=[v]}else if(m.t==="cuadra"){x.seg=cuadra(C[0],C[1],m.sr,m.ext);C=[]}else if(m.t==="mide"){x.lufs=mide(C,m.sr);C=[]}else if(m.t==="tono")C=tono(C,m.sr,m.sem);else if(m.t==="vol"){const r=volumen(C,m.sr,m.meta);C=r.C;x.lufs=r.lufs}
  postMessage({id:m.id,C,...x},[...new Set(C.map(a=>a.buffer))])}catch(q){postMessage({id:m.id,err:String(q&&q.message||q)})}};
-if(typeof module!=="undefined"&&module.exports)module.exports={retrato,correccion,micro,VOZ,limpia,mide,volumen,tono,afina,sigue,fft};
+if(typeof module!=="undefined"&&module.exports)module.exports={nivel,frases,pareja,rasgos,cuadra,retrato,correccion,micro,VOZ,limpia,mide,volumen,tono,afina,sigue,fft};

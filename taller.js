@@ -6,6 +6,12 @@
 const P={
  nr:["Limpiar voz","Clean voice","净化人声","تنقية الصوت","Bersihkan suara","Nettoyer la voix"],
  nrD:["Baja el soplido de fondo y suaviza las eses","Lowers background hiss and softens S sounds","降低底噪，柔化齿音","يخفّض الهسيس ويلطّف حرف السين","Mengurangi desis latar dan melembutkan huruf S","Baisse le souffle et adoucit les « s »"],
+ pj:["Frases parejas","Even phrases","句句均衡","جُمل متوازنة","Frasa merata","Phrases égales"],
+ pjD:["Sube las frases flojas y baja las que se pasan, sin aplastar la voz","Lifts quiet phrases and eases loud ones, without squashing the voice","提升偏轻的乐句，压低过响的乐句，不挤压人声","يرفع الجمل الخافتة ويخفض العالية دون ضغط الصوت","Menaikkan frasa pelan dan menurunkan yang terlalu keras, tanpa menekan suara","Relève les phrases faibles et baisse les trop fortes, sans écraser la voix"],
+ hu:["El beat hace sitio","Beat makes room","伴奏让位","الإيقاع يفسح المجال","Beat memberi ruang","Le beat fait de la place"],
+ huD:["Mientras cantas se aparta un poco donde va tu voz. Al callar, vuelve entero","While you sing it steps back a little where your voice sits, then returns in full","演唱时伴奏在人声频段稍稍后退，停唱即恢复","أثناء غنائك يتراجع قليلًا حيث يقع صوتك، ثم يعود كاملًا","Saat bernyanyi, beat sedikit mundur di wilayah suaramu, lalu kembali penuh","Pendant que tu chantes, il s’efface un peu là où est ta voix, puis revient en entier"],
+ cu:["Dobles a tiempo","Doubles in time","叠唱对齐","المضاعفة في وقتها","Dobel tepat waktu","Doublages calés"],
+ cuD:["Cada frase de tus dobles y coros entra a la vez que la principal","Each phrase of your doubles and backings lands together with the lead","叠唱与和声的每一句都与主唱同时进入","كل جملة في المضاعفة والكورال تدخل مع الصوت الرئيسي","Setiap frasa dobel dan latar masuk bersama suara utama","Chaque phrase de tes doublages et chœurs entre avec la voix principale"],
  af:["Afinado","Tuning","音准","ضبط النغمة","Penalaan","Justesse"],af0:["No","Off","关","بدون","Mati","Non"],af1:["Natural","Natural","自然","طبيعي","Alami","Naturel"],af2:["Marcado","Strong","明显","واضح","Kuat","Marqué"],
  afK:["Sigue la escala del beat: {n}","Follows the beat’s scale: {n}","跟随伴奏音阶：{n}","يتبع سلّم الإيقاع: {n}","Mengikuti tangga nada beat: {n}","Suit la gamme du beat : {n}"],
  afC:["El beat no tiene tono: se lleva a la nota más cercana","The beat has no key: snaps to the nearest note","伴奏没有调性：校到最近的音","لا مقام للإيقاع: يُضبط على أقرب نغمة","Beat tanpa kunci: ke nada terdekat","Le beat n’a pas de tonalité : note la plus proche"],
@@ -50,16 +56,36 @@ const escala=b=>{const l=S.lib.find(q=>q.id===b),k=l&&tono(l.key,tnDe(b)),e=Arra
 
 /* ---------- voz lista para mezclar: limpia, afinada y a un volumen parejo (se guarda la última cuenta) ---------- */
 const VC=new Map(),NIV=-20;
-window.vozLista=async(q,b,beat)=>{const mx=MIX(),af=esPro()?mx.af|0:0,esc=af?escala(beat):0,key=[q.id,mx.nr|0,mx.pm|0,af,af?esc.join(""):""].join("|");
+window.vozLista=async(q,b,beat)=>{const mx=MIX(),af=esPro()?mx.af|0:0,esc=af?escala(beat):0,key=[q.id,mx.nr|0,mx.pm|0,mx.pj|0,af,af?esc.join(""):""].join("|");
  if(VC.has(key)){const v=VC.get(key);VC.delete(key);VC.set(key,v);return v}
  let r=b;try{let C=copia(b);const sr=b.sampleRate;if(af&&C.length>1){const m=C[0];for(let i=0;i<m.length;i++)m[i]=(m[i]+C[1][i])/2;C=[m]}
-  if(mx.nr||af||mx.pm){const S2=C.slice(1);C=(await dsp({t:"voz",C:[C[0]],sr,nr:mx.nr,pm:mx.pm,af,esc})).C;for(const d of S2)C.push((await dsp({t:"voz",C:[d],sr,nr:mx.nr,pm:mx.pm,af:0})).C[0])}
+  if(mx.nr||af||mx.pm||mx.pj){const S2=C.slice(1);C=(await dsp({t:"voz",C:[C[0]],sr,nr:mx.nr,pm:mx.pm,pj:mx.pj,af,esc})).C;for(const d of S2)C.push((await dsp({t:"voz",C:[d],sr,nr:mx.nr,pm:mx.pm,pj:mx.pj,af:0})).C[0])}
   C=(await dsp({t:"vol",C,sr,meta:NIV})).C;r=caja(C,sr)}catch(e){falla("voz",e);return b}
  VC.set(key,r);while(VC.size>4)VC.delete(VC.keys().next().value);return r};
 /* cuánto suena el beat, para poner la voz a su altura */
 const LB=new Map();const beatNivel=async(id,b)=>{const k=id+"|"+tnDe(id)+"|"+b.length;if(!LB.has(k))try{LB.set(k,(await dsp({t:"mide",C:copia(b),sr:b.sampleRate})).lufs)}catch(e){falla("mide",e);return null}return LB.get(k)};
 /* lo que sale del filtro cuando entra una voz a NIV (medido): sin filtro, suave, estudio */
 const SALE=[-20,-19.1,-18.6];window.vozAltura=async(id,b,f)=>{const l=await beatNivel(id,b);return l==null||l<-60?1:Math.max(.2,Math.min(5,10**((l-1-SALE[f|0])/20)))};
+/* ---------- el beat hace sitio ----------
+   Ratos en los que la voz suena, en segundos de la toma: [[desde, hasta]…]. La voz ya viene a un volumen fijo, así que el umbral también lo es. */
+const HU=new WeakMap();window.vozRatos=b=>{let r=HU.get(b);if(r)return r;r=[];const d=b.getChannelData(0),n=Math.round(b.sampleRate*.05);let a=-1,f=0;for(let i=0;i<=d.length;i+=n){let e=0,c=0;for(let j=i;j<Math.min(d.length,i+n);j+=4){e+=d[j]*d[j];c++}const s=i/b.sampleRate;if(c&&e/c>.0004){if(a<0)a=s;f=s+.05}else if(a>=0&&s-f>=.3){r.push([a,f]);a=-1}}if(a>=0)r.push([a,f]);HU.set(b,r);return r};
+/* dos campanas suaves sobre el beat: donde se entiende la letra y donde está el cuerpo. Entre frases vuelven a cero */
+const HG=[[2400,.6,-3],[380,.8,-1.5]];
+window.beatSitio=cx=>{const N=HG.map(([f,q])=>{const b=cx.createBiquadFilter();b.type="peaking";b.frequency.value=f;b.Q.value=q;b.gain.value=0;return b});N[0].connect(N[1]);
+ /* R: ratos en el reloj del contexto; t0: ahora */
+ const pon=(R,t0)=>{const J=[];for(const[a,z]of R.slice().sort((p,q)=>p[0]-q[0])){const u=J[J.length-1];if(z<=t0)continue;if(u&&a<u[1]+.35)u[1]=Math.max(u[1],z);else J.push([a,z])}
+  N.forEach((n,i)=>{const g=n.gain,v=HG[i][2];g.cancelScheduledValues(t0);if(!J.length||J[0][0]-.06>t0)g.setTargetAtTime(0,t0,.18);for(const[a,z]of J){g.setTargetAtTime(v,Math.max(t0,a-.06),.045);g.setTargetAtTime(0,Math.max(t0,z+.08),.18)}})};
+ return{in:N[0],out:N[1],pon}};
+/* ---------- dobles a tiempo ----------
+   L: las principales y D: el doble, como {id,b,s,a,z}: el trozo a…z de b empieza a sonar en el segundo s. Devuelve [{a,z,d}…]: cada frase y cuánto se mueve */
+const CQ=new Map();window.dobleCuadra=async(L,D)=>{const sr=D.b.sampleRate,T=[{a:D.a,z:D.z,d:0}],fin=D.s+D.z-D.a;L=L.filter(l=>l.id!==D.id&&l.b.sampleRate===sr&&l.s<fin&&l.s+l.z-l.a>D.s);if(!L.length||D.z-D.a<.4)return T;
+ const k=JSON.stringify([D.id,D.k,D.a,D.z,L.map(l=>[l.id,l.k,l.a,l.z,Math.round((l.s-D.s)*1e4)])]);if(CQ.has(k))return CQ.get(k);
+ const E=.2,i0=Math.round(D.a*sr),n=Math.round((D.z-D.a)*sr),A=new Float32Array(n+Math.round(2*E*sr)),X=D.b.getChannelData(0).slice(i0,i0+n);
+ for(const l of L){const d=l.b.getChannelData(0),o=Math.round((l.s-D.s+E)*sr),p=Math.round(l.a*sr),m=Math.min(d.length-p,Math.round((l.z-l.a)*sr));for(let i=Math.max(0,-o);i<m&&o+i<A.length;i++)A[o+i]+=d[p+i]}
+ let r=T;try{r=(await dsp({t:"cuadra",C:[A,X],sr,ext:E})).seg.map(([a,z,d])=>({a:D.a+a,z:Math.min(D.z,D.a+z),d})).filter(q=>q.z-q.a>.02)}catch(e){falla("cuadra",e)}
+ if(!r.length)r=T;CQ.set(k,r);while(CQ.size>40)CQ.delete(CQ.keys().next().value);return r};
+/* el mismo doble con sus frases ya puestas en su sitio, para la mezcla sin mesa */
+window.dobleListo=(b,Q)=>{if(!Q.some(q=>q.d))return b;const sr=b.sampleRate,C=copia(b).map(d=>{const o=new Float32Array(d.length);for(const q of Q){const i=Math.round(q.a*sr),n=Math.round(q.z*sr)-i,t=i+Math.round(q.d*sr),F=Math.min(Math.round(sr*.008),n>>1);for(let j=0;j<n;j++){if(t+j<0||t+j>=o.length||i+j>=d.length)continue;const w=q.a>0&&j<F?j/F:q.z<b.duration-.02&&n-j<F?(n-j)/F:1;o[t+j]+=d[i+j]*w}}return o});return caja(C,sr)};
 /* volumen final: el de las plataformas, con los picos sujetos y sin recortes */
 window.mezclaNivel=async m=>{const r=await dsp({t:"vol",C:copia(m),sr:m.sampleRate,meta:-14});r.C.forEach((d,i)=>m.copyToChannel(d,i));return m};
 
@@ -78,7 +104,7 @@ async function tnAplica(id){const j=++TN.job,ab=await aget(id);if(!ab||curId!==i
 /* ---------- filas de voz en los dos paneles ---------- */
 const seg=(a,arr,c)=>`<div class="seg2">${arr.map(([v,l])=>`<button class="${v===c?"on":""}" aria-pressed="${v===c}" data-a="${a}" data-v="${v}">${l}</button>`).join("")}</div>`;
 window.vozFilas=b=>{const mx=MIX(),k=(()=>{const l=S.lib.find(q=>q.id===b);return l&&tono(l.key,tnDe(b))})();
- return `${window.micSon?micSon():""}${swR("mixnr",mx.nr?0:1,x("nr"),x("nrD"),mx.nr)}${esPro()?`<div class="mixr"><span class="mut">${x("af")}</span>${seg("mixaf",[0,1,2].map(i=>[i,x("af"+i)]),mx.af|0)}</div>${mx.af?`<p class="mut hn">${k?x("afK",nom(k)):x("afC")}</p>`:""}`:""}`};
+ return `${window.micSon?micSon():""}${swR("mixnr",mx.nr?0:1,x("nr"),x("nrD"),mx.nr)}${swR("mixpj",mx.pj?0:1,x("pj"),x("pjD"),!!mx.pj)}${b?swR("mixhu",mx.hu?0:1,x("hu"),x("huD"),!!mx.hu):""}${esPro()?swR("mixcu",mx.cu?0:1,x("cu"),x("cuD"),!!mx.cu):""}${esPro()?`<div class="mixr"><span class="mut">${x("af")}</span>${seg("mixaf",[0,1,2].map(i=>[i,x("af"+i)]),mx.af|0)}</div>${mx.af?`<p class="mut hn">${k?x("afK",nom(k)):x("afC")}</p>`:""}`:""}`};
 
 /* ---------- elegir un tramo: dos topes sobre la onda ---------- */
 const f1=s=>{s=Math.max(0,s);return Math.floor(s/60)+":"+(s%60).toFixed(1).padStart(4,"0")};
@@ -148,6 +174,7 @@ const cose=window.tlCose=async(b,n,a,z,d0)=>{const sr=b.sampleRate,F=.012,o=new 
 let stw=false;
 window.stFila=()=>esPro()?`<div class="gbc stf"><span class="sm1"><b>${x("st")}</b><span class="mut" id="stt" role="status">${x(stw?"stW":"stD")}</span></span><button class="ib" id="stb" data-a="pistas" aria-label="${x("st")}"${stw?" disabled":""}>${ic("share")}</button></div>`:"";
 Object.assign(A,{
+ ...Object.fromEntries(["pj","hu","cu"].map(k=>["mix"+k,(id,v)=>{MIX()[k]=+v;save();modal();tkCambia()}])),
  mixnr:(id,v)=>{MIX().nr=+v;save();modal();tkCambia()},
  mixaf:(id,v)=>{if(!esPro())return;MIX().af=+v;save();modal();tkCambia()},
  mixlp:(id,v)=>{MIX().lp=+v;save();modal()},

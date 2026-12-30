@@ -42,13 +42,17 @@ function estrena(){const s=song();if(!s||!bi()||s.mesa&&s.mesa[curId])return;con
 const uid=()=>Math.random().toString(36).slice(2,9);
 
 /* ---------- motor en vivo ---------- */
-const clave=k=>{const m=MIX();return[k.id,m.nr|0,m.pm|0,esPro()?m.af|0:0,tnDe(curId),m.f===2?1:0].join("|")};
+const clave=k=>{const m=MIX();return[k.id,m.nr|0,m.pm|0,m.pj|0,esPro()?m.af|0:0,tnDe(curId),m.f===2?1:0].join("|")};
 let CJ=0;
 async function carga(){const a=arr();if(!a)return true;const j=++CJ,K=[...new Set(vivos(a).map(c=>c.t))].map(id=>toma({t:id})).filter(k=>!M.B.has(clave(k)));
  const U=new Set(vivos(a).map(c=>clave(toma(c))));for(const q of M.B.keys())if(!U.has(q))M.B.delete(q);
- if(!K.length)return true;M.carga=1;estado();let ok=true;
+ if(!K.length)return cuadra(a,j);M.carga=1;estado();let ok=true;
  for(const k of K){try{const q=clave(k),d=await tkDec(k.id);if(!d){ok=false;M.falta=1;continue}const b=await vozLista(k,d,curId),g=MIX().f===2?await mqGate(b):null;M.B.set(q,{b,g,pk:onda(d)});if(k.id&&Math.abs(d.duration-k.dur)>.6)k.dur=d.duration}catch(e){ok=false}if(j!==CJ)return false}
- M.carga=0;if(!ok)msg(x("fa"));estado();return ok}
+ if(!await cuadra(a,j))return false;M.carga=0;if(!ok)msg(x("fa"));estado();return ok}
+/* cada frase de los dobles, a la vez que la principal: se guarda por bloque y deja de valer en cuanto algo se mueve */
+const pieza=(c,a)=>({id:c.t,k:clave(toma(c)),b:M.B.get(clave(toma(c))).b,s:ini(c,a)/a.r,a:c.a,z:c.z}),pq=(c,a)=>JSON.stringify([clave(toma(c)),c.a,c.z,ini(c,a),a.r,vivos(a).filter(q=>!q.l).map(q=>[clave(toma(q)),q.a,q.z,ini(q,a)])]);
+async function cuadra(a,j){if(!M.Q)M.Q=new Map();if(!MIX().cu||!window.dobleCuadra)return true;const T=vivos(a),L=T.filter(c=>!c.l&&M.B.has(clave(toma(c)))),q=new Map();for(const c of T){if(!c.l||!M.B.has(clave(toma(c))))continue;const k=pq(c,a),v=M.Q.get(c.i);if(v&&v.k===k){q.set(c.i,v);continue}const S=await dobleCuadra(L.map(l=>pieza(l,a)),pieza(c,a));if(j!==CJ)return false;q.set(c.i,{k,S})}M.Q=q;return true}
+const trozos=(c,a)=>{const v=c.l&&MIX().cu&&M.Q&&M.Q.get(c.i);return v&&v.S.some(s=>s.d)&&v.k===pq(c,a)?v.S.map(s=>({...c,a:s.a,z:s.z,o:c.o+s.d*a.r})):[c]};
 /* volumen cada 50 ms, para dibujar la voz dentro de su bloque */
 const onda=b=>{const d=b.getChannelData(0),n=Math.round(b.sampleRate*.05),r=new Float32Array(Math.ceil(d.length/n));let p=.02;for(let i=0;i<r.length;i++){let m=0;for(let j=i*n,z=Math.min(d.length,j+n);j<z;j+=5){const v=d[j]<0?-d[j]:d[j];if(v>m)m=v}r[i]=m;if(m>p)p=m}for(let i=0;i<r.length;i++)r[i]/=p;return r};
 const OND=new Map();
@@ -56,21 +60,24 @@ async function ondas(){for(const k of (song()||{}).takes||[]){if(OND.has(k.id))c
 function monta(){if(M.g&&M.g.cx===ctx)return M.g;const cx=ctx,mx=MIX(),v=cx.createGain(),e=cx.createGain(),L=[];v.connect(vgn);
  for(let l=0;l<3;l++){const i=cx.createGain(),g=cx.createGain(),an=cx.createAnalyser(),h=cx.createGain();an.fftSize=256;(mx.f?vchain(i,mx.f,cx,null).out:i).connect(g);const p=cx.createStereoPanner?cx.createStereoPanner():cx.createGain();g.connect(p);p.connect(v);p.connect(h);h.connect(e);g.connect(an);L.push({i,g,p,h,an})}
  if(mx.rv){const r=rvBus(cx,mx.rv,mx.rq,(+((bi()||{}).bpm)||0)*rate);e.connect(r.in);r.out.connect(vgn)}
- M.g={cx,v,e,L,n:1,sg:firma()};vozAltura(curId,buf,mx.f).then(n=>{if(M.g){M.g.n=n;niveles()}}).catch(()=>{});niveles(true);return M.g}
-const firma=()=>{const m=MIX();return[m.f,m.rv,m.rq,curId].join("|")};
+ M.g={cx,v,e,L,n:1,sg:firma()};vozAltura(curId,buf,mx.f).then(n=>{if(M.g){M.g.n=n;niveles()}}).catch(()=>{});if(mx.hu&&window.beatSitio&&bgn){const h=M.g.h=beatSitio(cx);bgn.disconnect();bgn.connect(h.in);h.out.connect(vgn)}niveles(true);return M.g}
+const firma=()=>{const m=MIX();return[m.hu,m.f,m.rv,m.rq,curId].join("|")};
 /* el giro reparte la voz sin que cambie su fuerza: en el centro vale lo mismo que en el archivo (de ahí la raíz de 2) */
 /* cuanto más lejos, menos volumen y más sala */
 const sala=v=>.55+Math.max(0,1-v)*1.5;
 function niveles(ya){const G=M.g,a=arr();if(!G||!a)return;const q=MIX().bal,t=G.cx.currentTime,p=(n,v)=>ya?n.setValueAtTime(v,t):n.setTargetAtTime(v,t,.03),w=(q<.5?q*2:1+(q-.5)*2)*G.n;p(G.v.gain,w);p(G.e.gain,w);if(bgn)p(bgn.gain,q>.5?(1-q)*2:1);
- G.L.forEach((n,l)=>{const[v,pa,m]=a.L[l];p(n.g.gain,m?0:n.p.pan?v*1.4142:v);if(n.p.pan)p(n.p.pan,pa);p(n.h.gain,sala(v))})}
-function calla(){M.S.forEach(s=>{try{s.stop()}catch(e){}});M.S=[]}
-function suelta(){calla();if(M.g){try{M.g.v.disconnect();M.g.e.disconnect()}catch(e){}M.g=null}if(bgn&&ctx)bgn.gain.setValueAtTime(1,ctx.currentTime)}
+ G.L.forEach((n,l)=>{const[v,pa,m]=a.L[l];p(n.g.gain,m?0:n.p.pan?v*1.4142:v);if(n.p.pan)p(n.p.pan,pa);p(n.h.gain,sala(v))});const mu=a.L.map(l=>l[2]||l[0]<.2?1:0).join("");if(G.mu!==mu){G.mu=mu;sitio()}}
+/* el beat se aparta en los ratos en que suena alguna voz: los mismos que en el archivo */
+function sitio(){const G=M.g,a=arr();if(G&&G.h&&a)G.h.pon((G.ra||[]).filter(r=>!a.L[r[2]][2]&&a.L[r[2]][0]>=.2),G.cx.currentTime)}
+function calla(){M.S.forEach(s=>{try{s.stop()}catch(e){}});M.S=[];if(M.g&&M.g.ra){M.g.ra=[];sitio()}}
+function suelta(){calla();if(M.g){try{M.g.v.disconnect();M.g.e.disconnect();if(M.g.h&&bgn&&M.g.cx===ctx){bgn.disconnect();bgn.connect(vgn);M.g.h.out.disconnect()}}catch(e){}M.g=null}if(bgn&&ctx)bgn.gain.setValueAtTime(1,ctx.currentTime)}
 /* las voces salen del mismo reloj que el beat: no se pueden separar */
 function suena(){calla();const a=arr();if(!a||!ctx||Math.abs(rate-a.r)>.001&&vivos(a).length)return;if(M.g&&M.g.sg!==firma())suelta();const G=monta(),t0=Math.max(ctx.currentTime,last),p=pos+Math.max(0,ctx.currentTime-last)*rate;
- for(const c of vivos(a)){const B=M.B.get(clave(toma(c)));if(!B)continue;const u=Math.max(c.a,(p-c.o)/a.r+lat(c)),D=Math.min(c.z,B.b.duration)-u;if(D<.02)continue;
+ G.ra=[];for(const c of vivos(a).flatMap(c=>trozos(c,a))){const B=M.B.get(clave(toma(c)));if(!B)continue;const u=Math.max(c.a,(p-c.o)/a.r+lat(c)),D=Math.min(c.z,B.b.duration)-u;if(D<.02)continue;
   const at=t0+Math.max(0,(ini(c,a)-p)/a.r),s=ctx.createBufferSource(),g=ctx.createGain(),F=Math.min(.008,D/3);s.buffer=B.b;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(1,at+F);g.gain.setValueAtTime(1,at+D-F);g.gain.linearRampToValueAtTime(0,at+D);s.connect(g);
   if(B.g){const q=ctx.createGain();let e=1;for(const[t,o]of B.g)if(t<=u)e=o?1:.2;q.gain.setValueAtTime(e,at);for(const[t,o]of B.g)if(t>u&&t<u+D)q.gain.setTargetAtTime(o?1:.2,at+t-u,o?.012:.09);g.connect(q);q.connect(G.L[c.l].i)}else g.connect(G.L[c.l].i);
-  s.start(at,u,D);M.S.push(s)}}
+  s.start(at,u,D);M.S.push(s);if(G.h)for(const[r,f]of vozRatos(B.b))if(f>u&&r<u+D)G.ra.push([at+Math.max(0,r-u),at+Math.min(D,f-u),c.l])}
+ sitio()}
 const re=()=>{if(M.on&&playing&&src&&!TK.rec&&!TK.cd)suena()};
 const visto=()=>V.modal==="takes"&&V.tkt==="m"&&!!document.getElementById("mzh");
 function entra(){if(M.on)return;M.on=true;M.sid=(song()||{}).id;const a=arr();if(a&&vivos(a).length&&Math.abs(rate-a.r)>.001)setRate(a.r);if(!TK.au)setStud(true,"playback");reloj()}
@@ -184,11 +191,11 @@ Object.assign(A,{
  mzoye:id=>{const on=TK.pid===id&&TK.au&&!TK.au.paused;if(playing)pause();takePlay(id,false).then(()=>{if(TK.au)["play","pause","ended"].forEach(e=>TK.au.addEventListener(e,()=>{const b=document.querySelector(`[data-a="mzoye"][data-id="${id}"]`);if(b)b.innerHTML=ic(TK.au&&TK.pid===id&&!TK.au.paused?"pause":"play")}))})},
  mzrec:()=>{const T=M.tray;callaToma();if(playing)pause();M.tray=null;M.hue=null;sale();M.rec={l:T.l};TK.wb=1;seekTo(Math.max(0,T.t));V.tkt="g";CAB.sel=null;modal()},
  mzexp:async()=>{const E=M.ex;if(E.ph==="ok"){await saveFile(safeN(song().title||"Lyricist")+" - "+safeN(x("v"))+".mp3",E.b);return}if(E.ph)return;const a=arr(),R={ph:"mix",b:null},ok=()=>M.ex===R;M.ex=R;exp();
-  try{if(!await carga()){M.ex={ph:"",b:null};exp();return}const L=vivos(a).filter(c=>!a.L[c.l][2]&&M.B.has(clave(toma(c)))).map(c=>({k:toma(c),b:M.B.get(clave(toma(c))).b,o:c.o,a:c.a,z:Math.min(c.z,M.B.get(clave(toma(c))).b.duration),v:a.L[c.l][0],p:a.L[c.l][1],h:sala(a.L[c.l][0])}));if(!L.length)throw 0;
+  try{if(!await carga()){M.ex={ph:"",b:null};exp();return}const L=vivos(a).filter(c=>!a.L[c.l][2]&&M.B.has(clave(toma(c)))).flatMap(c=>trozos(c,a)).map(c=>({k:toma(c),b:M.B.get(clave(toma(c))).b,o:c.o,a:c.a,z:Math.min(c.z,M.B.get(clave(toma(c))).b.duration),v:a.L[c.l][0],p:a.L[c.l][1],h:sala(a.L[c.l][0])}));if(!L.length)throw 0;
    const m=await tkMix({rate:a.r,loop:false},ok,{beat:curId,part:"all",arr:L});if(!m||!ok())return;__AT.cancel=false;R.b=await mqMp3(m);if(!ok())return;R.ph="ok";exp()}catch(e){if(ok()){M.ex={ph:"",b:null};exp();msgErr(t("maqNo"))}}}
 });
 /* grabar normal, sin venir de la mesa */
 {const k0=A.tktab;A.tktab=(id,v)=>{if(v!=="g"||!M.rec)M.rec=null;k0(id,v);if(v!=="m"&&M.on)sale()};const t0=A.takes;A.takes=()=>{M.rec=null;M.sel="";M.tray=null;M.hue=null;M.sc=null;M.U=[];M.ex={ph:"",b:null};t0()}}
 /* filtro, ambiente o limpieza desde «Sonido»: la mesa lo recoge en vivo */
-{const c0=window.tkCambia;let u="";window.tkCambia=()=>{M.ex={ph:"",b:null};exp();c0();if(!M.on)return;niveles();const f=firma()+vivos().map(c=>clave(toma(c)));if(f===u&&M.S.length)return;u=f;clearTimeout(M.tc);M.tc=setTimeout(()=>carga().then(re),180)}}
+{const c0=window.tkCambia;let u="";window.tkCambia=()=>{M.ex={ph:"",b:null};exp();c0();if(!M.on)return;niveles();const f=firma()+MIX().cu+vivos().map(c=>clave(toma(c)));if(f===u&&M.S.length)return;u=f;clearTimeout(M.tc);M.tc=setTimeout(()=>carga().then(re),180)}}
 })();
