@@ -6006,3 +6006,31 @@ html:root body #acep .acl{overflow:hidden}html:root body #acep .acl button{borde
 @media(max-height:640px) and (orientation:portrait){#acep .acv ul{display:none}}
 @media(orientation:landscape) and (max-height:520px){#acep h2{margin-bottom:8px;font-size:1.16rem}#acep ul{gap:5px;margin-bottom:10px}#acep li{font-size:.84rem;line-height:1.35}#acep .acl button{min-height:44px;padding-block:4px}}
 #acep .act2 h4{margin:16px 0 4px;font-size:.92rem;color:#f6efe6}#acep .acf p{min-height:2.9em;display:flex;align-items:center}@media(max-width:350px){#acep .acf p{min-height:4.35em}}
+
+/* ---------- mosaico (canciones y beats) y lista a dos columnas en horizontal ---------- */
+.mosg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,150px),1fr));gap:12px}
+html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .card.glass.mos{margin:0;padding:8px 8px 11px;border-radius:22px;display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-content:start;cursor:pointer;min-width:0;content-visibility:visible}
+.mosp{position:relative;display:grid;place-items:center;aspect-ratio:1;border-radius:15px;overflow:hidden;background:#140b07;box-shadow:var(--bis);margin-bottom:9px}
+.mosp::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:var(--bin)}
+.mosi,.mosf{position:absolute;inset:0;background-position:center;background-size:cover}
+.mosf{inset:-14%;filter:blur(16px) brightness(.62) saturate(1.1)}
+.mosc{position:relative;width:min(58%,96px);aspect-ratio:1;border-radius:11px;background-position:center;background-size:cover;box-shadow:0 10px 22px -8px rgba(0,0,0,.75),inset 0 0 0 .5px rgba(255,255,255,.2)}
+.mos>b{padding-inline:4px;font-size:.98rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mosm{padding-inline:4px;margin-top:3px;font-size:.8rem;display:flex;align-items:center;gap:7px;min-width:0}
+.mosm>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mosm .lst{display:inline-flex;flex:none}
+html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .mosp .tpl.mosb{position:absolute;inset-inline-end:0;bottom:0;width:52px;height:52px;min-width:0;margin:0;border:0;border-radius:0;background:none;box-shadow:none;display:grid;place-items:center;z-index:1}
+html:root:root[data-theme] .mosp .mosb .tpi{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,rgba(255,250,242,.2),rgba(255,250,242,.03) 50%,rgba(255,250,242,.1)),rgba(14,10,8,.62);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.22),inset .5px 1px .5px rgba(255,255,255,.3)}
+/* beats: la misma tarjeta, colocada en vertical */
+#mkl.mos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,150px),1fr));gap:12px;align-items:stretch}
+html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #mkl.mos>.bkx{margin:0;padding:8px 8px 10px;border-radius:22px;grid-template-columns:minmax(0,1fr) 44px;grid-template-rows:auto 1fr auto;gap:9px 4px;align-items:start;min-width:0}
+#mkl.mos .bkcv{grid-column:1/-1;grid-row:1;width:100%;height:auto;aspect-ratio:1;border-radius:15px}
+#mkl.mos .bkcv img{position:absolute;inset:0}
+#mkl.mos .sm1{grid-column:1/-1;grid-row:2;padding-inline:4px;min-width:0}
+#mkl.mos .sm1 b{display:block;font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mkl.mos .bktags,#mkl.mos .bkds>.bkd:nth-child(n+5){display:none}
+html:root:root[data-theme] body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #mkl.mos .bkfav{grid-column:2;grid-row:1;align-self:start;justify-self:end;z-index:2;margin:5px;opacity:1}
+#mkl.mos .bkact{grid-column:1/-1;grid-row:3;display:flex;flex-wrap:nowrap;gap:6px;min-width:0}
+#mkl.mos .bkact>.pill{flex:1 1 auto;min-width:0;white-space:normal;line-height:1.15;padding-inline:8px}
+#mkl.mos .bkact>.bkrp{flex:none}
+.bkfl #mkvw{flex:0 0 46px;width:46px;min-width:46px;padding:0;justify-content:center}
+@media(prefers-reduced-motion:no-preference){.mosp,.bkcv{transition:filter .2s}.mos:active .mosp{filter:brightness(1.12)}}
