@@ -15,7 +15,7 @@
 // y hereda exactamente los mismos permisos.
 //
 // Cuota: antes de firmar una subida se reserva su tamaño en r2_uploads
-// (reservar_subida, 500 MB por usuario gratuito sumando R2 y Supabase).
+// (reservar_subida; el tope de cada cuenta lo da tope_almacen).
 // Sin reserva no hay firma. El borrado lo hace esta función (acción
 // "delete"), no una URL firmada, para liberar la cuota solo cuando R2
 // confirma que el objeto ya no está.
@@ -27,6 +27,7 @@
 // envía el visitante no es un JWT). Ver supabase/config.toml.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { createHash } from "node:crypto";
 
 const admin = createClient(
   Deno.env.get("SUPABASE_URL")!,
@@ -41,6 +42,12 @@ const MAX_BYTES = 52428800;
 // prueba: justificantes de pago (nombres p-…). Ver migracion-venta-beats.sql.
 const AREAS = new Set(["library", "published", "collab", "venta", "prueba"]);
 const MAX_PRUEBA = 6291456;
+// En la biblioteca van también las tomas de voz (take-…) y las portadas, que
+// son las únicas imágenes que se aceptan ahí.
+const FOTO_RE = /^(cover-img|cov-[A-Za-z0-9_-]{1,120})$/;
+const MAX_FOTO = 10485760;
+// Sin plan, cada archivo de la biblioteca hasta 25 MB; la app sube entonces una copia ligera.
+const MAX_LIB = 26214400;
 const PATH_RE = /^[0-9a-f-]{36}\/[A-Za-z0-9][A-Za-z0-9._-]{0,180}$/;
 const UUID_RE = /^[0-9a-f-]{36}$/;
 // Cuenta fundadora, por id de usuario: el handle puede cambiar de manos.
@@ -514,9 +521,47 @@ async function handle(req: Request): Promise<Response> {
 
   if (action === "list") {
     const prefix = `library/${uid}/`;
-    const listing = await listR2(prefix);
+    const q = String(body.prefix ?? "");
+    if (q && !/^[A-Za-z0-9_-]{1,80}$/.test(q)) return json({ error: "bad_path" }, 400);
+    const listing = await listR2(prefix + q);
     if (!listing) return json({ error: "storage" }, 502);
     const names = [...listing.keys()].map((k) => k.slice(prefix.length));
+    return json({ ok: true, names });
+  }
+
+  // Mudanza: pasa a R2 lo que la cuenta aún tenga solo en el almacenamiento
+  // anterior. Copia, comprueba tamaño y huella, y no borra el original. La
+  // app dice qué nombres le faltan; nunca se pisa lo que ya esté en R2. Se
+  // anota sin mirar el tope: es suyo desde antes y ya contaba.
+  if (action === "mudar") {
+    const pedidos = Array.isArray(body.names) ? body.names.slice(0, 40).map(String) : [];
+    const names: string[] = [];
+    let bytes = 0;
+    for (const n of pedidos) {
+      if (bytes > 94371840) break;
+      if (!PATH_RE.test(`${uid}/${n}`) || n.includes("..")) continue;
+      const k = `library/${uid}/${n}`;
+      const h = await head(k);
+      if (h.status === 200) { names.push(n); continue; }
+      if (h.status !== 404) continue;
+      const { data: f, error } = await admin.storage.from("audios").download(`${uid}/${n}`);
+      if (error || !f || !f.size || f.size > MAX_BYTES) continue;
+      const buf = await f.arrayBuffer();
+      bytes += buf.byteLength;
+      const type = (f.type || "application/octet-stream").split(";")[0].slice(0, 80);
+      let bien = false;
+      try {
+        const r = await fetch(await presign("PUT", k, 300, type, buf.byteLength),
+          { method: "PUT", headers: { "Content-Type": type }, body: buf });
+        const etag = (r.headers.get("etag") ?? "").replace(/"/g, "").toLowerCase();
+        const md5 = createHash("md5").update(new Uint8Array(buf)).digest("hex");
+        const ya = r.ok ? await head(k) : null;
+        bien = !!ya && ya.status === 200 && ya.size === buf.byteLength && (etag || ya.etag) === md5;
+      } catch { /* se queda donde estaba */ }
+      if (bien) bien = await upsertUploadRows([{ key: k, user_id: uid, bytes: buf.byteLength }]);
+      if (bien) names.push(n);
+      else await r2Delete(k);
+    }
     return json({ ok: true, names });
   }
 
@@ -719,7 +764,15 @@ async function handle(req: Request): Promise<Response> {
       const { data, error } = await admin.from("beat_compras").select("id")
         .eq("comprador", uid).in("estado", ["abierta", "disputa"]).limit(1);
       if (error || !data?.length) return json({ error: "forbidden" }, 403);
+    } else if (area === "library" && FOTO_RE.test(path.split("/")[1])) {
+      if (!/^image\/(jpeg|png|webp)$/.test(contentType)) return json({ error: "bad_type" }, 400);
+      if (size > MAX_FOTO) return json({ error: "too_big" }, 413);
     } else if (!/^(audio|video)\//.test(contentType)) return json({ error: "bad_type" }, 400);
+    if (area === "library" && size > MAX_LIB) {
+      const { data, error } = await admin.rpc("tope_almacen", { p_uid: uid });
+      if (error) return json({ error: "quota_check" }, 502);
+      if (data !== null && Number(data) < 1073741824) return json({ error: "too_big" }, 413);
+    }
     if (area === "venta") {
       if (!path.split("/")[1].startsWith("v-")) return json({ error: "bad_path" }, 400);
       const { data, error } = await admin.rpc("puede_vender", { p_user: uid });

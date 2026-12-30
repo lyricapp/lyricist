@@ -81,7 +81,7 @@ function hoja(m){const s=song();if(!s){V.modal=false;modal();return}
   h=de?mesaSeg()+(mz||`<div class="mzgr" id="mzgr"><section>${mesaComp()}</section><section><h4>${x("es")}</h4>${es}</section><section class="mixc">${rvFilas()}${ba}</section><section class="mixc">${fi}${vo}</section>${cl}</div>${mesaPie()}`)
   :(k?oyeFila(k,x("oi"),k.off!=null?beatOk(s):true):`<p class="mut">${x("pr")}</p>`)+cl+`<div class="zke"><b>${x("es")}</b>${es}</div>
   <div class="mixc">${fi}${rvFilas()}${vo}${ba}</div>`}
- else h=`<div class="row zki"><label class="pill">${ic("plus")}${t("importVoice")}<input type="file" accept="audio/*" data-c="takein" hidden></label>${window.cmpFila?cmpFila():""}</div>${ts.length?ts.map(takeRow).join(""):`<p class="mut">${t("noTakes")}</p>`}`;
+ else h=`<div class="row zki"><label class="pill">${ic("plus")}${t("importVoice")}<input type="file" accept="audio/*" data-c="takein" hidden></label>${window.cmpFila?cmpFila():""}</div>${ts.length?ts.map(takeRow).join(""):`<p class="mut">${t("noTakes")}</p>`}${window.espFila?espFila():""}`;
  const g0=m.querySelector("#mzgr"),gy=g0?g0.scrollTop:0,o=m.querySelector(".sheet.cab"),y=o&&o.dataset.t===T&&T!=="g"?o.scrollTop:0,l0=lista(),ly=l0?l0.scrollTop:null;
  m.innerHTML=`<div class="sheet cab${on?" rec":""}" data-t="${T}"${T==="m"&&C.mz?' data-mz="1"':""} aria-label="${t("takes")}"><div class="row zkt">${top}<button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div>${h}</div>`;instWire(m);micMonta(m);
  if(y)m.querySelector(".sheet").scrollTop=y;if(gy){const g=m.querySelector("#mzgr");if(g)g.scrollTop=gy}
