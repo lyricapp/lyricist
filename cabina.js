@@ -37,6 +37,9 @@ const reloj=()=>con()?now():TK.rec?(performance.now()-TK.t0)/1000:0;
 /* para el vídeo: versos y segundos sobre un beat concreto; sin nada aprendido, la letra entra con la voz */
 window.cabTiempos=(b,ini)=>{lineas();const d=(song().lt||{})[b]||{n:4,m:[]},l=S.lib.find(q=>q.id===b);return{L:C.L.slice(),T:tiempos(d,l&&+l.bpm>0?d.n*gbPulso(+l.bpm):2.4,ini||0)}};
 
+/* para la mesa: dónde empieza cada parte de la canción, si ya se cantó con este beat */
+window.cabPartes=b=>{const d=(song()||{}).lt&&song().lt[b];if(!d||!d.m.length)return[];const R=lineas(),l=S.lib.find(q=>q.id===b);if(!anclas(d).length)return[];const T=tiempos(d,l&&+l.bpm>0?d.n*gbPulso(+l.bpm):2.4),o=[];R.forEach((q,i)=>{if(q.k!=="t")return;const n=R.slice(i+1).find(z=>z.k==="l");if(n&&T[n.i]>=0)o.push({t:T[n.i],s:q.s})});return o};
+
 /* ---------- mover la letra ---------- */
 const lista=()=>document.getElementById("zkl");
 function centra(b,ya){const l=lista();if(!l||!b)return;const y=b.offsetTop-l.clientHeight*.34;l.scrollTo({top:Math.max(0,y),behavior:ya||matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}
@@ -72,13 +75,15 @@ function hoja(m){const s=song();if(!s){V.modal=false;modal();return}
   +(k&&!on?oyeFila(k,x("ul"),k.off!=null&&beatOk(s),true):""))
   +`<div class="zkf">${gbNivel()}<div class="zkb"><span class="rtm" id="rtm">${TK.rec?fmt((performance.now()-TK.t0)/1000):"0:00"}</span>${boton()}${on?"<span></span>":`<button class="ib${C.op?" on":""}" data-a="cbop" aria-expanded="${C.op}" aria-label="${x("op")}">${ic("eq")}</button>`}</div></div>`}
  else if(T==="m"){const k=ts.find(q=>q.id===TK.pid&&TK.au)||ts.find(q=>q.id===C.nu)||ts.find(q=>q.chosen)||ts[ts.length-1];
-  h=(k?oyeFila(k,x("oi"),k.off!=null?beatOk(s):true):`<p class="mut">${x("pr")}</p>`)
+  const mz=window.mesaHoja?mesaSeg()+mesaHoja():"";C.mz=mz.includes("mzh");
+  h=C.mz?mz:mz+(window.mesaPie&&mesaPie()||(k?oyeFila(k,x("oi"),k.off!=null?beatOk(s):true):`<p class="mut">${x("pr")}</p>`))
   +(k&&s.beats.some(b=>b&&S.lib.some(l=>l.id===b))?clipFila(k.id):"")+`<div class="zke"><b>${x("es")}</b>${seg("cbest",[0,1,2,3].map(i=>[i,x("p"+i)]),esCual(mx),x("es"))}<p class="mut hn">${x("pd")}</p></div>
   <div class="mixc"><div class="mixr"><span class="mut">${t("mixF")}</span>${seg("mixf",[[0,t("fOff")],[1,t("fSoft")],[2,t("fPro")]],mx.f)}</div>${rvFilas()}${vozFilas(k&&k.beat||curId||(s.beats||[]).find(Boolean))}<div class="mixr"><span class="mut">${t("mixBal")}</span><input type="range" min="0" max="100" value="${Math.round(mx.bal*100)}" data-i="mixbal" aria-label="${t("mixBal")}"></div></div>`}
  else h=`<div class="row zki"><label class="pill">${ic("plus")}${t("importVoice")}<input type="file" accept="audio/*" data-c="takein" hidden></label>${window.cmpFila?cmpFila():""}</div>${ts.length?ts.map(takeRow).join(""):`<p class="mut">${t("noTakes")}</p>`}`;
  const o=m.querySelector(".sheet.cab"),y=o&&o.dataset.t===T&&T!=="g"?o.scrollTop:0,l0=lista(),ly=l0?l0.scrollTop:null;
- m.innerHTML=`<div class="sheet cab${on?" rec":""}" data-t="${T}" aria-label="${t("takes")}"><div class="row zkt">${top}<button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div>${h}</div>`;instWire(m);
+ m.innerHTML=`<div class="sheet cab${on?" rec":""}" data-t="${T}"${T==="m"&&C.mz?' data-mz="1"':""} aria-label="${t("takes")}"><div class="row zkt">${top}<button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div>${h}</div>`;instWire(m);
  if(y)m.querySelector(".sheet").scrollTop=y;
+ if(window.mesaViva)mesaViva(m);
  if(T==="g"&&lista()){const l=lista();if(ly!=null)l.scrollTop=ly;const c=C.cur;C.cur=-2;if(C.L.length&&c>=0&&c<C.L.length&&ly!=null){C.cur=c;l.querySelectorAll("button").forEach(b=>{const n=+b.dataset.v;b.classList.toggle("on",n===c);b.classList.toggle("ya",n<c)});requestAnimationFrame(()=>centra(l.querySelector("button.on")))}else if(C.L.length)requestAnimationFrame(()=>marca(C.sel!=null?C.sel:donde(),true));
   ["pointerdown","wheel"].forEach(e=>l.addEventListener(e,()=>{C.toca=performance.now()},{passive:true}));late()}}
 const beatOk=s=>s.beats.some(Boolean);
