@@ -101,7 +101,7 @@ window.lpParte=async(blob,s,off,inf)=>{const {a,b}=inf.lp,R=inf.rate||1,lat=(inf
  /* alguna vuelta no se guardó: quien llama conserva la grabación entera */
  if(mal)throw new Error("sin guardar");
  msg(n?x("lpN",n):x("lp0"));return n};
-async function nueva(s,b,name,o){const id=uid(),w=await tkWav(b),ok=await aput("take-"+id,{ab:await w.arrayBuffer(),type:"audio/wav"});if(!ok){msg(t("notsaved"));return null}
+window.tkNueva=nueva;async function nueva(s,b,name,o){const id=uid(),w=await tkWav(b),ok=await aput("take-"+id,{ab:await w.arrayBuffer(),type:"audio/wav"});if(!ok){msg(t("notsaved"));return null}
  const k={id,name,dur:b.duration,created:Date.now(),off:null,...o,mime:"audio/wav",chosen:false};if(k.off!=null)k.off=Math.round(k.off*1000)/1000;s.takes.push(k);s.updated=Date.now();save();return k}
 
 /* ---------- editar una toma ---------- */

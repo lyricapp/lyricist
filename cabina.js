@@ -75,7 +75,7 @@ function hoja(m){const s=song();if(!s){V.modal=false;modal();return}
   h=(k?oyeFila(k,x("oi"),k.off!=null?beatOk(s):true):`<p class="mut">${x("pr")}</p>`)
   +(k&&s.beats.some(b=>b&&S.lib.some(l=>l.id===b))?clipFila(k.id):"")+`<div class="zke"><b>${x("es")}</b>${seg("cbest",[0,1,2,3].map(i=>[i,x("p"+i)]),esCual(mx),x("es"))}<p class="mut hn">${x("pd")}</p></div>
   <div class="mixc"><div class="mixr"><span class="mut">${t("mixF")}</span>${seg("mixf",[[0,t("fOff")],[1,t("fSoft")],[2,t("fPro")]],mx.f)}</div>${rvFilas()}${vozFilas(k&&k.beat||curId||(s.beats||[]).find(Boolean))}<div class="mixr"><span class="mut">${t("mixBal")}</span><input type="range" min="0" max="100" value="${Math.round(mx.bal*100)}" data-i="mixbal" aria-label="${t("mixBal")}"></div></div>`}
- else h=`<div class="row zki"><label class="pill">${ic("plus")}${t("importVoice")}<input type="file" accept="audio/*" data-c="takein" hidden></label></div>${ts.length?ts.map(takeRow).join(""):`<p class="mut">${t("noTakes")}</p>`}`;
+ else h=`<div class="row zki"><label class="pill">${ic("plus")}${t("importVoice")}<input type="file" accept="audio/*" data-c="takein" hidden></label>${window.cmpFila?cmpFila():""}</div>${ts.length?ts.map(takeRow).join(""):`<p class="mut">${t("noTakes")}</p>`}`;
  const o=m.querySelector(".sheet.cab"),y=o&&o.dataset.t===T&&T!=="g"?o.scrollTop:0,l0=lista(),ly=l0?l0.scrollTop:null;
  m.innerHTML=`<div class="sheet cab${on?" rec":""}" data-t="${T}" aria-label="${t("takes")}"><div class="row zkt">${top}<button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div>${h}</div>`;instWire(m);
  if(y)m.querySelector(".sheet").scrollTop=y;

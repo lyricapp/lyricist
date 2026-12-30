@@ -126,6 +126,8 @@ window.tkCapas=(k,beat)=>{if(!esPro())return[];const s=song();if(!s)return[];con
 window.tkVoz=k=>esPro()&&k.mz?{v:k.v==null?ROL[k.rol|0][0]:k.v,p:k.p==null?ROL[k.rol|0][1]:k.p}:{v:1,p:0};
 const DC=new Map();
 window.tkDec=async id=>{if(DC.has(id)){const b=DC.get(id);DC.delete(id);DC.set(id,b);return b}const o=await aget("take-"+id);if(!o||!o.ab)return null;const b=await decAudio(o.ab);DC.set(id,b);while(DC.size>4)DC.delete(DC.keys().next().value);return b};
+/* deja a mano una voz que aún no está guardada; sin audio, la suelta */
+window.tkPon=(id,b)=>{b?DC.set(id,b):DC.delete(id)};
 window.tkLado=(cx,n,p)=>{if(!p||!cx.createStereoPanner)return n;const s=cx.createStereoPanner();s.pan.value=p;n.connect(s);return s};
 /* al grabar se oyen las voces ya sumadas, cada una en su sitio */
 window.gbCapas=async()=>{const r=[];for(const q of tkCapas(null,curId)){const b=await tkDec(q.id);if(b)r.push({q,b})}return r};

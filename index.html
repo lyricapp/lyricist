@@ -3018,7 +3018,7 @@ function xEnd(stop){const el=XT;if(!el)return;XT=null;cancelAnimationFrame(xRaf)
 /* con una pantalla abierta encima, el reproductor sube con ella */
 function xSync(){
   const b=document.body,was=b.classList.contains("xpov"),on=!!XT&&[...document.querySelectorAll("#pubv,#publ,#cxed,#rted,#chv,.xov")].some(e=>!e.inert);
-  b.classList.toggle("xt",!!XT);b.classList.toggle("pmod",(V.modal==="takes"||V.modal==="maq"||V.modal==="tked"||V.modal==="clip"||V.modal==="prim")&&!pl.hidden);b.classList.toggle("xpov",on);if(on)b.classList.add("nonav");else if(was)b.classList.toggle("nonav",V.name==="song"||HZ());
+  b.classList.toggle("xt",!!XT);b.classList.toggle("pmod",(V.modal==="takes"||V.modal==="maq"||V.modal==="tked"||V.modal==="cmp"||V.modal==="clip"||V.modal==="prim")&&!pl.hidden);b.classList.toggle("xpov",on);if(on)b.classList.add("nonav");else if(was)b.classList.toggle("nonav",V.name==="song"||HZ());
   fit();
 }
 /* pistas entre las que saltar: los beats de la canción o, si solo hay uno, la biblioteca */
@@ -10228,7 +10228,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.getElem
     const top=[...document.querySelectorAll("#modal:not([hidden]),#drw.in,#tbub,.fpanel,#nbp,.ovc.in,.xov.in,#expv,#pubv,#publ,#cxed,#rted,#chv")].filter(o=>!o.inert&&o.getClientRects().length) /* Explorar sigue en memoria al salir: oculta no cuenta */
       .map(o=>[o,parseInt(getComputedStyle(o.closest(".gfix")||o).zIndex)||0]).reduce((a,b)=>a&&a[1]>b[1]?a:b,null);
     if(top){const o=top[0];
-      if(o.id==="modal"){if(V.modal==="maq")A.maqback();else if(V.modal==="tked"&&!TLE.ph)A.tkedx();else if(!TK.rec)A.mclose()}
+      if(o.id==="modal"){if(V.modal==="maq")A.maqback();else if(V.modal==="tked"&&!TLE.ph)A.tkedx();else if(V.modal==="cmp")A.cmpx();else if(!TK.rec)A.mclose()}
       else if(o.id==="drw"){V.drawer=false;drawerUI()}
       else if(o.id==="tbub")tbClose();
       else if(o.classList.contains("fpanel"))A.fp();
@@ -16086,7 +16086,7 @@ const s0=grpSpacer;grpSpacer=function(){if(!open)s0.apply(this,arguments)};
 <script src="./banner.js"></script>
 <script src="./strikes.js"></script><script src="./parecido.js"></script>
 <script src="./guia.js"></script>
-<script src="./afina.js"></script><script src="./graba.js"></script><script src="./taller.js"></script><script src="./cabina.js"></script><script src="./clip.js"></script><script src="./prim.js"></script>
+<script src="./afina.js"></script><script src="./graba.js"></script><script src="./taller.js"></script><script src="./comp.js"></script><script src="./cabina.js"></script><script src="./clip.js"></script><script src="./prim.js"></script>
 <script src="./inclina.js"></script>
 <script src="./barra.js"></script>
 <script defer src="./tacto.js"></script><script defer src="./teclado.js"></script>
