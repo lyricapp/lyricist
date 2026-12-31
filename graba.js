@@ -124,9 +124,9 @@ window.rvFilas=()=>{const mx=MIX();return `<div class="mixr gbam"><span class="m
 const ROL=[[1,0],[.62,-.3],[.5,.55]];
 window.tkCapas=(k,beat)=>{if(!esPro())return[];const s=song();if(!s)return[];const R=(k&&k.rate)||(k?1:rate);return(s.takes||[]).filter(q=>q.mz&&q.off!=null&&(!k||q.id!==k.id)&&(!q.beat||q.beat===beat)&&Math.abs((q.rate||1)-R)<.001).slice(0,8)};
 window.tkVoz=k=>esPro()&&k.mz?{v:k.v==null?ROL[k.rol|0][0]:k.v,p:k.p==null?ROL[k.rol|0][1]:k.p}:{v:1,p:0};
-const DC=new Map();
-window.tkDec=async id=>{if(DC.has(id)){const b=DC.get(id);DC.delete(id);DC.set(id,b);return b}const o=await aget("take-"+id);if(!o||!o.ab)return null;const b=await decAudio(o.ab);DC.set(id,b);while(DC.size>4)DC.delete(DC.keys().next().value);return b};
-window.tkPon=(id,b)=>{b?DC.set(id,b):DC.delete(id)};
+const DC=new Map(),DP=new Map();
+window.tkDec=id=>{if(DC.has(id)){const b=DC.get(id);DC.delete(id);DC.set(id,b);return Promise.resolve(b)}if(DP.has(id))return DP.get(id);let p;p=(async()=>{const o=await aget("take-"+id);if(!o||!o.ab)return null;const b=await decAudio(o.ab);if(DP.get(id)===p){DC.set(id,b);while(DC.size>4)DC.delete(DC.keys().next().value)}return b})().finally(()=>{if(DP.get(id)===p)DP.delete(id)});DP.set(id,p);return p};
+window.tkPon=(id,b)=>{DP.delete(id);b?DC.set(id,b):DC.delete(id)};
 window.tkLado=(cx,n,p)=>{if(!p||!cx.createStereoPanner)return n;const s=cx.createStereoPanner();s.pan.value=p;n.connect(s);return s};
 window.gbCapas=async()=>{const r=[];for(const q of tkCapas(null,curId)){const b=await tkDec(q.id);if(b)r.push({q,b})}return r};
 window.gbSuenan=(L,at)=>{for(const{q,b}of L){const s=ctx.createBufferSource(),g=ctx.createGain(),z=tkVoz(q),d=q.off/rate-tkLat(q)/1000-pos/rate;s.buffer=b;g.gain.value=z.v;s.connect(g);tkLado(ctx,g,z.p).connect(vgn);if(d>=0)s.start(at+d);else if(-d<b.duration)s.start(at,-d);G.mon.push(s)}};
