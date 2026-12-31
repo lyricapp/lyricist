@@ -1,4 +1,4 @@
-const C="lyricist-0.4.0-455";
+const C="lyricist-0.4.0-456";
 const F="lyricist-fijos",FIJO=/\/(fonts-v\d+\.css|tex-[a-z0-9]+-v\d+\.webp|(fcov|fuentes)\/[a-z0-9-]+-v\d+\.woff2)$/;
 const deCopia=new Set();
 const wait=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("t")),ms))]);
@@ -18,7 +18,7 @@ self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.
 self.addEventListener("fetch",e=>{
   const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);if(u.origin!==location.origin)return;
   const fijo=FIJO.test(u.pathname);
-  if(fijo||/\/(icon-\d+\.PNG|mp3enc\.js)$/.test(u.pathname)){
+  if(fijo||/\/(icon-\d+\.PNG|mp3enc\.js)$/.test(u.pathname)||/\.(webp|png|svg|jpe?g|gif|ico)$/i.test(u.pathname)){
     e.respondWith(caches.match(r,{ignoreSearch:true}).then(m=>m||fetch(r).then(res=>{if(res&&res.ok){const cp=res.clone();caches.open(fijo?F:C).then(c=>c.put(r,cp))}return res})));
     return;
   }
