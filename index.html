@@ -5244,7 +5244,7 @@ function scard(s){
 const MIX=()=>S.mix=Object.assign({vx:0,cm:S.mix&&S.mix.f===0?0:1,pm:S.mix&&S.mix.f===0?0:1,pj:S.mix&&S.mix.f===0?0:1,hu:S.mix&&S.mix.f===0?0:1,cu:1,ec:0,f:1,bal:.5,rv:0,rq:.5,met:0,mb:90},S.mix||{});window.mixDe=MIX;
 const MIC_ANDROID=/Android/i.test(navigator.userAgent||"");
 const micPerm=async()=>{try{return await Promise.race([navigator.permissions.query({name:"microphone"}),new Promise(r=>setTimeout(r,300))])}catch(e){return null}};
-const micInApp=()=>instKind()==="app"||/; wv\)|HiBrowser\//.test(navigator.userAgent||"");
+const micInApp=()=>instKind()==="app"||/; wv\)|HiBrowser\/|Opera Mini|OPiOS|UCBrowser|UCWEB|Puffin|PhoenixBrowser|AlohaBrowser|Baiduspider|baidubrowser|SogouMobileBrowser|360Browser|Quark|GSA\//i.test(navigator.userAgent||"");
 async function micWhy(e,ms,tag){
   const n=(e&&e.name)||"Error",p=await micPerm(),st=p?p.state:"";
   const k=(n==="NotFoundError"||n==="OverconstrainedError")?"none":(n==="NotReadableError"||n==="AbortError")?"busy":micInApp()?"app":(n==="NoAPI"||n==="NotSupportedError"||!window.isSecureContext)?"api":st==="prompt"?"again":"off";
@@ -5264,7 +5264,7 @@ async function micFail(e,ms){
 async function micStream(uso){
   const md=navigator.mediaDevices,M=window.MIC;
   if(window.micCalla)micCalla();
-  if(!md||!md.getUserMedia||!window.MediaRecorder)throw{name:"NoAPI"};
+  if(!(md&&md.getUserMedia||navigator.getUserMedia||navigator.webkitGetUserMedia))throw{name:"NoAPI"};
   audSes("auto");
   try{if(TK.stream){TK.stream.getTracks().forEach(x=>x.stop());TK.stream=null}}catch(e){}
   let q=M&&M.prepYa?M.prepYa(uso):{id:"",ec:!!uso,sabe:true},st=await micAbre(q);
@@ -5285,7 +5285,7 @@ async function micAbre(q){
   let last=null;
   for(let round=0;round<2;round++){
     for(const c of ladder){
-      try{return await md.getUserMedia(c)}catch(e){
+      try{return await (md&&md.getUserMedia?md.getUserMedia(c):new Promise((ok,no)=>{const g=navigator.getUserMedia||navigator.webkitGetUserMedia;g.call(navigator,c,ok,no)}))}catch(e){
         last=e;const n=e&&e.name;
         if(n==="NotAllowedError"||n==="SecurityError")throw e;
         if(n==="NotFoundError"&&round===1)throw e;
@@ -5298,10 +5298,39 @@ async function micAbre(q){
 }
 const micMime=()=>{if(!window.MediaRecorder)return"";const list=["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus","audio/aac"];for(const m of list){try{if(MediaRecorder.isTypeSupported(m))return m}catch(e){}}return""};
 function micRecorder(st,mt){
-  const tries=mt?[{mimeType:mt,audioBitsPerSecond:192000},{mimeType:mt,audioBitsPerSecond:128000},{mimeType:mt},{}]:[{}];
-  let last=null;
-  for(const o of tries){try{return new MediaRecorder(st,o)}catch(e){last=e}}
-  throw last||{name:"NotSupportedError"};
+  if(window.MediaRecorder){
+    const tries=mt?[{mimeType:mt,audioBitsPerSecond:192000},{mimeType:mt,audioBitsPerSecond:128000},{mimeType:mt},{}]:[{}];
+    let last=null;
+    for(const o of tries){try{return new MediaRecorder(st,o)}catch(e){last=e}}
+    if(last&&last.name!=="NotSupportedError")throw last;
+  }
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)throw{name:"NotSupportedError"};
+  const r={state:"inactive",mimeType:"audio/wav",ondataavailable:null,onstop:null,onerror:null};
+  let cx=null,src=null,sp=null,gn=null,ch=[],sr=0;
+  r.start=()=>{
+    if(r.state!=="inactive")return;
+    cx=new AC();sr=cx.sampleRate;ch=[];
+    src=cx.createMediaStreamSource(st);
+    sp=cx.createScriptProcessor(4096,1,1);gn=cx.createGain();gn.gain.value=0;
+    sp.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0),o=new Float32Array(Math.ceil(d.length/2));for(let i=0,j=0;i<d.length;i+=2,j++)o[j]=(d[i]+(d[i+1]||d[i]))/2;ch.push(o)};
+    src.connect(sp);sp.connect(gn);gn.connect(cx.destination);
+    if(cx.resume)cx.resume().catch(()=>{});
+    r.state="recording";if(r.onstart)r.onstart();
+  };
+  r.stop=()=>{
+    if(r.state==="inactive")return;r.state="inactive";
+    try{sp.onaudioprocess=null;src.disconnect();sp.disconnect();gn.disconnect()}catch(e){}
+    const rate=Math.round(sr/2)||22050;let n=0;ch.forEach(c=>n+=c.length);
+    const buf=new ArrayBuffer(44+n*2),v=new DataView(buf),ws=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+    ws(0,"RIFF");v.setUint32(4,36+n*2,true);ws(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+    v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);ws(36,"data");v.setUint32(40,n*2,true);
+    let o=44;ch.forEach(c=>{for(let i=0;i<c.length;i++){const x=Math.max(-1,Math.min(1,c[i]));v.setInt16(o,x<0?x*32768:x*32767,true);o+=2}});
+    ch=[];try{cx.close()}catch(e){}
+    if(r.ondataavailable)r.ondataavailable({data:new Blob([buf],{type:"audio/wav"})});
+    if(r.onstop)r.onstop();
+  };
+  return r;
 }
 function takeRow(k){
   const y=TK.pid===k.id&&TK.au,on=y&&!TK.au.paused&&!TK.busy,pl=y&&!TK.pb,pb=y&&TK.pb,mx=MIX(),wb=k.off!=null?song().beats.some(Boolean):mx.rv||mx.f||mx.pm||mx.pj||mx.ec;
