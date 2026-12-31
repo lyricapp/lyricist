@@ -293,3 +293,5 @@ try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener("message",
 {let n=0;const i=setInterval(()=>{n++;if(pcSigned()&&window.esPro&&(esPro()||n>20)||n>60){clearInterval(i);carga()}},1500)}
 window.llamada={suena,get sn(){return SN},get k(){return K},entra,cuelga,mira,verso};
 })();
+
+{const e=document.createElement("script");e.src="./escucha.js";document.head.appendChild(e)}

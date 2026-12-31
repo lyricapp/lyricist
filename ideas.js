@@ -213,3 +213,5 @@ A.pcxreppdf=async id=>{const s=PC.get(id);if(!s||!s._pc.reparto_at||A._pf)return
 window.IDM=Object.assign(window.IDM||{},{enc:encHoja,vue:vueltaHoja});
 window.ideaAviso=(s,k)=>{const f=()=>{if(song()!==s||V.modal)return;if(/^pc_task/.test(k))A.enclist();else if(ideaN(s)&&/^pc_(idea|voto)$/.test(k)){const a=ideas(s).filter(q=>meToca(s,q));a.length===1?A.idir("",a[0].r.id):A.comlist()}};Promise.resolve(comMira(s,"")).then(f)};
 })();
+
+{const e=document.createElement("script");e.src="./escucha.js";document.head.appendChild(e)}
