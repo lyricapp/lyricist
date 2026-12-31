@@ -1,4 +1,4 @@
-const C="lyricist-0.4.0-454";
+const C="lyricist-0.4.0-455";
 const F="lyricist-fijos",FIJO=/\/(fonts-v\d+\.css|tex-[a-z0-9]+-v\d+\.webp|(fcov|fuentes)\/[a-z0-9-]+-v\d+\.woff2)$/;
 const deCopia=new Set();
 const wait=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("t")),ms))]);
@@ -6,11 +6,12 @@ const SI=["./index.html","./improvements.css","./teclado.css","./teclado.js","./
 const YA=["./icon.svg","./apple-touch-icon.png","./tex-vidriocanto-v3.webp","./tex-arcohoja-v1.webp","./tex-arcohojaluz-v1.webp","./tex-arcopie-v1.webp","./tex-arcopieluz-v1.webp","./tex-arcotumb-v1.webp","./tex-arcotumbluz-v1.webp","./tex-grabacuerpo-v1.webp","./tex-grabaluz-v1.webp","./tex-mesamando-v1.webp","./tex-lentes-v1.webp","./tex-lentelarga-v1.webp","./tex-lentelargaluz-v1.webp","./tex-mesafader-v1.webp","./tex-microfrente-v1.webp","./tex-microluz-v1.webp","./tex-microsombra-v1.webp","./tex-microhalo-v1.webp","./tex-vidriofino-v1.webp","./mp3enc.js","./umami-loader.js","./que-es-lyricist.html","./icon-192.PNG","./icon-512.PNG"];
 const pausa=ms=>new Promise(r=>setTimeout(r,ms));
 async function trae(c,u,veces){if(await c.match(u))return;for(let i=0;;i++){try{const r=await fetch(u,{cache:"no-cache"});if(!r.ok)throw 0;await c.put(u,r);return}catch(e){if(i+1>=veces)throw e;await pausa(700*(i+1)*(i+1))}}}
+async function enTandas(c,us,veces,n){const r=new Array(us.length);let i=0;await Promise.all(Array.from({length:Math.min(n,us.length)},async()=>{while(i<us.length){const j=i++;try{await trae(c,us[j],veces);r[j]={status:"fulfilled"}}catch(e){r[j]={status:"rejected"}}}}));return r}
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil((async()=>{
   const antes=(await caches.keys()).some(k=>k!==C&&k!==F&&k.indexOf("lyricist-")===0),c=await caches.open(C);
-  const r=await Promise.allSettled(SI.map(u=>trae(c,u,4)));
+  const r=await enTandas(c,SI,4,6);
   if(antes&&r.some(x=>x.status==="rejected"))throw new Error("incompleta");
-  await Promise.allSettled(YA.map(u=>trae(c,u,2)));
+  await enTandas(c,YA,2,4);
   try{const f=await caches.open(F);if(!await f.match("./fonts-v2.css"))await f.add("./fonts-v2.css")}catch(_){}
 })())});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==F&&k.indexOf("lyricist-")===0).map(k=>caches.delete(k)))).then(()=>caches.open(F)).then(c=>Promise.all(["./fonts-v1.css","./fonts-v2.css"].map(u=>c.delete(u)))).catch(()=>{}).then(()=>self.clients.claim()))});
