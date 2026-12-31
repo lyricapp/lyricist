@@ -15,12 +15,14 @@ const X={
  no:["Todavía no hay mezcla compartida.","No mix shared yet.","尚未分享混音。","لا يوجد مزيج مشترك بعد.","Belum ada mix yang dibagikan.","Aucun mix partagé pour l’instant.","Nessun mix condiviso ancora."],
  er:["No se pudo. Comprueba la conexión e inténtalo otra vez.","It didn’t work. Check your connection and try again.","未能完成。检查网络后重试。","تعذّر ذلك. تحقّق من الاتصال وحاول مجددًا.","Tidak bisa. Periksa koneksi dan coba lagi.","Impossible. Vérifie ta connexion et réessaie.","Non è riuscito. Controlla la connessione e riprova."],
  pl:["Reproducir la mezcla","Play the mix","播放混音","تشغيل المزيج","Putar mix","Lire le mix","Riproduci il mix"],
- pa:["Pausar la mezcla","Pause the mix","暂停混音","إيقاف المزيج مؤقتًا","Jeda mix","Mettre le mix en pause","Metti in pausa il mix"]};
+ pa:["Pausar la mezcla","Pause the mix","暂停混音","إيقاف المزيج مؤقتًا","Jeda mix","Mettre le mix en pause","Metti in pausa il mix"],
+ fe:["Compartida el","Shared on","分享于","تمت مشاركتها في","Dibagikan pada","Partagé le","Condiviso il"]};
 const x=k=>{const l=(typeof S!=="undefined"&&S.lang)|0;return X[k][l>=0&&l<7?l:0]};
 const rpc=async(n,a)=>{const r=await pcCli().rpc(n,a);if(r.error)throw r.error;return r.data};
 let abierto=null,estado=null,au=null,ocupado=false,auPath="",auHora=0,auReintento=false;
 const nombre=(s,u)=>{const m=(s._pc.gente||[]).find(q=>q.uid===u),p=m&&m.p||{};return p.name||(p.handle?"@"+p.handle:"")||"—"};
 const tiempo=v=>{v=Math.max(0,Math.floor(v||0));return Math.floor(v/60)+":"+String(v%60).padStart(2,"0")};
+const fechaMezcla=()=>{const m=estado&&estado.path&&String(estado.path).match(/-(\d{13})\.mp3$/);if(!m)return"";const d=new Date(+m[1]);if(isNaN(d)||d.getTime()>Date.now()+86400000)return"";try{return x("fe")+" "+new Intl.DateTimeFormat(document.documentElement.lang||undefined,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(d)}catch(_){return""}};
 function paraAudio(){if(au){au.onplay=au.onpause=au.onended=au.ontimeupdate=au.onloadedmetadata=au.onerror=null;au.pause();au.removeAttribute("src");au.load&&au.load();au=null}auPath="";auHora=0;auReintento=false}
 function cierra(){paraAudio();const e=document.getElementById("escmez");if(e)e.remove();abierto=null;estado=null}
 async function trae(s){estado=await rpc("pc_mezcla_estado",{p_id:s.id});return estado}
@@ -32,6 +34,7 @@ function pinta(s){
  e.innerHTML=`<div class="sheet vcs" tabindex="-1" role="dialog" aria-modal="true" aria-label="${esc(x("ti"))}" style="width:min(560px,100%);max-height:88dvh;overflow:auto">
   <div class="vch"><b>${esc(x("ti"))}</b><button class="ib" data-em="x" aria-label="×">${ic("x")}</button></div>
   <p class="idn">${esc(x("de"))}</p>
+  ${fechaMezcla()?`<p class="idn">${esc(fechaMezcla())}</p>`:""}
   ${estado&&estado.puedo?`<div class="row" style="align-items:center;gap:10px;padding:8px 2px">
     <button class="ib" data-em="play" aria-label="${esc(x("pl"))}">${ic("play")}</button>
     <input type="range" min="0" max="1000" value="0" data-em="pos" aria-label="${esc(x("ti"))}" style="flex:1;min-width:0">
