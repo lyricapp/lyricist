@@ -746,7 +746,7 @@ img,svg,canvas{-webkit-user-drag:none;user-drag:none}
 .mixr input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--fg);border:2px solid var(--ac);box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .mixr input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:rgba(255,226,192,.22)}
 .mixr input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--fg);border:2px solid var(--ac)}
-.tk .sy{display:flex;align-items:center;gap:6px;width:100%;font-size:.76rem}
+.tk .sy{display:flex;align-items:center;gap:6px;width:100%;font-size:.76rem}.tk .sy .mzind{margin-inline-start:0;min-height:34px;padding:6px 13px;font-size:.8rem}.tk .sy .mzind:not(.on){opacity:.55}
 .tk{flex-wrap:wrap}
 .tk .sy .pill{margin-inline-start:auto;min-height:34px;padding:6px 13px;font-size:.8rem}
 .mqc{display:grid;gap:2px;margin:12px 0;min-width:0}.mqc>b,.mqc>.mut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mqc>b{font-size:1.08rem}
@@ -5310,7 +5310,7 @@ function takeRow(k){
   ${wb?`<button class="ib${pb?" on":""}" data-a="tplayb" data-id="${k.id}" aria-label="${k.off!=null?t("withBeat"):gbx("fx")}">${ic(pb&&on?"pause":"wave")}</button>`:""}
   <button class="ib${k.chosen?" on":""}" data-a="tbest" data-id="${k.id}" aria-label="${t("best")}">${ic("star")}</button>
   <button class="ib" data-a="tkdel" data-id="${k.id}" aria-label="${t("del")}">${ic("trash")}</button>
-  <div class="sy">${k.off!=null?`<span class="mut">${t("syncT")} <b dir="ltr">${tkLat(k)>0?"+":""}${tkLat(k)} ms</b></span><button class="ib sm" data-a="tsync" data-id="${k.id}" data-v="-20" aria-label="−">−</button><button class="ib sm" data-a="tsync" data-id="${k.id}" data-v="20" aria-label="+">+</button>`:""}${song().beats.some(Boolean)?`<button class="pill" data-a="maq" data-id="${k.id}">${ic("wave")}${t("maqT")}</button>`:""}${tkSuma(k)}${tkEdita(k)}</div>${tkVozFila(k)}</div>`;
+  <div class="sy">${k.off!=null?`<span class="mut">${t("syncT")} <b dir="ltr">${tkLat(k)>0?"+":""}${tkLat(k)} ms</b></span><button class="ib sm" data-a="tsync" data-id="${k.id}" data-v="-20" aria-label="−">−</button><button class="ib sm" data-a="tsync" data-id="${k.id}" data-v="20" aria-label="+">+</button>`:""}${window.mesaToma?mesaToma(k):""}${song().beats.some(Boolean)?`<button class="pill" data-a="maq" data-id="${k.id}">${ic("wave")}${t("maqT")}</button>`:""}${tkSuma(k)}${tkEdita(k)}</div>${tkVozFila(k)}</div>`;
 }
 const takesModal=m=>cabHoja(m);
 function stopTake(){
@@ -11401,7 +11401,7 @@ async function mqMix(k,ok,o){
   if(bb&&(!so&&so!==0||so==="beat")){const b=oc.createBufferSource(),bg=oc.createGain(),[x,y,w]=eqNodes(oc),hs=mx.hu&&window.beatSitio&&beatSitio(oc);if(hs)hs.pon(VV.flatMap(v=>{const c=v.c||tkVoz(v.k),c0=v.c?v.c.a:0,c1=v.c?v.c.z:v.b.duration;return c.v<.2?[]:vozRatos(v.b).filter(r=>r[1]>c0&&r[0]<c1).map(r=>[v.vs+Math.max(r[0],c0)-c0-a,v.vs+Math.min(r[1],c1)-c0-a])}),0);b.buffer=bb;b.loop=lp;b.playbackRate.value=R;b.connect(x);x.connect(y);y.connect(w);w.connect(bg);let bo=bg;if(o.bd){const B=mzBeat(oc);B.pon(o.bd,1);bg.connect(B.i);bo=B.o}if(hs){bo.connect(hs.in);hs.out.connect(ma)}else bo.connect(ma);bg.gain.value=o.bd&&o.bd.m?0:q>.5?(1-q)*2:1;b.start(0,(a*R)%bb.duration)}
   for(const v of VV){if(so==="beat"||uno&&VV[so]!==v)continue;const s=oc.createBufferSource(),g=oc.createGain(),at=Math.max(0,v.vs-a),c0=v.c?v.c.a:0,from=c0+Math.max(0,a-v.vs),c=v.c||tkVoz(v.k);s.buffer=v.b;g.gain.value=c.v;
     const pu=mx.f===2?(await mqGate(v.b)).map(([t,o])=>[Math.max(0,t-from)+at,o]):null;if(!ok())return null;
-    if(v.c){const e=oc.createGain(),L=v.c.z-from;let e1=e;if(v.c.x&&window.vozFx){const q=vozFx(oc,v.c.x);e.connect(q.in);e1=q.out}s.connect(e);mzEnv(e.gain,at,from,L,v.c);let K=KL.get(c.n);if(!K){K=mzCanal(oc);K.pon(c.d,1);K.o.connect(vg);K.h.connect(env);K.k.connect(en2);KL.set(c.n,K)}(mx.f?vchain(e1,mx.f,oc,pu).out:e1).connect(K.i);if(L>0)s.start(at,from,L);continue}
+    if(v.c){const e=oc.createGain(),L=v.c.z-from;let e1=e;if(v.c.x&&window.vozFx){const q=vozFx(oc,v.c.x);e.connect(q.in);e1=q.out}if(!v.c.st&&window.mzSumaBloque){const w=mzSumaBloque(oc);e1.connect(w.i);e1=w.o}s.connect(e);mzEnv(e.gain,at,from,L,v.c);let K=KL.get(c.n);if(!K){K=mzCanal(oc);K.pon(c.d,1);K.o.connect(vg);K.h.connect(env);K.k.connect(en2);KL.set(c.n,K)}(mx.f?vchain(e1,mx.f,oc,pu).out:e1).connect(K.i);if(L>0)s.start(at,from,L);continue}
     let s1=s;if(mx.vx&&window.vozFx){const q=vozFx(oc,mx.vx);s.connect(q.in);s1=q.out}(mx.f?vchain(s1,mx.f,oc,pu).out:s1).connect(g);tkLado(oc,g,uno?0:c.p).connect(vg);if(from<v.b.duration)s.start(at,from)}
   if(mx.rv&&!uno&&so!=="beat"){const l=S.lib.find(x=>x.id===o.beat),r=rvBus(oc,mx.rv,mx.rq,(l&&+l.bpm||0)*R);(o.arr?env:vg).connect(r.in);r.out.connect(ma)}
   if(mx.ec&&!uno&&so!=="beat"){const r=ecoBus(oc,mx.ec,(lb&&+lb.bpm||0)*R);(o.arr?en2:vg).connect(r.in);r.out.connect(ma)}
