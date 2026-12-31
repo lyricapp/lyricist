@@ -123,7 +123,7 @@ const tramo=()=>{if(visto())return M.lp&&M.lp.on?{a:M.lp.a,b:Math.min(M.lp.b,buf
 function ataSrc(){if(!src)return;const q=TK.lp;src.loop=loop||!!q;src.loopStart=q?q.a:0;src.loopEnd=q?q.b:0}
 function ponLp(){if(!M.on||TK.rec||TK.cd||!buf)return;const on=playing&&src;if(on){pos=now();last=ctx.currentTime}TK.lp=tramo();if(!on)return;if(TK.lp&&pos>=TK.lp.b-.02){pos=TK.lp.a;start();return}ataSrc();suena()}
 function echa(t0,p,top){const a=arr(),G=M.g;for(const c of oibles(a).flatMap(c=>trozos(c,a))){const B=M.B.get(clave(toma(c)));if(!B)continue;const u=Math.max(c.a,(p-c.o)/a.r+lat(c)),D=Math.min(c.z,B.b.duration,(top-c.o)/a.r+lat(c))-u;if(D<.02)continue;
-  const at=t0+Math.max(0,(ini(c,a)-p)/a.r),s=ctx.createBufferSource(),g=ctx.createGain(),X=efe(c)?vozFx(ctx,efe(c)):null,g1=X?X.out:g;if(X)g.connect(X.in);s.buffer=B.b;mzEnv(g.gain,at,u,D,c);s.connect(g);
+  const at=t0+Math.max(0,(ini(c,a)-p)/a.r),s=ctx.createBufferSource(),g=ctx.createGain(),X=efe(c)?vozFx(ctx,efe(c)):null;let g1=X?X.out:g;if(X)g.connect(X.in);s.buffer=B.b;mzEnv(g.gain,at,u,D,c);s.connect(g);
   let q=null,w=null;if(!c.st){w=mzSuma(ctx);w.pon(1,1);g1.connect(w.i);g1=w.o}if(B.g){q=ctx.createGain();let e=1;for(const[t,o]of B.g)if(t<=u)e=o?1:.2;q.gain.setValueAtTime(e,at);for(const[t,o]of B.g)if(t>u&&t<u+D)q.gain.setTargetAtTime(o?1:.2,at+t-u,o?.012:.09);g1.connect(q);q.connect(G.L[c.l].i)}else g1.connect(G.L[c.l].i);
   s._mz=[s,g];if(X)s._mz.push(X.in,X.out);if(q)s._mz.push(q);if(w)s._mz.push(w.i,w.o);
   s.onended=()=>{const i=M.S.indexOf(s);if(i>=0)M.S.splice(i,1);sueltaCadena(s)};s.start(at,u,D);M.S.push(s);if(G.h)for(const[r,f]of vozRatos(B.b))if(f>u&&r<u+D)G.ra.push([at+Math.max(0,r-u),at+Math.min(D,f-u),c.l])}}
