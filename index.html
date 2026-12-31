@@ -101,7 +101,7 @@ if(/^(lyricapp\.github\.io|lyricist-go74\.vercel\.app)$/.test(location.hostname)
         var hostPath = url;
         try { var u = new URL(url); hostPath = u.host + u.pathname; } catch (x) {}
         if (/(^|\.)umami\.is\/|\/umami-loader\.js$/.test(hostPath)) return;
-        send("error", "resource:" + tag.toLowerCase(), hostPath, null, null, "");
+        if (new URL(url).origin === location.origin) { var avisa = function () { send("error", "resource:" + tag.toLowerCase(), hostPath, null, null, ""); }; setTimeout(function () { fetch(url, { cache: "no-cache" }).then(function (r) { if (r && r.body) r.body.cancel().catch(function () {}); if (!r || !r.ok) avisa(); }).catch(avisa); }, 6000); } else send("error", "resource:" + tag.toLowerCase(), hostPath, null, null, "");
         if (tag === "LINK" && t.rel === "stylesheet" && (t.__n || 0) < 3) {
           var otra = t.cloneNode(); otra.__n = (t.__n || 0) + 1;
           var pide = function () { removeEventListener("online", pide); if (t.parentNode) t.parentNode.replaceChild(otra, t); };
