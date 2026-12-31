@@ -406,7 +406,7 @@ Object.assign(A,{
  mzrep:()=>{const c=eleg();if(!c)return;const a0=arr(),n=Math.max(1,Math.ceil((fin(c,a0)-ini(c,a0))/bar()-.12))*bar();if(ini({...c,o:c.o+n},a0)>buf.duration-1){hap("paso");msg(x("nr"));return}cambia(a=>{const d={...c,i:uid(),o:c.o+n};a.C.push(d);encaja(a,d);M.sel=d.i;M.ver=1})},
  mzcor:()=>{const c=eleg();if(!c)return;if(fin(c)-ini(c)<.6){hap("paso");msg(x("nc"));return}cambia(a=>{const p=now(),i=ini(c,a),f=fin(c,a),t=p>i+.25&&p<f-.25?p:Math.min(f-.25,Math.max(i+.25,Math.round((i+f)/2/bar())*bar()));const u=(t-c.o)/a.r+lat(c),d={...c,i:uid(),a:u};c.z=u;a.C.push(d);M.sel=d.i})},
  mzef:()=>{if(!eleg())return;M.tray={ef:1};hap("paso");modal()},
- mzfx:(id,v)=>{const c=eleg();if(!c||efe(c)===+v&&c.x!=null||+v&&!esPro())return;hap("paso");cambia(()=>{if(+v===(gMIX().vx|0))delete c.x;else c.x=+v})},
+ mzfx:(id,v)=>{const c=eleg();if(!c||efe(c)===+v||+v&&!esPro())return;hap("paso");cambia(()=>{const q=eleg();if(+v===(gMIX().vx|0))delete q.x;else q.x=+v});re()},
  mzqui:()=>{const c=eleg();if(!c)return;const a0=arr(),n0=a0.C.length,ids=M.ms.length>1?[...M.ms]:[c.i];cambia(a=>{a.C=a.C.filter(q=>!ids.includes(q.i));M.sel="";M.ms=[]});const J=M.U[M.U.length-1];if(arr()===a0&&a0.C.length<n0)msgAct(x("qu")+(ids.length>1?" · "+ids.length:": "+toma(c).name),x("de"),()=>{if(arr()===a0&&M.U[M.U.length-1]===J)A.mzund()})},
  mzund:()=>vuelve(M.U,M.R),
  mzred:()=>vuelve(M.R,M.U),
