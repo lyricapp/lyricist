@@ -36,14 +36,15 @@ const tipo=n=>/bluetooth|hands-?free|airpods|\bbuds|galaxy buds|freebuds|earbuds
  :/usb|scarlett|focusrite|\br[øo]de\b|shure|yeti|motu|behringer|lightning audio/i.test(n)&&!/earpods/i.test(n)?"usb"
  :/iphone|ipad|built-?in|internal|speakerphone|integrad|interno|int[ée]gr|bawaan|内置|內建|المدمج|macbook|smartphone|earpiece/i.test(n)&&!/headset mic/i.test(n)?"int"
  :/headset|headphone|earpods|wired|auricular|casque|[ée]couteur|kabel|耳机|耳機|سماع/i.test(n)?"cab":"ext";
-async function mira(){if(!md||!md.enumerateDevices)return M.L;let a=[];try{a=(await md.enumerateDevices()).filter(d=>d.kind==="audioinput"&&d.label&&d.deviceId)}catch(e){}
+async function mira(){if(!md||!md.enumerateDevices)return M.L;let a=[];try{a=(await Promise.race([md.enumerateDevices(),new Promise(r=>setTimeout(()=>r([]),900))])).filter(d=>d.kind==="audioinput"&&d.label&&d.deviceId)}catch(e){}
  const r=a.filter(d=>!/^(default|communications)$/.test(d.deviceId)).map(d=>({id:d.deviceId,n:d.label,k:tipo(d.label)}));
  M.L=r.filter(d=>!(/^headset earpiece$/i.test(d.n)&&r.some(q=>/^speakerphone$/i.test(q.n))));return M.L}
 const casAuto=()=>M.L.some(d=>d.k==="bt"||d.k==="cab"||d.k==="usb");
 const cascos=()=>M.cas==null?casAuto():M.cas;
 function toca(){const q=quiere(),L=M.L,au=()=>L.find(d=>d.k==="usb")||L.find(d=>d.k==="int")||null;M.fal="";if(q.k==="auto")return au();
  const d=L.find(d=>d.id===q.id)||L.find(d=>d.n===q.n)||(q.k!=="ext"?L.find(d=>d.k===q.k):null);if(!d&&L.length)M.fal=q.n;return d||au()}
-M.prep=async uso=>{await mira();const d=toca();return{id:d&&M.L.length>1?d.id:"",ec:uso==="nota"||!!uso&&!cascos(),sabe:M.L.length>0}};
+M.prepYa=uso=>{const d=toca();return{id:d&&M.L.length>1?d.id:"",ec:uso==="nota"||!!uso&&!cascos(),sabe:M.L.length>0}};
+M.prep=async uso=>{await mira();return M.prepYa(uso)};
 M.anota=(st,q)=>{const a=st.getAudioTracks()[0];let s={};try{s=a.getSettings()||{}}catch(e){}M.info={ec:s.echoCancellation==null?q.ec:!!s.echoCancellation,sr:s.sampleRate||0,n:a.label||"",id:s.deviceId||""};
  let z=0;const corta=()=>{if(TK.stream===st&&TK.rec){recStop();msg(x("cor"))}};a.addEventListener("ended",corta);a.addEventListener("mute",()=>{clearTimeout(z);z=setTimeout(()=>{if(a.muted)corta()},1500)});a.addEventListener("unmute",()=>clearTimeout(z))};
 M.oido=()=>M.L.some(d=>d.k==="bt")?"|bt":M.L.some(d=>d.k==="cab"||d.k==="usb")?"|cable":"";

@@ -5244,16 +5244,16 @@ function scard(s){
 const MIX=()=>S.mix=Object.assign({vx:0,cm:S.mix&&S.mix.f===0?0:1,pm:S.mix&&S.mix.f===0?0:1,pj:S.mix&&S.mix.f===0?0:1,hu:S.mix&&S.mix.f===0?0:1,cu:1,ec:0,f:1,bal:.5,rv:0,rq:.5,met:0,mb:90},S.mix||{});window.mixDe=MIX;
 const MIC_ANDROID=/Android/i.test(navigator.userAgent||"");
 const micPerm=async()=>{try{return await Promise.race([navigator.permissions.query({name:"microphone"}),new Promise(r=>setTimeout(r,300))])}catch(e){return null}};
-const micInApp=()=>instKind()==="app"||/; wv\)/.test(navigator.userAgent||"");
+const micInApp=()=>instKind()==="app"||/; wv\)|HiBrowser\//.test(navigator.userAgent||"");
 async function micWhy(e,ms,tag){
   const n=(e&&e.name)||"Error",p=await micPerm(),st=p?p.state:"";
-  const k=(n==="NotFoundError"||n==="OverconstrainedError")?"none":(n==="NotReadableError"||n==="AbortError")?"busy":micInApp()?"app":(n==="NoAPI"||n==="NotSupportedError"||!window.isSecureContext)?"api":(st==="prompt"&&ms>350)?"again":"off";
+  const k=(n==="NotFoundError"||n==="OverconstrainedError")?"none":(n==="NotReadableError"||n==="AbortError")?"busy":micInApp()?"app":(n==="NoAPI"||n==="NotSupportedError"||!window.isSecureContext)?"api":st==="prompt"?"again":"off";
   try{window.lyricReport&&lyricReport("mic","mic:"+(tag||"")+n+" "+k+" "+(st||"?")+" "+(ms<350?"sin-aviso":"con-aviso")+(isStandalone()?" instalada":"")+((e&&e.constraint)?" constraint="+e.constraint:""))}catch(x){}
   if(p&&k==="off")p.onchange=()=>{if(p.state!=="denied"&&V.mic==="off"){V.mic="";if(V.modal==="takes")modal()}};
   return k}
 function micWait(f){let on=1,a,b;micPerm().then(p=>{if(on&&!(p&&p.state==="granted")){a=setTimeout(()=>f("wait"),500);b=setTimeout(()=>f("slow"),7000)}});return()=>{on=0;clearTimeout(a);clearTimeout(b)}}
 const micTx=k=>t({none:"micNone",busy:"micBusy",api:"micApi",app:"micApp",again:"micAgain",wait:"micWait",slow:"micSlow"}[k]||"micOff");
-const micSteps=k=>k!=="off"&&k!=="slow"?[]:MIC_ANDROID?[t(isStandalone()?"micS1i":"micS1"),t("micS2"),t("micS3")]:[t(instKind()==="ios"?"micSios":"micSgen"),t("micS3")];
+const micSteps=k=>k!=="off"&&k!=="slow"?[]:MIC_ANDROID?[t(isStandalone()?"micS1i":"micS1").replace("lyricist.es",location.host),t("micS2"),t("micS3")]:[t(instKind()==="ios"?"micSios":"micSgen"),t("micS3")];
 function micCard(k){
   const s=micSteps(k),u=location.host+location.pathname;
   return `<div class="mhelp" role="status">${ic(k==="wait"?"mic":"warn")}<div><b>${micTx(k)}</b>${s.length?`<ol>${s.map(x=>`<li>${x}</li>`).join("")}</ol>`:""}${k==="app"?`<div class="row">${MIC_ANDROID?`<a class="pill" href="intent://${esc(u)}#Intent;scheme=https;package=com.android.chrome;end">${t("micOpen")}</a>`:""}${instCopyHTML()}</div>`:""}</div></div>`}
@@ -5267,7 +5267,7 @@ async function micStream(uso){
   if(!md||!md.getUserMedia||!window.MediaRecorder)throw{name:"NoAPI"};
   audSes("auto");
   try{if(TK.stream){TK.stream.getTracks().forEach(x=>x.stop());TK.stream=null}}catch(e){}
-  let q=M?await M.prep(uso):{id:"",ec:!!uso,sabe:true},st=await micAbre(q);
+  let q=M&&M.prepYa?M.prepYa(uso):{id:"",ec:!!uso,sabe:true},st=await micAbre(q);
   if(!q.sabe){const r=await M.prep(uso);let ya="";try{ya=st.getAudioTracks()[0].getSettings().deviceId||""}catch(e){}
     if(r.sabe&&(r.ec!==q.ec||r.id&&r.id!==ya)){st.getTracks().forEach(x=>x.stop());st=await micAbre(r)}q=r}
   if(M)M.anota(st,q);
