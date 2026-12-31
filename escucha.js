@@ -127,6 +127,26 @@ async function reproduce(s,b,e,forzar){
   await au.play();auReintento=false;
  }catch(_){msgErr(x("er"))}
 }
+const escTag=()=>{try{const ti=(typeof song==="function"&&song()&&song().title)||"",ar=(typeof S!=="undefined"&&S.artist&&S.artist.name)||"";const F=(id,s)=>{if(!s)return[];const u=[1,255,254];for(const c of s){for(let i=0;i<c.length;i++){const v=c.charCodeAt(i);u.push(v&255,v>>8)}}const n=u.length;return[...id].map(c=>c.charCodeAt(0)).concat([n>>>24,n>>16&255,n>>8&255,n&255,0,0],u)};const b=F("TIT2",ti).concat(F("TPE1",ar)),n=b.length;return new Uint8Array([73,68,51,3,0,0,n>>21&127,n>>14&127,n>>7&127,n&127].concat(b))}catch(_){return new Uint8Array(0)}};
+const escLame=()=>window.lamejs&&lamejs.Mp3Encoder?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.crossOrigin="anonymous";s.src="./mp3enc.js";s.onload=()=>window.lamejs&&lamejs.Mp3Encoder?ok():no(new Error("lame"));s.onerror=no;document.head.appendChild(s)});
+async function escMp3(b){
+ let buf=b;const OK=[8000,11025,12000,16000,22050,24000,32000,44100,48000];
+ if(!OK.includes(buf.sampleRate)){const oc=new OfflineAudioContext(Math.min(2,buf.numberOfChannels),Math.ceil(buf.duration*44100),44100);const src=oc.createBufferSource();src.buffer=buf;src.connect(oc.destination);src.start();buf=await oc.startRendering()}
+ await escLame();
+ const ch=Math.min(2,buf.numberOfChannels),enc=new lamejs.Mp3Encoder(ch,buf.sampleRate,320);
+ const L=buf.getChannelData(0),R=ch>1?buf.getChannelData(1):L,parts=[escTag()],step=1152*32;
+ const li=new Int16Array(step),ri=new Int16Array(step);
+ for(let o=0;o<buf.length;o+=step){
+  const m=Math.min(step,buf.length-o);
+  for(let i=0;i<m;i++){let v=L[o+i]*32767;li[i]=v>32767?32767:v<-32768?-32768:v;v=R[o+i]*32767;ri[i]=v>32767?32767:v<-32768?-32768:v}
+  const d=enc.encodeBuffer(li.subarray(0,m),ri.subarray(0,m));if(d.length)parts.push(new Uint8Array(d));
+  await new Promise(r=>setTimeout(r,0));
+ }
+ const f=enc.flush();if(f.length)parts.push(new Uint8Array(f));
+ return new Blob(parts,{type:"audio/mpeg"});
+}
+const escInstala=()=>{if(typeof window.mqMp3!=="function"||window.__escMp3)return false;window.__escMp3=1;const mq0=window.mqMp3;window.mqMp3=async b=>{try{return await escMp3(b)}catch(_){return mq0(b)}};return true};
+if(!escInstala()){let escN=0;const escT=setInterval(()=>{if(escInstala()||++escN>120)clearInterval(escT)},250)}
 async function abre(id){
  const s=PC.get(id);if(!s||!s._pc||s._pc.status!=="active")return;
  abierto=id;
