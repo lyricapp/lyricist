@@ -1,4 +1,4 @@
-const C="lyricist-0.4.0-450";
+const C="lyricist-0.4.0-451";
 const F="lyricist-fijos",FIJO=/\/(fonts-v\d+\.css|tex-[a-z0-9]+-v\d+\.webp|(fcov|fuentes)\/[a-z0-9-]+-v\d+\.woff2)$/;
 const deCopia=new Set();
 const wait=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("t")),ms))]);
@@ -27,9 +27,9 @@ self.addEventListener("fetch",e=>{
   e.waitUntil(red.catch(()=>{}));
   e.respondWith((async()=>{
     if(!appNav&&deCopia.has(e.clientId)){const m=await copia();if(m)return m}
-    try{const res=await wait(red,3500);if(res.status<500)return res}catch(_){}
+    try{const res=await wait(red,3500);if(res.status<500&&res.status!==404)return res}catch(_){}
     let m=await copia();
-    if(!m&&/\.(js|css)$/.test(u.pathname))for(let i=0;i<4&&!m;i++){try{const res=await(i?fetch(r,{cache:"no-cache"}):red);if(res.status<500){if(i&&res.status===200){const cp=res.clone();e.waitUntil(caches.open(C).then(c=>c.put(r,cp)).catch(()=>{}))}return res}}catch(_){}await pausa(600*(i+1)*(i+1));m=await copia()}if(m&&appNav&&e.resultingClientId){if(deCopia.size>20)deCopia.clear();deCopia.add(e.resultingClientId)}
+    if(!m&&/\.(js|css)$/.test(u.pathname))for(let i=0;i<4&&!m;i++){try{const res=await(i?fetch(r,{cache:"no-cache"}):red);if(res.status<500&&res.status!==404){if(i&&res.status===200){const cp=res.clone();e.waitUntil(caches.open(C).then(c=>c.put(r,cp)).catch(()=>{}))}return res}}catch(_){}await pausa(600*(i+1)*(i+1));m=await copia()}if(m&&appNav&&e.resultingClientId){if(deCopia.size>20)deCopia.clear();deCopia.add(e.resultingClientId)}
     return m||red;
   })());
 });
