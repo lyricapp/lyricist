@@ -18,17 +18,18 @@ const X={
  pa:["Pausar la mezcla","Pause the mix","暂停混音","إيقاف المزيج مؤقتًا","Jeda mix","Mettre le mix en pause","Metti in pausa il mix"]};
 const x=k=>{const l=(typeof S!=="undefined"&&S.lang)|0;return X[k][l>=0&&l<7?l:0]};
 const rpc=async(n,a)=>{const r=await pcCli().rpc(n,a);if(r.error)throw r.error;return r.data};
-let abierto=null,estado=null,au=null,ocupado=false;
+let abierto=null,estado=null,au=null,ocupado=false,auPath="",auHora=0,auReintento=false;
 const nombre=(s,u)=>{const m=(s._pc.gente||[]).find(q=>q.uid===u),p=m&&m.p||{};return p.name||(p.handle?"@"+p.handle:"")||"—"};
 const tiempo=v=>{v=Math.max(0,Math.floor(v||0));return Math.floor(v/60)+":"+String(v%60).padStart(2,"0")};
-function cierra(){if(au){au.pause();au.removeAttribute("src");au=null}const e=document.getElementById("escmez");if(e)e.remove();abierto=null;estado=null}
+function paraAudio(){if(au){au.onplay=au.onpause=au.onended=au.ontimeupdate=au.onloadedmetadata=au.onerror=null;au.pause();au.removeAttribute("src");au.load&&au.load();au=null}auPath="";auHora=0;auReintento=false}
+function cierra(){paraAudio();const e=document.getElementById("escmez");if(e)e.remove();abierto=null;estado=null}
 async function trae(s){estado=await rpc("pc_mezcla_estado",{p_id:s.id});return estado}
 function pinta(s){
  const viejo=document.getElementById("escmez");if(viejo)viejo.remove();
  const e=document.createElement("div");e.id="escmez";
  e.style.cssText="position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)";
  const miembros=estado&&estado.invitante?(estado.miembros||[]):[];
- e.innerHTML=`<div class="sheet vcs" role="dialog" aria-modal="true" aria-label="${esc(x("ti"))}" style="width:min(560px,100%);max-height:88dvh;overflow:auto">
+ e.innerHTML=`<div class="sheet vcs" tabindex="-1" role="dialog" aria-modal="true" aria-label="${esc(x("ti"))}" style="width:min(560px,100%);max-height:88dvh;overflow:auto">
   <div class="vch"><b>${esc(x("ti"))}</b><button class="ib" data-em="x" aria-label="×">${ic("x")}</button></div>
   <p class="idn">${esc(x("de"))}</p>
   ${estado&&estado.puedo?`<div class="row" style="align-items:center;gap:10px;padding:8px 2px">
@@ -56,16 +57,30 @@ function pinta(s){
   if(ocupado)return;ocupado=true;br.disabled=true;
   try{const vieja=await rpc("pc_mezcla_quitar",{p_id:s.id});
    if(vieja&&vieja.indexOf(UID+"/")===0)await pcCli().storage.from("audios").remove([vieja]).catch(()=>{});
-   await trae(s);msgOk(x("qu"));pinta(s)}
+   paraAudio();await trae(s);msgOk(x("qu"));pinta(s)}
   catch(_){msgErr(x("er"));br.disabled=false}
   ocupado=false;
  };
- const bp=e.querySelector('[data-em="play"]');if(bp)bp.onclick=()=>reproduce(s,bp,e);
+ const bp=e.querySelector('[data-em="play"]');if(bp){bp.onclick=()=>reproduce(s,bp,e);enlaza(s,bp,e)}
  document.body.appendChild(e);
+ const foco=e.querySelector(".sheet");if(foco)foco.focus({preventScroll:true});
+}
+function enlaza(s,b,e){
+ const pos=e.querySelector('[data-em="pos"]'),tm=e.querySelector('[data-em="tm"]');
+ const marca=()=>{if(b.isConnected){const sonando=au&&!au.paused;b.innerHTML=ic(sonando?"pause":"play");b.setAttribute("aria-label",x(sonando?"pa":"pl"))}};
+ const pintaTiempo=()=>{if(!au)return;if(pos&&au.duration&&document.activeElement!==pos)pos.value=Math.round(au.currentTime/au.duration*1000);if(tm)tm.textContent=tiempo(au.currentTime)+" / "+tiempo(au.duration);if(pos)pos.setAttribute("aria-valuetext",tiempo(au.currentTime)+" / "+tiempo(au.duration))};
+ if(au){au.onplay=marca;au.onpause=marca;au.onended=marca;au.ontimeupdate=pintaTiempo;au.onloadedmetadata=pintaTiempo;au.onerror=()=>{if(!auReintento){auReintento=true;auHora=0;reproduce(s,b,e,true)}else msgErr(x("er"))};marca();pintaTiempo()}
+ if(pos){pos.addEventListener("input",()=>{if(au&&au.duration){au.currentTime=pos.value/1000*au.duration;pintaTiempo()}});pos.addEventListener("change",()=>pos.blur())}
+}
+async function urlFresca(s){
+ const est=await trae(s);if(!est.puedo||!est.path)throw 0;
+ const r=await pcCli().storage.from("audios").createSignedUrl(est.path,120);
+ if(r.error||!r.data||!r.data.signedUrl)throw r.error||0;
+ return{path:est.path,url:r.data.signedUrl};
 }
 async function blobMezcla(s){
  const M=window.MESA;
- if(M&&M.ex&&M.ex.ph==="ok"&&M.ex.b&&(M.sid===s.id||typeof song==="function"&&song()&&song().id===s.id))return M.ex.b;
+ if(M&&M.ex&&M.ex.ph==="ok"&&M.ex.b&&M.sid===s.id)return M.ex.b;
  if(M&&typeof V!=="undefined"&&V.modal==="takes"&&window.A&&A.mzexp){
   if(!(M.ex&&M.ex.ph))A.mzexp();
   for(let i=0;i<240;i++){await new Promise(r=>setTimeout(r,500));
@@ -80,34 +95,33 @@ async function comparte(s,b){
   const blob=await blobMezcla(s);
   if(!blob){msgErr(x("ha"));return}
   if(blob.size>52428800)throw 0;
+  const vieja=estado&&estado.path&&estado.path.indexOf(UID+"/")===0?estado.path:"";
   const path=UID+"/pc-mezcla-"+s.id+"-"+Date.now()+".mp3";
   const up=await pcCli().storage.from("audios").upload(path,blob,{contentType:"audio/mpeg",upsert:false});
   if(up.error)throw up.error;
   try{await rpc("pc_mezcla_poner",{p_id:s.id,p_path:path,p_size:blob.size})}
   catch(err){await pcCli().storage.from("audios").remove([path]).catch(()=>{});throw err}
-  await trae(s);msgOk(x("ok"));pinta(s);
+  if(vieja&&vieja!==path)await pcCli().storage.from("audios").remove([vieja]).catch(()=>{});
+  paraAudio();await trae(s);msgOk(x("ok"));pinta(s);
  }catch(_){msgErr(x("er"))}
  finally{ocupado=false;if(b.isConnected){b.disabled=false;b.innerHTML=antes}}
 }
-async function reproduce(s,b,e){
+async function reproduce(s,b,e,forzar){
  try{
-  if(au&&!au.paused){au.pause();return}
-  if(!au){
-   const est=await trae(s);if(!est.puedo||!est.path)throw 0;
-   const r=await pcCli().storage.from("audios").createSignedUrl(est.path,120);
-   if(r.error||!r.data||!r.data.signedUrl)throw r.error||0;
-   au=new Audio(r.data.signedUrl);au.preload="auto";
-   if(window.mediaOwn)mediaOwn(au,x("ti"));
-   const pos=e.querySelector('[data-em="pos"]'),tm=e.querySelector('[data-em="tm"]');
-   au.addEventListener("timeupdate",()=>{if(pos&&au.duration)pos.value=Math.round(au.currentTime/au.duration*1000);if(tm)tm.textContent=tiempo(au.currentTime)+" / "+tiempo(au.duration)});
-   au.addEventListener("loadedmetadata",()=>{if(tm)tm.textContent="0:00 / "+tiempo(au.duration)});
-   const marca=()=>{if(b.isConnected){b.innerHTML=ic(au&&!au.paused?"pause":"play");b.setAttribute("aria-label",x(au&&!au.paused?"pa":"pl"))}};
-   au.addEventListener("play",marca);au.addEventListener("pause",marca);au.addEventListener("ended",marca);
-   if(pos)pos.addEventListener("input",()=>{if(au&&au.duration)au.currentTime=pos.value/1000*au.duration});
+  if(au&&!au.paused&&!forzar){au.pause();return}
+  const caduca=!au||forzar||Date.now()-auHora>90000;
+  if(caduca){
+   const donde=au?au.currentTime||0:0,sonaba=au&&!au.paused;
+   const f=await urlFresca(s);
+   if(!au||auPath!==f.path){paraAudio();au=new Audio(f.url);au.preload="auto";if(window.mediaOwn)mediaOwn(au,x("ti"))}
+   else au.src=f.url;
+   auPath=f.path;auHora=Date.now();enlaza(s,b,e);
+   if(donde>0){const salta=()=>{try{au.currentTime=Math.min(donde,au.duration||donde)}catch(_){}};if(au.readyState>=1)salta();else au.addEventListener("loadedmetadata",salta,{once:true})}
+   if(forzar&&!sonaba&&donde===0)return;
   }
   if(window.pause&&typeof playing!=="undefined"&&playing)pause();
   if(window.stopTake)stopTake();
-  await au.play();
+  await au.play();auReintento=false;
  }catch(_){msgErr(x("er"))}
 }
 async function abre(id){
@@ -121,7 +135,7 @@ if(typeof bar0==="function"){
   const h=bar0(s);
   if(!s||!s._pc||s._pc.status!=="active"||!(window.esPro&&esPro()))return h;
   if(h.indexOf('data-a="escmez"')>=0)return h;
-  const boton=`<button class="ib" data-a="escmez" data-id="${s.id}" aria-label="${esc(x("ti"))}">${ic("wave")}</button>`;
+  const boton=`<button class="ib" data-a="escmez" data-id="${s.id}" aria-label="${esc(x("ti"))}" title="${esc(x("ti"))}">${ic("wave")}</button>`;
   return h.indexOf('<span class="pcacts">')>=0
     ?h.replace('<span class="pcacts">',()=>boton+'<span class="pcacts">')
     :h+boton;
