@@ -1,4 +1,4 @@
-const C="lyricist-0.4.0-456";
+const C="lyricist-0.4.0-457";
 const F="lyricist-fijos",FIJO=/\/(fonts-v\d+\.css|tex-[a-z0-9]+-v\d+\.webp|(fcov|fuentes)\/[a-z0-9-]+-v\d+\.woff2)$/;
 const deCopia=new Set();
 const wait=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("t")),ms))]);
@@ -12,7 +12,6 @@ self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil((async()=>{
   const r=await enTandas(c,SI,4,6);
   if(antes&&r.some(x=>x.status==="rejected"))throw new Error("incompleta");
   await enTandas(c,YA,2,4);
-  try{const f=await caches.open(F);if(!await f.match("./fonts-v2.css"))await f.add("./fonts-v2.css")}catch(_){}
 })())});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==F&&k.indexOf("lyricist-")===0).map(k=>caches.delete(k)))).then(()=>caches.open(F)).then(c=>Promise.all(["./fonts-v1.css","./fonts-v2.css"].map(u=>c.delete(u)))).catch(()=>{}).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{
