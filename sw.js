@@ -1,17 +1,17 @@
-const C="lyricist-0.4.0-457";
+const C="lyricist-0.4.0-458";
 const F="lyricist-fijos",FIJO=/\/(fonts-v\d+\.css|tex-[a-z0-9]+-v\d+\.webp|(fcov|fuentes)\/[a-z0-9-]+-v\d+\.woff2)$/;
 const deCopia=new Set();
 const wait=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("t")),ms))]);
 const SI=["./index.html","./improvements.css","./teclado.css","./teclado.js","./tacto.js","./barra.js","./lectura.js","./horizontal.js","./horizontal.css","./graba.js","./taller.js","./comp.js","./cartel.js","./dsp.js","./cabina.js","./pantalla.js","./micro.js","./mesa.js","./espacio.js","./clip.js","./prim.js","./pros.js","./carne.js","./cifras.js","./dosier.js","./conmigo.js","./versiones.js","./voznota.js","./productor.css","./productor.js","./eco.css","./eco.js","./banner.css","./banner.js","./equipo.css","./equipo.js","./idioma.js","./llegan.js","./letra.js","./letra.css","./comenta.js","./llamada.js","./ideas.js","./ideas.css","./rimas.js","./prim-ondas-v1.js","./avisos.js","./tono.js","./avisos.css","./ventas.js","./ventas.css","./comenta.css","./llamada.css","./strikes.css","./strikes.js","./parecido.js","./guia.css","./guia.js","./detecta.js","./iconos.js","./afina.js","./inclina.js","./manifest.webmanifest","./retofinal.css"];
 const YA=["./icon.svg","./apple-touch-icon.png","./tex-vidriocanto-v3.webp","./tex-arcohoja-v1.webp","./tex-arcohojaluz-v1.webp","./tex-arcopie-v1.webp","./tex-arcopieluz-v1.webp","./tex-arcotumb-v1.webp","./tex-arcotumbluz-v1.webp","./tex-grabacuerpo-v1.webp","./tex-grabaluz-v1.webp","./tex-mesamando-v1.webp","./tex-lentes-v1.webp","./tex-lentelarga-v1.webp","./tex-lentelargaluz-v1.webp","./tex-mesafader-v1.webp","./tex-microfrente-v1.webp","./tex-microluz-v1.webp","./tex-microsombra-v1.webp","./tex-microhalo-v1.webp","./tex-vidriofino-v1.webp","./mp3enc.js","./umami-loader.js","./que-es-lyricist.html","./icon-192.PNG","./icon-512.PNG"];
 const pausa=ms=>new Promise(r=>setTimeout(r,ms));
-async function trae(c,u,veces){if(await c.match(u))return;for(let i=0;;i++){try{const r=await fetch(u,{cache:"no-cache"});if(!r.ok)throw 0;await c.put(u,r);return}catch(e){if(i+1>=veces)throw e;await pausa(700*(i+1)*(i+1))}}}
-async function enTandas(c,us,veces,n){const r=new Array(us.length);let i=0;await Promise.all(Array.from({length:Math.min(n,us.length)},async()=>{while(i<us.length){const j=i++;try{await trae(c,us[j],veces);r[j]={status:"fulfilled"}}catch(e){r[j]={status:"rejected"}}}}));return r}
+async function trae(c,u,veces,ya){if(await c.match(u))return;if(ya){const m=await caches.match(u,{ignoreSearch:true});if(m){await c.put(u,m);return}}for(let i=0;;i++){try{const r=await fetch(u,{cache:"no-cache"});if(!r.ok)throw 0;await c.put(u,r);return}catch(e){if(i+1>=veces)throw e;await pausa(700*(i+1)*(i+1))}}}
+async function enTandas(c,us,veces,n,ya){const r=new Array(us.length);let i=0;await Promise.all(Array.from({length:Math.min(n,us.length)},async()=>{while(i<us.length){const j=i++;try{await trae(c,us[j],veces,ya);r[j]={status:"fulfilled"}}catch(e){r[j]={status:"rejected"}}}}));return r}
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil((async()=>{
   const antes=(await caches.keys()).some(k=>k!==C&&k!==F&&k.indexOf("lyricist-")===0),c=await caches.open(C);
   const r=await enTandas(c,SI,4,6);
   if(antes&&r.some(x=>x.status==="rejected"))throw new Error("incompleta");
-  await enTandas(c,YA,2,4);
+  await enTandas(c,YA,2,4,1);
 })())});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==F&&k.indexOf("lyricist-")===0).map(k=>caches.delete(k)))).then(()=>caches.open(F)).then(c=>Promise.all(["./fonts-v1.css","./fonts-v2.css"].map(u=>c.delete(u)))).catch(()=>{}).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{
