@@ -1,4 +1,4 @@
-const C="lyricist-0.4.0-489";
+const C="lyricist-0.4.0-490";
 const F="lyricist-fijos",FIJO=/\/(fonts-v\d+\.css|tex-[a-z0-9]+-v\d+\.webp|(fcov|fuentes)\/[a-z0-9-]+-v\d+\.woff2)$/;
 const deCopia=new Set();
 const wait=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("t")),ms))]);
