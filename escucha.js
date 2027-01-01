@@ -19,6 +19,7 @@ const X={
  ha:["Todavía no hay mezcla en el mezclador de esta canción.","There is no mix in this song’s mixer yet.","这首歌的调音台里还没有混音。","لا يوجد مزيج بعد في خلاط هذه الأغنية.","Belum ada mix di mixer lagu ini.","Il n’y a pas encore de mix dans le mixeur de cette chanson.","Non c’è ancora un mix nel mixer di questa canzone."],
  no:["Todavía no hay mezcla compartida.","No mix shared yet.","尚未分享混音。","لا يوجد مزيج مشترك بعد.","Belum ada mix yang dibagikan.","Aucun mix partagé pour l’instant.","Nessun mix condiviso ancora."],
  er:["No se pudo. Comprueba la conexión e inténtalo otra vez.","It didn’t work. Check your connection and try again.","未能完成。检查网络后重试。","تعذّر ذلك. تحقّق من الاتصال وحاول مجددًا.","Tidak bisa. Periksa koneksi dan coba lagi.","Impossible. Vérifie ta connexion et réessaie.","Non è riuscito. Controlla la connessione e riprova."],
+ ep:["No se pudo preparar la mezcla de esta canción. Abre Mezclar, comprueba que los bloques suenan e inténtalo otra vez.","The mix for this song could not be prepared. Open Mix, check the blocks play and try again.","无法准备这首歌的混音。打开混音，确认各块能播放后重试。","تعذّر تجهيز مزيج هذه الأغنية. افتح الخلط وتأكد أن المقاطع تعمل ثم حاول مجددًا.","Mix lagu ini tidak bisa disiapkan. Buka Mix, periksa blok berbunyi lalu coba lagi.","Impossible de préparer le mix de cette chanson. Ouvre Mixer, vérifie que les blocs sonnent et réessaie.","Impossibile preparare il mix di questa canzone. Apri Mix, verifica che i blocchi suonino e riprova."],
  pl:["Reproducir la mezcla","Play the mix","播放混音","تشغيل المزيج","Putar mix","Lire le mix","Riproduci il mix"],
  pa:["Pausar la mezcla","Pause the mix","暂停混音","إيقاف المزيج مؤقتًا","Jeda mix","Mettre le mix en pause","Metti in pausa il mix"],
  fe:["Compartida el","Shared on","分享于","تمت مشاركتها في","Dibagikan pada","Partagé le","Condiviso il"],
@@ -390,10 +391,10 @@ async function activaMezcla(s,b){
  if(ocupado)return;ocupado=true;ocupadoDesde=Date.now();if(b){b.disabled=true;b.setAttribute("aria-busy","true")}
  ponProg(s.id,0,"pr");
  try{
-  const blob=await blobMezcla(s,false,0,34);
-  if(!blob){fallaProg(s);msgErr(x(hayEnMezclador?"er":"ha"));if(abierto===s.id)pinta(s);return}
+  let blob=await blobMezcla(s,false,0,34);
   const blobBeat=await blobMezcla(s,true,34,68);
-  if(!blobBeat){fallaProg(s);msgErr(x("er"));if(abierto===s.id)pinta(s);return}
+  if(!blob)blob=blobBeat;
+  if(!blob||!blobBeat){fallaProg(s);msgErr(x(hayEnMezclador?"ep":"ha"));if(abierto===s.id)pinta(s);return}
   if(blob.size>52428800||blobBeat.size>52428800)throw 0;
   const vieja=estado&&estado.path&&estado.path.indexOf(UID+"/")===0?estado.path:"";
   const path=UID+"/pc-mezcla-"+s.id+"-"+Date.now()+".mp3",pathBeat=path.replace(/\.mp3$/,"-beat.mp3");
