@@ -50,8 +50,9 @@ const X={
  gc:["Quién colabora","Who is collaborating","谁在协作","من يتعاون","Siapa yang berkolaborasi","Qui collabore","Chi collabora"],
  gx:["Entendido","Got it","明白了","فهمت","Mengerti","Compris","Capito"]};
 const x=k=>{const l=(typeof S!=="undefined"&&S.lang)|0;return X[k][l>=0&&l<7?l:0]};
-const rpc=async(n,a)=>{const r=await pcCli().rpc(n,a);if(r.error)throw r.error;return r.data};
-let abierto=null,estado=null,au=null,ocupado=false,auPath="",auHora=0,auReintento=false;
+const conLimite=(pr,ms)=>Promise.race([pr,new Promise((_,no)=>setTimeout(()=>no(new Error("limite")),ms))]);
+const rpc=async(n,a)=>{const r=await conLimite(pcCli().rpc(n,a),25000);if(r.error)throw r.error;return r.data};
+let abierto=null,estado=null,au=null,ocupado=false,ocupadoDesde=0,auPath="",auHora=0,auReintento=false;
 let modo="orig",ctx=null,srcN=null,maestro=null,cadena=[],noProc=false,auCors=false,auEnganchado=false,quiereSonar=false,modoToken=0,respaldoEnCurso=false,recreando=false;
 const nombre=(s,u)=>{const m=(s._pc.gente||[]).find(q=>q.uid===u),p=m&&m.p||{};return p.name||(p.handle?"@"+p.handle:"")||"—"};
 const pro=()=>!!(window.esPro&&esPro());
@@ -249,7 +250,7 @@ function pinta(s){
  e.addEventListener("click",ev=>{if(ev.target===e)cierra()});
  e.querySelector('[data-em="x"]').onclick=cierra;
  e.querySelectorAll('[data-em="permiso"]').forEach(b=>b.onclick=async()=>{
-  if(ocupado)return;ocupado=true;b.disabled=true;
+  if(ocupado)return;ocupado=true;ocupadoDesde=Date.now();b.disabled=true;
   const m=(estado.miembros||[]).find(q=>q.user_id===b.dataset.u);
   try{await rpc("pc_mezcla_permiso",{p_id:s.id,p_user:b.dataset.u,p_si:!(m&&m.escucha)});await trae(s);pinta(s)}
   catch(_){msgErr(x("er"));b.disabled=false}
@@ -282,22 +283,26 @@ async function blobMezcla(s){
  const suya=M.sid&&(String(M.sid)===String(s.id)||(s.info&&String(M.sid)===String(s.info.origen)));
  if(actual?!mia:!suya)return null;
  if(M.ex&&M.ex.ph==="ok"&&M.bid&&typeof curId!=="undefined"&&curId&&M.bid!==curId)M.ex={ph:"",b:null};
- if(M.ex&&M.ex.ph==="ok"&&M.ex.b)return M.ex.b;
- if(!(M.ex&&M.ex.ph))A.mzexp();
- for(let i=0;i<240;i++){await new Promise(r=>setTimeout(r,500));
+ for(let intento=0;intento<2;intento++){
   if(M.ex&&M.ex.ph==="ok"&&M.ex.b)return M.ex.b;
-  if(!M.ex||!M.ex.ph)break}
+  if(!(M.ex&&M.ex.ph))A.mzexp();
+  const desde=Date.now();
+  while(Date.now()-desde<40000){await new Promise(r=>setTimeout(r,400));
+   if(M.ex&&M.ex.ph==="ok"&&M.ex.b)return M.ex.b;
+   if(!M.ex||!M.ex.ph)break}
+  if(M.ex&&M.ex.ph==="mix")M.ex={ph:"",b:null};
+ }
  return null;
 }
 async function activaMezcla(s,b){
- if(ocupado)return;ocupado=true;if(b){b.disabled=true;b.setAttribute("aria-busy","true")}
+ if(ocupado)return;ocupado=true;ocupadoDesde=Date.now();if(b){b.disabled=true;b.setAttribute("aria-busy","true")}
  try{
   const blob=await blobMezcla(s);
   if(!blob){msgErr(x("ha"));return}
   if(blob.size>52428800)throw 0;
   const vieja=estado&&estado.path&&estado.path.indexOf(UID+"/")===0?estado.path:"";
   const path=UID+"/pc-mezcla-"+s.id+"-"+Date.now()+".mp3";
-  const up=await pcCli().storage.from("audios").upload(path,blob,{contentType:"audio/mpeg",upsert:false});
+  const up=await conLimite(pcCli().storage.from("audios").upload(path,blob,{contentType:"audio/mpeg",upsert:false}),90000);
   if(up.error)throw up.error;
   try{await rpc("pc_mezcla_poner",{p_id:s.id,p_path:path,p_size:blob.size})}
   catch(err){await pcCli().storage.from("audios").remove([path]).catch(()=>{});throw err}
@@ -315,7 +320,7 @@ async function activaMezcla(s,b){
  finally{ocupado=false;if(b&&b.isConnected){b.disabled=false;b.removeAttribute("aria-busy")}}
 }
 async function desactivaMezcla(s,b){
- if(ocupado)return;ocupado=true;if(b){b.disabled=true;b.setAttribute("aria-busy","true")}
+ if(ocupado)return;ocupado=true;ocupadoDesde=Date.now();if(b){b.disabled=true;b.setAttribute("aria-busy","true")}
  try{const vieja=await rpc("pc_mezcla_quitar",{p_id:s.id});
   if(vieja&&vieja.indexOf(UID+"/")===0)await pcCli().storage.from("audios").remove([vieja]).catch(()=>{});
   paraAudio();await trae(s);msgOk(x("ed"));if(abierto===s.id)pinta(s)}
@@ -559,6 +564,10 @@ if(typeof plan0==="function"&&!window.__emPlan){window.__emPlan=1;window.planPon
 const raiz=document.getElementById("app")||document.body;
 if(raiz&&window.MutationObserver)new MutationObserver(()=>{pintaBarra();revisaGuia()}).observe(raiz,{childList:true,subtree:true});
 setTimeout(()=>{pintaBarra();revisaGuia()},0);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){ultimaCancion="";setTimeout(()=>{pintaBarra();revisaGuia()},300)}});
+function revisaOcupado(){if(ocupado&&ocupadoDesde&&Date.now()-ocupadoDesde>75000){ocupado=false;document.querySelectorAll(".emact,[data-em=\"permiso\"]").forEach(b=>{b.disabled=false;b.removeAttribute("aria-busy")})}}
+function alVolver(){ultimaCancion="";revisaOcupado();cierraMenu();setTimeout(()=>{pintaBarra();revisaGuia();posicionaGuia()},300)}
+document.addEventListener("visibilitychange",()=>{if(document.hidden){cierraMenu()}else alVolver()});
+addEventListener("pageshow",alVolver);
+if(window.visualViewport){visualViewport.addEventListener("resize",()=>{cierraMenu();posicionaGuia()});visualViewport.addEventListener("scroll",posicionaGuia)}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(guiaEl)cierraGuia();else if(menuEl)cierraMenu();else if(abierto)cierra()}});
 })();
