@@ -60,6 +60,12 @@ const svg=d=>`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColo
 const CAM=svg('<rect x="3" y="6.500" width="12.500" height="11" rx="2.500"/><path d="M15.500 10.800l5-2.800v8l-5-2.800z"/>'),CNO=svg('<path d="M8.500 6.500H13a2.500 2.500 0 0 1 2.500 2.500v1.800l5-2.800v8l-2-1.100M14.500 16.800a2.500 2.500 0 0 1-1.500.7H5.500A2.500 2.500 0 0 1 3 15V9a2.500 2.500 0 0 1 1.800-2.400M4 4l16 16"/>'),
  GIR=svg('<path d="M4 11a8 8 0 0 1 14-4.500L20 8.500M20 4v4.500h-4.500M20 13a8 8 0 0 1-14 4.500L4 15.500M4 20v-4.500h4.500"/>'),GRA=svg('<path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/>');
 const puede=()=>!!(window.RTCPeerConnection&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+const yoDe=s=>s&&s._pc&&(s._pc.gente||[]).find(m=>m.uid===UID);
+const esLee=s=>{const m=yoDe(s);return !!(m&&m.per==="lee")};
+const leePuede=s=>{const m=yoDe(s);return !!(m&&m.per==="lee"&&m.estado==="active"&&m.acuerdo&&m.escucha===true)};
+const puedeEntrar=s=>!!s&&!!s._pc&&(pcCom(s)||leePuede(s));
+const vivoAcepta=(de,uid,seq,ultimo)=>!!de&&de===uid&&typeof seq==="number"&&seq>(ultimo||0);
+window.ll552={leePuede,vivoAcepta};
 const hms=t=>{t=Math.max(0,Math.floor(t/1000));const h=Math.floor(t/3600),m=Math.floor(t/60)%60,s=String(t%60).padStart(2,"0");return h?h+":"+String(m).padStart(2,"0")+":"+s:m+":"+s};
 const nuevoSid=()=>[...crypto.getRandomValues(new Uint8Array(10))].map(b=>b.toString(16).padStart(2,"0")).join("");
 const rpc=async(n,a)=>{const r=await pcCli().rpc(n,a);if(r.error)throw r.error;return r.data};
@@ -100,7 +106,9 @@ function suelta(p){if(!K||K.P.get(p.sid)!==p)return;K.P.delete(p.sid);clearTimeo
  const k=K;if(k.dir&&p.ya&&!k.P.size)setTimeout(()=>{if(K===k&&!k.P.size)cuelga("aca")},1200)}
 
 async function sigue(){const k=K;if(!k||k.lat)return k&&k.lat;const t=performance.now();
- return k.lat=(async()=>{try{const L0=await rpc(k.dir?"ll_sigue":"pc_llamada_sigue",{p_id:k.id,p_sid:k.sid});if(K!==k)return;if(!Array.isArray(L0))return;
+ return k.lat=(async()=>{try{const R=await rpc(k.dir?"ll_sigue":"pc_llamada_sigue",{p_id:k.id,p_sid:k.sid});if(K!==k)return;
+   const L0=Array.isArray(R)?R:(R&&Array.isArray(R.gente)?R.gente:null);if(!L0)return;
+   if(R&&!Array.isArray(R)&&R.de)k.de=R.de;
    if(!L0.length){const v=k.dir?null:await rpc("pc_llamada",{p_id:k.id}).catch(()=>null);if(K===k)cuelga(v&&v.gente&&v.gente.includes(UID)?"otr":"aca",true);return}
    k.ros=new Map(L0.map(g=>[g.s,g.u]));gente().forEach(p=>{if(p.t<t&&!k.ros.has(p.sid))suelta(p)})}catch(e){}finally{k.lat=null}})()}
 async function conocida(sid,u){if(K.ros.get(sid)===u)return true;const k=K,n=performance.now();if(k.lat)await k.lat;else if(n-(k.pre||-1e9)>1500){k.pre=n;await sigue()}else{await new Promise(r=>setTimeout(r,1500));await sigue()}return K===k&&K.ros.get(sid)===u}
@@ -109,7 +117,7 @@ async function llega(m){if(K&&K.dir&&m&&m.k==="no"){const n=K.dir._pc.gente.find
  if(!K||!m||m.de===K.sid||typeof m.de!=="string"||m.a&&m.a!==K.sid)return;const k=K;
  if(!(await conocida(m.de,m.u))||K!==k)return;
  if(k.dir&&!k.dir._pc.gente.some(g=>g.uid===m.u&&g.p.handle)){await conoce(k);if(K!==k)return}
- if(m.k==="hola"||m.k==="aqui"){const nueva=!K.P.has(m.de),p=persona(m.de,m.u);if(m.k==="hola"){manda("aqui",{},m.de);if(K.pi&&K.pi.mia)pistaDi(m.de)}estado(m.de);if(propone(p)&&(nueva||!unida(p)&&m.k==="hola"))ofrece(p,!nueva);if(K.li)manda("linea",K.li,m.de);pinta();return}
+ if(m.k==="hola"||m.k==="aqui"){const nueva=!K.P.has(m.de),p=persona(m.de,m.u);if(m.k==="hola"){manda("aqui",{},m.de);if(K.pi&&K.pi.mia)pistaDi(m.de);mezclaDi(m.de)}estado(m.de);if(propone(p)&&(nueva||!unida(p)&&m.k==="hola"))ofrece(p,!nueva);if(K.li)manda("linea",K.li,m.de);pinta();return}
  if(m.k==="adios"){const p=K.P.get(m.de);if(p)suelta(p);K.ros.delete(m.de);return}
  const p=K.P.get(m.de)||persona(m.de,m.u);
  if(m.k==="sdp"&&m.d){(p.pas=(p.pas||Promise.resolve()).then(async()=>{try{
@@ -122,7 +130,9 @@ async function llega(m){if(K&&K.dir&&m&&m.k==="no"){const n=K.dir._pc.gente.find
  if(m.k==="estado"){p.mudo=!!m.mudo;p.graba=!!m.graba;p.cam=!!m.cam;pinta();ventana();return}
  if(m.k==="linea"){p.li=typeof m.h==="string"&&m.i>=0?{h:m.h,i:+m.i,v:String(m.v||"").slice(0,120)}:null;verso();return}
  if(m.k==="cambio"){if(K.dir)return;clearTimeout(K.tm);K.tm=setTimeout(()=>PC.mira(),120);return}
- if(m.k==="pista")pistaLlega(p,m)}
+ if(m.k==="pista")pistaLlega(p,m);
+ if(m.k==="mezcla"){if(K.dir||!vivoAcepta(K.de,m.u,m.seq,K.mseq))return;K.mseq=m.seq;const s2=can();if(s2&&window.escVivoAplica)escVivoAplica(s2,m).catch(()=>{});return}
+ if(m.k==="mezcla-pide"){if(!K.dir&&K.de===UID)mezclaDi(m.de,true);return}}
 
 const deDir=()=>({id:"",title:"",_pc:{status:"active",yo:"o",gente:[{uid:UID,letra:"o",estado:"active",p:S.artist||{}}]}});
 const ponGente=(d,L0)=>(L0||[]).forEach(g=>{if(!g||g.u===UID)return;const p={name:g.name||"",handle:g.handle||"",photo:g.photo||"",account_type:g.account_type},v=d._pc.gente.find(q=>q.uid===g.u);if(v){v.p=p;if(g.e!=="fuera")v.fuera=0;return}d._pc.gente.push({uid:g.u,estado:"active",p,letra:"gabcdefhijklmnpq"[d._pc.gente.length-1]||"q"})});
@@ -130,12 +140,12 @@ async function conoce(k){if(k.cn)return k.cn;return k.cn=rpc("ll_personas",{p_id
 async function entra(id,o){
  if(K&&K.id===id&&id||A._ll)return;const s=o?null:PC.get(id);if(!s&&!o)return;if(!puede()){msgErr(micTx("api"));return}
  if(K)cuelga();A._ll=1;
- const k=K={id,sid:nuevoSid(),P:new Map(),ros:new Map(),ice:[],ini:Date.now(),est:"con",dir:o?deDir():null};if(o&&o.p)ponGente(k.dir,[o.p]);window.LLON=true;pinta();
- try{audSes("play-and-record");
-  try{await ponMic()}catch(e){if(K===k){cuelga(null,true);msgErr(micTx(await micWhy(e,900)))}return}
+ const k=K={id,sid:nuevoSid(),P:new Map(),ros:new Map(),ice:[],ini:Date.now(),est:"con",dir:o?deDir():null,mudo:!o&&esLee(s),lee:!o&&esLee(s),mseq:0,mseqDi:0};if(o&&o.p)ponGente(k.dir,[o.p]);window.LLON=true;pinta();
+ try{audSes(k.lee?"playback":"play-and-record");
+  if(!k.lee)try{await ponMic()}catch(e){if(K===k){cuelga(null,true);msgErr(micTx(await micWhy(e,900)))}return}
   if(K!==k)return;
   const r=await(o?o.a?rpc("ll_llama",{p_user:o.a,p_sid:k.sid}):rpc("ll_entrar",{p_id:id,p_sid:k.sid}):rpc("pc_llamada_entrar",{p_id:id,p_sid:k.sid}));if(o){id=k.id=k.dir.id=r.id;ponGente(k.dir,r.personas);if(o.a)try{window.pushPing&&pushPing(o.a,"ll_call",null,r.id)}catch(e){}}k.dentro=1;if(K!==k){rpc(o?"ll_salir":"pc_llamada_salir",{p_id:id,p_sid:k.sid}).catch(()=>{});return}
-  k.ros=new Map(r.gente.map(g=>[g.s,g.u]));if(r.nueva)try{window.pushPing&&pushPing(null,"pc")}catch(e){}
+  k.de=r.de||null;k.ros=new Map(r.gente.map(g=>[g.s,g.u]));if(r.nueva)try{window.pushPing&&pushPing(null,"pc")}catch(e){}
   k.ice=await redes();if(K!==k)return;
   const q=await pcCli().auth.getSession(),tk=q&&q.data&&q.data.session&&q.data.session.access_token;if(K!==k)return;if(tk&&pcCli().realtime)pcCli().realtime.setAuth(tk);
   k.ch=pcCli().channel("llamada:"+id,{config:{private:true,broadcast:{self:false,ack:false}}});
@@ -177,9 +187,10 @@ function arrastra(e){let o=null,ux=0,uy=0,gx=0,gy=0,raf=0;const c=e.firstChild,g
 addEventListener("resize",()=>{const e=document.getElementById("llw");e&&coloca(e)});
 
 async function despierta(){const k=K;if(!k||!navigator.wakeLock||document.hidden)return;try{const w=await navigator.wakeLock.request("screen");if(K===k)k.wl=w;else w.release()}catch(e){}}
-document.addEventListener("visibilitychange",()=>{if(!K||document.hidden)return;despierta();sigue();gente().forEach(p=>{p.au.play().catch(()=>{});if(!unida(p))otraVez(p)});const t=K.mic&&K.mic.getAudioTracks()[0];if(!K.graba&&(!t||t.readyState==="ended"))ponMic().catch(()=>{})});
+document.addEventListener("visibilitychange",()=>{if(!K||document.hidden)return;despierta();sigue();if(K.de===UID)mezclaDi();else if(window.llMezclaPide)llMezclaPide();gente().forEach(p=>{p.au.play().catch(()=>{});if(!unida(p))otraVez(p)});const t=K.mic&&K.mic.getAudioTracks()[0];if(!K.graba&&(!t||t.readyState==="ended"))ponMic().catch(()=>{})});
 document.addEventListener("pointerup",()=>{if(!K||!K.toca)return;K.toca=0;gente().forEach(p=>p.au.play().catch(()=>{K&&(K.toca=1)}))},true);
 addEventListener("pagehide",()=>{if(K)cuelga()});
+addEventListener("pageshow",()=>{if(!K||K.dir)return;sigue();if(K.de===UID)mezclaDi();else if(window.llMezclaPide)llMezclaPide()});
 
 const mic0=window.micStream;
 if(mic0)window.micStream=async function(){const k=K;if(!k)return mic0.apply(this,arguments);
@@ -207,6 +218,15 @@ const rp0=window.pcRpc;window.pcRpc=async function(n){const r=await rp0.apply(th
 
 const enC=()=>K&&pcAudio&&pcAudioId===K.id;
 function pistaDi(a){if(!enC())return;manda("pista",{p:!pcAudio.paused,t:pcAudio.currentTime,r:pcAudioPath},a)}
+function mezclaDi(a,forzar){
+ if(!K||K.dir||K.de!==UID)return;
+ const s=can();if(!s||!window.escVivoEstado)return;
+ const e=escVivoEstado(s);if(!e)return;
+ K.mseqDi=(K.mseqDi||0)+1;
+ manda("mezcla",Object.assign({},e,{seq:K.mseqDi,forzar:!!forzar}),a);
+}
+window.llMezclaDi=()=>mezclaDi();
+window.llMezclaPide=()=>{if(K&&!K.dir&&K.de&&K.de!==UID)manda("mezcla-pide",{})};
 const pe0=window.pcEnsure;window.pcEnsure=async function(){const a=await pe0.apply(this,arguments);if(a&&!a._ll){a._ll=1;["play","pause","seeked"].forEach(e=>a.addEventListener(e,()=>{if(!K||a!==pcAudio||pcAudioId!==K.id||performance.now()<(K.rem||0))return;K.pi={mia:!a.paused};clearTimeout(K.tp);K.tp=setTimeout(()=>pistaDi(),60)}))}return a};
 async function pistaLlega(p,m){const k=K,s=can(),t0=performance.now();if(!s||!s._pc.track_path||m.r!==s._pc.track_path||typeof m.t!=="number"||!isFinite(m.t))return;K.pi={mia:false};
  if(!m.p){if(enC()&&!pcAudio.paused){K.rem=performance.now()+700;pcAudio.pause()}return}
@@ -224,12 +244,12 @@ const cara=(s,u,c,sid)=>{const p=quien(s,u);return`<i class="llc${c||""}"${sid?`
 const caras=s=>{const G=gente(),v=G.slice(0,G.length>3?2:3);return`<span class="llcs">${v.length?v.map(p=>cara(s,p.u,p.mudo?" mu":"",p.sid)).join(""):cara(s,(pcOtros(s)[0]||{}).uid," es")}${G.length>v.length?`<em>+${G.length-v.length}</em>`:""}</span>`};
 const texto=s=>{const G=gente(),g=G.find(p=>p.graba);if(K.graba)return x("gra");if(g)return x("gr2",pcNm(quien(s,g.u)));if(K.est!=="ok")return x("con");if(!G.length)return x("esp");if(!G.some(unida))return x(G.some(p=>p.ya)?"sin":"con");return hms(Date.now()-K.t0)};
 const nombres=s=>{const G=gente();return G.length?pcLista(G.map(p=>pcNm(quien(s,p.u)))):pcNoms(s)};
-const falta=s=>(s._pc.gente||[]).filter(m=>m.uid&&m.uid!==UID&&m.estado==="active"&&(m.p||{}).account_type==="listener"&&pcPm(m)!=="lee"&&!gente().some(p=>p.u===m.uid));
-const botones=(s,f)=>`${s===K.dir&&K.listo&&gente().length&&gente().length<6?`<button class="ib" data-a="llmas" aria-label="${esc(x("mas"))}">${ic("plus")}</button>`:""}${!f&&K.listo&&falta(s)[0]&&!(K.inv||{})[falta(s)[0].uid]?`<button class="ib" data-a="llinv" data-v="${falta(s)[0].uid}" aria-label="${esc(x("inv",pcNm(falta(s)[0].p)))}">${ic("plus")}</button>`:""}${!f&&s._pc.track_path?`<span class="llp" data-pcplayer="${s.id}"><button class="ib" data-a="pcxtrack" data-id="${s.id}" data-path="${esc(s._pc.track_path)}" aria-label="${pct("trackPlay")}">${ic("play")}</button></span>`:""}<button class="ib llm${K.mudo?" no":""}" data-a="llmudo" aria-pressed="${!!K.mudo}" aria-label="${esc(x(K.mudo?"mn":"mu"))}">${K.mudo?MNO:MIC}</button><button class="ib llc0${K.cam?" on":""}" data-a="llcam" aria-pressed="${!!K.cam}" aria-label="${esc(x(K.cam?"can":"cam"))}">${K.cam?CAM:CNO}</button><button class="ib llf" data-a="llfin" aria-label="${esc(x("fin"))}">${FIN}</button>`;
+const falta=s=>(s._pc.gente||[]).filter(m=>m.uid&&m.uid!==UID&&m.estado==="active"&&!gente().some(p=>p.u===m.uid)&&(((m.p||{}).account_type==="listener"&&pcPm(m)!=="lee")||(m.per==="lee"&&m.acuerdo&&m.escucha===true)));
+const botones=(s,f)=>`${s===K.dir&&K.listo&&gente().length&&gente().length<6?`<button class="ib" data-a="llmas" aria-label="${esc(x("mas"))}">${ic("plus")}</button>`:""}${!f&&K.listo&&falta(s)[0]&&!(K.inv||{})[falta(s)[0].uid]?`<button class="ib" data-a="llinv" data-v="${falta(s)[0].uid}" aria-label="${esc(x("inv",pcNm(falta(s)[0].p)))}">${ic("plus")}</button>`:""}${!f&&s._pc.track_path?`<span class="llp" data-pcplayer="${s.id}"><button class="ib" data-a="pcxtrack" data-id="${s.id}" data-path="${esc(s._pc.track_path)}" aria-label="${pct("trackPlay")}">${ic("play")}</button></span>`:""}${K.lee?"":`<button class="ib llm${K.mudo?" no":""}" data-a="llmudo" aria-pressed="${!!K.mudo}" aria-label="${esc(x(K.mudo?"mn":"mu"))}">${K.mudo?MNO:MIC}</button><button class="ib llc0${K.cam?" on":""}" data-a="llcam" aria-pressed="${!!K.cam}" aria-label="${esc(x(K.cam?"can":"cam"))}">${K.cam?CAM:CNO}</button>`}<button class="ib llf" data-a="llfin" aria-label="${esc(x("fin"))}">${FIN}</button>`;
 const bar0=window.pcBar;
 window.pcBar=s=>{
  if(K&&K.id===s.id)return`<div class="pcbar llb">${caras(s)}<span class="sm1"><b dir="auto">${esc(nombres(s))}</b><span class="mut llt" role="status">${esc(texto(s))}</span><span data-pcsv="${s.id}" hidden></span></span><span class="llac">${botones(s)}</span></div>`;
- const h=bar0(s);if(!puede()||s._pc.status!=="active"||!pcCom(s))return h;const v=VIVA[s.id];
+ const h=bar0(s);if(!puede()||s._pc.status!=="active"||!puedeEntrar(s))return h;const v=VIVA[s.id];
  if(v){const o=v.gente.filter(u=>u!==UID),n=o.length?pcLista(o.map(u=>pcNm(quien(s,u)))):x("yo");return`<div class="pcbar llb lle"><span class="llcs">${(o.length?o:[UID]).slice(0,3).map(u=>cara(s,u,"")).join("")}</span><span class="sm1"><b dir="auto">${esc(n)}</b><span class="mut" dir="auto">${esc(x("te",n).replace(n,"").trim().replace(/^./,c=>c.toUpperCase()))}</span><span data-pcsv="${s.id}" hidden></span></span><span class="llac"><button class="pill sm pri2" data-a="llama" data-id="${s.id}">${TEL}${esc(x("en"))}</button></span></div>`}
  return window.esPro&&esPro()&&!LST()&&pcOtros(s).some(m=>m.estado==="active")?h.replace('<span class="pcacts">',()=>`<button class="ib llt0" data-a="llama" data-id="${s.id}" aria-label="${esc(x("ll"))}">${TEL}</button><span class="pcacts">`).replace(/<button class="pill sm" data-a="pcxprop"( data-id="[^"]*")>(<svg[\s\S]*?<\/svg>)[^<]*<\/button>/,(q,a,b)=>`<button class="ib llt0" data-a="pcxprop"${a} aria-label="${esc(pct("propPub"))}">${b}</button>`):h};
 function pinta(){const s=V.name==="song"&&V.id&&PC.get(V.id),y=document.querySelector(".bt>.pcbar");
@@ -248,12 +268,12 @@ function tic(){if(!K)return;const s=can();if(!s){cuelga("aca");return}if(documen
  if(K.an&&!K.mudo&&!K.graba){D=D||new Uint8Array(512);K.an.getByteTimeDomainData(D);let m=0;for(const v of D)m=Math.max(m,Math.abs(v-128));if(m>6)K.ha=performance.now()}
  document.querySelectorAll(".llm").forEach(b=>b.classList.toggle("ha",!K.mudo&&!K.graba&&performance.now()-(K.ha||0)<450));
  if(enC()&&!pcAudio.paused){const o=gente().some(p=>performance.now()-(p.ha||0)<900)||performance.now()-(K.ha||0)<900,v=pcAudio.volume,q=o?.35:1;if(Math.abs(v-q)>.02)pcAudio.volume=Math.max(0,Math.min(1,v+Math.sign(q-v)*Math.min(.16,Math.abs(q-v))))}
- if(++seg%6===0){const v=texto(s);document.querySelectorAll(".llt").forEach(e=>{if(e.textContent!==v)e.textContent=v});if(!enSitio()!==!!document.getElementById("lls"))pinta();situa();if(seg%30===0&&K.pi&&K.pi.mia)pistaDi()}}
-async function mira(s){if(!s||!s._pc||s._pc.status!=="active"||!pcCom(s)||!puede()||K&&K.id===s.id)return;try{const v=await rpc("pc_llamada",{p_id:s.id});if(v&&v.gente)VIVA[s.id]=v;else delete VIVA[s.id];clearTimeout(mira.t);if(v&&v.gente)mira.t=setTimeout(()=>{if(V.name==="song"&&V.id===s.id)mira(s)},20000);if(V.name==="song"&&V.id===s.id)pinta()}catch(e){}}
+ if(++seg%6===0){const v=texto(s);document.querySelectorAll(".llt").forEach(e=>{if(e.textContent!==v)e.textContent=v});if(!enSitio()!==!!document.getElementById("lls"))pinta();situa();if(seg%30===0&&K.pi&&K.pi.mia)pistaDi();if(seg%30===0)mezclaDi()}}
+async function mira(s){if(!s||!s._pc||s._pc.status!=="active"||!puedeEntrar(s)||!puede()||K&&K.id===s.id)return;try{const v=await rpc("pc_llamada",{p_id:s.id});if(v&&v.gente)VIVA[s.id]=v;else delete VIVA[s.id];clearTimeout(mira.t);if(v&&v.gente)mira.t=setTimeout(()=>{if(V.name==="song"&&V.id===s.id)mira(s)},20000);if(V.name==="song"&&V.id===s.id)pinta()}catch(e){}}
 const cm0=window.comMira;window.comMira=function(s,at){if(s&&s._llat!==at){s._llat=at;mira(s)}return cm0&&cm0.apply(this,arguments)};
 let ab="";const re0=window.render;window.render=function(){const r=re0.apply(this,arguments);const s=V.name==="song"&&V.id&&PC.get(V.id),k=s?s.id:"";if(k!==ab){ab=k;if(s)mira(s)}if(K){tira();linea();setTimeout(situa,90);setTimeout(situa,450);requestAnimationFrame(()=>{try{verso()}catch(e){}})}return r};
 Object.assign(A,{llama:id=>entra(id),llfin:()=>cuelga(),
- llmudo:()=>{if(!K)return;K.mudo=!K.mudo;const t=K.mic&&K.mic.getAudioTracks()[0];if(t)t.enabled=!K.mudo;estado();pinta()},
+ llmudo:()=>{if(!K||K.lee)return;K.mudo=!K.mudo;const t=K.mic&&K.mic.getAudioTracks()[0];if(t)t.enabled=!K.mudo;estado();pinta()},
  llcam:()=>camara(!(K&&K.cam)),llgira:()=>camara(true,K&&K.fc==="user"?"environment":"user"),llgran:()=>{W.g=!W.g;ventana();caudal();estado()},
  llinv:async(id,u)=>{const k=K,s=can();if(!k||!s||(k.inv||{})[u])return;(k.inv=k.inv||{})[u]=1;pinta();try{await rpc("pc_llamada_invitar",{p_id:k.id,p_user:u});try{window.pushPing&&pushPing(null,"pc")}catch(e){}msgOk(x("ivd",pcNm(quien(s,u))));pinta()}catch(e){delete k.inv[u];pinta();msgErr(pcErr(e))}},
  llir:()=>{const s=can();if(!s)return;if(K.dir){const m=pcOtros(s)[0];if(m&&m.p.handle&&window.lyricOpenPub)lyricOpenPub(m.p.handle,false);return}V.modal=false;modal();openSong(s.id)}});

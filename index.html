@@ -2603,12 +2603,12 @@ async function r2Put(area,path,blob){
   const r=await conTope(d.url,{method:"PUT",headers:{"Content-Type":(blob.type||"audio/mpeg").split(";")[0]},body:blob},6e4);
   if(!r.ok)throw new Error("r2put");
 }
-async function r2GetUrl(area,path,preferPlay){
-  const d=await r2Call({action:"sign-get",area,path,preferPlay:!!preferPlay});
+async function r2GetUrl(area,path,preferPlay,uso){
+  const d=await r2Call({action:"sign-get",area,path,preferPlay:!!preferPlay,uso:uso||"escuchar"});
   return d.url;
 }
-async function r2Download(area,path,preferPlay){
-  const url=await r2GetUrl(area,path,preferPlay);
+async function r2Download(area,path,preferPlay,uso){
+  const url=await r2GetUrl(area,path,preferPlay,uso);
   const r=await fetch(url);if(!r.ok)throw new Error("r2get");
   return r;
 }
@@ -7385,7 +7385,7 @@ lock:'<rect x="5.5" y="10.5" width="13" height="9.5" rx="2.2"/><path d="M8.5 10.
     try{if(document.getElementById("expv")&&window._expRefresh)window._expRefresh()}catch(e){}
   }catch(e){}
 }
-async function blkDo(uid,name,handle){const me=await blkSession();if(!me)return"nosession";try{const c=cli();const{error}=await c.from("user_blocks").insert({blocker:me,blocked:uid,blocked_name:(name||"").slice(0,80),blocked_handle:(handle||"").slice(0,40)});if(error&&error.code!=="23505")throw error;BLK.add(uid);BLKOWN.set(uid,{blocked:uid,blocked_name:name,blocked_handle:handle});blkApplyUI(uid,handle,true);toast(px("blkDone"));return true}catch(e){toast(px("blkFail"));return false}} async function blkUndo(uid){const me=await blkSession();if(!me)return"nosession";const h=(BLKOWN.get(uid)||{}).blocked_handle||"";try{const c=cli();const{error}=await c.from("user_blocks").delete().eq("blocker",me).eq("blocked",uid);if(error)throw error;BLK.delete(uid);BLKOWN.delete(uid);blkApplyUI(uid,h,false);toast(px("unblkDone"));return true}catch(e){toast(px("blkFail"));return false}} async function blkOpenList(){if(document.getElementById("blkv"))return;try{sqStage("__p")}catch(e){}const el=document.createElement("div");el.id="blkv";el.className="ovc";el.innerHTML=`<div class="ovh"><b>${t("blkList")}</b><button class="ib sm" id="blkx" aria-label="${px("close")}">${icn("x")}</button></div><p class="mut">${t("blkNote")}</p><div id="blkl"><p class="mut">${px("loading")}</p></div>`;document.body.appendChild(el);el.classList.add("in");const close=()=>{el.classList.remove("in");setTimeout(()=>el.remove(),500)};el.querySelector("#blkx").onclick=close;const box=el.querySelector("#blkl");const draw=()=>{const L=[...BLKOWN.values()];box.innerHTML=L.length?L.map(x=>`<div class="row" style="justify-content:space-between;align-items:center;padding:8px 0"><span class="sm1"><b>${E(x.blocked_name||x.blocked_handle||"")}</b>${x.blocked_handle?`<span class="mut"> @${E(x.blocked_handle)}</span>`:""}</span><button class="pill" data-un="${E(x.blocked)}">${t("blkUn")}</button></div>`).join(""):`<p class="mut">${t("blkNone")}</p>`;box.querySelectorAll("[data-un]").forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await blkUndo(b.dataset.un);if(r===true)draw();else b.disabled=false})};if(blkP||BLKOWN.size)draw();await blkEnsure(true);draw()} try{Object.assign(A,{blklist:()=>blkOpenList()})}catch(e){}
+async function blkDo(uid,name,handle){const me=await blkSession();if(!me)return"nosession";try{const c=cli();const{error}=await c.from("user_blocks").insert({blocker:me,blocked:uid,blocked_name:(name||"").slice(0,80),blocked_handle:(handle||"").slice(0,40)});if(error&&error.code!=="23505")throw error;BLK.add(uid);BLKOWN.set(uid,{blocked:uid,blocked_name:name,blocked_handle:handle});try{if(pcAudio){pcAudio.pause();pcPosSave();pcPlayerPaint()}}catch(e){}try{window.escParar&&escParar()}catch(e){}try{window.llamada&&llamada.k&&llamada.cuelga()}catch(e){}blkApplyUI(uid,handle,true);toast(px("blkDone"));return true}catch(e){toast(px("blkFail"));return false}} async function blkUndo(uid){const me=await blkSession();if(!me)return"nosession";const h=(BLKOWN.get(uid)||{}).blocked_handle||"";try{const c=cli();const{error}=await c.from("user_blocks").delete().eq("blocker",me).eq("blocked",uid);if(error)throw error;BLK.delete(uid);BLKOWN.delete(uid);blkApplyUI(uid,h,false);toast(px("unblkDone"));return true}catch(e){toast(px("blkFail"));return false}} async function blkOpenList(){if(document.getElementById("blkv"))return;try{sqStage("__p")}catch(e){}const el=document.createElement("div");el.id="blkv";el.className="ovc";el.innerHTML=`<div class="ovh"><b>${t("blkList")}</b><button class="ib sm" id="blkx" aria-label="${px("close")}">${icn("x")}</button></div><p class="mut">${t("blkNote")}</p><div id="blkl"><p class="mut">${px("loading")}</p></div>`;document.body.appendChild(el);el.classList.add("in");const close=()=>{el.classList.remove("in");setTimeout(()=>el.remove(),500)};el.querySelector("#blkx").onclick=close;const box=el.querySelector("#blkl");const draw=()=>{const L=[...BLKOWN.values()];box.innerHTML=L.length?L.map(x=>`<div class="row" style="justify-content:space-between;align-items:center;padding:8px 0"><span class="sm1"><b>${E(x.blocked_name||x.blocked_handle||"")}</b>${x.blocked_handle?`<span class="mut"> @${E(x.blocked_handle)}</span>`:""}</span><button class="pill" data-un="${E(x.blocked)}">${t("blkUn")}</button></div>`).join(""):`<p class="mut">${t("blkNone")}</p>`;box.querySelectorAll("[data-un]").forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await blkUndo(b.dataset.un);if(r===true)draw();else b.disabled=false})};if(blkP||BLKOWN.size)draw();await blkEnsure(true);draw()} try{Object.assign(A,{blklist:()=>blkOpenList()})}catch(e){}
 
 const HK=()=>"lyricist-pubh:"+(typeof UID!=="undefined"&&UID?UID:"");
 const hget=()=>{try{return localStorage.getItem(HK())}catch(e){return null}};
@@ -8282,7 +8282,7 @@ const head=`<div class="card pfh hc pubhd" style="--rc:${col}"><span class="cbw 
   <span class="avw duo dp" style="--rc:${col}"><i class="rgl gw"><b class="ra"></b>${rb}</i><i class="rgl"><b class="ra"></b>${rb}</i><span class="av big" style="--rc:${col}">${avIn(ph,p.name||p.handle,icn("user"))}</span>${mo?`<i class="mbd mbig pubmood" style="--rc:${col}" role="img" aria-label="${E(t("m_"+mo[0]))}">${mji(mo[0])}</i>`:""}</span>
   <b class="pfn">${E(p.name||p.handle)}</b>${rolFija(p)}<div class="pfm${(p.handle+(p.genre||"")+(mo?t("m_"+mo[0]):"")).length>30?" pfl":""}"><span>&lrm;@${E(p.handle)}</span>${p.account_type==="listener"?`<span class="lstbd">${t("lstBadge")}</span>`:""}${p.genre?`<span>${E(p.genre)}</span>`:""}${mo?`<span>${E(t("m_"+mo[0]))}</span>`:""}</div>
   ${p.tagline?`<p class="pubtag">${E(p.tagline)}</p>`:""}
-  ${(p.open_collab||p.city||p.wlang)?`<div class="pbdg">${p.open_collab?`<span class="pbd on" style="--rc:${col}"><i></i>${px2("opencol")}</span>`:""}${p.city?`<span class="pbd">${icn("pin")}${E(p.city)}</span>`:""}${p.wlang?`<span class="pbd">${icn("globe")}${E(p.wlang)}</span>`:""}</div>`:""}
+  ${(p.open_collab||p.city||p.wlang)?`<div class="pbdg">${p.open_collab?`<span class="pbd on" style="--rc:${col}"><i></i>${px2("opencol")}</span>${p.user_id&&p.user_id!==UID&&!GUEST&&!LST()?`<button class="pill sm" data-a="pcxinvperfil" data-id="${E(p.user_id)}" data-h="${E(p.handle||"")}" data-n="${E(p.name||"")}" data-t="${E(p.account_type||"")}">${icn("send")}${pct("invite")}</button>`:""}`:""}${p.city?`<span class="pbd">${icn("pin")}${E(p.city)}</span>`:""}${p.wlang?`<span class="pbd">${icn("globe")}${E(p.wlang)}</span>`:""}</div>`:""}
   ${p.writing?`<p class="pwr"><span class="mut">${px2("writing")}</span> ${E(p.writing)}</p>`:""}
   ${(Array.isArray(p.influences)&&p.influences.length)?`<div class="pinf"><span class="mut">${px2("infl")}</span>${p.influences.slice(0,4).map(x=>`<span class="pill xs">${E(String(x).slice(0,40))}</span>`).join("")}</div>`:""}
   ${(typeof UID!=="undefined"&&UID===p.user_id)?"":`<button class="pill pubfol" id="pubfol"></button><span class="mut" id="pubfolm" aria-live="polite" style="font-size:.8rem"></span>`}
@@ -11827,12 +11827,12 @@ gone:["Esta colaboración ya no está disponible","This collaboration is no long
 errListener:["Con una cuenta de oyente se puede leer y comentar, pero no escribir","Listener accounts can read and comment, but not write","听众账号可以阅读和评论，但不能写作","يمكن لحساب المستمع القراءة والتعليق لكن ليس الكتابة","Akun pendengar bisa membaca dan berkomentar, tapi tidak menulis","Un compte auditeur peut lire et commenter, mais pas écrire","Con un account da ascoltatore si può leggere e commentare, ma non scrivere"],
 errBlocked:["No se puede añadir a esa persona: hay un bloqueo con alguien de la canción", "That person can't be added: there's a block with someone in the song", "无法添加对方：与歌曲中的某人存在屏蔽", "لا يمكن إضافة هذا الشخص: يوجد حظر مع أحد المشاركين في الأغنية", "Orang itu tidak bisa ditambahkan: ada pemblokiran dengan seseorang di lagu ini", "Impossible d'ajouter cette personne : il y a un blocage avec quelqu'un de la chanson","Non si può aggiungere quella persona: c’è un blocco con qualcuno della canzone"],
 errPerm:["Tu permiso en esta canción no incluye eso","Your permission in this song doesn't include that","你在这首歌中的权限不包括此操作","إذنك في هذه الأغنية لا يشمل ذلك","Izinmu di lagu ini tidak mencakup itu","Ton autorisation dans cette chanson ne le permet pas","Il tuo permesso in questa canzone non lo include"],
-p_lee:["Leer","Read","阅读","قراءة","Membaca","Lire","Leggere"],
-p_comenta:["Comentar","Comment","评论","تعليق","Berkomentar","Commenter","Commentare"],
-p_escribe:["Escribir","Write","写作","كتابة","Menulis","Écrire","Scrivi"],
-pd_lee:["Ve la letra y los comentarios, y escucha la pista","Sees the lyrics and comments, and listens to the track","可查看歌词和评论，并聆听音轨","يرى الكلمات والتعليقات ويستمع إلى المقطع","Melihat lirik dan komentar, serta mendengarkan trek","Voit les paroles et les commentaires, et écoute la piste","Vede il testo e i commenti, e ascolta la pista"],
-pd_comenta:["Lee y deja comentarios en los versos","Reads and leaves comments on the lines","阅读并对歌词行发表评论","يقرأ ويترك تعليقات على الأسطر","Membaca dan memberi komentar pada baris","Lit et laisse des commentaires sur les vers","Legge e lascia commenti nei versi"],
-pd_escribe:["Escribe sus versos y decide con los demás si se publica","Writes their own lines and decides with the others whether to publish","写自己的歌词，并与其他人共同决定是否发布","يكتب أسطره ويقرر مع الآخرين النشر","Menulis barisnya dan ikut memutuskan penerbitan","Écrit ses vers et décide avec les autres de la publication","Scrive i suoi versi e decide con gli altri se pubblicare"],
+p_lee:["Solo escuchar","Listen only","只收听","الاستماع فقط","Hanya mendengar","Écouter seulement","Solo ascoltare"],
+p_comenta:["Escuchar y opinar","Listen and give feedback","收听并提意见","الاستماع وإبداء الرأي","Mendengar dan memberi pendapat","Écouter et donner son avis","Ascoltare e dare un parere"],
+p_escribe:["Crear juntos","Create together","一起创作","الإبداع معًا","Berkreasi bersama","Créer ensemble","Creare insieme"],
+pd_lee:["Solo escucha la pista y la mezcla compartida, sin comentar ni escribir","Only listens to the track and the shared mix, without commenting or writing","可查看歌词和评论，并聆听音轨","يرى الكلمات والتعليقات ويستمع إلى المقطع","Melihat lirik dan komentar, serta mendengarkan trek","Voit les paroles et les commentaires, et écoute la piste","Vede il testo e i commenti, e ascolta la pista"],
+pd_comenta:["Escucha y deja su opinión en los versos","Listens and leaves feedback on the lines","阅读并对歌词行发表评论","يقرأ ويترك تعليقات على الأسطر","Membaca dan memberi komentar pada baris","Lit et laisse des commentaires sur les vers","Legge e lascia commenti nei versi"],
+pd_escribe:["Crea junto a los demás: escribe sus versos y decide con ellos si se publica","Writes their own lines and decides with the others whether to publish","写自己的歌词，并与其他人共同决定是否发布","يكتب أسطره ويقرر مع الآخرين النشر","Menulis barisnya dan ikut memutuskan penerbitan","Écrit ses vers et décide avec les autres de la publication","Scrive i suoi versi e decide con gli altri se pubblicare"],
 pt_lee:["Solo lectura","Read only","仅可阅读","للقراءة فقط","Hanya baca","Lecture seule","Solo lettura"],
 pt_comenta:["Puedes leer y comentar","You can read and comment","你可以阅读和评论","يمكنك القراءة والتعليق","Kamu bisa membaca dan berkomentar","Tu peux lire et commenter","Puoi leggere e commentare"],
 pt_escribe:["Puedes escribir","You can write","你可以写作","يمكنك الكتابة","Kamu bisa menulis","Tu peux écrire","Puoi scrivere"],
@@ -11937,7 +11937,7 @@ reintPista:["Reintentar compartir la pista", "Retry sharing the track", "重试�
 sentOkMal:["Enviadas: {a}. No salieron: {b}.", "Sent: {a}. Did not go out: {b}.", "已发送：{a}。未发送：{b}。", "أُرسلت: {a}. لم تُرسل: {b}.", "Terkirim: {a}. Gagal: {b}.", "Envoyées : {a}. Non parties : {b}.", "Inviate: {a}. Non partite: {b}."],
 sentMal:["No salieron: {b}.", "Did not go out: {b}.", "未发送：{b}。", "لم تُرسل: {b}.", "Gagal terkirim: {b}.", "Non parties : {b}.", "Non partite: {b}."],
 notaNoGuardada:["La invitación salió, pero la nota y la intención aún no se pudieron guardar.", "The invitation went out, but the note and intention could not be saved yet.", "邀请已发送，但留言和意图尚未能保存。", "خرجت الدعوة، لكن تعذّر حفظ الملاحظة والغرض حتى الآن.", "Undangan terkirim, tetapi catatan dan tujuan belum bisa disimpan.", "L’invitation est partie, mais la note et l’intention n’ont pas encore pu être enregistrées.", "L’invito è partito, ma nota e intenzione non si sono ancora potute salvare."],
-privSinDesc:["Privada: no se puede descargar ni publicar sin el acuerdo de todas las personas.", "Private: it cannot be downloaded or published without everyone’s agreement.", "私密：未经所有人同意不得下载或发布。", "خاصة: لا يمكن تنزيلها أو نشرها دون موافقة الجميع.", "Privat: tidak bisa diunduh atau diterbitkan tanpa persetujuan semua orang.", "Privée : impossible à télécharger ou publier sans l’accord de tout le monde.", "Privata: non si può scaricare né pubblicare senza l’accordo di tutti."],
+privSinDesc:["Privada entre vosotros · Sin descarga · Publicar requiere acuerdo de ambos", "Private between you · No download · Publishing requires agreement from both sides", "你们之间私密 · 不可下载 · 发布需双方同意", "خاصة بينكما · دون تنزيل · النشر يتطلب اتفاق الطرفين", "Pribadi di antara kalian · Tanpa unduhan · Menerbitkan perlu persetujuan kedua pihak", "Privée entre vous · Sans téléchargement · Publier demande l’accord des deux côtés", "Privata tra voi · Senza download · Pubblicare richiede l’accordo di entrambe le parti"],
 notaMal:["Revisa la nota y la intención e inténtalo otra vez.", "Check the note and intention and try again.", "请检查留言和意图后重试。", "راجع الملاحظة والغرض وحاول مجددًا.", "Periksa catatan dan tujuan lalu coba lagi.", "Vérifie la note et l’intention puis réessaie.", "Controlla nota e intenzione e riprova."],
 agreeIntroP:["Entre todas las personas de esta canción, para la canción y su pista asociada:", "Between everyone in this song, for the song and its associated track:", "本歌曲的所有成员之间，就本歌曲及其关联音轨约定如下：", "بين جميع المشاركين في هذه الأغنية، بشأن الأغنية ومقطعها المرتبط:", "Antara semua orang di lagu ini, untuk lagu dan trek terkaitnya:", "Entre toutes les personnes de cette chanson, pour la chanson et sa piste associée :", "Tra tutte le persone di questa canzone, per la canzone e la sua pista associata:"],
 agreeIntroM:["Entre todas las personas de esta canción, para la canción y su mezcla compartida:", "Between everyone in this song, for the song and its shared mix:", "本歌曲的所有成员之间，就本歌曲及其共享混音约定如下：", "بين جميع المشاركين في هذه الأغنية، بشأن الأغنية ومزيجها المشترك:", "Antara semua orang di lagu ini, untuk lagu dan mix yang dibagikan:", "Entre toutes les personnes de cette chanson, pour la chanson et son mix partagé :", "Tra tutte le persone di questa canzone, per la canzone e il suo mix condiviso:"],
@@ -12099,14 +12099,44 @@ function pcFadeStop(reset){
   requestAnimationFrame(step);
 }
 window.pcFadeStop=pcFadeStop;
+let pcAudioHora=0,pcLatidoTm=0;
+async function pcUrlPista(path){
+  try{return await window.r2Beat.getUrl("library",path,true,"escuchar")}catch(e){}
+  const r=await pcCli().storage.from("audios").createSignedUrl(path,180);
+  if(r.error||!r.data||!r.data.signedUrl)throw r.error||new Error("track");
+  return r.data.signedUrl;
+}
+async function pcRefrescaPista(){
+  if(!pcAudio||!pcAudioId||!pcAudioPath||Date.now()-pcAudioHora<110000)return;
+  const a=pcAudio,id=pcAudioId,path=pcAudioPath,t=a.currentTime||0,sonaba=!a.paused;
+  try{
+    const url=await pcUrlPista(path);
+    if(pcAudio!==a||pcAudioId!==id||pcAudioPath!==path)return;
+    pcAudioUrl=url;pcAudioHora=Date.now();a.src=url;
+    const salta=()=>{try{a.currentTime=Math.min(t,a.duration||t)}catch(e){}if(sonaba)a.play().catch(()=>{})};
+    if(a.readyState>=1)salta();else a.addEventListener("loadedmetadata",salta,{once:true});
+  }catch(e){}
+}
+function pcLatido(){
+  if(pcLatidoTm)return;
+  pcLatidoTm=setInterval(async()=>{
+    if(!pcAudio||pcAudio.paused||!pcAudioId)return;
+    pcRefrescaPista();
+    try{
+      const r=await pcCli().rpc("pc_mezcla_estado",{p_id:pcAudioId});
+      if(r.error){
+        const c=PC.get(pcAudioId),yo=c&&(c._pc.gente||[]).find(m=>m.uid===UID);
+        if(/pc_mezcla_no/.test(String(r.error.message||r.error))&&c&&(c._pc.owner_id===UID||(yo&&yo.estado==="active"))){pcAudio.pause();pcPosSave();pcPlayerPaint()}
+        return;
+      }
+      if(r.data&&r.data.puedoPista===false){pcAudio.pause();pcPosSave();pcPlayerPaint()}
+    }catch(e){}
+  },20000);
+}
 async function pcEnsure(id,path){
-  if(pcAudio&&pcAudioId===id&&pcAudioPath===path&&pcAudioUrl)return pcAudio;
+  if(pcAudio&&pcAudioId===id&&pcAudioPath===path&&pcAudioUrl){pcRefrescaPista();return pcAudio}
   if(pcAudio){pcPosSave();pcAudio.pause()}
-  let data=null;
-  try{const r=await window.r2Beat.download("library",path,false);data=await r.blob()}catch(e){}
-  if(!data){const r=await pcCli().storage.from("audios").download(path);if(r.error||!r.data)throw r.error||new Error("track");data=r.data}
-  if(pcAudioUrl)URL.revokeObjectURL(pcAudioUrl);
-  pcAudioUrl=URL.createObjectURL(data);pcAudioId=id;pcAudioPath=path;
+  pcAudioUrl=await pcUrlPista(path);pcAudioHora=Date.now();pcAudioId=id;pcAudioPath=path;pcLatido();
   pcAudio=new Audio(pcAudioUrl);pcAudio.preload="auto";pcAudio.volume=1;mediaOwn(pcAudio,((PC.get(id)||{}).track_name)||pct("trackT"));
   const saved=pcPosAll()[id];
   pcAudio.addEventListener("loadedmetadata",()=>{try{if(saved&&saved.path===path&&saved.t>1&&saved.t<pcAudio.duration-1)pcAudio.currentTime=saved.t}catch(e){}pcPlayerPaint()});
@@ -12490,6 +12520,7 @@ async function pcAfter(id,openIt){
 }
 Object.assign(A,{
   pcxinv:id=>{V.pcx={mode:"invite",songId:id,cid:PC.get(id)?id:null,q:"",res:[],sel:[],intencion:null,nota:"",pendTrack:null};pcInviteOv()},
+  pcxinvperfil:(id,v,el)=>{const sid=(V.name==="song"&&V.id)||((S.songs||[]).find(q=>!q._pc)||{}).id;if(!sid){msgErr(pct("invNote"));return}const d=(el&&el.dataset)||{};V.pcx={mode:"invite",songId:sid,cid:PC.get(sid)?sid:null,q:"",res:[],sel:[{user_id:id,handle:d.h||"",name:d.n||"",account_type:d.t||null,per:d.t==="listener"?"comenta":"escribe"}],intencion:null,nota:"",pendTrack:null};pcInviteOv()},
   pcxpick:id=>{const X=V.pcx;if(!X||!X.sel||X.env)return;const i=X.sel.findIndex(p=>p.user_id===id);if(i>=0)X.sel.splice(i,1);else{const p=(X.res||[]).find(p=>p.user_id===id);if(p&&X.sel.length<19)X.sel.push(Object.assign({},p,{per:p.account_type==="listener"?"comenta":"escribe"}))}const r=document.querySelector("#pcres"),y=r?r.scrollTop:0;pcPaint();if(r)r.scrollTop=y},
   pcxpp:(id,v)=>{const X=V.pcx,p=X&&!X.env&&(X.sel||[]).find(q=>q.user_id===id);if(!p||!PCPER.includes(v)||(v==="escribe"&&p.account_type==="listener"))return;p.per=v;pcPaint();const b=document.querySelector(`#pcsel [data-a="pcxpp"][data-id="${id}"][data-v="${v}"]`);b&&b.focus({preventScroll:true})},
   pcxper:(id,v)=>{V.pcx={mode:"per",cid:id,quien:v};V.modal="pcx";modal()},
