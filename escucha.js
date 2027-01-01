@@ -105,7 +105,7 @@ function ponProg(id,pct,fase,carga){
 }
 const pctCargado=()=>{if(!au||!(au.duration>0)||!isFinite(au.duration))return 0;let total=0;try{for(let i=0;i<au.buffered.length;i++)total+=Math.max(0,au.buffered.end(i)-au.buffered.start(i))}catch(_){}return Math.max(0,Math.min(100,Math.floor(total/au.duration*100)))};
 async function pideEstado(id){const e=estados.get(id);if(pidiendo.has(id)||(e&&Date.now()-e._t<20000))return e;const s=typeof PC!=="undefined"&&PC.get(id);if(!s||!puedeVer(s))return null;pidiendo.add(id);try{const r=await rpc("pc_mezcla_estado",{p_id:id});marcaOnda(id,r);return r}catch(_){return null}finally{pidiendo.delete(id)}}
-const genteBarra=s=>{if(typeof UID==="undefined")return"";const otros=(s._pc.gente||[]).filter(m=>m.uid!==UID&&(m.estado==="pending"||m.estado==="active"));if(!otros.length)return"";const ver=otros.slice(0,4);return `<span class="emgente" aria-label="${esc(otros.map(m=>nombre(s,m.uid)).join(", "))}">${ver.map(m=>{const p=m.p||{},pen=m.estado==="pending",nm=nombre(s,m.uid),ini=(nm.replace(/^@/,"").trim()[0]||"?").toUpperCase(),col=window.pcColor?pcColor(s,m.letra):"#b3bac2",foto=window.pcOkPh&&pcOkPh(p.photo)?p.photo:"";return `<i class="pcgp${pen?" pen":""}" title="${esc(nm)}${pen?" · "+esc(x("pn")):""}" style="--q:${col}">${foto&&window.avIn?avIn(foto,p.name||p.handle,ic("user")):`<span class="avin" aria-hidden="true">${esc(ini)}</span>`}</i>`}).join("")}${otros.length>4?`<i class="emmas">+${otros.length-4}</i>`:""}</span>`};
+const genteBarra=s=>{if(typeof UID==="undefined")return"";const otros=(s._pc.gente||[]).filter(m=>m.uid!==UID&&(m.estado==="pending"||m.estado==="active"));if(!otros.length)return"";const ver=otros.slice(0,4);return `<span class="emgente" aria-label="${esc(otros.map(m=>nombre(s,m.uid)).join(", "))}">${ver.map(m=>{const p=m.p||{},pen=m.estado==="pending",nm=nombre(s,m.uid),ini=(nm.replace(/^@/,"").trim()[0]||"?").toUpperCase(),col=window.pcColor?pcColor(s,m.letra):"#b3bac2",foto=typeof pcOkPh==="function"&&pcOkPh(p.photo)?p.photo:"";return `<i class="pcgp${pen?" pen":""}" title="${esc(nm)}${pen?" · "+esc(x("pn")):""}" style="--q:${col}">${foto&&typeof avIn==="function"?avIn(foto,p.name||p.handle,ic("user")):`<span class="avin" aria-hidden="true">${esc(ini)}</span>`}</i>`}).join("")}${otros.length>4?`<i class="emmas">+${otros.length-4}</i>`:""}</span>`};
 const normT=t=>String(t||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 let pcEspera=null,ultimaCancion="",ultimaCarga=0,ultimoUID=null;
 function revisaCuenta(){const u=typeof UID!=="undefined"&&UID?String(UID):"";if(ultimoUID===null){ultimoUID=u;return}if(u!==ultimoUID){ultimoUID=u;estados.clear();ultimaCancion="";ultimaCarga=0;try{document.querySelectorAll(".emonda").forEach(b=>b.remove());cierraMenu();cierra();cierraGuia()}catch(_){}}}
@@ -321,7 +321,7 @@ async function urlFresca(s){
 async function blobMezcla(s,conjunto,desde,hasta){
  hayEnMezclador=false;
  const M=window.MESA;
- if(!M||!window.A||!A.mzexp)return null;
+ if(!M||typeof A==="undefined"||!A.mzexp)return null;
  const actual=typeof song==="function"?song():null;
  const tiene=(o,b)=>!!(o&&b&&o.mesa&&o.mesa[b]&&Array.isArray(o.mesa[b].C)&&o.mesa[b].C.some(c=>(o.takes||[]).some(k=>k.id===c.t)));
  const enlazada=o=>!!o&&(String(o.id)===String(s.id)||(s.info&&String(o.id)===String(s.info.origen))||colabDeOriginal(o,true)===s);
@@ -570,7 +570,7 @@ if(typeof info0==="function"){
   return /<\/div>\s*$/.test(h)?h.replace(/<\/div>\s*$/,()=>fila+"</div>"):h+fila;
  };
 }
-if(window.A){A.escmez=id=>abre(id);
+if(typeof A!=="undefined"){A.escmez=id=>abre(id);
  const send0=A.pcxsend;
  if(typeof send0==="function"&&!A.__emSend){A.__emSend=1;A.pcxsend=async()=>{
   const X=typeof V!=="undefined"&&V.pcx,ids=X&&X.sel?X.sel.map(p=>p.user_id):[],cid=X&&X.cid,songId=X&&X.songId;
