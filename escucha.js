@@ -11,7 +11,7 @@ const X={
  ok:["Mezcla compartida.","Mix shared.","混音已分享。","تمت مشاركة المزيج.","Mix dibagikan.","Mix partagé.","Mix condiviso."],
  qu:["Mezcla retirada.","Mix removed.","混音已撤下。","أُزيل المزيج.","Mix ditarik.","Mix retiré.","Mix rimosso."],
  pr:["Preparando la mezcla…","Preparing the mix…","正在准备混音…","جارٍ تجهيز المزيج…","Menyiapkan mix…","Préparation du mix…","Preparazione del mix…"],
- ha:["Abre Mezclar, prepara la mezcla con Exportar y vuelve aquí para compartirla.","Open Mix, prepare the mix with Export, then come back here to share it.","打开混音，用导出准备好，再回来分享。","افتح المزج وجهّزه بالتصدير ثم عد هنا لمشاركته.","Buka Mix, siapkan dengan Ekspor, lalu kembali ke sini untuk membagikannya.","Ouvre Mixer, prépare le mix avec Exporter, puis reviens ici pour le partager.","Apri Mix, prepara il mix con Esporta, poi torna qui per condividerlo."],
+ ha:["Todavía no hay mezcla en el mezclador de esta canción.","There is no mix in this song’s mixer yet.","这首歌的调音台里还没有混音。","لا يوجد مزيج بعد في خلاط هذه الأغنية.","Belum ada mix di mixer lagu ini.","Il n’y a pas encore de mix dans le mixeur de cette chanson.","Non c’è ancora un mix nel mixer di questa canzone."],
  no:["Todavía no hay mezcla compartida.","No mix shared yet.","尚未分享混音。","لا يوجد مزيج مشترك بعد.","Belum ada mix yang dibagikan.","Aucun mix partagé pour l’instant.","Nessun mix condiviso ancora."],
  er:["No se pudo. Comprueba la conexión e inténtalo otra vez.","It didn’t work. Check your connection and try again.","未能完成。检查网络后重试。","تعذّر ذلك. تحقّق من الاتصال وحاول مجددًا.","Tidak bisa. Periksa koneksi dan coba lagi.","Impossible. Vérifie ta connexion et réessaie.","Non è riuscito. Controlla la connessione e riprova."],
  pl:["Reproducir la mezcla","Play the mix","播放混音","تشغيل المزيج","Putar mix","Lire le mix","Riproduci il mix"],
@@ -30,7 +30,12 @@ const X={
  ap:["Apagada","Off","已关闭","مطفأة","Mati","Éteinte","Spenta"],
  li:["Mezcla lista, sin permiso activo","Mix ready, no active permission","混音已备好，无生效权限","المزيج جاهز، بلا إذن مفعّل","Mix siap, tanpa izin aktif","Mix prêt, sans permission active","Mix pronto, senza permesso attivo"],
  pn:["Invitación pendiente","Invitation pending","邀请待接受","الدعوة معلّقة","Undangan tertunda","Invitation en attente","Invito in attesa"],
- nd:["Aquí no se pudo aplicar el efecto; se escucha el original.","The effect could not be applied here; you hear the original.","此处无法应用效果；正在播放原声。","تعذّر تطبيق التأثير هنا؛ تسمع الأصلي.","Efek tidak dapat diterapkan di sini; kamu mendengar yang asli.","L’effet n’a pas pu s’appliquer ici ; tu entends l’original.","L’effetto non si è potuto applicare qui; ascolti l’originale."]};
+ nd:["Aquí no se pudo aplicar el efecto; se escucha el original.","The effect could not be applied here; you hear the original.","此处无法应用效果；正在播放原声。","تعذّر تطبيق التأثير هنا؛ تسمع الأصلي.","Efek tidak dapat diterapkan di sini; kamu mendengar yang asli.","L’effet n’a pas pu s’appliquer ici ; tu entends l’original.","L’effetto non si è potuto applicare qui; ascolti l’originale."],
+ av:["Activar escucha","Turn listening on","开启收听","تفعيل الاستماع","Aktifkan dengar","Activer l’écoute","Attiva l’ascolto"],
+ dv:["Desactivar escucha","Turn listening off","关闭收听","إيقاف الاستماع","Matikan dengar","Désactiver l’écoute","Disattiva l’ascolto"],
+ ea:["Escucha activa.","Listening is on.","收听已开启。","الاستماع مفعّل.","Dengar aktif.","Écoute activée.","Ascolto attivo."],
+ ed:["Escucha desactivada.","Listening is off.","收听已关闭。","الاستماع متوقف.","Dengar mati.","Écoute désactivée.","Ascolto disattivato."],
+ ad:["Se prepara tu mezcla tal cual está en el mezclador y queda lista para quien tenga permiso. Si cambias la mezcla, vuelve a activarla.","Your mix is prepared just as it is in the mixer and becomes ready for whoever has permission. If you change the mix, turn it on again.","将按调音台中现有的样子准备你的混音，供有权限的人收听。如果你改动混音，请重新开启。","يُجهَّز مزيجك كما هو في الخلاط ويصبح جاهزًا لمن لديه إذن. إذا غيّرت المزيج ففعّله من جديد.","Mix kamu disiapkan persis seperti di mixer dan siap untuk yang punya izin. Jika kamu mengubah mix, aktifkan lagi.","Ton mix est préparé tel quel dans le mixeur et devient prêt pour qui a la permission. Si tu changes le mix, réactive l’écoute.","Il tuo mix viene preparato così com’è nel mixer e diventa pronto per chi ha il permesso. Se cambi il mix, riattiva l’ascolto."]};
 const x=k=>{const l=(typeof S!=="undefined"&&S.lang)|0;return X[k][l>=0&&l<7?l:0]};
 const rpc=async(n,a)=>{const r=await pcCli().rpc(n,a);if(r.error)throw r.error;return r.data};
 let abierto=null,estado=null,au=null,ocupado=false,auPath="",auHora=0,auReintento=false;
@@ -43,6 +48,8 @@ const dentro=s=>viva(s)&&typeof UID!=="undefined"&&!!UID&&(soyInvitante(s)||(s._
 const puedeVer=s=>pro()&&dentro(s);
 const estados=new Map(),pidiendo=new Set();
 const claseOnda=id=>{const e=estados.get(id);return e&&e.hay?(e.puedo||(e.miembros||[]).some(m=>m.escucha)?" on":" lista"):""};
+const aceptado=(s,m)=>{const g=(s._pc.gente||[]).find(q=>q.uid===m.user_id)||{};return (m.estado||g.estado)!=="pending"&&m.user_id!==UID};
+const escuchaOn=(s,e)=>!!(e&&e.hay&&((e.miembros||[]).some(m=>m.escucha)||!(e.miembros||[]).some(m=>aceptado(s,m))));
 const botonOnda=(id,txt)=>{const cl=claseOnda(id);setTimeout(()=>pideEstado(id),0);return `<button class="emonda${cl}" data-a="escmez" data-emonda="${id}" data-id="${id}" aria-label="${esc(x("ti"))}" aria-haspopup="menu" aria-expanded="false" aria-pressed="${cl===" on"}" title="${esc(x("ti"))}"><i class="empil" aria-hidden="true"></i>${ic("wave")}${txt?`<span>${esc(x("ti"))}</span>`:""}</button>`};
 function marcaOnda(id,e){if(!e)return;estados.set(id,Object.assign({},e,{_t:Date.now()}));const cl=claseOnda(id);document.querySelectorAll(`[data-emonda="${id}"]`).forEach(b=>{b.classList.toggle("on",cl===" on");b.classList.toggle("lista",cl===" lista");b.setAttribute("aria-pressed",cl===" on"?"true":"false")})}
 async function pideEstado(id){const e=estados.get(id);if(pidiendo.has(id)||(e&&Date.now()-e._t<20000))return e;const s=typeof PC!=="undefined"&&PC.get(id);if(!s||!puedeVer(s))return null;pidiendo.add(id);try{const r=await rpc("pc_mezcla_estado",{p_id:id});marcaOnda(id,r);return r}catch(_){return null}finally{pidiendo.delete(id)}}
@@ -207,11 +214,12 @@ function pinta(s){
  const viejo=document.getElementById("escmez");if(viejo)viejo.remove();
  const e=document.createElement("div");e.id="escmez";
  e.style.cssText="position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)";
- const miembros=estado&&estado.invitante?(estado.miembros||[]):[];
+ const miembros=estado&&estado.invitante?(estado.miembros||[]):[],activa=escuchaOn(s,estado);
  e.innerHTML=`<div class="sheet vcs" tabindex="-1" role="dialog" aria-modal="true" aria-label="${esc(x("ti"))}" style="width:min(560px,100%);max-height:88dvh;overflow:auto">
   <div class="vch"><b>${esc(x("ti"))}</b><button class="ib" data-em="x" aria-label="×">${ic("x")}</button></div>
   <p class="idn">${esc(x("de"))}</p>
   ${fechaMezcla()?`<p class="idn">${esc(fechaMezcla())}</p>`:""}
+  ${estado&&estado.invitante?`<div class="emactbox"><button class="emact${activa?" on":""}" data-em="activa" role="switch" aria-checked="${activa}" aria-label="${esc(x(activa?"dv":"av"))}"><i class="empil${activa?" on":""}" aria-hidden="true"></i>${ic("wave")}<span>${esc(x(activa?"dv":"av"))}</span><em>${esc(x(activa?"si":"ap"))}</em></button><p class="idn">${esc(x("ad"))}</p></div>`:""}
   ${estado&&estado.puedo?`<div class="row" style="align-items:center;gap:10px;padding:8px 2px">
     <button class="ib" data-em="play" aria-label="${esc(x("pl"))}">${ic("play")}</button>
     <input type="range" min="0" max="1000" value="0" data-em="pos" aria-label="${esc(x("ti"))}" style="flex:1;min-width:0">
@@ -224,9 +232,6 @@ function pinta(s){
   ${miembros.length?`<h4>${esc(x("pe"))}</h4>${miembros.map(m=>{const g=(s._pc.gente||[]).find(q=>q.uid===m.user_id)||{},pen=(m.estado||g.estado)==="pending",nm=nombre(s,m.user_id),ini=(nm.replace(/^@/,"").trim()[0]||"?").toUpperCase(),col=window.pcColor?pcColor(s,g.letra):"#b3bac2";return `<div class="row" style="align-items:center;justify-content:space-between;gap:12px;padding:7px 2px">
     <span class="row" style="align-items:center;gap:10px;min-width:0"><i class="pcgp" style="--q:${col};width:34px;height:34px;flex:none${pen?";filter:grayscale(1);opacity:.55":""}"><span class="avin" aria-hidden="true">${esc(ini)}</span></i><span dir="auto" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap${pen?";color:var(--mut)":""}">${esc(nm)}${pen?`<small style="display:block;color:var(--mut);font-size:.78rem">${esc(x("pn"))}</small>`:""}</span></span>
     <button class="pill${m.escucha?" on":""}" role="switch" aria-checked="${!!m.escucha}" aria-label="${esc(x("ti"))}: ${esc(nm)}" data-em="permiso" data-u="${m.user_id}">${ic(m.escucha?"check":"x")}</button></div>`}).join("")}`:""}
-  ${estado&&estado.invitante?`<div class="row idb" style="flex-wrap:wrap;gap:8px">
-    <button class="pill pri2" data-em="comparte">${ic("share")}${esc(x(estado.hay?"ac":"co"))}</button>
-    ${estado.hay?`<button class="pill" data-em="retira">${ic("trash")}${esc(x("re"))}</button>`:""}</div>`:""}
  </div>`;
  e.addEventListener("click",ev=>{if(ev.target===e)cierra()});
  e.querySelector('[data-em="x"]').onclick=cierra;
@@ -237,15 +242,7 @@ function pinta(s){
   catch(_){msgErr(x("er"));b.disabled=false}
   ocupado=false;
  });
- const bc=e.querySelector('[data-em="comparte"]');if(bc)bc.onclick=()=>comparte(s,bc);
- const br=e.querySelector('[data-em="retira"]');if(br)br.onclick=async()=>{
-  if(ocupado)return;ocupado=true;br.disabled=true;
-  try{const vieja=await rpc("pc_mezcla_quitar",{p_id:s.id});
-   if(vieja&&vieja.indexOf(UID+"/")===0)await pcCli().storage.from("audios").remove([vieja]).catch(()=>{});
-   paraAudio();await trae(s);msgOk(x("qu"));pinta(s)}
-  catch(_){msgErr(x("er"));br.disabled=false}
-  ocupado=false;
- };
+ const ba=e.querySelector('[data-em="activa"]');if(ba)ba.onclick=()=>alterna(s,ba);
  const bp=e.querySelector('[data-em="play"]');if(bp){bp.onclick=()=>reproduce(s,bp,e);enlaza(s,bp,e)}
  e.querySelectorAll('[data-em="modo"]').forEach(btn=>btn.onclick=()=>cambioModo(s,bp,e,btn.dataset.m));
  document.body.appendChild(e);
@@ -266,17 +263,21 @@ async function urlFresca(s){
 }
 async function blobMezcla(s){
  const M=window.MESA;
- if(M&&M.ex&&M.ex.ph==="ok"&&M.ex.b&&(M.sid===s.id||(s.info&&String(M.sid)===String(s.info.origen))))return M.ex.b;
- if(M&&typeof V!=="undefined"&&V.modal==="takes"&&window.A&&A.mzexp){
-  if(!(M.ex&&M.ex.ph))A.mzexp();
-  for(let i=0;i<240;i++){await new Promise(r=>setTimeout(r,500));
-   if(M.ex&&M.ex.ph==="ok"&&M.ex.b)return M.ex.b;
-   if(!M.ex||!M.ex.ph)break}
- }
+ if(!M||!window.A||!A.mzexp)return null;
+ const actual=typeof song==="function"?song():null;
+ const mia=actual&&(String(actual.id)===String(s.id)||(s.info&&String(actual.id)===String(s.info.origen)));
+ const suya=M.sid&&(String(M.sid)===String(s.id)||(s.info&&String(M.sid)===String(s.info.origen)));
+ if(actual?!mia:!suya)return null;
+ if(M.ex&&M.ex.ph==="ok"&&M.bid&&typeof curId!=="undefined"&&curId&&M.bid!==curId)M.ex={ph:"",b:null};
+ if(M.ex&&M.ex.ph==="ok"&&M.ex.b)return M.ex.b;
+ if(!(M.ex&&M.ex.ph))A.mzexp();
+ for(let i=0;i<240;i++){await new Promise(r=>setTimeout(r,500));
+  if(M.ex&&M.ex.ph==="ok"&&M.ex.b)return M.ex.b;
+  if(!M.ex||!M.ex.ph)break}
  return null;
 }
-async function comparte(s,b){
- if(ocupado)return;ocupado=true;b.disabled=true;const antes=b.innerHTML;b.innerHTML=esc(x("pr"));
+async function activaMezcla(s,b){
+ if(ocupado)return;ocupado=true;if(b){b.disabled=true;b.setAttribute("aria-busy","true")}
  try{
   const blob=await blobMezcla(s);
   if(!blob){msgErr(x("ha"));return}
@@ -288,9 +289,31 @@ async function comparte(s,b){
   try{await rpc("pc_mezcla_poner",{p_id:s.id,p_path:path,p_size:blob.size})}
   catch(err){await pcCli().storage.from("audios").remove([path]).catch(()=>{});throw err}
   if(vieja&&vieja!==path)await pcCli().storage.from("audios").remove([vieja]).catch(()=>{});
-  paraAudio();await trae(s);msgOk(x("ok"));pinta(s);
+  paraAudio();
+  let est=await trae(s),fallo=false;
+  for(const m of est.miembros||[]){
+   if(m.escucha||!aceptado(s,m))continue;
+   try{await rpc("pc_mezcla_permiso",{p_id:s.id,p_user:m.user_id,p_si:true})}catch(_){fallo=true}
+  }
+  est=await trae(s);
+  if(fallo||!escuchaOn(s,est))msgErr(x("er"));else msgOk(x("ea"));
+  if(abierto===s.id)pinta(s);
  }catch(_){msgErr(x("er"))}
- finally{ocupado=false;if(b.isConnected){b.disabled=false;b.innerHTML=antes}}
+ finally{ocupado=false;if(b&&b.isConnected){b.disabled=false;b.removeAttribute("aria-busy")}}
+}
+async function desactivaMezcla(s,b){
+ if(ocupado)return;ocupado=true;if(b){b.disabled=true;b.setAttribute("aria-busy","true")}
+ try{const vieja=await rpc("pc_mezcla_quitar",{p_id:s.id});
+  if(vieja&&vieja.indexOf(UID+"/")===0)await pcCli().storage.from("audios").remove([vieja]).catch(()=>{});
+  paraAudio();await trae(s);msgOk(x("ed"));if(abierto===s.id)pinta(s)}
+ catch(_){msgErr(x("er"))}
+ finally{ocupado=false;if(b&&b.isConnected){b.disabled=false;b.removeAttribute("aria-busy")}}
+}
+async function alterna(s,b){
+ if(ocupado)return;
+ try{const est=await trae(s);if(!est||!est.invitante)return;
+  if(escuchaOn(s,est))await desactivaMezcla(s,b);else await activaMezcla(s,b)}
+ catch(_){msgErr(x("er"))}
 }
 async function reproduce(s,b,e,forzar){
  let elPlay=null;
@@ -347,7 +370,7 @@ async function abre(id,destino){
  abierto=id;
  try{await trae(s);if(abierto!==id)return;pinta(s);
   const e=document.getElementById("escmez");if(!e)return;
-  if(destino==="compartir"){const b=e.querySelector('[data-em="comparte"]');if(b){b.scrollIntoView({block:"center"});b.focus({preventScroll:true});return}}
+  if(destino==="compartir"){const b=e.querySelector('[data-em="activa"]');if(b){b.scrollIntoView({block:"center"});b.focus({preventScroll:true});return}}
   const z=destino==="gente"?e.querySelector("h4"):destino==="publico"?e.querySelector('[data-em="modos"]'):null;
   if(z)z.scrollIntoView({block:"center"});
  }catch(_){msgErr(x("er"))}
@@ -361,12 +384,12 @@ async function abreMenu(btn){
  if(menuBtn!==btn)return;
  const cl=claseOnda(id),est=cl===" on"?x("si"):cl===" lista"?x("li"):x("ap");
  menuEl=document.createElement("div");menuEl.className="emmenu";menuEl.setAttribute("role","menu");menuEl.setAttribute("aria-label",x("op"));
- menuEl.innerHTML=`<p class="emcab"><i class="empil${cl}" aria-hidden="true"></i><b>${esc(x("ti"))}</b><span>${esc(est)}</span></p>${[["abrir","wave",x("ti")],["compartir","share",x(e.hay?"ac":"co")],["gente","user",x("pe")],["publico","play",x("pu")]].map(([d,i,t])=>`<button role="menuitem" data-emop="${d}">${ic(i)}<span>${esc(t)}</span></button>`).join("")}`;
+ menuEl.innerHTML=`<p class="emcab"><i class="empil${cl}" aria-hidden="true"></i><b>${esc(x("ti"))}</b><span>${esc(est)}</span></p>${[...(e.invitante?[["activa","wave",x(escuchaOn(s,e)?"dv":"av")]]:[]),["abrir","wave",x("ti")],["gente","user",x("pe")],["publico","play",x("pu")]].map(([d,i,t])=>`<button role="menuitem" data-emop="${d}">${ic(i)}<span>${esc(t)}</span></button>`).join("")}`;
  document.body.appendChild(menuEl);
  const r=btn.getBoundingClientRect(),w=menuEl.offsetWidth,h=menuEl.offsetHeight;
  menuEl.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+"px";
  menuEl.style.top=(r.bottom+h+10<=innerHeight?r.bottom+8:Math.max(8,r.top-h-8))+"px";
- menuEl.querySelectorAll("[data-emop]").forEach(b=>b.onclick=()=>{const d=b.dataset.emop;cierraMenu();abre(id,d==="abrir"?null:d)});
+ menuEl.querySelectorAll("[data-emop]").forEach(b=>b.onclick=()=>{const d=b.dataset.emop;cierraMenu();if(d==="activa")alterna(s,null);else abre(id,d==="abrir"?null:d)});
  const f=menuEl.querySelector("[data-emop]");if(f)f.focus({preventScroll:true});
 }
 document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest(".emonda");if(!b||e.button>0)return;lpX=e.clientX;lpY=e.clientY;clearTimeout(lpTm);lpTm=setTimeout(()=>{lpHecho=Date.now();if(window.hap)hap("firme");abreMenu(b)},480)},true);
