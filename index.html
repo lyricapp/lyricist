@@ -11987,7 +11987,8 @@ async function pcRpc(name,args){const c=pcCli();if(!c)throw new Error("pc_gone")
 const pcOther=s=>(s._pc&&s._pc.other)||{handle:"",name:"",photo:""};
 const pcIsOwner=s=>s._pc&&s._pc.owner_id===UID;
 const pcAgreeHTML=(id,agreedAt)=>`<div class="pcagree" data-agreebox="${id}"><b class="pcagree-t">${pct("agreeT")}</b><p class="mut pcnote">${pct("agreeIntro")}</p><ol class="pcagree-l"><li>${pct("agree1")}</li><li>${pct("agree2")}</li><li>${pct("agree3")}</li><li>${pct("agree4")}</li></ol><label class="pcagree-c"><input type="checkbox" data-pcagree="${id}"${agreedAt?" checked disabled":""}><span>${pct("agreeCheck")}</span></label>${agreedAt?`<p class="mut pcnote pcagree-done">${pct("agreeDone")} · ${esc(new Date(agreedAt).toLocaleDateString())}</p>`:""}</div>`;
-const pcInvRow=i=>`<div class="pcrow pcinv" data-pcinv="${i.id}"><span class="pcav">${avIn(pcOkPh(i.owner_photo)?i.owner_photo:"",i.owner_name||i.owner_handle,ic("user"))}</span><span class="sm1"><b>${esc(i.title||t("untitled"))}</b><span class="mut">&lrm;@${esc(i.owner_handle)} ${pct("invFrom")}</span><span class="pcpq">${pct("pt_"+(i.permiso||"escribe"))}</span>${i.gente&&i.gente.length?`<span class="mut">${pct("with")} ${esc(pcLista(i.gente.map(x=>"@"+x)))}</span>`:""}</span>${pcTrackBtn(i.id,i.track_path,i.track_name,!!i.agreement_at)}${pcAgreeHTML(i.id,i.agreement_at)}<p class="pcinvpaso" data-pcinvpaso="${i.id}" role="status">${pct(i.agreement_at?"agreeYa":"agreePaso")}</p><div class="pcinvacts"><button class="pill pri2 pcinvacc" data-a="pcxacc" data-id="${i.id}"${i.agreement_at?"":" disabled"}>${pct("accept")}</button><button class="pill pcinvdec" data-a="pcxdec" data-id="${i.id}">${pct("decline")}</button></div></div>`;
+const pcInvActs=(id,firmado)=>`<p class="pcinvpaso" data-pcinvpaso="${id}" role="status">${pct(firmado?"agreeYa":"agreePaso")}</p><div class="pcinvacts"><button class="pill pri2 pcinvacc" data-a="pcxacc" data-id="${id}"${firmado?"":" disabled"}>${pct("accept")}</button><button class="pill pcinvdec" data-a="pcxdec" data-id="${id}">${pct("decline")}</button></div>`;
+const pcInvRow=i=>`<div class="pcrow pcinv" data-pcinv="${i.id}"><span class="pcav">${avIn(pcOkPh(i.owner_photo)?i.owner_photo:"",i.owner_name||i.owner_handle,ic("user"))}</span><span class="sm1"><b>${esc(i.title||t("untitled"))}</b><span class="mut">&lrm;@${esc(i.owner_handle)} ${pct("invFrom")}</span><span class="pcpq">${pct("pt_"+(i.permiso||"escribe"))}</span>${i.gente&&i.gente.length?`<span class="mut">${pct("with")} ${esc(pcLista(i.gente.map(x=>"@"+x)))}</span>`:""}</span>${pcTrackBtn(i.id,i.track_path,i.track_name,!!i.agreement_at)}${pcAgreeHTML(i.id,i.agreement_at)}${pcInvActs(i.id,!!i.agreement_at)}</div>`;
 const pcFmt=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
 const pcPosAll=()=>{try{return JSON.parse(localStorage.getItem("lyricist-pcpos")||"{}")}catch(e){return{}}};
 function pcPosSave(){try{if(!pcAudioId||!pcAudio)return;const a=pcPosAll();const t=pcAudio.currentTime||0;if(t>1)a[pcAudioId]={t:Math.round(t*10)/10,path:pcAudioPath};else delete a[pcAudioId];localStorage.setItem("lyricist-pcpos",JSON.stringify(a))}catch(e){}}
@@ -12233,9 +12234,10 @@ function pcTrackSec(s){
   const opts=lib.map(l=>`<option value="${esc(l.id)}">${esc(l.name||"Beat")}</option>`).join("");
   const puedeQ=own||s._pc.track_by===UID,cur=s._pc.track_path?`<div class="row pcrow2">${pcTrackBtn(s.id,s._pc.track_path,s._pc.track_name,agreed)}${pcEsc(s)||puedeQ?`<button class="pill sm" data-a="pcxtrackdl" data-id="${s.id}" data-path="${esc(s._pc.track_path)}" data-name="${esc(s._pc.track_name||"audio")}"${agreed?"":" disabled"}>${ic("down")}${pct("trackDownload")}</button>`:""}${canUp&&puedeQ?`<button class="pill sm" data-a="pcxtrackrm" data-id="${s.id}">${pct("trackRemove")}</button>`:""}</div>`:`<p class="mut pcnote">${pct("trackNone")}</p>`;
   const up=canUp&&lib.length?`<label class="fl">${pct("trackPick")}<select id="pctracksel-${s.id}">${opts}</select></label><div class="row pcrow2"><button class="pill" data-a="pcxtrackshare" data-id="${s.id}">${ic("send")}${s._pc.track_path?pct("trackChange"):pct("trackShare")}</button></div>`:"";
-  const agree=(!own&&s._pc.track_path&&!s._pc.agreement_at)?pcAgreeHTML(s.id,null):((!own&&s._pc.agreement_at)?`<p class="mut pcnote pcagree-done">${pct("agreeDone")} · ${esc(new Date(s._pc.agreement_at).toLocaleDateString())}</p>`:"");
-  if(!s._pc.track_path&&!canUp)return "";
-  return `<div class="pctracksec"><div class="cap">${ic("wave")}${pct("trackT")}</div>${agree}${cur}${up}</div>`;
+  const yoPen=!own&&(s._pc.gente||[]).some(m=>m.uid===UID&&m.estado==="pending");
+  const agree=(!own&&(s._pc.track_path||yoPen)&&!s._pc.agreement_at)?pcAgreeHTML(s.id,null):((!own&&s._pc.agreement_at)?`<p class="mut pcnote pcagree-done">${pct("agreeDone")} · ${esc(new Date(s._pc.agreement_at).toLocaleDateString())}</p>`:"");
+  if(!s._pc.track_path&&!canUp&&!yoPen)return "";
+  return `<div class="pctracksec" data-pcinv="${s.id}"><div class="cap">${ic("wave")}${pct("trackT")}</div>${agree}${s._pc.track_path||canUp?cur:""}${up}${yoPen?pcInvActs(s.id,!!s._pc.agreement_at):""}</div>`;
 }
 window.pcInviteBtn=s=>(pcSigned()&&!GUEST&&!LST())?`<button class="pill" data-a="pcxinv" data-id="${s.id}">${ic("send")}${pct("invite")}</button>`:"";
 window.pcCard=()=>{
@@ -12349,8 +12351,9 @@ function pcInviteOv(err){
   const bb=O.body.querySelector("#pcback");if(bb)bb.onclick=()=>{O.close();if(PC._ov===O)PC._ov=null};
   const q=O.body.querySelector("#pcq");if(q&&!err)setTimeout(()=>q.focus(),340);
 }
+const pcAvisosYa=()=>{try{const r=window.ixLoad&&ixLoad(true);if(r&&r.catch)r.catch(()=>{})}catch(e){}try{window.lyricBellUI&&lyricBellUI()}catch(e){}};
 async function pcAfter(id,openIt){
-  await PC.load(true);
+  await PC.load(true);pcAvisosYa();
   if(openIt&&id&&PC.get(id)){openSong(id);return}
   if(V.name==="song"&&V.id&&PC.get(V.id)){render();return}
   if(V.name==="web")render();
@@ -12382,7 +12385,7 @@ Object.assign(A,{
     catch(e){msgErr(pcErr(e))}
   },
   pcxdec:async id=>{
-    try{await pcRpc("pc_respond",{p_id:id,p_accept:false});msgOk(pct("declined"));await PC.load(true);if(V.modal==="pcx")modal();else if(V.name==="web")render()}
+    try{await pcRpc("pc_respond",{p_id:id,p_accept:false});msgOk(pct("declined"));await PC.load(true);pcAvisosYa();if(V.modal==="pcx")modal();else if(V.name==="web"||V.name==="artist")render()}
     catch(e){msgErr(pcErr(e))}
   },
   pcxtrack:(id,v,el)=>{const b=el||document.querySelector(`[data-a="pcxtrack"][data-id="${id}"]`);if(b&&!b.disabled)pcPlayTrack(b,id,b.dataset.path)},
@@ -12441,7 +12444,7 @@ Object.assign(A,{
       PC.rows=(PC.rows||[]).filter(x=>x.id!==id);PC.inv=(PC.inv||[]).filter(x=>x.id!==id);
       pcDropLocal(id);
       V.modal=null;modal();msgOk(v==="copy"?pct("copied"):pct(own?"ended":"saliste"));
-      await PC.load(true);V.name="web";V.menu=false;render();scrollTo(0,0);
+      await PC.load(true);pcAvisosYa();V.name="web";V.menu=false;render();scrollTo(0,0);
     }catch(e){msgErr(pcErr(e))}
   },
   pcxcopy:id=>{const s=PC.get(id);if(!s)return;pcSaveCopy(s);msgOk(pct("copied"))},
@@ -12463,8 +12466,8 @@ document.addEventListener("change",async e=>{
     document.querySelectorAll(`[data-pcinvpaso="${id}"]`).forEach(d=>{d.textContent=pct("agreeListo")});
     const fila=cb.closest("[data-pcinv]"),acc=(fila&&fila.querySelector(`[data-a="pcxacc"][data-id="${id}"]`))||document.querySelector(`[data-a="pcxacc"][data-id="${id}"]`);
     if(acc){try{acc.focus({preventScroll:true})}catch(e){}try{acc.scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}}
-    if(box){const d=document.createElement("p");d.className="mut pcnote pcagree-done";d.textContent=pct("agreeDone")+" · "+new Date(at||Date.now()).toLocaleDateString();box.appendChild(d)}
-    const row=PC.get(id);if(row)row._pc.agreement_at=at||new Date().toISOString();
+    if(box&&!box.querySelector(".pcagree-done")){const d=document.createElement("p");d.className="mut pcnote pcagree-done";d.textContent=pct("agreeDone")+" · "+new Date(at||Date.now()).toLocaleDateString();box.appendChild(d)}
+    const row=PC.get(id);if(row){row._pc.agreement_at=at||new Date().toISOString();const yo=(row._pc.gente||[]).find(m=>m.uid===UID);if(yo)yo.acuerdo=row._pc.agreement_at}
     const inv=(PC.inv||[]).find(i=>i.id===id);if(inv)inv.agreement_at=at||new Date().toISOString();
   }catch(err){cb.checked=false;cb.disabled=false;msgErr(pcErr(err))}
 });
@@ -12474,8 +12477,8 @@ document.addEventListener("input",e=>{
 async function pcNotice(n){
   try{const q=pcCli().from("notices").update({read:true});await(n.id?q.eq("id",n.id):q.eq("user_id",UID).eq("ref_id",n.ref_id).eq("kind",n.kind))}catch(e){}
   try{window.ixLoad&&ixLoad()}catch(e){}
-  await PC.load(true);
-  if(n.kind==="pc_invite"){V.pcx={mode:"invites"};V.modal="pcx";modal();return}
+  await PC.load(true);pcAvisosYa();
+  if(n.kind==="pc_invite"){if(!(PC.inv||[]).some(i=>i.id===n.ref_id)){msg(pct("gone"));if(V.name==="web"||V.name==="artist")render();return}V.pcx={mode:"invites"};V.modal="pcx";modal();return}
   const s=n.ref_id&&PC.get(n.ref_id);
   if(s&&/^pc_(accept|perm|publish|published|comment|call|left|preject|split|split_ok|split_no|idea|idea_ok|idea_no|voto|voto_si|voto_no|task|task_ok)$/.test(n.kind)){openSong(s.id);if(/idea|voto|task/.test(n.kind)&&window.ideaAviso)ideaAviso(s,n.kind);if(/split/.test(n.kind)){V.prs=true;V.pn="info";render();setTimeout(()=>{const x=document.querySelector(".prs");x&&x.scrollIntoView({block:"center"})},350)}if(n.kind==="pc_comment"&&window.comMira)comMira(s,"").then(()=>{if(song()===s&&!V.modal)A.comlist()});return}
   V.name="web";V.menu=false;render();scrollTo(0,0);
@@ -12490,6 +12493,23 @@ addEventListener("pagehide",()=>PC.flushAll());
 addEventListener("online",()=>setTimeout(()=>PC.flushAll(true),600));
 document.addEventListener("visibilitychange",()=>{if(document.hidden)PC.flushAll();else PC.mira()});
 setInterval(()=>PC.mira(),1e4);
+{let ocupadoInv=false;setInterval(async()=>{
+  if(ocupadoInv||document.hidden||!pcSigned()||GUEST||!navigator.onLine)return;
+  const enCampana=!!document.getElementById("nbp"),enModal=V.modal==="pcx"&&(V.pcx||{}).mode==="invites";
+  const hayAviso=window.ixList&&ixList().some(n=>n.kind==="pc_invite");
+  if(!enCampana&&!enModal&&!hayAviso&&!(PC.inv||[]).length)return;
+  ocupadoInv=true;
+  try{
+    const antes=(PC.inv||[]).map(i=>i.id).sort().join(",");
+    await Promise.all([PC.load(true),window.ixLoad?ixLoad(true):null]);
+    const ahora=(PC.inv||[]).map(i=>i.id).sort().join(",");
+    try{window.lyricBellUI&&lyricBellUI()}catch(e){}
+    if(ahora!==antes){
+      if(enModal)modal();
+      else if(!V.modal&&(V.name==="web"||V.name==="artist")){const a=document.activeElement;if(!(a&&a.matches&&a.matches("input:not([type=checkbox]),textarea")&&a.closest("#app")))render()}
+    }
+  }catch(e){}finally{ocupadoInv=false}
+},12000)}
 {let u="",n=0,z=0;setInterval(()=>{if(!pcSigned()||!UID||UID===PC._uid){n=z=0;return}if(u!==UID){u=UID;n=z=0}
   if(!navigator.onLine||Date.now()<z||(PC._p&&PC._pu===UID&&Date.now()-PC._pt<25000))return;
   z=Date.now()+Math.min(6e4,3000*2**n++);PC.load(true).then(()=>{if(V.name==="web"&&!V.learn&&!V.stats&&!V.tools&&!V.modal)render()})},3000)}
@@ -12680,15 +12700,15 @@ window.__colStatsPaint=()=>{const m={"cx.open":(window.__cxStats||{}).open,"cx.j
 const COP=new Map();document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.ixk&&d.isConnected)COP.set(d.dataset.ixk,d.open)},true);
 const invN=()=>window.PC&&Array.isArray(PC.inv)?PC.inv.length:((window.__pcStats||{}).inv||0);
 const pendTxt=(tt,n)=>n===1?tt.pend1:tt.pendN.replace("{n}",n);
-let pcPide=0;
+let pcPide=0,pcPideT=0;
 const pidePC=()=>{
   if(!window.PC||!PC.load||(typeof GUEST!=="undefined"&&GUEST))return;
   const firma=()=>invN()+"/"+((PC.rows||[]).filter(r=>r._pc&&(r._pc.status==="pending"||r._pc.status==="active")).length);
-  const antes=firma();
-  const pr=PC._p||(!PC.loaded&&!(PC.mal&&Date.now()-PC.mal<1e4)?PC.load():null);
+  const antes=firma(),viejo=PC.loaded&&Date.now()-pcPideT>20000;
+  const pr=PC._p||((!PC.loaded||viejo)&&!(PC.mal&&Date.now()-PC.mal<1e4)?PC.load(!!viejo):null);
   if(!pr||!pr.then||pcPide===pr)return;
-  pcPide=pr;
-  pr.then(()=>{if(pcPide===pr)pcPide=0;if(firma()!==antes&&!V.modal&&V.name==="web")render()}).catch(()=>{if(pcPide===pr)pcPide=0});
+  pcPide=pr;pcPideT=Date.now();
+  pr.then(()=>{if(pcPide===pr)pcPide=0;if(firma()!==antes&&!V.modal&&(V.name==="web"||V.name==="artist")){const a=document.activeElement;if(!(a&&a.matches&&a.matches("input:not([type=checkbox]),textarea")&&a.closest("#app")))render()}}).catch(()=>{if(pcPide===pr)pcPide=0});
 };
 window.colabAcc=()=>{
   pidePC();

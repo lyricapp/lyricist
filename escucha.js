@@ -438,6 +438,20 @@ async function activaMezcla(s,b){
  }catch(_){fallaProg(s);msgErr(x("er"));if(abierto===s.id)pinta(s)}
  finally{ocupado=false;if(b&&b.isConnected){b.disabled=false;b.removeAttribute("aria-busy")}}
 }
+async function reparaPermiso(s,b,est){
+ if(ocupado)return;ocupado=true;ocupadoDesde=Date.now();if(b){b.disabled=true;b.setAttribute("aria-busy","true")}
+ ponProg(s.id,95,"pm");
+ try{
+  const faltan=(est.miembros||[]).filter(m=>!m.escucha&&m.user_id!==UID&&(!m.estado||m.estado==="pending"||m.estado==="active"));
+  let fallo=false;
+  for(const m of faltan){try{await rpc("pc_mezcla_permiso",{p_id:s.id,p_user:m.user_id,p_si:true})}catch(_){fallo=true}}
+  const nuevo=await trae(s);
+  if(fallo||faltaPermiso(s,nuevo)){fallaProg(s);msgErr(x("er"));if(abierto===s.id)pinta(s);return}
+  ponProg(s.id,100,"ls");msgOk(x("ea"));
+  if(abierto===s.id)pinta(s);
+ }catch(_){fallaProg(s);msgErr(x("er"));if(abierto===s.id)pinta(s)}
+ finally{ocupado=false;if(b&&b.isConnected){b.disabled=false;b.removeAttribute("aria-busy")}}
+}
 async function desactivaMezcla(s,b){
  if(ocupado)return;ocupado=true;ocupadoDesde=Date.now();ponProg(null);if(b){b.disabled=true;b.setAttribute("aria-busy","true")}
  try{const vieja=await rpc("pc_mezcla_quitar",{p_id:s.id});
@@ -450,7 +464,7 @@ async function alterna(s,b){
  if(ocupado)return;
  ponProg(s.id,0,"pr");
  try{const est=await trae(s);if(!gestiona(est)){ponProg(null);return}
-  if(est.hay&&faltaPermiso(s,est))await activaMezcla(s,b);
+  if(est.hay&&faltaPermiso(s,est))await reparaPermiso(s,b,est);
   else if(escuchaOn(s,est))await desactivaMezcla(s,b);else await activaMezcla(s,b)}
  catch(_){fallaProg(s);msgErr(x("er"))}
 }
