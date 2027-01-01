@@ -52,7 +52,7 @@ const X={
 const x=k=>{const l=(typeof S!=="undefined"&&S.lang)|0;return X[k][l>=0&&l<7?l:0]};
 const conLimite=(pr,ms)=>Promise.race([pr,new Promise((_,no)=>setTimeout(()=>no(new Error("limite")),ms))]);
 const rpc=async(n,a)=>{const r=await conLimite(pcCli().rpc(n,a),25000);if(r.error)throw r.error;return r.data};
-let abierto=null,estado=null,au=null,ocupado=false,ocupadoDesde=0,auPath="",auHora=0,auReintento=false;
+let abierto=null,estado=null,au=null,ocupado=false,ocupadoDesde=0,auPath="",auHora=0,auReintento=false,hayEnMezclador=false;
 let modo="orig",ctx=null,srcN=null,maestro=null,cadena=[],noProc=false,auCors=false,auEnganchado=false,quiereSonar=false,modoToken=0,respaldoEnCurso=false,recreando=false;
 const nombre=(s,u)=>{const m=(s._pc.gente||[]).find(q=>q.uid===u),p=m&&m.p||{};return p.name||(p.handle?"@"+p.handle:"")||"—"};
 const pro=()=>!!(window.esPro&&esPro());
@@ -276,6 +276,7 @@ async function urlFresca(s){
  return{path:est.path,url:r.data.signedUrl};
 }
 async function blobMezcla(s){
+ hayEnMezclador=false;
  const M=window.MESA;
  if(!M||!window.A||!A.mzexp)return null;
  const actual=typeof song==="function"?song():null;
@@ -296,22 +297,26 @@ async function blobMezcla(s){
   }
  }
  if(fuente===actual&&!tiene(fuente,beat)&&window.mesaHoja){try{mesaHoja()}catch(_){}}
+ hayEnMezclador=tiene(fuente,beat);
  const previo={on:M.on,sid:M.sid,bid:M.bid};
  const cambiar=!(previo.on&&String(previo.sid)===String(fuente.id))&&!(!previo.on&&actual&&String(actual.id)===String(fuente.id));
  if(cambiar){M.on=true;M.sid=fuente.id;M.bid=beat}
+ const lista=()=>!!(M.ex&&M.ex.ph==="ok"&&M.ex.b&&((M._escSid===fuente.id&&(!M.bid||!beat||String(M.bid)===String(beat)))||M.key===fuente.id+"|"+beat||(previo.on&&String(previo.sid)===String(fuente.id)&&(!previo.bid||!beat||String(previo.bid)===String(beat)))));
+ M._escPrep=true;
  try{
-  if(M.ex&&M.ex.ph==="ok"&&(M._escSid!==fuente.id||(M.bid&&beat&&M.bid!==beat)))M.ex={ph:"",b:null};
+  if(M.ex&&M.ex.ph==="ok"&&!lista())M.ex={ph:"",b:null};
   for(let intento=0;intento<2;intento++){
-   if(M.ex&&M.ex.ph==="ok"&&M.ex.b){M._escSid=fuente.id;return M.ex.b}
+   if(lista()){M._escSid=fuente.id;return M.ex.b}
    if(!(M.ex&&M.ex.ph)){M._escSid=fuente.id;A.mzexp()}
    const desde=Date.now();
-   while(Date.now()-desde<40000){await new Promise(r=>setTimeout(r,400));
-    if(M.ex&&M.ex.ph==="ok"&&M.ex.b){M._escSid=fuente.id;return M.ex.b}
+   while(Date.now()-desde<240000){await new Promise(r=>setTimeout(r,400));
+    if(lista()){M._escSid=fuente.id;return M.ex.b}
     if(!M.ex||!M.ex.ph)break}
-   if(M.ex&&M.ex.ph==="mix")M.ex={ph:"",b:null};
+   if(M.ex&&M.ex.ph==="mix")return null;
   }
   return null;
  }finally{
+  M._escPrep=false;
   if(cambiar){M.on=previo.on;M.sid=previo.sid;M.bid=previo.bid}
  }
 }
@@ -319,7 +324,7 @@ async function activaMezcla(s,b){
  if(ocupado)return;ocupado=true;ocupadoDesde=Date.now();if(b){b.disabled=true;b.setAttribute("aria-busy","true")}
  try{
   const blob=await blobMezcla(s);
-  if(!blob){msgErr(x("ha"));return}
+  if(!blob){msgErr(x(hayEnMezclador?"er":"ha"));return}
   if(blob.size>52428800)throw 0;
   const vieja=estado&&estado.path&&estado.path.indexOf(UID+"/")===0?estado.path:"";
   const path=UID+"/pc-mezcla-"+s.id+"-"+Date.now()+".mp3";
@@ -596,7 +601,7 @@ if(typeof plan0==="function"&&!window.__emPlan){window.__emPlan=1;window.planPon
 const raiz=document.getElementById("app")||document.body;
 if(raiz&&window.MutationObserver)new MutationObserver(()=>{pintaBarra();revisaGuia()}).observe(raiz,{childList:true,subtree:true});
 setTimeout(()=>{pintaBarra();revisaGuia()},0);
-function revisaOcupado(){if(ocupado&&ocupadoDesde&&Date.now()-ocupadoDesde>75000){ocupado=false;document.querySelectorAll(".emact,[data-em=\"permiso\"]").forEach(b=>{b.disabled=false;b.removeAttribute("aria-busy")})}}
+function revisaOcupado(){if(ocupado&&ocupadoDesde&&Date.now()-ocupadoDesde>360000&&!(window.MESA&&MESA.ex&&MESA.ex.ph==="mix")){ocupado=false;document.querySelectorAll(".emact,[data-em=\"permiso\"]").forEach(b=>{b.disabled=false;b.removeAttribute("aria-busy")})}}
 function alVolver(){ultimaCancion="";revisaOcupado();cierraMenu();setTimeout(()=>{pintaBarra();revisaGuia();posicionaGuia()},300)}
 document.addEventListener("visibilitychange",()=>{if(document.hidden){cierraMenu()}else alVolver()});
 addEventListener("pageshow",alVolver);
