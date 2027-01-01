@@ -35,10 +35,24 @@ const X={
  dv:["Desactivar escucha","Turn listening off","关闭收听","إيقاف الاستماع","Matikan dengar","Désactiver l’écoute","Disattiva l’ascolto"],
  ea:["Escucha activa.","Listening is on.","收听已开启。","الاستماع مفعّل.","Dengar aktif.","Écoute activée.","Ascolto attivo."],
  ed:["Escucha desactivada.","Listening is off.","收听已关闭。","الاستماع متوقف.","Dengar mati.","Écoute désactivée.","Ascolto disattivato."],
- ad:["Se prepara tu mezcla tal cual está en el mezclador y queda lista para quien tenga permiso. Si cambias la mezcla, desactívala y vuelve a activarla.","Your mix is prepared just as it is in the mixer and becomes ready for whoever has permission. If you change the mix, turn it off and on again.","将按调音台中现有的样子准备你的混音，供有权限的人收听。如果你改动混音，请关闭后重新开启。","يُجهَّز مزيجك كما هو في الخلاط ويصبح جاهزًا لمن لديه إذن. إذا غيّرت المزيج فأوقفه ثم فعّله من جديد.","Mix kamu disiapkan persis seperti di mixer dan siap untuk yang punya izin. Jika kamu mengubah mix, matikan lalu aktifkan lagi.","Ton mix est préparé tel quel dans le mixeur et devient prêt pour qui a la permission. Si tu changes le mix, désactive puis réactive l’écoute.","Il tuo mix viene preparato così com’è nel mixer e diventa pronto per chi ha il permesso. Se cambi il mix, disattiva e riattiva l’ascolto."]};
+ ad:["Se prepara tu mezcla tal cual está en el mezclador y queda lista para quien tenga permiso. Si cambias la mezcla, desactívala y vuelve a activarla.","Your mix is prepared just as it is in the mixer and becomes ready for whoever has permission. If you change the mix, turn it off and on again.","将按调音台中现有的样子准备你的混音，供有权限的人收听。如果你改动混音，请关闭后重新开启。","يُجهَّز مزيجك كما هو في الخلاط ويصبح جاهزًا لمن لديه إذن. إذا غيّرت المزيج فأوقفه ثم فعّله من جديد.","Mix kamu disiapkan persis seperti di mixer dan siap untuk yang punya izin. Jika kamu mengubah mix, matikan lalu aktifkan lagi.","Ton mix est préparé tel quel dans le mixeur et devient prêt pour qui a la permission. Si tu changes le mix, désactive puis réactive l’écoute.","Il tuo mix viene preparato così com’è nel mixer e diventa pronto per chi ha il permesso. Se cambi il mix, disattiva e riattiva l’ascolto."],
+ gt:["Tu colaboración, en corto","Your collaboration, briefly","你的协作，简要说明","تعاونك باختصار","Kolaborasimu, singkatnya","Ta collaboration, en bref","La tua collaborazione, in breve"],
+ gi:["Estos son los botones de arriba. Toca fuera de esta tarjeta para cerrarla.","These are the buttons above. Tap outside this card to close it.","这些是上方按钮。点按此卡片外即可关闭。","هذه هي الأزرار في الأعلى. المس خارج هذه البطاقة لإغلاقها.","Ini tombol-tombol di atas. Ketuk di luar kartu ini untuk menutupnya.","Voici les boutons ci-dessus. Touche hors de cette carte pour la fermer.","Questi sono i pulsanti sopra. Tocca fuori da questa scheda per chiuderla."],
+ gg:["Las caras son quienes colaboran. Sin color: invitación pendiente. Con color: ya aceptó.","The faces are your collaborators. No colour: invitation pending. In colour: already accepted.","头像是协作者。无色：邀请待接受。有色：已接受。","الوجوه هي المتعاونون. بلا لون: الدعوة معلّقة. بالألوان: قُبلت.","Wajah adalah kolaborator. Tanpa warna: undangan tertunda. Berwarna: sudah diterima.","Les visages sont les collaborateurs. Sans couleur : invitation en attente. En couleur : déjà acceptée.","I volti sono i collaboratori. Senza colore: invito in attesa. A colori: già accettato."],
+ gw:["Onda: toca para escuchar la mezcla compartida. Mantén pulsado para ver las opciones. La luz encendida avisa de que la escucha está activa.","Wave: tap to listen to the shared mix. Press and hold for options. The lit light means listening is on.","波形：点按收听共享混音。长按查看选项。灯亮表示收听已开启。","الموجة: المس للاستماع إلى المزيج المشترك. اضغط مطولًا للخيارات. الضوء المضاء يعني أن الاستماع مفعّل.","Gelombang: ketuk untuk mendengar mix bersama. Tekan lama untuk opsi. Lampu menyala berarti dengar aktif.","Onde : touche pour écouter le mix partagé. Maintiens pour les options. Le voyant allumé signale l’écoute active.","Onda: tocca per ascoltare il mix condiviso. Tieni premuto per le opzioni. La luce accesa segnala l’ascolto attivo."],
+ gl:["Teléfono: llama a quienes colaboran contigo en esta canción.","Phone: call the people collaborating with you on this song.","电话：呼叫与你协作这首歌的人。","الهاتف: اتصل بمن يتعاونون معك في هذه الأغنية.","Telepon: hubungi orang yang berkolaborasi denganmu di lagu ini.","Téléphone : appelle les personnes qui collaborent avec toi sur cette chanson.","Telefono: chiama chi collabora con te in questa canzone."],
+ gp:["Enviar: propone publicar la canción. La otra parte tendrá que aceptarlo.","Send: proposes publishing the song. The other side must accept it.","发送：提议发布歌曲。对方需要接受。","إرسال: يقترح نشر الأغنية. وعلى الطرف الآخر قبوله.","Kirim: mengusulkan menerbitkan lagu. Pihak lain harus menerimanya.","Envoyer : propose de publier la chanson. L’autre partie devra accepter.","Invia: propone di pubblicare la canzone. L’altra parte dovrà accettare."],
+ ga:["Aceptar: apruebas publicar la canción.","Accept: you approve publishing the song.","接受：你批准发布歌曲。","قبول: توافق على نشر الأغنية.","Terima: kamu menyetujui penerbitan lagu.","Accepter : tu approuves la publication de la chanson.","Accetta: approvi la pubblicazione della canzone."],
+ gr:["Rechazar: no apruebas publicar la canción.","Reject: you do not approve publishing the song.","拒绝：你不批准发布歌曲。","رفض: لا توافق على نشر الأغنية.","Tolak: kamu tidak menyetujui penerbitan lagu.","Refuser : tu n’approuves pas la publication de la chanson.","Rifiuta: non approvi la pubblicazione della canzone."],
+ gd:["Retirar: quitas tu propuesta de publicar.","Withdraw: you remove your proposal to publish.","撤回：你撤下发布提议。","سحب: تزيل اقتراحك بالنشر.","Tarik: kamu membatalkan usulan menerbitkan.","Retirer : tu enlèves ta proposition de publier.","Ritira: rimuovi la tua proposta di pubblicare."],
+ gu:["Despublicar: la canción deja de estar publicada.","Unpublish: the song stops being published.","取消发布：歌曲不再公开。","إلغاء النشر: تتوقف الأغنية عن كونها منشورة.","Batal terbit: lagu tidak lagi diterbitkan.","Dépublier : la chanson cesse d’être publiée.","Annulla pubblicazione: la canzone non è più pubblicata."],
+ go:["Toca para usar esta acción de la colaboración.","Tap to use this collaboration action.","点按使用此协作操作。","المس لاستخدام إجراء التعاون هذا.","Ketuk untuk memakai tindakan kolaborasi ini.","Touche pour utiliser cette action de collaboration.","Tocca per usare questa azione di collaborazione."],
+ gc:["Quién colabora","Who is collaborating","谁在协作","من يتعاون","Siapa yang berkolaborasi","Qui collabore","Chi collabora"],
+ gx:["Entendido","Got it","明白了","فهمت","Mengerti","Compris","Capito"]};
 const x=k=>{const l=(typeof S!=="undefined"&&S.lang)|0;return X[k][l>=0&&l<7?l:0]};
-const rpc=async(n,a)=>{const r=await pcCli().rpc(n,a);if(r.error)throw r.error;return r.data};
-let abierto=null,estado=null,au=null,ocupado=false,auPath="",auHora=0,auReintento=false;
+const conLimite=(pr,ms)=>Promise.race([pr,new Promise((_,no)=>setTimeout(()=>no(new Error("limite")),ms))]);
+const rpc=async(n,a)=>{const r=await conLimite(pcCli().rpc(n,a),25000);if(r.error)throw r.error;return r.data};
+let abierto=null,estado=null,au=null,ocupado=false,ocupadoDesde=0,auPath="",auHora=0,auReintento=false;
 let modo="orig",ctx=null,srcN=null,maestro=null,cadena=[],noProc=false,auCors=false,auEnganchado=false,quiereSonar=false,modoToken=0,respaldoEnCurso=false,recreando=false;
 const nombre=(s,u)=>{const m=(s._pc.gente||[]).find(q=>q.uid===u),p=m&&m.p||{};return p.name||(p.handle?"@"+p.handle:"")||"—"};
 const pro=()=>!!(window.esPro&&esPro());
@@ -56,7 +70,7 @@ async function pideEstado(id){const e=estados.get(id);if(pidiendo.has(id)||(e&&D
 const genteBarra=s=>{if(typeof UID==="undefined")return"";const otros=(s._pc.gente||[]).filter(m=>m.uid!==UID&&(m.estado==="pending"||m.estado==="active"));if(!otros.length)return"";const ver=otros.slice(0,4);return `<span class="emgente" aria-label="${esc(otros.map(m=>nombre(s,m.uid)).join(", "))}">${ver.map(m=>{const p=m.p||{},pen=m.estado==="pending",nm=nombre(s,m.uid),ini=(nm.replace(/^@/,"").trim()[0]||"?").toUpperCase(),col=window.pcColor?pcColor(s,m.letra):"#b3bac2",foto=window.pcOkPh&&pcOkPh(p.photo)?p.photo:"";return `<i class="pcgp${pen?" pen":""}" title="${esc(nm)}${pen?" · "+esc(x("pn")):""}" style="--q:${col}">${foto&&window.avIn?avIn(foto,p.name||p.handle,ic("user")):`<span class="avin" aria-hidden="true">${esc(ini)}</span>`}</i>`}).join("")}${otros.length>4?`<i class="emmas">+${otros.length-4}</i>`:""}</span>`};
 const normT=t=>String(t||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 let pcEspera=null,ultimaCancion="",ultimaCarga=0,ultimoUID=null;
-function revisaCuenta(){const u=typeof UID!=="undefined"&&UID?String(UID):"";if(ultimoUID===null){ultimoUID=u;return}if(u!==ultimoUID){ultimoUID=u;estados.clear();ultimaCancion="";ultimaCarga=0;try{document.querySelectorAll(".emonda").forEach(b=>b.remove());cierraMenu();cierra()}catch(_){}}}
+function revisaCuenta(){const u=typeof UID!=="undefined"&&UID?String(UID):"";if(ultimoUID===null){ultimoUID=u;return}if(u!==ultimoUID){ultimoUID=u;estados.clear();ultimaCancion="";ultimaCarga=0;try{document.querySelectorAll(".emonda").forEach(b=>b.remove());cierraMenu();cierra();cierraGuia()}catch(_){}}}
 function esperaPC(){
  if(typeof PC==="undefined"||!PC.load)return;
  const p=PC._p||(!PC.loaded&&!(PC.mal&&Date.now()-PC.mal<1e4)?PC.load():null);
@@ -236,7 +250,7 @@ function pinta(s){
  e.addEventListener("click",ev=>{if(ev.target===e)cierra()});
  e.querySelector('[data-em="x"]').onclick=cierra;
  e.querySelectorAll('[data-em="permiso"]').forEach(b=>b.onclick=async()=>{
-  if(ocupado)return;ocupado=true;b.disabled=true;
+  if(ocupado)return;ocupado=true;ocupadoDesde=Date.now();b.disabled=true;
   const m=(estado.miembros||[]).find(q=>q.user_id===b.dataset.u);
   try{await rpc("pc_mezcla_permiso",{p_id:s.id,p_user:b.dataset.u,p_si:!(m&&m.escucha)});await trae(s);pinta(s)}
   catch(_){msgErr(x("er"));b.disabled=false}
@@ -269,22 +283,26 @@ async function blobMezcla(s){
  const suya=M.sid&&(String(M.sid)===String(s.id)||(s.info&&String(M.sid)===String(s.info.origen)));
  if(actual?!mia:!suya)return null;
  if(M.ex&&M.ex.ph==="ok"&&M.bid&&typeof curId!=="undefined"&&curId&&M.bid!==curId)M.ex={ph:"",b:null};
- if(M.ex&&M.ex.ph==="ok"&&M.ex.b)return M.ex.b;
- if(!(M.ex&&M.ex.ph))A.mzexp();
- for(let i=0;i<240;i++){await new Promise(r=>setTimeout(r,500));
+ for(let intento=0;intento<2;intento++){
   if(M.ex&&M.ex.ph==="ok"&&M.ex.b)return M.ex.b;
-  if(!M.ex||!M.ex.ph)break}
+  if(!(M.ex&&M.ex.ph))A.mzexp();
+  const desde=Date.now();
+  while(Date.now()-desde<40000){await new Promise(r=>setTimeout(r,400));
+   if(M.ex&&M.ex.ph==="ok"&&M.ex.b)return M.ex.b;
+   if(!M.ex||!M.ex.ph)break}
+  if(M.ex&&M.ex.ph==="mix")M.ex={ph:"",b:null};
+ }
  return null;
 }
 async function activaMezcla(s,b){
- if(ocupado)return;ocupado=true;if(b){b.disabled=true;b.setAttribute("aria-busy","true")}
+ if(ocupado)return;ocupado=true;ocupadoDesde=Date.now();if(b){b.disabled=true;b.setAttribute("aria-busy","true")}
  try{
   const blob=await blobMezcla(s);
   if(!blob){msgErr(x("ha"));return}
   if(blob.size>52428800)throw 0;
   const vieja=estado&&estado.path&&estado.path.indexOf(UID+"/")===0?estado.path:"";
   const path=UID+"/pc-mezcla-"+s.id+"-"+Date.now()+".mp3";
-  const up=await pcCli().storage.from("audios").upload(path,blob,{contentType:"audio/mpeg",upsert:false});
+  const up=await conLimite(pcCli().storage.from("audios").upload(path,blob,{contentType:"audio/mpeg",upsert:false}),90000);
   if(up.error)throw up.error;
   try{await rpc("pc_mezcla_poner",{p_id:s.id,p_path:path,p_size:blob.size})}
   catch(err){await pcCli().storage.from("audios").remove([path]).catch(()=>{});throw err}
@@ -302,7 +320,7 @@ async function activaMezcla(s,b){
  finally{ocupado=false;if(b&&b.isConnected){b.disabled=false;b.removeAttribute("aria-busy")}}
 }
 async function desactivaMezcla(s,b){
- if(ocupado)return;ocupado=true;if(b){b.disabled=true;b.setAttribute("aria-busy","true")}
+ if(ocupado)return;ocupado=true;ocupadoDesde=Date.now();if(b){b.disabled=true;b.setAttribute("aria-busy","true")}
  try{const vieja=await rpc("pc_mezcla_quitar",{p_id:s.id});
   if(vieja&&vieja.indexOf(UID+"/")===0)await pcCli().storage.from("audios").remove([vieja]).catch(()=>{});
   paraAudio();await trae(s);msgOk(x("ed"));if(abierto===s.id)pinta(s)}
@@ -400,7 +418,7 @@ document.addEventListener("click",e=>{
  if(Date.now()-lpHecho<700&&e.target.closest&&e.target.closest(".emonda")){e.stopPropagation();e.preventDefault();return}
  if(menuEl&&!e.target.closest(".emmenu")&&!e.target.closest(".emonda"))cierraMenu();
 },true);
-addEventListener("resize",cierraMenu);addEventListener("scroll",e=>{if(menuEl&&!(e.target&&e.target.closest&&e.target.closest(".emmenu")))cierraMenu()},true);
+addEventListener("resize",()=>{cierraMenu();posicionaGuia()});addEventListener("scroll",e=>{if(menuEl&&!(e.target&&e.target.closest&&e.target.closest(".emmenu")))cierraMenu()},true);
 const bar0=window.pcBar;
 if(typeof bar0==="function"){
  window.pcBar=s=>{
@@ -481,11 +499,75 @@ function pintaBarra(refrescada){
   }else if(!puedeVer(c)&&onda)onda.remove();
  }catch(_){}finally{pintando=false}
 }
+let guiaEl=null,guiaBar=null,guiaEntrada="",guiaTm=0;
+const guiaMem=new Map();
+const guiaClave=c=>"lyricist-guia-colab-v1:"+UID+":"+c.id;
+function guiaVeces(c){try{return Math.min(2,Math.max(0,parseInt(localStorage.getItem(guiaClave(c)),10)||0))}catch(_){return guiaMem.get(guiaClave(c))||0}}
+function guiaSuma(c){const n=Math.min(2,guiaVeces(c)+1);guiaMem.set(guiaClave(c),n);try{localStorage.setItem(guiaClave(c),String(n))}catch(_){}}
+const aceptadoInvitado=c=>!!c&&!!c._pc&&c._pc.status==="active"&&typeof UID!=="undefined"&&!!UID&&c._pc.owner_id!==UID&&(c._pc.gente||[]).some(m=>m.uid===UID&&m.estado==="active");
+function cierraGuia(){clearTimeout(guiaTm);if(guiaBar)guiaBar.classList.remove("emguia-on");if(guiaEl)guiaEl.remove();guiaEl=null;guiaBar=null}
+function posicionaGuia(){
+ if(!guiaEl||!guiaBar)return;
+ if(!guiaBar.isConnected){cierraGuia();return}
+ const caja=guiaEl.firstElementChild,r=guiaBar.getBoundingClientRect(),w=Math.min(430,innerWidth-24),izq=Math.max(12,Math.min(r.left,innerWidth-w-12));
+ const abajo=innerHeight-r.bottom-24,arriba=r.top-24,vaAbajo=abajo>=220||abajo>=arriba;
+ caja.style.width=w+"px";caja.style.left=izq+"px";
+ caja.style.setProperty("--gx",Math.max(30,Math.min(r.left+r.width/2-izq,w-30))+"px");
+ caja.classList.toggle("arriba",!vaAbajo);
+ if(vaAbajo){caja.style.top=(r.bottom+12)+"px";caja.style.maxHeight=Math.max(160,abajo)+"px"}
+ else{caja.style.maxHeight=Math.max(160,arriba)+"px";caja.style.top=Math.max(12,r.top-Math.min(caja.offsetHeight,arriba)-12)+"px"}
+}
+function muestraGuia(c,bar){
+ if(guiaEl||guiaVeces(c)>=2||!bar||!bar.isConnected)return;
+ const filas=[];
+ if(bar.querySelector(".emgente,.pcav"))filas.push({icono:ic("user"),titulo:x("gc"),texto:x("gg")});
+ const vistos=new Set();
+ bar.querySelectorAll("button").forEach(b=>{
+  if(!b.getClientRects().length)return;
+  const a=b.dataset.a||"",clave=b.classList.contains("emonda")?"gw":a==="llama"?"gl":a==="pcxprop"?"gp":a==="pcxapp"?"ga":a==="pcxrej"?"gr":a==="pcxwd"?"gd":a==="pcxunpub"?"gu":"go";
+  const titulo=(b.getAttribute("aria-label")||b.getAttribute("title")||b.textContent||"").replace(/\s+/g," ").trim()||x("gt");
+  const id=clave+":"+titulo;if(vistos.has(id))return;vistos.add(id);
+  const svg=b.querySelector("svg");
+  filas.push({icono:svg?svg.outerHTML:ic("user"),titulo,texto:x(clave)});
+ });
+ if(!filas.length)return;
+ guiaBar=bar;bar.classList.add("emguia-on");
+ guiaEl=document.createElement("div");guiaEl.className="emguia";
+ guiaEl.innerHTML=`<div class="emguiacaja"><i class="emguiaflecha" aria-hidden="true"></i><section class="emguiacard" role="dialog" aria-modal="true" aria-label="${esc(x("gt"))}" tabindex="-1"><h3>${esc(x("gt"))}</h3><p class="emguiaintro">${esc(x("gi"))}</p><div class="emguiafilas">${filas.map(f=>`<div class="emguiafila"><span class="emguiai" aria-hidden="true">${f.icono}</span><span class="emguiat"><b dir="auto">${esc(f.titulo)}</b><p dir="auto">${esc(f.texto)}</p></span></div>`).join("")}</div><button class="emguiacierra" type="button">${esc(x("gx"))}</button></section></div>`;
+ document.body.appendChild(guiaEl);
+ guiaSuma(c);
+ const dentro=e=>e.target.closest&&e.target.closest(".emguiacard");
+ guiaEl.addEventListener("pointerdown",e=>{if(!dentro(e)){e.preventDefault();e.stopPropagation()}},true);
+ guiaEl.addEventListener("click",e=>{if(!dentro(e)||e.target.closest(".emguiacierra")){e.preventDefault();e.stopPropagation();cierraGuia()}},true);
+ ["wheel","touchmove"].forEach(n=>guiaEl.addEventListener(n,e=>{const card=guiaEl&&guiaEl.querySelector(".emguiacard");if(!(dentro(e)&&card&&card.scrollHeight>card.clientHeight+1))e.preventDefault()},{passive:false}));
+ posicionaGuia();requestAnimationFrame(posicionaGuia);
+ const card=guiaEl.querySelector(".emguiacard");if(card)card.focus({preventScroll:true});
+}
+function revisaGuia(){
+ if(typeof V==="undefined"||V.name!=="song"){guiaEntrada="";cierraGuia();return}
+ if(guiaEl){const b=document.querySelector(".bt>.pcbar");if(b&&b!==guiaBar){if(guiaBar)guiaBar.classList.remove("emguia-on");guiaBar=b;b.classList.add("emguia-on");posicionaGuia()}return}
+ if(typeof song!=="function")return;
+ const s=song();if(!s)return;
+ const c=s._pc?s:colabDeOriginal(s,true);
+ if(!aceptadoInvitado(c))return;
+ const bar=document.querySelector(".bt>.pcbar");if(!bar)return;
+ const entrada=UID+":"+V.id+":"+c.id;
+ if(guiaEntrada===entrada)return;
+ guiaEntrada=entrada;
+ if(guiaVeces(c)>=2)return;
+ clearTimeout(guiaTm);
+ const vid=V.id;
+ guiaTm=setTimeout(()=>{if(typeof V!=="undefined"&&V.name==="song"&&V.id===vid&&!guiaEl)muestraGuia(c,document.querySelector(".bt>.pcbar"))},450);
+}
 const plan0=window.planPon;
 if(typeof plan0==="function"&&!window.__emPlan){window.__emPlan=1;window.planPon=p=>{plan0(p);if(!pro()){try{document.querySelectorAll(".emonda").forEach(b=>b.remove());cierraMenu();cierra()}catch(_){}}setTimeout(pintaBarra,0)}}
 const raiz=document.getElementById("app")||document.body;
-if(raiz&&window.MutationObserver)new MutationObserver(()=>pintaBarra()).observe(raiz,{childList:true,subtree:true});
-setTimeout(pintaBarra,0);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){ultimaCancion="";setTimeout(pintaBarra,300)}});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(menuEl)cierraMenu();else if(abierto)cierra()}});
+if(raiz&&window.MutationObserver)new MutationObserver(()=>{pintaBarra();revisaGuia()}).observe(raiz,{childList:true,subtree:true});
+setTimeout(()=>{pintaBarra();revisaGuia()},0);
+function revisaOcupado(){if(ocupado&&ocupadoDesde&&Date.now()-ocupadoDesde>75000){ocupado=false;document.querySelectorAll(".emact,[data-em=\"permiso\"]").forEach(b=>{b.disabled=false;b.removeAttribute("aria-busy")})}}
+function alVolver(){ultimaCancion="";revisaOcupado();cierraMenu();setTimeout(()=>{pintaBarra();revisaGuia();posicionaGuia()},300)}
+document.addEventListener("visibilitychange",()=>{if(document.hidden){cierraMenu()}else alVolver()});
+addEventListener("pageshow",alVolver);
+if(window.visualViewport){visualViewport.addEventListener("resize",()=>{cierraMenu();posicionaGuia()});visualViewport.addEventListener("scroll",posicionaGuia)}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(guiaEl)cierraGuia();else if(menuEl)cierraMenu();else if(abierto)cierra()}});
 })();
