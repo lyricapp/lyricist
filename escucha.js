@@ -23,6 +23,8 @@ const X={
  ca:["Coche","Car","汽车","السيارة","Mobil","Voiture","Auto"],
  cl:["Club","Club","夜店","النادي","Klub","Club","Club"],
  mn:["Mono","Mono","单声道","أحادي","Mono","Mono","Mono"],
+ bj:["Bajita","Very quiet","很小声","بصوت خافت","Sangat pelan","Tout bas","Pianissimo"],
+ bn:["Si la voz se entiende bajita, la mezcla está equilibrada.","If the voice is clear this quiet, the mix is balanced.","如果这么小声歌声仍清楚，混音就是平衡的。","إذا كان الصوت واضحًا بهذا الخفوت، فالمزيج متوازن.","Jika vokal tetap jelas sepelan ini, mix-nya seimbang.","Si la voix reste claire aussi bas, le mix est équilibré.","Se la voce si capisce così piano, il mix è equilibrato."],
  nd:["Aquí no se pudo aplicar el efecto; se escucha el original.","The effect could not be applied here; you hear the original.","此处无法应用效果；正在播放原声。","تعذّر تطبيق التأثير هنا؛ تسمع الأصلي.","Efek tidak dapat diterapkan di sini; kamu mendengar yang asli.","L’effet n’a pas pu s’appliquer ici ; tu entends l’original.","L’effetto non si è potuto applicare qui; ascolti l’originale."]};
 const x=k=>{const l=(typeof S!=="undefined"&&S.lang)|0;return X[k][l>=0&&l<7?l:0]};
 const rpc=async(n,a)=>{const r=await pcCli().rpc(n,a);if(r.error)throw r.error;return r.data};
@@ -72,6 +74,7 @@ function aplicaModo(){
     une(entrada,filtro("highpass",30,0.7),filtro("lowshelf",85,0.7,7),compresor(-16,6)).connect(salida);
     entrada.connect(conv);conv.connect(humedo);humedo.connect(salida);salida.connect(maestro);
    }
+   else if(modo==="bajita")une(srcN,ganancia(0.126)).connect(maestro);
    else if(modo==="mono"){const m=ganancia(0.95);m.channelCount=1;m.channelCountMode="explicit";m.channelInterpretation="speakers";une(srcN,m).connect(maestro)}
    else srcN.connect(maestro);
   }catch(_){try{srcN.disconnect();srcN.connect(maestro)}catch(__){}}
@@ -97,8 +100,8 @@ function actualizaModos(e){
  });
  const caja=raiz.querySelector('[data-em="modos"]');if(!caja)return;
  let nota=caja.querySelector('[data-em="modonota"]');
- if(noProc&&!nota){nota=document.createElement("p");nota.className="idn";nota.dataset.em="modonota";caja.appendChild(nota)}
- if(nota){nota.textContent=noProc?x("nd"):"";nota.style.display=noProc?"":"none"}
+ if((noProc||modo==="bajita")&&!nota){nota=document.createElement("p");nota.className="idn";nota.dataset.em="modonota";caja.appendChild(nota)}
+ if(nota){nota.textContent=noProc?x("nd"):(modo==="bajita"?x("bn"):"");nota.style.display=(noProc||modo==="bajita")?"":"none"}
 }
 function marcaNoProc(e){modo="orig";noProc=true;actualizaModos(e)}
 async function respaldo(s,b,e,dondeForzado,sonarForzado){
@@ -166,8 +169,8 @@ function pinta(s){
     <span class="mut" data-em="tm" dir="ltr">0:00</span></div>
   <div data-em="modos" style="padding:2px 2px 8px">
     <p class="idn" style="margin:6px 0 8px"><b>${esc(x("pu"))}</b></p>
-    <div class="row" role="group" aria-label="${esc(x("pu"))}" style="flex-wrap:wrap;gap:8px">${[["orig","mo"],["movil","mv"],["coche","ca"],["club","cl"],["mono","mn"]].map(([m,k])=>`<button class="pill${modo===m?" on":""}" data-em="modo" data-m="${m}" aria-pressed="${modo===m}"${noProc&&m!=="orig"?" disabled":""} style="flex:1 1 28%;min-height:44px;white-space:normal;text-align:center;padding-inline:8px">${esc(x(k))}</button>`).join("")}</div>
-    ${noProc?`<p class="idn" data-em="modonota">${esc(x("nd"))}</p>`:""}
+    <div class="row" role="group" aria-label="${esc(x("pu"))}" style="flex-wrap:wrap;gap:8px">${[["orig","mo"],["movil","mv"],["coche","ca"],["club","cl"],["mono","mn"],["bajita","bj"]].map(([m,k])=>`<button class="pill${modo===m?" on":""}" data-em="modo" data-m="${m}" aria-pressed="${modo===m}"${noProc&&m!=="orig"?" disabled":""} style="flex:1 1 28%;min-height:44px;white-space:normal;text-align:center;padding-inline:8px">${esc(x(k))}</button>`).join("")}</div>
+    ${(noProc||modo==="bajita")?`<p class="idn" data-em="modonota">${esc(x(noProc?"nd":"bn"))}</p>`:""}
   </div>`:`<p class="idn">${esc(x("no"))}</p>`}
   ${miembros.length?`<h4>${esc(x("pe"))}</h4>${miembros.map(m=>`<div class="row" style="align-items:center;justify-content:space-between;gap:12px;padding:7px 2px">
     <span dir="auto" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(nombre(s,m.user_id))}</span>
