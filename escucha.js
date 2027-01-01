@@ -332,16 +332,11 @@ async function blobMezcla(s,conjunto,desde,hasta){
  const fuente=enl.find(o=>Object.keys(o.mesa||{}).some(b=>tiene(o,b)))||enl[0]||null;
  if(!fuente)return null;
  let beat=typeof curId!=="undefined"?curId:"";
- if(!tiene(fuente,beat)){
-  const destino=Object.keys(fuente.mesa||{}).find(b=>tiene(fuente,b))||(fuente.beats||[]).find(b=>b)||"";
-  if(destino&&destino!==beat&&typeof loadTrack==="function"){
-   try{await loadTrack(destino);beat=typeof curId!=="undefined"?curId:destino}catch(_){}
-  }
- }
+ if(!tiene(fuente,beat))beat=Object.keys(fuente.mesa||{}).find(b=>tiene(fuente,b))||(fuente.beats||[]).find(b=>b)||beat;
  if(fuente===actual&&!tiene(fuente,beat)&&window.mesaHoja){try{mesaHoja()}catch(_){}}
  hayEnMezclador=tiene(fuente,beat);
  const previo={on:M.on,sid:M.sid,bid:M.bid};
- const cambiar=!(previo.on&&String(previo.sid)===String(fuente.id))&&!(!previo.on&&actual&&String(actual.id)===String(fuente.id));
+ const cambiar=!(previo.on&&String(previo.sid)===String(fuente.id)&&String(previo.bid)===String(beat));
  if(cambiar){M.on=true;M.sid=fuente.id;M.bid=beat}
  const lista=()=>!!(M.ex&&M.ex.ph==="ok"&&M.ex.b&&!!M.ex.conjunto===!!conjunto&&((M._escSid===fuente.id&&(!M.bid||!beat||String(M.bid)===String(beat)))||M.key===fuente.id+"|"+beat||(previo.on&&String(previo.sid)===String(fuente.id)&&(!previo.bid||!beat||String(previo.bid)===String(beat)))));
  M._escPrep=true;M._escConjunto=!!conjunto;
@@ -390,14 +385,15 @@ async function subeMezcla(s,path,blob,desde,hasta){
  }
  ponProg(s.id,hasta,"gz");
 }
+function fallaProg(s){const pct=prog&&prog.id===s.id?prog.pct:0;ponProg(s.id,pct,"er");setTimeout(()=>{if(prog&&prog.id===s.id&&prog.fase==="er")ponProg(null)},1800)}
 async function activaMezcla(s,b){
  if(ocupado)return;ocupado=true;ocupadoDesde=Date.now();if(b){b.disabled=true;b.setAttribute("aria-busy","true")}
  ponProg(s.id,0,"pr");
  try{
   const blob=await blobMezcla(s,false,0,34);
-  if(!blob){ponProg(null);msgErr(x(hayEnMezclador?"er":"ha"));if(abierto===s.id)pinta(s);return}
+  if(!blob){fallaProg(s);msgErr(x(hayEnMezclador?"er":"ha"));if(abierto===s.id)pinta(s);return}
   const blobBeat=await blobMezcla(s,true,34,68);
-  if(!blobBeat){ponProg(null);msgErr(x("er"));if(abierto===s.id)pinta(s);return}
+  if(!blobBeat){fallaProg(s);msgErr(x("er"));if(abierto===s.id)pinta(s);return}
   if(blob.size>52428800||blobBeat.size>52428800)throw 0;
   const vieja=estado&&estado.path&&estado.path.indexOf(UID+"/")===0?estado.path:"";
   const path=UID+"/pc-mezcla-"+s.id+"-"+Date.now()+".mp3",pathBeat=path.replace(/\.mp3$/,"-beat.mp3");
@@ -418,10 +414,10 @@ async function activaMezcla(s,b){
    hechos++;ponProg(s.id,95+Math.round(hechos/Math.max(1,faltan.length)*3),"pm");
   }
   est=await trae(s);
-  if(fallo||!escuchaOn(s,est)){ponProg(null);msgErr(x("er"));if(abierto===s.id)pinta(s);return}
+  if(fallo||!escuchaOn(s,est)){fallaProg(s);msgErr(x("er"));if(abierto===s.id)pinta(s);return}
   ponProg(s.id,100,"ls");msgOk(x("ea"));
   if(abierto===s.id)pinta(s);
- }catch(_){ponProg(null);msgErr(x("er"));if(abierto===s.id)pinta(s)}
+ }catch(_){fallaProg(s);msgErr(x("er"));if(abierto===s.id)pinta(s)}
  finally{ocupado=false;if(b&&b.isConnected){b.disabled=false;b.removeAttribute("aria-busy")}}
 }
 async function desactivaMezcla(s,b){
@@ -434,9 +430,10 @@ async function desactivaMezcla(s,b){
 }
 async function alterna(s,b){
  if(ocupado)return;
- try{const est=await trae(s);if(!est||!est.invitante)return;
+ ponProg(s.id,0,"pr");
+ try{const est=await trae(s);if(!est||!est.invitante){ponProg(null);return}
   if(escuchaOn(s,est))await desactivaMezcla(s,b);else await activaMezcla(s,b)}
- catch(_){msgErr(x("er"))}
+ catch(_){fallaProg(s);msgErr(x("er"))}
 }
 async function reproduce(s,b,e,forzar,quieto){
  let elPlay=null;
