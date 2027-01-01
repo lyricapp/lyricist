@@ -48,7 +48,7 @@ const X={
  gp:["Enviar: propone publicar la canción. La otra parte tendrá que aceptarlo.","Send: proposes publishing the song. The other side must accept it.","发送：提议发布歌曲。对方需要接受。","إرسال: يقترح نشر الأغنية. وعلى الطرف الآخر قبوله.","Kirim: mengusulkan menerbitkan lagu. Pihak lain harus menerimanya.","Envoyer : propose de publier la chanson. L’autre partie devra accepter.","Invia: propone di pubblicare la canzone. L’altra parte dovrà accettare."],
  ga:["Aceptar: apruebas publicar la canción.","Accept: you approve publishing the song.","接受：你批准发布歌曲。","قبول: توافق على نشر الأغنية.","Terima: kamu menyetujui penerbitan lagu.","Accepter : tu approuves la publication de la chanson.","Accetta: approvi la pubblicazione della canzone."],
  gr:["Rechazar: no apruebas publicar la canción.","Reject: you do not approve publishing the song.","拒绝：你不批准发布歌曲。","رفض: لا توافق على نشر الأغنية.","Tolak: kamu tidak menyetujui penerbitan lagu.","Refuser : tu n’approuves pas la publication de la chanson.","Rifiuta: non approvi la pubblicazione della canzone."],
- gd:["Retirar: quitas tu propuesta de publicar.","Withdraw: you remove your proposal to publish.","撤回：你撤下发布提议。","سحب: تزيل اقتراحك بالنشر.","Tarik: kamu membatalkan usulan menerbitkan.","Retirer : tu enlèves ta proposition de publier.","Ritira: rimuovi la tua proposta di pubblicare."],
+ gd:["Retirar: quitas tu propuesta y terminas la colaboración. Tu página vuelve a como estaba antes de invitar.","Withdraw: you remove your proposal and end the collaboration. Your page returns to how it was before you invited.","撤回：撤下提议并结束协作。页面恢复到邀请前的样子。","سحب: تزيل اقتراحك وتنهي التعاون. تعود صفحتك كما كانت قبل الدعوة.","Tarik: kamu membatalkan usulan dan mengakhiri kolaborasi. Halamanmu kembali seperti sebelum mengundang.","Retirer : tu enlèves ta proposition et termines la collaboration. Ta page redevient comme avant l’invitation.","Ritira: rimuovi la proposta e termini la collaborazione. La tua pagina torna com’era prima dell’invito."],
  gu:["Despublicar: la canción deja de estar publicada.","Unpublish: the song stops being published.","取消发布：歌曲不再公开。","إلغاء النشر: تتوقف الأغنية عن كونها منشورة.","Batal terbit: lagu tidak lagi diterbitkan.","Dépublier : la chanson cesse d’être publiée.","Annulla pubblicazione: la canzone non è più pubblicata."],
  go:["Toca para usar esta acción de la colaboración.","Tap to use this collaboration action.","点按使用此协作操作。","المس لاستخدام إجراء التعاون هذا.","Ketuk untuk memakai tindakan kolaborasi ini.","Touche pour utiliser cette action de collaboration.","Tocca per usare questa azione di collaborazione."],
  gc:["Quién colabora","Who is collaborating","谁在协作","من يتعاون","Siapa yang berkolaborasi","Qui collabore","Chi collabora"],
@@ -109,7 +109,9 @@ function refrescaPC(){
 function colabDeOriginal(s,sinPro){
  if(!s||s._pc||(!sinPro&&!pro())||typeof PC==="undefined")return null;
  revisaCuenta();esperaPC();
- const filas=(PC.rows||[]).filter(c=>dentro(c));
+ const claveGente=c=>(c._pc.gente||[]).filter(m=>m.uid!==UID&&(m.estado==="pending"||m.estado==="active"||m.estado==="left"||m.estado==="removed")).map(m=>m.uid).sort().join(",");
+ const terminadas=(PC.rows||[]).filter(c=>c._pc&&(c._pc.status==="ended"||c._pc.status==="declined"));
+ const filas=(PC.rows||[]).filter(c=>dentro(c)).filter(c=>c._pc.status!=="pending"||!terminadas.some(t=>t.id!==c.id&&normT(t.title)===normT(c.title)&&claveGente(t)===claveGente(c)&&(!t.info||!t.info.origen||!c.info||!c.info.origen||String(t.info.origen)===String(c.info.origen))&&(Date.parse(c._pc.at)||c.updated||0)<=(Date.parse(t._pc.at)||t.updated||0)));
  const orden=(a,b)=>((b._pc.status==="active")-(a._pc.status==="active"))||((Date.parse(b._pc.at)||b.updated||0)-(Date.parse(a._pc.at)||a.updated||0));
  const porOrigen=filas.filter(c=>c.info&&String(c.info.origen)===String(s.id)).sort(orden)[0];
  if(porOrigen)return porOrigen;
@@ -515,8 +517,8 @@ const retiraIcono=h=>h.replace(/<button([^>]*data-a="pcxwd"[^>]*)>([\s\S]*?)<\/b
 const bar0=window.pcBar;
 if(typeof bar0==="function"){
  window.pcBar=s=>{
+  if(!viva(s))return "";
   let h=retiraIcono(bar0(s));
-  if(!viva(s))return h;
   h=h.replace('<div class="pcbar">','<div class="pcbar emcolab">');
   if(h.indexOf('data-emonda=')>=0)return h;
   const pieza=genteBarra(s)+(puedeVer(s)?botonOnda(s.id):"");
@@ -555,7 +557,48 @@ if(window.A){A.escmez=id=>abre(id);
    if(destino&&typeof openSong==="function"&&!(typeof V!=="undefined"&&V.name==="song"&&V.id===destino.id))openSong(destino.id);
   }catch(_){}
   return r;
- }}}
+ }}
+ const claveGente2=c=>(c._pc.gente||[]).filter(m=>m.uid!==UID&&(m.estado==="pending"||m.estado==="active")).map(m=>m.uid).sort().join(",");
+ const originalDe=c=>{
+  if(!c||typeof S==="undefined"||!Array.isArray(S.songs))return null;
+  const origen=c.info&&c.info.origen;
+  if(origen){const o=S.songs.find(q=>String(q.id)===String(origen)&&!q._pc);if(o)return o}
+  if(c._pc.owner_id!==UID)return null;
+  const cand=S.songs.filter(q=>!q._pc&&normT(q.title)===normT(c.title)&&normT(c.title));
+  return cand.length===1?cand[0]:null;
+ };
+ const limpiaBarra=()=>{try{document.querySelectorAll(".bt>.pcbar").forEach(b=>b.remove());cierraMenu();cierraGuia();cierra()}catch(_){}};
+ const end0=A.pcxend2;
+ if(typeof end0==="function"&&!A.__emEnd){A.__emEnd=1;A.pcxend2=async(id,v)=>{
+  const c=typeof PC!=="undefined"&&PC.get(id);
+  const original=c?originalDe(c):null;
+  const duplicadas=c?(PC.rows||[]).filter(q=>q.id!==id&&q._pc&&q._pc.status==="pending"&&normT(q.title)===normT(c.title)&&claveGente2(q)===claveGente2(c)&&(!q.info||!q.info.origen||!c.info||!c.info.origen||String(q.info.origen)===String(c.info.origen))&&dentro(q)):[];
+  const r=await end0(id,v);
+  try{
+   const despues=typeof PC!=="undefined"&&PC.get(id);
+   const fuera=!despues||!viva(despues)||!dentro(despues);
+   if(!fuera)return r;
+   for(const q of duplicadas){try{if(typeof pcRpc==="function")await pcRpc("pc_end",{p_id:q.id});else await rpc("pc_end",{p_id:q.id})}catch(_){}}
+   if(duplicadas.length&&typeof PC!=="undefined"&&PC.load)await PC.load(true);
+   estados.delete(id);duplicadas.forEach(q=>estados.delete(q.id));
+   limpiaBarra();
+   if(original&&typeof openSong==="function")openSong(original.id);
+   else if(typeof render==="function")render();
+   limpiaBarra();setTimeout(()=>{limpiaBarra();pintaBarra(true)},0);
+  }catch(_){}
+  return r;
+ }}
+ const wd0=A.pcxwd;
+ if(typeof wd0==="function"&&!A.__emWd){A.__emWd=1;A.pcxwd=id=>{
+  const c=typeof PC!=="undefined"&&PC.get(id);
+  if(c&&viva(c)&&typeof A.pcxend==="function")return A.pcxend(id);
+  return wd0(id);
+ }}
+ ["pcxquit","pcxquit2","pcxdec"].forEach(k=>{
+  const f0=A[k];if(typeof f0!=="function"||A["__em_"+k])return;A["__em_"+k]=1;
+  A[k]=async(...a)=>{const r=await f0(...a);try{setTimeout(()=>pintaBarra(true),0)}catch(_){}return r};
+ });
+}
 let pintando=false;
 function pintaBarra(refrescada){
  revisaCuenta();
@@ -568,22 +611,24 @@ function pintaBarra(refrescada){
  try{
   const c=s._pc?s:colabDeOriginal(s,true);
   const puesta=bt.querySelector(":scope>.pcbar");
-  if(!c||!viva(c)){if(puesta&&puesta.dataset.emorig)puesta.remove();return}
+  if(!c||!viva(c)){if(puesta)puesta.remove();try{cierraMenu();cierraGuia()}catch(_){}return}
   if(!puesta){
    if(typeof window.pcBar!=="function")return;
    const tmp=document.createElement("div");tmp.innerHTML=window.pcBar(c);
    const bar=tmp.firstElementChild;if(!bar)return;
+   bar.dataset.emcolab=c.id;
    if(!s._pc)bar.dataset.emorig=c.id;
    bt.insertBefore(bar,bt.firstChild);return;
   }
-  if(refrescada&&typeof window.pcBar==="function"&&!puesta.contains(document.activeElement)){
+  if((refrescada||(puesta.dataset.emcolab&&puesta.dataset.emcolab!==c.id))&&typeof window.pcBar==="function"&&!puesta.contains(document.activeElement)){
    const tmp=document.createElement("div");tmp.innerHTML=window.pcBar(c);
    const bar=tmp.firstElementChild;
-   if(bar){if(!s._pc)bar.dataset.emorig=c.id;puesta.replaceWith(bar);return}
+   if(bar){bar.dataset.emcolab=c.id;if(!s._pc)bar.dataset.emorig=c.id;puesta.replaceWith(bar);return}
   }
   puesta.classList.add("emcolab");
   const wd=puesta.querySelector('[data-a="pcxwd"]:not(.emwd)');
   if(wd){const texto=(wd.getAttribute("aria-label")||wd.textContent||"").replace(/\s+/g," ").trim()||x("gd");wd.classList.remove("pill");wd.classList.add("emwd");wd.setAttribute("aria-label",texto);wd.setAttribute("title",texto);wd.innerHTML=iconoRetirar()}
+  puesta.dataset.emcolab=c.id;
   if(!s._pc)puesta.dataset.emorig=c.id;
   const onda=puesta.querySelector("[data-emonda]");
   if(puedeVer(c)&&!onda){
