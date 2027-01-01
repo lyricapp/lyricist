@@ -47,14 +47,35 @@ function marcaOnda(id,e){if(!e)return;estados.set(id,Object.assign({},e,{_t:Date
 async function pideEstado(id){const e=estados.get(id);if(pidiendo.has(id)||(e&&Date.now()-e._t<20000))return e;const s=typeof PC!=="undefined"&&PC.get(id);if(!s||!puedeVer(s))return null;pidiendo.add(id);try{const r=await rpc("pc_mezcla_estado",{p_id:id});marcaOnda(id,r);return r}catch(_){return null}finally{pidiendo.delete(id)}}
 const genteBarra=s=>{if(typeof UID==="undefined")return"";const otros=(s._pc.gente||[]).filter(m=>m.uid!==UID&&(m.estado==="pending"||m.estado==="active"));if(!otros.length)return"";const ver=otros.slice(0,4);return `<span class="emgente" aria-label="${esc(otros.map(m=>nombre(s,m.uid)).join(", "))}">${ver.map(m=>{const p=m.p||{},pen=m.estado==="pending",nm=nombre(s,m.uid),ini=(nm.replace(/^@/,"").trim()[0]||"?").toUpperCase(),col=window.pcColor?pcColor(s,m.letra):"#b3bac2",foto=window.pcOkPh&&pcOkPh(p.photo)?p.photo:"";return `<i class="pcgp${pen?" pen":""}" title="${esc(nm)}${pen?" · "+esc(x("pn")):""}" style="--q:${col}">${foto&&window.avIn?avIn(foto,p.name||p.handle,ic("user")):`<span class="avin" aria-hidden="true">${esc(ini)}</span>`}</i>`}).join("")}${otros.length>4?`<i class="emmas">+${otros.length-4}</i>`:""}</span>`};
 const normT=t=>String(t||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+let pcEspera=null,ultimaCancion="",ultimaCarga=0;
+function esperaPC(){
+ if(typeof PC==="undefined"||!PC.load)return;
+ const p=PC._p||(!PC.loaded&&!(PC.mal&&Date.now()-PC.mal<1e4)?PC.load():null);
+ if(p&&p.then&&p!==pcEspera){pcEspera=p;p.then(()=>{if(pcEspera===p)pcEspera=null;pintaBarra(true)}).catch(()=>{if(pcEspera===p)pcEspera=null})}
+}
+function refrescaPC(){
+ if(typeof PC==="undefined"||!PC.load)return;
+ if(PC._p){esperaPC();return}
+ const ahora=Date.now();
+ if(ahora-ultimaCarga<15000)return;
+ ultimaCarga=ahora;
+ try{const p=PC.load(true);if(p&&p.then){pcEspera=p;p.then(()=>{if(pcEspera===p)pcEspera=null;pintaBarra(true)}).catch(()=>{if(pcEspera===p)pcEspera=null})}}catch(_){}
+}
 function colabDeOriginal(s,sinPro){
  if(!s||s._pc||(!sinPro&&!pro())||typeof PC==="undefined")return null;
- if(!PC.loaded&&!PC._p&&!(PC.mal&&Date.now()-PC.mal<1e4)&&PC.load)PC.load().then(()=>{if(window.render)render()}).catch(()=>{});
+ esperaPC();
  const filas=(PC.rows||[]).filter(c=>viva(c)&&soyInvitante(c));
  const porOrigen=filas.find(c=>c.info&&String(c.info.origen)===String(s.id));
  if(porOrigen)return porOrigen;
  const porTitulo=filas.filter(c=>c._pc.owner_id===UID&&!(c.info&&c.info.origen)&&normT(c.title)===normT(s.title)&&normT(s.title));
- return porTitulo.length===1?porTitulo[0]:null;
+ if(!porTitulo.length)return null;
+ const grupos=new Map();
+ porTitulo.forEach(c=>{const k=(c._pc.gente||[]).filter(m=>m.uid!==UID&&(m.estado==="pending"||m.estado==="active")).map(m=>m.uid).sort().join(",");if(!grupos.has(k))grupos.set(k,[]);grupos.get(k).push(c)});
+ let cand=[...grupos.values()];
+ const conActiva=cand.filter(g=>g.some(c=>c._pc.status==="active"));
+ if(conActiva.length===1)cand=conActiva;
+ else if(cand.length!==1)return null;
+ return cand[0].slice().sort((a,b)=>((b._pc.status==="active")-(a._pc.status==="active"))||((Date.parse(b._pc.at)||b.updated||0)-(Date.parse(a._pc.at)||a.updated||0)))[0]||null;
 }
 const tiempo=v=>{v=Math.max(0,Math.floor(v||0));return Math.floor(v/60)+":"+String(v%60).padStart(2,"0")};
 const fechaMezcla=()=>{const m=estado&&estado.path&&String(estado.path).match(/-(\d{13})\.mp3$/);if(!m)return"";const d=new Date(+m[1]);if(isNaN(d)||d.getTime()>Date.now()+86400000)return"";try{return x("fe")+" "+new Intl.DateTimeFormat(document.documentElement.lang||undefined,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(d)}catch(_){return""}};
@@ -399,8 +420,10 @@ if(window.A){A.escmez=id=>abre(id);
   return r;
  }}}
 let pintando=false;
-function pintaBarra(){
- if(pintando||typeof V==="undefined"||V.name!=="song"||typeof song!=="function")return;
+function pintaBarra(refrescada){
+ if(pintando||typeof V==="undefined"||typeof song!=="function")return;
+ if(V.name!=="song"){ultimaCancion="";return}
+ if(ultimaCancion!==V.id){ultimaCancion=V.id;refrescaPC()}
  const s=song();if(!s)return;
  const bt=document.querySelector(".bt");if(!bt)return;
  pintando=true;
@@ -414,6 +437,11 @@ function pintaBarra(){
    const bar=tmp.firstElementChild;if(!bar)return;
    if(!s._pc)bar.dataset.emorig=c.id;
    bt.insertBefore(bar,bt.firstChild);return;
+  }
+  if(refrescada&&typeof window.pcBar==="function"&&!puesta.contains(document.activeElement)){
+   const tmp=document.createElement("div");tmp.innerHTML=window.pcBar(c);
+   const bar=tmp.firstElementChild;
+   if(bar){if(!s._pc)bar.dataset.emorig=c.id;puesta.replaceWith(bar);return}
   }
   puesta.classList.add("emcolab");
   if(!s._pc)puesta.dataset.emorig=c.id;
@@ -431,6 +459,6 @@ if(typeof plan0==="function"&&!window.__emPlan){window.__emPlan=1;window.planPon
 const raiz=document.getElementById("app")||document.body;
 if(raiz&&window.MutationObserver)new MutationObserver(()=>pintaBarra()).observe(raiz,{childList:true,subtree:true});
 setTimeout(pintaBarra,0);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(pintaBarra,300)});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){ultimaCancion="";setTimeout(pintaBarra,300)}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(menuEl)cierraMenu();else if(abierto)cierra()}});
 })();
