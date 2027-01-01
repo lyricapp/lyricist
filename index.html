@@ -3055,6 +3055,7 @@ function mediaOwn(el,name){el._nm=name||"";
   ["pause","ended","seeked","loadedmetadata"].forEach(k=>el.addEventListener(k,()=>{if(XT===el)pUI()}));
   ["pause","ended","seeked","loadedmetadata"].forEach(k=>el.addEventListener(k,()=>{if(mOwn===el)mediaMeta()}))}
 const mBeat=()=>!mOwn||mOwn===bel;
+function mediaFree(el){if(!el)return;if(XT===el)xEnd();if(mOwn===el){mOwn=bel;mediaMeta()}}
 const NOPK=[];let xRaf=0,xT0=0;
 function xView(fn){
   if(!XT||XV)return fn();
