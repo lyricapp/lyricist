@@ -14,6 +14,7 @@ const X={
  gz:["Guardando la mezcla…","Saving the mix…","正在保存混音…","جارٍ حفظ المزيج…","Menyimpan mix…","Enregistrement du mix…","Salvataggio del mix…"],
  gv:["Mezcla guardada","Mix saved","混音已保存","حُفظ المزيج","Mix tersimpan","Mix enregistré","Mix salvato"],
  pm:["Activando permisos…","Turning permissions on…","正在开启权限…","جارٍ تفعيل الأذونات…","Mengaktifkan izin…","Activation des permissions…","Attivazione dei permessi…"],
+ cg:["Cargando la mezcla…","Loading the mix…","正在加载混音…","جارٍ تحميل المزيج…","Memuat mix…","Chargement du mix…","Caricamento del mix…"],
  ls:["Lista","Ready","已就绪","جاهز","Siap","Prêt","Pronto"],
  ha:["Todavía no hay mezcla en el mezclador de esta canción.","There is no mix in this song’s mixer yet.","这首歌的调音台里还没有混音。","لا يوجد مزيج بعد في خلاط هذه الأغنية.","Belum ada mix di mixer lagu ini.","Il n’y a pas encore de mix dans le mixeur de cette chanson.","Non c’è ancora un mix nel mixer di questa canzone."],
  no:["Todavía no hay mezcla compartida.","No mix shared yet.","尚未分享混音。","لا يوجد مزيج مشترك بعد.","Belum ada mix yang dibagikan.","Aucun mix partagé pour l’instant.","Nessun mix condiviso ancora."],
@@ -58,7 +59,7 @@ const X={
 const x=k=>{const l=(typeof S!=="undefined"&&S.lang)|0;return X[k][l>=0&&l<7?l:0]};
 const conLimite=(pr,ms)=>Promise.race([pr,new Promise((_,no)=>setTimeout(()=>no(new Error("limite")),ms))]);
 const rpc=async(n,a)=>{const r=await conLimite(pcCli().rpc(n,a),25000);if(r.error)throw r.error;return r.data};
-let abierto=null,estado=null,au=null,ocupado=false,ocupadoDesde=0,auPath="",auHora=0,auReintento=false,hayEnMezclador=false,prog=null;
+let abierto=null,estado=null,au=null,ocupado=false,ocupadoDesde=0,auPath="",auHora=0,auReintento=false,hayEnMezclador=false,prog=null,progFlotTm=0;
 let modo="orig",ctx=null,srcN=null,maestro=null,cadena=[],noProc=false,auCors=false,auEnganchado=false,quiereSonar=false,modoToken=0,respaldoEnCurso=false,recreando=false;
 const nombre=(s,u)=>{const m=(s._pc.gente||[]).find(q=>q.uid===u),p=m&&m.p||{};return p.name||(p.handle?"@"+p.handle:"")||"—"};
 const pro=()=>!!(window.esPro&&esPro());
@@ -73,13 +74,22 @@ const escuchaOn=(s,e)=>!!(e&&e.hay&&((e.miembros||[]).some(m=>m.escucha)||!(e.mi
 const botonOnda=(id,txt)=>{const enProg=prog&&prog.id===id&&prog.pct<100,cl=enProg?"":claseOnda(id);setTimeout(()=>pideEstado(id),0);return `<button class="emonda${cl}${enProg?" prog":""}" data-a="escmez" data-emonda="${id}" data-id="${id}"${enProg?` data-pct="${prog.pct}%"`:""} aria-label="${esc(x("ti"))}${enProg?" · "+esc(x(prog.fase))+" "+prog.pct+"%":""}" aria-haspopup="menu" aria-expanded="false" aria-pressed="${cl===" on"}" title="${esc(x("ti"))}"><i class="empil" aria-hidden="true"></i>${ic("wave")}${txt?`<span>${esc(x("ti"))}</span>`:""}</button>`};
 function marcaOnda(id,e){if(!e)return;estados.set(id,Object.assign({},e,{_t:Date.now()}));const enProg=prog&&prog.id===id&&prog.pct<100,cl=enProg?"":claseOnda(id);document.querySelectorAll(`[data-emonda="${id}"]`).forEach(b=>{b.classList.toggle("on",cl===" on");b.classList.toggle("lista",cl===" lista");b.classList.toggle("prog",!!enProg);if(enProg)b.dataset.pct=prog.pct+"%";else b.removeAttribute("data-pct");b.setAttribute("aria-pressed",cl===" on"?"true":"false");b.setAttribute("aria-label",x("ti")+(enProg?" · "+x(prog.fase)+" "+prog.pct+"%":""))})}
 const progHtml=()=>prog?`<div class="emprog" data-em="prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${prog.pct}" aria-label="${esc(x(prog.fase))}" style="--p:${prog.pct}%"><i class="emring" aria-hidden="true"><b>${prog.pct}%</b></i><span class="emprogtx"><b data-em="progfase">${esc(x(prog.fase))}</b><span class="emtrack" aria-hidden="true"><i></i></span></span><strong data-em="progpct">${prog.pct}%</strong></div>`:"";
-function ponProg(id,pct,fase){
- if(pct==null){const viejo=prog;prog=null;document.querySelectorAll("[data-emonda]").forEach(b=>{b.classList.remove("prog");b.removeAttribute("data-pct");b.setAttribute("aria-label",x("ti"))});const e=document.querySelector('[data-em="prog"]');if(e)e.remove();if(viejo)marcaOnda(viejo.id,estados.get(viejo.id));return}
+function pintaFlotante(){
+ clearTimeout(progFlotTm);
+ let fl=document.getElementById("emprogflot");
+ if(!prog){if(fl)fl.remove();return}
+ if(!fl){fl=document.createElement("div");fl.id="emprogflot";fl.className="emprogflot";document.body.appendChild(fl)}
+ fl.innerHTML=progHtml();
+ if(prog.pct>=100){const id=prog.id,carga=prog.carga;progFlotTm=setTimeout(()=>{const f=document.getElementById("emprogflot");if(f)f.remove();if(carga&&prog&&prog.id===id&&prog.pct>=100)ponProg(null)},900)}
+}
+function ponProg(id,pct,fase,carga){
+ if(pct==null){const viejo=prog;prog=null;clearTimeout(progFlotTm);const fl=document.getElementById("emprogflot");if(fl)fl.remove();document.querySelectorAll("[data-emonda]").forEach(b=>{b.classList.remove("prog");b.removeAttribute("data-pct");b.setAttribute("aria-label",x("ti"))});document.querySelectorAll('[data-em="prog"]').forEach(e=>e.remove());if(viejo)marcaOnda(viejo.id,estados.get(viejo.id));return}
  pct=Math.max(0,Math.min(100,Math.round(pct)));
- if(prog&&prog.id===id&&pct>0)pct=Math.max(prog.pct,pct);
- prog={id,pct,fase:fase||(prog&&prog.id===id?prog.fase:"pr")};
+ if(prog&&prog.id===id&&pct>0&&!!prog.carga===!!carga)pct=Math.max(prog.pct,pct);
+ prog={id,pct,fase:fase||(prog&&prog.id===id?prog.fase:"pr"),carga:!!carga};
  document.querySelectorAll(`[data-emonda="${id}"]`).forEach(b=>{if(pct<100){b.classList.add("prog");b.classList.remove("on","lista");b.setAttribute("aria-pressed","false");b.dataset.pct=pct+"%";b.setAttribute("aria-label",x("ti")+" · "+x(prog.fase)+" "+pct+"%")}else{b.classList.remove("prog");b.removeAttribute("data-pct");b.setAttribute("aria-label",x("ti"))}});
- const caja=document.querySelector("#escmez .emactbox");if(!caja)return;
+ pintaFlotante();
+ const caja=document.querySelector(carga?'#escmez [data-em="carga"]':"#escmez .emactbox");if(!caja)return;
  let e=caja.querySelector('[data-em="prog"]');
  if(!e){const d=document.createElement("div");d.innerHTML=progHtml();e=d.firstChild;const btn=caja.querySelector('[data-em="activa"]');if(btn)btn.after(e);else caja.appendChild(e)}
  e.style.setProperty("--p",pct+"%");e.setAttribute("aria-valuenow",pct);e.setAttribute("aria-label",x(prog.fase));
@@ -90,6 +100,7 @@ function ponProg(id,pct,fase){
  if(btn&&pct<100){btn.disabled=true;btn.setAttribute("aria-busy","true");const sp=btn.querySelector("span");if(sp)sp.textContent=x(prog.fase);const em=btn.querySelector("em");if(em)em.textContent=pct+"%"}
  if(pct>=100)marcaOnda(id,estados.get(id));
 }
+const pctCargado=()=>{if(!au||!(au.duration>0)||!isFinite(au.duration))return 0;let total=0;try{for(let i=0;i<au.buffered.length;i++)total+=Math.max(0,au.buffered.end(i)-au.buffered.start(i))}catch(_){}return Math.max(0,Math.min(100,Math.floor(total/au.duration*100)))};
 async function pideEstado(id){const e=estados.get(id);if(pidiendo.has(id)||(e&&Date.now()-e._t<20000))return e;const s=typeof PC!=="undefined"&&PC.get(id);if(!s||!puedeVer(s))return null;pidiendo.add(id);try{const r=await rpc("pc_mezcla_estado",{p_id:id});marcaOnda(id,r);return r}catch(_){return null}finally{pidiendo.delete(id)}}
 const genteBarra=s=>{if(typeof UID==="undefined")return"";const otros=(s._pc.gente||[]).filter(m=>m.uid!==UID&&(m.estado==="pending"||m.estado==="active"));if(!otros.length)return"";const ver=otros.slice(0,4);return `<span class="emgente" aria-label="${esc(otros.map(m=>nombre(s,m.uid)).join(", "))}">${ver.map(m=>{const p=m.p||{},pen=m.estado==="pending",nm=nombre(s,m.uid),ini=(nm.replace(/^@/,"").trim()[0]||"?").toUpperCase(),col=window.pcColor?pcColor(s,m.letra):"#b3bac2",foto=window.pcOkPh&&pcOkPh(p.photo)?p.photo:"";return `<i class="pcgp${pen?" pen":""}" title="${esc(nm)}${pen?" · "+esc(x("pn")):""}" style="--q:${col}">${foto&&window.avIn?avIn(foto,p.name||p.handle,ic("user")):`<span class="avin" aria-hidden="true">${esc(ini)}</span>`}</i>`}).join("")}${otros.length>4?`<i class="emmas">+${otros.length-4}</i>`:""}</span>`};
 const normT=t=>String(t||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -131,8 +142,8 @@ const tiempo=v=>{v=Math.max(0,Math.floor(v||0));return Math.floor(v/60)+":"+Stri
 const fechaMezcla=()=>{const m=estado&&estado.path&&String(estado.path).match(/-(\d{13})\.mp3$/);if(!m)return"";const d=new Date(+m[1]);if(isNaN(d)||d.getTime()>Date.now()+86400000)return"";try{return x("fe")+" "+new Intl.DateTimeFormat(document.documentElement.lang||undefined,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(d)}catch(_){return""}};
 function desengancha(){modoToken++;try{if(srcN)srcN.disconnect()}catch(_){}cadena.forEach(n=>{try{n.disconnect()}catch(_){}});cadena=[];try{if(maestro)maestro.disconnect()}catch(_){}srcN=null;maestro=null}
 function sueltaCtx(){desengancha();if(ctx){const c=ctx;ctx=null;try{const pr=c.close&&c.close();if(pr&&pr.catch)pr.catch(()=>{})}catch(_){}}modo="orig";noProc=false}
-function paraAudio(){desengancha();if(au){au.onplay=au.onpause=au.onended=au.ontimeupdate=au.onloadedmetadata=au.onerror=null;au.pause();au.removeAttribute("src");au.load&&au.load();au=null}auPath="";auHora=0;auReintento=false;auCors=false;auEnganchado=false;quiereSonar=false}
-function cierra(){paraAudio();sueltaCtx();const e=document.getElementById("escmez");if(e)e.remove();abierto=null;estado=null}
+function paraAudio(){desengancha();if(au){au.onplay=au.onpause=au.onended=au.ontimeupdate=au.onloadedmetadata=au.onerror=au.onprogress=au.onwaiting=au.onstalled=au.oncanplay=au.onplaying=null;au.pause();au.removeAttribute("src");au.load&&au.load();au=null}auPath="";auHora=0;auReintento=false;auCors=false;auEnganchado=false;quiereSonar=false}
+function cierra(){if(prog&&prog.carga)ponProg(null);paraAudio();sueltaCtx();const e=document.getElementById("escmez");if(e)e.remove();abierto=null;estado=null}
 function creaAudio(url,conCors){const a=new Audio();if(conCors)a.crossOrigin="anonymous";a.preload="auto";a.src=url;if(window.mediaOwn)mediaOwn(a,x("ti"));return a}
 function saltaA(a,donde){if(!(donde>0))return;const salta=()=>{try{a.currentTime=Math.min(donde,a.duration||donde)}catch(_){}};if(a.readyState>=1)salta();else a.addEventListener("loadedmetadata",salta,{once:true})}
 function aseguraCtx(){
@@ -217,8 +228,8 @@ async function respaldo(s,b,e,dondeForzado,sonarForzado){
    au=creaAudio(url,false);auPath=path;auHora=Date.now();auReintento=true;enlaza(s,b,e);saltaA(au,donde);
   }
   quiereSonar=sonar;
-  if(sonar)await au.play();
- }catch(_){quiereSonar=false;if(abierto)msgErr(x("er"))}
+  if(sonar){if(!(prog&&!prog.carga))ponProg(s.id,Math.min(99,pctCargado()),"cg",true);await au.play()}
+ }catch(_){quiereSonar=false;if(prog&&prog.carga)ponProg(null);if(abierto)msgErr(x("er"))}
  respaldoEnCurso=false;
 }
 async function cambioModo(s,b,e,nuevo){
@@ -241,6 +252,7 @@ async function cambioModo(s,b,e,nuevo){
   const sonar=quiereSonar||!!(au&&!au.paused);
   paraAudio();
   au=creaAudio(url,true);auCors=true;auPath=path;auHora=Date.now();enlaza(s,b,e);saltaA(au,donde);
+  if(sonar&&!(prog&&!prog.carga))ponProg(s.id,0,"cg",true);
   if(!aseguraCtx()||!engancha()){await respaldo(s,b,e,donde,sonar);return}
   aplicaModo();
   if(sonar){quiereSonar=true;await au.play()}
@@ -259,8 +271,8 @@ function pinta(s){
   <div class="vch"><b>${esc(x("ti"))}</b><button class="ib" data-em="x" aria-label="×">${ic("x")}</button></div>
   <p class="idn">${esc(x("de"))}</p>
   ${fechaMezcla()?`<p class="idn">${esc(fechaMezcla())}</p>`:""}
-  ${estado&&estado.invitante?`<div class="emactbox"><button class="emact${activa&&!(prog&&prog.id===s.id&&prog.pct<100)?" on":""}" data-em="activa" role="switch" aria-checked="${activa&&!(prog&&prog.id===s.id&&prog.pct<100)}" aria-label="${esc(x(activa?"dv":"av"))}"${prog&&prog.id===s.id&&prog.pct<100?' disabled aria-busy="true"':""}><i class="empil${activa&&!(prog&&prog.id===s.id&&prog.pct<100)?" on":""}" aria-hidden="true"></i>${ic("wave")}<span>${esc(prog&&prog.id===s.id&&prog.pct<100?x(prog.fase):x(activa?"dv":"av"))}</span><em>${prog&&prog.id===s.id&&prog.pct<100?prog.pct+"%":esc(x(activa?"si":"ap"))}</em></button>${prog&&prog.id===s.id?progHtml():""}<p class="idn">${esc(x("ad"))}</p></div>`:""}
-  ${estado&&estado.puedo?`<div class="row" style="align-items:center;gap:10px;padding:8px 2px">
+  ${estado&&estado.invitante?`<div class="emactbox"><button class="emact${activa&&!(prog&&prog.id===s.id&&prog.pct<100)?" on":""}" data-em="activa" role="switch" aria-checked="${activa&&!(prog&&prog.id===s.id&&prog.pct<100)}" aria-label="${esc(x(activa?"dv":"av"))}"${prog&&prog.id===s.id&&prog.pct<100?' disabled aria-busy="true"':""}><i class="empil${activa&&!(prog&&prog.id===s.id&&prog.pct<100)?" on":""}" aria-hidden="true"></i>${ic("wave")}<span>${esc(prog&&prog.id===s.id&&prog.pct<100?x(prog.fase):x(activa?"dv":"av"))}</span><em>${prog&&prog.id===s.id&&prog.pct<100?prog.pct+"%":esc(x(activa?"si":"ap"))}</em></button>${prog&&prog.id===s.id&&!prog.carga?progHtml():""}<p class="idn">${esc(x("ad"))}</p></div>`:""}
+  ${estado&&estado.puedo?`<div data-em="carga">${prog&&prog.id===s.id&&prog.carga?progHtml():""}</div><div class="row" style="align-items:center;gap:10px;padding:8px 2px">
     <button class="ib" data-em="play" aria-label="${esc(x("pl"))}">${ic("play")}</button>
     <input type="range" min="0" max="1000" value="0" data-em="pos" aria-label="${esc(x("ti"))}" style="flex:1;min-width:0">
     <span class="mut" data-em="tm" dir="ltr">0:00</span></div>
@@ -292,7 +304,7 @@ function enlaza(s,b,e){
  const pos=e.querySelector('[data-em="pos"]'),tm=e.querySelector('[data-em="tm"]');
  const marca=()=>{if(b.isConnected){const sonando=au&&!au.paused;b.innerHTML=ic(sonando?"pause":"play");b.setAttribute("aria-label",x(sonando?"pa":"pl"))}};
  const pintaTiempo=()=>{if(!au)return;if(pos&&au.duration&&document.activeElement!==pos)pos.value=Math.round(au.currentTime/au.duration*1000);if(tm)tm.textContent=tiempo(au.currentTime)+" / "+tiempo(au.duration);if(pos)pos.setAttribute("aria-valuetext",tiempo(au.currentTime)+" / "+tiempo(au.duration))};
- if(au){const el=au;au.onplay=marca;au.onpause=marca;au.onended=marca;au.ontimeupdate=pintaTiempo;au.onloadedmetadata=pintaTiempo;au.onerror=()=>{if(au!==el)return;if(!auReintento){auReintento=true;auHora=0;reproduce(s,b,e,true)}else if(auCors||srcN)respaldo(s,b,e);else msgErr(x("er"))};marca();pintaTiempo()}
+ if(au){const el=au;au.onplay=marca;au.onpause=marca;au.onended=marca;au.ontimeupdate=pintaTiempo;au.onloadedmetadata=()=>{pintaTiempo();if(prog&&prog.carga&&prog.id===s.id)ponProg(s.id,Math.min(99,pctCargado()),"cg",true)};au.onprogress=()=>{if(au===el&&prog&&prog.carga&&prog.id===s.id&&prog.pct<100)ponProg(s.id,Math.min(99,pctCargado()),"cg",true)};au.oncanplay=()=>{if(au===el&&prog&&prog.carga&&prog.id===s.id&&prog.pct<100)ponProg(s.id,Math.max(Math.min(99,pctCargado()),prog.pct),"cg",true)};au.onwaiting=au.onstalled=()=>{if(au===el&&quiereSonar&&!(prog&&!prog.carga))ponProg(s.id,Math.min(99,pctCargado()),"cg",true)};au.onplaying=()=>{marca();if(au===el&&prog&&prog.carga&&prog.id===s.id)ponProg(s.id,100,"ls",true)};au.onerror=()=>{if(au!==el)return;if(!auReintento){auReintento=true;auHora=0;reproduce(s,b,e,true)}else if(auCors||srcN)respaldo(s,b,e);else{if(prog&&prog.carga)ponProg(null);msgErr(x("er"))}};marca();pintaTiempo()}
  if(pos){pos.addEventListener("input",()=>{if(au&&au.duration){au.currentTime=pos.value/1000*au.duration;pintaTiempo()}});pos.addEventListener("change",()=>pos.blur())}
 }
 async function urlFresca(s){
@@ -426,6 +438,7 @@ async function reproduce(s,b,e,forzar){
   quiereSonar=true;
   const caduca=!au||forzar||Date.now()-auHora>90000;
   if(caduca){
+   if(!(prog&&!prog.carga))ponProg(s.id,0,"cg",true);
    const donde=au?au.currentTime||0:0,sonaba=au&&!au.paused;
    const f=await urlFresca(s);
    if(!abierto)return;
@@ -436,7 +449,7 @@ async function reproduce(s,b,e,forzar){
     if(conCors&&(!aseguraCtx()||!engancha())){await respaldo(s,b,e,donde,sonaba||quiereSonar);return}
    }else{au.src=f.url;auPath=f.path;auHora=Date.now();enlaza(s,b,e)}
    saltaA(au,donde);
-   if(forzar&&!sonaba&&donde===0){quiereSonar=false;return}
+   if(forzar&&!sonaba&&donde===0){quiereSonar=false;if(prog&&prog.carga)ponProg(null);return}
   }
   if(window.pause&&typeof playing!=="undefined"&&playing)pause();
   if(window.stopTake)stopTake();
@@ -446,7 +459,7 @@ async function reproduce(s,b,e,forzar){
  }catch(_){
   if(elPlay&&elPlay!==au)return;
   if((auCors||srcN)&&!noProc&&au&&au.error)respaldo(s,b,e);
-  else if(!respaldoEnCurso){quiereSonar=false;msgErr(x("er"))}
+  else if(!respaldoEnCurso){quiereSonar=false;if(prog&&prog.carga)ponProg(null);msgErr(x("er"))}
  }
 }
 const escTag=()=>{try{const ti=(typeof song==="function"&&song()&&song().title)||"",ar=(typeof S!=="undefined"&&S.artist&&S.artist.name)||"";const F=(id,s)=>{if(!s)return[];const u=[1,255,254];for(const c of s){for(let i=0;i<c.length;i++){const v=c.charCodeAt(i);u.push(v&255,v>>8)}}const n=u.length;return[...id].map(c=>c.charCodeAt(0)).concat([n>>>24,n>>16&255,n>>8&255,n&255,0,0],u)};const b=F("TIT2",ti).concat(F("TPE1",ar)),n=b.length;return new Uint8Array([73,68,51,3,0,0,n>>21&127,n>>14&127,n>>7&127,n&127].concat(b))}catch(_){return new Uint8Array(0)}};
@@ -472,7 +485,7 @@ const escInstala=()=>{if(typeof window.mqMp3!=="function"||window.__escMp3)retur
 if(!escInstala()){let escN=0;const escT=setInterval(()=>{if(escInstala()||++escN>120)clearInterval(escT)},250)}
 async function abre(id,destino){
  const s=PC.get(id);if(!puedeVer(s))return;
- if(!ocupado)prog=null;
+ if(!ocupado&&!(prog&&prog.carga))prog=null;
  abierto=id;
  try{await trae(s);if(abierto!==id)return;pinta(s);
   const e=document.getElementById("escmez");if(!e)return;
