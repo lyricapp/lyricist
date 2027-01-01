@@ -41,6 +41,12 @@ const X={
  qu:["Ya no están","No longer there","已删除","لم تعد موجودة","Sudah tidak ada","Ne sont plus là","Non ci sono più"],q1:["1 verso quitado","1 line removed","删除了 1 行","حُذف سطر","1 baris dihapus","1 vers retiré","1 verso tolto"],qn:["{n} versos quitados","{n} lines removed","删除了 {n} 行","أسطر محذوفة: {n}","{n} baris dihapus","{n} vers retirés","{n} versi tolti"],
  ent:["{q} está en la canción","{q} is in the song","{q} 加入了歌曲","{q} في الأغنية","{q} masuk ke lagu","{q} est dans la chanson","{q} è nella canzone"],sal:["{q} ya no está en la canción","{q} is no longer in the song","{q} 已离开歌曲","{q} لم يعد في الأغنية","{q} sudah tidak di lagu ini","{q} n’est plus dans la chanson","{q} non è più nella canzone"],
  pis:["Hay pista nueva","There’s a new track","有新的音轨","يوجد مقطع جديد","Ada trek baru","Il y a une nouvelle piste","C’è una nuova pista"],
+ mezN:["Hay mezcla nueva de {q}","{q} shared a new mix","{q} 分享了新混音","مزيج جديد من {q}","Mix baru dari {q}","Nouveau mix de {q}","Nuovo mix di {q}"],
+ mez:["Mezcla nueva","New mix","新混音","مزيج جديد","Mix baru","Nouveau mix","Nuovo mix"],
+ pr1:["1 propuesta nueva","1 new suggestion","1 条新提议","اقتراح جديد واحد","1 usulan baru","1 nouvelle proposition","1 nuova proposta"],
+ prn:["{n} propuestas nuevas","{n} new suggestions","{n} 条新提议","اقتراحات جديدة: {n}","{n} usulan baru","{n} nouvelles propositions","{n} nuove proposte"],
+ prDe:["{q} propone otra versión","{q} suggests another version","{q} 提议另一版本","{q} يقترح نسخة أخرى","{q} mengusulkan versi lain","{q} propose une autre version","{q} propone un’altra versione"],
+ comDe:["Comentarios de {q}","Comments from {q}","{q} 的评论","تعليقات من {q}","Komentar dari {q}","Commentaires de {q}","Commenti di {q}"],
  mas:["y {n} más","and {n} more","还有 {n} 行","و{n} أخرى","dan {n} lagi","et {n} de plus","e altri {n}"],cer:["Cerrar","Close","关闭","إغلاق","Tutup","Fermer","Chiudi"],
  pdf:["Guardar en PDF","Save as PDF","保存为 PDF","حفظ PDF","Simpan PDF","Enregistrer en PDF","Salva in PDF"],
  hT:["Hoja de reparto","Split sheet","分成表","ورقة التوزيع","Lembar pembagian","Feuille de répartition","Foglio di ripartizione"],
@@ -59,7 +65,8 @@ Object.assign(PCT,{
  k_voto_si:["ha dado el último voto: el verso cambia","cast the last vote: the line changes","投出最后一票：这一行已更改","أدلى بالصوت الأخير: تغيّر السطر","memberi suara terakhir: baris berubah","a donné le dernier vote : le vers change","ha dato l’ultimo voto: il verso cambia"],
  k_voto_no:["ha dado el último voto: el verso se queda como está","cast the last vote: the line stays as is","投出最后一票：保持原句","أدلى بالصوت الأخير: يبقى السطر كما هو","memberi suara terakhir: baris tetap","a donné le dernier vote : le vers reste tel quel","ha dato l’ultimo voto: il verso resta com’è"],
  k_task:["te ha hecho un encargo en vuestra canción","gave you a task in your song","在你们的歌曲中给你分配了任务","أسند إليك مهمة في أغنيتكم","memberimu tugas di lagu kalian","t’a confié quelque chose dans votre chanson","ti ha dato un incarico nella vostra canzone"],
- k_task_ok:["ha terminado lo que le encargaste","finished what you asked for","完成了你分配的任务","أنهى ما أسندته إليه","menyelesaikan tugas darimu","a terminé ce que tu lui avais confié","ha finito quello che gli avevi affidato"]});
+ k_task_ok:["ha terminado lo que le encargaste","finished what you asked for","完成了你分配的任务","أنهى ما أسندته إليه","menyelesaikan tugas darimu","a terminé ce que tu lui avais confié","ha finito quello che gli avevi affidato"],
+ k_propuesta:["ha propuesto otra versión para escuchar","suggested another version to listen to","提议了另一版本供收听","اقترح نسخة أخرى للاستماع","mengusulkan versi lain untuk didengar","a proposé une autre version à écouter","ha proposto un’altra versione da ascoltare"]});
 
 const D={},de=s=>D[s.id]||(D[s.id]={at:undefined,I:[],E:[],p:null});
 const vivo=s=>s._pc.status==="active",grupoA=s=>(s._pc.gente||[]).filter(m=>m.estado==="active"&&m.uid),grupoE=s=>grupoA(s).filter(m=>pcPm(m)==="escribe");
@@ -141,39 +148,49 @@ const pon=(id,x)=>{try{const a=todo();if(x)a[id]=x;else delete a[id];const k=Obj
 const guarda=id=>{const x=todo()[id];return x&&x.u===UID?x:null};
 const letraDe=s=>{const o={};let n=0;((s._b||{}).lyrics||[]).forEach(h=>{if(h.type!=="score"){o[h.id]=h.text||"";n+=o[h.id].length}});return n>6e4?null:o};
 const gLet=s=>grupoA(s).map(m=>m.letra).sort().join("");
-function fija(s){const h=letraDe(s);if(!h)return;const a=guarda(s.id),n={u:UID,t:Date.now(),h,g:gLet(s),tr:s._pc.track_path||""};if(a){if(a.b)Object.assign(n,{b:a.b,bt:a.bt,bg:a.bg,btr:a.btr,q:a.q});if(n.t-a.t<3e4&&JSON.stringify(a.h)===JSON.stringify(h)&&a.g===n.g&&a.tr===n.tr)return}pon(s.id,n)}
-function compara(s,x){
+function fija(s,props){const h=letraDe(s);if(!h)return;const a=guarda(s.id),n={u:UID,t:Date.now(),h,g:gLet(s),tr:s._pc.track_path||"",mz:s._pc.mezcla_at||"",pr:(props||(a&&a.pr)||[]).map(q=>q.id||q)};
+ if(a){if(a.b)Object.assign(n,{b:a.b,bt:a.bt,bg:a.bg,btr:a.btr,q:a.q,bmz:a.bmz,bpr:a.bpr});if(n.t-a.t<3e4&&JSON.stringify(a.h)===JSON.stringify(h)&&a.g===n.g&&a.tr===n.tr&&a.mz===n.mz&&JSON.stringify(a.pr||[])===JSON.stringify(n.pr))return}pon(s.id,n)}
+async function traeProps(s){try{const r=await pcCli().from("private_collab_propuestas").select("id,autor,nota,created_at,origen").eq("collab_id",s.id).order("created_at",{ascending:false}).limit(3);return r.error?null:r.data||[]}catch(e){return null}}
+function compara(s,x,props){
  const B=x.b||x.h,ahora=letraDe(s);if(!ahora)return null;const yo=pcYo(s),oc=new Set((s._pc.ocultas||[]).map(o=>o.id)),antes=new Set(Object.values(B).flatMap(t=>t.split("\n").map(l=>l.trim()))),hoy=new Set(Object.values(ahora).flatMap(t=>t.split("\n").map(l=>l.trim()))),N=[],nuevas=[];
  ((s._b||{}).lyrics||[]).forEach(h=>{if(h.type==="score")return;const L=(h.text||"").split("\n");letra.faltan(h.text||"",B[h.id]||"").forEach(i=>{const v=L[i].trim();if(isTag(v)||antes.has(v))return;nuevas.push(v);const l=(h.au||"")[i];if(l===yo)return;N.push({hoja:h.id,i,v,l:l&&l!=="-"?l:""})})});
  const q=(x.q||[]).slice();Object.keys(x.h).forEach(id=>{if(oc.has(id))return;const L=x.h[id].split("\n");letra.faltan(x.h[id],ahora[id]||"").forEach(i=>{const v=L[i].trim();if(!isTag(v)&&!hoy.has(v)&&!nuevas.some(n=>comenta.parecido(n,v)>.5))q.push(v)})});
  const Q=[...new Set(q)].filter(v=>!hoy.has(v)).slice(0,60),t0=x.bt||x.t,g0=x.bg||x.g||"",gn=gLet(s),yoL=[...gn].filter(l=>!g0.includes(l)&&l!==yo),sa=[...g0].filter(l=>!gn.includes(l));
- const com=(window.comRows?comRows(s):[]).filter(r=>r.autor!==UID&&!r.borrado&&Date.parse(r.created_at)>t0).length,dec=ideas(s).filter(k=>meToca(s,k)&&Date.parse(k.r.created_at)>t0),en=abiertos(s).filter(e=>por(s,e.para).uid===UID&&e.de!==UID&&Date.parse(e.created_at)>t0);
+ const comRowsN=(window.comRows?comRows(s):[]).filter(r=>r.autor!==UID&&!r.borrado&&Date.parse(r.created_at)>t0),com=comRowsN.length,comAut=[...new Set(comRowsN.map(r=>r.autor))],dec=ideas(s).filter(k=>meToca(s,k)&&Date.parse(k.r.created_at)>t0),en=abiertos(s).filter(e=>por(s,e.para).uid===UID&&e.de!==UID&&Date.parse(e.created_at)>t0);
  const tr0=x.btr!=null?x.btr:x.tr||"",tr=s._pc.track_path&&s._pc.track_path!==tr0&&s._pc.track_by!==UID;
- const r={N,Q,com,dec:dec.length,en,yoL,sa,tr:!!tr,t0};r.hay=!!(N.length||Q.length||com||dec.length||en.length||yoL.length||sa.length||tr);return r}
+ const mz0=x.bmz!=null?x.bmz:x.mz||"",mz=!!(s._pc.mezcla_at&&s._pc.mezcla_at!==mz0&&Date.parse(s._pc.mezcla_at)>t0&&s._pc.mezcla_by!==UID);
+ const pr0=x.bpr!=null?x.bpr:x.pr,pr=(props||[]).filter(q=>q.autor!==UID&&(pr0?!pr0.includes(q.id):Date.parse(q.created_at)>t0));
+ const r={N,Q,com,comAut,dec:dec.length,en,yoL,sa,tr:!!tr,mz,pr,t0};r.hay=!!(N.length||Q.length||com||dec.length||en.length||yoL.length||sa.length||tr||mz||pr.length);return r}
 async function llega(s){const v=VS[s.id]||(VS[s.id]={});if(v.p)return;v.p=1;try{
   for(let i=0;i<8;i++){const q=await pcCli().from("private_collabs").select("updated_at,comentarios_at").eq("id",s.id).maybeSingle();if(q.error||!q.data)return;
    if(song()!==s)return;if(q.data.updated_at===s._pc.at&&!PC._fl[s.id]){await comMira(s,q.data.comentarios_at);break}
    await PC.mira();if(q.data.updated_at!==s._pc.at)await new Promise(r=>setTimeout(r,700));if(i===7)return}
-  const x=guarda(s.id);v.r=null;if(x){const r=compara(s,x);if(r&&r.hay){v.r=r;if(!x.b)Object.assign(x,{b:x.h,bt:x.t,bg:x.g||"",btr:x.tr||""});x.q=r.Q;pon(s.id,x)}else if(x.b){delete x.b;delete x.bt;delete x.bg;delete x.btr;delete x.q;pon(s.id,x)}}
-  v.ok=1;v.t=Date.now();fija(s);tira(s)}catch(e){}finally{v.p=0}}
-const partes=r=>{const o=[];if(r.N.length)o.push(plu("v",r.N.length));if(r.Q.length)o.push(plu("q",r.Q.length));if(r.dec)o.push(plu("d",r.dec));if(r.en.length)o.push(plu("e",r.en.length));if(r.com)o.push(plu("c",r.com));r.yoL.forEach(l=>o.push(l));r.sa.forEach(l=>o.push(l));return o};
+  const props=await traeProps(s);
+  const x=guarda(s.id);v.r=null;if(x){const r=compara(s,x,props);if(r&&r.hay){v.r=r;if(!x.b)Object.assign(x,{b:x.h,bt:x.t,bg:x.g||"",btr:x.tr||"",bmz:x.mz||"",bpr:x.pr||null});x.q=r.Q;pon(s.id,x)}else if(x.b){["b","bt","bg","btr","q","bmz","bpr"].forEach(k=>delete x[k]);pon(s.id,x)}}
+  v.ok=1;v.t=Date.now();fija(s,props);tira(s)}catch(e){}finally{v.p=0}}
+const partes=r=>{const o=[];if(r.N.length)o.push(plu("v",r.N.length));if(r.Q.length)o.push(plu("q",r.Q.length));if(r.dec)o.push(plu("d",r.dec));if(r.en.length)o.push(plu("e",r.en.length));if(r.com)o.push(plu("c",r.com));if(r.mz)o.push(tx("mez"));if(r.pr&&r.pr.length)o.push(plu("pr",r.pr.length));r.yoL.forEach(l=>o.push(l));r.sa.forEach(l=>o.push(l));return o};
 const linea=(s,r)=>{const o=partes(Object.assign({},r,{yoL:[],sa:[]}));r.yoL.forEach(l=>o.push(tx("ent",{q:nom(por(s,l).p)})));r.sa.forEach(l=>o.push(tx("sal",{q:nom(por(s,l).p)})));if(r.tr)o.push(tx("pis"));return o.join(" · ")};
 window.vueltaH=s=>{const v=s&&s._pc&&VS[s.id],r=v&&v.r;if(!r||!vivo(s))return"";const G=[...new Set(r.N.map(n=>n.l).filter(Boolean))].slice(0,3);
  return`<div class="vlv"><button class="vlb" data-a="vlver">${G.length?`<span class="vlc">${G.map(l=>cara(s,por(s,l))).join("")}</span>`:""}<span class="sm1"><b>${esc(tx("vis"))}</b><small dir="auto">${esc(linea(s,r))}</small></span></button><button class="vlx" data-a="vlfuera" aria-label="${esc(tx("cer"))}">${ic("x")}</button></div>`};
 function tira(s){if(song()!==s)return;const b=document.querySelector(".bt>.pcbar"),o=document.querySelector(".vlv"),h=vueltaH(s);if(o){if(!h){o.classList.add("sale");setTimeout(()=>o.remove(),260)}else o.outerHTML=h}else if(b&&h)b.insertAdjacentHTML("afterend",h)}
-const vista=s=>{const x=guarda(s.id),v=VS[s.id];if(v)v.r=null;if(x){["b","bt","bg","btr","q"].forEach(k=>delete x[k]);pon(s.id,x)}tira(s)};
+const vista=s=>{const x=guarda(s.id),v=VS[s.id];if(v)v.r=null;if(x){["b","bt","bg","btr","q","bmz","bpr"].forEach(k=>delete x[k]);pon(s.id,x)}tira(s)};
 window.vueltaHoja=m=>{const s=song(),r=V.vl;if(!s||!s._pc||!r){V.modal=false;return}const P=new Map();r.N.forEach(n=>P.set(n.l,[...(P.get(n.l)||[]),n]));
  const d=new Date(r.t0),f=d.toLocaleString(LC[L],d.toDateString()===new Date().toDateString()?{hour:"2-digit",minute:"2-digit"}:{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}),fila=(a,i,x)=>`<button class="vcr vlf"${a}>${i}<span class="sm1"><b dir="auto">${x}</b></span>${ic("next","flip")}</button>`;
  m.innerHTML=`<div class="sheet vcs vls"><div class="vch"><b>${esc(tx("vis"))}<small>${esc(f)}</small></b><button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div><div class="vcl">${
   [...P].map(([l,N])=>{const g=l?por(s,l):{p:{}};return`<section class="vlg"><p class="idq">${l?cara(s,g):""}<span>${l?esc(nom(g.p))+" · ":""}${esc(plu("v",N.length))}</span></p>${N.slice(0,8).map(n=>`<button class="vll" style="--q:${l?pcColor(s,l):"var(--mut)"}" data-a="vlir" data-id="${esc(n.hoja)}" data-v="${n.i}" dir="auto">${esc(n.v)}</button>`).join("")}${N.length>8?`<p class="idn">${esc(tx("mas",{n:N.length-8}))}</p>`:""}</section>`}).join("")}${
   r.Q.length?`<section class="vlg"><p class="idq"><span>${esc(tx("qu"))}</span></p>${r.Q.slice(0,6).map(v=>`<p class="vlq" dir="auto">${esc(v)}</p>`).join("")}${r.Q.length>6?`<p class="idn">${esc(tx("mas",{n:r.Q.length-6}))}</p>`:""}</section>`:""}${
-  r.dec?fila(' data-a="comlist"',ic("coment"),esc(plu("d",r.dec))):""}${r.en.map(e=>fila(' data-a="enclist"',ic("tick"),esc(tx("te",{q:e.texto})))).join("")}${r.com?fila(' data-a="comlist"',ic("coment"),esc(plu("c",r.com))):""}${
+  r.dec?fila(' data-a="comlist"',ic("coment"),esc(plu("d",r.dec))):""}${r.en.map(e=>fila(' data-a="enclist"',ic("tick"),esc(tx("te",{q:e.texto})))).join("")}${r.com?fila(' data-a="comlist"',ic("coment"),esc(plu("c",r.com)+(r.comAut&&r.comAut.length?" · "+tx("comDe",{q:r.comAut.map(u=>nom(deU(s,u).p)).join(", ")}):""))):""}${
+  r.mz?fila(' data-a="vlmezcla"',ic("wave"),esc(tx("mezN",{q:nom(deU(s,s._pc.mezcla_by).p)}))):""}${
+  (r.pr||[]).map(q=>fila(` data-a="vlprop" data-v="${q.id}"`,ic("wave"),esc(tx("prDe",{q:nom(deU(s,q.autor).p)}))+(q.nota?" · "+esc(q.nota):""))).join("")}${
   [...r.yoL.map(l=>tx("ent",{q:nom(por(s,l).p)})),...r.sa.map(l=>tx("sal",{q:nom(por(s,l).p)})),...(r.tr?[tx("pis")]:[])].map(x=>`<p class="vlo" dir="auto">${esc(x)}</p>`).join("")}</div></div>`};
 function ir(s,id,i,v){const h=s.sheets.find(x=>x.id===id);if(!h)return;const k=s.sheets.indexOf(h);if(V.sheet!==k){V.sheet=k;V.pn="";render()}
  setTimeout(()=>{const ta=$("#ta"),g=$("#com");if(!ta||song()!==s)return;const T=ta.textContent.split("\n");if((T[i]||"").trim()!==v)i=comenta.sitio(T,v,i);if(i<0)return;let o=0;for(let j=0;j<i;j++)o+=T[j].length+1;const R=mkReader(ta).rects(o,o+Math.max(1,T[i].length));if(!R[0])return;
   const sc=ta.parentElement,y=ta.offsetTop+R[0].c;sc.scrollTo({top:Math.max(0,y-90),behavior:RMQ.matches?"auto":"smooth"});const p=document.querySelector(".paper"),r=p&&p.getBoundingClientRect();if(r&&(r.top>innerHeight*.6||r.top<0))p.scrollIntoView({block:"start",behavior:RMQ.matches?"auto":"smooth"});
   if(g){const f=document.createElement("i");f.className="vlz";f.style.top=(ta.offsetTop+R[0].c-17)+"px";f.style.height=(R[R.length-1].c-R[0].c+34)+"px";ta.parentElement.appendChild(f);setTimeout(()=>f.remove(),2400)}},V.sheet===k?60:260)}
+window.vlIr=ir;window.vlCompara=compara;
 Object.assign(A,{
+ vlmezcla:()=>{const s=song();V.modal=false;modal();if(s&&window.pcAbrePropuestas)pcAbrePropuestas(s.id)},
+ vlprop:(id,v)=>{const s=song();V.modal=false;modal();if(s&&window.pcAbrePropuestas)pcAbrePropuestas(s.id,v)},
  vlver:()=>{const s=song(),v=s&&VS[s.id];if(!v||!v.r)return;V.vl=v.r;V.modal="vue";modal();vista(s)},vlfuera:()=>{const s=song();if(s)vista(s)},
  vlir:(id,v)=>{const s=song(),r=V.vl,n=r&&r.N.find(x=>x.hoja===id&&x.i===+v);V.modal=false;modal();if(n)setTimeout(()=>ir(s,id,+v,n.v),320)}
 });
