@@ -279,20 +279,41 @@ async function blobMezcla(s){
  const M=window.MESA;
  if(!M||!window.A||!A.mzexp)return null;
  const actual=typeof song==="function"?song():null;
- const mia=actual&&(String(actual.id)===String(s.id)||(s.info&&String(actual.id)===String(s.info.origen)));
- const suya=M.sid&&(String(M.sid)===String(s.id)||(s.info&&String(M.sid)===String(s.info.origen)));
- if(actual?!mia:!suya)return null;
- if(M.ex&&M.ex.ph==="ok"&&M.bid&&typeof curId!=="undefined"&&curId&&M.bid!==curId)M.ex={ph:"",b:null};
- for(let intento=0;intento<2;intento++){
-  if(M.ex&&M.ex.ph==="ok"&&M.ex.b)return M.ex.b;
-  if(!(M.ex&&M.ex.ph))A.mzexp();
-  const desde=Date.now();
-  while(Date.now()-desde<40000){await new Promise(r=>setTimeout(r,400));
-   if(M.ex&&M.ex.ph==="ok"&&M.ex.b)return M.ex.b;
-   if(!M.ex||!M.ex.ph)break}
-  if(M.ex&&M.ex.ph==="mix")M.ex={ph:"",b:null};
+ const tiene=(o,b)=>!!(o&&b&&o.mesa&&o.mesa[b]&&Array.isArray(o.mesa[b].C)&&o.mesa[b].C.some(c=>(o.takes||[]).some(k=>k.id===c.t)));
+ const enlazada=o=>!!o&&(String(o.id)===String(s.id)||(s.info&&String(o.id)===String(s.info.origen))||colabDeOriginal(o,true)===s);
+ const candidatas=[];
+ if(actual)candidatas.push(actual);
+ if(typeof S!=="undefined"&&S.songs)for(const o of S.songs)if(o!==actual)candidatas.push(o);
+ if(M.sid&&typeof PC!=="undefined"){const o=PC.get(M.sid);if(o&&!candidatas.includes(o))candidatas.push(o)}
+ const enl=candidatas.filter(enlazada);
+ const fuente=enl.find(o=>Object.keys(o.mesa||{}).some(b=>tiene(o,b)))||enl[0]||null;
+ if(!fuente)return null;
+ let beat=typeof curId!=="undefined"?curId:"";
+ if(!tiene(fuente,beat)){
+  const destino=Object.keys(fuente.mesa||{}).find(b=>tiene(fuente,b))||(fuente.beats||[]).find(b=>b)||"";
+  if(destino&&destino!==beat&&typeof loadTrack==="function"){
+   try{await loadTrack(destino);beat=typeof curId!=="undefined"?curId:destino}catch(_){}
+  }
  }
- return null;
+ if(fuente===actual&&!tiene(fuente,beat)&&window.mesaHoja){try{mesaHoja()}catch(_){}}
+ const previo={on:M.on,sid:M.sid,bid:M.bid};
+ const cambiar=!(previo.on&&String(previo.sid)===String(fuente.id))&&!(!previo.on&&actual&&String(actual.id)===String(fuente.id));
+ if(cambiar){M.on=true;M.sid=fuente.id;M.bid=beat}
+ try{
+  if(M.ex&&M.ex.ph==="ok"&&(M._escSid!==fuente.id||(M.bid&&beat&&M.bid!==beat)))M.ex={ph:"",b:null};
+  for(let intento=0;intento<2;intento++){
+   if(M.ex&&M.ex.ph==="ok"&&M.ex.b){M._escSid=fuente.id;return M.ex.b}
+   if(!(M.ex&&M.ex.ph)){M._escSid=fuente.id;A.mzexp()}
+   const desde=Date.now();
+   while(Date.now()-desde<40000){await new Promise(r=>setTimeout(r,400));
+    if(M.ex&&M.ex.ph==="ok"&&M.ex.b){M._escSid=fuente.id;return M.ex.b}
+    if(!M.ex||!M.ex.ph)break}
+   if(M.ex&&M.ex.ph==="mix")M.ex={ph:"",b:null};
+  }
+  return null;
+ }finally{
+  if(cambiar){M.on=previo.on;M.sid=previo.sid;M.bid=previo.bid}
+ }
 }
 async function activaMezcla(s,b){
  if(ocupado)return;ocupado=true;ocupadoDesde=Date.now();if(b){b.disabled=true;b.setAttribute("aria-busy","true")}
@@ -419,10 +440,19 @@ document.addEventListener("click",e=>{
  if(menuEl&&!e.target.closest(".emmenu")&&!e.target.closest(".emonda"))cierraMenu();
 },true);
 addEventListener("resize",()=>{cierraMenu();posicionaGuia()});addEventListener("scroll",e=>{if(menuEl&&!(e.target&&e.target.closest&&e.target.closest(".emmenu")))cierraMenu()},true);
+const iconoRetirar=()=>`<svg class="i emwdi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z"/><path d="M13.5 3.5V9H19"/><path d="M15.8 16.2c-1.9 1.3-4.5.8-5.9-.9"/><path d="M9.6 12.1v3.3h3.3"/></svg>`;
+const retiraIcono=h=>h.replace(/<button([^>]*data-a="pcxwd"[^>]*)>([\s\S]*?)<\/button>/,(m,attrs,inner)=>{
+ const texto=inner.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim()||x("gd");
+ let a=attrs.replace(/class="([^"]*)"/,(mm,c)=>`class="${c.split(/\s+/).filter(q=>q&&q!=="pill").concat("emwd").join(" ")}"`);
+ if(!/class=/.test(a))a+=' class="emwd"';
+ if(!/aria-label=/.test(a))a+=` aria-label="${esc(texto)}"`;
+ if(!/title=/.test(a))a+=` title="${esc(texto)}"`;
+ return `<button${a}>${iconoRetirar()}</button>`;
+});
 const bar0=window.pcBar;
 if(typeof bar0==="function"){
  window.pcBar=s=>{
-  let h=bar0(s);
+  let h=retiraIcono(bar0(s));
   if(!viva(s))return h;
   h=h.replace('<div class="pcbar">','<div class="pcbar emcolab">');
   if(h.indexOf('data-emonda=')>=0)return h;
@@ -489,6 +519,8 @@ function pintaBarra(refrescada){
    if(bar){if(!s._pc)bar.dataset.emorig=c.id;puesta.replaceWith(bar);return}
   }
   puesta.classList.add("emcolab");
+  const wd=puesta.querySelector('[data-a="pcxwd"]:not(.emwd)');
+  if(wd){const texto=(wd.getAttribute("aria-label")||wd.textContent||"").replace(/\s+/g," ").trim()||x("gd");wd.classList.remove("pill");wd.classList.add("emwd");wd.setAttribute("aria-label",texto);wd.setAttribute("title",texto);wd.innerHTML=iconoRetirar()}
   if(!s._pc)puesta.dataset.emorig=c.id;
   const onda=puesta.querySelector("[data-emonda]");
   if(puedeVer(c)&&!onda){
