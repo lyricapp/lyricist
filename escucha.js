@@ -49,7 +49,7 @@ async function pideEstado(id){const e=estados.get(id);if(pidiendo.has(id)||(e&&D
 const genteBarra=s=>{if(typeof UID==="undefined")return"";const otros=(s._pc.gente||[]).filter(m=>m.uid!==UID&&(m.estado==="pending"||m.estado==="active"));if(!otros.length)return"";const ver=otros.slice(0,4);return `<span class="emgente" aria-label="${esc(otros.map(m=>nombre(s,m.uid)).join(", "))}">${ver.map(m=>{const p=m.p||{},pen=m.estado==="pending",nm=nombre(s,m.uid),ini=(nm.replace(/^@/,"").trim()[0]||"?").toUpperCase(),col=window.pcColor?pcColor(s,m.letra):"#b3bac2",foto=window.pcOkPh&&pcOkPh(p.photo)?p.photo:"";return `<i class="pcgp${pen?" pen":""}" title="${esc(nm)}${pen?" · "+esc(x("pn")):""}" style="--q:${col}">${foto&&window.avIn?avIn(foto,p.name||p.handle,ic("user")):`<span class="avin" aria-hidden="true">${esc(ini)}</span>`}</i>`}).join("")}${otros.length>4?`<i class="emmas">+${otros.length-4}</i>`:""}</span>`};
 const normT=t=>String(t||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 let pcEspera=null,ultimaCancion="",ultimaCarga=0,ultimoUID=null;
-function revisaCuenta(){const u=typeof UID!=="undefined"&&UID?String(UID):"";if(ultimoUID===null){ultimoUID=u;return}if(u!==ultimoUID){ultimoUID=u;estados.clear();ultimaCancion="";ultimaCarga=0}}
+function revisaCuenta(){const u=typeof UID!=="undefined"&&UID?String(UID):"";if(ultimoUID===null){ultimoUID=u;return}if(u!==ultimoUID){ultimoUID=u;estados.clear();ultimaCancion="";ultimaCarga=0;try{document.querySelectorAll(".emonda").forEach(b=>b.remove());cierraMenu();cierra()}catch(_){}}}
 function esperaPC(){
  if(typeof PC==="undefined"||!PC.load)return;
  const p=PC._p||(!PC.loaded&&!(PC.mal&&Date.now()-PC.mal<1e4)?PC.load():null);
@@ -459,7 +459,7 @@ function pintaBarra(refrescada){
  }catch(_){}finally{pintando=false}
 }
 const plan0=window.planPon;
-if(typeof plan0==="function"&&!window.__emPlan){window.__emPlan=1;window.planPon=p=>{plan0(p);setTimeout(pintaBarra,0)}}
+if(typeof plan0==="function"&&!window.__emPlan){window.__emPlan=1;window.planPon=p=>{plan0(p);if(!pro()){try{document.querySelectorAll(".emonda").forEach(b=>b.remove());cierraMenu();cierra()}catch(_){}}setTimeout(pintaBarra,0)}}
 const raiz=document.getElementById("app")||document.body;
 if(raiz&&window.MutationObserver)new MutationObserver(()=>pintaBarra()).observe(raiz,{childList:true,subtree:true});
 setTimeout(pintaBarra,0);
