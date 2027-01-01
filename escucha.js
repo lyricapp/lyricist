@@ -37,9 +37,10 @@ let abierto=null,estado=null,au=null,ocupado=false,auPath="",auHora=0,auReintent
 let modo="orig",ctx=null,srcN=null,maestro=null,cadena=[],noProc=false,auCors=false,auEnganchado=false,quiereSonar=false,modoToken=0,respaldoEnCurso=false,recreando=false;
 const nombre=(s,u)=>{const m=(s._pc.gente||[]).find(q=>q.uid===u),p=m&&m.p||{};return p.name||(p.handle?"@"+p.handle:"")||"—"};
 const pro=()=>!!(window.esPro&&esPro());
-const soyInvitante=s=>!!s&&!!s._pc&&typeof UID!=="undefined"&&(s._pc.owner_id===UID||(s._pc.gente||[]).some(m=>m.inv===UID&&m.uid!==s._pc.owner_id&&(m.estado==="pending"||m.estado==="active")));
+const soyInvitante=s=>!!s&&!!s._pc&&typeof UID!=="undefined"&&!!UID&&(s._pc.owner_id===UID||(s._pc.gente||[]).some(m=>m.inv===UID&&m.uid!==s._pc.owner_id&&(m.estado==="pending"||m.estado==="active")));
 const viva=s=>!!s&&!!s._pc&&(s._pc.status==="active"||s._pc.status==="pending");
-const puedeVer=s=>pro()&&viva(s)&&(s._pc.status==="active"||soyInvitante(s));
+const dentro=s=>viva(s)&&typeof UID!=="undefined"&&!!UID&&(soyInvitante(s)||(s._pc.gente||[]).some(m=>m.uid===UID&&m.estado==="active"));
+const puedeVer=s=>pro()&&dentro(s);
 const estados=new Map(),pidiendo=new Set();
 const claseOnda=id=>{const e=estados.get(id);return e&&e.hay?(e.puedo||(e.miembros||[]).some(m=>m.escucha)?" on":" lista"):""};
 const botonOnda=(id,txt)=>{const cl=claseOnda(id);setTimeout(()=>pideEstado(id),0);return `<button class="emonda${cl}" data-a="escmez" data-emonda="${id}" data-id="${id}" aria-label="${esc(x("ti"))}" aria-haspopup="menu" aria-expanded="false" aria-pressed="${cl===" on"}" title="${esc(x("ti"))}"><i class="empil" aria-hidden="true"></i>${ic("wave")}${txt?`<span>${esc(x("ti"))}</span>`:""}</button>`};
@@ -47,7 +48,8 @@ function marcaOnda(id,e){if(!e)return;estados.set(id,Object.assign({},e,{_t:Date
 async function pideEstado(id){const e=estados.get(id);if(pidiendo.has(id)||(e&&Date.now()-e._t<20000))return e;const s=typeof PC!=="undefined"&&PC.get(id);if(!s||!puedeVer(s))return null;pidiendo.add(id);try{const r=await rpc("pc_mezcla_estado",{p_id:id});marcaOnda(id,r);return r}catch(_){return null}finally{pidiendo.delete(id)}}
 const genteBarra=s=>{if(typeof UID==="undefined")return"";const otros=(s._pc.gente||[]).filter(m=>m.uid!==UID&&(m.estado==="pending"||m.estado==="active"));if(!otros.length)return"";const ver=otros.slice(0,4);return `<span class="emgente" aria-label="${esc(otros.map(m=>nombre(s,m.uid)).join(", "))}">${ver.map(m=>{const p=m.p||{},pen=m.estado==="pending",nm=nombre(s,m.uid),ini=(nm.replace(/^@/,"").trim()[0]||"?").toUpperCase(),col=window.pcColor?pcColor(s,m.letra):"#b3bac2",foto=window.pcOkPh&&pcOkPh(p.photo)?p.photo:"";return `<i class="pcgp${pen?" pen":""}" title="${esc(nm)}${pen?" · "+esc(x("pn")):""}" style="--q:${col}">${foto&&window.avIn?avIn(foto,p.name||p.handle,ic("user")):`<span class="avin" aria-hidden="true">${esc(ini)}</span>`}</i>`}).join("")}${otros.length>4?`<i class="emmas">+${otros.length-4}</i>`:""}</span>`};
 const normT=t=>String(t||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-let pcEspera=null,ultimaCancion="",ultimaCarga=0;
+let pcEspera=null,ultimaCancion="",ultimaCarga=0,ultimoUID=null;
+function revisaCuenta(){const u=typeof UID!=="undefined"&&UID?String(UID):"";if(ultimoUID===null){ultimoUID=u;return}if(u!==ultimoUID){ultimoUID=u;estados.clear();ultimaCancion="";ultimaCarga=0;try{document.querySelectorAll(".emonda").forEach(b=>b.remove());cierraMenu();cierra()}catch(_){}}}
 function esperaPC(){
  if(typeof PC==="undefined"||!PC.load)return;
  const p=PC._p||(!PC.loaded&&!(PC.mal&&Date.now()-PC.mal<1e4)?PC.load():null);
@@ -63,11 +65,12 @@ function refrescaPC(){
 }
 function colabDeOriginal(s,sinPro){
  if(!s||s._pc||(!sinPro&&!pro())||typeof PC==="undefined")return null;
- esperaPC();
- const filas=(PC.rows||[]).filter(c=>viva(c)&&soyInvitante(c));
- const porOrigen=filas.find(c=>c.info&&String(c.info.origen)===String(s.id));
+ revisaCuenta();esperaPC();
+ const filas=(PC.rows||[]).filter(c=>dentro(c));
+ const orden=(a,b)=>((b._pc.status==="active")-(a._pc.status==="active"))||((Date.parse(b._pc.at)||b.updated||0)-(Date.parse(a._pc.at)||a.updated||0));
+ const porOrigen=filas.filter(c=>c.info&&String(c.info.origen)===String(s.id)).sort(orden)[0];
  if(porOrigen)return porOrigen;
- const porTitulo=filas.filter(c=>c._pc.owner_id===UID&&!(c.info&&c.info.origen)&&normT(c.title)===normT(s.title)&&normT(s.title));
+ const porTitulo=filas.filter(c=>!(c.info&&c.info.origen)&&normT(c.title)===normT(s.title)&&normT(s.title));
  if(!porTitulo.length)return null;
  const grupos=new Map();
  porTitulo.forEach(c=>{const k=(c._pc.gente||[]).filter(m=>m.uid!==UID&&(m.estado==="pending"||m.estado==="active")).map(m=>m.uid).sort().join(",");if(!grupos.has(k))grupos.set(k,[]);grupos.get(k).push(c)});
@@ -75,7 +78,7 @@ function colabDeOriginal(s,sinPro){
  const conActiva=cand.filter(g=>g.some(c=>c._pc.status==="active"));
  if(conActiva.length===1)cand=conActiva;
  else if(cand.length!==1)return null;
- return cand[0].slice().sort((a,b)=>((b._pc.status==="active")-(a._pc.status==="active"))||((Date.parse(b._pc.at)||b.updated||0)-(Date.parse(a._pc.at)||a.updated||0)))[0]||null;
+ return cand[0].slice().sort(orden)[0]||null;
 }
 const tiempo=v=>{v=Math.max(0,Math.floor(v||0));return Math.floor(v/60)+":"+String(v%60).padStart(2,"0")};
 const fechaMezcla=()=>{const m=estado&&estado.path&&String(estado.path).match(/-(\d{13})\.mp3$/);if(!m)return"";const d=new Date(+m[1]);if(isNaN(d)||d.getTime()>Date.now()+86400000)return"";try{return x("fe")+" "+new Intl.DateTimeFormat(document.documentElement.lang||undefined,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(d)}catch(_){return""}};
@@ -421,6 +424,7 @@ if(window.A){A.escmez=id=>abre(id);
  }}}
 let pintando=false;
 function pintaBarra(refrescada){
+ revisaCuenta();
  if(pintando||typeof V==="undefined"||typeof song!=="function")return;
  if(V.name!=="song"){ultimaCancion="";return}
  if(ultimaCancion!==V.id){ultimaCancion=V.id;refrescaPC()}
@@ -455,7 +459,7 @@ function pintaBarra(refrescada){
  }catch(_){}finally{pintando=false}
 }
 const plan0=window.planPon;
-if(typeof plan0==="function"&&!window.__emPlan){window.__emPlan=1;window.planPon=p=>{plan0(p);setTimeout(pintaBarra,0)}}
+if(typeof plan0==="function"&&!window.__emPlan){window.__emPlan=1;window.planPon=p=>{plan0(p);if(!pro()){try{document.querySelectorAll(".emonda").forEach(b=>b.remove());cierraMenu();cierra()}catch(_){}}setTimeout(pintaBarra,0)}}
 const raiz=document.getElementById("app")||document.body;
 if(raiz&&window.MutationObserver)new MutationObserver(()=>pintaBarra()).observe(raiz,{childList:true,subtree:true});
 setTimeout(pintaBarra,0);
