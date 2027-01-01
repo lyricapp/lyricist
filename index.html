@@ -12287,6 +12287,7 @@ async function pcSearch(q){
   X.searching=false;pcPaint();
 }
 window.pcxModal=m=>{
+  m.onclick=null;m.onpointerdown=null;
   const X=V.pcx||{};
   const head=tt=>`<div class="row" style="justify-content:space-between"><b>${tt}</b><button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div>`;
   if(X.mode==="invites"){
@@ -12309,6 +12310,8 @@ window.pcxModal=m=>{
         else if(dx<-m2*.72){V.modal=null;modal()}
         else{knob.style.transform="";track.style.setProperty("--pcc","0")}x0=null;dx=0};
       knob.addEventListener("pointerup",up);knob.addEventListener("pointercancel",up);}
+    let fuera=0;m.onpointerdown=e=>{fuera=e.target===m};
+    m.onclick=e=>{if(fuera&&e.target===m&&V.modal==="pcx"&&(V.pcx||{}).mode==="end"){V.modal=null;modal()}fuera=0};
     return;
   }
   if(X.mode==="trackwarn"){
