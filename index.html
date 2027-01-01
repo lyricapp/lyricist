@@ -12911,8 +12911,8 @@ const bodyOf=html=>{if(!html)return "";try{const d=new DOMParser().parseFromStri
 const num=v=>v==null?"—":String(v);
 function statsHTML(){
   const t=L(),cx=window.__cxStats||{},ix=window.__ixStats||{},pc=window.__pcStats||{};
-  const tile=(v,l,k)=>`<span class="colstat"><b data-stat="${k}">${num(v)}</b><span>${l}</span></span>`;
-  return `<div class="colsec"><h4>${t.stats}</h4><div class="colstats">${tile(cx.open,t.open,"cx.open")}${tile(cx.joins,t.joins,"cx.joins")}${tile(pc.rows,t.privN,"pc.rows")}${tile(pc.inv,t.inv,"pc.inv")}${tile(pc.pending,t.wait,"pc.pending")}${tile(pc.active,t.act,"pc.active")}${tile(ix.chains,t.chains,"ix.chains")}${tile(ix.reqs,t.reqs,"ix.reqs")}</div></div>`;
+  const tile=(v,l,k)=>`<div class="colstat${v>0?" on":""}" role="listitem"><span>${l}</span><b data-stat="${k}">${num(v)}</b></div>`;
+  return `<div class="colsec colstatssec"><h4>${t.stats}</h4><div class="colstats" role="list">${tile(cx.open,t.open,"cx.open")}${tile(cx.joins,t.joins,"cx.joins")}${tile(pc.rows,t.privN,"pc.rows")}${tile(pc.inv,t.inv,"pc.inv")}${tile(pc.pending,t.wait,"pc.pending")}${tile(pc.active,t.act,"pc.active")}${tile(ix.chains,t.chains,"ix.chains")}${tile(ix.reqs,t.reqs,"ix.reqs")}</div></div>`;
 }
 window.__colStatsPaint=()=>{const m={"cx.open":(window.__cxStats||{}).open,"cx.joins":(window.__cxStats||{}).joins,"pc.rows":(window.__pcStats||{}).rows,"pc.inv":(window.__pcStats||{}).inv,"pc.pending":(window.__pcStats||{}).pending,"pc.active":(window.__pcStats||{}).active,"ix.chains":(window.__ixStats||{}).chains,"ix.reqs":(window.__ixStats||{}).reqs};document.querySelectorAll("[data-stat]").forEach(el=>{const v=m[el.dataset.stat];el.textContent=v==null?"—":String(v)})};
 const COP=new Map();document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.ixk&&d.isConnected)COP.set(d.dataset.ixk,d.open)},true);
