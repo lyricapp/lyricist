@@ -271,23 +271,21 @@ function pinta(s){
  const e=document.createElement("div");e.id="escmez";
  e.style.cssText="position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)";
  const miembros=gestiona(estado)?(estado.miembros||[]):[],activa=escuchaOn(s,estado);
- e.innerHTML=`<div class="sheet vcs" tabindex="-1" role="dialog" aria-modal="true" aria-label="${esc(x("ti"))}" style="width:min(560px,100%);max-height:88dvh;overflow:auto">
-  <div class="vch"><b>${esc(x("ti"))}</b><button class="ib" data-em="x" aria-label="×">${ic("x")}</button></div>
-  <p class="idn">${esc(x("de"))}</p>
-  ${fechaMezcla()?`<p class="idn">${esc(fechaMezcla())}</p>`:""}
+ e.innerHTML=`<div class="sheet vcs emsheet" tabindex="-1" role="dialog" aria-modal="true" aria-label="${esc(x("ti"))}" style="width:min(560px,100%);max-height:88dvh;overflow:auto">
+  <div class="vch emcab2"><b>${esc(x("ti"))}</b><button class="ib emx" data-em="x" aria-label="×">${ic("x")}</button></div>
+  <p class="idn emdesc">${esc(x("de"))}</p>
+  ${fechaMezcla()?`<p class="idn emfecha">${esc(fechaMezcla())}</p>`:""}
   ${gestiona(estado)?`<div class="emactbox"><button class="emact${activa&&!(prog&&prog.id===s.id&&prog.pct<100)?" on":""}" data-em="activa" role="switch" aria-checked="${activa&&!(prog&&prog.id===s.id&&prog.pct<100)}" aria-label="${esc(x(activa?"dv":"av"))}"${prog&&prog.id===s.id&&prog.pct<100?' disabled aria-busy="true"':""}><i class="empil${activa&&!(prog&&prog.id===s.id&&prog.pct<100)?" on":""}" aria-hidden="true"></i>${ic("wave")}<span>${esc(prog&&prog.id===s.id&&prog.pct<100?x(prog.fase):x(activa?"dv":"av"))}</span><em>${prog&&prog.id===s.id&&prog.pct<100?prog.pct+"%":esc(x(activa?"si":"ap"))}</em></button>${prog&&prog.id===s.id&&!prog.carga?progHtml():""}<p class="idn">${esc(x("ad"))}</p></div>`:""}
-  ${estado&&estado.puedo?`${estado.pathBeat?`<div class="row" role="group" aria-label="${esc(x("ti"))}" style="gap:8px;padding:8px 2px 0">${[["tal","cs"],["beat","cb"]].map(([v,k])=>`<button class="pill${variante===v?" on":""}" data-em="variante" data-v="${v}" aria-pressed="${variante===v}" style="flex:1;min-height:44px;white-space:normal;text-align:center;padding-inline:8px">${esc(x(k))}</button>`).join("")}</div>`:""}<div data-em="carga">${prog&&prog.id===s.id&&prog.carga?progHtml():""}</div><div class="row" style="align-items:center;gap:10px;padding:8px 2px">
-    <button class="ib" data-em="play" aria-label="${esc(x("pl"))}">${ic("play")}</button>
-    <input type="range" min="0" max="1000" value="0" data-em="pos" aria-label="${esc(x("ti"))}" style="flex:1;min-width:0">
-    <span class="mut" data-em="tm" dir="ltr">0:00</span></div>
-  <div data-em="modos" style="padding:2px 2px 8px">
-    <p class="idn" style="margin:6px 0 8px"><b>${esc(x("pu"))}</b></p>
-    <div class="row" role="group" aria-label="${esc(x("pu"))}" style="flex-wrap:wrap;gap:8px">${[["orig","mo"],["movil","mv"],["coche","ca"],["club","cl"],["mono","mn"],["bajita","bj"]].map(([m,k])=>`<button class="pill${modo===m?" on":""}" data-em="modo" data-m="${m}" aria-pressed="${modo===m}"${noProc&&m!=="orig"?" disabled":""} style="flex:1 1 28%;min-height:44px;white-space:normal;text-align:center;padding-inline:8px">${esc(x(k))}</button>`).join("")}</div>
+  ${estado&&estado.puedo?`${estado.pathBeat?`<div class="emseg" role="group" aria-label="${esc(x("ti"))}">${[["tal","cs"],["beat","cb"]].map(([v,k])=>`<button class="emsegbtn${variante===v?" on":""}" data-em="variante" data-v="${v}" aria-pressed="${variante===v}">${esc(x(k))}</button>`).join("")}</div>`:""}<div data-em="carga">${prog&&prog.id===s.id&&prog.carga?progHtml():""}</div><div class="empla">
+    <button class="ib emplay" data-em="play" aria-label="${esc(x("pl"))}">${ic("play")}</button>
+    <input type="range" min="0" max="1000" value="0" data-em="pos" class="empos" aria-label="${esc(x("ti"))}">
+    <span class="mut emtm" data-em="tm" dir="ltr">0:00</span></div>
+  <div class="emmodos" data-em="modos">
+    <p class="idn emcap"><b>${esc(x("pu"))}</b></p>
+    <div class="emmodogrid" role="group" aria-label="${esc(x("pu"))}">${[["orig","mo"],["movil","mv"],["coche","ca"],["club","cl"],["mono","mn"],["bajita","bj"]].map(([m,k])=>`<button class="emmodobtn${modo===m?" on":""}" data-em="modo" data-m="${m}" aria-pressed="${modo===m}"${noProc&&m!=="orig"?" disabled":""}>${esc(x(k))}</button>`).join("")}</div>
     ${(noProc||modo==="bajita")?`<p class="idn" data-em="modonota">${esc(x(noProc?"nd":"bn"))}</p>`:""}
-  </div>`:`<p class="idn">${esc(x("no"))}</p>`}
-  ${miembros.length?`<h4>${esc(x("pe"))}</h4>${miembros.map(m=>{const g=(s._pc.gente||[]).find(q=>q.uid===m.user_id)||{},pen=(m.estado||g.estado)==="pending",nm=nombre(s,m.user_id),ini=(nm.replace(/^@/,"").trim()[0]||"?").toUpperCase(),col=window.pcColor?pcColor(s,g.letra):"#b3bac2";return `<div class="row" style="align-items:center;justify-content:space-between;gap:12px;padding:7px 2px">
-    <span class="row" style="align-items:center;gap:10px;min-width:0"><i class="pcgp" style="--q:${col};width:34px;height:34px;flex:none${pen?";filter:grayscale(1);opacity:.55":""}"><span class="avin" aria-hidden="true">${esc(ini)}</span></i><span dir="auto" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap${pen?";color:var(--mut)":""}">${esc(nm)}${pen?`<small style="display:block;color:var(--mut);font-size:.78rem">${esc(x("pn"))}</small>`:""}</span></span>
-    <button class="pill${m.escucha?" on":""}" role="switch" aria-checked="${!!m.escucha}" aria-label="${esc(x("ti"))}: ${esc(nm)}" data-em="permiso" data-u="${m.user_id}">${ic(m.escucha?"check":"x")}</button></div>`}).join("")}`:""}
+  </div>`:`<p class="idn emvacio">${esc(x("no"))}</p>`}
+  ${miembros.length?`<h4 class="emcap emcap2">${esc(x("pe"))}</h4>${miembros.map(m=>{const g=(s._pc.gente||[]).find(q=>q.uid===m.user_id)||{},pen=(m.estado||g.estado)==="pending",nm=nombre(s,m.user_id),ini=(nm.replace(/^@/,"").trim()[0]||"?").toUpperCase(),col=window.pcColor?pcColor(s,g.letra):"#b3bac2";return `<div class="emmiembro${pen?" pen":""}"><span class="emquien"><i class="pcgp emfoto" style="--q:${col}"><span class="avin" aria-hidden="true">${esc(ini)}</span></i><span class="emnombre" dir="auto">${esc(nm)}${pen?`<small>${esc(x("pn"))}</small>`:""}</span></span><button class="emswitch${m.escucha?" on":""}" role="switch" aria-checked="${!!m.escucha}" aria-label="${esc(x("ti"))}: ${esc(nm)}" data-em="permiso" data-u="${m.user_id}"><i aria-hidden="true"></i></button></div>`}).join("")}`:""}
  </div>`;
  e.addEventListener("click",ev=>{if(ev.target===e)cierra()});
  e.querySelector('[data-em="x"]').onclick=cierra;
