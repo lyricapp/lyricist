@@ -52,6 +52,8 @@ const X={
  gu:["Despublicar: la canción deja de estar publicada.","Unpublish: the song stops being published.","取消发布：歌曲不再公开。","إلغاء النشر: تتوقف الأغنية عن كونها منشورة.","Batal terbit: lagu tidak lagi diterbitkan.","Dépublier : la chanson cesse d’être publiée.","Annulla pubblicazione: la canzone non è più pubblicata."],
  go:["Toca para usar esta acción de la colaboración.","Tap to use this collaboration action.","点按使用此协作操作。","المس لاستخدام إجراء التعاون هذا.","Ketuk untuk memakai tindakan kolaborasi ini.","Touche pour utiliser cette action de collaboration.","Tocca per usare questa azione di collaborazione."],
  gc:["Quién colabora","Who is collaborating","谁在协作","من يتعاون","Siapa yang berkolaborasi","Qui collabore","Chi collabora"],
+ ge:["Terminar colaboración","End collaboration","结束协作","إنهاء التعاون","Akhiri kolaborasi","Terminer la collaboration","Termina la collaborazione"],
+ gf:["Salir: terminas la colaboración y tu página vuelve a como estaba antes de invitar.","Leave: you end the collaboration and your page returns to how it was before you invited.","离开：结束协作，页面恢复到邀请前的样子。","المغادرة: تنهي التعاون وتعود صفحتك كما كانت قبل الدعوة.","Keluar: kamu mengakhiri kolaborasi dan halamanmu kembali seperti sebelum mengundang.","Sortir : tu termines la collaboration et ta page redevient comme avant l’invitation.","Esci: termini la collaborazione e la tua pagina torna com’era prima dell’invito."],
  gx:["Entendido","Got it","明白了","فهمت","Mengerti","Compris","Capito"]};
 const x=k=>{const l=(typeof S!=="undefined"&&S.lang)|0;return X[k][l>=0&&l<7?l:0]};
 const conLimite=(pr,ms)=>Promise.race([pr,new Promise((_,no)=>setTimeout(()=>no(new Error("limite")),ms))]);
@@ -506,6 +508,8 @@ document.addEventListener("click",e=>{
 },true);
 addEventListener("resize",()=>{cierraMenu();posicionaGuia()});addEventListener("scroll",e=>{if(menuEl&&!(e.target&&e.target.closest&&e.target.closest(".emmenu")))cierraMenu()},true);
 const iconoRetirar=()=>`<svg class="i emwdi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z"/><path d="M13.5 3.5V9H19"/><path d="M15.8 16.2c-1.9 1.3-4.5.8-5.9-.9"/><path d="M9.6 12.1v3.3h3.3"/></svg>`;
+const iconoSalir=()=>`<svg class="i emwdi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h9"/></svg>`;
+const botonSalir=s=>dentro(s)?`<button class="emwd emend" data-a="pcxend" data-id="${s.id}" aria-label="${esc(x("ge"))}" title="${esc(x("ge"))}">${iconoSalir()}</button>`:"";
 const retiraIcono=h=>h.replace(/<button([^>]*data-a="pcxwd"[^>]*)>([\s\S]*?)<\/button>/,(m,attrs,inner)=>{
  const texto=inner.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim()||x("gd");
  let a=attrs.replace(/class="([^"]*)"/,(mm,c)=>`class="${c.split(/\s+/).filter(q=>q&&q!=="pill").concat("emwd").join(" ")}"`);
@@ -522,6 +526,8 @@ if(typeof bar0==="function"){
   h=h.replace('<div class="pcbar">','<div class="pcbar emcolab">');
   if(h.indexOf('data-emonda=')>=0)return h;
   const pieza=genteBarra(s)+(puedeVer(s)?botonOnda(s.id):"");
+  const salir=h.indexOf('data-a="pcxwd"')>=0||h.indexOf('data-a="pcxend"')>=0?"":botonSalir(s);
+  if(salir)h=h.indexOf('<span class="pcacts">')>=0?h.replace(/<\/span>\s*<\/div>\s*$/,()=>salir+"</span></div>"):h.replace(/<\/div>\s*$/,()=>salir+"</div>");
   if(!pieza)return h;
   return h.indexOf('<span class="pcacts">')>=0
     ?h.replace('<span class="pcacts">',()=>pieza+'<span class="pcacts">')
@@ -638,6 +644,7 @@ function pintaBarra(refrescada){
   if(wd){const texto=(wd.getAttribute("aria-label")||wd.textContent||"").replace(/\s+/g," ").trim()||x("gd");wd.classList.remove("pill");wd.classList.add("emwd");wd.setAttribute("aria-label",texto);wd.setAttribute("title",texto);wd.innerHTML=iconoRetirar()}
   puesta.dataset.emcolab=c.id;
   if(!s._pc)puesta.dataset.emorig=c.id;
+  if(!puesta.querySelector('[data-a="pcxwd"],[data-a="pcxend"]')){const tmp=document.createElement("div");tmp.innerHTML=botonSalir(c);const b=tmp.firstElementChild;if(b){const acts=puesta.querySelector(".pcacts");if(acts)acts.appendChild(b);else puesta.appendChild(b)}}
   const onda=puesta.querySelector("[data-emonda]");
   if(puedeVer(c)&&!onda){
    const tmp=document.createElement("div");
@@ -672,7 +679,7 @@ function muestraGuia(c,bar){
  const vistos=new Set();
  bar.querySelectorAll("button").forEach(b=>{
   if(!b.getClientRects().length)return;
-  const a=b.dataset.a||"",clave=b.classList.contains("emonda")?"gw":a==="llama"?"gl":a==="pcxprop"?"gp":a==="pcxapp"?"ga":a==="pcxrej"?"gr":a==="pcxwd"?"gd":a==="pcxunpub"?"gu":"go";
+  const a=b.dataset.a||"",clave=b.classList.contains("emonda")?"gw":a==="llama"?"gl":a==="pcxprop"?"gp":a==="pcxapp"?"ga":a==="pcxrej"?"gr":a==="pcxwd"?"gd":a==="pcxend"?"gf":a==="pcxunpub"?"gu":"go";
   const titulo=(b.getAttribute("aria-label")||b.getAttribute("title")||b.textContent||"").replace(/\s+/g," ").trim()||x("gt");
   const id=clave+":"+titulo;if(vistos.has(id))return;vistos.add(id);
   const svg=b.querySelector("svg");
