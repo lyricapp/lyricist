@@ -25,6 +25,10 @@ const X={
  mn:["Mono","Mono","单声道","أحادي","Mono","Mono","Mono"],
  bj:["Bajita","Very quiet","很小声","بصوت خافت","Sangat pelan","Tout bas","Pianissimo"],
  bn:["Si la voz se entiende bajita, la mezcla está equilibrada.","If the voice is clear this quiet, the mix is balanced.","如果这么小声歌声仍清楚，混音就是平衡的。","إذا كان الصوت واضحًا بهذا الخفوت، فالمزيج متوازن.","Jika vokal tetap jelas sepelan ini, mix-nya seimbang.","Si la voix reste claire aussi bas, le mix est équilibré.","Se la voce si capisce così piano, il mix è equilibrato."],
+ op:["Opciones de escucha","Listening options","收听选项","خيارات الاستماع","Opsi dengar","Options d’écoute","Opzioni di ascolto"],
+ si:["Encendida","On","已开启","مفعّلة","Aktif","Activée","Attiva"],
+ ap:["Apagada","Off","已关闭","مطفأة","Mati","Éteinte","Spenta"],
+ li:["Mezcla lista, sin permiso activo","Mix ready, no active permission","混音已备好，无生效权限","المزيج جاهز، بلا إذن مفعّل","Mix siap, tanpa izin aktif","Mix prêt, sans permission active","Mix pronto, senza permesso attivo"],
  pn:["Invitación pendiente","Invitation pending","邀请待接受","الدعوة معلّقة","Undangan tertunda","Invitation en attente","Invito in attesa"],
  nd:["Aquí no se pudo aplicar el efecto; se escucha el original.","The effect could not be applied here; you hear the original.","此处无法应用效果；正在播放原声。","تعذّر تطبيق التأثير هنا؛ تسمع الأصلي.","Efek tidak dapat diterapkan di sini; kamu mendengar yang asli.","L’effet n’a pas pu s’appliquer ici ; tu entends l’original.","L’effetto non si è potuto applicare qui; ascolti l’originale."]};
 const x=k=>{const l=(typeof S!=="undefined"&&S.lang)|0;return X[k][l>=0&&l<7?l:0]};
@@ -36,7 +40,12 @@ const pro=()=>!!(window.esPro&&esPro());
 const soyInvitante=s=>!!s&&!!s._pc&&typeof UID!=="undefined"&&(s._pc.owner_id===UID||(s._pc.gente||[]).some(m=>m.inv===UID&&m.uid!==s._pc.owner_id&&(m.estado==="pending"||m.estado==="active")));
 const viva=s=>!!s&&!!s._pc&&(s._pc.status==="active"||s._pc.status==="pending");
 const puedeVer=s=>pro()&&viva(s)&&(s._pc.status==="active"||soyInvitante(s));
-const botonOnda=id=>`<button class="ib" data-a="escmez" data-id="${id}" aria-label="${esc(x("ti"))}" title="${esc(x("ti"))}">${ic("wave")}</button>`;
+const estados=new Map(),pidiendo=new Set();
+const claseOnda=id=>{const e=estados.get(id);return e&&e.hay?(e.puedo||(e.miembros||[]).some(m=>m.escucha)?" on":" lista"):""};
+const botonOnda=(id,txt)=>{const cl=claseOnda(id);setTimeout(()=>pideEstado(id),0);return `<button class="emonda${cl}" data-a="escmez" data-emonda="${id}" data-id="${id}" aria-label="${esc(x("ti"))}" aria-haspopup="menu" aria-expanded="false" aria-pressed="${cl===" on"}" title="${esc(x("ti"))}"><i class="empil" aria-hidden="true"></i>${ic("wave")}${txt?`<span>${esc(x("ti"))}</span>`:""}</button>`};
+function marcaOnda(id,e){if(!e)return;estados.set(id,Object.assign({},e,{_t:Date.now()}));const cl=claseOnda(id);document.querySelectorAll(`[data-emonda="${id}"]`).forEach(b=>{b.classList.toggle("on",cl===" on");b.classList.toggle("lista",cl===" lista");b.setAttribute("aria-pressed",cl===" on"?"true":"false")})}
+async function pideEstado(id){const e=estados.get(id);if(pidiendo.has(id)||(e&&Date.now()-e._t<20000))return e;const s=typeof PC!=="undefined"&&PC.get(id);if(!s||!puedeVer(s))return null;pidiendo.add(id);try{const r=await rpc("pc_mezcla_estado",{p_id:id});marcaOnda(id,r);return r}catch(_){return null}finally{pidiendo.delete(id)}}
+const genteBarra=s=>{const otros=(s._pc.gente||[]).filter(m=>m.uid!==UID&&(m.estado==="pending"||m.estado==="active"));if(!otros.length)return"";const ver=otros.slice(0,4);return `<span class="emgente" aria-label="${esc(otros.map(m=>nombre(s,m.uid)).join(", "))}">${ver.map(m=>{const p=m.p||{},pen=m.estado==="pending",nm=nombre(s,m.uid),ini=(nm.replace(/^@/,"").trim()[0]||"?").toUpperCase(),col=window.pcColor?pcColor(s,m.letra):"#b3bac2",foto=window.pcOkPh&&pcOkPh(p.photo)?p.photo:"";return `<i class="pcgp${pen?" pen":""}" title="${esc(nm)}${pen?" · "+esc(x("pn")):""}" style="--q:${col}">${foto&&window.avIn?avIn(foto,p.name||p.handle,ic("user")):`<span class="avin" aria-hidden="true">${esc(ini)}</span>`}</i>`}).join("")}${otros.length>4?`<i class="emmas">+${otros.length-4}</i>`:""}</span>`};
 const normT=t=>String(t||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 function colabDeOriginal(s){
  if(!s||s._pc||!pro()||typeof PC==="undefined")return null;
@@ -169,7 +178,7 @@ async function cambioModo(s,b,e,nuevo){
   else{quiereSonar=false;if(abierto&&!noProc)msgErr(x("er"))}
  }finally{recreando=false}
 }
-async function trae(s){estado=await rpc("pc_mezcla_estado",{p_id:s.id});return estado}
+async function trae(s){estado=await rpc("pc_mezcla_estado",{p_id:s.id});marcaOnda(s.id,estado);return estado}
 function pinta(s){
  const viejo=document.getElementById("escmez");if(viejo)viejo.remove();
  const e=document.createElement("div");e.id="escmez";
@@ -309,21 +318,54 @@ async function escMp3(b){
 }
 const escInstala=()=>{if(typeof window.mqMp3!=="function"||window.__escMp3)return false;window.__escMp3=1;const mq0=window.mqMp3;window.mqMp3=async b=>{try{return await escMp3(b)}catch(_){return mq0(b)}};return true};
 if(!escInstala()){let escN=0;const escT=setInterval(()=>{if(escInstala()||++escN>120)clearInterval(escT)},250)}
-async function abre(id){
+async function abre(id,destino){
  const s=PC.get(id);if(!puedeVer(s))return;
  abierto=id;
- try{await trae(s);if(abierto===id)pinta(s)}catch(_){msgErr(x("er"))}
+ try{await trae(s);if(abierto!==id)return;pinta(s);
+  const e=document.getElementById("escmez");if(!e)return;
+  if(destino==="compartir"){const b=e.querySelector('[data-em="comparte"]');if(b){b.scrollIntoView({block:"center"});b.focus({preventScroll:true});return}}
+  const z=destino==="gente"?e.querySelector("h4"):destino==="publico"?e.querySelector('[data-em="modos"]'):null;
+  if(z)z.scrollIntoView({block:"center"});
+ }catch(_){msgErr(x("er"))}
 }
+let menuEl=null,menuBtn=null,lpTm=0,lpX=0,lpY=0,lpHecho=0;
+function cierraMenu(){if(menuEl)menuEl.remove();menuEl=null;if(menuBtn)menuBtn.setAttribute("aria-expanded","false");menuBtn=null}
+async function abreMenu(btn){
+ const id=btn.dataset.emonda,s=PC.get(id);if(!s||!puedeVer(s))return;
+ cierraMenu();menuBtn=btn;btn.setAttribute("aria-expanded","true");
+ const e=await pideEstado(id)||estados.get(id)||{};
+ if(menuBtn!==btn)return;
+ const cl=claseOnda(id),est=cl===" on"?x("si"):cl===" lista"?x("li"):x("ap");
+ menuEl=document.createElement("div");menuEl.className="emmenu";menuEl.setAttribute("role","menu");menuEl.setAttribute("aria-label",x("op"));
+ menuEl.innerHTML=`<p class="emcab"><i class="empil${cl}" aria-hidden="true"></i><b>${esc(x("ti"))}</b><span>${esc(est)}</span></p>${[["abrir","wave",x("ti")],["compartir","share",x(e.hay?"ac":"co")],["gente","user",x("pe")],["publico","play",x("pu")]].map(([d,i,t])=>`<button role="menuitem" data-emop="${d}">${ic(i)}<span>${esc(t)}</span></button>`).join("")}`;
+ document.body.appendChild(menuEl);
+ const r=btn.getBoundingClientRect(),w=menuEl.offsetWidth,h=menuEl.offsetHeight;
+ menuEl.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+"px";
+ menuEl.style.top=(r.bottom+h+10<=innerHeight?r.bottom+8:Math.max(8,r.top-h-8))+"px";
+ menuEl.querySelectorAll("[data-emop]").forEach(b=>b.onclick=()=>{const d=b.dataset.emop;cierraMenu();abre(id,d==="abrir"?null:d)});
+ const f=menuEl.querySelector("[data-emop]");if(f)f.focus({preventScroll:true});
+}
+document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest(".emonda");if(!b||e.button>0)return;lpX=e.clientX;lpY=e.clientY;clearTimeout(lpTm);lpTm=setTimeout(()=>{lpHecho=Date.now();if(window.hap)hap("firme");abreMenu(b)},480)},true);
+["pointerup","pointercancel"].forEach(n=>document.addEventListener(n,()=>clearTimeout(lpTm),true));
+document.addEventListener("pointermove",e=>{if(lpTm&&Math.hypot(e.clientX-lpX,e.clientY-lpY)>10)clearTimeout(lpTm)},true);
+document.addEventListener("contextmenu",e=>{const b=e.target.closest&&e.target.closest(".emonda");if(b){e.preventDefault();lpHecho=Date.now();abreMenu(b)}},true);
+document.addEventListener("click",e=>{
+ if(Date.now()-lpHecho<700&&e.target.closest&&e.target.closest(".emonda")){e.stopPropagation();e.preventDefault();return}
+ if(menuEl&&!e.target.closest(".emmenu")&&!e.target.closest(".emonda"))cierraMenu();
+},true);
+addEventListener("resize",cierraMenu);addEventListener("scroll",e=>{if(menuEl&&!(e.target&&e.target.closest&&e.target.closest(".emmenu")))cierraMenu()},true);
 const bar0=window.pcBar;
 if(typeof bar0==="function"){
  window.pcBar=s=>{
-  const h=bar0(s);
-  if(!puedeVer(s))return h;
-  if(h.indexOf('data-a="escmez"')>=0)return h;
-  const boton=botonOnda(s.id);
+  let h=bar0(s);
+  if(!viva(s))return h;
+  h=h.replace('<div class="pcbar">','<div class="pcbar emcolab">');
+  if(h.indexOf('data-emonda=')>=0)return h;
+  const pieza=genteBarra(s)+(puedeVer(s)?botonOnda(s.id):"");
+  if(!pieza)return h;
   return h.indexOf('<span class="pcacts">')>=0
-    ?h.replace('<span class="pcacts">',()=>boton+'<span class="pcacts">')
-    :h+boton;
+    ?h.replace('<span class="pcacts">',()=>pieza+'<span class="pcacts">')
+    :h.replace(/<\/div>\s*$/,()=>pieza+"</div>");
  };
 }
 const inv0=window.pcInviteBtn;
@@ -338,10 +380,23 @@ if(typeof info0==="function"){
  window.pcInfoSec=s=>{
   const h=info0(s),c=colabDeOriginal(s);
   if(!c||!h||h.indexOf('data-a="escmez"')>=0)return h;
-  const fila=`<div class="row pcrow2"><button class="pill" data-a="escmez" data-id="${c.id}">${ic("wave")}${esc(x("ti"))}</button></div>`;
+  const fila=`<div class="row pcrow2">${botonOnda(c.id,true)}</div>`;
   return /<\/div>\s*$/.test(h)?h.replace(/<\/div>\s*$/,()=>fila+"</div>"):h+fila;
  };
 }
-if(window.A)A.escmez=id=>abre(id);
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&abierto)cierra()});
+if(window.A){A.escmez=id=>abre(id);
+ const send0=A.pcxsend;
+ if(typeof send0==="function"&&!A.__emSend){A.__emSend=1;A.pcxsend=async()=>{
+  const X=typeof V!=="undefined"&&V.pcx,ids=X&&X.sel?X.sel.map(p=>p.user_id):[],cid=X&&X.cid,songId=X&&X.songId;
+  const antes=new Set((PC.rows||[]).map(r=>r.id));
+  const r=await send0();
+  try{
+   if(!ids.length||PC._ov)return r;
+   let destino=cid?PC.get(cid):(PC.rows||[]).find(c=>!antes.has(c.id)&&c.info&&String(c.info.origen)===String(songId)&&(c._pc.gente||[]).some(m=>ids.includes(m.uid)));
+   if(destino&&!(destino._pc.gente||[]).some(m=>ids.includes(m.uid)))destino=null;
+   if(destino&&typeof openSong==="function"&&!(typeof V!=="undefined"&&V.name==="song"&&V.id===destino.id))openSong(destino.id);
+  }catch(_){}
+  return r;
+ }}}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(menuEl)cierraMenu();else if(abierto)cierra()}});
 })();
