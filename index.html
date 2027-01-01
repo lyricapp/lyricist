@@ -9718,14 +9718,14 @@ const IX={t:0,busy:false,chains:[],reqs:[],notes:{},notices:[],draft:{},cf:null,
 let rpT=0;const repPerfil=window.repPerfil=()=>{clearTimeout(rpT);rpT=setTimeout(()=>{if(V.name!=="artist")return;const a=document.activeElement;
   if(ACT.size||performance.now()-actT<250||a&&a.matches("input:not([type=checkbox]),textarea")&&a.closest("#app")){repPerfil();return}render()},90)};
 async function ixLoad(force){
-  if(!signed()||!cli()||!navigator.onLine||IX.busy)return;if(!force&&Date.now()-IX.t<60000)return;IX.busy=true;const fir=()=>JSON.stringify([IX.chains,IX.reqs,IX.notices]),f0=fir();
+  if(!signed()||!cli()||!navigator.onLine)return;if(IX.busy){if(force)IX.otra=1;return}if(!force&&Date.now()-IX.t<60000)return;IX.busy=true;const fir=()=>JSON.stringify([IX.chains,IX.reqs,IX.notices]),f0=fir();
   try{const c=cli();const [r1,r2,r3]=await Promise.all([
       c.from("chains").select("id,title,closed,created_at,chain_verses(count)").eq("user_id",UID).order("created_at",{ascending:false}).limit(30),
       c.from("opinion_requests").select("id,song_title,section,excerpt,open,expires_at,created_at,opinion_notes(id,name,handle,note,created_at)").eq("user_id",UID).order("created_at",{ascending:false}).limit(20),
       c.from("notices").select("id,kind,from_name,from_handle,ref,ref_id,read,archived,created_at").eq("user_id",UID).order("created_at",{ascending:false}).limit(40)]);
     if(!r1.error)IX.chains=r1.data||[];if(!r2.error)IX.reqs=r2.data||[];if(!r3.error)IX.notices=r3.data||[];IX.t=!r1.error&&!r2.error&&!r3.error?Date.now():Date.now()-3e4;
     try{const ar0=notArchSet();const legacy=IX.notices.filter(n=>!n.archived&&ar0.has(n.id));if(legacy.length){legacy.forEach(n=>n.archived=true);c.from("notices").update({archived:true}).in("id",legacy.map(n=>n.id)).eq("user_id",UID).then(()=>{},()=>{})}}catch(e){}}catch(e){}
-  IX.busy=false;IX.ya=1;try{window.lyricBellUI&&lyricBellUI()}catch(e){}if(IX.espera){IX.espera=0;try{window.__nbPaint&&window.__nbPaint()}catch(e){}}if(typeof V!=="undefined"&&V.name==="artist"){if(force)render();else if(fir()!==f0)repPerfil()}
+  IX.busy=false;IX.ya=1;try{window.lyricBellUI&&lyricBellUI()}catch(e){}try{window.__nbPaint&&window.__nbPaint()}catch(e){}if(IX.espera)IX.espera=0;if(IX.otra){IX.otra=0;setTimeout(()=>ixLoad(true),0)}if(typeof V!=="undefined"&&V.name==="artist"){if(force)render();else if(fir()!==f0)repPerfil()}
 }
 window.ixLoad=ixLoad;window.ixListo=()=>{if(!IX.ya&&!IX.espera){IX.espera=1;setTimeout(()=>{if(IX.espera){IX.espera=0;IX.ya=1;try{window.__nbPaint&&window.__nbPaint()}catch(e){}}},4000)}return !!IX.ya};
 try{P.arch='<path d="M4 13h4l1.5 2h5L16 13h4v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M12 3v8M8.5 7.5L12 11l3.5-3.5"/>'}catch(e){}
@@ -11904,7 +11904,7 @@ const pcLista=a=>a.length<4?a.join(", "):pct("masN").replace("{a}",a.slice(0,2).
 const pcYo=s=>s._pc.yo||(s._pc.owner_id===UID?"o":"g"),pcDe=(s,h)=>h.de||pcYo(s);
 const pcG=(s,e)=>(s._pc.gente||[]).filter(m=>e?m.estado===e:m.estado==="active"||m.estado==="pending");
 const pcPm=m=>m.per==="escribe"&&(m.uid===UID?LST():(m.p||{}).account_type==="listener")?"comenta":m.per||"escribe";
-const pcPerm=s=>{if(!s||!s._pc)return"escribe";const m=(s._pc.gente||[]).find(x=>x.uid===UID);return m?pcPm(m):s._pc.owner_id===UID&&!LST()?"escribe":"comenta"};
+const pcPerm=s=>{if(!s||!s._pc)return"escribe";const m=(s._pc.gente||[]).find(x=>x.uid===UID);if(m&&m.estado==="pending"&&s._pc.owner_id!==UID)return"lee";return m?pcPm(m):s._pc.owner_id===UID&&!LST()?"escribe":"comenta"};
 const pcEsc=s=>pcPerm(s)==="escribe",pcCom=s=>pcPerm(s)!=="lee";
 const pcAutor=(s,m)=>m.letra==="o"||pcPm(m)==="escribe"||((s._b&&s._b.lyrics)||[]).some(h=>typeof h.au==="string"&&h.au.includes(m.letra));
 Object.assign(window,{pcPm,pcPerm,pcEsc,pcCom,pcAutor});
@@ -12002,6 +12002,7 @@ async function pcRespond(id,accept){
     const todos=new Map(bs);
     document.querySelectorAll(`[data-a="pcxacc"][data-id="${id}"],[data-a="pcxdec"][data-id="${id}"]`).forEach(b=>{if(!todos.has(b))todos.set(b,b.dataset.a!=="pcxdec")});
     todos.forEach((d,b)=>{b.disabled=b.dataset.a==="pcxacc"&&pista!==null?!!(pista&&!firmado):d});
+    try{await PC.load(true);pcAvisosYa();if(V.modal==="pcx")modal();else render()}catch(x){}
     msgErr(pcErr(e));return false;
   }
   pcRespEnCurso.delete(id);return true;
@@ -12071,11 +12072,13 @@ async function pcShareTrack(collabId,libId){
   }catch(e){try{await window.r2Beat.remove("library",temp)}catch(x){}throw e}
 }
 function pcSv(cid,txt){const e=document.querySelector('[data-pcsv="'+cid+'"]');if(e)e.textContent=txt}
-const PC={rows:[],inv:[],_pf:{},loaded:false,_p:null,_tm:{},_fl:{},_ot:{},_uid:null,_st:null,
+const PC={rows:[],inv:[],_pf:{},loaded:false,_p:null,_tm:{},_fl:{},_ot:{},_uid:null,_st:null,_gen:0,
   get(id){return this.rows.find(r=>r.id===id)||null},
   async load(force){
-    if(!pcSigned()||GUEST||!pcCli()){this.rows=[];this.inv=[];this.loaded=false;return}
-    if(this._p&&!force)return this._p;
+    if(!pcSigned()||GUEST||!pcCli()){this.rows=[];this.inv=[];this.loaded=false;this._uid=null;return}
+    if(this._uid&&this._uid!==UID){this.rows=[];this.inv=[];this.loaded=false}
+    if(this._p&&!force&&this._pu===UID)return this._p;
+    const gen=++this._gen,uid0=UID;
     this._pu=UID;this._pt=Date.now();
     this._p=(async()=>{
       try{
@@ -12087,7 +12090,8 @@ const PC={rows:[],inv:[],_pf:{},loaded:false,_p:null,_tm:{},_fl:{},_ot:{},_uid:n
           c.from("private_collab_ocultas").select(pcOCOL),
           c.from("private_collab_partes").select(pcRCOL)
         ]);
-        if(r1.error||r3.error)throw r1.error||r3.error;
+        if(r1.error||r2.error||r3.error)throw r1.error||r2.error||r3.error;
+        if(gen!==this._gen||UID!==uid0)return;
         const rows=r1.data||[],G=r3.data||[],O=r4.error?null:r4.data||[];
         await this._perf(G);
         rows.forEach(r=>{r._g=G.filter(m=>m.collab_id===r.id);r._r=r5.error?((this.get(r.id)||{})._pc||{}).partes||[]:(r5.data||[]).filter(m=>m.collab_id===r.id);if(O)r._oc=O.filter(o=>o.collab_id===r.id)});
@@ -12098,10 +12102,10 @@ const PC={rows:[],inv:[],_pf:{},loaded:false,_p:null,_tm:{},_fl:{},_ot:{},_uid:n
           const n=pcMap(r);
           if(x&&x.u===UID&&(r.status==="active"||(r.status==="ended"&&r.owner_id===UID))){try{n.title=x.d.title;n.color=x.d.color||"";n.info=x.d.info;n.sheets=[...x.d.lyrics.map(h=>Object.assign({ver:[]},h)),...(x.o||[]).map(q=>Object.assign({ver:[],oc:1,_hb:q.b,_hat:q.at},q.h))];n._b=x.b;n._pc.at=x.at;pcRebase(n,r);if(pcSucia(n))setTimeout(()=>this.saveSoon(n),300);else setTimeout(()=>pcPendPon(n),0)}catch(e){return pcMap(r)}}
           return n});
-        if(r2&&!r2.error)this.inv=r2.data||[];
+        this.inv=r2.data||[];
         this.loaded=true;this._uid=UID;this.mal=0;
-      }catch(e){this.loaded=false;this.mal=Date.now()}
-      this._p=null;
+      }catch(e){if(gen===this._gen&&UID===uid0){this.loaded=false;this.mal=Date.now()}}
+      if(gen===this._gen)this._p=null;
     })();
     return this._p;
   },
@@ -12374,7 +12378,7 @@ async function pcAfter(id,openIt){
   await PC.load(true);pcAvisosYa();
   if(openIt&&id&&PC.get(id)){openSong(id);return}
   if(V.name==="song"&&V.id&&PC.get(V.id)){render();return}
-  if(V.name==="web")render();
+  render();
 }
 Object.assign(A,{
   pcxinv:id=>{V.pcx={mode:"invite",songId:id,cid:PC.get(id)?id:null,q:"",res:[],sel:[]};pcInviteOv()},
@@ -12406,7 +12410,7 @@ Object.assign(A,{
   pcxdec:async id=>{
     if(!await pcRespond(id,false))return;
     msgOk(pct("declined"));
-    try{await PC.load(true);pcAvisosYa();if(V.modal==="pcx")modal();else if(V.name==="web"||V.name==="artist")render()}catch(e){msgErr(pcErr(e))}
+    try{await PC.load(true);pcAvisosYa();if(V.modal==="pcx"&&!(PC.inv||[]).length){V.modal=null;modal();render()}else if(V.modal==="pcx")modal();else render()}catch(e){msgErr(pcErr(e))}
   },
   pcxtrack:(id,v,el)=>{const b=el||document.querySelector(`[data-a="pcxtrack"][data-id="${id}"]`);if(b&&!b.disabled)pcPlayTrack(b,id,b.dataset.path)},
   pcxtrackshare:async id=>{
@@ -12482,11 +12486,12 @@ document.addEventListener("change",async e=>{
   try{
     const at=await pcRpc("pc_agree",{p_id:id});
     const box=cb.closest("[data-agreebox]");
-    if(!pcRespEnCurso.has(id))document.querySelectorAll(`[data-a="pcxacc"][data-id="${id}"]`).forEach(b=>{b.disabled=false});document.querySelectorAll(`[data-pcplayer="${id}"] button,[data-pcplayer="${id}"] input`).forEach(b=>{b.disabled=false});
+    if(!pcRespEnCurso.has(id))document.querySelectorAll(`[data-a="pcxacc"][data-id="${id}"]`).forEach(b=>{b.disabled=false});document.querySelectorAll(`[data-pcplayer="${id}"] button,[data-pcplayer="${id}"] input,[data-a="pcxtrackdl"][data-id="${id}"]`).forEach(b=>{b.disabled=false});
+    document.querySelectorAll(`[data-pcagree="${id}"]`).forEach(x=>{x.checked=true;x.disabled=true});
     document.querySelectorAll(`[data-pcinvpaso="${id}"]`).forEach(d=>{d.textContent=pct("agreeListo")});
     const fila=cb.closest("[data-pcinv]"),acc=(fila&&fila.querySelector(`[data-a="pcxacc"][data-id="${id}"]`))||document.querySelector(`[data-a="pcxacc"][data-id="${id}"]`);
     if(acc&&!acc.disabled){try{acc.focus({preventScroll:true})}catch(e){}try{acc.scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}}
-    if(box&&!box.querySelector(".pcagree-done")){const d=document.createElement("p");d.className="mut pcnote pcagree-done";d.textContent=pct("agreeDone")+" · "+new Date(at||Date.now()).toLocaleDateString();box.appendChild(d)}
+    document.querySelectorAll(`[data-agreebox="${id}"]`).forEach(bx=>{if(!bx.querySelector(".pcagree-done")){const d=document.createElement("p");d.className="mut pcnote pcagree-done";d.textContent=pct("agreeDone")+" · "+new Date(at||Date.now()).toLocaleDateString();bx.appendChild(d)}});
     const row=PC.get(id);if(row){row._pc.agreement_at=at||new Date().toISOString();const yo=(row._pc.gente||[]).find(m=>m.uid===UID);if(yo)yo.acuerdo=row._pc.agreement_at}
     const inv=(PC.inv||[]).find(i=>i.id===id);if(inv)inv.agreement_at=at||new Date().toISOString();
   }catch(err){cb.checked=false;cb.disabled=false;msgErr(pcErr(err))}
@@ -12496,6 +12501,7 @@ document.addEventListener("input",e=>{
 });
 async function pcNotice(n){
   try{const q=pcCli().from("notices").update({read:true});await(n.id?q.eq("id",n.id):q.eq("user_id",UID).eq("ref_id",n.ref_id).eq("kind",n.kind))}catch(e){}
+  try{n.read=true;window.lyricBellUI&&lyricBellUI();window.__nbPaint&&__nbPaint()}catch(e){}
   try{window.ixLoad&&ixLoad()}catch(e){}
   await PC.load(true);pcAvisosYa();
   if(n.kind==="pc_invite"){if(!(PC.inv||[]).some(i=>i.id===n.ref_id)){msg(pct("gone"));if(V.name==="web"||V.name==="artist")render();return}V.pcx={mode:"invites"};V.modal="pcx";modal();return}
@@ -12517,12 +12523,12 @@ setInterval(()=>PC.mira(),1e4);
   if(ocupadoInv||document.hidden||!pcSigned()||GUEST||!navigator.onLine)return;
   const enCampana=!!document.getElementById("nbp"),enModal=V.modal==="pcx"&&(V.pcx||{}).mode==="invites";
   const hayAviso=window.ixList&&ixList().some(n=>n.kind==="pc_invite");
-  if(!enCampana&&!enModal&&!hayAviso&&!(PC.inv||[]).length)return;
+  if(!enCampana&&!enModal&&!hayAviso&&!(PC.inv||[]).length&&V.name!=="web"&&V.name!=="artist")return;
   ocupadoInv=true;
   try{
-    const antes=(PC.inv||[]).map(i=>i.id).sort().join(",");
+    const firmaInv=()=>(PC.inv||[]).map(i=>[i.id,i.track_path||"",i.agreement_at||"",i.permiso||"",i.title||""].join(":")).sort().join(",");const antes=firmaInv();
     await Promise.all([PC.load(true),window.ixLoad?ixLoad(true):null]);
-    const ahora=(PC.inv||[]).map(i=>i.id).sort().join(",");
+    const ahora=firmaInv();
     try{window.lyricBellUI&&lyricBellUI()}catch(e){}
     if(ahora!==antes){
       if(enModal)modal();
