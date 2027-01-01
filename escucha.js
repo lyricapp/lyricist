@@ -59,12 +59,37 @@ const X={
  cs:["Como suena","As it sounds","原样","كما يبدو","Seperti bunyinya","Tel quel","Come suona"],
  cb:["Bloques + beat","Blocks + beat","音块 + 伴奏","المقاطع + الإيقاع","Blok + beat","Blocs + beat","Blocchi + beat"],
  gx:["Entendido","Got it","明白了","فهمت","Mengerti","Compris","Capito"],
- rl:["Permiso listo: podrá escucharla al aceptar.","Permission ready: they will be able to listen once they accept.","权限已备好：接受后即可收听。","الإذن جاهز: سيتمكن من الاستماع عند القبول.","Izin siap: bisa mendengarkan setelah menerima.","Permission prête : pourra l’écouter dès l’acceptation.","Permesso pronto: potrà ascoltarla appena accetta."]};
+ rl:["Permiso listo: podrá escucharla al aceptar.","Permission ready: they will be able to listen once they accept.","权限已备好：接受后即可收听。","الإذن جاهز: سيتمكن من الاستماع عند القبول.","Izin siap: bisa mendengarkan setelah menerima.","Permission prête : pourra l’écouter dès l’acceptation.","Permesso pronto: potrà ascoltarla appena accetta."],
+ p1t:["Primera escucha","First listen","第一次收听","الاستماع الأول","Dengar pertama","Première écoute","Primo ascolto"],
+ p1d:["Escúchala con calma y cuéntale qué te llega. Tu respuesta queda en la canción.","Listen calmly and tell them what reaches you. Your reply stays in the song.","慢慢听，告诉对方你的感受。你的回复会留在歌曲里。","استمع بهدوء وأخبره بما وصلك. يبقى ردّك في الأغنية.","Dengar dengan tenang dan ceritakan kesanmu. Balasanmu tinggal di lagu.","Écoute calmement et dis ce qui te touche. Ta réponse reste dans la chanson.","Ascolta con calma e racconta cosa ti arriva. La tua risposta resta nella canzone."],
+ p1a:["Me gusta así","I like it as it is","我喜欢这样","يعجبني هكذا","Aku suka begini","Ça me plaît ainsi","Mi piace così"],
+ p1b:["Tengo una idea","I have an idea","我有个想法","عندي فكرة","Aku punya ide","J’ai une idée","Ho un’idea"],
+ p1c:["Quiero proponer otra parte","I want to suggest another part","我想提议另一部分","أريد اقتراح جزء آخر","Aku ingin mengusulkan bagian lain","Je veux proposer une autre partie","Voglio proporre un’altra parte"],
+ p1ph:["Si quieres, añade algo más","Add anything else, if you like","想补充的话写在这里","أضف ما تريد إن أحببت","Tambahkan apa pun, jika mau","Ajoute autre chose, si tu veux","Aggiungi altro, se vuoi"],
+ p1en:["Enviar mi respuesta","Send my reply","发送我的回复","إرسال ردّي","Kirim balasanku","Envoyer ma réponse","Invia la mia risposta"],
+ p1sa:["Escuchar sin responder ahora","Listen without replying now","先听，暂不回复","الاستماع دون ردّ الآن","Dengar tanpa membalas sekarang","Écouter sans répondre maintenant","Ascoltare senza rispondere ora"],
+ p1ok:["Respuesta guardada en la canción.","Reply saved in the song.","回复已保存在歌曲中。","حُفظ الردّ في الأغنية.","Balasan tersimpan di lagu.","Réponse enregistrée dans la chanson.","Risposta salvata nella canzone."],
+ p1no:["Todavía no se pudo guardar tu respuesta. Sigue aquí: inténtalo otra vez.","Your reply could not be saved yet. It is still here: try again.","回复还未能保存。它仍在这里，请重试。","لم يُحفظ ردّك بعد. ما زال هنا: حاول مجددًا.","Balasanmu belum tersimpan. Masih di sini: coba lagi.","Ta réponse n’a pas encore pu être enregistrée. Elle est toujours là : réessaie.","La tua risposta non è ancora stata salvata. È ancora qui: riprova."],
+ aq:["Comentar aquí","Comment here","在此评论","علّق هنا","Komentari di sini","Commenter ici","Commenta qui"],
+ aen:["Enviar comentario","Send comment","发送评论","إرسال التعليق","Kirim komentar","Envoyer le commentaire","Invia il commento"],
+ aok:["Comentario guardado.","Comment saved.","评论已保存。","حُفظ التعليق.","Komentar tersimpan.","Commentaire enregistré.","Commento salvato."],
+ prt:["Comparar versiones","Compare versions","比较版本","مقارنة النسخ","Bandingkan versi","Comparer les versions","Confronta le versioni"],
+ prd:["Toca una versión para escucharla en el mismo punto. Se guardan las tres últimas propuestas.","Tap a version to hear it at the same point. The latest three suggestions are kept.","点按版本即可在同一位置收听。保留最近三条提议。","المس نسخة لسماعها عند النقطة نفسها. تُحفظ آخر ثلاثة اقتراحات.","Ketuk versi untuk mendengarnya di titik yang sama. Tiga usulan terakhir disimpan.","Touche une version pour l’écouter au même point. Les trois dernières propositions sont gardées.","Tocca una versione per ascoltarla allo stesso punto. Restano le ultime tre proposte."],
+ pra:["Actual","Current","当前","الحالية","Saat ini","Actuelle","Attuale"],
+ prq:["Qué cambié","What I changed","我改了什么","ما غيّرته","Yang kuubah","Ce que j’ai changé","Cosa ho cambiato"],
+ prph:["Nota corta: qué cambiaste","Short note: what you changed","简短说明：你改了什么","ملاحظة قصيرة: ما غيّرته","Catatan singkat: yang kamu ubah","Note courte : ce que tu as changé","Nota breve: cosa hai cambiato"],
+ prm:["Proponer esta mezcla","Suggest this mix","提议这个混音","اقترح هذا المزيج","Usulkan mix ini","Proposer ce mix","Proponi questo mix"],
+ prp:["Proponer un audio","Suggest an audio file","提议一个音频","اقترح ملفًا صوتيًا","Usulkan berkas audio","Proposer un audio","Proponi un audio"],
+ prok:["Propuesta guardada. Queda entre las tres últimas.","Suggestion saved. It stays among the latest three.","提议已保存，位于最近三条之中。","حُفظ الاقتراح وبقي بين آخر ثلاثة.","Usulan tersimpan, di antara tiga terakhir.","Proposition enregistrée, parmi les trois dernières.","Proposta salvata, tra le ultime tre."],
+ prno:["No se pudo guardar la propuesta. No quedó guardada: inténtalo otra vez.","The suggestion could not be saved. Nothing was kept: try again.","提议未能保存，没有留下记录，请重试。","لم يُحفظ الاقتراح ولم يبقَ شيء: حاول مجددًا.","Usulan tidak tersimpan. Tidak ada yang disimpan: coba lagi.","La proposition n’a pas pu être enregistrée. Rien n’est gardé : réessaie.","La proposta non è stata salvata. Non resta nulla: riprova."],
+ prmp:["Ese audio debe ser MP3 para proponerlo aquí.","That audio must be MP3 to suggest it here.","该音频必须是 MP3 才能在此提议。","يجب أن يكون الصوت MP3 لاقتراحه هنا.","Audio itu harus MP3 untuk diusulkan di sini.","Cet audio doit être en MP3 pour être proposé ici.","Quell’audio deve essere MP3 per proporlo qui."],
+ prx:["Quitar propuesta","Remove suggestion","移除提议","إزالة الاقتراح","Hapus usulan","Retirer la proposition","Togli la proposta"],
+ prde:["Propuesta de {q}","Suggestion by {q}","{q} 的提议","اقتراح من {q}","Usulan dari {q}","Proposition de {q}","Proposta di {q}"]};
 const x=k=>{const l=(typeof S!=="undefined"&&S.lang)|0;return X[k][l>=0&&l<7?l:0]};
 const conLimite=(pr,ms)=>Promise.race([pr,new Promise((_,no)=>setTimeout(()=>no(new Error("limite")),ms))]);
 const rpc=async(n,a)=>{const r=await conLimite(pcCli().rpc(n,a),25000);if(r.error)throw r.error;return r.data};
 let abierto=null,estado=null,au=null,ocupado=false,ocupadoDesde=0,auPath="",auHora=0,auReintento=false,hayEnMezclador=false,prog=null,progFlotTm=0;
-let variante="tal",modo="orig",ctx=null,srcN=null,maestro=null,cadena=[],noProc=false,auCors=false,auEnganchado=false,quiereSonar=false,modoToken=0,respaldoEnCurso=false,recreando=false;
+let variante="tal",modo="orig",props=[],propsCap=null,fuenteSel=null,comAbierto=false,ctx=null,srcN=null,maestro=null,cadena=[],noProc=false,auCors=false,auEnganchado=false,quiereSonar=false,modoToken=0,respaldoEnCurso=false,recreando=false;
 const nombre=(s,u)=>{const m=(s._pc.gente||[]).find(q=>q.uid===u),p=m&&m.p||{};return p.name||(p.handle?"@"+p.handle:"")||"—"};
 const pro=()=>!!(window.esPro&&esPro());
 const soyInvitante=s=>!!s&&!!s._pc&&typeof UID!=="undefined"&&!!UID&&(s._pc.owner_id===UID||(s._pc.gente||[]).some(m=>m.inv===UID&&m.uid!==s._pc.owner_id&&(m.estado==="pending"||m.estado==="active")));
@@ -288,12 +313,19 @@ function pinta(s){
  const e=document.createElement("div");e.id="escmez";
  e.style.cssText="position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)";
  const miembros=gestiona(estado)?(estado.miembros||[]):[],activa=escuchaOn(s,estado),repara=activa&&faltaPermiso(s,estado);
+ const propSel=fuenteSel&&fuenteSel.tipo==="prop"?props.find(q=>q.id===fuenteSel.id):null;
+ const hayPlayer=!!((estado&&estado.puedo)||propSel||props.length);
+ const conBeat=propSel?!!propSel.path_beat:!!(estado&&estado.pathBeat);
+ const puedeProponer=propsCap===true&&s._pc.status==="active"&&typeof pcEsc==="function"&&pcEsc(s);
+ const tarjetaProp=q=>{const on=propSel&&propSel.id===q.id;return `<div class="emprop${on?" on":""}"><button class="empropb" data-em="prop" data-v="${q.id}" aria-pressed="${!!on}"><span class="empropq">${ic("wave")}</span><span class="sm1"><b dir="auto">${esc(x("prde").replace("{q}",nombre(s,q.autor)))}</b><small>${esc(fechaCorta(q.created_at))}${q.nombre?" · "+esc(q.nombre):""}</small>${q.nota?`<small dir="auto"><b>${esc(x("prq"))}:</b> ${esc(q.nota)}</small>`:""}</span></button>${q.autor===UID||s._pc.owner_id===UID?`<button class="empropx" data-em="propx" data-v="${q.id}" aria-label="${esc(x("prx"))}" title="${esc(x("prx"))}">${ic("x")}</button>`:""}</div>`};
+ const seccionProps=propsCap===true&&(props.length||puedeProponer)?`<div class="emprops"><h4 class="emcap">${esc(x("prt"))}</h4><p class="idn empropd">${esc(x("prd"))}</p>${estado&&estado.puedo?`<div class="emprop${!propSel?" on":""}"><button class="empropb" data-em="propactual" aria-pressed="${!propSel}"><span class="empropq">${ic("wave")}</span><span class="sm1"><b>${esc(x("pra"))}</b><small>${esc(fechaMezcla())}</small></span></button></div>`:""}${props.map(tarjetaProp).join("")}${puedeProponer?`<div class="emproponer"><input class="empropnota" data-em="propnota" maxlength="280" dir="auto" placeholder="${esc(x("prph"))}" aria-label="${esc(x("prph"))}"><div class="empropacts"><button class="empropbtn" data-em="propmezcla">${ic("wave")}<span>${esc(x("prm"))}</span></button><label class="empropbtn emproplbl">${ic("plus")}<span>${esc(x("prp"))}</span><input type="file" data-em="propfichero" accept=".mp3,audio/mpeg" hidden></label></div></div>`:""}</div>`:"";
+ const seccionComenta=hayPlayer&&typeof pcCom==="function"&&pcCom(s)?`<div class="emcomenta"><button class="emcombtn" data-em="comentar" aria-expanded="${comAbierto}">${ic("coment")}<span>${esc(x("aq"))}</span><em data-em="comseg" dir="ltr">${au?tiempo(au.currentTime):"0:00"}</em></button>${comAbierto?`<div class="emcomcaja"><textarea data-em="comtxt" rows="2" maxlength="600" dir="auto" aria-label="${esc(x("aq"))}"></textarea><button class="emcomenv" data-em="comenv">${esc(x("aen"))}</button></div>`:""}</div>`:"";
  e.innerHTML=`<div class="sheet vcs emsheet" tabindex="-1" role="dialog" aria-modal="true" aria-label="${esc(x("ti"))}" style="width:min(560px,100%);max-height:88dvh;overflow:auto">
   <div class="vch emcab2"><b>${esc(x("ti"))}</b><button class="ib emx" data-em="x" aria-label="×">${ic("x")}</button></div>
   <p class="idn emdesc">${esc(x("de"))}</p>
   ${fechaMezcla()?`<p class="idn emfecha">${esc(fechaMezcla())}</p>`:""}
   ${gestiona(estado)?`<div class="emactbox"><button class="emact${activa&&!(prog&&prog.id===s.id&&prog.pct<100)?" on":""}" data-em="activa" role="switch" aria-checked="${activa&&!(prog&&prog.id===s.id&&prog.pct<100)}" aria-label="${esc(x(activa&&!repara?"dv":"av"))}"${prog&&prog.id===s.id&&prog.pct<100?' disabled aria-busy="true"':""}><i class="empil${activa&&!(prog&&prog.id===s.id&&prog.pct<100)?" on":""}" aria-hidden="true"></i>${ic("wave")}<span>${esc(prog&&prog.id===s.id&&prog.pct<100?x(prog.fase):x(activa&&!repara?"dv":"av"))}</span><em>${prog&&prog.id===s.id&&prog.pct<100?prog.pct+"%":esc(x(activa?"si":"ap"))}</em></button>${prog&&prog.id===s.id&&!prog.carga?progHtml():""}<p class="idn">${esc(x("ad"))}</p></div>`:""}
-  ${estado&&estado.puedo?`${estado.pathBeat?`<div class="emseg" role="group" aria-label="${esc(x("ti"))}">${[["tal","cs"],["beat","cb"]].map(([v,k])=>`<button class="emsegbtn${variante===v?" on":""}" data-em="variante" data-v="${v}" aria-pressed="${variante===v}">${esc(x(k))}</button>`).join("")}</div>`:""}<div data-em="carga">${prog&&prog.id===s.id&&prog.carga?progHtml():""}</div><div class="empla">
+  ${hayPlayer?`${conBeat?`<div class="emseg" role="group" aria-label="${esc(x("ti"))}">${[["tal","cs"],["beat","cb"]].map(([v,k])=>`<button class="emsegbtn${variante===v?" on":""}" data-em="variante" data-v="${v}" aria-pressed="${variante===v}">${esc(x(k))}</button>`).join("")}</div>`:""}<div data-em="carga">${prog&&prog.id===s.id&&prog.carga?progHtml():""}</div><div class="empla">
     <button class="ib emplay" data-em="play" aria-label="${esc(x("pl"))}">${ic("play")}</button>
     <input type="range" min="0" max="1000" value="0" data-em="pos" class="empos" aria-label="${esc(x("ti"))}">
     <span class="mut emtm" data-em="tm" dir="ltr">0:00</span></div>
@@ -301,7 +333,7 @@ function pinta(s){
     <p class="idn emcap"><b>${esc(x("pu"))}</b></p>
     <div class="emmodogrid" role="group" aria-label="${esc(x("pu"))}">${[["orig","mo"],["movil","mv"],["coche","ca"],["club","cl"],["mono","mn"],["bajita","bj"]].map(([m,k])=>`<button class="emmodobtn${modo===m?" on":""}" data-em="modo" data-m="${m}" aria-pressed="${modo===m}"${noProc&&m!=="orig"?" disabled":""}>${esc(x(k))}</button>`).join("")}</div>
     ${(noProc||modo==="bajita")?`<p class="idn" data-em="modonota">${esc(x(noProc?"nd":"bn"))}</p>`:""}
-  </div>`:`<p class="idn emvacio">${esc(x("no"))}</p>`}
+  </div>${seccionComenta}${seccionProps}`:`<p class="idn emvacio">${esc(x("no"))}</p>${seccionProps}`}
   ${miembros.length?`<h4 class="emcap emcap2">${esc(x("pe"))}</h4>${miembros.map(m=>{const g=(s._pc.gente||[]).find(q=>q.uid===m.user_id)||{},pen=(m.estado||g.estado)==="pending",nm=nombre(s,m.user_id),ini=(nm.replace(/^@/,"").trim()[0]||"?").toUpperCase(),col=window.pcColor?pcColor(s,g.letra):"#b3bac2";return `<div class="emmiembro${pen?" pen":""}"><span class="emquien"><i class="pcgp emfoto" style="--q:${col}">${typeof pcOkPh==="function"&&pcOkPh((g.p||{}).photo)&&typeof avIn==="function"?avIn(g.p.photo,(g.p||{}).name||(g.p||{}).handle,ic("user")):`<span class="avin" aria-hidden="true">${esc(ini)}</span>`}</i><span class="emnombre" dir="auto">${esc(nm)}${pen?`<small>${esc(x("pn"))}</small>`:""}${pen&&(m.escucha===true||(m.escucha==null&&estado&&estado.hay))?`<small class="emlisto">${esc(x("rl"))}</small>`:""}</span></span><button class="emswitch${m.escucha?" on":""}" role="switch" aria-checked="${!!m.escucha}" aria-label="${esc(x("ti"))}: ${esc(nm)}" data-em="permiso" data-u="${m.user_id}"><i aria-hidden="true"></i></button></div>`}).join("")}`:""}
  </div>`;
  e.addEventListener("click",ev=>{if(ev.target===e)cierra()});
@@ -317,6 +349,15 @@ function pinta(s){
  const bp=e.querySelector('[data-em="play"]');if(bp){bp.onclick=()=>reproduce(s,bp,e);enlaza(s,bp,e)}
  e.querySelectorAll('[data-em="modo"]').forEach(btn=>btn.onclick=()=>cambioModo(s,bp,e,btn.dataset.m));
  e.querySelectorAll('[data-em="variante"]').forEach(btn=>btn.onclick=()=>{if(variante===btn.dataset.v)return;variante=btn.dataset.v;e.querySelectorAll('[data-em="variante"]').forEach(q=>{const on=q===btn;q.classList.toggle("on",on);q.setAttribute("aria-pressed",on)});if(au&&bp)reproduce(s,bp,e,true,true)});
+ e.querySelectorAll('[data-em="prop"]').forEach(b=>b.onclick=()=>{fuenteSel={tipo:"prop",id:b.dataset.v};pinta(s);const bp2=document.querySelector('#escmez [data-em="play"]'),e2=document.getElementById("escmez");if(au&&bp2)reproduce(s,bp2,e2,true,true)});
+ const bAct=e.querySelector('[data-em="propactual"]');if(bAct)bAct.onclick=()=>{fuenteSel=null;pinta(s);const bp2=document.querySelector('#escmez [data-em="play"]'),e2=document.getElementById("escmez");if(au&&bp2)reproduce(s,bp2,e2,true,true)};
+ e.querySelectorAll('[data-em="propx"]').forEach(b=>b.onclick=async()=>{if(ocupado)return;ocupado=true;b.disabled=true;try{const r=await rpc("pc_propuesta_quitar",{p_prop:b.dataset.v});await borraPropuestas(r&&r.salen);if(fuenteSel&&fuenteSel.id===b.dataset.v)fuenteSel=null;await traeProps(s);pinta(s)}catch(_){msgErr(x("er"));b.disabled=false}ocupado=false});
+ const bCom=e.querySelector('[data-em="comentar"]');if(bCom)bCom.onclick=()=>{comAbierto=!comAbierto;pinta(s);const t=document.querySelector('#escmez [data-em="comtxt"]');if(t)t.focus({preventScroll:true})};
+ const bEnv=e.querySelector('[data-em="comenv"]');if(bEnv)bEnv.onclick=async()=>{const t=e.querySelector('[data-em="comtxt"]'),txt=(t&&t.value||"").trim();if(!txt||!window.comAnclaPara||!window.comEnviaAncla)return;bEnv.disabled=true;
+  try{const q=comAnclaPara(s,propSel?"propuesta":"mezcla",propSel?propSel.id:null,au?au.currentTime||0:0);await comEnviaAncla(s,q,txt);comAbierto=false;msgOk(x("aok"));if(window.comMira)comMira(s,"");pinta(s)}
+  catch(_){msgErr(x("er"));bEnv.disabled=false}};
+ const bPm=e.querySelector('[data-em="propmezcla"]');if(bPm)bPm.onclick=()=>proponeMezcla(s,e);
+ const fProp=e.querySelector('[data-em="propfichero"]');if(fProp)fProp.onchange=()=>{const f=fProp.files&&fProp.files[0];if(f)proponeFichero(s,e,f)};
  document.body.appendChild(e);
  const foco=e.querySelector(".sheet");if(foco)foco.focus({preventScroll:true});
 }
@@ -327,9 +368,11 @@ function enlaza(s,b,e){
  if(au){const el=au;au.onplay=marca;au.onpause=marca;au.onended=marca;au.ontimeupdate=pintaTiempo;au.onloadedmetadata=()=>{pintaTiempo();if(prog&&prog.carga&&prog.id===s.id)ponProg(s.id,Math.min(99,pctCargado()),"cg",true)};au.onprogress=()=>{if(au===el&&prog&&prog.carga&&prog.id===s.id&&prog.pct<100)ponProg(s.id,Math.min(99,pctCargado()),"cg",true)};au.oncanplay=()=>{if(au===el&&prog&&prog.carga&&prog.id===s.id&&prog.pct<100)ponProg(s.id,Math.max(Math.min(99,pctCargado()),prog.pct),"cg",true)};au.onwaiting=au.onstalled=()=>{if(au===el&&quiereSonar&&!(prog&&!prog.carga))ponProg(s.id,Math.min(99,pctCargado()),"cg",true)};au.onplaying=()=>{marca();if(au===el&&prog&&prog.carga&&prog.id===s.id)ponProg(s.id,100,"ls",true)};au.onerror=()=>{if(au!==el)return;if(!auReintento){auReintento=true;auHora=0;reproduce(s,b,e,true)}else if(auCors||srcN)respaldo(s,b,e);else{if(prog&&prog.carga)ponProg(null);msgErr(x("er"))}};marca();pintaTiempo()}
  if(pos){pos.addEventListener("input",()=>{if(au&&au.duration){au.currentTime=pos.value/1000*au.duration;pintaTiempo()}});pos.addEventListener("change",()=>pos.blur())}
 }
-async function urlFresca(s){
- const est=await trae(s);if(!est.puedo||!est.path)throw 0;
- const ruta=variante==="beat"&&est.pathBeat?est.pathBeat:est.path;
+async function urlFresca(s,rutaDirecta){
+ const est=await trae(s);
+ const prop=fuenteSel&&fuenteSel.tipo==="prop"?props.find(q=>q.id===fuenteSel.id):null;
+ if(!rutaDirecta&&!prop&&(!est.puedo||!est.path))throw 0;
+ const ruta=rutaDirecta||(prop?(variante==="beat"&&prop.path_beat?prop.path_beat:prop.path):(variante==="beat"&&est.pathBeat?est.pathBeat:est.path));
  if(window.r2Beat&&r2Beat.getUrl){
   try{return{path:ruta,url:await conLimite(r2Beat.getUrl("library",ruta,false),25000)}}catch(_){}
   try{await conLimite(r2Beat.call({action:"pc-mezcla-mover",path:ruta}),90000);return{path:ruta,url:await conLimite(r2Beat.getUrl("library",ruta,false),25000)}}catch(_){}
@@ -338,6 +381,19 @@ async function urlFresca(s){
  if(r.error||!r.data||!r.data.signedUrl)throw r.error||0;
  return{path:ruta,url:r.data.signedUrl};
 }
+async function traeProps(s){
+ try{const r=await pcCli().from("private_collab_propuestas").select("id,autor,path,path_beat,nombre,nota,size,duracion,origen,created_at").eq("collab_id",s.id).order("created_at",{ascending:false}).limit(3);
+  if(r.error)throw r.error;props=r.data||[];propsCap=true}
+ catch(_){props=[];propsCap=false}
+ if(fuenteSel&&fuenteSel.tipo==="prop"&&!props.some(q=>q.id===fuenteSel.id))fuenteSel=null;
+ return props;
+}
+async function borraPropuestas(paths){
+ const lista=[...new Set((paths||[]).filter(Boolean))];
+ for(const q of lista){try{if(window.r2Beat&&r2Beat.call)await r2Beat.call({action:"pc-propuesta-borrar",path:q})}catch(_){}}
+}
+const fechaCorta=t=>{try{return new Intl.DateTimeFormat(document.documentElement.lang||undefined,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(t))}catch(_){return""}};
+const durDe=blob=>new Promise(ok=>{try{const u=URL.createObjectURL(blob),a=new Audio();a.preload="metadata";a.onloadedmetadata=()=>{const d=isFinite(a.duration)?Math.round(a.duration*10)/10:null;URL.revokeObjectURL(u);ok(d)};a.onerror=()=>{URL.revokeObjectURL(u);ok(null)};a.src=u;setTimeout(()=>ok(null),4000)}catch(_){ok(null)}});
 async function borraMezcla(paths){
  const lista=[...new Set((paths||[]).filter(Boolean))];
  if(window.r2Beat&&r2Beat.remove)for(const q of lista){try{await r2Beat.remove("library",q)}catch(_){}}
@@ -405,6 +461,43 @@ async function subeMezcla(s,path,blob,desde,hasta){
  ponProg(s.id,hasta,"gz");
 }
 function fallaProg(s){const pct=prog&&prog.id===s.id?prog.pct:0;ponProg(s.id,pct,"er");setTimeout(()=>{if(prog&&prog.id===s.id&&prog.fase==="er")ponProg(null)},1800)}
+async function proponeSube(s,e,blob,blobBeat,nombre,origen){
+ if(ocupado)return;ocupado=true;ocupadoDesde=Date.now();
+ const notaEl=e&&e.querySelector('[data-em="propnota"]'),nota=(notaEl&&notaEl.value||"").trim().slice(0,280);
+ const path=UID+"/pc-prop-"+s.id+"-"+Date.now()+".mp3",pathBeat=blobBeat?path.replace(/\.mp3$/,"-beat.mp3"):null;
+ ponProg(s.id,68,"gz");
+ try{
+  if(blob.size>52428800||(blobBeat&&blobBeat.size>52428800))throw 0;
+  await subeMezcla(s,path,blob,68,blobBeat?79:90);
+  if(blobBeat)await subeMezcla(s,pathBeat,blobBeat,79,90);
+  ponProg(s.id,92,"gz");
+  const r=await rpc("pc_propuesta_poner",{p_id:s.id,p_path:path,p_path_beat:pathBeat,p_nombre:nombre||null,p_nota:nota||null,p_size:blob.size,p_duracion:await durDe(blob),p_origen:origen});
+  await borraPropuestas(r&&r.salen);
+  ponProg(s.id,100,"ls");msgOk(x("prok"));
+  await traeProps(s);fuenteSel=r&&r.id?{tipo:"prop",id:r.id}:null;
+  if(abierto===s.id)pinta(s);
+ }catch(_){
+  await borraMezcla([path,pathBeat].filter(Boolean));
+  fallaProg(s);msgErr(x("prno"));if(abierto===s.id)pinta(s);
+ }finally{ocupado=false}
+}
+async function proponeMezcla(s,e){
+ if(ocupado)return;
+ ponProg(s.id,0,"pr");
+ try{
+  let blob=await blobMezcla(s,false,0,34);
+  const blobBeat=await blobMezcla(s,true,34,68);
+  if(!blob)blob=blobBeat;
+  if(!blob||!blobBeat){fallaProg(s);msgErr(x(hayEnMezclador?"ep":"ha"));return}
+  await proponeSube(s,e,blob,blobBeat,null,"mezcla");
+ }catch(_){fallaProg(s);msgErr(x("prno"))}
+}
+async function proponeFichero(s,e,f){
+ if(!/\.mp3$/i.test(f.name||"")&&f.type!=="audio/mpeg"){msgErr(x("prmp"));return}
+ if(f.size>52428800){msgErr(x("prno"));return}
+ ponProg(s.id,60,"gz");
+ await proponeSube(s,e,f,null,String(f.name||"").slice(0,160),"pista");
+}
 async function activaMezcla(s,b){
  if(ocupado)return;ocupado=true;ocupadoDesde=Date.now();if(b){b.disabled=true;b.setAttribute("aria-busy","true")}
  ponProg(s.id,0,"pr");
@@ -521,17 +614,33 @@ async function escMp3(b){
 }
 const escInstala=()=>{if(typeof window.mqMp3!=="function"||window.__escMp3)return false;window.__escMp3=1;const mq0=window.mqMp3;window.mqMp3=async b=>{try{return await escMp3(b)}catch(_){return mq0(b)}};return true};
 if(!escInstala()){let escN=0;const escT=setInterval(()=>{if(escInstala()||++escN>120)clearInterval(escT)},250)}
-async function abre(id,destino){
+async function abre(id,destino,seg,propId){
  const s=PC.get(id);if(!puedeVer(s))return;
  if(!ocupado&&!(prog&&prog.carga))prog=null;
- abierto=id;
- try{await trae(s);if(abierto!==id)return;pinta(s);
+ abierto=id;comAbierto=false;
+ try{await trae(s);await traeProps(s);if(abierto!==id)return;
+  if(propId&&props.some(q=>q.id===propId))fuenteSel={tipo:"prop",id:propId};
+  else if(props.length&&!(estado&&estado.puedo)&&!(fuenteSel&&fuenteSel.tipo==="prop"))fuenteSel={tipo:"prop",id:props[0].id};
+  pinta(s);
+  if(seg!=null){const e0=document.getElementById("escmez"),bp0=e0&&e0.querySelector('[data-em="play"]');
+   if(bp0){await reproduce(s,bp0,e0,true,true);if(au){try{au.currentTime=Math.max(0,Math.min(seg,au.duration||seg))}catch(_){}quiereSonar=true;try{await au.play()}catch(_){}}}}
   const e=document.getElementById("escmez");if(!e)return;
   if(destino==="compartir"){const b=e.querySelector('[data-em="activa"]');if(b){b.scrollIntoView({block:"center"});b.focus({preventScroll:true});return}}
   const z=destino==="gente"?e.querySelector("h4"):destino==="publico"?e.querySelector('[data-em="modos"]'):null;
   if(z)z.scrollIntoView({block:"center"});
  }catch(_){msgErr(x("er"))}
 }
+window.pcAbrePropuestas=(id,propId)=>abre(id,"propuestas",null,propId||null);
+window.pcSaltaA=async(s,an,q)=>{
+ if(!s)return;
+ if(an&&an.seg!=null&&an.fuente_tipo==="pista"&&s._pc.track_path&&window.pcSaltaPista){
+  try{await pcSaltaPista(s.id,s._pc.track_path,an.seg);return}catch(_){}
+ }
+ if(an&&(an.seg!=null||an.fuente_tipo==="mezcla"||an.fuente_tipo==="propuesta")){
+  await abre(s.id,null,an.seg,an.fuente_tipo==="propuesta"?an.fuente_id:null);return;
+ }
+ if(q&&window.vlIr)vlIr(s,q.hoja,q.i,q.verso);
+};
 let menuEl=null,menuBtn=null,lpTm=0,lpX=0,lpY=0,lpHecho=0;
 function cierraMenu(){if(menuEl)menuEl.remove();menuEl=null;if(menuBtn)menuBtn.setAttribute("aria-expanded","false");menuBtn=null}
 async function abreMenu(btn){
@@ -629,8 +738,11 @@ if(typeof A!=="undefined"){A.escmez=id=>abre(id);
   const c=typeof PC!=="undefined"&&PC.get(id);
   const original=c?originalDe(c):null;
   const duplicadas=c?(PC.rows||[]).filter(q=>q.id!==id&&q._pc&&q._pc.status==="pending"&&normT(q.title)===normT(c.title)&&claveGente2(q)===claveGente2(c)&&(!q.info||!q.info.origen||!c.info||!c.info.origen||String(q.info.origen)===String(c.info.origen))&&dentro(q)):[];
+  let rutasProp=[];
+  try{if(c){await traeProps(c);rutasProp=props.flatMap(q=>[q.path,q.path_beat]).filter(Boolean)}}catch(_){}
   const r=await end0(id,v);
   try{
+   if(rutasProp.length)await borraPropuestas(rutasProp);
    let despues=typeof PC!=="undefined"&&PC.get(id);
    if(despues&&viva(despues)&&dentro(despues)&&typeof PC!=="undefined"&&PC.load){await PC.load(true);despues=PC.get(id)}
    const fuera=!despues||!viva(despues)||!dentro(despues);
@@ -752,6 +864,78 @@ function muestraGuia(c,bar){
  posicionaGuia();requestAnimationFrame(posicionaGuia);
  const card=guiaEl.querySelector(".emguiacard");if(card)card.focus({preventScroll:true});
 }
+const primeraPide=new Map();
+const yoDe=c=>c&&(c._pc.gente||[]).find(m=>m.uid===UID);
+const primeraClave=c=>"lyricist-primera-escucha:"+UID+":"+c.id;
+const primeraLocal=c=>{try{return !!localStorage.getItem(primeraClave(c))}catch(_){return false}};
+const marcaPrimeraLocal=c=>{try{localStorage.setItem(primeraClave(c),String(Date.now()))}catch(_){}};
+function primeraEstado(c){
+ if(!aceptadoInvitado(c))return "no";
+ const yo=yoDe(c);if(!yo)return "no";
+ if(yo.guia)return "no";
+ if(yo.guia===undefined&&primeraLocal(c))return "no";
+ if(c._pc.track_path)return "si";
+ const e=estados.get(c.id);
+ if(e)return e.puedo?"si":"no";
+ if(c._pc.mezcla_at&&pro()){const ahora=Date.now();if(ahora-(primeraPide.get(c.id)||0)>20000){primeraPide.set(c.id,ahora);pideEstado(c.id).then(()=>{pintaPrimera();revisaGuia()})}return "espera"}
+ return "no";
+}
+const primeraBloquea=c=>{const e=primeraEstado(c);return e==="si"||e==="espera"};
+function quitaPrimera(){const e=document.querySelector(".emprimera");if(e)e.remove()}
+async function marcaPrimeraHecha(c){
+ const yo=yoDe(c);
+ if(yo&&yo.guia!==undefined){try{yo.guia=await rpc("pc_guia_escucha_hecha",{p_id:c.id});return true}catch(err){if(window.comFaltaFn&&comFaltaFn(err)){marcaPrimeraLocal(c);yo.guia=new Date().toISOString();return true}return false}}
+ marcaPrimeraLocal(c);if(yo)yo.guia=new Date().toISOString();return true;
+}
+function pintaPrimera(){
+ if(typeof V==="undefined"||V.name!=="song"||typeof song!=="function"){quitaPrimera();return}
+ const s=song();if(!s){quitaPrimera();return}
+ const c=s._pc?s:colabDeOriginal(s,true);
+ const bar=document.querySelector(".bt>.pcbar");
+ if(!c||!bar||primeraEstado(c)!=="si"){quitaPrimera();return}
+ const puesta=document.querySelector(".emprimera");
+ if(puesta&&puesta.dataset.id===c.id)return;
+ if(puesta)puesta.remove();
+ const yo=yoDe(c),cap=yo.guia!==undefined,perm=typeof pcPerm==="function"?pcPerm(c):"escribe";
+ const responde=cap||perm!=="lee";
+ const inte=yo.intencion&&typeof pct==="function"?pct("int_"+yo.intencion):"";
+ const el=document.createElement("section");el.className="emprimera";el.dataset.id=c.id;el.setAttribute("aria-label",x("p1t"));
+ el.innerHTML=`<div class="emprimcab"><span class="emprimi" aria-hidden="true">${ic("wave")}</span><span class="sm1"><b>${esc(x("p1t"))}</b><small>${esc(x("p1d"))}</small></span></div>
+  ${inte?`<p class="emprimint">${esc(inte)}</p>`:""}${yo.nota?`<p class="emprimnota" dir="auto">${esc(yo.nota)}</p>`:""}
+  <div class="emprimplay">${c._pc.track_path&&typeof pcTrackBtn==="function"?pcTrackBtn(c.id,c._pc.track_path,c._pc.track_name,true,typeof pcCom==="function"&&pcCom(c)):`<button class="emprimmezcla" data-prim="mezcla">${ic("wave")}<span>${esc(x("ti"))}</span></button>`}</div>
+  ${responde?`<div class="emprimres" role="group" aria-label="${esc(x("p1t"))}">${[["p1a"],["p1b"],["p1c"]].map(([k])=>`<button class="emprimbtn" data-prim="res" data-v="${k}" aria-pressed="false">${esc(x(k))}</button>`).join("")}</div>
+  <textarea class="emprimtxt" data-prim="txt" rows="2" maxlength="480" dir="auto" placeholder="${esc(x("p1ph"))}" aria-label="${esc(x("p1ph"))}"></textarea>
+  <button class="emprimenv" data-prim="env" disabled>${esc(x("p1en"))}</button>`:""}
+  <button class="emprimsal" data-prim="sal">${esc(x("p1sa"))}</button>`;
+ bar.insertAdjacentElement("afterend",el);
+ const txt=el.querySelector('[data-prim="txt"]'),env=el.querySelector('[data-prim="env"]');
+ const refresca=()=>{if(env)env.disabled=!(el.dataset.sel||(txt&&txt.value.trim()))};
+ el.querySelectorAll('[data-prim="res"]').forEach(b=>b.onclick=()=>{el.dataset.sel=b.dataset.v;el.querySelectorAll('[data-prim="res"]').forEach(q=>{const on=q===b;q.classList.toggle("on",on);q.setAttribute("aria-pressed",on)});refresca()});
+ if(txt)txt.oninput=refresca;
+ const bMez=el.querySelector('[data-prim="mezcla"]');if(bMez)bMez.onclick=()=>abre(c.id);
+ const bSal=el.querySelector('[data-prim="sal"]');if(bSal)bSal.onclick=async()=>{bSal.disabled=true;if(await marcaPrimeraHecha(c)){quitaPrimera();revisaGuia()}else{bSal.disabled=false;msgErr(x("p1no"))}};
+ if(env)env.onclick=async()=>{
+  const sel=el.dataset.sel,extra=(txt&&txt.value||"").trim();
+  const texto=((sel?x(sel):"")+(extra?(sel?": ":"")+extra:"")).slice(0,600);
+  if(!texto)return;env.disabled=true;
+  try{
+   const tipo=c._pc.track_path?"pista":"mezcla";
+   const seg=tipo==="pista"?(window.pcAudioDe&&pcAudioDe()&&pcAudioDe().id===c.id?pcAudioDe().t:0):(au&&abierto===c.id?au.currentTime||0:0);
+   const q=window.comAnclaPara?comAnclaPara(c,tipo,null,seg):{hoja:c.sheets[0].id,i:0,verso:"·",ancla:{seg,seccion:null,fuente_tipo:tipo,fuente_id:null}};
+   if(perm==="lee"){
+    await rpc("pc_guia_respuesta",{p_id:c.id,p_texto:texto,p_hoja:q.hoja,p_linea:Math.max(0,q.i),p_verso:(q.verso||"·").slice(0,300),p_seg:q.ancla.seg,p_seccion:q.ancla.seccion,p_fuente_tipo:q.ancla.fuente_tipo,p_fuente_id:null});
+    if(yo)yo.guia=new Date().toISOString();
+   }else{
+    await comEnviaAncla(c,q,texto);
+    if(sel==="p1c"&&typeof pcEsc==="function"&&pcEsc(c)&&yo&&yo.letra){
+     try{await rpc("pc_encargar",{p_id:c.id,p_para:yo.letra,p_texto:texto.slice(0,120)})}catch(_){}
+    }
+    await marcaPrimeraHecha(c);
+   }
+   quitaPrimera();msgOk(x("p1ok"));if(window.comMira)comMira(c,"");revisaGuia();
+  }catch(_){env.disabled=false;msgErr(x("p1no"))}
+ };
+}
 function revisaGuia(){
  if(typeof V==="undefined"||V.name!=="song"){guiaEntrada="";cierraGuia();return}
  if(guiaEl){const b=document.querySelector(".bt>.pcbar");if(b&&b!==guiaBar){if(guiaBar)guiaBar.classList.remove("emguia-on");guiaBar=b;b.classList.add("emguia-on");posicionaGuia()}return}
@@ -759,6 +943,7 @@ function revisaGuia(){
  const s=song();if(!s)return;
  const c=s._pc?s:colabDeOriginal(s,true);
  if(!aceptadoInvitado(c))return;
+ if(primeraBloquea(c))return;
  const bar=document.querySelector(".bt>.pcbar");if(!bar)return;
  const entrada=UID+":"+V.id+":"+c.id;
  if(guiaEntrada===entrada)return;
@@ -771,11 +956,11 @@ function revisaGuia(){
 const plan0=window.planPon;
 if(typeof plan0==="function"&&!window.__emPlan){window.__emPlan=1;window.planPon=p=>{plan0(p);if(!pro()){try{document.querySelectorAll(".emonda").forEach(b=>b.remove());cierraMenu();cierra()}catch(_){}}setTimeout(pintaBarra,0)}}
 const raiz=document.getElementById("app")||document.body;
-if(raiz&&window.MutationObserver)new MutationObserver(()=>{pintaBarra();revisaGuia();vigilaPendientes()}).observe(raiz,{childList:true,subtree:true});
+if(raiz&&window.MutationObserver)new MutationObserver(()=>{pintaBarra();pintaPrimera();revisaGuia();vigilaPendientes()}).observe(raiz,{childList:true,subtree:true});
 if(window.MutationObserver)new MutationObserver(()=>{if(abierto&&!document.getElementById("escmez"))cierra()}).observe(document.body,{childList:true});
-setTimeout(()=>{pintaBarra();revisaGuia()},0);
+setTimeout(()=>{pintaBarra();pintaPrimera();revisaGuia()},0);
 function revisaOcupado(){if(ocupado&&ocupadoDesde&&Date.now()-ocupadoDesde>360000&&!(window.MESA&&MESA.ex&&MESA.ex.ph==="mix")){ocupado=false;ponProg(null);document.querySelectorAll(".emact,[data-em=\"permiso\"]").forEach(b=>{b.disabled=false;b.removeAttribute("aria-busy")})}}
-function alVolver(){ultimaCancion="";ultimaCarga=0;revisaOcupado();cierraMenu();setTimeout(()=>{pintaBarra();revisaGuia();posicionaGuia();vigilaPendientes()},300)}
+function alVolver(){ultimaCancion="";ultimaCarga=0;revisaOcupado();cierraMenu();setTimeout(()=>{pintaBarra();pintaPrimera();revisaGuia();posicionaGuia();vigilaPendientes()},300)}
 document.addEventListener("visibilitychange",()=>{if(document.hidden){cierraMenu()}else alVolver()});
 addEventListener("pageshow",alVolver);
 if(window.visualViewport){visualViewport.addEventListener("resize",()=>{cierraMenu();posicionaGuia()});visualViewport.addEventListener("scroll",posicionaGuia)}

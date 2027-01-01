@@ -289,11 +289,16 @@ async function miembro(collabId: string, uid: string): Promise<{ estado: string;
 async function pcEnUso(path: string): Promise<boolean> {
   const base = path.endsWith(".play.mp3") ? path.slice(0, -9) : path;
   const mezcla = base.replace(/-beat\.mp3$/, ".mp3");
-  const [t, m] = await Promise.all([
+  const [t, m, q] = await Promise.all([
     admin.from("private_collabs").select("id").eq("track_path", base).limit(1),
     admin.from("private_collabs").select("id").eq("mezcla_path", mezcla).limit(1),
+    admin.from("private_collab_propuestas").select("id")
+      .or(`path.eq.${base},path_beat.eq.${base},path.eq.${mezcla},path_beat.eq.${mezcla}`)
+      .limit(1),
   ]);
-  return !!t.error || !!m.error || !!t.data?.length || !!m.data?.length;
+  const sinTabla = !!q.error && ["42P01", "PGRST205"].includes(String(q.error.code ?? ""));
+  return !!t.error || !!m.error || (!!q.error && !sinTabla) ||
+    !!t.data?.length || !!m.data?.length || !!q.data?.length;
 }
 
 async function canReadVenta(uid: string, path: string): Promise<boolean> {
@@ -331,6 +336,10 @@ async function canRead(uid: string | null, area: string, path: string): Promise<
     if (!uid) return false;
     if (base.split("/")[1]?.startsWith("pc-mezcla-")) {
       const { data, error } = await admin.rpc("pc_puede_escuchar_mezcla_uid", { p_uid: uid, p_path: base });
+      return !error && data === true;
+    }
+    if (base.split("/")[1]?.startsWith("pc-prop-")) {
+      const { data, error } = await admin.rpc("pc_puede_propuesta_uid", { p_uid: uid, p_path: base });
       return !error && data === true;
     }
     const { data, error } = await admin.from("private_collabs")
@@ -697,6 +706,32 @@ async function handle(req: Request): Promise<Response> {
     if (playOk) confirmed.push(`library/${prev}.play.mp3`);
     const rowsOk = await deleteUploadRows(confirmed);
     return json({ ok: mainOk && rowsOk, playOk, rowsOk });
+  }
+
+  if (action === "pc-propuesta-borrar") {
+    const ruta = String(body.path ?? "");
+    const m = ruta.match(/^[0-9a-f-]{36}\/pc-prop-([0-9a-f-]{36})-[0-9]+(-beat)?\.mp3$/i);
+    if (!PATH_RE.test(ruta) || ruta.includes("..") || !m) {
+      return json({ error: "bad_path" }, 400);
+    }
+    const collabId = m[1];
+    const { data: c } = await admin.from("private_collabs")
+      .select("owner_id").eq("id", collabId).maybeSingle();
+    const yo = c && uid !== c.owner_id ? await miembro(collabId, uid) : null;
+    if (!c || (uid !== c.owner_id && !yo)) {
+      return json({ error: "forbidden" }, 403);
+    }
+    if (await pcEnUso(ruta)) return json({ ok: true, enUso: true });
+    const base = ruta.replace(/-beat\.mp3$/, ".mp3");
+    const beat = base.replace(/\.mp3$/, "-beat.mp3");
+    const mainOk = await r2Delete(`library/${base}`);
+    const beatOk = await r2Delete(`library/${beat}`);
+    const confirmed: string[] = [];
+    if (mainOk) confirmed.push(`library/${base}`);
+    if (beatOk) confirmed.push(`library/${beat}`);
+    const rowsOk = await deleteUploadRows(confirmed);
+    return json({ ok: mainOk && beatOk && rowsOk, mainOk, beatOk, rowsOk },
+      mainOk && beatOk && rowsOk ? 200 : 502);
   }
 
   const path = String(body.path ?? "");
