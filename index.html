@@ -9909,6 +9909,7 @@ noMine:["Aún no has subido beats","You haven’t uploaded beats yet","你还没
 del:["Borrar","Delete","删除","حذف","Hapus","Supprimer","Cancella"],sure:["¿Seguro? Toca otra vez","Sure? Tap again","确定吗?再点一次","متأكد؟ المس مرة أخرى","Yakin? Ketuk lagi","Sûr ? Touche encore","Sicuro? Tocca di nuovo"],
 needPub:["Activa tu perfil público para participar","Turn on your public profile to take part","开启公开主页即可参与","فعّل ملفك العام للمشاركة","Aktifkan profil publik untuk ikut","Active ton profil public pour participer","Attiva il tuo profilo pubblico per partecipare"],
 fail:["No se pudo completar. Prueba otra vez.","Couldn’t finish. Try again.","未能完成,请重试。","تعذّر الإتمام. حاول مجددًا.","Gagal. Coba lagi.","Impossible pour l’instant. Réessaie.","Non è stato possibile completare. Riprova."],
+dupInvite:["Esa persona ya tiene una invitación pendiente.","That person already has a pending invitation.","对方已有待处理的邀请。","لدى هذا الشخص دعوة معلّقة بالفعل.","Orang itu sudah punya undangan tertunda.","Cette personne a déjà une invitation en attente.","Quella persona ha già un invito in attesa."],
 loading:["Cargando…","Loading…","加载中…","جارٍ التحميل…","Memuat…","Chargement…","Caricamento…"],offline:["Sin conexión","Offline","离线","دون اتصال","Offline","Hors ligne","Senza connessione"],
 wdT:["Palabra del día","Word of the day","每日一词","كلمة اليوم","Kata hari ini","Mot du jour","Parola del giorno"],
 wdIntro:["Escribe unas barras con ella. Calentamiento rápido.","Write a few bars with it. Quick warm-up.","用它写几句,快速热身。","اكتب بها بضعة أسطر. إحماء سريع.","Tulis beberapa bar dengannya. Pemanasan cepat.","Écris quelques mesures avec. Échauffement express.","Scrivi qualche barra con questa parola. Riscaldamento veloce."],
@@ -10181,7 +10182,7 @@ Object.assign(A,{
   x2wddel:async()=>{if(X.cf!=="wd"){X.cf="wd";render();setTimeout(()=>{if(X.cf==="wd"){X.cf=null;render()}},4000);return}X.cf=null;const mine=X.words.find(x=>x.user_id===UID);if(!mine)return;try{bien(await cli().from("word_bars").delete().eq("id",mine.id));xLoad(true)}catch(e){msg(tx("fail"))}},
   x2dlgo:async()=>{const h=slugH(X.draft.dlr),ti=String(X.draft.dlt||"").trim();if(!h||!ti){say("x2dlm",tx("rival")+" · "+tx("dlTitle"));return}
     try{const r=await cli().from("profiles").select("user_id,account_type").eq("handle",h).eq("is_public",true).maybeSingle();if(r.error)throw r.error;if(!r.data||r.data.user_id===UID||r.data.account_type==="listener"){say("x2dlm",tx("noRival"));return}
-      const r2=await ponUna("duels",{challenger:UID,opponent:r.data.user_id,title:ti.slice(0,80)});if(r2.error)throw r2.error;try{window.pushPing&&pushPing(r.data.user_id,"duel",ti,r2.data.id,"./#n=duel:"+r2.data.id)}catch(e){}X.draft.dlr="";X.draft.dlt="";await xLoad(true);openDuel(r2.data.id)}catch(e){say("x2dlm",tx("fail"))}},
+      const r2=await ponUna("duels",{challenger:UID,opponent:r.data.user_id,title:ti.slice(0,80)});if(r2.error)throw r2.error;try{window.pushPing&&pushPing(r.data.user_id,"duel",ti,r2.data.id,"./#n=duel:"+r2.data.id)}catch(e){}X.draft.dlr="";X.draft.dlt="";await xLoad(true);openDuel(r2.data.id)}catch(e){say("x2dlm",/23505|duplicate/.test(String(e&&(e.code||e.message)))?tx("dupInvite"):tx("fail"))}},
   x2duel:(id,v)=>openDuel(v),
   x2conew:async()=>{const ti=String(X.draft.cot||"").trim();if(!ti)return;try{const r=await ponUna("collections",{user_id:UID,title:ti.slice(0,60)});if(r.error)throw r.error;X.draft.cot="";xLoad(true)}catch(e){msg(tx("fail"))}},
   x2coll:(id,v)=>openColl(v),
@@ -10285,7 +10286,7 @@ window.ix2Public=(p,col,box,d)=>{
   box.querySelectorAll("[data-co]").forEach(x=>x.onclick=()=>openColl(x.dataset.co));
   const ma=box.querySelector("#mtask");if(ma)ma.onclick=()=>{box.querySelector("#mtf").hidden=false;ma.remove()};
   const ms=box.querySelector("#mtsend");if(ms)ms.onclick=async()=>{const ex=box.querySelector("#mte").value.trim(),sec=box.querySelector("#mts").value.trim();if(!ex)return;ms.disabled=true;
-    try{const r=await ponUna("opinion_requests",{user_id:UID,mentor_id:p.user_id,song_title:sec.slice(0,120)||null,section:sec.slice(0,40)||null,excerpt:ex.slice(0,1200)}).select("id").single();if(r.error)throw r.error;try{window.pushPing&&pushPing(p.user_id,"mentor",sec,r.data.id,"./#n=opin:"+r.data.id)}catch(e){}box.querySelector("#mtf").innerHTML=`<p class="mut">${tx("sent")}</p>`}catch(e){box.querySelector("#mtm").textContent=tx("fail");ms.disabled=false}};
+    try{const r=await ponUna("opinion_requests",{user_id:UID,mentor_id:p.user_id,song_title:sec.slice(0,120)||null,section:sec.slice(0,40)||null,excerpt:ex.slice(0,1200)}).select("id").single();if(r.error)throw r.error;try{window.pushPing&&pushPing(p.user_id,"mentor",sec,r.data.id,"./#n=opin:"+r.data.id)}catch(e){}box.querySelector("#mtf").innerHTML=`<p class="mut">${tx("sent")}</p>`}catch(e){box.querySelector("#mtm").textContent=/23505|duplicate/.test(String(e&&(e.code||e.message)))?tx("dupInvite"):tx("fail");ms.disabled=false}};
 };
 window.ix2Mentors=list=>list.filter(x=>x.mentor_ok);
 window.ix2MentorsT=()=>tx("mentors");
@@ -12265,6 +12266,8 @@ function pcPaint(){
   const r=document.querySelector("#pcres");if(r){r.innerHTML=pcResH();r.scrollTop=0}
   const b=document.querySelector("#pcsend");if(b)b.disabled=!((V.pcx||{}).sel||[]).length||!!V.pcx.env;const z=document.querySelector("#pcsel");if(z){z.innerHTML=pcSelH();z.hidden=!z.innerHTML}
 }
+const pcNormT=x=>String(x||"").trim().toLowerCase().replace(/\s+/g," ");
+const pcYaEnCancion=song=>{const ya=new Set();if(!song)return ya;(PC.rows||[]).forEach(r=>{if(!r._pc||r._pc.owner_id!==UID||!["pending","active"].includes(r._pc.status))return;const ori=r.info&&r.info.origen;if(ori?ori!==song.id:pcNormT(r.title)!==pcNormT(song.title||t("untitled")))return;pcG(r).forEach(m=>{if(m.uid)ya.add(m.uid)})});return ya};
 async function pcSearch(q){
   const X=V.pcx;if(!X||X.mode!=="invite")return;
   const clean=String(q||"").replace(/[%(),]/g," ").trim();
@@ -12274,7 +12277,9 @@ async function pcSearch(q){
     const c=pcCli();
     let r=await c.from("profiles").select("user_id,handle,name,genre,updated_at,account_type").eq("is_public",true).or(`name.ilike.%${clean}%,handle.ilike.%${clean}%`).limit(12);
     if(r.error)r=await c.from("profiles").select("user_id,handle,name,genre,updated_at").eq("is_public",true).or(`name.ilike.%${clean}%,handle.ilike.%${clean}%`).limit(12);if(r.error)throw r.error;
-    let list=(r.data||[]).filter(p=>p.user_id!==UID&&p.handle);if(X.cid&&PC.get(X.cid)){const ya=new Set(pcG(PC.get(X.cid)).map(m=>m.uid));list=list.filter(p=>!ya.has(p.user_id))}
+    let list=(r.data||[]).filter(p=>p.user_id!==UID&&p.handle);if(!PC.loaded)await PC.load();if(V.pcx!==X)return;
+    if(X.cid&&PC.get(X.cid)){const ya=new Set(pcG(PC.get(X.cid)).map(m=>m.uid));list=list.filter(p=>!ya.has(p.user_id))}
+    else if(X.songId){const ya=pcYaEnCancion(S.songs.find(x=>x.id===X.songId));list=list.filter(p=>!ya.has(p.user_id))}
     try{if(!PC._blk){const rb=await c.from("user_blocks").select("blocked").eq("blocker",UID);if(rb.error)throw rb.error;PC._blk=new Set((rb.data||[]).map(x=>x.blocked))}list=list.filter(p=>!PC._blk.has(p.user_id))}catch(e){}
     await fotosDe(list);X.res=list;X.mal=0;
   }catch(e){X.res=[];X.mal=1}
@@ -12355,7 +12360,7 @@ Object.assign(A,{
     if(X.cid){X.env=1;pcPaint();let mal=null;for(const p of [...X.sel]){try{await pcRpc("pc_sumar",{p_id:X.cid,p_guest:p.user_id,p_permiso:p.per});X.sel=X.sel.filter(q=>q!==p)}catch(e){mal=e}}X.env=0;await PC.load(true);
       if(mal){pcPaint();const m=pcErr(mal),n=document.getElementById("pcerr");if(n){n.textContent=m;n.hidden=false}msgErr(m)}else{if(PC._ov){PC._ov.close();PC._ov=null}msgOk(pct("sent"))}if(V.name==="song"||V.name==="web")render();return}
     const s=S.songs.find(x=>x.id===X.songId);if(!s){msgErr(pct("gone"));return}
-    const info={};["genre","key","date","producer","notes"].forEach(k=>{if(s.info&&s.info[k])info[k]=s.info[k]});
+    const info={origen:s.id};["genre","key","date","producer","notes"].forEach(k=>{if(s.info&&s.info[k])info[k]=s.info[k]});
     try{
       X.env=1;pcPaint();const nid=await pcRpc("pc_invitar",{p_guests:X.sel.map(p=>p.user_id),p_title:(s.title||t("untitled")).slice(0,120),p_lyrics:pcStrip(s.sheets).map(h=>Object.assign(h,{au:h.text.split("\n").map(l=>l.trim()?"o":"-").join("")})),p_info:info,p_color:s.color||null,p_permisos:Object.fromEntries(X.sel.map(p=>[p.user_id,p.per]))});
       const beatId=(s.beats||[]).find(b=>b&&(S.lib||[]).some(l=>l.id===b&&!l.video));
