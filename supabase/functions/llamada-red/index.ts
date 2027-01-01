@@ -1,15 +1,27 @@
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
-const CORS = {
-  "Access-Control-Allow-Origin": "https://lyricist.es",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+const ORIGENES = new Set([
+  "https://lyricist.es",
+  "https://www.lyricist.es",
+  "https://lyricist-go74.vercel.app",
+  "https://lyricapp.github.io",
+]);
+const cors = (req: Request) => {
+  const o = req.headers.get("Origin") ?? "";
+  const ok = ORIGENES.has(o) || /^https:\/\/lyricist-go74-git-[a-z0-9-]+\.vercel\.app$/.test(o);
+  return {
+    "Access-Control-Allow-Origin": ok ? o : "https://lyricist.es",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+  };
 };
 const STUN = [{ urls: "stun:stun.cloudflare.com:3478" }];
-const json = (b: unknown, status = 200) =>
-  new Response(JSON.stringify(b), { status, headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
 Deno.serve(async (req) => {
+  const CORS = cors(req);
+  const json = (b: unknown, status = 200) =>
+    new Response(JSON.stringify(b), { status, headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" } });
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "method" }, 405);
   const user = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
@@ -19,22 +31,28 @@ Deno.serve(async (req) => {
   if (error || dentro !== true) return json({ error: "fuera" }, 403);
 
   const id = Deno.env.get("TURN_KEY_ID"), token = Deno.env.get("TURN_KEY_TOKEN");
-  if (!id || !token) return json({ iceServers: STUN });
-  try {
-    const r = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${id}/credentials/generate-ice-servers`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ ttl: 14400 }),
-      signal: AbortSignal.timeout(3000),
-    });
-    const d = await r.json();
-    const lista = Array.isArray(d.iceServers) ? d.iceServers : d.iceServers ? [d.iceServers] : [];
-    const limpia = lista.map((s: { urls: string | string[] }) => ({ ...s, urls: [s.urls].flat().filter((u) => !/:53(\?|$)/.test(u)) }))
-      .filter((s: { urls: string[] }) => s.urls.length);
-    if (r.ok && limpia.length) return json({ iceServers: limpia });
-    console.error("turn", r.status);
-  } catch (e) {
-    console.error("turn", (e as Error).name);
+  if (!id || !token) {
+    console.error("turn", "sin-secretos");
+    return json({ iceServers: STUN, turn: false });
   }
-  return json({ iceServers: STUN });
+  for (let i = 0; i < 2; i++) {
+    try {
+      const r = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${id}/credentials/generate-ice-servers`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ ttl: 14400 }),
+        signal: AbortSignal.timeout(3000),
+      });
+      const d = await r.json().catch(() => ({}));
+      const lista = Array.isArray(d.iceServers) ? d.iceServers : d.iceServers ? [d.iceServers] : [];
+      const limpia = lista.map((s: { urls: string | string[] }) => ({ ...s, urls: [s.urls].flat().filter((u) => !/:53(\?|$)/.test(u)) }))
+        .filter((s: { urls: string[] }) => s.urls.length);
+      if (r.ok && limpia.length) return json({ iceServers: limpia, turn: true });
+      console.error("turn", r.status);
+      if (r.status < 500) break;
+    } catch (e) {
+      console.error("turn", (e as Error).name);
+    }
+  }
+  return json({ iceServers: STUN, turn: false });
 });

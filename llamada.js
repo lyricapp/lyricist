@@ -76,10 +76,11 @@ const gente=()=>K?[...K.P.values()]:[],unida=p=>p.c&&/connected|completed/.test(
 function manda(k,d,a){if(!K||!K.listo)return;try{K.ch.send({type:"broadcast",event:"s",payload:Object.assign({k,de:K.sid,u:UID,a:a||""},d)})}catch(e){}}
 const estado=a=>manda("estado",{mudo:!!K.mudo,graba:!!K.graba,cam:!!K.cam},a);
 
-async function redes(){const base=[{urls:"stun:stun.cloudflare.com:3478"}];
- try{const r=await Promise.race([pcCli().functions.invoke("llamada-red",{body:{}}),new Promise((_,n)=>setTimeout(()=>n(0),4000))]);
-  if(r&&!r.error&&r.data&&Array.isArray(r.data.iceServers)&&r.data.iceServers.length)return r.data.iceServers}catch(e){}
- return base}
+const conTurno=v=>Array.isArray(v)&&v.some(q=>[q&&q.urls].flat().some(u=>/^turns?:/.test(u||"")));
+async function redes(){const base=[{urls:"stun:stun.cloudflare.com:3478"}];let mejor=base;
+ for(let i=0;i<2&&!conTurno(mejor);i++){try{const r=await Promise.race([pcCli().functions.invoke("llamada-red",{body:{}}),new Promise((_,n)=>setTimeout(()=>n(0),5000))]);
+  if(r&&!r.error&&r.data&&Array.isArray(r.data.iceServers)&&r.data.iceServers.length)mejor=[...base,...r.data.iceServers.filter(q=>conTurno([q]))]}catch(e){}}
+ return mejor}
 const pideMic=async()=>{try{return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:{ideal:true},noiseSuppression:{ideal:true},autoGainControl:{ideal:true},channelCount:{ideal:1}}})}catch(e){if(e&&(e.name==="NotAllowedError"||e.name==="SecurityError"))throw e;return navigator.mediaDevices.getUserMedia({audio:true})}};
 async function ponMic(){const k=K,st=await pideMic();if(K!==k||k.graba){st.getTracks().forEach(t=>t.stop());return false}
  if(k.mic)k.mic.getTracks().forEach(t=>t.stop());k.mic=st;const t=st.getAudioTracks()[0];t.enabled=!k.mudo;t.onended=()=>{if(K===k&&!k.graba&&k.mic===st)setTimeout(()=>{if(K===k&&!k.graba)ponMic().catch(()=>{})},600)};
@@ -89,10 +90,10 @@ function oyeme(){try{const C=window.AudioContext||window.webkitAudioContext;if(!
 function persona(sid,u){let p=K.P.get(sid);if(p)return p;
  for(const q of [...K.P.values()])if(q.u===u)suelta(q);
  p={sid,u,cola:[],sale:[],t:performance.now(),n:0};K.P.set(sid,p);
- const c=p.c=new RTCPeerConnection({iceServers:K.ice}),au=p.au=new Audio();au.autoplay=true;au.setAttribute("playsinline","");au.muted=!!K.graba;
+ const c=p.c=new RTCPeerConnection({iceServers:K.ice,bundlePolicy:"max-bundle"}),au=p.au=new Audio();au.autoplay=true;au.setAttribute("playsinline","");au.muted=!!K.graba;au.volume=1;au.className="llau";au.setAttribute("aria-hidden","true");document.body.appendChild(au);
  const t=K.mic&&K.mic.getAudioTracks()[0];
  if(sid>K.sid){p.tx=c.addTransceiver(t||"audio",{direction:"sendrecv"}).sender;p.vx=c.addTransceiver("video",{direction:"sendrecv"}).sender;camaraA(p)}
- c.ontrack=e=>{if(e.track.kind==="video"){p.vs=new MediaStream([e.track]);ventana();return}au.srcObject=e.streams[0]||new MediaStream([e.track]);au.play().catch(()=>{K&&(K.toca=1)});pinta()};
+ c.ontrack=e=>{if(e.track.kind==="video"){p.vs=new MediaStream([e.track]);ventana();return}au.srcObject=e.streams[0]||new MediaStream([e.track]);au.muted=!!K.graba;au.play().catch(()=>{K&&(K.toca=1)});pinta()};
  c.onicecandidate=e=>{if(!e.candidate)return;p.sale.push(e.candidate.toJSON());if(!p.ts)p.ts=setTimeout(()=>{p.ts=0;const v=p.sale.splice(0);if(K&&K.P.get(sid)===p)manda("ice",{c:v},sid)},150)};
  c.oniceconnectionstatechange=()=>{if(!K||K.P.get(sid)!==p)return;const s=c.iceConnectionState;
   if(unida(p)){clearTimeout(p.tr);p.tr=0;p.n=0;p.ya=1;if(!K.t0){K.t0=Date.now()}}
@@ -100,9 +101,14 @@ function persona(sid,u){let p=K.P.get(sid);if(p)return p;
   pinta()};
  return p}
 const propone=p=>K.sid<p.sid;
-async function ofrece(p,otra){try{if(p.of)return;p.of=1;const o=await p.c.createOffer(otra?{iceRestart:true}:{});await p.c.setLocalDescription(o);manda("sdp",{d:{type:o.type,sdp:o.sdp}},p.sid)}catch(e){}finally{p.of=0}}
-function otraVez(p){if(p.tr||!K||K.P.get(p.sid)!==p)return;p.tr=setTimeout(()=>{p.tr=0;if(!K||K.P.get(p.sid)!==p||unida(p))return;p.n++;if(propone(p))ofrece(p,true);else manda("otra",{},p.sid);otraVez(p)},Math.min(8000,p.n*2000))}
-function suelta(p){if(!K||K.P.get(p.sid)!==p)return;K.P.delete(p.sid);clearTimeout(p.tr);clearTimeout(p.ts);try{p.c.oniceconnectionstatechange=null;p.c.close()}catch(e){}p.au.pause();p.au.srcObject=null;verso();ventana();caudal();pinta();
+async function ofrece(p,otra){try{if(p.of||!K||K.P.get(p.sid)!==p||p.c.signalingState==="closed")return;p.of=1;const o=await p.c.createOffer(otra?{iceRestart:true}:{});await p.c.setLocalDescription(o);const d=p.c.localDescription||o;manda("sdp",{d:{type:d.type,sdp:d.sdp}},p.sid)}catch(e){}finally{p.of=0}}
+async function renueva(p){const k=K;if(!k||p.rn||k.P.get(p.sid)!==p||unida(p))return;p.rn=1;try{const ice=await redes();if(K!==k||k.P.get(p.sid)!==p||unida(p))return;k.ice=ice;
+  const v={mudo:p.mudo,graba:p.graba,cam:p.cam,li:p.li,ya:p.ya,t:p.t,n:p.n};k.P.delete(p.sid);clearTimeout(p.tr);clearTimeout(p.ts);try{p.c.oniceconnectionstatechange=null;p.c.close()}catch(e){}p.au.pause();p.au.srcObject=null;p.au.remove();
+  const n=persona(p.sid,p.u);Object.assign(n,v);estado(p.sid);if(propone(n))ofrece(n);else manda("hola",{},p.sid);otraVez(n);pinta()}catch(e){}finally{p.rn=0}}
+function otraVez(p){if(p.tr||!K||K.P.get(p.sid)!==p)return;const espera=[1500,3000,6000,10000][Math.min(p.n,3)];p.tr=setTimeout(()=>{p.tr=0;if(!K||K.P.get(p.sid)!==p||unida(p))return;p.n++;
+  if(p.n===2||p.n%4===0){renueva(p);return}
+  if(propone(p))ofrece(p,true);else manda("otra",{},p.sid);otraVez(p)},espera)}
+function suelta(p){if(!K||K.P.get(p.sid)!==p)return;K.P.delete(p.sid);clearTimeout(p.tr);clearTimeout(p.ts);try{p.c.oniceconnectionstatechange=null;p.c.close()}catch(e){}p.au.pause();p.au.srcObject=null;p.au.remove();verso();ventana();caudal();pinta();
  const k=K;if(k.dir&&p.ya&&!k.P.size)setTimeout(()=>{if(K===k&&!k.P.size)cuelga("aca")},1200)}
 
 async function sigue(){const k=K;if(!k||k.lat)return k&&k.lat;const t=performance.now();
@@ -121,7 +127,7 @@ async function llega(m){if(K&&K.dir&&m&&m.k==="no"){const n=K.dir._pc.gente.find
  if(m.k==="adios"){const p=K.P.get(m.de);if(p)suelta(p);K.ros.delete(m.de);return}
  const p=K.P.get(m.de)||persona(m.de,m.u);
  if(m.k==="sdp"&&m.d){(p.pas=(p.pas||Promise.resolve()).then(async()=>{try{
-   if(m.d.type==="offer"){if(propone(p))return;await p.c.setRemoteDescription(m.d);const TR=p.c.getTransceivers(),tr=TR[0];if(TR[1]){TR[1].direction="sendrecv";p.vx=TR[1].sender;camaraA(p)}if(tr){tr.direction="sendrecv";p.tx=tr.sender;const t=K.mic&&K.mic.getAudioTracks()[0];if(t&&!K.graba)await p.tx.replaceTrack(t)}
+   if(m.d.type==="offer"){if(propone(p))return;if(p.c.remoteDescription&&p.c.remoteDescription.sdp===m.d.sdp&&p.c.localDescription){manda("sdp",{d:{type:p.c.localDescription.type,sdp:p.c.localDescription.sdp}},m.de);return}await p.c.setRemoteDescription(m.d);const TR=p.c.getTransceivers(),tr=TR[0];if(TR[1]){TR[1].direction="sendrecv";p.vx=TR[1].sender;camaraA(p)}if(tr){tr.direction="sendrecv";p.tx=tr.sender;const t=K.mic&&K.mic.getAudioTracks()[0];if(t&&!K.graba)await p.tx.replaceTrack(t)}
     const a=await p.c.createAnswer();await p.c.setLocalDescription(a);manda("sdp",{d:{type:a.type,sdp:a.sdp}},m.de)}
    else if(p.c.signalingState==="have-local-offer")await p.c.setRemoteDescription(m.d);
    for(const c of p.cola.splice(0))await p.c.addIceCandidate(c).catch(()=>{})}catch(e){}}));return}
@@ -158,7 +164,7 @@ async function entra(id,o){
  finally{A._ll=0;pinta()}}
 
 function cuelga(m,sinPedir){const k=K;if(!k)return;manda("adios",{});clearInterval(k.lt);clearInterval(k.tk);clearTimeout(k.tm);clearTimeout(k.tl);clearInterval(k.tg);clearTimeout(k.tn);clearInterval(k.tm2);if(V.modal==="llmas"){V.modal=false;modal()}
- gente().forEach(p=>{clearTimeout(p.tr);clearTimeout(p.ts);try{p.c.oniceconnectionstatechange=null;p.c.close()}catch(e){}p.au.pause();p.au.srcObject=null});
+ gente().forEach(p=>{clearTimeout(p.tr);clearTimeout(p.ts);try{p.c.oniceconnectionstatechange=null;p.c.close()}catch(e){}p.au.pause();p.au.srcObject=null;p.au.remove()});
  if(k.mic)k.mic.getTracks().forEach(t=>{t.onended=null;t.stop()});if(k.cam)k.cam.getTracks().forEach(t=>t.stop());if(k.cx)k.cx.close().catch(()=>{});if(k.wl)k.wl.release().catch(()=>{});
  const ch=k.ch;if(ch)setTimeout(()=>{try{pcCli().removeChannel(ch)}catch(e){}},250);
  K=null;window.LLON=false;audSes("auto");const s=PC.get(k.id);
@@ -242,7 +248,7 @@ const letra=(s,u)=>((s._pc.gente||[]).find(m=>m.uid===u)||{}).letra;
 const quien=(s,u)=>u===UID?S.artist||{}:pcDeUid(s,u);
 const cara=(s,u,c,sid)=>{const p=quien(s,u);return`<i class="llc${c||""}"${sid?` data-s="${sid}"`:""} style="--q:${pcColor(s,letra(s,u))}">${avIn(pcOkPh(p.photo)?p.photo:"",p.name||p.handle||"",ic("user"))}</i>`};
 const caras=s=>{const G=gente(),v=G.slice(0,G.length>3?2:3);return`<span class="llcs">${v.length?v.map(p=>cara(s,p.u,p.mudo?" mu":"",p.sid)).join(""):cara(s,(pcOtros(s)[0]||{}).uid," es")}${G.length>v.length?`<em>+${G.length-v.length}</em>`:""}</span>`};
-const texto=s=>{const G=gente(),g=G.find(p=>p.graba);if(K.graba)return x("gra");if(g)return x("gr2",pcNm(quien(s,g.u)));if(K.est!=="ok")return x("con");if(!G.length)return x("esp");if(!G.some(unida))return x(G.some(p=>p.ya)?"sin":"con");return hms(Date.now()-K.t0)};
+const texto=s=>{const G=gente(),g=G.find(p=>p.graba);if(K.graba)return x("gra");if(g)return x("gr2",pcNm(quien(s,g.u)));if(K.est!=="ok")return x("con");if(!G.length)return x("esp");if(!G.some(unida))return x(G.some(p=>p.ya||performance.now()-p.t>12000)?"sin":"con");return hms(Date.now()-K.t0)};
 const nombres=s=>{const G=gente();return G.length?pcLista(G.map(p=>pcNm(quien(s,p.u)))):pcNoms(s)};
 const falta=s=>(s._pc.gente||[]).filter(m=>m.uid&&m.uid!==UID&&m.estado==="active"&&!gente().some(p=>p.u===m.uid)&&(((m.p||{}).account_type==="listener"&&pcPm(m)!=="lee")||(m.per==="lee"&&m.acuerdo&&m.escucha===true)));
 const botones=(s,f)=>`${s===K.dir&&K.listo&&gente().length&&gente().length<6?`<button class="ib" data-a="llmas" aria-label="${esc(x("mas"))}">${ic("plus")}</button>`:""}${!f&&K.listo&&falta(s)[0]&&!(K.inv||{})[falta(s)[0].uid]?`<button class="ib" data-a="llinv" data-v="${falta(s)[0].uid}" aria-label="${esc(x("inv",pcNm(falta(s)[0].p)))}">${ic("plus")}</button>`:""}${!f&&s._pc.track_path?`<span class="llp" data-pcplayer="${s.id}"><button class="ib" data-a="pcxtrack" data-id="${s.id}" data-path="${esc(s._pc.track_path)}" aria-label="${pct("trackPlay")}">${ic("play")}</button></span>`:""}${K.lee?"":`<button class="ib llm${K.mudo?" no":""}" data-a="llmudo" aria-pressed="${!!K.mudo}" aria-label="${esc(x(K.mudo?"mn":"mu"))}">${K.mudo?MNO:MIC}</button><button class="ib llc0${K.cam?" on":""}" data-a="llcam" aria-pressed="${!!K.cam}" aria-label="${esc(x(K.cam?"can":"cam"))}">${K.cam?CAM:CNO}</button>`}<button class="ib llf" data-a="llfin" aria-label="${esc(x("fin"))}">${FIN}</button>`;
@@ -268,6 +274,7 @@ function tic(){if(!K)return;const s=can();if(!s){cuelga("aca");return}if(documen
  if(K.an&&!K.mudo&&!K.graba){D=D||new Uint8Array(512);K.an.getByteTimeDomainData(D);let m=0;for(const v of D)m=Math.max(m,Math.abs(v-128));if(m>6)K.ha=performance.now()}
  document.querySelectorAll(".llm").forEach(b=>b.classList.toggle("ha",!K.mudo&&!K.graba&&performance.now()-(K.ha||0)<450));
  if(enC()&&!pcAudio.paused){const o=gente().some(p=>performance.now()-(p.ha||0)<900)||performance.now()-(K.ha||0)<900,v=pcAudio.volume,q=o?.35:1;if(Math.abs(v-q)>.02)pcAudio.volume=Math.max(0,Math.min(1,v+Math.sign(q-v)*Math.min(.16,Math.abs(q-v))))}
+ gente().forEach(p=>{if(!unida(p)&&performance.now()-p.t>15000&&!p.tr)otraVez(p)});
  if(++seg%6===0){const v=texto(s);document.querySelectorAll(".llt").forEach(e=>{if(e.textContent!==v)e.textContent=v});if(!enSitio()!==!!document.getElementById("lls"))pinta();situa();if(seg%30===0&&K.pi&&K.pi.mia)pistaDi();if(seg%30===0)mezclaDi()}}
 async function mira(s){if(!s||!s._pc||s._pc.status!=="active"||!puedeEntrar(s)||!puede()||K&&K.id===s.id)return;try{const v=await rpc("pc_llamada",{p_id:s.id});if(v&&v.gente)VIVA[s.id]=v;else delete VIVA[s.id];clearTimeout(mira.t);if(v&&v.gente)mira.t=setTimeout(()=>{if(V.name==="song"&&V.id===s.id)mira(s)},20000);if(V.name==="song"&&V.id===s.id)pinta()}catch(e){}}
 const cm0=window.comMira;window.comMira=function(s,at){if(s&&s._llat!==at){s._llat=at;mira(s)}return cm0&&cm0.apply(this,arguments)};
