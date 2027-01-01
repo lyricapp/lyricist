@@ -11438,7 +11438,8 @@ async function mqMix(k,ok,o){
   if(mx.rv&&!uno&&so!=="beat"){const l=S.lib.find(x=>x.id===o.beat),r=rvBus(oc,mx.rv,mx.rq,(l&&+l.bpm||0)*R);(o.arr?env:vg).connect(r.in);r.out.connect(ma)}
   if(mx.ec&&!uno&&so!=="beat"){const r=ecoBus(oc,mx.ec,(lb&&+lb.bpm||0)*R);(o.arr?en2:vg).connect(r.in);r.out.connect(ma)}
   const T=z-a;if(a>0){ma.gain.setValueAtTime(0,0);ma.gain.linearRampToValueAtTime(1,.4)}if(lp||z<bd-.05){const f=Math.min(1.5,T/2);ma.gain.setValueAtTime(1,Math.max(a>0?.4:0,T-f));ma.gain.linearRampToValueAtTime(0,T)}
-  const m=await oc.startRendering();if(!ok())return null;
+  if(o.prog){try{o.prog(0);for(let i=1;i<20;i++){const q=i/20;oc.suspend(T*q).then(()=>{try{o.prog(q)}catch(e){}return oc.resume()}).catch(()=>{})}}catch(e){}}
+  const m=await oc.startRendering();if(o.prog){try{o.prog(1)}catch(e){}}if(!ok())return null;
   if(so!=null)return m;
   try{return await mezclaNivel(m)}catch(e){}
   let pk=0;const C=[m.getChannelData(0),m.getChannelData(1)];
@@ -12118,7 +12119,7 @@ const PC={rows:[],inv:[],_pf:{},loaded:false,_p:null,_tm:{},_fl:{},_ot:{},_uid:n
     const x=await this._trae(s.id);if(!x)throw new Error("pc_gone");pcRebase(s,x)}},
   async _trae(cid){const c=pcCli(),[q,g,o,z]=await Promise.all([c.from("private_collabs").select(pcCOLS).eq("id",cid).maybeSingle(),c.from("private_collab_miembros").select(pcGCOL).eq("collab_id",cid).order("created_at",{ascending:true}),c.from("private_collab_ocultas").select(pcOCOL).eq("collab_id",cid),c.from("private_collab_partes").select(pcRCOL).eq("collab_id",cid)]);
     if(q.error||g.error||o.error||z.error)throw q.error||g.error||o.error||z.error;if(!q.data)return null;await this._perf(g.data||[]);return Object.assign(q.data,{_g:g.data||[],_oc:o.data||[],_r:z.data||[]})},
-  _dice(s,av){pcSv(s.id,av&&av.cambia?pct("theirs"):pct("saved"));if(av&&av.doble)msg(pct("both"))},
+  _dice(s,av){pcSv(s.id,pcSucia(s)?(navigator.onLine?pct("saving"):pct("offl")):av&&av.cambia?pct("theirs"):pct("saved"));if(av&&av.doble)msg(pct("both"))},
   async mira(){
     const s=V.name==="song"&&this.get(V.id);if(!s||document.hidden||!navigator.onLine||!pcCli()||s._pc.status!=="active"||this._fl[s.id]||this._tm[s.id]||this._mi)return;
     this._mi=1;try{const q=await pcCli().from("private_collabs").select("updated_at,comentarios_at").eq("id",s.id).maybeSingle();
@@ -12190,7 +12191,7 @@ Object.assign(A,{
 });
 document.addEventListener("toggle",e=>{if(e.target.matches&&e.target.matches("[data-prs]"))V.prs=e.target.open},true);
 function pcGPinta(s){if(V.name!=="song"||song()!==s||V.modal)return;const x=document.querySelector(".pcinf"),y=document.querySelector(".bt>.pcbar"),z=document.querySelector(".pchj"),h=document.querySelector(".shg");
-  if(x&&!(document.activeElement&&document.activeElement.dataset.rep&&x.contains(document.activeElement)))x.outerHTML=pcInfoSec(s);if(y&&!y.contains(document.activeElement)){const n=y.querySelector("[data-pcsv]").textContent;y.outerHTML=pcBar(s);pcSv(s.id,n)}if(z)z.outerHTML=pcHojaSec(s);if(h)h.querySelectorAll(".sht:not(.add)").length!==s.sheets.length&&render();editor_sub()}
+  if(x&&!(document.activeElement&&document.activeElement.dataset.rep&&x.contains(document.activeElement)))x.outerHTML=pcInfoSec(s);if(y&&!y.contains(document.activeElement)){const n=pcSucia(s)?(navigator.onLine?pct("saving"):pct("offl")):y.querySelector("[data-pcsv]").textContent;y.outerHTML=pcBar(s);pcSv(s.id,n)}if(z)z.outerHTML=pcHojaSec(s);if(h)h.querySelectorAll(".sht:not(.add)").length!==s.sheets.length&&render();editor_sub()}
 window.pcInfoSec=s=>{
   if(!pcSigned()||GUEST||(LST()&&!(s&&s._pc)))return"";
   if(s&&s._pc){
