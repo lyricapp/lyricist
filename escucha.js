@@ -25,12 +25,28 @@ const X={
  mn:["Mono","Mono","单声道","أحادي","Mono","Mono","Mono"],
  bj:["Bajita","Very quiet","很小声","بصوت خافت","Sangat pelan","Tout bas","Pianissimo"],
  bn:["Si la voz se entiende bajita, la mezcla está equilibrada.","If the voice is clear this quiet, the mix is balanced.","如果这么小声歌声仍清楚，混音就是平衡的。","إذا كان الصوت واضحًا بهذا الخفوت، فالمزيج متوازن.","Jika vokal tetap jelas sepelan ini, mix-nya seimbang.","Si la voix reste claire aussi bas, le mix est équilibré.","Se la voce si capisce così piano, il mix è equilibrato."],
+ pn:["Invitación pendiente","Invitation pending","邀请待接受","الدعوة معلّقة","Undangan tertunda","Invitation en attente","Invito in attesa"],
  nd:["Aquí no se pudo aplicar el efecto; se escucha el original.","The effect could not be applied here; you hear the original.","此处无法应用效果；正在播放原声。","تعذّر تطبيق التأثير هنا؛ تسمع الأصلي.","Efek tidak dapat diterapkan di sini; kamu mendengar yang asli.","L’effet n’a pas pu s’appliquer ici ; tu entends l’original.","L’effetto non si è potuto applicare qui; ascolti l’originale."]};
 const x=k=>{const l=(typeof S!=="undefined"&&S.lang)|0;return X[k][l>=0&&l<7?l:0]};
 const rpc=async(n,a)=>{const r=await pcCli().rpc(n,a);if(r.error)throw r.error;return r.data};
 let abierto=null,estado=null,au=null,ocupado=false,auPath="",auHora=0,auReintento=false;
 let modo="orig",ctx=null,srcN=null,maestro=null,cadena=[],noProc=false,auCors=false,auEnganchado=false,quiereSonar=false,modoToken=0,respaldoEnCurso=false,recreando=false;
 const nombre=(s,u)=>{const m=(s._pc.gente||[]).find(q=>q.uid===u),p=m&&m.p||{};return p.name||(p.handle?"@"+p.handle:"")||"—"};
+const pro=()=>!!(window.esPro&&esPro());
+const soyInvitante=s=>!!s&&!!s._pc&&typeof UID!=="undefined"&&(s._pc.owner_id===UID||(s._pc.gente||[]).some(m=>m.inv===UID&&m.uid!==s._pc.owner_id&&(m.estado==="pending"||m.estado==="active")));
+const viva=s=>!!s&&!!s._pc&&(s._pc.status==="active"||s._pc.status==="pending");
+const puedeVer=s=>pro()&&viva(s)&&(s._pc.status==="active"||soyInvitante(s));
+const botonOnda=id=>`<button class="ib" data-a="escmez" data-id="${id}" aria-label="${esc(x("ti"))}" title="${esc(x("ti"))}">${ic("wave")}</button>`;
+const normT=t=>String(t||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function colabDeOriginal(s){
+ if(!s||s._pc||!pro()||typeof PC==="undefined")return null;
+ if(!PC.loaded&&!PC._p&&!(PC.mal&&Date.now()-PC.mal<1e4)&&PC.load)PC.load().then(()=>{if(window.render)render()}).catch(()=>{});
+ const filas=(PC.rows||[]).filter(c=>viva(c)&&soyInvitante(c));
+ const porOrigen=filas.find(c=>c.info&&String(c.info.origen)===String(s.id));
+ if(porOrigen)return porOrigen;
+ const porTitulo=filas.filter(c=>c._pc.owner_id===UID&&!(c.info&&c.info.origen)&&normT(c.title)===normT(s.title)&&normT(s.title));
+ return porTitulo.length===1?porTitulo[0]:null;
+}
 const tiempo=v=>{v=Math.max(0,Math.floor(v||0));return Math.floor(v/60)+":"+String(v%60).padStart(2,"0")};
 const fechaMezcla=()=>{const m=estado&&estado.path&&String(estado.path).match(/-(\d{13})\.mp3$/);if(!m)return"";const d=new Date(+m[1]);if(isNaN(d)||d.getTime()>Date.now()+86400000)return"";try{return x("fe")+" "+new Intl.DateTimeFormat(document.documentElement.lang||undefined,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(d)}catch(_){return""}};
 function desengancha(){modoToken++;try{if(srcN)srcN.disconnect()}catch(_){}cadena.forEach(n=>{try{n.disconnect()}catch(_){}});cadena=[];try{if(maestro)maestro.disconnect()}catch(_){}srcN=null;maestro=null}
@@ -172,9 +188,9 @@ function pinta(s){
     <div class="row" role="group" aria-label="${esc(x("pu"))}" style="flex-wrap:wrap;gap:8px">${[["orig","mo"],["movil","mv"],["coche","ca"],["club","cl"],["mono","mn"],["bajita","bj"]].map(([m,k])=>`<button class="pill${modo===m?" on":""}" data-em="modo" data-m="${m}" aria-pressed="${modo===m}"${noProc&&m!=="orig"?" disabled":""} style="flex:1 1 28%;min-height:44px;white-space:normal;text-align:center;padding-inline:8px">${esc(x(k))}</button>`).join("")}</div>
     ${(noProc||modo==="bajita")?`<p class="idn" data-em="modonota">${esc(x(noProc?"nd":"bn"))}</p>`:""}
   </div>`:`<p class="idn">${esc(x("no"))}</p>`}
-  ${miembros.length?`<h4>${esc(x("pe"))}</h4>${miembros.map(m=>`<div class="row" style="align-items:center;justify-content:space-between;gap:12px;padding:7px 2px">
-    <span dir="auto" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(nombre(s,m.user_id))}</span>
-    <button class="pill${m.escucha?" on":""}" role="switch" aria-checked="${!!m.escucha}" aria-label="${esc(x("ti"))}: ${esc(nombre(s,m.user_id))}" data-em="permiso" data-u="${m.user_id}">${ic(m.escucha?"check":"x")}</button></div>`).join("")}`:""}
+  ${miembros.length?`<h4>${esc(x("pe"))}</h4>${miembros.map(m=>{const g=(s._pc.gente||[]).find(q=>q.uid===m.user_id)||{},pen=(m.estado||g.estado)==="pending",nm=nombre(s,m.user_id),ini=(nm.replace(/^@/,"").trim()[0]||"?").toUpperCase(),col=window.pcColor?pcColor(s,g.letra):"#b3bac2";return `<div class="row" style="align-items:center;justify-content:space-between;gap:12px;padding:7px 2px">
+    <span class="row" style="align-items:center;gap:10px;min-width:0"><i class="pcgp" style="--q:${col};width:34px;height:34px;flex:none${pen?";filter:grayscale(1);opacity:.55":""}"><span class="avin" aria-hidden="true">${esc(ini)}</span></i><span dir="auto" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap${pen?";color:var(--mut)":""}">${esc(nm)}${pen?`<small style="display:block;color:var(--mut);font-size:.78rem">${esc(x("pn"))}</small>`:""}</span></span>
+    <button class="pill${m.escucha?" on":""}" role="switch" aria-checked="${!!m.escucha}" aria-label="${esc(x("ti"))}: ${esc(nm)}" data-em="permiso" data-u="${m.user_id}">${ic(m.escucha?"check":"x")}</button></div>`}).join("")}`:""}
   ${estado&&estado.invitante?`<div class="row idb" style="flex-wrap:wrap;gap:8px">
     <button class="pill pri2" data-em="comparte">${ic("share")}${esc(x(estado.hay?"ac":"co"))}</button>
     ${estado.hay?`<button class="pill" data-em="retira">${ic("trash")}${esc(x("re"))}</button>`:""}</div>`:""}
@@ -217,7 +233,7 @@ async function urlFresca(s){
 }
 async function blobMezcla(s){
  const M=window.MESA;
- if(M&&M.ex&&M.ex.ph==="ok"&&M.ex.b&&M.sid===s.id)return M.ex.b;
+ if(M&&M.ex&&M.ex.ph==="ok"&&M.ex.b&&(M.sid===s.id||(s.info&&String(M.sid)===String(s.info.origen))))return M.ex.b;
  if(M&&typeof V!=="undefined"&&V.modal==="takes"&&window.A&&A.mzexp){
   if(!(M.ex&&M.ex.ph))A.mzexp();
   for(let i=0;i<240;i++){await new Promise(r=>setTimeout(r,500));
@@ -294,7 +310,7 @@ async function escMp3(b){
 const escInstala=()=>{if(typeof window.mqMp3!=="function"||window.__escMp3)return false;window.__escMp3=1;const mq0=window.mqMp3;window.mqMp3=async b=>{try{return await escMp3(b)}catch(_){return mq0(b)}};return true};
 if(!escInstala()){let escN=0;const escT=setInterval(()=>{if(escInstala()||++escN>120)clearInterval(escT)},250)}
 async function abre(id){
- const s=PC.get(id);if(!s||!s._pc||s._pc.status!=="active")return;
+ const s=PC.get(id);if(!puedeVer(s))return;
  abierto=id;
  try{await trae(s);if(abierto===id)pinta(s)}catch(_){msgErr(x("er"))}
 }
@@ -302,12 +318,28 @@ const bar0=window.pcBar;
 if(typeof bar0==="function"){
  window.pcBar=s=>{
   const h=bar0(s);
-  if(!s||!s._pc||s._pc.status!=="active"||!(window.esPro&&esPro()))return h;
+  if(!puedeVer(s))return h;
   if(h.indexOf('data-a="escmez"')>=0)return h;
-  const boton=`<button class="ib" data-a="escmez" data-id="${s.id}" aria-label="${esc(x("ti"))}" title="${esc(x("ti"))}">${ic("wave")}</button>`;
+  const boton=botonOnda(s.id);
   return h.indexOf('<span class="pcacts">')>=0
     ?h.replace('<span class="pcacts">',()=>boton+'<span class="pcacts">')
     :h+boton;
+ };
+}
+const inv0=window.pcInviteBtn;
+if(typeof inv0==="function"){
+ window.pcInviteBtn=s=>{
+  const h=inv0(s),c=colabDeOriginal(s);
+  return c&&h.indexOf('data-a="escmez"')<0?botonOnda(c.id)+h:h;
+ };
+}
+const info0=window.pcInfoSec;
+if(typeof info0==="function"){
+ window.pcInfoSec=s=>{
+  const h=info0(s),c=colabDeOriginal(s);
+  if(!c||!h||h.indexOf('data-a="escmez"')>=0)return h;
+  const fila=`<div class="row pcrow2"><button class="pill" data-a="escmez" data-id="${c.id}">${ic("wave")}${esc(x("ti"))}</button></div>`;
+  return /<\/div>\s*$/.test(h)?h.replace(/<\/div>\s*$/,()=>fila+"</div>"):h+fila;
  };
 }
 if(window.A)A.escmez=id=>abre(id);
