@@ -55,12 +55,14 @@ const X={
  gc:["Quién colabora","Who is collaborating","谁在协作","من يتعاون","Siapa yang berkolaborasi","Qui collabore","Chi collabora"],
  ge:["Terminar colaboración","End collaboration","结束协作","إنهاء التعاون","Akhiri kolaborasi","Terminer la collaboration","Termina la collaborazione"],
  gf:["Salir: terminas la colaboración y tu página vuelve a como estaba antes de invitar.","Leave: you end the collaboration and your page returns to how it was before you invited.","离开：结束协作，页面恢复到邀请前的样子。","المغادرة: تنهي التعاون وتعود صفحتك كما كانت قبل الدعوة.","Keluar: kamu mengakhiri kolaborasi dan halamanmu kembali seperti sebelum mengundang.","Sortir : tu termines la collaboration et ta page redevient comme avant l’invitation.","Esci: termini la collaborazione e la tua pagina torna com’era prima dell’invito."],
+ cs:["Como suena","As it sounds","原样","كما يبدو","Seperti bunyinya","Tel quel","Come suona"],
+ cb:["Bloques + beat","Blocks + beat","音块 + 伴奏","المقاطع + الإيقاع","Blok + beat","Blocs + beat","Blocchi + beat"],
  gx:["Entendido","Got it","明白了","فهمت","Mengerti","Compris","Capito"]};
 const x=k=>{const l=(typeof S!=="undefined"&&S.lang)|0;return X[k][l>=0&&l<7?l:0]};
 const conLimite=(pr,ms)=>Promise.race([pr,new Promise((_,no)=>setTimeout(()=>no(new Error("limite")),ms))]);
 const rpc=async(n,a)=>{const r=await conLimite(pcCli().rpc(n,a),25000);if(r.error)throw r.error;return r.data};
 let abierto=null,estado=null,au=null,ocupado=false,ocupadoDesde=0,auPath="",auHora=0,auReintento=false,hayEnMezclador=false,prog=null,progFlotTm=0;
-let modo="orig",ctx=null,srcN=null,maestro=null,cadena=[],noProc=false,auCors=false,auEnganchado=false,quiereSonar=false,modoToken=0,respaldoEnCurso=false,recreando=false;
+let variante="tal",modo="orig",ctx=null,srcN=null,maestro=null,cadena=[],noProc=false,auCors=false,auEnganchado=false,quiereSonar=false,modoToken=0,respaldoEnCurso=false,recreando=false;
 const nombre=(s,u)=>{const m=(s._pc.gente||[]).find(q=>q.uid===u),p=m&&m.p||{};return p.name||(p.handle?"@"+p.handle:"")||"—"};
 const pro=()=>!!(window.esPro&&esPro());
 const soyInvitante=s=>!!s&&!!s._pc&&typeof UID!=="undefined"&&!!UID&&(s._pc.owner_id===UID||(s._pc.gente||[]).some(m=>m.inv===UID&&m.uid!==s._pc.owner_id&&(m.estado==="pending"||m.estado==="active")));
@@ -272,7 +274,7 @@ function pinta(s){
   <p class="idn">${esc(x("de"))}</p>
   ${fechaMezcla()?`<p class="idn">${esc(fechaMezcla())}</p>`:""}
   ${estado&&estado.invitante?`<div class="emactbox"><button class="emact${activa&&!(prog&&prog.id===s.id&&prog.pct<100)?" on":""}" data-em="activa" role="switch" aria-checked="${activa&&!(prog&&prog.id===s.id&&prog.pct<100)}" aria-label="${esc(x(activa?"dv":"av"))}"${prog&&prog.id===s.id&&prog.pct<100?' disabled aria-busy="true"':""}><i class="empil${activa&&!(prog&&prog.id===s.id&&prog.pct<100)?" on":""}" aria-hidden="true"></i>${ic("wave")}<span>${esc(prog&&prog.id===s.id&&prog.pct<100?x(prog.fase):x(activa?"dv":"av"))}</span><em>${prog&&prog.id===s.id&&prog.pct<100?prog.pct+"%":esc(x(activa?"si":"ap"))}</em></button>${prog&&prog.id===s.id&&!prog.carga?progHtml():""}<p class="idn">${esc(x("ad"))}</p></div>`:""}
-  ${estado&&estado.puedo?`<div data-em="carga">${prog&&prog.id===s.id&&prog.carga?progHtml():""}</div><div class="row" style="align-items:center;gap:10px;padding:8px 2px">
+  ${estado&&estado.puedo?`${estado.pathBeat?`<div class="row" role="group" aria-label="${esc(x("ti"))}" style="gap:8px;padding:8px 2px 0">${[["tal","cs"],["beat","cb"]].map(([v,k])=>`<button class="pill${variante===v?" on":""}" data-em="variante" data-v="${v}" aria-pressed="${variante===v}" style="flex:1;min-height:44px;white-space:normal;text-align:center;padding-inline:8px">${esc(x(k))}</button>`).join("")}</div>`:""}<div data-em="carga">${prog&&prog.id===s.id&&prog.carga?progHtml():""}</div><div class="row" style="align-items:center;gap:10px;padding:8px 2px">
     <button class="ib" data-em="play" aria-label="${esc(x("pl"))}">${ic("play")}</button>
     <input type="range" min="0" max="1000" value="0" data-em="pos" aria-label="${esc(x("ti"))}" style="flex:1;min-width:0">
     <span class="mut" data-em="tm" dir="ltr">0:00</span></div>
@@ -297,6 +299,7 @@ function pinta(s){
  const ba=e.querySelector('[data-em="activa"]');if(ba)ba.onclick=()=>alterna(s,ba);
  const bp=e.querySelector('[data-em="play"]');if(bp){bp.onclick=()=>reproduce(s,bp,e);enlaza(s,bp,e)}
  e.querySelectorAll('[data-em="modo"]').forEach(btn=>btn.onclick=()=>cambioModo(s,bp,e,btn.dataset.m));
+ e.querySelectorAll('[data-em="variante"]').forEach(btn=>btn.onclick=()=>{if(variante===btn.dataset.v)return;variante=btn.dataset.v;pinta(s);const e2=document.getElementById("escmez"),b2=e2&&e2.querySelector('[data-em="play"]');if(au&&b2)reproduce(s,b2,e2,true,true)});
  document.body.appendChild(e);
  const foco=e.querySelector(".sheet");if(foco)foco.focus({preventScroll:true});
 }
@@ -309,11 +312,12 @@ function enlaza(s,b,e){
 }
 async function urlFresca(s){
  const est=await trae(s);if(!est.puedo||!est.path)throw 0;
- const r=await pcCli().storage.from("audios").createSignedUrl(est.path,120);
+ const ruta=variante==="beat"&&est.pathBeat?est.pathBeat:est.path;
+ const r=await pcCli().storage.from("audios").createSignedUrl(ruta,120);
  if(r.error||!r.data||!r.data.signedUrl)throw r.error||0;
- return{path:est.path,url:r.data.signedUrl};
+ return{path:ruta,url:r.data.signedUrl};
 }
-async function blobMezcla(s){
+async function blobMezcla(s,conjunto,desde,hasta){
  hayEnMezclador=false;
  const M=window.MESA;
  if(!M||!window.A||!A.mzexp)return null;
@@ -339,28 +343,28 @@ async function blobMezcla(s){
  const previo={on:M.on,sid:M.sid,bid:M.bid};
  const cambiar=!(previo.on&&String(previo.sid)===String(fuente.id))&&!(!previo.on&&actual&&String(actual.id)===String(fuente.id));
  if(cambiar){M.on=true;M.sid=fuente.id;M.bid=beat}
- const lista=()=>!!(M.ex&&M.ex.ph==="ok"&&M.ex.b&&((M._escSid===fuente.id&&(!M.bid||!beat||String(M.bid)===String(beat)))||M.key===fuente.id+"|"+beat||(previo.on&&String(previo.sid)===String(fuente.id)&&(!previo.bid||!beat||String(previo.bid)===String(beat)))));
- M._escPrep=true;
+ const lista=()=>!!(M.ex&&M.ex.ph==="ok"&&M.ex.b&&!!M.ex.conjunto===!!conjunto&&((M._escSid===fuente.id&&(!M.bid||!beat||String(M.bid)===String(beat)))||M.key===fuente.id+"|"+beat||(previo.on&&String(previo.sid)===String(fuente.id)&&(!previo.bid||!beat||String(previo.bid)===String(beat)))));
+ M._escPrep=true;M._escConjunto=!!conjunto;
  try{
   if(M.ex&&M.ex.ph==="ok"&&!lista())M.ex={ph:"",b:null};
   for(let intento=0;intento<2;intento++){
-   if(lista()){M._escSid=fuente.id;ponProg(s.id,68,"gz");return M.ex.b}
+   if(lista()){M._escSid=fuente.id;ponProg(s.id,hasta,"gz");return M.ex.b}
    if(!(M.ex&&M.ex.ph)){M._escSid=fuente.id;A.mzexp()}
-   ponProg(s.id,Math.min(68,Math.round((M.ex&&M.ex.pct||0)*.68)),"pr");
-   const desde=Date.now();
-   while(Date.now()-desde<240000){await new Promise(r=>setTimeout(r,150));
-    if(lista()){M._escSid=fuente.id;ponProg(s.id,68,"gz");return M.ex.b}
-    ponProg(s.id,Math.min(68,Math.round((M.ex&&M.ex.pct||0)*.68)),"pr");
+   ponProg(s.id,Math.min(hasta,desde+Math.round((M.ex&&M.ex.pct||0)*(hasta-desde)/100)),"pr");
+   const t0=Date.now();
+   while(Date.now()-t0<240000){await new Promise(r=>setTimeout(r,150));
+    if(lista()){M._escSid=fuente.id;ponProg(s.id,hasta,"gz");return M.ex.b}
+    ponProg(s.id,Math.min(hasta,desde+Math.round((M.ex&&M.ex.pct||0)*(hasta-desde)/100)),"pr");
     if(!M.ex||!M.ex.ph)break}
    if(M.ex&&M.ex.ph==="mix")return null;
   }
   return null;
  }finally{
-  M._escPrep=false;
+  M._escPrep=false;M._escConjunto=false;
   if(cambiar){M.on=previo.on;M.sid=previo.sid;M.bid=previo.bid}
  }
 }
-async function subeMezcla(s,path,blob){
+async function subeMezcla(s,path,blob,desde,hasta){
  const cli=pcCli();let empezada=false;
  try{
   const ses=cli&&cli.auth?await conLimite(cli.auth.getSession(),10000):null;
@@ -374,7 +378,7 @@ async function subeMezcla(s,path,blob){
    xhr.open("POST",base.replace(/\/$/,"")+"/object/audios/"+path.split("/").map(encodeURIComponent).join("/"));
    xhr.setRequestHeader("apikey",key);xhr.setRequestHeader("Authorization","Bearer "+token);xhr.setRequestHeader("x-upsert","false");
    xhr.timeout=90000;empezada=true;
-   xhr.upload.onprogress=e=>{if(e.lengthComputable&&e.total)ponProg(s.id,68+Math.round(e.loaded/e.total*22),"gz")};
+   xhr.upload.onprogress=e=>{if(e.lengthComputable&&e.total)ponProg(s.id,desde+Math.round(e.loaded/e.total*(hasta-desde)),"gz")};
    xhr.onload=()=>xhr.status>=200&&xhr.status<300?ok():no(new Error("subida"));
    xhr.onerror=()=>no(new Error("subida"));xhr.ontimeout=()=>no(new Error("limite"));
    xhr.send(fd);
@@ -384,23 +388,26 @@ async function subeMezcla(s,path,blob){
   const up=await conLimite(cli.storage.from("audios").upload(path,blob,{contentType:"audio/mpeg",upsert:false}),90000);
   if(up.error)throw up.error;
  }
- ponProg(s.id,90,"gz");
+ ponProg(s.id,hasta,"gz");
 }
 async function activaMezcla(s,b){
  if(ocupado)return;ocupado=true;ocupadoDesde=Date.now();if(b){b.disabled=true;b.setAttribute("aria-busy","true")}
  ponProg(s.id,0,"pr");
  try{
-  const blob=await blobMezcla(s);
+  const blob=await blobMezcla(s,false,0,34);
   if(!blob){ponProg(null);msgErr(x(hayEnMezclador?"er":"ha"));if(abierto===s.id)pinta(s);return}
-  if(blob.size>52428800)throw 0;
+  const blobBeat=await blobMezcla(s,true,34,68);
+  if(!blobBeat){ponProg(null);msgErr(x("er"));if(abierto===s.id)pinta(s);return}
+  if(blob.size>52428800||blobBeat.size>52428800)throw 0;
   const vieja=estado&&estado.path&&estado.path.indexOf(UID+"/")===0?estado.path:"";
-  const path=UID+"/pc-mezcla-"+s.id+"-"+Date.now()+".mp3";
+  const path=UID+"/pc-mezcla-"+s.id+"-"+Date.now()+".mp3",pathBeat=path.replace(/\.mp3$/,"-beat.mp3");
   ponProg(s.id,68,"gz");
-  await subeMezcla(s,path,blob);
+  try{await subeMezcla(s,path,blob,68,79);await subeMezcla(s,pathBeat,blobBeat,79,90)}
+  catch(err){await pcCli().storage.from("audios").remove([path,pathBeat]).catch(()=>{});throw err}
   ponProg(s.id,92,"gz");
   try{await rpc("pc_mezcla_poner",{p_id:s.id,p_path:path,p_size:blob.size})}
-  catch(err){await pcCli().storage.from("audios").remove([path]).catch(()=>{});throw err}
-  if(vieja&&vieja!==path)await pcCli().storage.from("audios").remove([vieja]).catch(()=>{});
+  catch(err){await pcCli().storage.from("audios").remove([path,pathBeat]).catch(()=>{});throw err}
+  if(vieja&&vieja!==path)await pcCli().storage.from("audios").remove([vieja,vieja.replace(/\.mp3$/,"-beat.mp3")]).catch(()=>{});
   ponProg(s.id,94,"gv");
   paraAudio();
   let est=await trae(s),fallo=false;
@@ -420,7 +427,7 @@ async function activaMezcla(s,b){
 async function desactivaMezcla(s,b){
  if(ocupado)return;ocupado=true;ocupadoDesde=Date.now();ponProg(null);if(b){b.disabled=true;b.setAttribute("aria-busy","true")}
  try{const vieja=await rpc("pc_mezcla_quitar",{p_id:s.id});
-  if(vieja&&vieja.indexOf(UID+"/")===0)await pcCli().storage.from("audios").remove([vieja]).catch(()=>{});
+  if(vieja&&vieja.indexOf(UID+"/")===0)await pcCli().storage.from("audios").remove([vieja,vieja.replace(/\.mp3$/,"-beat.mp3")]).catch(()=>{});
   paraAudio();await trae(s);msgOk(x("ed"));if(abierto===s.id)pinta(s)}
  catch(_){msgErr(x("er"))}
  finally{ocupado=false;if(b&&b.isConnected){b.disabled=false;b.removeAttribute("aria-busy")}}
@@ -431,7 +438,7 @@ async function alterna(s,b){
   if(escuchaOn(s,est))await desactivaMezcla(s,b);else await activaMezcla(s,b)}
  catch(_){msgErr(x("er"))}
 }
-async function reproduce(s,b,e,forzar){
+async function reproduce(s,b,e,forzar,quieto){
  let elPlay=null;
  try{
   if(au&&!au.paused&&!forzar){quiereSonar=false;au.pause();return}
@@ -449,7 +456,7 @@ async function reproduce(s,b,e,forzar){
     if(conCors&&(!aseguraCtx()||!engancha())){await respaldo(s,b,e,donde,sonaba||quiereSonar);return}
    }else{au.src=f.url;auPath=f.path;auHora=Date.now();enlaza(s,b,e)}
    saltaA(au,donde);
-   if(forzar&&!sonaba&&donde===0){quiereSonar=false;if(prog&&prog.carga)ponProg(null);return}
+   if(forzar&&!sonaba&&(donde===0||quieto)){quiereSonar=false;if(prog&&prog.carga)ponProg(null);return}
   }
   if(window.pause&&typeof playing!=="undefined"&&playing)pause();
   if(window.stopTake)stopTake();
