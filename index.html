@@ -11978,10 +11978,10 @@ function pcSaveLocal(s){try{const all=pcLocAll();all[s.id]={beats:s.beats||[null
 function pcDropLocal(id){try{const all=pcLocAll();delete all[id];localStorage.setItem("lyricist-pc-local",JSON.stringify(all))}catch(e){}}
 window.pcSaveLocal=pcSaveLocal;
 function pcMap(r){
-  const gente=(r._g||[]).map(m=>({uid:m.user_id,letra:m.letra,estado:m.estado,inv:m.invitado_por,acuerdo:m.acuerdo_at,si:m.si,versos:m.versos,per:m.permiso||"escribe",aviso:m.aviso_at,nota:m.nota||null,intencion:m.intencion||null,escucha:m.escucha_mezcla,p:(m.user_id===UID?Object.assign({},S.artist||{},PC._pf[UID]||{}):PC._pf[m.user_id])||{}})),yo=gente.find(m=>m.uid===UID),ot=gente.filter(m=>m.uid!==UID),other=((ot.find(m=>m.estado==="active")||ot.find(m=>m.estado==="pending")||ot[0]||{}).p)||{handle:"",name:"",photo:""};
+  const gente=(r._g||[]).map(m=>({uid:m.user_id,letra:m.letra,estado:m.estado,inv:m.invitado_por,acuerdo:m.acuerdo_at,si:m.si,versos:m.versos,per:m.permiso||"escribe",aviso:m.aviso_at,nota:m.nota||null,intencion:m.intencion||null,escucha:m.escucha_mezcla,guia:m.escucha_guiada_at,p:(m.user_id===UID?Object.assign({},S.artist||{},PC._pf[UID]||{}):PC._pf[m.user_id])||{}})),yo=gente.find(m=>m.uid===UID),ot=gente.filter(m=>m.uid!==UID),other=((ot.find(m=>m.estado==="active")||ot.find(m=>m.estado==="pending")||ot[0]||{}).p)||{handle:"",name:"",photo:""};
   const lyr=(Array.isArray(r.lyrics)&&r.lyrics.length?r.lyrics:[{id:"s1",type:"lyric",text:"",style:{font:"Sans",size:20}}]);
   const loc=pcLocal(r.id);
-  const n={id:r.id,_pc:{owner_id:r.owner_id,guest_id:r.guest_id,at:r.updated_at||null,status:r.status,publish_requested_by:r.publish_requested_by||null,published_song_id:r.published_song_id||null,last_editor:r.last_editor||null,track_path:r.track_path||null,track_name:r.track_name||null,track_mime:r.track_mime||null,track_by:r.track_by||null,mezcla_at:r.mezcla_at||null,agreement_at:yo&&yo.acuerdo||null,huella:r.huella||null,ocultas:r.ocultas||[],reparto_at:r.reparto_at||null,partes:r._r||[],gente,yo:yo?yo.letra:"",other},
+  const n={id:r.id,_pc:{owner_id:r.owner_id,guest_id:r.guest_id,at:r.updated_at||null,status:r.status,publish_requested_by:r.publish_requested_by||null,published_song_id:r.published_song_id||null,last_editor:r.last_editor||null,track_path:r.track_path||null,track_name:r.track_name||null,track_mime:r.track_mime||null,track_by:r.track_by||null,mezcla_at:r.mezcla_at||null,mezcla_by:r.mezcla_by||null,agreement_at:yo&&yo.acuerdo||null,huella:r.huella||null,ocultas:r.ocultas||[],reparto_at:r.reparto_at||null,partes:r._r||[],gente,yo:yo?yo.letra:"",other},
     title:r.title||"",color:r.color||"",folder:"",beats:Array.isArray(loc.beats)?loc.beats:[null,null,null],takes:Array.isArray(loc.takes)?loc.takes:[],
     sheets:lyr.map(sh=>({id:sh.id||uid(),type:sh.type||"lyric",text:sh.text||"",style:sh.style||{font:"Sans",size:20},fmt:sh.fmt||null,au:typeof sh.au==="string"?sh.au:"",de:sh.de||"o",ver:[]})),
     info:Object.assign({status:1},r.info||{}),updated:Date.parse(r.updated_at)||Date.now()};
@@ -11989,10 +11989,13 @@ function pcMap(r){
   const L=n.sheets.map((h,i)=>[i,h]);(r._oc||[]).forEach(o=>{const d=o.datos||{},h={id:o.hoja,type:d.type||"lyric",text:d.text||"",style:d.style||{font:"Sans",size:20},fmt:d.fmt||null,au:d.au||"",de:n._pc.yo,oc:1,_hat:o.updated_at,ver:[]};h._hb=pcStrip([h])[0];if(h.au)h._hb.au=h.au;L.push([o.pos-.5,h])});
   n.sheets=L.sort((a,b)=>a[0]-b[0]).map(x=>x[1]);return n;
 }
-const pcCOLS="id,owner_id,title,lyrics,info,color,status,publish_requested_by,published_song_id,last_editor,track_path,track_name,track_mime,track_by,mezcla_at,updated_at,huella,ocultas,reparto_at",pcRCOL="collab_id,letra,parte,si,at",pcGCOLV="collab_id,user_id,letra,estado,invitado_por,acuerdo_at,si,versos,permiso",pcGCOLN=pcGCOLV+",escucha_mezcla,aviso_at,nota,intencion",pcOCOL="collab_id,hoja,titulo,pos,datos,updated_at";
+const pcCOLS="id,owner_id,title,lyrics,info,color,status,publish_requested_by,published_song_id,last_editor,track_path,track_name,track_mime,track_by,mezcla_at,mezcla_by,updated_at,huella,ocultas,reparto_at",pcRCOL="collab_id,letra,parte,si,at",pcGCOLV="collab_id,user_id,letra,estado,invitado_por,acuerdo_at,si,versos,permiso",pcGCOLN=pcGCOLV+",escucha_mezcla,aviso_at,nota,intencion,escucha_guiada_at",pcOCOL="collab_id,hoja,titulo,pos,datos,updated_at";
+const pcGCOLM=pcGCOLV+",escucha_mezcla,aviso_at,nota,intencion";
 let pcGCol=pcGCOLN,pcGColT=0;
-const pcFaltaCol=e=>/aviso_at|intencion|nota|escucha_mezcla|schema cache|column/i.test(String((e&&e.message)||e||""));
-async function pcTraeG(c,cid){if(pcGCol===pcGCOLV&&Date.now()-pcGColT>60000)pcGCol=pcGCOLN;const q=()=>{let x=c.from("private_collab_miembros").select(pcGCol).order("created_at",{ascending:true});if(cid)x=x.eq("collab_id",cid);return x};let r=await q();if(r.error&&pcGCol!==pcGCOLV&&pcFaltaCol(r.error)){pcGCol=pcGCOLV;pcGColT=Date.now();r=await q()}return r}
+const pcFaltaCol=e=>/aviso_at|intencion|nota|escucha_mezcla|escucha_guiada_at|schema cache|column/i.test(String((e&&e.message)||e||""));
+async function pcTraeG(c,cid){if(pcGCol!==pcGCOLN&&Date.now()-pcGColT>60000)pcGCol=pcGCOLN;const q=()=>{let x=c.from("private_collab_miembros").select(pcGCol).order("created_at",{ascending:true});if(cid)x=x.eq("collab_id",cid);return x};let r=await q();
+ if(r.error&&pcGCol===pcGCOLN&&pcFaltaCol(r.error)){pcGCol=pcGCOLM;pcGColT=Date.now();r=await q()}
+ if(r.error&&pcGCol===pcGCOLM&&pcFaltaCol(r.error)){pcGCol=pcGCOLV;pcGColT=Date.now();r=await q()}return r}
 const pcEst=v=>JSON.stringify(v===undefined?null:v,(k,x)=>x&&typeof x==="object"&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,q)=>(o[q]=x[q],o),{}):x);
 const pcDoc=s=>JSON.parse(JSON.stringify({title:(s.title||"").slice(0,120),lyrics:pcAu(s),info:s.info||{},color:s.color||null}));
 const pcSuciaL=s=>!!s._b&&pcEst(pcDoc(s))!==pcEst(s._b),pcOcS=s=>s.sheets.filter(h=>h.oc&&pcEst(pcUna(s,h))!==pcEst(h._hb)),pcSucia=s=>pcSuciaL(s)||pcOcS(s).length>0;
@@ -12037,7 +12040,7 @@ window.pcPinta=pcPinta;function pcPinta(s,act,otra){
   const n=document.querySelector(".shp .sn small");if(n)n.textContent="/"+s.sheets.length;
 }
 function pcErr(e){if(window.lyricQuota&&lyricQuota.is(e)){lyricQuota.hit(false);return t("quotaFull")}const m=String((e&&e.message)||e||"");if(m.includes("pc_need_public")&&window.pvNeed)return pvNeed();const map={pc_permiso_mal:"errGen",pc_permiso:"errPerm",pc_listener:"errListener",pc_blocked:"errBlocked",pc_bad_guest:"errArtist",pc_not_guest:"errArtist",pc_too_many:"errMany",pc_too_big:"errBig",pc_dup:"errDup",pc_no_lyrics:"errEmpty",pc_not_found:"gone",pc_agree_required:"agreeNeed",pc_bad_track:"trackFail",pc_not_party:"gone",pc_not_active:"gone",pc_not_pending:"gone",pc_no_request:"gone",pc_not_published:"gone",pc_already_requested:"gone",pc_reparto_cambio:"errRep",pc_reparto_mal:"errRepM",pc_cambio:"errCambio",pc_lleno:"errLleno",pc_dijo_no:"errNo",pc_solo:"errSolo",pc_hoja_unica:"hojaUna",pc_gone:"gone",pc_reaviso_pronto:"reavPronto",pc_nota_mal:"notaMal",pc_intencion_mal:"notaMal"};for(const k in map)if(m.includes(k))return pct(map[k]);return pct("errGen")}
-const PCAV=/^pc_(invitar|sumar|reavisar|permiso_poner|respond|end|quitar|propose_publish|approve_publish|reject_publish|unpublish|reparto|reparto_si|comentar|proponer|idea_decidir|idea_votar|encargar|encargo_hecho)$/;
+const PCAV=/^pc_(invitar|sumar|reavisar|permiso_poner|respond|end|quitar|propose_publish|approve_publish|reject_publish|unpublish|reparto|reparto_si|comentar|comentar_en|guia_respuesta|propuesta_poner|propuesta_quitar|proponer|idea_decidir|idea_votar|encargar|encargo_hecho)$/;
 async function pcRpc(name,args){const c=pcCli();if(!c)throw new Error("pc_gone");const r=await c.rpc(name,args||{});if(r.error)throw r.error;if(PCAV.test(name))try{window.pushPing&&pushPing(null,"pc")}catch(e){}return r.data}
 const pcFaltaFn=e=>!!e&&(e.code==="PGRST202"||/p_nota|p_intencion|pc_reavisar|schema cache|could not find the function|function .* does not exist/i.test(String(e.message||e||"")));
 async function pcRpcNota(name,args,argsViejos){try{return{data:await pcRpc(name,args),viejo:false}}catch(e){if(!pcFaltaFn(e))throw e;return{data:await pcRpc(name,argsViejos),viejo:true}}}
@@ -12084,9 +12087,9 @@ function pcPlayerPaint(){
     box.classList.toggle("on",!!(on&&!pcAudio.paused));
   });
 }
-const pcTrackBtn=(id,path,name,enabled)=>path?`<div class="pcplayer" data-pcplayer="${id}">
+const pcTrackBtn=(id,path,name,enabled,comenta)=>path?`<div class="pcplayer" data-pcplayer="${id}">
   <button class="ib xplay" data-a="pcxtrack" data-id="${id}" data-path="${esc(path)}" aria-label="${pct("trackPlay")}"${enabled?"":" disabled"}>${ic("play")}</button>
-  <span class="sm1"><b>${esc(name||pct("trackT"))}</b><span class="mut">${pct("trackT")}</span></span></div>`:"";
+  <span class="sm1"><b>${esc(name||pct("trackT"))}</b><span class="mut">${pct("trackT")}</span></span>${comenta&&enabled?`<button class="pill sm pccomaq" data-a="pcxcomentar" data-id="${id}" data-path="${esc(path)}">${ic("coment")}${window.comTx?esc(comTx("aqui")):""}</button>`:""}</div>`:"";
 let pcAudio=null,pcAudioId=null,pcAudioUrl=null,pcAudioPath=null,pcFadeT=0;
 function pcFadeStop(reset){
   if(!pcAudio)return;
@@ -12125,6 +12128,15 @@ async function pcPlayTrack(btn,id,path){
     await a.play();pcPlayerPaint();
   }catch(e){if(btn)btn.disabled=false;msgErr(pct("trackFail"))}
 }
+window.pcAudioDe=()=>pcAudio?{id:pcAudioId,path:pcAudioPath,t:pcAudio.currentTime||0,sonando:!pcAudio.paused}:null;
+window.pcSaltaPista=async(id,path,seg)=>{
+  const a=await pcEnsure(id,path);
+  const salta=()=>{try{a.currentTime=Math.max(0,Math.min(seg||0,a.duration||seg||0))}catch(e){}};
+  if(a.readyState>=1)salta();else await new Promise(r=>{a.addEventListener("loadedmetadata",()=>{salta();r()},{once:true});setTimeout(r,4000)});
+  pcFadeT++;a.volume=1;
+  try{if(typeof playing!=="undefined"&&playing&&typeof pause==="function")pause()}catch(e){}
+  await a.play();pcPlayerPaint();return a;
+};
 async function pcShareTrack(collabId,libId){
   const l=(S.lib||[]).find(x=>x.id===libId);if(!l)throw new Error("pc_bad_track");
   const ab=await aget(libId);if(!ab)throw new Error("pc_bad_track");
@@ -12319,7 +12331,7 @@ function pcTrackSec(s){
   const canUp=pcEsc(s)&&(own||st==="active");
   const lib=(S.lib||[]).filter(l=>l&&l.id&&!l.video);
   const opts=lib.map(l=>`<option value="${esc(l.id)}">${esc(l.name||"Beat")}</option>`).join("");
-  const puedeQ=own||s._pc.track_by===UID,cur=s._pc.track_path?`<div class="row pcrow2">${pcTrackBtn(s.id,s._pc.track_path,s._pc.track_name,agreed)}${pcEsc(s)||puedeQ?`<button class="pill sm" data-a="pcxtrackdl" data-id="${s.id}" data-path="${esc(s._pc.track_path)}" data-name="${esc(s._pc.track_name||"audio")}"${agreed?"":" disabled"}>${ic("down")}${pct("trackDownload")}</button>`:""}${canUp&&puedeQ?`<button class="pill sm" data-a="pcxtrackrm" data-id="${s.id}">${pct("trackRemove")}</button>`:""}</div>`:`<p class="mut pcnote">${pct("trackNone")}</p>`;
+  const puedeQ=own||s._pc.track_by===UID,cur=s._pc.track_path?`<div class="row pcrow2">${pcTrackBtn(s.id,s._pc.track_path,s._pc.track_name,agreed,s._pc.status==="active"&&pcCom(s))}${pcEsc(s)||puedeQ?`<button class="pill sm" data-a="pcxtrackdl" data-id="${s.id}" data-path="${esc(s._pc.track_path)}" data-name="${esc(s._pc.track_name||"audio")}"${agreed?"":" disabled"}>${ic("down")}${pct("trackDownload")}</button>`:""}${canUp&&puedeQ?`<button class="pill sm" data-a="pcxtrackrm" data-id="${s.id}">${pct("trackRemove")}</button>`:""}</div>`:`<p class="mut pcnote">${pct("trackNone")}</p>`;
   const up=canUp&&lib.length?`<label class="fl">${pct("trackPick")}<select id="pctracksel-${s.id}">${opts}</select></label><div class="row pcrow2"><button class="pill" data-a="pcxtrackshare" data-id="${s.id}">${ic("send")}${s._pc.track_path?pct("trackChange"):pct("trackShare")}</button></div>`:"";
   const yoPen=!own&&(s._pc.gente||[]).some(m=>m.uid===UID&&m.estado==="pending");
   const nec=pcNecesita(s._pc.track_path,s._pc.mezcla_at),agree=!own&&nec?(!s._pc.agreement_at?pcAgreeHTML(s.id,null,pcQue(s._pc.track_path,s._pc.mezcla_at)):`<p class="mut pcnote pcagree-done">${pct("agreeDone")} · ${esc(new Date(s._pc.agreement_at).toLocaleDateString())}</p>`):"";
@@ -12350,7 +12362,7 @@ window.pcCard=()=>{
     else if(s._pc.published_song_id)chip=`<span class="pcchip on">${pct("published")}</span>`;
     else if(s._pc.publish_requested_by&&(pcG(s,"active").find(m=>m.uid===UID)||{}).si!==s._pc.huella)chip=`<span class="pcchip warn">${pct("siYo")}</span>`;
     else chip=`<span class="pcchip">${pct("priv")}</span>`;
-    const trackB=pcTrackBtn(s.id,s._pc.track_path,s._pc.track_name,own||!!s._pc.agreement_at);
+    const trackB=pcTrackBtn(s.id,s._pc.track_path,s._pc.track_name,own||!!s._pc.agreement_at,s._pc.status==="active"&&pcCom(s));
     const acts=trackB+(st==="pending"?`<button class="pill sm" data-a="pcxend" data-id="${s.id}">${pct("cancelInv")}</button>`:"");
     const nec=pcNecesita(s._pc.track_path,s._pc.mezcla_at);
     const espera=g==="espera"?`<span class="pcespera">${pendDe(s).map(m=>`<span class="pcesperarow"><span class="sm1"><b dir="auto">${esc(pcNm(m.p))}</b><small>${esc(pct(nec?(m.acuerdo?"faltaAceptar":"faltaFirmar"):"faltaSoloAceptar"))}</small></span>${pcPasosH(!!m.acuerdo,nec)}${pcReavH(s,m)}</span>`).join("")}</span>`:"";
@@ -12518,6 +12530,7 @@ Object.assign(A,{
     try{await PC.load(true);pcAvisosYa();if(V.modal==="pcx"&&!(PC.inv||[]).length){V.modal=null;modal();render()}else if(V.modal==="pcx")modal();else render()}catch(e){msgErr(pcErr(e))}
   },
   pcxtrack:(id,v,el)=>{const b=el||document.querySelector(`[data-a="pcxtrack"][data-id="${id}"]`);if(b&&!b.disabled)pcPlayTrack(b,id,b.dataset.path)},
+  pcxcomentar:(id,v,el)=>{if(window.pcComentarAqui)pcComentarAqui(id,"pista",null,pcAudio&&pcAudioId===id?pcAudio.currentTime||0:0)},
   pcxtrackshare:async id=>{
     const sel=document.getElementById("pctracksel-"+id);if(!sel||!sel.value)return;
     const row=PC.get(id),lib=(S.lib||[]).find(l=>l.id===sel.value);
@@ -12612,7 +12625,7 @@ async function pcNotice(n){
   await PC.load(true);pcAvisosYa();
   if(n.kind==="pc_invite"){if(!(PC.inv||[]).some(i=>i.id===n.ref_id)){msg(pct("gone"));if(V.name==="web"||V.name==="artist")render();return}V.pcx={mode:"invites"};V.modal="pcx";modal();return}
   const s=n.ref_id&&PC.get(n.ref_id);
-  if(s&&/^pc_(accept|perm|publish|published|comment|call|left|preject|split|split_ok|split_no|idea|idea_ok|idea_no|voto|voto_si|voto_no|task|task_ok)$/.test(n.kind)){openSong(s.id);if(/idea|voto|task/.test(n.kind)&&window.ideaAviso)ideaAviso(s,n.kind);if(/split/.test(n.kind)){V.prs=true;V.pn="info";render();setTimeout(()=>{const x=document.querySelector(".prs");x&&x.scrollIntoView({block:"center"})},350)}if(n.kind==="pc_comment"&&window.comMira)comMira(s,"").then(()=>{if(song()===s&&!V.modal)A.comlist()});return}
+  if(s&&/^pc_(accept|perm|publish|published|comment|call|left|preject|split|split_ok|split_no|idea|idea_ok|idea_no|voto|voto_si|voto_no|task|task_ok|propuesta)$/.test(n.kind)){openSong(s.id);if(/idea|voto|task/.test(n.kind)&&window.ideaAviso)ideaAviso(s,n.kind);if(/split/.test(n.kind)){V.prs=true;V.pn="info";render();setTimeout(()=>{const x=document.querySelector(".prs");x&&x.scrollIntoView({block:"center"})},350)}if(n.kind==="pc_comment"&&window.comMira)comMira(s,"").then(()=>{if(song()===s&&!V.modal)A.comlist()});if(n.kind==="pc_propuesta"&&window.pcAbrePropuestas)setTimeout(()=>{if(song()===s&&!V.modal)pcAbrePropuestas(s.id)},350);return}
   V.name="web";V.menu=false;render();scrollTo(0,0);
 }
 try{
