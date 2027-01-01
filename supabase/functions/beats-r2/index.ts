@@ -280,10 +280,20 @@ async function canReadSong(uid: string | null, path: string): Promise<boolean> {
   return !(uid && (await blocked(a.user_id, uid)));
 }
 
-async function miembro(collabId: string, uid: string): Promise<{ estado: string; acuerdo_at: string | null } | null> {
+async function miembro(collabId: string, uid: string): Promise<{ estado: string; acuerdo_at: string | null; permiso: string } | null> {
   const { data } = await admin.from("private_collab_miembros")
-    .select("estado,acuerdo_at").eq("collab_id", collabId).eq("user_id", uid).maybeSingle();
+    .select("estado,acuerdo_at,permiso").eq("collab_id", collabId).eq("user_id", uid).maybeSingle();
   return data ?? null;
+}
+
+async function pcEnUso(path: string): Promise<boolean> {
+  const base = path.endsWith(".play.mp3") ? path.slice(0, -9) : path;
+  const mezcla = base.replace(/-beat\.mp3$/, ".mp3");
+  const [t, m] = await Promise.all([
+    admin.from("private_collabs").select("id").eq("track_path", base).limit(1),
+    admin.from("private_collabs").select("id").eq("mezcla_path", mezcla).limit(1),
+  ]);
+  return !!t.error || !!m.error || !!t.data?.length || !!m.data?.length;
 }
 
 async function canReadVenta(uid: string, path: string): Promise<boolean> {
@@ -317,27 +327,34 @@ async function ventaEnUso(area: string, path: string): Promise<boolean> {
 
 async function canRead(uid: string | null, area: string, path: string): Promise<boolean> {
   const base = path.endsWith(".play.mp3") ? path.slice(0, -9) : path;
-  if (uid && base.startsWith(uid + "/")) return true;
-  if (area === "venta") return !!uid && canReadVenta(uid, path);
-  if (area === "prueba") return !!uid && canReadPrueba(uid, path);
   if (area === "library") {
     if (!uid) return false;
     if (base.split("/")[1]?.startsWith("pc-mezcla-")) {
       const { data, error } = await admin.rpc("pc_puede_escuchar_mezcla_uid", { p_uid: uid, p_path: base });
       return !error && data === true;
     }
-    const { data } = await admin.from("private_collabs")
-      .select("id,owner_id,status")
+    const { data, error } = await admin.from("private_collabs")
+      .select("id,owner_id,status,track_by")
       .eq("track_path", base)
-      .in("status", ["pending", "active"])
-      .limit(1);
-    if (!data || !data.length) return false;
-    const c = data[0];
-    if (uid === c.owner_id) return true;
-    const m = await miembro(c.id, uid);
-    if (!m || !["pending", "active"].includes(m.estado) || !m.acuerdo_at) return false;
-    return !(await blocked(c.owner_id, uid));
+      .limit(5);
+    if (error) return false;
+    if (data && data.length) {
+      for (const c of data) {
+        if (!["pending", "active"].includes(c.status)) continue;
+        if (uid === c.owner_id) return true;
+        const m = await miembro(c.id, uid);
+        if (!m || !["pending", "active"].includes(m.estado) || !m.acuerdo_at) continue;
+        if (await blocked(c.owner_id, uid)) continue;
+        if (c.track_by && (await blocked(c.track_by, uid))) continue;
+        return true;
+      }
+      return false;
+    }
+    return base.startsWith(uid + "/");
   }
+  if (uid && base.startsWith(uid + "/")) return true;
+  if (area === "venta") return !!uid && canReadVenta(uid, path);
+  if (area === "prueba") return !!uid && canReadPrueba(uid, path);
   if (area === "published") {
     if (base.split("/")[1]?.startsWith("song-")) return canReadSong(uid, base);
     const { data } = await admin.from("beats").select("user_id,status").eq("path", base).limit(5);
@@ -538,7 +555,8 @@ async function handle(req: Request): Promise<Response> {
     const { data: c } = await admin.from("private_collabs")
       .select("owner_id,guest_id,status,track_path").eq("id", collabId).maybeSingle();
     if (!c) return json({ error: "forbidden" }, 403);
-    if (uid !== c.owner_id && (await miembro(collabId, uid))?.estado !== "active") return json({ error: "forbidden" }, 403);
+    const yo = uid === c.owner_id ? null : await miembro(collabId, uid);
+    if (uid !== c.owner_id && (yo?.estado !== "active" || yo?.permiso !== "escribe")) return json({ error: "forbidden" }, 403);
     if (c.status !== "pending" && c.status !== "active") return json({ error: "not_active" }, 409);
     if (uid !== c.owner_id && c.status !== "active") return json({ error: "not_active" }, 409);
     if (uid !== c.owner_id && (await blocked(c.owner_id, uid))) return json({ error: "blocked" }, 403);
@@ -625,8 +643,9 @@ async function handle(req: Request): Promise<Response> {
       track_path: slot, track_name: name, track_mime: mime,
       track_size: tempSize, track_by: uid,
     };
-    const { error } = await admin.from("private_collabs").update(upd).eq("id", collabId);
-    if (error) {
+    const { data: filas, error } = await admin.from("private_collabs").update(upd)
+      .eq("id", collabId).in("status", ["pending", "active"]).select("id");
+    if (error || !filas?.length) {
       await undoCopy();
       return json({ error: "db" }, 502);
     }
@@ -661,19 +680,15 @@ async function handle(req: Request): Promise<Response> {
     }
     const { data } = await admin.from("private_collabs")
       .select("owner_id,guest_id,track_path").eq("id", collabId).maybeSingle();
-    if (!data || (uid !== data.owner_id && !["active", "left"].includes((await miembro(collabId, uid))?.estado ?? ""))) {
+    const yo = data && uid !== data.owner_id ? await miembro(collabId, uid) : null;
+    if (!data || (uid !== data.owner_id && (yo?.estado !== "active" || yo?.permiso !== "escribe"))) {
       return json({ error: "forbidden" }, 403);
     }
     if (!pcPathAllowed(prev, collabId, data.owner_id, data.guest_id, uid)) {
       return json({ error: "forbidden" }, 403);
     }
-    const { data: inUse } = await admin.from("private_collabs").select("id")
-      .eq("track_path", prev).limit(1);
-    if (inUse && inUse.length) {
-      return json(
-        { error: inUse[0].id === collabId ? "still_current" : "in_use" },
-        409,
-      );
+    if (await pcEnUso(prev)) {
+      return json({ error: prev === data.track_path ? "still_current" : "in_use" }, 409);
     }
     const mainOk = await r2Delete(`library/${prev}`);
     const playOk = await r2Delete(`library/${prev}.play.mp3`);
@@ -692,6 +707,7 @@ async function handle(req: Request): Promise<Response> {
 
   if (action === "sign-put") {
     if (!path.startsWith(uid + "/")) return json({ error: "forbidden" }, 403);
+    if (area === "library" && (await pcEnUso(path))) return json({ error: "in_use" }, 409);
     const size = Number(body.size ?? 0);
     const contentType = String(body.contentType ?? "application/octet-stream").slice(0, 80);
     if (!Number.isFinite(size) || size <= 0 || size > MAX_BYTES) return json({ error: "too_big" }, 413);
@@ -747,11 +763,7 @@ async function handle(req: Request): Promise<Response> {
   if (action === "delete") {
     if (!path.startsWith(uid + "/")) return json({ error: "forbidden" }, 403);
     const base = path.endsWith(".play.mp3") ? path.slice(0, -9) : path;
-    if (area === "library" && base.split("/")[1]?.startsWith("pc-")) {
-      const { data: inUse } = await admin.from("private_collabs").select("id")
-        .eq("track_path", base).limit(1);
-      if (inUse && inUse.length) return json({ error: "in_use" }, 409);
-    }
+    if (area === "library" && (await pcEnUso(base))) return json({ error: "in_use" }, 409);
     if ((area === "venta" || area === "prueba") && (await ventaEnUso(area, base))) return json({ error: "in_use" }, 409);
     const mainOk = await r2Delete(`${area}/${base}`);
     const playOk = await r2Delete(`${area}/${base}.play.mp3`);
