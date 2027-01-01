@@ -11783,6 +11783,8 @@ decline:["Rechazar","Decline","拒绝","رفض","Tolak","Refuser","Rifiuta"],
 accepted:["Ya estás en la canción. La tienes en tu Biblioteca.", "You're in the song now. It's in your Library.", "你已加入这首歌。它在你的资料库里。", "أنت الآن في الأغنية. تجدها في مكتبتك.", "Kamu sudah masuk ke lagu ini. Ada di Perpustakaanmu.", "Tu es dans la chanson. Elle est dans ta Bibliothèque.","Sei nella canzone. La trovi nella tua Libreria."],
 declined:["Invitación rechazada","Invitation declined","已拒绝邀请","رُفضت الدعوة","Undangan ditolak","Invitation refusée","Invito rifiutato"],
 sharedT:["Colaboraciones privadas","Private collaborations","私密合作","التعاونات الخاصة","Kolaborasi pribadi","Collaborations privées","Collaborazioni private"],
+fold:["Encoger","Collapse","收起","طيّ","Ciutkan","Replier","Chiudi"],
+openSong:["Abrir canción","Open song","打开歌曲","فتح الأغنية","Buka lagu","Ouvrir la chanson","Apri la canzone"],
 with:["con","with","与","مع","dengan","avec","con"],
 priv:["Privada","Private","私密","خاصة","Pribadi","Privée","Privata"],
 onlyYou:["Solo entre tú y","Just between you and","仅限你与","بينك وبين","Hanya antara kamu dan","Entre toi et","Solo tra te e"],
@@ -12076,7 +12078,41 @@ async function pcRespond(id,accept){
   }
   pcRespEnCurso.delete(id);return true;
 }
-const pcInvRow=i=>{const nec=pcNecesita(i.track_path,i.hay_mezcla),inte=pcIntOk(i.intencion);return `<div class="pcrow pcinv" data-pcinv="${i.id}"><span class="pcav">${avIn(pcOkPh(i.owner_photo)?i.owner_photo:"",i.owner_name||i.owner_handle,ic("user"))}</span><span class="sm1"><b>${esc(i.title||t("untitled"))}</b><span class="mut">&lrm;@${esc(i.owner_handle)} ${pct("invFrom")}</span><span class="pcpq">${pct("pt_"+(i.permiso||"escribe"))}</span><span class="mut">${pct("pd_"+(i.permiso||"escribe"))}</span>${inte?`<span class="pcint">${esc(pct("int_"+inte))}</span><span class="mut">${esc(pct("intd_"+inte))}</span>`:""}${i.nota?`<span class="pcnota"><small>${pct("notaInv")}</small><span dir="auto">${esc(i.nota)}</span></span>`:""}${i.gente&&i.gente.length?`<span class="mut">${pct("with")} ${esc(pcLista(i.gente.map(x=>"@"+x)))}</span>`:""}<span class="mut">${pct("privSinDesc")}</span></span>${pcTrackBtn(i.id,i.track_path,i.track_name,!!i.agreement_at)}${nec?pcAgreeHTML(i.id,i.agreement_at,pcQue(i.track_path,i.hay_mezcla)):""}${pcInvActs(i.id,!!i.agreement_at,nec)}</div>`};
+const PCFOLD=new Set();
+function pcFoldSet(item,open){
+  const body=item.querySelector(".pcfold"),head=item.querySelector(".pchead");
+  if(!body)return;
+  item.classList.toggle("open",open);
+  if(head)head.setAttribute("aria-expanded",String(open));
+  const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduce||!body.animate){if(body._an)body._an.cancel();body._an=null;body.style.height="";body.style.overflow="";body.hidden=!open;return}
+  const from=body.hidden?0:body.getBoundingClientRect().height;
+  if(body._an)body._an.cancel();
+  body.hidden=false;body.style.height=from+"px";body.style.overflow="hidden";
+  const to=open?body.scrollHeight:0;
+  const an=body.animate([{height:from+"px",opacity:open?.3:1},{height:to+"px",opacity:open?1:.3}],{duration:380,easing:"cubic-bezier(.22,.61,.36,1)",fill:"forwards"});
+  body._an=an;
+  an.onfinish=()=>{if(body._an!==an)return;body._an=null;body.hidden=!open;body.style.height="";body.style.overflow="";an.cancel()};
+}
+const pcFoldToggle=(id,el)=>{
+  const item=el&&el.closest?el.closest("[data-pcitem]"):null;
+  if(!item)return;
+  const open=!item.classList.contains("open");
+  if(open){document.querySelectorAll(".pccard .pcitem.open").forEach(x=>{if(x!==item){PCFOLD.delete(x.dataset.pcitem);pcFoldSet(x,false)}});PCFOLD.add(id)}
+  else PCFOLD.delete(id);
+  pcFoldSet(item,open);
+  if(!open&&el.classList.contains("pcfoldb")){const h=item.querySelector(".pchead");if(h)h.focus({preventScroll:true})}
+};
+const pcFoldBtn=id=>`<button type="button" class="pill pcfoldb" data-a="pcxfold" data-id="${id}">${ic("next")}<span>${pct("fold")}</span></button>`;
+const pcItem=(id,cab,cuerpo,extra="")=>{const op=PCFOLD.has(id);return `<div class="pcitem${op?" open":""}" data-pcitem="${id}"${extra}><button type="button" class="pchead" data-a="pcxfold" data-id="${id}" aria-expanded="${op}" aria-controls="pcfold-${id}">${cab}<span class="pcch" aria-hidden="true">${ic("next")}</span></button><div class="pcfold" id="pcfold-${id}" role="region"${op?"":" hidden"}><div class="pcfoldin">${cuerpo}${pcFoldBtn(id)}</div></div></div>`};
+const pcInvRow=(i,lista)=>{const nec=pcNecesita(i.track_path,i.hay_mezcla),inte=pcIntOk(i.intencion),perm=i.permiso||"escribe";
+  const meta=`<span class="pcpq">${pct("pt_"+perm)}</span><span class="mut">${pct("pd_"+perm)}</span>${inte?`<span class="pcint">${esc(pct("int_"+inte))}</span><span class="mut">${esc(pct("intd_"+inte))}</span>`:""}${i.nota?`<span class="pcnota"><small>${pct("notaInv")}</small><span dir="auto">${esc(i.nota)}</span></span>`:""}${i.gente&&i.gente.length?`<span class="mut">${pct("with")} ${esc(pcLista(i.gente.map(x=>"@"+x)))}</span>`:""}<span class="mut">${pct("privSinDesc")}</span>`;
+  const resto=`${pcTrackBtn(i.id,i.track_path,i.track_name,!!i.agreement_at)}${nec?pcAgreeHTML(i.id,i.agreement_at,pcQue(i.track_path,i.hay_mezcla)):""}${pcInvActs(i.id,!!i.agreement_at,nec)}`;
+  if(!lista)return `<div class="pcrow pcinv" data-pcinv="${i.id}"><span class="pcav">${avIn(pcOkPh(i.owner_photo)?i.owner_photo:"",i.owner_name||i.owner_handle,ic("user"))}</span><span class="sm1"><b>${esc(i.title||t("untitled"))}</b><span class="mut">&lrm;@${esc(i.owner_handle)} ${pct("invFrom")}</span>${meta}</span>${resto}</div>`;
+  const cab=`<span class="pcav">${avIn(pcOkPh(i.owner_photo)?i.owner_photo:"",i.owner_name||i.owner_handle,ic("user"))}</span><span class="sm1"><b dir="auto">${esc(i.title||t("untitled"))}</b><span class="mut">&lrm;@${esc(i.owner_handle)} · ${pct("pt_"+perm)}</span></span>`;
+  const cuerpo=`<div class="pcfoldmeta"><b dir="auto">${esc(i.title||t("untitled"))}</b><span class="mut">&lrm;@${esc(i.owner_handle)} ${pct("invFrom")}</span>${meta}</div><div class="pcrow pcinv pcfoldrow" data-pcinv="${i.id}">${resto}</div>`;
+  return pcItem(i.id,cab,cuerpo);
+};
 const pcFmt=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
 const pcPosAll=()=>{try{return JSON.parse(localStorage.getItem("lyricist-pcpos")||"{}")}catch(e){return{}}};
 function pcPosSave(){try{if(!pcAudioId||!pcAudio)return;const a=pcPosAll();const t=pcAudio.currentTime||0;if(t>1)a[pcAudioId]={t:Math.round(t*10)/10,path:pcAudioPath};else delete a[pcAudioId];localStorage.setItem("lyricist-pcpos",JSON.stringify(a))}catch(e){}}
@@ -12397,9 +12433,11 @@ window.pcCard=()=>{
     const acts=trackB+(st==="pending"?`<button class="pill sm" data-a="pcxend" data-id="${s.id}">${pct("cancelInv")}</button>`:"");
     const nec=pcNecesita(s._pc.track_path,s._pc.mezcla_at);
     const espera=g==="espera"?`<span class="pcespera">${pendDe(s).map(m=>`<span class="pcesperarow"><span class="sm1"><b dir="auto">${esc(pcNm(m.p))}</b><small>${esc(pct(nec?(m.acuerdo?"faltaAceptar":"faltaFirmar"):"faltaSoloAceptar"))}</small></span>${pcPasosH(!!m.acuerdo,nec)}${pcReavH(s,m)}</span>`).join("")}</span>`:"";
-    return `<div class="pcrow"><button class="pcmain" data-a="pcxopen" data-id="${s.id}"><span class="pcav">${avIn(pcOkPh(o.photo)?o.photo:"",o.name||o.handle,ic("user"))}</span><span class="sm1"><b>${esc(s.title||t("untitled"))}</b><span class="mut">${own&&st==="pending"?pct("invTo"):pct("with")} ${esc(pcNoms(s))}</span>${mo?`<span class="pcmotivo">${esc(mo)}</span>`:""}</span></button>${chip}${acts}${espera}</div>`;
+    const cab=`<span class="pcav">${avIn(pcOkPh(o.photo)?o.photo:"",o.name||o.handle,ic("user"))}</span><span class="sm1"><b dir="auto">${esc(s.title||t("untitled"))}</b><span class="mut">${own&&st==="pending"?pct("invTo"):pct("with")} ${esc(pcNoms(s))}</span>${mo?`<span class="pcmotivo">${esc(mo)}</span>`:""}</span>${chip}`;
+    const cuerpo=`<div class="pcfoldmeta"><b dir="auto">${esc(s.title||t("untitled"))}</b><span class="mut">${own&&st==="pending"?pct("invTo"):pct("with")} ${esc(pcNoms(s))}</span>${mo?`<span class="pcmotivo">${esc(mo)}</span>`:""}</div><div class="row pcrow2 pcfoldacts"><button type="button" class="pill pri2" data-a="pcxopen" data-id="${s.id}">${ic("next")}${pct("openSong")}</button>${chip}</div>${acts?`<div class="pcfoldacts">${acts}</div>`:""}${espera}`;
+    return pcItem(s.id,cab,cuerpo);
   };
-  const grupos=[["inv",pct("grpInv"),inv.map(pcInvRow).join(""),inv.length]];
+  const grupos=[["inv",pct("grpInv"),inv.map(i=>pcInvRow(i,true)).join(""),inv.length]];
   for(const g of["nuevo","espera","marcha"]){const L=rows.filter(s=>grupo(s)===g);grupos.push([g,pct(g==="nuevo"?"grpNuevo":g==="espera"?"grpEspera":"grpMarcha"),L.map(s=>fila(s,g)).join(""),L.length])}
   const n=inv.length+rows.length;if(!n&&LST())return"";window.__pcStats={inv:inv.length,rows:rows.length,pending:rows.filter(x=>x._pc.status==="pending").length,active:rows.filter(x=>x._pc.status==="active").length};
   const cuerpo=grupos.filter(x=>x[3]).map(x=>`<section class="pcgrupo" data-pcgrupo="${x[0]}"><h4 class="pcgrupot"><span>${esc(x[1])}</span><span class="pcnt">${x[3]}</span></h4>${x[2]}</section>`).join("");
@@ -12520,6 +12558,7 @@ async function pcAfter(id,openIt){
   render();
 }
 Object.assign(A,{
+  pcxfold:(id,v,el)=>pcFoldToggle(id,el),
   pcxinv:id=>{V.pcx={mode:"invite",songId:id,cid:PC.get(id)?id:null,q:"",res:[],sel:[],intencion:null,nota:"",pendTrack:null};pcInviteOv()},
   pcxinvperfil:(id,v,el)=>{const sid=(V.name==="song"&&V.id)||((S.songs||[]).find(q=>!q._pc)||{}).id;if(!sid){msgErr(pct("invNote"));return}const d=(el&&el.dataset)||{};V.pcx={mode:"invite",songId:sid,cid:PC.get(sid)?sid:null,q:"",res:[],sel:[{user_id:id,handle:d.h||"",name:d.n||"",account_type:d.t||null,per:d.t==="listener"?"comenta":"escribe"}],intencion:null,nota:"",pendTrack:null};pcInviteOv()},
   pcxpick:id=>{const X=V.pcx;if(!X||!X.sel||X.env)return;const i=X.sel.findIndex(p=>p.user_id===id);if(i>=0)X.sel.splice(i,1);else{const p=(X.res||[]).find(p=>p.user_id===id);if(p&&X.sel.length<19)X.sel.push(Object.assign({},p,{per:p.account_type==="listener"?"comenta":"escribe"}))}const r=document.querySelector("#pcres"),y=r?r.scrollTop:0;pcPaint();if(r)r.scrollTop=y},
