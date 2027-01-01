@@ -577,7 +577,7 @@ if(window.A){A.escmez=id=>abre(id);
   }catch(_){}
   return r;
  }}
- const claveGente2=c=>(c._pc.gente||[]).filter(m=>m.uid!==UID&&(m.estado==="pending"||m.estado==="active")).map(m=>m.uid).sort().join(",");
+ const claveGente2=c=>(c._pc.gente||[]).filter(m=>m.uid!==UID).map(m=>m.uid).sort().join(",");
  const originalDe=c=>{
   if(!c||typeof S==="undefined"||!Array.isArray(S.songs))return null;
   const origen=c.info&&c.info.origen;
@@ -597,10 +597,10 @@ if(window.A){A.escmez=id=>abre(id);
    let despues=typeof PC!=="undefined"&&PC.get(id);
    if(despues&&viva(despues)&&dentro(despues)&&typeof PC!=="undefined"&&PC.load){await PC.load(true);despues=PC.get(id)}
    const fuera=!despues||!viva(despues)||!dentro(despues);
-   if(!fuera)return r;
    for(const q of duplicadas){try{if(typeof pcRpc==="function")await pcRpc("pc_end",{p_id:q.id});else await rpc("pc_end",{p_id:q.id})}catch(_){}}
    if(duplicadas.length&&typeof PC!=="undefined"&&PC.load)await PC.load(true);
    estados.delete(id);duplicadas.forEach(q=>estados.delete(q.id));
+   if(!fuera)return r;
    limpiaBarra();
    if(original&&typeof openSong==="function")openSong(original.id);
    else if(typeof render==="function")render();
