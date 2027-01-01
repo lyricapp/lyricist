@@ -322,6 +322,10 @@ async function canRead(uid: string | null, area: string, path: string): Promise<
   if (area === "prueba") return !!uid && canReadPrueba(uid, path);
   if (area === "library") {
     if (!uid) return false;
+    if (base.split("/")[1]?.startsWith("pc-mezcla-")) {
+      const { data, error } = await admin.rpc("pc_puede_escuchar_mezcla_uid", { p_uid: uid, p_path: base });
+      return !error && data === true;
+    }
     const { data } = await admin.from("private_collabs")
       .select("id,owner_id,status")
       .eq("track_path", base)
@@ -476,6 +480,49 @@ async function handle(req: Request): Promise<Response> {
       else await r2Delete(k);
     }
     return json({ ok: true, names });
+  }
+
+  if (action === "pc-mezcla-mover") {
+    const ruta = String(body.path ?? "");
+    if (!PATH_RE.test(ruta) || ruta.includes("..") || !ruta.split("/")[1]?.startsWith("pc-mezcla-")) {
+      return json({ error: "bad_path" }, 400);
+    }
+    const base = ruta.replace(/-beat\.mp3$/, ".mp3");
+    const { data: c } = await admin.from("private_collabs")
+      .select("id,mezcla_by").eq("mezcla_path", base)
+      .in("status", ["pending", "active"]).limit(1);
+    if (!c || !c.length || !(await canRead(uid, "library", ruta))) {
+      return json({ error: "forbidden" }, 403);
+    }
+    const carpeta = ruta.split("/")[0];
+    let principal = false;
+    for (const variante of [base, base.replace(/\.mp3$/, "-beat.mp3")]) {
+      const k = `library/${variante}`;
+      const h = await head(k);
+      if (h.status === 200) {
+        if (variante === base) principal = true;
+        continue;
+      }
+      if (h.status !== 404) continue;
+      const { data: f, error } = await admin.storage.from("audios").download(variante);
+      if (error || !f || !f.size || f.size > MAX_BYTES) continue;
+      const buf = await f.arrayBuffer();
+      let bien = false;
+      try {
+        const r = await fetch(await presign("PUT", k, 300, "audio/mpeg", buf.byteLength),
+          { method: "PUT", headers: { "Content-Type": "audio/mpeg" }, body: buf });
+        const etag = (r.headers.get("etag") ?? "").replace(/"/g, "").toLowerCase();
+        const md5 = createHash("md5").update(new Uint8Array(buf)).digest("hex");
+        const ya = r.ok ? await head(k) : null;
+        bien = !!ya && ya.status === 200 && ya.size === buf.byteLength && (etag || ya.etag) === md5;
+      } catch {  }
+      if (bien) bien = await upsertUploadRows([{ key: k, user_id: carpeta, bytes: buf.byteLength }]);
+      if (bien) {
+        await admin.storage.from("audios").remove([variante]);
+        if (variante === base) principal = true;
+      } else await r2Delete(k);
+    }
+    return json({ ok: principal }, principal ? 200 : 502);
   }
 
   if (action === "pc-commit-track") {
