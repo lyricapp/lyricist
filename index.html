@@ -3563,7 +3563,7 @@ function missBlock(s){const stt=+((s.info||{}).status)||0,si=structInfo(s),hb=(s
 function srow(s){const l=S.lib.find(x=>x.id===s.beats.find(Boolean)),c=s.color||"#f0b46a",stt=+((s.info||{}).status)||0,si=structInfo(s),tk=(s.takes||[]).length,seg=[`<span class="lst" style="color:${STC[stt]}">${fase(stt)}</span>${esc(t("st"+stt))}`];
   if(l&&l.bpm)seg.push(l.bpm+" BPM");if(l&&l.key)seg.push(esc(l.key));if(tk)seg.push(`${ic("mic")}×${tk}${(s.takes||[]).some(k=>k.chosen)?ic("star"):""}`);
   if(si.parts.length)seg.push(esc(si.parts.slice(0,3).map(p=>p.label+(p.n>1?" ×"+p.n:"")).join(" · ")));if(qLyric(s))seg.push(esc(t("inLyric")));
-  return `<div class="li lrow" data-a="open" data-id="${s.id}" data-ro="s:${s.id}" role="button" aria-label="${esc(s.title||t("untitled"))}"><span class="slot" style="--sc:${c}"><i></i></span>${tpBtn("s:"+s.id,s.title||t("untitled"),"cvi "+cvc(s))}<span class="sm1"><b>${esc(s.title||t("untitled"))}</b><span class="mut">${seg.join(" · ")}</span></span><span class="mut ldt sdt">${esc(relS(s.updated))}</span></div>`}
+  return `<div class="li lrow" data-a="open" data-id="${s.id}" data-ro="s:${s.id}" role="button" tabindex="0" aria-label="${esc(s.title||t("untitled"))}"><span class="slot" style="--sc:${c}"><i></i></span>${tpBtn("s:"+s.id,s.title||t("untitled"),"cvi "+cvc(s))}<span class="sm1"><b>${esc(s.title||t("untitled"))}</b><span class="mut">${seg.join(" · ")}</span></span><span class="mut ldt sdt">${esc(relS(s.updated))}</span></div>`}
 const CVG={m:new Map(),h:c=>c.length+c.slice(-48),
   db:()=>new Promise((ok,no)=>{const q=indexedDB.open("cuaderno:portadas",1);q.onupgradeneeded=()=>q.result.createObjectStore("a");q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}),
   n:s=>{let h=2166136261,c=s.cover;for(let i=0;i<c.length;i++)h=Math.imul(h^c.charCodeAt(i),16777619);return"cov-"+s.id+"-"+(h>>>0).toString(36)},
@@ -3764,8 +3764,8 @@ function webV(){
   if(V.lf&&(V.lf==="none"||S.folders.some(f=>f.id===V.lf)))return folderV();
   if(V.alf){audioFolderV();return}
   const tr0=()=>`<button class="card stcard" data-a="trash"><span class="sti">${ic("trash")}</span><span class="sm1"><b>${t("trash")}</b><span class="mut">${S.trash.length}</span></span>${ic("next","flip")}</button>`;
-  if(window.prodOn&&prodOn()){$("#app").innerHTML=head("library")+pmStudio()+tr0()+banksCard();return}
-  $("#app").innerHTML=head("library")+(window.mkCard?mkCard():"")+(window.colabAcc&&!GUEST?colabAcc():(window.pcCard&&!GUEST?pcCard():""))+stCard()+learnCard()+foldersCard()+audioFoldersCard()+ungroupedCard()+`<button class="card stcard" data-a="trash"><span class="sti">${ic("trash")}</span><span class="sm1"><b>${t("trash")}</b><span class="mut">${S.trash.length}</span></span>${ic("next","flip")}</button>`;
+  if(window.prodOn&&prodOn()){$("#app").innerHTML=head("library")+(window.contCard?contCard():"")+pmStudio()+tr0()+banksCard();return}
+  $("#app").innerHTML=head("library")+(window.contCard?contCard():"")+(window.mkCard?mkCard():"")+(window.colabAcc&&!GUEST?colabAcc():(window.pcCard&&!GUEST?pcCard():""))+stCard()+learnCard()+foldersCard()+audioFoldersCard()+ungroupedCard()+`<button class="card stcard" data-a="trash"><span class="sti">${ic("trash")}</span><span class="sm1"><b>${t("trash")}</b><span class="mut">${S.trash.length}</span></span>${ic("next","flip")}</button>`;
   $("#file2").onchange=upload;
 }
 const TEXV=[["terciopelo",1,["Terciopelo","Velvet","天鹅绒","مخمل","Beludru","Velours","Velluto"]],["marfil",1,["Marfil","Ivory","象牙白","عاجي","Gading","Ivoire","Avorio"]],["grafito",0,["Grafito","Graphite","石墨灰","غرافيت","Grafit","Graphite","Grafite"]],["medianoche",1,["Medianoche","Midnight","午夜蓝","منتصف الليل","Tengah malam","Minuit","Mezzanotte"]],["esmeralda",1,["Esmeralda","Emerald","祖母绿","زمردي","Zamrud","Émeraude","Smeraldo"]]];
@@ -4867,7 +4867,7 @@ function statsV(){
   const last=S.songs.slice().sort((a,b)=>(b.updated||0)-(a.updated||0))[0],ws=stWords(),wm=ws.length?ws[0].n:1;
   const tile=(v,k,x)=>`<div class="stt"><small>${t(k)}</small><b>${v}</b><span>${x||""}</span></div>`,w7=stSer(7).map(x=>x[1]),sm=w7.reduce((a,b)=>a+b,0),sx=Math.max(1,...w7),spk=`<svg viewBox="0 0 60 16" preserveAspectRatio="none" aria-hidden="true"><path d="${w7.map((v,i)=>(i?"L":"M")+i*10+" "+(15-v/sx*14).toFixed(1)).join("")}"/></svg>`;
   const seg=(id,a,cur,act)=>`<div class="ssg" id="${id}" role="group">${a.map(([v,x])=>`<button type="button" class="${v===cur?"on":""}" aria-pressed="${v===cur}" data-a="${act}" data-v="${v}">${esc(x)}</button>`).join("")}</div>`;
-  const songRow=(s,right)=>`<div class="str" data-a="open" data-id="${s.id}" role="button"><span class="tile cvi ${cvc(s)}"></span><span class="sm1"><b>${esc(s.title||t("untitled"))}</b></span><span class="mut">${right}</span></div>`;
+  const songRow=(s,right)=>`<div class="str" data-a="open" data-id="${s.id}" role="button" tabindex="0" aria-label="${esc(s.title||t("untitled"))}"><span class="tile cvi ${cvc(s)}"></span><span class="sm1"><b>${esc(s.title||t("untitled"))}</b></span><span class="mut">${right}</span></div>`;
   const oldWon=TROS.filter(([id])=>S.st.tr[id]);
   $("#app").innerHTML=`<div class="eh"><button class="ib" data-a="stback" aria-label="${t("library")}">${ic("back","flip")}</button><div class="et"><h2>${t("stats")}</h2></div><span style="width:40px"></span></div>
   <div class="card sthd"><span class="lvr"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><circle id="stlvb" class="p" cx="50" cy="50" r="44" pathLength="100" data-w="${pc.toFixed(1)}"/></svg><b>${l}</b></span><span class="sm1"><span class="stlv">${t("rk"+rxRank(l))}</span><span class="stxp" id="stxp" data-to="${xp}">${fnum(S.st.xs!=null&&S.st.xs<=xp?S.st.xs:xp)} XP</span><span class="mut">${fnum(Math.max(0,hi-xp))} XP ${t("stNext")} ${l+1}</span></span></div>
@@ -5236,7 +5236,7 @@ function lyricPreview(s){
   const lines=sh.text.split("\n").map(x=>x.trim()).filter(x=>x&&!/^\[.*\]$/.test(x));
   if(!lines.length)return"";
   const big=V.lyrBig===s.id;
-  return `<div class="lyk${big?" vis":""}" data-sid="${s.id}"><button class="ib" data-a="ksp" data-id="${s.id}" data-v="-1" aria-label="${t("kSlow")}">−</button><span>${(s.ksp||1).toFixed(2)}×</span><button class="ib" data-a="ksp" data-id="${s.id}" data-v="1" aria-label="${t("kFast")}">+</button></div><div class="lyr${big?" big":""}" data-a="lyrbig" data-v="${s.id}" data-sid="${s.id}" role="button" aria-label="${t("karaoke")}"><i class="kgr" aria-hidden="true"></i><div class="lyt">${lines.map(l=>`<p>${esc(l)}</p>`).join("")}</div></div>`;
+  return `<div class="lyk${big?" vis":""}" data-sid="${s.id}"><button class="ib" data-a="ksp" data-id="${s.id}" data-v="-1" aria-label="${t("kSlow")}">−</button><span>${(s.ksp||1).toFixed(2)}×</span><button class="ib" data-a="ksp" data-id="${s.id}" data-v="1" aria-label="${t("kFast")}">+</button></div><div class="lyr${big?" big":""}" data-a="lyrbig" data-v="${s.id}" data-sid="${s.id}" role="button" tabindex="0" aria-label="${t("karaoke")}"><i class="kgr" aria-hidden="true"></i><div class="lyt">${lines.map(l=>`<p>${esc(l)}</p>`).join("")}</div></div>`;
 }
 function scard(s){
   const o=V.open===s.id,l=S.lib.find(x=>x.id===s.beats.find(Boolean)),c=s.color||"#f0b46a",stt=+((s.info||{}).status)||0;
@@ -6339,7 +6339,7 @@ function cbarUI(){const b=document.querySelector(".ccta");if(b)b.innerHTML=cbarH
 const cbarH=()=>cimg?`<button type="button" class="pri" data-a="cved">${ic("pencil")}${t("cedit")}</button><label class="pill">${ic("image")}${t("cchange")}<input type="file" accept="image/*" data-c="newcover" hidden></label><button type="button" class="pill cmzb" data-a="cvmos">${ic("mosaic")}${t("cvAll")}</button>`
   :`<label class="pri">${ic("image")}${t("cimg")}<input type="file" accept="image/*" data-c="newcover" hidden></label>`;
 function coversV(){
-  $("#app").innerHTML=head("covers")+`<div class="cca${cimg?"":" noimg"}" role="group" aria-label="${t("platformPreview")}">${PRE.map(x=>`<div class="csl" data-a="cved" data-v="${x.id}" role="button" tabindex="0" aria-label="${esc(x.p)}, ${cdim(x)}. ${t("cedit")}">${cmock(x)}</div>`).join("")}</div>
+  $("#app").innerHTML=head("covers")+(window.contCard?contCard():"")+`<div class="cca${cimg?"":" noimg"}" role="group" aria-label="${t("platformPreview")}">${PRE.map(x=>`<div class="csl" data-a="cved" data-v="${x.id}" role="button" tabindex="0" aria-label="${esc(x.p)}, ${cdim(x)}. ${t("cedit")}">${cmock(x)}</div>`).join("")}</div>
   <div class="ccnm" aria-live="polite"></div>
   <div class="ccdots" aria-hidden="true">${PRE.map(()=>"<i></i>").join("")}</div>
   <div class="ccta cstage">${cbarH()}</div>
@@ -9873,7 +9873,7 @@ window.ixPublic=(p,col,box,d)=>{
 };
 function openChainOrphan(v){
   const el=document.createElement("div");el.id="chv";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");
-  el.innerHTML=`<div class="pvin"><div class="pubtop"><button class="ib" id="chx">${I("back","flip")}</button><b>${htt("cadena")}</b><span></span></div><div class="card chh"><span class="mut">${ix("lost")}</span><h2>${E(v.chain_title||"")}</h2></div><div class="chl"><div class="chv"><div class="chc"><p>${E(v.bars).replace(/\n/g,"<br>")}</p></div></div></div></div>`;
+  el.innerHTML=`<div class="pvin"><div class="pubtop"><button class="ib" id="chx" aria-label="${E(t("back"))}">${I("back","flip")}</button><b>${htt("cadena")}</b><span></span></div><div class="card chh"><span class="mut">${ix("lost")}</span><h2>${E(v.chain_title||"")}</h2></div><div class="chl"><div class="chv"><div class="chc"><p>${E(v.bars).replace(/\n/g,"<br>")}</p></div></div></div></div>`;
   document.body.appendChild(el);el.classList.add("in");
   el.querySelector("#chx").onclick=()=>scrOut(el);
 }
@@ -12909,7 +12909,7 @@ id:{t:"Kolaborasi",sub:"Cari kolaborasi · Berkarya bersama · Privat",busco:"Ca
 fr:{t:"Collaborations",sub:"Recherche de collab · Créer ensemble · Privées",busco:"Recherche de collab",juntos:"Créer ensemble",priv:"Collaborations privées",stats:"Statistiques",open:"Recherches ouvertes",joins:"Intéressés",privN:"Privées",inv:"Invitations",chains:"Chaînes",reqs:"Demandes d’avis ouvertes",wait:"En attente de réponse",act:"En cours",pend1:"1 invitation en attente",pendN:"{n} invitations en attente"},
 it:{t:"Collaborazioni",sub:"Cerco collaborazione · Creare insieme · Private",busco:"Cerco collaborazione",juntos:"Creare insieme",priv:"Collaborazioni private",stats:"Statistiche",open:"Ricerche aperte",joins:"Interessati",privN:"Private",inv:"Inviti",chains:"Catene",reqs:"Pareri richiesti",wait:"In attesa di risposta",act:"In corso",pend1:"1 invito in attesa",pendN:"{n} inviti in attesa"}};
 const L=()=>{try{return T[["es","en","zh","ar","id","fr","it"][S.lang|0]]||T.es}catch(e){return T.es}};
-const T2={go:["Administrar en Estudio","Manage in Studio","在工作室中管理","الإدارة في الاستوديو","Kelola di Studio","Gérer dans Studio","Gestisci in Studio"],con:["con","with","与","مع","dengan","avec","con"],sin:["Todavía no hay colaboraciones.","No collaborations yet.","还没有合作。","لا توجد تعاونات بعد.","Belum ada kolaborasi.","Aucune collaboration pour le moment.","Ancora nessuna collaborazione."]};
+const T2={go:["Administrar en Estudio","Manage in Studio","在工作室中管理","الإدارة في الاستوديو","Kelola di Studio","Gérer dans Studio","Gestisci in Studio"],con:["con","with","与","مع","dengan","avec","con"],sin:["Todavía no hay colaboraciones.","No collaborations yet.","还没有合作。","لا توجد تعاونات بعد.","Belum ada kolaborasi.","Aucune collaboration pour le moment.","Ancora nessuna collaborazione."],abre:["Abrir la canción","Open the song","打开歌曲","افتح الأغنية","Buka lagu","Ouvrir la chanson","Apri la canzone"],espera:["Ver en Estudio, en Colaboraciones","See it in Studio, under Collaborations","在工作室的“合作”中查看","عرض في الاستوديو، في التعاون","Lihat di Studio, di Kolaborasi","Voir dans Studio, sous Collaborations","Vedi in Studio, in Collaborazioni"]};
 const t2=k=>T2[k][S.lang|0]||T2[k][0];
 const bodyOf=html=>{if(!html)return "";try{const d=new DOMParser().parseFromString(html,"text/html");const b=d.querySelector(".accb");if(b)return b.innerHTML;const c=d.querySelector(".pccard");if(c){const h=c.querySelector(".sth");if(h)h.remove();return c.innerHTML}return d.body.innerHTML}catch(e){return html}};
 const num=v=>v==null?"—":String(v);
@@ -12954,14 +12954,16 @@ window.colabList=()=>{
   const inv=(window.PC&&Array.isArray(PC.inv))?PC.inv:[],invIds=new Set(inv.map(i=>i.id));
   const rows=((window.PC&&Array.isArray(PC.rows))?PC.rows:[]).filter(x=>x&&x._pc&&(x._pc.status==="pending"||x._pc.status==="active")&&!invIds.has(x.id));
   const noms=x=>{const g=((x._pc&&x._pc.gente)||[]).filter(m=>m.uid!==UID).map(m=>{const q=m.p||{};return q.handle?"@"+q.handle:(q.name||"")}).filter(Boolean);return g.length?t2("con")+" "+g.join(", "):""};
-  const fila=(x,est)=>`<div class="pcrow"><span class="pcmain"><span class="sm1"><b dir="auto">${esc(x.title||"")}</b>${noms(x)?`<span class="mut" dir="auto">${esc(noms(x))}</span>`:""}</span></span><span class="pcchip">${est}</span></div>`;
-  const lista=inv.map(x=>fila(x,t.inv)).join("")+rows.map(x=>fila(x,x._pc.status==="pending"?t.wait:t.act)).join("");
+  const fila=(x,est,kind)=>`<button type="button" class="pcrow colrow" data-a="colabgo" data-id="${esc(x.id)}" data-v="${kind}" aria-label="${esc((x.title||"")+" · "+est+" · "+t2(kind==="active"?"abre":"espera"))}"><span class="pcmain"><span class="sm1"><b dir="auto">${esc(x.title||"")}</b>${noms(x)?`<span class="mut" dir="auto">${esc(noms(x))}</span>`:""}</span></span><span class="pcchip" aria-hidden="true">${est}</span>${ic("next","flip")}</button>`;
+  const lista=inv.map(x=>fila(x,t.inv,"inv")).join("")+rows.map(x=>fila(x,x._pc.status==="pending"?t.wait:t.act,x._pc.status)).join("");
   const n=inv.length+rows.length;
   const sub=ni?pendTxt(t,ni):n?`${rows.length} ${t.privN.toLowerCase()} · ${inv.length} ${t.inv.toLowerCase()}`:t.sub;
   const open=(typeof V!=="undefined"&&V.aacc==="colablist")?" open":"";
   return `<details class="card acc colablist" data-k="colablist"${open}><summary>${ic("wave")}<span class="sm1"><b>${t.t}</b><span class="mut">${sub}</span></span>${ni?`<span class="pcnt colinvbd" aria-label="${pendTxt(t,ni)}">${ni}</span>`:""}${ic("next","acv")}</summary><div class="accb">${lista||`<p class="mut pcnote">${t2("sin")}</p>`}<button type="button" class="pill" data-a="colabopen">${ic("wave")}${t2("go")}</button></div></details>`;
 };
-try{Object.assign(A,{colstat:(id,v,b)=>{const root=(b&&b.closest("details.colabcat"))||document.querySelector("details.colabcat");if(!root)return;if(!root.open)root.open=true;const q=sel=>root.querySelector(sel);let tg=null;
+const goColab=id=>{const sub=V.name==="web"&&(V.lf||V.alf||V.stats||V.learn||V.tools);V.aacc="colab";V.lf=null;V.alf=null;V.stats=false;V.learn=false;V.tools=false;if(sub)render();else A.tab(null,"web");let tries=0;const iv=setInterval(()=>{tries++;const d=document.querySelector('details.acc[data-k="colab"]');if(d&&!d.open)d.open=true;const pv=document.querySelector('[data-ixk="__priv"]');if(pv&&pv.tagName==="DETAILS"&&!pv.open)pv.open=true;const it=id?document.querySelector('[data-pcitem="'+(window.CSS&&CSS.escape?CSS.escape(String(id)):String(id))+'"]'):null;if(it){const hd=it.querySelector(".pchead");if(hd&&hd.getAttribute("aria-expanded")==="false")hd.click();clearInterval(iv);setTimeout(()=>{try{it.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){try{it.scrollIntoView()}catch(e2){}}it.classList.remove("colflash");void it.offsetWidth;it.classList.add("colflash");setTimeout(()=>it.classList.remove("colflash"),1500)},80)}else if(tries>16){clearInterval(iv);if(d){try{d.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}}}},140)};
+window.colabGo=goColab;
+try{Object.assign(A,{colabgo:(id,v)=>{if(v==="active"&&A.pcxopen){A.pcxopen(id);return}goColab(id)},colstat:(id,v,b)=>{const root=(b&&b.closest("details.colabcat"))||document.querySelector("details.colabcat");if(!root)return;if(!root.open)root.open=true;const q=sel=>root.querySelector(sel);let tg=null;
   if(v==="cx.open"||v==="cx.joins")tg=q('[data-ixk="__busco"]');
   else if(v==="pc.inv")tg=q('[data-pcgrupo="inv"]')||q('[data-ixk="__priv"]');
   else if(v==="pc.pending")tg=q('[data-pcgrupo="nuevo"]')||q('[data-pcgrupo="espera"]')||q('[data-ixk="__priv"]');
@@ -12970,8 +12972,81 @@ try{Object.assign(A,{colstat:(id,v,b)=>{const root=(b&&b.closest("details.colabc
   else if(v==="ix.chains")tg=q('[data-ixsec="chains"]')||q(".coljuntos");
   else if(v==="ix.reqs")tg=q('[data-ixsec="reqs"]')||q(".coljuntos");
   if(!tg)return;let d=tg.tagName==="DETAILS"?tg:tg.closest("details");while(d&&d!==root){if(!d.open)d.open=true;d=d.parentElement&&d.parentElement.closest("details")}
-  setTimeout(()=>{try{tg.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){try{tg.scrollIntoView()}catch(e2){}}tg.classList.remove("colflash");void tg.offsetWidth;tg.classList.add("colflash");setTimeout(()=>tg.classList.remove("colflash"),1500)},60)},colabopen:()=>{V.aacc="colab";V.lf=null;V.alf=null;V.stats=false;V.learn=false;A.tab(null,"web");setTimeout(()=>{const d=document.querySelector('details.acc[data-k="colab"]');if(d){d.open=true;try{d.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}}},160)}})}catch(e){}
+  setTimeout(()=>{try{tg.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){try{tg.scrollIntoView()}catch(e2){}}tg.classList.remove("colflash");void tg.offsetWidth;tg.classList.add("colflash");setTimeout(()=>tg.classList.remove("colflash"),1500)},60)},colabopen:()=>goColab(null)})}catch(e){}
 document.addEventListener("toggle",e=>{const d=e.target;if(!d||!d.dataset||!d.isConnected)return;if(d.dataset.k==="colab"||d.dataset.k==="colablist"){try{if(d.open){V.aacc=d.dataset.k;ACA.add(d.dataset.k)}else{ACA.delete(d.dataset.k);if(V.aacc===d.dataset.k)V.aacc=null}}catch(err){}}},true);
+})();
+</script>
+<script>
+(function(){
+const CX={t:["Continúa donde ibas","Pick up where you left off","继续你上次的位置","تابع من حيث توقفت","Lanjutkan dari tempat terakhir","Reprends où tu t’étais arrêté","Riprendi da dove eri rimasto"],
+song:["Canción","Song","歌曲","أغنية","Lagu","Chanson","Canzone"],
+folder:["Carpeta","Folder","文件夹","مجلد","Folder","Dossier","Cartella"],
+afolder:["Carpeta de audios","Audio folder","音频文件夹","مجلد الصوتيات","Folder audio","Dossier audio","Cartella audio"],
+colab:["Colaboración","Collaboration","合作","تعاون","Kolaborasi","Collaboration","Collaborazione"],
+none:["Sin carpeta","No folder","未分组","بدون مجلد","Tanpa folder","Sans dossier","Senza cartella"],
+x:["Ocultar esta tarjeta","Hide this card","隐藏这张卡片","إخفاء هذه البطاقة","Sembunyikan kartu ini","Masquer cette carte","Nascondi questa scheda"]};
+const cx=k=>CX[k][S.lang|0]||CX[k][0];
+const guest=()=>typeof GUEST!=="undefined"&&GUEST;
+const key=()=>"lyricist-continua"+(typeof NSX!=="undefined"?NSX:"");
+let mem=null;
+const read=()=>{if(guest())return mem;try{const r=JSON.parse(localStorage.getItem(key())||"null");return r&&r.k&&r.id?r:null}catch(e){return null}};
+const write=r=>{mem=r;if(guest())return;try{if(r)localStorage.setItem(key(),JSON.stringify(r));else localStorage.removeItem(key())}catch(e){}};
+const pcRow=id=>window.PC&&Array.isArray(PC.rows)?PC.rows.find(x=>String(x.id)===String(id)):null;
+const pcInv=id=>window.PC&&Array.isArray(PC.inv)?PC.inv.find(x=>String(x.id)===String(id)):null;
+const titleOf=(k,id)=>{try{
+  if(k==="song"){const x=S.songs.find(y=>String(y.id)===String(id));return x?x.title||t("untitled"):null}
+  if(k==="folder"){if(id==="none")return cx("none");const x=S.folders.find(y=>String(y.id)===String(id));return x?x.name:null}
+  if(k==="afolder"){if(id==="none")return cx("none");const x=(S.libFolders||[]).find(y=>String(y.id)===String(id));return x?x.name:null}
+  if(k==="colab"){const x=pcRow(id)||pcInv(id);if(x)return x.title||t("untitled");return window.PC&&PC.loaded?null:undefined}
+}catch(e){}return null};
+const record=(k,id)=>{if(!k||!id)return;const ti=titleOf(k,id);write({k,id:String(id),ti:String(ti==null?"":ti).slice(0,120),at:Date.now()})};
+window.contCard=()=>{try{
+  const r=read();if(!r||r.off&&r.off>=r.at)return"";
+  const ti=titleOf(r.k,r.id);if(ti===null)return"";
+  const name=ti||r.ti;if(!name)return"";
+  const icn=r.k==="folder"||r.k==="afolder"?"folder":r.k==="colab"?"wave":"note";
+  return `<div class="card contcard"><button type="button" class="contmain" data-a="contgo" aria-label="${esc(cx("t")+": "+name+" · "+cx(r.k))}"><span class="contic">${ic(icn)}</span><span class="sm1"><span class="contk">${esc(cx("t"))}</span><b dir="auto">${esc(name)}</b><span class="mut">${esc(cx(r.k))}</span></span>${ic("next","flip")}</button><button type="button" class="ib contx" data-a="contx" aria-label="${esc(cx("x"))}">${ic("x")}</button></div>`;
+}catch(e){return""}};
+try{Object.assign(A,{
+  contgo:(id,v,b)=>{const r=read();if(!r)return;
+    if(r.k==="song"){if(S.songs.some(x=>String(x.id)===r.id))openSong(r.id);else{write(null);render()}return}
+    if(r.k==="folder"){if(r.id==="none"||S.folders.some(x=>String(x.id)===r.id))A.fopen(null,r.id,b);else{write(null);render()}return}
+    if(r.k==="afolder"){if(r.id==="none"||(S.libFolders||[]).some(x=>String(x.id)===r.id))A.afopen(null,r.id,b);else{write(null);render()}return}
+    if(r.k==="colab"){const go=()=>{const x=pcRow(r.id);if(x&&x._pc&&x._pc.status==="active"&&A.pcxopen)A.pcxopen(r.id);else if(window.colabGo)colabGo(r.id)};
+      if(window.PC&&PC.load&&!PC.loaded)PC.load().then(go).catch(go);else go()}},
+  contx:(id,v,b)=>{const r=read();if(r){r.off=Date.now();write(r)}const c=b&&b.closest(".contcard");if(c)c.remove();
+    const h=document.querySelector("#app h2");if(h){h.tabIndex=-1;try{h.focus({preventScroll:true})}catch(e){}}}
+})}catch(e){}
+try{const fo=A.fopen,ao=A.afopen,oo=A.open,po=A.pcxopen;
+  if(fo)A.fopen=(id,v,b)=>{record("folder",v);return fo(id,v,b)};
+  if(ao)A.afopen=(id,v,b)=>{record("afolder",v);return ao(id,v,b)};
+  if(oo)A.open=id=>{record(pcRow(id)?"colab":"song",id);return oo(id)};
+  if(po)A.pcxopen=id=>{record("colab",id);return po(id)}}catch(e){}
+document.addEventListener("click",e=>{try{
+  const b=e.target.closest&&e.target.closest("[data-a]");if(!b)return;
+  const a=b.dataset.a,id=b.dataset.id||b.dataset.v;
+  if(a==="open"&&id)record(pcRow(id)||(S.songs.find(x=>String(x.id)===String(id))||{})._pc?"colab":"song",id);
+  else if((a==="pcxopen"||a==="colabgo")&&id)record("colab",id);
+  else if(a==="fopen"&&id)record("folder",id);
+  else if(a==="afopen"&&id)record("afolder",id);
+}catch(err){}},true);
+let sig="";
+const probe=()=>{try{
+  const cur=[V.name,V.name==="song"?V.id:"",V.name==="web"?V.lf||"":"",V.name==="web"?V.alf||"":""].join("|");
+  if(cur===sig)return;const first=!sig;sig=cur;if(first)return;
+  if(V.name==="song"&&V.id)record(pcRow(V.id)?"colab":"song",V.id);
+  else if(V.name==="web"&&V.lf)record("folder",V.lf);
+  else if(V.name==="web"&&V.alf)record("afolder",V.alf);
+}catch(e){}};
+try{new MutationObserver(probe).observe(document.body,{attributes:true,attributeFilter:["data-view","data-sub"]});probe()}catch(e){}
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Enter"&&e.key!==" ")return;
+  const el=e.target;
+  if(!el||!el.matches||!el.matches('[role="button"][data-a]'))return;
+  if(el.closest("input,textarea,select,[contenteditable]"))return;
+  if(!(document.body.dataset.view==="web"||document.body.dataset.view==="covers"))return;
+  e.preventDefault();el.click();
+});
 })();
 </script>
 <script>(function(){
