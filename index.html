@@ -11987,8 +11987,26 @@ async function pcRpc(name,args){const c=pcCli();if(!c)throw new Error("pc_gone")
 const pcOther=s=>(s._pc&&s._pc.other)||{handle:"",name:"",photo:""};
 const pcIsOwner=s=>s._pc&&s._pc.owner_id===UID;
 const pcAgreeHTML=(id,agreedAt)=>`<div class="pcagree" data-agreebox="${id}"><b class="pcagree-t">${pct("agreeT")}</b><p class="mut pcnote">${pct("agreeIntro")}</p><ol class="pcagree-l"><li>${pct("agree1")}</li><li>${pct("agree2")}</li><li>${pct("agree3")}</li><li>${pct("agree4")}</li></ol><label class="pcagree-c"><input type="checkbox" data-pcagree="${id}"${agreedAt?" checked disabled":""}><span>${pct("agreeCheck")}</span></label>${agreedAt?`<p class="mut pcnote pcagree-done">${pct("agreeDone")} · ${esc(new Date(agreedAt).toLocaleDateString())}</p>`:""}</div>`;
-const pcInvActs=(id,firmado)=>`<p class="pcinvpaso" data-pcinvpaso="${id}" role="status">${pct(firmado?"agreeYa":"agreePaso")}</p><div class="pcinvacts"><button class="pill pri2 pcinvacc" data-a="pcxacc" data-id="${id}"${firmado?"":" disabled"}>${pct("accept")}</button><button class="pill pcinvdec" data-a="pcxdec" data-id="${id}">${pct("decline")}</button></div>`;
-const pcInvRow=i=>`<div class="pcrow pcinv" data-pcinv="${i.id}"><span class="pcav">${avIn(pcOkPh(i.owner_photo)?i.owner_photo:"",i.owner_name||i.owner_handle,ic("user"))}</span><span class="sm1"><b>${esc(i.title||t("untitled"))}</b><span class="mut">&lrm;@${esc(i.owner_handle)} ${pct("invFrom")}</span><span class="pcpq">${pct("pt_"+(i.permiso||"escribe"))}</span>${i.gente&&i.gente.length?`<span class="mut">${pct("with")} ${esc(pcLista(i.gente.map(x=>"@"+x)))}</span>`:""}</span>${pcTrackBtn(i.id,i.track_path,i.track_name,!!i.agreement_at)}${pcAgreeHTML(i.id,i.agreement_at)}${pcInvActs(i.id,!!i.agreement_at)}</div>`;
+const pcRespEnCurso=new Set();
+const pcInvActs=(id,firmado,pista)=>{const ocupado=pcRespEnCurso.has(id);return `${pista?`<p class="mut pcinvpaso" data-pcinvpaso="${id}" role="status">${pct(firmado?"agreeYa":"agreePaso")}</p>`:""}<div class="pcinvacts"><button class="pill pri2 pcinvacc" data-a="pcxacc" data-id="${id}"${ocupado||(pista&&!firmado)?" disabled":""}>${pct("accept")}</button><button class="pill pcinvdec" data-a="pcxdec" data-id="${id}"${ocupado?" disabled":""}>${pct("decline")}</button></div>`};
+async function pcRespond(id,accept){
+  if(pcRespEnCurso.has(id))return false;
+  pcRespEnCurso.add(id);
+  const bs=[...document.querySelectorAll(`[data-a="pcxacc"][data-id="${id}"],[data-a="pcxdec"][data-id="${id}"]`)].map(b=>[b,b.disabled]);
+  bs.forEach(([b])=>{b.disabled=true});
+  try{await pcRpc("pc_respond",{p_id:id,p_accept:accept})}
+  catch(e){
+    pcRespEnCurso.delete(id);
+    const inv=(PC.inv||[]).find(i=>i.id===id),row=PC.get(id);
+    const pista=inv?!!inv.track_path:(row&&row._pc?!!row._pc.track_path:null),firmado=inv?!!inv.agreement_at:(row&&row._pc?!!row._pc.agreement_at:null);
+    const todos=new Map(bs);
+    document.querySelectorAll(`[data-a="pcxacc"][data-id="${id}"],[data-a="pcxdec"][data-id="${id}"]`).forEach(b=>{if(!todos.has(b))todos.set(b,b.dataset.a!=="pcxdec")});
+    todos.forEach((d,b)=>{b.disabled=b.dataset.a==="pcxacc"&&pista!==null?!!(pista&&!firmado):d});
+    msgErr(pcErr(e));return false;
+  }
+  pcRespEnCurso.delete(id);return true;
+}
+const pcInvRow=i=>`<div class="pcrow pcinv" data-pcinv="${i.id}"><span class="pcav">${avIn(pcOkPh(i.owner_photo)?i.owner_photo:"",i.owner_name||i.owner_handle,ic("user"))}</span><span class="sm1"><b>${esc(i.title||t("untitled"))}</b><span class="mut">&lrm;@${esc(i.owner_handle)} ${pct("invFrom")}</span><span class="pcpq">${pct("pt_"+(i.permiso||"escribe"))}</span>${i.gente&&i.gente.length?`<span class="mut">${pct("with")} ${esc(pcLista(i.gente.map(x=>"@"+x)))}</span>`:""}</span>${pcTrackBtn(i.id,i.track_path,i.track_name,!!i.agreement_at)}${i.track_path?pcAgreeHTML(i.id,i.agreement_at):""}${pcInvActs(i.id,!!i.agreement_at,!!i.track_path)}</div>`;
 const pcFmt=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
 const pcPosAll=()=>{try{return JSON.parse(localStorage.getItem("lyricist-pcpos")||"{}")}catch(e){return{}}};
 function pcPosSave(){try{if(!pcAudioId||!pcAudio)return;const a=pcPosAll();const t=pcAudio.currentTime||0;if(t>1)a[pcAudioId]={t:Math.round(t*10)/10,path:pcAudioPath};else delete a[pcAudioId];localStorage.setItem("lyricist-pcpos",JSON.stringify(a))}catch(e){}}
@@ -12235,9 +12253,9 @@ function pcTrackSec(s){
   const puedeQ=own||s._pc.track_by===UID,cur=s._pc.track_path?`<div class="row pcrow2">${pcTrackBtn(s.id,s._pc.track_path,s._pc.track_name,agreed)}${pcEsc(s)||puedeQ?`<button class="pill sm" data-a="pcxtrackdl" data-id="${s.id}" data-path="${esc(s._pc.track_path)}" data-name="${esc(s._pc.track_name||"audio")}"${agreed?"":" disabled"}>${ic("down")}${pct("trackDownload")}</button>`:""}${canUp&&puedeQ?`<button class="pill sm" data-a="pcxtrackrm" data-id="${s.id}">${pct("trackRemove")}</button>`:""}</div>`:`<p class="mut pcnote">${pct("trackNone")}</p>`;
   const up=canUp&&lib.length?`<label class="fl">${pct("trackPick")}<select id="pctracksel-${s.id}">${opts}</select></label><div class="row pcrow2"><button class="pill" data-a="pcxtrackshare" data-id="${s.id}">${ic("send")}${s._pc.track_path?pct("trackChange"):pct("trackShare")}</button></div>`:"";
   const yoPen=!own&&(s._pc.gente||[]).some(m=>m.uid===UID&&m.estado==="pending");
-  const agree=(!own&&(s._pc.track_path||yoPen)&&!s._pc.agreement_at)?pcAgreeHTML(s.id,null):((!own&&s._pc.agreement_at)?`<p class="mut pcnote pcagree-done">${pct("agreeDone")} · ${esc(new Date(s._pc.agreement_at).toLocaleDateString())}</p>`:"");
+  const agree=!own&&s._pc.track_path?(!s._pc.agreement_at?pcAgreeHTML(s.id,null):`<p class="mut pcnote pcagree-done">${pct("agreeDone")} · ${esc(new Date(s._pc.agreement_at).toLocaleDateString())}</p>`):"";
   if(!s._pc.track_path&&!canUp&&!yoPen)return "";
-  return `<div class="pctracksec" data-pcinv="${s.id}"><div class="cap">${ic("wave")}${pct("trackT")}</div>${agree}${s._pc.track_path||canUp?cur:""}${up}${yoPen?pcInvActs(s.id,!!s._pc.agreement_at):""}</div>`;
+  return `<div class="pctracksec" data-pcinv="${s.id}"><div class="cap">${ic("wave")}${pct("trackT")}</div>${agree}${s._pc.track_path||canUp?cur:""}${up}${yoPen?pcInvActs(s.id,!!s._pc.agreement_at,!!s._pc.track_path):""}</div>`;
 }
 window.pcInviteBtn=s=>(pcSigned()&&!GUEST&&!LST())?`<button class="pill" data-a="pcxinv" data-id="${s.id}">${ic("send")}${pct("invite")}</button>`:"";
 window.pcCard=()=>{
@@ -12381,12 +12399,14 @@ Object.assign(A,{
     }catch(e){const m=pcErr(e);if(PC._ov&&document.getElementById("pcxv")){const n=document.getElementById("pcerr");if(n){n.textContent=m;n.hidden=false}else pcInviteOv(m)}else pcInviteOv(m);msgErr(m)}finally{X.env=0;pcPaint()}
   },
   pcxacc:async id=>{
-    try{await pcRpc("pc_respond",{p_id:id,p_accept:true});msgOk(pct("accepted"));if(V.modal==="pcx"){V.modal=null;modal()}await pcAfter(id,true);window.avisaPide&&avisaPide("en")}
-    catch(e){msgErr(pcErr(e))}
+    if(!await pcRespond(id,true))return;
+    msgOk(pct("accepted"));if(V.modal==="pcx"){V.modal=null;modal()}
+    try{await pcAfter(id,true);window.avisaPide&&avisaPide("en")}catch(e){msgErr(pcErr(e))}
   },
   pcxdec:async id=>{
-    try{await pcRpc("pc_respond",{p_id:id,p_accept:false});msgOk(pct("declined"));await PC.load(true);pcAvisosYa();if(V.modal==="pcx")modal();else if(V.name==="web"||V.name==="artist")render()}
-    catch(e){msgErr(pcErr(e))}
+    if(!await pcRespond(id,false))return;
+    msgOk(pct("declined"));
+    try{await PC.load(true);pcAvisosYa();if(V.modal==="pcx")modal();else if(V.name==="web"||V.name==="artist")render()}catch(e){msgErr(pcErr(e))}
   },
   pcxtrack:(id,v,el)=>{const b=el||document.querySelector(`[data-a="pcxtrack"][data-id="${id}"]`);if(b&&!b.disabled)pcPlayTrack(b,id,b.dataset.path)},
   pcxtrackshare:async id=>{
@@ -12462,10 +12482,10 @@ document.addEventListener("change",async e=>{
   try{
     const at=await pcRpc("pc_agree",{p_id:id});
     const box=cb.closest("[data-agreebox]");
-    document.querySelectorAll(`[data-a="pcxacc"][data-id="${id}"]`).forEach(b=>{b.disabled=false});document.querySelectorAll(`[data-pcplayer="${id}"] button,[data-pcplayer="${id}"] input`).forEach(b=>{b.disabled=false});
+    if(!pcRespEnCurso.has(id))document.querySelectorAll(`[data-a="pcxacc"][data-id="${id}"]`).forEach(b=>{b.disabled=false});document.querySelectorAll(`[data-pcplayer="${id}"] button,[data-pcplayer="${id}"] input`).forEach(b=>{b.disabled=false});
     document.querySelectorAll(`[data-pcinvpaso="${id}"]`).forEach(d=>{d.textContent=pct("agreeListo")});
     const fila=cb.closest("[data-pcinv]"),acc=(fila&&fila.querySelector(`[data-a="pcxacc"][data-id="${id}"]`))||document.querySelector(`[data-a="pcxacc"][data-id="${id}"]`);
-    if(acc){try{acc.focus({preventScroll:true})}catch(e){}try{acc.scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}}
+    if(acc&&!acc.disabled){try{acc.focus({preventScroll:true})}catch(e){}try{acc.scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}}
     if(box&&!box.querySelector(".pcagree-done")){const d=document.createElement("p");d.className="mut pcnote pcagree-done";d.textContent=pct("agreeDone")+" · "+new Date(at||Date.now()).toLocaleDateString();box.appendChild(d)}
     const row=PC.get(id);if(row){row._pc.agreement_at=at||new Date().toISOString();const yo=(row._pc.gente||[]).find(m=>m.uid===UID);if(yo)yo.acuerdo=row._pc.agreement_at}
     const inv=(PC.inv||[]).find(i=>i.id===id);if(inv)inv.agreement_at=at||new Date().toISOString();
