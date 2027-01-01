@@ -146,7 +146,7 @@ const tiempo=v=>{v=Math.max(0,Math.floor(v||0));return Math.floor(v/60)+":"+Stri
 const fechaMezcla=()=>{const m=estado&&estado.path&&String(estado.path).match(/-(\d{13})\.mp3$/);if(!m)return"";const d=new Date(+m[1]);if(isNaN(d)||d.getTime()>Date.now()+86400000)return"";try{return x("fe")+" "+new Intl.DateTimeFormat(document.documentElement.lang||undefined,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(d)}catch(_){return""}};
 function desengancha(){modoToken++;try{if(srcN)srcN.disconnect()}catch(_){}cadena.forEach(n=>{try{n.disconnect()}catch(_){}});cadena=[];try{if(maestro)maestro.disconnect()}catch(_){}srcN=null;maestro=null}
 function sueltaCtx(){desengancha();if(ctx){const c=ctx;ctx=null;try{const pr=c.close&&c.close();if(pr&&pr.catch)pr.catch(()=>{})}catch(_){}}modo="orig";noProc=false}
-function paraAudio(){desengancha();if(au){au.onplay=au.onpause=au.onended=au.ontimeupdate=au.onloadedmetadata=au.onerror=au.onprogress=au.onwaiting=au.onstalled=au.oncanplay=au.onplaying=null;au.pause();au.removeAttribute("src");au.load&&au.load();au=null}auPath="";auHora=0;auReintento=false;auCors=false;auEnganchado=false;quiereSonar=false}
+function paraAudio(){desengancha();if(au){const el=au;au.onplay=au.onpause=au.onended=au.ontimeupdate=au.onloadedmetadata=au.onerror=au.onprogress=au.onwaiting=au.onstalled=au.oncanplay=au.onplaying=null;au.pause();au.removeAttribute("src");au.load&&au.load();au=null;if(window.mediaFree)mediaFree(el)}auPath="";auHora=0;auReintento=false;auCors=false;auEnganchado=false;quiereSonar=false}
 function cierra(){if(prog&&prog.carga)ponProg(null);paraAudio();sueltaCtx();const e=document.getElementById("escmez");if(e)e.remove();abierto=null;estado=null}
 function creaAudio(url,conCors){const a=new Audio();if(conCors)a.crossOrigin="anonymous";a.preload="auto";a.src=url;if(window.mediaOwn)mediaOwn(a,x("ti"));return a}
 function saltaA(a,donde){if(!(donde>0))return;const salta=()=>{try{a.currentTime=Math.min(donde,a.duration||donde)}catch(_){}};if(a.readyState>=1)salta();else a.addEventListener("loadedmetadata",salta,{once:true})}
@@ -740,6 +740,7 @@ const plan0=window.planPon;
 if(typeof plan0==="function"&&!window.__emPlan){window.__emPlan=1;window.planPon=p=>{plan0(p);if(!pro()){try{document.querySelectorAll(".emonda").forEach(b=>b.remove());cierraMenu();cierra()}catch(_){}}setTimeout(pintaBarra,0)}}
 const raiz=document.getElementById("app")||document.body;
 if(raiz&&window.MutationObserver)new MutationObserver(()=>{pintaBarra();revisaGuia()}).observe(raiz,{childList:true,subtree:true});
+if(window.MutationObserver)new MutationObserver(()=>{if(abierto&&!document.getElementById("escmez"))cierra()}).observe(document.body,{childList:true});
 setTimeout(()=>{pintaBarra();revisaGuia()},0);
 function revisaOcupado(){if(ocupado&&ocupadoDesde&&Date.now()-ocupadoDesde>360000&&!(window.MESA&&MESA.ex&&MESA.ex.ph==="mix")){ocupado=false;ponProg(null);document.querySelectorAll(".emact,[data-em=\"permiso\"]").forEach(b=>{b.disabled=false;b.removeAttribute("aria-busy")})}}
 function alVolver(){ultimaCancion="";ultimaCarga=0;revisaOcupado();cierraMenu();setTimeout(()=>{pintaBarra();revisaGuia();posicionaGuia()},300)}
