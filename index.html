@@ -2342,7 +2342,7 @@ const langPon=x=>{if(x.langEl==null)x.langEl=x.lang==null||(x.lang|0)===langDev(
 if(S.lang==null){let v=null;try{v=localStorage.getItem("cuaderno-lang")}catch(e){}if(v!=null)S.lang=+v}
 langPon(S);
 const langGuarda=()=>{try{if(S.langEl)localStorage.setItem("cuaderno-lang",String(S.lang));else localStorage.removeItem("cuaderno-lang")}catch(e){}};if(NSX!==":guest"||!S.langEl)langGuarda();
-const DLK=["songs","folders","lib","libFolders","favs","trash"];
+const DLK=["songs","folders","lib","libFolders","favs","trash","covGal"];
 const dlIds=x=>{const o=new Set();DLK.forEach(k=>(x[k]||[]).forEach(e=>e&&e.id&&o.add(e.id)));return o};
 let DLB=dlIds(S);
 const dlBase=()=>{DLB=dlIds(S)};
@@ -2737,7 +2737,7 @@ function audWant(){
     (S.lib||[]).forEach(l=>l&&l.id&&want.push(l.id));
     (S.songs||[]).forEach(s=>(s.takes||[]).forEach(t=>t&&t.id&&want.push("take-"+t.id)));
     (S.trash||[]).forEach(it=>{if(!it||!it.data)return;if(it.kind==="audio"&&it.data.id)want.push(it.data.id);else if(it.kind==="take"&&it.data.id)want.push("take-"+it.data.id);else if(it.kind==="song")(it.data.takes||[]).forEach(t=>t&&t.id&&want.push("take-"+t.id))});
-    want.push("cover-img");
+    (S.covGal||[]).forEach(c=>c&&c.id&&want.push("covgal-"+c.id));want.push("cover-img");
   }catch(e){}
   return [...new Set(want)];
 }
@@ -3475,7 +3475,7 @@ async function upload(e){
     const ab=await f.arrayBuffer(),b=await decAudio(ab);
     const id=uid();
     const saved=await aput(id,ab);if(!saved){msgErr(t("notsaved"),()=>upload({target:{files:[f]}}),t("retry"));return}const an=await dtTodo(ab,f.name,b);
-    S.lib.push({id,folder:(V.alf&&V.alf!=="none")?V.alf:"",name:f.name.replace(/\.[^.]+$/,""),...an,dur:b.duration,pk:mkPeaks(b).filter((_,i)=>i%5===0).map(v=>+v.toFixed(2)),video:/^video\//.test(f.type)||/\.(mp4|mov|m4v|webm|mkv|avi)$/i.test(f.name),mime:f.type,marks:[],color:"",created:Date.now()});
+    S.lib.push({id,folder:(V.alf&&V.alf!=="none")?V.alf:"",name:f.name.replace(/\.[^.]+$/,""),size:f.size,...an,dur:b.duration,pk:mkPeaks(b).filter((_,i)=>i%5===0).map(v=>+v.toFixed(2)),video:/^video\//.test(f.type)||/\.(mp4|mov|m4v|webm|mkv|avi)$/i.test(f.name),mime:f.type,marks:[],color:"",created:Date.now()});
     save();
     if(V.modal==="slot")assign(id);else if(V.modal==="play")pickTrack(id);else{render();msgOk(t("added"))}
   }catch(err){msgErr(t("badfmt"),()=>pickFile(ACCEPT,ff=>upload({target:{files:[ff]}})),t("reup"),t("badfmtHint"))}
@@ -3764,8 +3764,8 @@ function webV(){
   if(V.lf&&(V.lf==="none"||S.folders.some(f=>f.id===V.lf)))return folderV();
   if(V.alf){audioFolderV();return}
   const tr0=()=>`<button class="card stcard" data-a="trash"><span class="sti">${ic("trash")}</span><span class="sm1"><b>${t("trash")}</b><span class="mut">${S.trash.length}</span></span>${ic("next","flip")}</button>`;
-  if(window.prodOn&&prodOn()){$("#app").innerHTML=head("library")+(window.contCard?contCard():"")+(window.estCard?estCard():"")+pmStudio()+tr0()+banksCard();return}
-  $("#app").innerHTML=head("library")+(window.contCard?contCard():"")+(window.estCard?estCard():"")+(window.mkCard?mkCard():"")+(window.colabAcc&&!GUEST?colabAcc():(window.pcCard&&!GUEST?pcCard():""))+stCard()+learnCard()+foldersCard()+audioFoldersCard()+ungroupedCard()+`<button class="card stcard" data-a="trash"><span class="sti">${ic("trash")}</span><span class="sm1"><b>${t("trash")}</b><span class="mut">${S.trash.length}</span></span>${ic("next","flip")}</button>`;
+  if(window.prodOn&&prodOn()){$("#app").innerHTML=head("library")+(window.contCard?contCard():"")+(window.estCard?estCard():"")+(window.espCard?espCard():"")+pmStudio()+tr0()+banksCard();return}
+  $("#app").innerHTML=head("library")+(window.contCard?contCard():"")+(window.estCard?estCard():"")+(window.espCard?espCard():"")+(window.mkCard?mkCard():"")+(window.colabAcc&&!GUEST?colabAcc():(window.pcCard&&!GUEST?pcCard():""))+stCard()+learnCard()+foldersCard()+audioFoldersCard()+ungroupedCard()+`<button class="card stcard" data-a="trash"><span class="sti">${ic("trash")}</span><span class="sm1"><b>${t("trash")}</b><span class="mut">${S.trash.length}</span></span>${ic("next","flip")}</button>`;
   $("#file2").onchange=upload;
 }
 const TEXV=[["terciopelo",1,["Terciopelo","Velvet","天鹅绒","مخمل","Beludru","Velours","Velluto"]],["marfil",1,["Marfil","Ivory","象牙白","عاجي","Gading","Ivoire","Avorio"]],["grafito",0,["Grafito","Graphite","石墨灰","غرافيت","Grafit","Graphite","Grafite"]],["medianoche",1,["Medianoche","Midnight","午夜蓝","منتصف الليل","Tengah malam","Minuit","Mezzanotte"]],["esmeralda",1,["Esmeralda","Emerald","祖母绿","زمردي","Zamrud","Émeraude","Smeraldo"]]];
@@ -5221,7 +5221,7 @@ const libOn=k=>LIBF[k]!==false;
 const libSec=(k,title,count,extra,body)=>`<section class="libsec${libOn(k)?" on":""}" data-libk="${k}"><div class="libhd"><button type="button" class="libtog" data-a="libfold" data-v="${k}" aria-expanded="${libOn(k)}"><b>${title}</b>${count!=null?`<span class="pcnt">${count}</span>`:""}${ic("next","acv")}</button>${extra||""}</div><div class="libfold"><div class="libfoldin">${body}</div></div></section>`;
 function foldersCard(){
   const row=(id,name,c,k,tg,ro)=>{const L=S.songs.filter(s=>id==="none"?!s.folder:s.folder===id),n=L.length,p=Math.min(3,n),pg=L.filter(s=>(+((s.info||{}).status)||0)===1).length,dn=L.filter(s=>(+((s.info||{}).status)||0)>=2).length,mx=n?Math.max(...L.map(s=>s.updated||0)):0,pct=n?Math.round(dn/n*100):0,tl=tg&&lbl(tg);
-    return `<button class="fld${n?"":" emp"}" data-a="fopen" data-v="${id}"${ro===false?"":` data-ro="f:${id}"`} style="--fc:${c};--fa:${c}66;--fb:${c}22"><span class="fbk"></span>${[...Array(p)].map((_,i)=>`<span class="fpp p${i}"></span>`).join("")}<span class="ffr"><span class="slot" style="--sc:${tg||c}"><i></i></span>${tpBtn("f:"+id,name,"","",ic(k))}<span class="sm1"><span class="fnm"><b class="tnm">${esc(name)}</b>${tl?`<span class="ftg"><i style="background:${tg}"></i>${esc(tl)}</span>`:""}</span><span class="mut fsub">${n} ${n===1?t("oneSong"):t("songs")}${n?` · ${pg} ${t("st1").toLowerCase()} · ${dn} ${(dn===1?t("st2"):t("stDone")).toLowerCase()}`:""}</span>${n?`<span class="fmeta"><span class="fprog" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="mut fdate">${esc(relT(mx))}</span></span>`:""}</span>${ic("next","flip")}</span></button>`};
+    return `<button class="fld${n?"":" emp"}" data-a="fopen" data-v="${id}"${ro===false?"":` data-ro="f:${id}"`} style="--fc:${c};--fa:${c}66;--fb:${c}22"><span class="fbk"></span>${[...Array(p)].map((_,i)=>`<span class="fpp p${i}"></span>`).join("")}<span class="ffr"><span class="slot" style="--sc:${tg||c}"><i></i></span>${tpBtn("f:"+id,name,"","",ic(k))}<span class="sm1"><span class="fnm"><b class="tnm">${esc(name)}</b>${tl?`<span class="ftg"><i style="background:${tg}"></i>${esc(tl)}</span>`:""}</span><span class="mut fsub">${n} ${n===1?t("oneSong"):t("songs")}${n?` · ${pg} ${t("st1").toLowerCase()} · ${dn} ${(dn===1?t("st2"):t("stDone")).toLowerCase()}`:""}${window.sfSize?sfSize(id):""}</span>${n?`<span class="fmeta"><span class="fprog" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="mut fdate">${esc(relT(mx))}</span></span>`:""}</span>${ic("next","flip")}</span></button>`};
   return libSec("folders",t("folders"),S.folders.length,`<button class="pill" data-a="newfolder">${ic("plus")}${t("newfolder")}</button>`,`<div class="fsc">`+S.folders.map(f=>row(f.id,f.name,f.color||"#f0b46a","folder",f.tag)).join("")+(cnt("none")?row("none",t("none"),"#a1968b","folder","",false):"")+`</div>`+(S.folders.length?"":(window.folEmpty?folEmpty():`<p class="mut" style="margin:-4px 0 6px">${t("noSFolders")}</p>`)));
 }
 function swapCard(e,s){const tp=document.createElement("div");tp.innerHTML=scard(s);const ne=tp.firstElementChild;ne.style.contentVisibility="visible";e.replaceWith(ne);asy(ne);return ne}
@@ -5929,12 +5929,12 @@ const AFPAL=["#8fb6d8","#d8a1a1","#a1c9a1","#d8c58f","#d8b48f","#d8a1c0"];
 const acnt=f=>S.lib.filter(l=>f==="none"?(!l.folder&&!inSong(l.id)):l.folder===f).length;
 function audioFoldersCard(){
   const row=(id,name,c)=>{const its=S.lib.filter(l=>l.folder===id),n=acnt(id),p=Math.min(3,n);
-    return `<button class="fld sm${n?"":" emp"}" data-a="afopen" data-v="${id}" data-ro="af:${id}" style="--fc:${c};--fa:${c}66;--fb:${c}22"><span class="fbk"></span>${its.slice(0,p).map((l,i)=>`<span class="fpp fpa p${i}" style="--pc:${l.color||c}">${awave(l)}</span>`).join("")}<span class="ffr"><span class="slot" style="--sc:${c}"><i></i></span>${tpBtn("af:"+id,name,"","",ic("wave"))}<span class="sm1"><b class="tnm">${esc(name)}</b><span class="mut">${n} ${n===1?t("oneAudio"):t("audios")}</span></span>${ic("next","flip")}</span></button>`};
+    return `<button class="fld sm${n?"":" emp"}" data-a="afopen" data-v="${id}" data-ro="af:${id}" style="--fc:${c};--fa:${c}66;--fb:${c}22"><span class="fbk"></span>${its.slice(0,p).map((l,i)=>`<span class="fpp fpa p${i}" style="--pc:${l.color||c}">${awave(l)}</span>`).join("")}<span class="ffr"><span class="slot" style="--sc:${c}"><i></i></span>${tpBtn("af:"+id,name,"","",ic("wave"))}<span class="sm1"><b class="tnm">${esc(name)}</b><span class="mut">${n} ${n===1?t("oneAudio"):t("audios")}${window.afSize?afSize(id):""}</span></span>${ic("next","flip")}</span></button>`};
   return libSec("audfolders",t("audFolders"),S.libFolders.length,`<button class="pill" data-a="newafolder">${ic("plus")}${t("newAudioFolder")}</button>`,`<div class="fsc afsc">`+S.libFolders.map(f=>row(f.id,f.name,f.color||"#8fb6d8")).join("")+`</div>`+(S.libFolders.length?"":(window.afolEmpty?afolEmpty():`<p class="mut" style="margin:-4px 0 6px">${t("noAFolders")}</p>`)));
 }
 function ungroupedCard(){
   const L0=S.lib.filter(l=>!l.folder),n0=L0.length;
-  return libSec("ungrouped",t("ungrouped"),null,`<span class="mut libcnt">${n0} ${n0===1?t("oneAudio"):t("audios")}</span>`,`<div class="card ugcard"><label class="pri up">${ic("plus")}${t("upload")}<input id="file2" type="file" accept="${ACCEPT}" hidden></label>${libListG(L0)}</div>`);
+  return libSec("ungrouped",t("ungrouped"),null,`<span class="mut libcnt">${n0} ${n0===1?t("oneAudio"):t("audios")}${window.ugSize?ugSize():""}</span>`,`<div class="card ugcard"><label class="pri up">${ic("plus")}${t("upload")}<input id="file2" type="file" accept="${ACCEPT}" hidden></label>${window.ugList?ugList(L0):libListG(L0)}</div>`);
 }
 function afChip(l){
   if(V.afOpen!==l.id)return"";
@@ -5942,7 +5942,7 @@ function afChip(l){
   return `<div class="row afpk">${b("",t("ungrouped"),"")}${S.libFolders.map(f=>b(f.id,f.name,f.color||"#8fb6d8")).join("")}<button class="pill xs" data-a="afnew" data-id="${l.id}">${ic("plus")}${t("newAudioFolder")}</button></div><div class="row afpk">${dots("lcol",l.id,l.color)}</div>`;
 }
 function libRowG(l){
-  return `<div class="li" data-ro="l:${l.id}"><span class="tile" style="background:var(--surf2);color:var(--ac)">${l.color?`<i class="dotm" style="background:${l.color}"></i>`:""}${ic(l.video?"video":"wave")}</span><span class="sm1"><b>${esc(l.name)}</b><span class="mut">${l.bpm||"–"} BPM · ${esc(l.key||"–")}${l.dur?" · "+fmt(l.dur):""}</span></span><button class="sm ib" data-a="play1" data-v="${l.id}" data-n="${esc(l.name)}" aria-label="${esc(tpLab(tpOn("l:"+l.id),l.name))}">${ic(tpOn("l:"+l.id)?"pause":"play")}</button><button class="ib" data-a="aftoggle" data-v="${l.id}" aria-label="${t("moveTo")}">${ic("folder")}</button><button class="ib" data-a="ldel" data-v="${l.id}" aria-label="${t("del")}">${ic("trash")}</button></div>${afChip(l)}`;
+  return `<div class="li" data-ro="l:${l.id}"><span class="tile" style="background:var(--surf2);color:var(--ac)">${l.color?`<i class="dotm" style="background:${l.color}"></i>`:""}${ic(l.video?"video":"wave")}</span><span class="sm1"><b>${esc(l.name)}</b><span class="mut">${l.bpm||"–"} BPM · ${esc(l.key||"–")}${l.dur?" · "+fmt(l.dur):""}${window.audSize?audSize(l):""}</span></span><button class="sm ib" data-a="play1" data-v="${l.id}" data-n="${esc(l.name)}" aria-label="${esc(tpLab(tpOn("l:"+l.id),l.name))}">${ic(tpOn("l:"+l.id)?"pause":"play")}</button><button class="ib" data-a="aftoggle" data-v="${l.id}" aria-label="${t("moveTo")}">${ic("folder")}</button><button class="ib" data-a="ldel" data-v="${l.id}" aria-label="${t("del")}">${ic("trash")}</button></div>${afChip(l)}`;
 }
 function libListG(items){return items.length?items.map(libRowG).join(""):(window.audEmpty?audEmpty():`<p class="mut">${t("libempty")}</p>`)}
 function audioFolderV(){
@@ -6343,7 +6343,7 @@ function coversV(){
   <div class="ccnm" aria-live="polite"></div>
   <div class="ccdots" aria-hidden="true">${PRE.map(()=>"<i></i>").join("")}</div>
   <div class="ccta cstage">${cbarH()}</div>
-  <p class="mut cchint">${t("ctap")}<br>${t("cnote")}</p>`;
+  ${window.covGal?covGal():""}<p class="mut cchint">${t("ctap")}<br>${t("cnote")}</p>`;
   caBind();
 }
 const UH={},LS={};
@@ -9986,7 +9986,7 @@ async function playBeat(b,list){
 window.lyricPlayAu=playBeat;window.lyricAuFree=()=>{const a=AU.a;AU.tk=(AU.tk||0)+1;AU.a=AU.id=null;if(a){a.pause();a.removeAttribute("src");a.load()}auSync()};window.lyricAuNow=id=>AU.a&&AU.id===id?AU.a:null;window.lyricAuSync=()=>auSync();window.lyricAuPause=()=>{if(AU.a&&!AU.a.paused)AU.a.pause()};
 const beatUrl=async path=>{try{if(window.cxSign)return await window.cxSign("beats",path)}catch(e){}return""};
 const beatEntra=window.beatEntra=async(blob,b)=>{const ab=await blob.arrayBuffer(),buf=await decAudio(ab),id=uid(),ch=buf.getChannelData(0),savedOk=await aput(id,ab);if(!savedOk)return false;
-    S.lib.push({id,folder:"",name:`${b.title} (prod. ${b.handle?"@"+b.handle:b.name||""})`,bpm:b.bpm||detectBPM(ch,buf.sampleRate),key:b.music_key||detectKey(ch,buf.sampleRate),dur:buf.duration,pk:mkPeaks(buf).filter((_,i)=>i%5===0).map(v=>+v.toFixed(2)),video:false,mime:blob.type||"audio/mpeg",marks:[],color:"",created:Date.now(),credit:{by:b.handle||"",name:b.name||"",beat:b.id}});
+    S.lib.push({id,folder:"",size:blob.size,name:`${b.title} (prod. ${b.handle?"@"+b.handle:b.name||""})`,bpm:b.bpm||detectBPM(ch,buf.sampleRate),key:b.music_key||detectKey(ch,buf.sampleRate),dur:buf.duration,pk:mkPeaks(buf).filter((_,i)=>i%5===0).map(v=>+v.toFixed(2)),video:false,mime:blob.type||"audio/mpeg",marks:[],color:"",created:Date.now(),credit:{by:b.handle||"",name:b.name||"",beat:b.id}});
     save();return savedOk};
 const usoK=()=>"lyricist-usos:"+UID,usoL=l=>{try{if(l)l.length?localStorage.setItem(usoK(),JSON.stringify(l.slice(-50))):localStorage.removeItem(usoK());else return JSON.parse(localStorage.getItem(usoK())||"[]")||[]}catch(e){}return l||[]};
 let usoB=0;async function usoVa(){if(usoB||!signed()||!cli())return;usoB=1;const u=UID;
@@ -11378,7 +11378,7 @@ Object.assign(A,{
   atgo:()=>atRun(),
   atcancel:()=>{AT.cancel=true},
   atdl:async()=>{if(AT.res)await saveFile(AT.res.name,AT.res.blob)},
-  atbeat:async()=>{if(!AT.res||!AT.buf)return;try{const ab=await AT.res.blob.arrayBuffer();const id=uid();if(!await aput(id,ab)){msgErr(t("notsaved"),()=>A.atbeat(),t("retry"));return}const b=AT.buf,an=await dtTodo(ab,AT.res.name,b);S.lib.push({id,folder:"",name:AT.res.name.replace(/\.[^.]+$/,""),...an,dur:b.duration,pk:mkPeaks(b).filter((_,i)=>i%5===0).map(v=>+v.toFixed(2)),video:false,mime:AT.res.blob.type,marks:[],color:"",created:Date.now()});save();msg(t("atInLib"))}catch(e){msg(t("atErr"))}},
+  atbeat:async()=>{if(!AT.res||!AT.buf)return;try{const ab=await AT.res.blob.arrayBuffer();const id=uid();if(!await aput(id,ab)){msgErr(t("notsaved"),()=>A.atbeat(),t("retry"));return}const b=AT.buf,an=await dtTodo(ab,AT.res.name,b);S.lib.push({id,folder:"",size:AT.res.blob.size,name:AT.res.name.replace(/\.[^.]+$/,""),...an,dur:b.duration,pk:mkPeaks(b).filter((_,i)=>i%5===0).map(v=>+v.toFixed(2)),video:false,mime:AT.res.blob.type,marks:[],color:"",created:Date.now()});save();msg(t("atInLib"))}catch(e){msg(t("atErr"))}},
   atagain:()=>{if(AT.busy)return;AT.file=null;AT.buf=null;AT.res=null;AT.err="";AT.mp4=null;AT.mp4data=null;render()}
 });
 document.addEventListener("change",e=>{const x=e.target;if(!x.dataset)return;if(x.dataset.c==="atfile"){const f=x.files[0];x.value="";atPick(f,false)}else if(x.dataset.c==="atvfile"){const f=x.files[0];x.value="";atPick(f,true)}});
@@ -13207,6 +13207,415 @@ document.addEventListener("input",e=>{
   if(el)el.innerHTML=resultsHTML(qState);
   const c=document.querySelector(".estclear");
   if(c)c.hidden=!qState;
+});
+})();
+</script>
+<script>
+(function(){
+const DT={
+galT:["Portadas guardadas","Saved covers","已保存的封面","الأغلفة المحفوظة","Sampul tersimpan","Pochettes enregistrées","Copertine salvate"],
+galSub:["Tu galería privada: guarda portadas, asígnalas a una canción tuya y llévate el paquete cuando quieras. Nada se publica.","Your private gallery: save covers, assign them to one of your songs and take the package whenever you like. Nothing gets published.","你的私人图库：保存封面、分配给你的歌曲，随时带走打包文件。不会发布任何内容。","معرضك الخاص: احفظ الأغلفة، وعيّنها لإحدى أغانيك، وخذ الحزمة متى شئت. لا يُنشر شيء.","Galeri pribadimu: simpan sampul, tetapkan ke lagumu, dan bawa paketnya kapan pun. Tidak ada yang diterbitkan.","Ta galerie privée : enregistre des pochettes, assigne-les à une de tes chansons et emporte le paquet quand tu veux. Rien n’est publié.","La tua galleria privata: salva copertine, assegnale a una tua canzone e porta via il pacchetto quando vuoi. Niente viene pubblicato."],
+galCloud:["Se guardan en este dispositivo y suben a tu nube privada, igual que tus audios.","They are kept on this device and uploaded to your private cloud, just like your audio.","保存在此设备上，并像你的音频一样上传到你的私人云端。","تُحفظ على هذا الجهاز وتُرفع إلى سحابتك الخاصة، مثل صوتياتك تمامًا.","Disimpan di perangkat ini dan diunggah ke cloud pribadimu, sama seperti audiomu.","Elles restent sur cet appareil et montent dans ton nuage privé, comme tes audios.","Restano su questo dispositivo e salgono nel tuo cloud privato, proprio come i tuoi audio."],
+galGuest:["Sin cuenta viven solo en esta sesión: al salir, se van.","Without an account they live only in this session: when you leave, they go.","没有账户时，它们只存在于本次会话中：离开后就会消失。","بدون حساب تعيش في هذه الجلسة فقط: عند المغادرة تذهب.","Tanpa akun, sampul hanya hidup di sesi ini: saat kamu pergi, sampul hilang.","Sans compte, elles vivent seulement dans cette session : quand tu pars, elles partent.","Senza account vivono solo in questa sessione: quando esci, se ne vanno."],
+galAdd:["Guardar una imagen","Save an image","保存一张图片","حفظ صورة","Simpan gambar","Enregistrer une image","Salva un’immagine"],
+galCur:["Guardar el diseño actual","Save the current design","保存当前设计","حفظ التصميم الحالي","Simpan desain saat ini","Enregistrer le design actuel","Salva il design attuale"],
+galEmpty:["Todavía no hay portadas guardadas. Guarda una imagen o el diseño de arriba y quedará aquí, lista para asignarla a una canción.","No saved covers yet. Save an image or the design above and it will stay here, ready to assign to a song.","还没有保存的封面。保存一张图片或上方设计，它会留在这里，随时可分配给歌曲。","لا أغلفة محفوظة بعد. احفظ صورة أو التصميم في الأعلى وسيبقى هنا، جاهزًا لتعيينه لأغنية.","Belum ada sampul tersimpan. Simpan gambar atau desain di atas dan sampul akan tinggal di sini, siap ditetapkan ke lagu.","Aucune pochette enregistrée pour le moment. Enregistre une image ou le design ci-dessus : elle restera ici, prête à assigner à une chanson.","Ancora nessuna copertina salvata. Salva un’immagine o il design qui sopra e resterà qui, pronta da assegnare a una canzone."],
+assign:["Asignar","Assign","分配","تعيين","Tetapkan","Assigner","Assegna"],
+assigned:["En «{q}»","On “{q}”","在「{q}」上","على «{q}»","Di “{q}”","Sur « {q} »","Su «{q}»"],
+noAssign:["Sin asignar","Not assigned","未分配","غير معيّن","Belum ditetapkan","Non assignée","Non assegnata"],
+pickSong:["Elige una canción tuya","Choose one of your songs","选择你的一首歌","اختر إحدى أغانيك","Pilih salah satu lagumu","Choisis une de tes chansons","Scegli una tua canzone"],
+pack:["Paquete","Package","打包","الحزمة","Paket","Paquet","Pacchetto"],
+packNote:["Paquete privado con la portada, la letra y los créditos de tu canción. Solo para ti: no se publica nada.","A private package with the cover, lyrics and credits of your song. Just for you: nothing gets published.","包含你的歌曲封面、歌词和制作信息的私人打包文件。只属于你：不会发布任何内容。","حزمة خاصة فيها الغلاف والكلمات والاعتمادات لأغنيتك. لك وحدك: لا يُنشر شيء.","Paket pribadi berisi sampul, lirik, dan kredit lagumu. Hanya untukmu: tidak ada yang diterbitkan.","Un paquet privé avec la pochette, les paroles et les crédits de ta chanson. Pour toi seul : rien n’est publié.","Un pacchetto privato con copertina, testo e crediti della tua canzone. Solo per te: niente viene pubblicato."],
+needSong:["Elige primero una canción tuya.","Choose one of your songs first.","先选择你的一首歌。","اختر أولًا إحدى أغانيك.","Pilih dulu salah satu lagumu.","Choisis d’abord une de tes chansons.","Scegli prima una tua canzone."],
+covSaved:["Portada guardada en tu galería.","Cover saved to your gallery.","封面已保存到你的图库。","حُفظ الغلاف في معرضك.","Sampul tersimpan di galerimu.","Pochette enregistrée dans ta galerie.","Copertina salvata nella tua galleria."],
+covGone:["Portada borrada de tu galería.","Cover removed from your gallery.","封面已从你的图库删除。","حُذف الغلاف من معرضك.","Sampul dihapus dari galerimu.","Pochette retirée de ta galerie.","Copertina rimossa dalla tua galleria."],
+sureDel:["¿Borrarla de tu galería?","Remove it from your gallery?","从你的图库删除？","حذفها من معرضك؟","Hapus dari galerimu?","La retirer de ta galerie ?","Rimuoverla dalla tua galleria?"],
+yes:["Sí, borrar","Yes, remove","是，删除","نعم، احذف","Ya, hapus","Oui, retirer","Sì, rimuovi"],
+no:["No","No","不","لا","Tidak","Non","No"],
+covName:["Nombre de la portada","Cover name","封面名称","اسم الغلاف","Nama sampul","Nom de la pochette","Nome della copertina"],
+ordDurD:["Duración: larga primero","Duration: longest first","时长：从长到短","المدة: الأطول أولًا","Durasi: terpanjang dulu","Durée : la plus longue d’abord","Durata: la più lunga prima"],
+ordDurA:["Duración: corta primero","Duration: shortest first","时长：从短到长","المدة: الأقصر أولًا","Durasi: terpendek dulu","Durée : la plus courte d’abord","Durata: la più breve prima"],
+ordBpmD:["BPM: alto primero","BPM: highest first","BPM：从高到低","BPM: الأعلى أولًا","BPM: tertinggi dulu","BPM : le plus haut d’abord","BPM: il più alto prima"],
+ordBpmA:["BPM: bajo primero","BPM: lowest first","BPM：从低到高","BPM: الأدنى أولًا","BPM: terendah dulu","BPM : le plus bas d’abord","BPM: il più basso prima"],
+fType:["Tipo","Type","类型","النوع","Jenis","Type","Tipo"],
+fFold:["Carpeta","Folder","文件夹","المجلد","Folder","Dossier","Cartella"],
+fAll:["Todos los sin agrupar","All ungrouped","全部未分组","كل غير المجمّعة","Semua yang belum dikelompokkan","Tous les non regroupés","Tutti i non raggruppati"],
+fFree:["Libres: sin carpeta ni canción","Free: no folder, no song","自由：无文件夹无歌曲","حرة: بلا مجلد ولا أغنية","Bebas: tanpa folder dan lagu","Libres : sans dossier ni chanson","Liberi: senza cartella né canzone"],
+fInSong:["En una canción","In a song","在歌曲中","في أغنية","Di dalam lagu","Dans une chanson","In una canzone"],
+sel:["Seleccionar","Select","选择","تحديد","Pilih","Sélectionner","Seleziona"],
+selAll:["Seleccionar los visibles","Select the visible ones","选择可见的","تحديد الظاهرة","Pilih yang terlihat","Sélectionner les visibles","Seleziona i visibili"],
+selNone:["Quitar la selección","Clear the selection","清除选择","إلغاء التحديد","Hapus pilihan","Retirer la sélection","Togli la selezione"],
+selN:["{n} seleccionados","{n} selected","已选 {n} 个","{n} محددة","{n} terpilih","{n} sélectionnés","{n} selezionati"],
+move:["Mover","Move","移动","نقل","Pindahkan","Déplacer","Sposta"],
+moveWhere:["Mover a una carpeta","Move to a folder","移动到文件夹","النقل إلى مجلد","Pindahkan ke folder","Déplacer vers un dossier","Sposta in una cartella"],
+newFoldMove:["Carpeta nueva y mover","New folder and move","新建文件夹并移动","مجلد جديد ونقل","Folder baru dan pindahkan","Nouveau dossier et déplacer","Nuova cartella e sposta"],
+delSel:["Borrar","Delete","删除","حذف","Hapus","Supprimer","Elimina"],
+sureDelN:["¿Borrar {n} audios? Irán a la papelera y saldrán de las canciones que los usen.","Delete {n} audio files? They will go to the trash and leave the songs that use them.","删除 {n} 个音频？它们会进入回收站，并从使用它们的歌曲中移除。","حذف {n} ملفًا صوتيًا؟ ستذهب إلى المهملات وتخرج من الأغاني التي تستخدمها.","Hapus {n} audio? Audio akan masuk tong sampah dan keluar dari lagu yang memakainya.","Supprimer {n} audios ? Ils iront à la corbeille et quitteront les chansons qui les utilisent.","Eliminare {n} audio? Andranno nel cestino e usciranno dalle canzoni che li usano."],
+movedN:["{n} audios movidos a «{q}».","{n} audio files moved to “{q}”.","{n} 个音频已移到「{q}」。","نُقل {n} ملفًا صوتيًا إلى «{q}».","{n} audio dipindahkan ke “{q}”.","{n} audios déplacés vers « {q} ».","{n} audio spostati in «{q}»."],
+ugNone:["Ningún audio sin agrupar pasa este filtro. Prueba a quitarlo.","No ungrouped audio passes this filter. Try clearing it.","没有未分组音频符合此筛选。试着清除它。","لا صوت غير مجمّع يجتاز هذا المرشح. جرّب إزالته.","Tidak ada audio belum dikelompokkan yang lolos filter ini. Coba hapus filternya.","Aucun audio non regroupé ne passe ce filtre. Essaie de le retirer.","Nessun audio non raggruppato supera questo filtro. Prova a toglierlo."],
+espT:["Espacio de tu Estudio","Your Studio space","你的工作室空间","مساحة الاستوديو الخاص بك","Ruang Studiomu","L’espace de ton Studio","Lo spazio del tuo Studio"],
+espLocal:["En este dispositivo","On this device","在此设备上","على هذا الجهاز","Di perangkat ini","Sur cet appareil","Su questo dispositivo"],
+espCloud:["En tu nube privada","In your private cloud","在你的私人云端","في سحابتك الخاصة","Di cloud pribadimu","Dans ton nuage privé","Nel tuo cloud privato"],
+espAudios:["Audios","Audio","音频","الصوتيات","Audio","Audios","Audio"],
+espTakes:["Notas de voz","Voice notes","语音笔记","الملاحظات الصوتية","Catatan suara","Notes vocales","Note vocali"],
+espCovers:["Portadas","Covers","封面","الأغلفة","Sampul","Pochettes","Copertine"],
+espNote:["«—» es lo que todavía no se conoce: no se inventa ningún tamaño. «+ —» suma lo conocido y deja fuera lo desconocido.","“—” is what is not known yet: no size is invented. “+ —” adds up what is known and leaves out the unknown.","「—」表示尚不知道：不会编造任何大小。「+ —」只合计已知的，未知的不计。","«—» هو ما لا يُعرف بعد: لا يُخترع أي حجم. «+ —» يجمع المعروف ويترك المجهول.","“—” adalah yang belum diketahui: tidak ada ukuran yang dikarang. “+ —” menjumlahkan yang diketahui dan meninggalkan yang belum.","« — », c’est ce qu’on ne connaît pas encore : aucune taille n’est inventée. « + — » additionne le connu et laisse l’inconnu de côté.","«—» è ciò che non si conosce ancora: nessuna dimensione viene inventata. «+ —» somma il noto e lascia fuori l’ignoto."],
+lyricF:["letra","lyrics","歌词","الكلمات","lirik","paroles","testo"],
+credF:["creditos","credits","制作信息","الاعتمادات","kredit","credits","crediti"],
+coverF:["portada","cover","封面","الغلاف","sampul","pochette","copertina"]};
+const dt=k=>DT[k][S.lang|0]||DT[k][0];
+const guest=()=>typeof GUEST!=="undefined"&&GUEST;
+const gal=()=>{if(!Array.isArray(S.covGal))S.covGal=[];return S.covGal};
+const fmtB=b=>{
+  if(b==null||!isFinite(b))return "—";
+  const u=["B","KB","MB","GB"];let v=b,i=0;
+  while(v>=1024&&i<3){v/=1024;i++}
+  let n=i===0?String(Math.round(v)):v.toFixed(v>=100?0:1);
+  try{n=Number(n).toLocaleString(typeof LC!=="undefined"?LC[S.lang|0]:undefined,{maximumFractionDigits:i===0?0:1})}catch(e){}
+  return n+" "+u[i];
+};
+const valSize=v=>{
+  if(v==null)return null;
+  if(typeof Blob!=="undefined"&&v instanceof Blob)return v.size;
+  if(v instanceof ArrayBuffer)return v.byteLength;
+  if(v.ab instanceof ArrayBuffer)return v.ab.byteLength;
+  if(ArrayBuffer.isView&&ArrayBuffer.isView(v))return v.byteLength;
+  return null;
+};
+let scanMap=new Map(),scanDone=false,scanBusy=false,scanSig="";
+const wantKeys=()=>{
+  const k=[];
+  (S.lib||[]).forEach(l=>l&&l.id&&k.push(l.id));
+  (S.songs||[]).forEach(s=>(s.takes||[]).forEach(x=>x&&x.id&&k.push("take-"+x.id)));
+  gal().forEach(c=>c&&c.id&&k.push("covgal-"+c.id));
+  k.push("cover-img");
+  return [...new Set(k)];
+};
+async function scan(){
+  const keys=wantKeys(),sig=keys.slice().sort().join("|");
+  if(scanBusy||(scanDone&&sig===scanSig))return;
+  scanBusy=true;
+  try{
+    const m=new Map();
+    if(guest()){
+      keys.forEach(k=>{try{const v=typeof GST_MEM!=="undefined"?GST_MEM.get(k):null;const z=valSize(v);if(z!=null)m.set(k,z)}catch(e){}});
+    }else if(typeof idb==="function"&&typeof idbGet==="function"){
+      const d=await idb();
+      for(const k of keys){const z=valSize(await idbGet(d,k));if(z!=null)m.set(k,z)}
+    }
+    scanMap=m;scanSig=sig;scanDone=true;
+  }catch(e){}finally{scanBusy=false;paintEsp()}
+}
+const locOf=k=>scanMap.has(k)?scanMap.get(k):null;
+const sumOf=items=>{
+  let loc=0,locN=0,clo=0,cloN=0;
+  items.forEach(x=>{
+    if(x.loc!=null){loc+=x.loc;locN++}
+    if(x.clo!=null){clo+=x.clo;cloN++}
+  });
+  return {n:items.length,loc,locN,clo,cloN};
+};
+const sumLab=(sm,which)=>{
+  if(!sm.n)return fmtB(0);
+  const known=which==="clo"?sm.cloN:sm.locN,total=which==="clo"?sm.clo:sm.loc;
+  if(!known)return "—";
+  return fmtB(total)+(known<sm.n?" + —":"");
+};
+const audItem=l=>({loc:locOf(l.id),clo:l.size>0?l.size:null});
+const afItems=id=>(S.lib||[]).filter(l=>String(l.folder||"")===String(id)).map(audItem);
+const sfItems=id=>{
+  const songs=(S.songs||[]).filter(s=>id==="none"?!s.folder:String(s.folder)===String(id));
+  const seen=new Set(),items=[];
+  songs.forEach(s=>{
+    (s.beats||[]).filter(Boolean).forEach(bid=>{
+      if(seen.has(bid))return;seen.add(bid);
+      const l=(S.lib||[]).find(x=>x.id===bid);
+      items.push(l?audItem(l):{loc:locOf(bid),clo:null});
+    });
+    (s.takes||[]).forEach(x=>x&&x.id&&items.push({loc:locOf("take-"+x.id),clo:null}));
+  });
+  return items;
+};
+const ugItems=()=>(S.lib||[]).filter(l=>!l.folder).map(audItem);
+const sizeSpan=(attr,val)=>` <span class="mut espsz" ${attr}>· ${esc(val)}</span>`;
+const queueEsp=()=>{setTimeout(()=>{scan();paintEsp()},0)};
+window.audSize=l=>{queueEsp();return sizeSpan(`data-audsz="${esc(l.id)}"`,fmtB(locOf(l.id)))};
+window.afSize=id=>{queueEsp();return sizeSpan(`data-fsz="af:${esc(id)}"`,sumLab(sumOf(afItems(id)),"loc"))};
+window.sfSize=id=>{queueEsp();return sizeSpan(`data-fsz="sf:${esc(id)}"`,sumLab(sumOf(sfItems(id)),"loc"))};
+window.ugSize=()=>{queueEsp();return sizeSpan(`data-fsz="ug"`,sumLab(sumOf(ugItems()),"loc"))};
+function espInner(){
+  const aud=sumOf((S.lib||[]).map(audItem));
+  const tak=sumOf((S.songs||[]).flatMap(s=>(s.takes||[]).filter(x=>x&&x.id).map(x=>({loc:locOf("take-"+x.id),clo:null}))));
+  const cov=sumOf(gal().map(c=>({loc:locOf("covgal-"+c.id),clo:c.size>0?c.size:null})).concat([{loc:locOf("cover-img"),clo:null}]));
+  const tot={n:aud.n+tak.n+cov.n,loc:aud.loc+tak.loc+cov.loc,locN:aud.locN+tak.locN+cov.locN,clo:aud.clo+tak.clo+cov.clo,cloN:aud.cloN+tak.cloN+cov.cloN};
+  const row=(lab,sm)=>`<div class="esprow"><span class="sm1">${esc(lab)}</span><span class="espv">${esc(sumLab(sm,"loc"))}</span><span class="espv mut">${esc(sumLab(sm,"clo"))}</span></div>`;
+  return `<div class="esprow esphd"><span class="sm1"></span><span class="espv">${esc(dt("espLocal"))}</span><span class="espv">${esc(dt("espCloud"))}</span></div>`
+    +row(dt("espAudios"),aud)+row(dt("espTakes"),tak)+row(dt("espCovers"),cov)
+    +`<div class="esprow esptot"><span class="sm1"><b>${esc(dt("espT"))}</b></span><span class="espv"><b>${esc(sumLab(tot,"loc"))}</b></span><span class="espv"><b>${esc(sumLab(tot,"clo"))}</b></span></div>`
+    +`<p class="mut espnote">${esc(dt("espNote"))}</p>`;
+}
+window.espCard=()=>{try{
+  queueEsp();
+  return `<details class="card acc espcard"><summary>${ic("folder")}<span class="sm1"><b>${esc(dt("espT"))}</b></span>${ic("next","acv")}</summary><div class="accb" id="espbody">${espInner()}</div></details>`;
+}catch(e){return ""}};
+function paintEsp(){
+  try{
+    document.querySelectorAll("[data-audsz]").forEach(el=>{el.textContent="· "+fmtB(locOf(el.dataset.audsz))});
+    document.querySelectorAll("[data-fsz]").forEach(el=>{
+      const k=el.dataset.fsz;
+      const items=k==="ug"?ugItems():k.startsWith("af:")?afItems(k.slice(3)):sfItems(k.slice(3));
+      el.textContent="· "+sumLab(sumOf(items),"loc");
+    });
+    const body=document.querySelector("#espbody");
+    if(body)body.innerHTML=espInner();
+  }catch(e){}
+}
+const inSongIds=()=>{const m=new Map();(S.songs||[]).forEach(s=>(s.beats||[]).filter(Boolean).forEach(b=>{if(!m.has(b))m.set(b,[]);m.get(b).push(s)}));return m};
+const ug={sel:new Set(),confirm:false,moveTo:""};
+const ugPrefs=()=>({ord:S.ugOrd||"recent",type:S.ugType||"all",fold:S.ugFold||"all"});
+function ugVisible(L0){
+  const pf=ugPrefs(),inS=inSongIds();
+  let r=L0.slice();
+  if(pf.type==="audio")r=r.filter(l=>!l.video);
+  else if(pf.type==="video")r=r.filter(l=>l.video);
+  if(pf.fold==="free")r=r.filter(l=>!inS.has(l.id));
+  else if(pf.fold==="insong")r=r.filter(l=>inS.has(l.id));
+  const nm=(a,b)=>String(a.name||"").localeCompare(String(b.name||""));
+  if(pf.ord==="old")r.sort((a,b)=>(a.created||0)-(b.created||0)||nm(a,b));
+  else if(pf.ord==="az")r.sort(nm);
+  else if(pf.ord==="durd")r.sort((a,b)=>(b.dur||0)-(a.dur||0)||nm(a,b));
+  else if(pf.ord==="dura")r.sort((a,b)=>(a.dur||0)-(b.dur||0)||nm(a,b));
+  else if(pf.ord==="bpmd")r.sort((a,b)=>(b.bpm||0)-(a.bpm||0)||nm(a,b));
+  else if(pf.ord==="bpma")r.sort((a,b)=>(a.bpm||0)-(b.bpm||0)||nm(a,b));
+  else r.sort((a,b)=>(b.created||0)-(a.created||0)||nm(a,b));
+  return r;
+}
+window.ugList=L0=>{
+  try{
+    if(!L0.length)return window.audEmpty?audEmpty():`<p class="mut">${t("libempty")}</p>`;
+    const pf=ugPrefs(),vis=ugVisible(L0),inS=inSongIds();
+    [...ug.sel].forEach(id=>{if(!L0.some(l=>l.id===id))ug.sel.delete(id)});
+    const opt=(v,lab,cur)=>`<option value="${v}"${cur===v?" selected":""}>${esc(lab)}</option>`;
+    const tools=`<div class="ugtools">
+      <label class="uglab">${esc(t("order"))}<select class="dsel" data-c="ugord">${opt("recent",t("recent"),pf.ord)}${opt("old",t("old"),pf.ord)}${opt("az",t("az"),pf.ord)}${opt("durd",dt("ordDurD"),pf.ord)}${opt("dura",dt("ordDurA"),pf.ord)}${opt("bpmd",dt("ordBpmD"),pf.ord)}${opt("bpma",dt("ordBpmA"),pf.ord)}</select></label>
+      <label class="uglab">${esc(dt("fType"))}<select class="dsel" data-c="ugtype">${opt("all",t("typeAll"),pf.type)}${opt("audio",t("typeAudio"),pf.type)}${opt("video",t("typeVideo"),pf.type)}</select></label>
+      <label class="uglab">${esc(dt("fFold"))}<select class="dsel" data-c="ugfold">${opt("all",dt("fAll"),pf.fold)}${opt("free",dt("fFree"),pf.fold)}${opt("insong",dt("fInSong"),pf.fold)}</select></label>
+    </div>
+    <div class="row ugselrow"><button type="button" class="pill" data-a="ugall">${ic("check")}${esc(dt("selAll"))}</button>${ug.sel.size?`<button type="button" class="pill" data-a="ugnone">${ic("x")}${esc(dt("selNone"))}</button><span class="mut">${esc(dt("selN").replace("{n}",ug.sel.size))}</span>`:""}</div>`;
+    let bar="";
+    if(ug.sel.size){
+      if(ug.confirm){
+        bar=`<div class="ugbar ugconfirm" role="alert"><p>${esc(dt("sureDelN").replace("{n}",ug.sel.size))}</p><div class="row"><button type="button" class="pri" data-a="ugdelok">${ic("trash")}${esc(dt("yes"))}</button><button type="button" class="pill" data-a="ugdelno">${esc(dt("no"))}</button></div></div>`;
+      }else{
+        bar=`<div class="ugbar"><label class="uglab ugmove">${esc(dt("moveWhere"))}<select class="dsel" data-c="ugmoveto"><option value="">${esc(dt("moveWhere"))}</option>${(S.libFolders||[]).map(f=>`<option value="${esc(f.id)}"${ug.moveTo===f.id?" selected":""}>${esc(f.name)}</option>`).join("")}</select></label><div class="row"><button type="button" class="pri" data-a="ugmove"${ug.moveTo?"":" disabled"}>${ic("folder")}${esc(dt("move"))}</button><button type="button" class="pill" data-a="ugnewmove">${ic("plus")}${esc(dt("newFoldMove"))}</button><button type="button" class="pill" data-a="ugdel">${ic("trash")}${esc(dt("delSel"))}</button></div></div>`;
+      }
+    }
+    if(!vis.length)return tools+bar+`<p class="mut estempty">${esc(dt("ugNone"))}</p><button type="button" class="pill" data-a="ugclear">${esc(t("clear"))}</button>`;
+    const rows=vis.map(l=>{
+      const on=ug.sel.has(l.id),songs=inS.get(l.id)||[];
+      return `<div class="ugrow${on?" on":""}"><button type="button" class="ugcheck" data-a="ugsel" data-v="${esc(l.id)}" aria-pressed="${on}" aria-label="${esc(dt("sel")+": "+(l.name||""))}">${on?ic("check"):""}</button><div class="ugmain">${libRowG(l)}${songs.length?`<p class="mut uginsong">${esc(dt("fInSong"))}: ${esc(songs.map(s=>s.title||t("untitled")).join(", "))}</p>`:""}</div></div>`;
+    }).join("");
+    return tools+bar+rows;
+  }catch(e){return libListG(L0)}
+};
+function ugDelete(){
+  const ids=[...ug.sel],entries=[];
+  ids.forEach(v=>{
+    const l=S.lib.find(x=>x.id===v);if(!l)return;
+    const links=[];S.songs.forEach(s=>s.beats.forEach((b,i)=>{if(b===v)links.push([s.id,i])}));
+    S.lib=S.lib.filter(x=>x.id!==v);
+    S.songs.forEach(s=>s.beats=s.beats.map(b=>b===v?null:b));
+    if(S.last===v)S.last=null;
+    if(typeof curId!=="undefined"&&curId===v){try{pause()}catch(e){}curId=null;buf=null;peaks=[]}
+    entries.push(toTrash("audio",l,{links}));
+  });
+  ug.sel.clear();ug.confirm=false;scanDone=false;
+  save();render();
+  if(entries.length)msg(t("movedTrash"),()=>{entries.forEach(e=>restoreTrash(e.id));scanDone=false});
+}
+const covPick={},thumbUrls=new Map();
+let covConfirm="";
+const covBlobOf=async c=>{
+  const v=await aget("covgal-"+c.id).catch(()=>null);
+  if(v==null)return null;
+  if(typeof Blob!=="undefined"&&v instanceof Blob)return v;
+  if(v instanceof ArrayBuffer)return new Blob([v],{type:c.type||"image/jpeg"});
+  if(v.ab instanceof ArrayBuffer)return new Blob([v.ab],{type:v.type||c.type||"image/jpeg"});
+  return null;
+};
+async function loadThumbs(){
+  for(const c of gal()){
+    if(thumbUrls.has(c.id))continue;
+    try{
+      const b=await covBlobOf(c);
+      if(!b)continue;
+      const u=URL.createObjectURL(b);
+      thumbUrls.set(c.id,u);
+      document.querySelectorAll(`[data-covthumb="${c.id}"]`).forEach(el=>{el.src=u;el.hidden=false});
+    }catch(e){}
+  }
+}
+const queueThumbs=()=>setTimeout(()=>{loadThumbs()},0);
+window.covGal=()=>{
+  try{
+    queueThumbs();queueEsp();
+    const items=gal().slice().sort((a,b)=>(b.created||0)-(a.created||0));
+    const cards=items.map(c=>{
+      const song=(S.songs||[]).find(s=>s.id===c.songId);
+      const pick=covPick[c.id]||c.songId||"";
+      const meta=[fmtB(c.size>0?c.size:locOf("covgal-"+c.id)),c.w&&c.h?c.w+" × "+c.h:"",song?dt("assigned").replace("{q}",song.title||t("untitled")):dt("noAssign")].filter(Boolean).join(" · ");
+      const del=covConfirm===c.id
+        ?`<div class="ugbar ugconfirm" role="alert"><p>${esc(dt("sureDel"))}</p><div class="row"><button type="button" class="pri" data-a="covdelok" data-v="${esc(c.id)}">${ic("trash")}${esc(dt("yes"))}</button><button type="button" class="pill" data-a="covdelno">${esc(dt("no"))}</button></div></div>`
+        :`<button type="button" class="pill" data-a="covdel" data-v="${esc(c.id)}" aria-label="${esc(t("del")+": "+(c.name||""))}">${ic("trash")}</button>`;
+      return `<div class="covcard">
+        <span class="covthumb">${ic("image")}<img data-covthumb="${esc(c.id)}" alt=""${thumbUrls.has(c.id)?` src="${esc(thumbUrls.get(c.id))}"`:" hidden"}></span>
+        <input class="nm covname" data-c="covname" data-id="${esc(c.id)}" value="${esc(c.name||"")}" aria-label="${esc(dt("covName"))}">
+        <p class="mut covmeta">${esc(meta)}</p>
+        <label class="uglab">${esc(dt("pickSong"))}<select class="dsel" data-c="covsong" data-id="${esc(c.id)}"><option value="">${esc(dt("pickSong"))}</option>${(S.songs||[]).map(s=>`<option value="${esc(s.id)}"${pick===s.id?" selected":""}>${esc(s.title||t("untitled"))}</option>`).join("")}</select></label>
+        <p class="mut covnote">${esc(dt("packNote"))}</p>
+        <div class="row covacts"><button type="button" class="pri" data-a="covassign" data-v="${esc(c.id)}">${ic("check")}${esc(dt("assign"))}</button><button type="button" class="pill" data-a="covpack" data-v="${esc(c.id)}">${ic("send")}${esc(dt("pack"))}</button>${del}</div>
+      </div>`;
+    }).join("");
+    return `<section class="card covgal"><div class="estghd"><span class="estic">${ic("image")}</span><span class="sm1"><b>${esc(dt("galT"))}</b><span class="mut covcount">${items.length}</span></span></div>
+      <p class="estpos">${esc(dt("galSub"))}</p>
+      <p class="mut covnote">${esc(guest()?dt("galGuest"):dt("galCloud"))}</p>
+      <div class="row covacts"><label class="pri covadd">${ic("plus")}${esc(dt("galAdd"))}<input type="file" accept="image/*" multiple data-c="covgaladd" hidden></label>${typeof cimg!=="undefined"&&cimg?`<button type="button" class="pill" data-a="covcur">${ic("image")}${esc(dt("galCur"))}</button>`:""}</div>
+      ${items.length?`<div class="covgrid">${cards}</div>`:`<p class="mut estempty">${esc(dt("galEmpty"))}</p>`}
+    </section>`;
+  }catch(e){return ""}
+};
+async function covAdd(blob,name){
+  const id=uid();
+  let w=0,h=0;
+  try{const im=await cdec(blob,4000);w=im.width;h=im.height}catch(e){}
+  const ab=await blob.arrayBuffer();
+  const ok=await aput("covgal-"+id,{ab,type:blob.type||"image/jpeg"});
+  if(!ok)throw new Error("save");
+  gal().unshift({id,name:name||dt("coverF"),created:Date.now(),size:blob.size,type:blob.type||"image/jpeg",w,h,songId:""});
+  scanDone=false;save();
+}
+async function covAssign(cid){
+  const c=gal().find(x=>x.id===cid);if(!c)return;
+  const sid=covPick[cid]||c.songId||"";
+  const sg=(S.songs||[]).find(s=>s.id===sid);
+  if(!sg){msg(dt("needSong"));return}
+  try{
+    const b=await covBlobOf(c);if(!b)throw new Error("blob");
+    const im=await cdec(b,320);
+    const k=160/Math.max(im.width,im.height),o=document.createElement("canvas");
+    o.width=Math.max(1,Math.round(im.width*k));o.height=Math.max(1,Math.round(im.height*k));
+    o.getContext("2d").drawImage(im,0,0,o.width,o.height);
+    sg.cover=o.toDataURL("image/jpeg",.8);
+    sg.covGalId=cid;sg.updated=Date.now();
+    gal().forEach(x=>{if(x.songId===sid&&x.id!==cid)x.songId=""});
+    c.songId=sid;
+    if(window.CVG&&CVG.pon)try{await CVG.pon(sg.id,sg.cover,b)}catch(e){}
+    save();render();msgOk(t("coverSet"));
+  }catch(e){msgErr(t("badimg"))}
+}
+async function covPack(cid){
+  const c=gal().find(x=>x.id===cid);if(!c)return;
+  const sid=covPick[cid]||c.songId||"";
+  const sg=(S.songs||[]).find(s=>s.id===sid);
+  if(!sg){msg(dt("needSong"));return}
+  try{
+    const b=await covBlobOf(c);if(!b)throw new Error("blob");
+    const I=sg.info||{},art=S.artist||{};
+    const beat=(sg.beats||[]).map(id=>(S.lib||[]).find(l=>l.id===id)).find(Boolean);
+    const cred=[
+      [t("untitled")===sg.title?"":sg.title||""],
+      [t("artist"),art.name||(art.handle?"@"+art.handle:"")],
+      [t("genre"),I.genre||""],
+      [t("producer"),I.producer||""],
+      ["ISRC",I.isrc||""],["UPC",I.upc||""],
+      [t("beat"),beat?[beat.name,beat.credit&&(beat.credit.name||(beat.credit.by?"@"+beat.credit.by:""))].filter(Boolean).join(" · "):""],
+      [dt("coverF"),c.name||""]
+    ].filter(x=>x[1]||x[0]&&x.length===1).map(x=>x.length===1?x[0]:x[0]+": "+x[1]).join("\n");
+    const lyric=(sg.title||t("untitled"))+"\n\n"+(sg.sheets||[]).map(sh=>String(sh.text||"").trim()).filter(Boolean).join("\n\n")+"\n";
+    const ext=(c.type||"image/jpeg").includes("png")?"png":(c.type||"").includes("webp")?"webp":"jpg";
+    const base=(typeof safeN==="function"?safeN(sg.title||dt("coverF")):dt("coverF"));
+    const zip=zipMake([
+      {n:dt("coverF")+"."+ext,d:new Uint8Array(await b.arrayBuffer())},
+      {n:dt("lyricF")+".txt",d:new TextEncoder().encode(lyric)},
+      {n:dt("credF")+".txt",d:new TextEncoder().encode(cred+"\n")}
+    ]);
+    const file=new File([zip],base+"-"+dt("pack").toLowerCase()+".zip",{type:"application/zip"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:sg.title||dt("pack")});return}
+      catch(e){if(e&&e.name==="AbortError")return}
+    }
+    dlBlob(file.name,zip);
+    msgOk(dt("packNote"));
+  }catch(e){msgErr(t("badimg"))}
+}
+try{Object.assign(A,{
+  ugsel:(id,v)=>{ug.sel.has(v)?ug.sel.delete(v):ug.sel.add(v);ug.confirm=false;render()},
+  ugall:()=>{ugVisible((S.lib||[]).filter(l=>!l.folder)).forEach(l=>ug.sel.add(l.id));render()},
+  ugnone:()=>{ug.sel.clear();ug.confirm=false;render()},
+  ugclear:()=>{S.ugOrd="recent";S.ugType="all";S.ugFold="all";save();render()},
+  ugmove:()=>{
+    const f=(S.libFolders||[]).find(x=>x.id===ug.moveTo);if(!f||!ug.sel.size)return;
+    let n=0;S.lib.forEach(l=>{if(ug.sel.has(l.id)){l.folder=f.id;n++}});
+    ug.sel.clear();ug.moveTo="";save();render();msgOk(dt("movedN").replace("{n}",n).replace("{q}",f.name));
+  },
+  ugnewmove:()=>{
+    if(!ug.sel.size)return;
+    const f={id:uid(),name:t("newAudioFolder"),color:typeof AFPAL!=="undefined"?AFPAL[(S.libFolders||[]).length%AFPAL.length]:"#8fb6d8"};
+    S.libFolders.push(f);
+    let n=0;S.lib.forEach(l=>{if(ug.sel.has(l.id)){l.folder=f.id;n++}});
+    ug.sel.clear();save();render();msgOk(dt("movedN").replace("{n}",n).replace("{q}",f.name));
+  },
+  ugdel:()=>{ug.confirm=true;render()},
+  ugdelno:()=>{ug.confirm=false;render()},
+  ugdelok:()=>ugDelete(),
+  covassign:(id,v)=>covAssign(v),
+  covpack:(id,v)=>covPack(v),
+  covdel:(id,v)=>{covConfirm=v;render()},
+  covdelno:()=>{covConfirm="";render()},
+  covdelok:async(id,v)=>{
+    const c=gal().find(x=>x.id===v);if(!c)return;
+    S.covGal=gal().filter(x=>x.id!==v);
+    (S.songs||[]).forEach(s=>{if(s.covGalId===v)delete s.covGalId});
+    covConfirm="";scanDone=false;
+    if(thumbUrls.has(v)){URL.revokeObjectURL(thumbUrls.get(v));thumbUrls.delete(v)}
+    save();render();
+    try{await adel("covgal-"+v)}catch(e){}
+    msgOk(dt("covGone"));
+  },
+  covcur:async()=>{
+    try{
+      if(typeof cimg==="undefined"||!cimg)return;
+      const off=document.createElement("canvas");
+      drawCover(off,Math.min(1,1440/Math.max(pre().w,pre().h)),false);
+      const b=await new Promise(ok=>off.toBlob(ok,"image/jpeg",.9));
+      if(!b)throw new Error("blob");
+      await covAdd(b,(typeof C!=="undefined"&&C.t1)||dt("coverF"));
+      render();msgOk(dt("covSaved"));
+    }catch(e){msgErr(t("badimg"))}
+  }
+})}catch(e){}
+document.addEventListener("change",async e=>{
+  const x=e.target;if(!x||!x.dataset||!x.dataset.c)return;
+  const c=x.dataset.c;
+  if(c==="ugord"){S.ugOrd=x.value;save();render()}
+  else if(c==="ugtype"){S.ugType=x.value;save();render()}
+  else if(c==="ugfold"){S.ugFold=x.value;save();render()}
+  else if(c==="ugmoveto"){ug.moveTo=x.value;render()}
+  else if(c==="covsong"){covPick[x.dataset.id]=x.value}
+  else if(c==="covname"){
+    const cov=gal().find(z=>z.id===x.dataset.id);
+    if(cov){cov.name=x.value.trim()||cov.name;save()}
+  }
+  else if(c==="covgaladd"){
+    const files=[...(x.files||[])];x.value="";
+    if(!files.length)return;
+    let ok=0;
+    for(const f of files){
+      try{await covAdd(f,f.name.replace(/\.[^.]+$/,""));ok++}catch(err){}
+    }
+    render();
+    if(ok)msgOk(dt("covSaved"));else msgErr(t("badimg"));
+  }
 });
 })();
 </script>
