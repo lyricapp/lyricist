@@ -12961,7 +12961,7 @@ window.colabAcc=()=>{
   const privH=priv?`<details class="colsec colpriv" data-ixk="__priv"${ni||COP.get("__priv")!==false?" open":""}><summary><h4>${t.priv}</h4>${ni?`<span class="pcnt colinvbd" aria-label="${pendTxt(t,ni)}">${ni}</span>`:""}${ic("next","acv")}</summary>${priv}</details>`:"";
   const nb=(window.__cxStats&&typeof window.__cxStats.open==="number")?window.__cxStats.open:(busco.match(/class="cxm"/g)||[]).length;
   const buscoH=busco?`<details class="colsec colbusco" data-ixk="__busco"${COP.get("__busco")!==false?" open":""}><summary><h4>${t.busco}</h4><span class="pcnt">${nb}</span>${ic("next","acv")}</summary>${busco}</details>`:"";
-  const salida=`<details class="card acc colabacc colabcat" data-k="colab"${open}><summary>${ic("wave")}<span class="sm1"><b>${t.t}</b><span class="mut">${ni?pendTxt(t,ni):t.sub}</span></span>${ni?`<span class="pcnt colinvbd" aria-label="${pendTxt(t,ni)}">${ni}</span>`:""}${badge}${ic("next","acv")}</summary><div class="accb">${statsHTML()}${buscoH}${juntos?`<div class="colsec coljuntos"><h4>${t.juntos}</h4>${plega(juntos)}</div>`:""}${privH}</div></details>`;
+  const salida=`<details class="card acc colabacc colabcat" data-k="colab"${open}><summary class="colpill" aria-label="${t.t} · ${ni?pendTxt(t,ni):t.sub}"><span class="colpill-l"><b>${t.t}</b></span><span class="colpill-d">${ic("wave","colpill-ic")}${ni?`<span class="colpill-n" aria-label="${pendTxt(t,ni)}">${ni}</span>`:""}${badge}${ic("next","acv colpill-cv")}</span></summary><div class="accb">${statsHTML()}${buscoH}${juntos?`<div class="colsec coljuntos"><h4>${t.juntos}</h4>${plega(juntos)}</div>`:""}${privH}</div></details>`;
   colCacheK=ck;colCacheH=salida;
   return salida;
 };
