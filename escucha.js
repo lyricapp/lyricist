@@ -332,8 +332,10 @@ async function blobMezcla(s,conjunto,desde,hasta){
  const enl=candidatas.filter(enlazada);
  const fuente=enl.find(o=>Object.keys(o.mesa||{}).some(b=>tiene(o,b)))||enl[0]||null;
  if(!fuente)return null;
- let beat=typeof curId!=="undefined"?curId:"";
- if(!tiene(fuente,beat))beat=Object.keys(fuente.mesa||{}).find(b=>tiene(fuente,b))||(fuente.beats||[]).find(b=>b)||beat;
+ const enLib=b=>typeof S!=="undefined"&&(S.lib||[]).some(l=>l&&String(l.id)===String(b));
+ const candidatos=[...new Set([typeof curId!=="undefined"?curId:"",...(fuente.beats||[]),...Object.keys(fuente.mesa||{})].filter(b=>b&&tiene(fuente,b)))].sort((a,b)=>((fuente.beats||[]).includes(b)&&enLib(b))-((fuente.beats||[]).includes(a)&&enLib(a))||enLib(b)-enLib(a)||(fuente.beats||[]).includes(b)-(fuente.beats||[]).includes(a));
+ let beat=candidatos[0]||(fuente.beats||[]).find(b=>b)||"";
+ if(typeof aget==="function")for(const b of candidatos){if(b===curId&&typeof buf!=="undefined"&&buf){beat=b;break}try{if(await aget(b)){beat=b;break}}catch(_){}}
  if(fuente===actual&&!tiene(fuente,beat)&&window.mesaHoja){try{mesaHoja()}catch(_){}}
  hayEnMezclador=tiene(fuente,beat);
  const previo={on:M.on,sid:M.sid,bid:M.bid};
