@@ -299,13 +299,13 @@ function pinta(s){
  const ba=e.querySelector('[data-em="activa"]');if(ba)ba.onclick=()=>alterna(s,ba);
  const bp=e.querySelector('[data-em="play"]');if(bp){bp.onclick=()=>reproduce(s,bp,e);enlaza(s,bp,e)}
  e.querySelectorAll('[data-em="modo"]').forEach(btn=>btn.onclick=()=>cambioModo(s,bp,e,btn.dataset.m));
- e.querySelectorAll('[data-em="variante"]').forEach(btn=>btn.onclick=()=>{if(variante===btn.dataset.v)return;variante=btn.dataset.v;pinta(s);const e2=document.getElementById("escmez"),b2=e2&&e2.querySelector('[data-em="play"]');if(au&&b2)reproduce(s,b2,e2,true,true)});
+ e.querySelectorAll('[data-em="variante"]').forEach(btn=>btn.onclick=()=>{if(variante===btn.dataset.v)return;variante=btn.dataset.v;e.querySelectorAll('[data-em="variante"]').forEach(q=>{const on=q===btn;q.classList.toggle("on",on);q.setAttribute("aria-pressed",on)});if(au&&bp)reproduce(s,bp,e,true,true)});
  document.body.appendChild(e);
  const foco=e.querySelector(".sheet");if(foco)foco.focus({preventScroll:true});
 }
 function enlaza(s,b,e){
  const pos=e.querySelector('[data-em="pos"]'),tm=e.querySelector('[data-em="tm"]');
- const marca=()=>{if(b.isConnected){const sonando=au&&!au.paused;b.innerHTML=ic(sonando?"pause":"play");b.setAttribute("aria-label",x(sonando?"pa":"pl"))}};
+ const marca=()=>{if(b.isConnected){const sonando=!!(au&&!au.paused);b.classList.toggle("on",sonando);b.setAttribute("aria-pressed",sonando);b.innerHTML=ic(sonando?"pause":"play");b.setAttribute("aria-label",x(sonando?"pa":"pl"))}};
  const pintaTiempo=()=>{if(!au)return;if(pos&&au.duration&&document.activeElement!==pos)pos.value=Math.round(au.currentTime/au.duration*1000);if(tm)tm.textContent=tiempo(au.currentTime)+" / "+tiempo(au.duration);if(pos)pos.setAttribute("aria-valuetext",tiempo(au.currentTime)+" / "+tiempo(au.duration))};
  if(au){const el=au;au.onplay=marca;au.onpause=marca;au.onended=marca;au.ontimeupdate=pintaTiempo;au.onloadedmetadata=()=>{pintaTiempo();if(prog&&prog.carga&&prog.id===s.id)ponProg(s.id,Math.min(99,pctCargado()),"cg",true)};au.onprogress=()=>{if(au===el&&prog&&prog.carga&&prog.id===s.id&&prog.pct<100)ponProg(s.id,Math.min(99,pctCargado()),"cg",true)};au.oncanplay=()=>{if(au===el&&prog&&prog.carga&&prog.id===s.id&&prog.pct<100)ponProg(s.id,Math.max(Math.min(99,pctCargado()),prog.pct),"cg",true)};au.onwaiting=au.onstalled=()=>{if(au===el&&quiereSonar&&!(prog&&!prog.carga))ponProg(s.id,Math.min(99,pctCargado()),"cg",true)};au.onplaying=()=>{marca();if(au===el&&prog&&prog.carga&&prog.id===s.id)ponProg(s.id,100,"ls",true)};au.onerror=()=>{if(au!==el)return;if(!auReintento){auReintento=true;auHora=0;reproduce(s,b,e,true)}else if(auCors||srcN)respaldo(s,b,e);else{if(prog&&prog.carga)ponProg(null);msgErr(x("er"))}};marca();pintaTiempo()}
  if(pos){pos.addEventListener("input",()=>{if(au&&au.duration){au.currentTime=pos.value/1000*au.duration;pintaTiempo()}});pos.addEventListener("change",()=>pos.blur())}
