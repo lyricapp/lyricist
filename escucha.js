@@ -124,7 +124,7 @@ function colabDeOriginal(s,sinPro){
  revisaCuenta();esperaPC();
  const claveGente=c=>(c._pc.gente||[]).filter(m=>m.uid!==UID&&(m.estado==="pending"||m.estado==="active"||m.estado==="left"||m.estado==="removed")).map(m=>m.uid).sort().join(",");
  const terminadas=(PC.rows||[]).filter(c=>c._pc&&(c._pc.status==="ended"||c._pc.status==="declined"));
- const filas=(PC.rows||[]).filter(c=>dentro(c)).filter(c=>c._pc.status!=="pending"||!terminadas.some(t=>t.id!==c.id&&normT(t.title)===normT(c.title)&&claveGente(t)===claveGente(c)&&(!t.info||!t.info.origen||!c.info||!c.info.origen||String(t.info.origen)===String(c.info.origen))&&(Date.parse(c._pc.at)||c.updated||0)<=(Date.parse(t._pc.at)||t.updated||0)));
+ const filas=(PC.rows||[]).filter(c=>dentro(c)).filter(c=>c._pc.status!=="pending"||(c.info&&String(c.info.origen)===String(s.id))||!terminadas.some(t=>t.id!==c.id&&normT(t.title)===normT(c.title)&&claveGente(t)===claveGente(c)&&(!t.info||!t.info.origen||!c.info||!c.info.origen||String(t.info.origen)===String(c.info.origen))&&(Date.parse(c._pc.at)||c.updated||0)<=(Date.parse(t._pc.at)||t.updated||0)));
  const orden=(a,b)=>((b._pc.status==="active")-(a._pc.status==="active"))||((Date.parse(b._pc.at)||b.updated||0)-(Date.parse(a._pc.at)||a.updated||0));
  const porOrigen=filas.filter(c=>c.info&&String(c.info.origen)===String(s.id)).sort(orden)[0];
  if(porOrigen)return porOrigen;
@@ -567,13 +567,16 @@ if(window.A){A.escmez=id=>abre(id);
  const send0=A.pcxsend;
  if(typeof send0==="function"&&!A.__emSend){A.__emSend=1;A.pcxsend=async()=>{
   const X=typeof V!=="undefined"&&V.pcx,ids=X&&X.sel?X.sel.map(p=>p.user_id):[],cid=X&&X.cid,songId=X&&X.songId;
-  const antes=new Set((PC.rows||[]).map(r=>r.id));
   const r=await send0();
   try{
    if(!ids.length||PC._ov)return r;
-   let destino=cid?PC.get(cid):(PC.rows||[]).find(c=>!antes.has(c.id)&&c.info&&String(c.info.origen)===String(songId)&&(c._pc.gente||[]).some(m=>ids.includes(m.uid)));
-   if(destino&&!(destino._pc.gente||[]).some(m=>ids.includes(m.uid)))destino=null;
+   const busca=()=>{const d=cid?PC.get(cid):(PC.rows||[]).filter(c=>viva(c)&&c.info&&String(c.info.origen)===String(songId)&&(c._pc.gente||[]).some(m=>ids.includes(m.uid)&&(m.estado==="pending"||m.estado==="active"))).sort((a,b)=>(Date.parse(b._pc.at)||b.updated||0)-(Date.parse(a._pc.at)||a.updated||0))[0];return d&&viva(d)&&(d._pc.gente||[]).some(m=>ids.includes(m.uid)&&(m.estado==="pending"||m.estado==="active"))?d:null};
+   let destino=busca();
+   for(let i=0;!destino&&i<3;i++){await new Promise(q=>setTimeout(q,350*(i+1)));if(PC.load)await PC.load(true);destino=busca()}
    if(destino&&typeof openSong==="function"&&!(typeof V!=="undefined"&&V.name==="song"&&V.id===destino.id))openSong(destino.id);
+   else if(destino&&typeof render==="function")render();
+   ultimaCancion="";ultimaCarga=Date.now();
+   pintaBarra(true);setTimeout(()=>pintaBarra(true),0);setTimeout(()=>pintaBarra(true),350);
   }catch(_){}
   return r;
  }}
@@ -647,7 +650,8 @@ function pintaBarra(refrescada){
    if(!s._pc)bar.dataset.emorig=c.id;
    bt.insertBefore(bar,bt.firstChild);return;
   }
-  if((refrescada||(puesta.dataset.emcolab&&puesta.dataset.emcolab!==c.id))&&typeof window.pcBar==="function"&&!puesta.contains(document.activeElement)){
+  const focoTexto=puesta.contains(document.activeElement)&&/INPUT|TEXTAREA|SELECT/.test((document.activeElement&&document.activeElement.tagName)||"");
+  if((refrescada||(puesta.dataset.emcolab&&puesta.dataset.emcolab!==c.id))&&typeof window.pcBar==="function"&&!focoTexto){
    const tmp=document.createElement("div");tmp.innerHTML=window.pcBar(c);
    const bar=tmp.firstElementChild;
    if(bar){bar.dataset.emcolab=c.id;if(!s._pc)bar.dataset.emorig=c.id;puesta.replaceWith(bar);return}
@@ -665,6 +669,7 @@ function pintaBarra(refrescada){
    const acts=puesta.querySelector(".pcacts");
    while(tmp.firstChild)puesta.insertBefore(tmp.firstChild,acts||null);
   }else if(!puedeVer(c)&&onda)onda.remove();
+  if(onda&&!puesta.querySelector(".emgente")){const tmp=document.createElement("div");tmp.innerHTML=genteBarra(c);while(tmp.firstChild)puesta.insertBefore(tmp.firstChild,onda)}
  }catch(_){}finally{pintando=false}
 }
 let guiaEl=null,guiaBar=null,guiaEntrada="",guiaTm=0;
