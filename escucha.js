@@ -45,10 +45,10 @@ const claseOnda=id=>{const e=estados.get(id);return e&&e.hay?(e.puedo||(e.miembr
 const botonOnda=(id,txt)=>{const cl=claseOnda(id);setTimeout(()=>pideEstado(id),0);return `<button class="emonda${cl}" data-a="escmez" data-emonda="${id}" data-id="${id}" aria-label="${esc(x("ti"))}" aria-haspopup="menu" aria-expanded="false" aria-pressed="${cl===" on"}" title="${esc(x("ti"))}"><i class="empil" aria-hidden="true"></i>${ic("wave")}${txt?`<span>${esc(x("ti"))}</span>`:""}</button>`};
 function marcaOnda(id,e){if(!e)return;estados.set(id,Object.assign({},e,{_t:Date.now()}));const cl=claseOnda(id);document.querySelectorAll(`[data-emonda="${id}"]`).forEach(b=>{b.classList.toggle("on",cl===" on");b.classList.toggle("lista",cl===" lista");b.setAttribute("aria-pressed",cl===" on"?"true":"false")})}
 async function pideEstado(id){const e=estados.get(id);if(pidiendo.has(id)||(e&&Date.now()-e._t<20000))return e;const s=typeof PC!=="undefined"&&PC.get(id);if(!s||!puedeVer(s))return null;pidiendo.add(id);try{const r=await rpc("pc_mezcla_estado",{p_id:id});marcaOnda(id,r);return r}catch(_){return null}finally{pidiendo.delete(id)}}
-const genteBarra=s=>{const otros=(s._pc.gente||[]).filter(m=>m.uid!==UID&&(m.estado==="pending"||m.estado==="active"));if(!otros.length)return"";const ver=otros.slice(0,4);return `<span class="emgente" aria-label="${esc(otros.map(m=>nombre(s,m.uid)).join(", "))}">${ver.map(m=>{const p=m.p||{},pen=m.estado==="pending",nm=nombre(s,m.uid),ini=(nm.replace(/^@/,"").trim()[0]||"?").toUpperCase(),col=window.pcColor?pcColor(s,m.letra):"#b3bac2",foto=window.pcOkPh&&pcOkPh(p.photo)?p.photo:"";return `<i class="pcgp${pen?" pen":""}" title="${esc(nm)}${pen?" · "+esc(x("pn")):""}" style="--q:${col}">${foto&&window.avIn?avIn(foto,p.name||p.handle,ic("user")):`<span class="avin" aria-hidden="true">${esc(ini)}</span>`}</i>`}).join("")}${otros.length>4?`<i class="emmas">+${otros.length-4}</i>`:""}</span>`};
+const genteBarra=s=>{if(typeof UID==="undefined")return"";const otros=(s._pc.gente||[]).filter(m=>m.uid!==UID&&(m.estado==="pending"||m.estado==="active"));if(!otros.length)return"";const ver=otros.slice(0,4);return `<span class="emgente" aria-label="${esc(otros.map(m=>nombre(s,m.uid)).join(", "))}">${ver.map(m=>{const p=m.p||{},pen=m.estado==="pending",nm=nombre(s,m.uid),ini=(nm.replace(/^@/,"").trim()[0]||"?").toUpperCase(),col=window.pcColor?pcColor(s,m.letra):"#b3bac2",foto=window.pcOkPh&&pcOkPh(p.photo)?p.photo:"";return `<i class="pcgp${pen?" pen":""}" title="${esc(nm)}${pen?" · "+esc(x("pn")):""}" style="--q:${col}">${foto&&window.avIn?avIn(foto,p.name||p.handle,ic("user")):`<span class="avin" aria-hidden="true">${esc(ini)}</span>`}</i>`}).join("")}${otros.length>4?`<i class="emmas">+${otros.length-4}</i>`:""}</span>`};
 const normT=t=>String(t||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-function colabDeOriginal(s){
- if(!s||s._pc||!pro()||typeof PC==="undefined")return null;
+function colabDeOriginal(s,sinPro){
+ if(!s||s._pc||(!sinPro&&!pro())||typeof PC==="undefined")return null;
  if(!PC.loaded&&!PC._p&&!(PC.mal&&Date.now()-PC.mal<1e4)&&PC.load)PC.load().then(()=>{if(window.render)render()}).catch(()=>{});
  const filas=(PC.rows||[]).filter(c=>viva(c)&&soyInvitante(c));
  const porOrigen=filas.find(c=>c.info&&String(c.info.origen)===String(s.id));
@@ -398,5 +398,39 @@ if(window.A){A.escmez=id=>abre(id);
   }catch(_){}
   return r;
  }}}
+let pintando=false;
+function pintaBarra(){
+ if(pintando||typeof V==="undefined"||V.name!=="song"||typeof song!=="function")return;
+ const s=song();if(!s)return;
+ const bt=document.querySelector(".bt");if(!bt)return;
+ pintando=true;
+ try{
+  const c=s._pc?s:colabDeOriginal(s,true);
+  const puesta=bt.querySelector(":scope>.pcbar");
+  if(!c||!viva(c)){if(puesta&&puesta.dataset.emorig)puesta.remove();return}
+  if(!puesta){
+   if(typeof window.pcBar!=="function")return;
+   const tmp=document.createElement("div");tmp.innerHTML=window.pcBar(c);
+   const bar=tmp.firstElementChild;if(!bar)return;
+   if(!s._pc)bar.dataset.emorig=c.id;
+   bt.insertBefore(bar,bt.firstChild);return;
+  }
+  puesta.classList.add("emcolab");
+  if(!s._pc)puesta.dataset.emorig=c.id;
+  const onda=puesta.querySelector("[data-emonda]");
+  if(puedeVer(c)&&!onda){
+   const tmp=document.createElement("div");
+   tmp.innerHTML=(puesta.querySelector(".emgente")?"":genteBarra(c))+botonOnda(c.id);
+   const acts=puesta.querySelector(".pcacts");
+   while(tmp.firstChild)puesta.insertBefore(tmp.firstChild,acts||null);
+  }else if(!puedeVer(c)&&onda)onda.remove();
+ }catch(_){}finally{pintando=false}
+}
+const plan0=window.planPon;
+if(typeof plan0==="function"&&!window.__emPlan){window.__emPlan=1;window.planPon=p=>{plan0(p);setTimeout(pintaBarra,0)}}
+const raiz=document.getElementById("app")||document.body;
+if(raiz&&window.MutationObserver)new MutationObserver(()=>pintaBarra()).observe(raiz,{childList:true,subtree:true});
+setTimeout(pintaBarra,0);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(pintaBarra,300)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(menuEl)cierraMenu();else if(abierto)cierra()}});
 })();
