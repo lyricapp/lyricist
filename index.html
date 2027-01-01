@@ -3764,8 +3764,8 @@ function webV(){
   if(V.lf&&(V.lf==="none"||S.folders.some(f=>f.id===V.lf)))return folderV();
   if(V.alf){audioFolderV();return}
   const tr0=()=>`<button class="card stcard" data-a="trash"><span class="sti">${ic("trash")}</span><span class="sm1"><b>${t("trash")}</b><span class="mut">${S.trash.length}</span></span>${ic("next","flip")}</button>`;
-  if(window.prodOn&&prodOn()){$("#app").innerHTML=head("library")+(window.contCard?contCard():"")+pmStudio()+tr0()+banksCard();return}
-  $("#app").innerHTML=head("library")+(window.contCard?contCard():"")+(window.mkCard?mkCard():"")+(window.colabAcc&&!GUEST?colabAcc():(window.pcCard&&!GUEST?pcCard():""))+stCard()+learnCard()+foldersCard()+audioFoldersCard()+ungroupedCard()+`<button class="card stcard" data-a="trash"><span class="sti">${ic("trash")}</span><span class="sm1"><b>${t("trash")}</b><span class="mut">${S.trash.length}</span></span>${ic("next","flip")}</button>`;
+  if(window.prodOn&&prodOn()){$("#app").innerHTML=head("library")+(window.contCard?contCard():"")+(window.estCard?estCard():"")+pmStudio()+tr0()+banksCard();return}
+  $("#app").innerHTML=head("library")+(window.contCard?contCard():"")+(window.estCard?estCard():"")+(window.mkCard?mkCard():"")+(window.colabAcc&&!GUEST?colabAcc():(window.pcCard&&!GUEST?pcCard():""))+stCard()+learnCard()+foldersCard()+audioFoldersCard()+ungroupedCard()+`<button class="card stcard" data-a="trash"><span class="sti">${ic("trash")}</span><span class="sm1"><b>${t("trash")}</b><span class="mut">${S.trash.length}</span></span>${ic("next","flip")}</button>`;
   $("#file2").onchange=upload;
 }
 const TEXV=[["terciopelo",1,["Terciopelo","Velvet","天鹅绒","مخمل","Beludru","Velours","Velluto"]],["marfil",1,["Marfil","Ivory","象牙白","عاجي","Gading","Ivoire","Avorio"]],["grafito",0,["Grafito","Graphite","石墨灰","غرافيت","Grafit","Graphite","Grafite"]],["medianoche",1,["Medianoche","Midnight","午夜蓝","منتصف الليل","Tengah malam","Minuit","Mezzanotte"]],["esmeralda",1,["Esmeralda","Emerald","祖母绿","زمردي","Zamrud","Émeraude","Smeraldo"]]];
@@ -5222,7 +5222,7 @@ const libSec=(k,title,count,extra,body)=>`<section class="libsec${libOn(k)?" on"
 function foldersCard(){
   const row=(id,name,c,k,tg,ro)=>{const L=S.songs.filter(s=>id==="none"?!s.folder:s.folder===id),n=L.length,p=Math.min(3,n),pg=L.filter(s=>(+((s.info||{}).status)||0)===1).length,dn=L.filter(s=>(+((s.info||{}).status)||0)>=2).length,mx=n?Math.max(...L.map(s=>s.updated||0)):0,pct=n?Math.round(dn/n*100):0,tl=tg&&lbl(tg);
     return `<button class="fld${n?"":" emp"}" data-a="fopen" data-v="${id}"${ro===false?"":` data-ro="f:${id}"`} style="--fc:${c};--fa:${c}66;--fb:${c}22"><span class="fbk"></span>${[...Array(p)].map((_,i)=>`<span class="fpp p${i}"></span>`).join("")}<span class="ffr"><span class="slot" style="--sc:${tg||c}"><i></i></span>${tpBtn("f:"+id,name,"","",ic(k))}<span class="sm1"><span class="fnm"><b class="tnm">${esc(name)}</b>${tl?`<span class="ftg"><i style="background:${tg}"></i>${esc(tl)}</span>`:""}</span><span class="mut fsub">${n} ${n===1?t("oneSong"):t("songs")}${n?` · ${pg} ${t("st1").toLowerCase()} · ${dn} ${(dn===1?t("st2"):t("stDone")).toLowerCase()}`:""}</span>${n?`<span class="fmeta"><span class="fprog" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="mut fdate">${esc(relT(mx))}</span></span>`:""}</span>${ic("next","flip")}</span></button>`};
-  return libSec("folders",t("folders"),S.folders.length,`<button class="pill" data-a="newfolder">${ic("plus")}${t("newfolder")}</button>`,`<div class="fsc">`+S.folders.map(f=>row(f.id,f.name,f.color||"#f0b46a","folder",f.tag)).join("")+(cnt("none")?row("none",t("none"),"#a1968b","folder","",false):"")+`</div>`+(S.folders.length?"":`<p class="mut" style="margin:-4px 0 6px">${t("noSFolders")}</p>`));
+  return libSec("folders",t("folders"),S.folders.length,`<button class="pill" data-a="newfolder">${ic("plus")}${t("newfolder")}</button>`,`<div class="fsc">`+S.folders.map(f=>row(f.id,f.name,f.color||"#f0b46a","folder",f.tag)).join("")+(cnt("none")?row("none",t("none"),"#a1968b","folder","",false):"")+`</div>`+(S.folders.length?"":(window.folEmpty?folEmpty():`<p class="mut" style="margin:-4px 0 6px">${t("noSFolders")}</p>`)));
 }
 function swapCard(e,s){const tp=document.createElement("div");tp.innerHTML=scard(s);const ne=tp.firstElementChild;ne.style.contentVisibility="visible";e.replaceWith(ne);asy(ne);return ne}
 function flipH(e,h0){const h1=e.offsetHeight;if(!h0||RMQ.matches||Math.abs(h1-h0)<2)return;e.style.overflow="hidden";
@@ -5930,7 +5930,7 @@ const acnt=f=>S.lib.filter(l=>f==="none"?(!l.folder&&!inSong(l.id)):l.folder===f
 function audioFoldersCard(){
   const row=(id,name,c)=>{const its=S.lib.filter(l=>l.folder===id),n=acnt(id),p=Math.min(3,n);
     return `<button class="fld sm${n?"":" emp"}" data-a="afopen" data-v="${id}" data-ro="af:${id}" style="--fc:${c};--fa:${c}66;--fb:${c}22"><span class="fbk"></span>${its.slice(0,p).map((l,i)=>`<span class="fpp fpa p${i}" style="--pc:${l.color||c}">${awave(l)}</span>`).join("")}<span class="ffr"><span class="slot" style="--sc:${c}"><i></i></span>${tpBtn("af:"+id,name,"","",ic("wave"))}<span class="sm1"><b class="tnm">${esc(name)}</b><span class="mut">${n} ${n===1?t("oneAudio"):t("audios")}</span></span>${ic("next","flip")}</span></button>`};
-  return libSec("audfolders",t("audFolders"),S.libFolders.length,`<button class="pill" data-a="newafolder">${ic("plus")}${t("newAudioFolder")}</button>`,`<div class="fsc afsc">`+S.libFolders.map(f=>row(f.id,f.name,f.color||"#8fb6d8")).join("")+`</div>`+(S.libFolders.length?"":`<p class="mut" style="margin:-4px 0 6px">${t("noAFolders")}</p>`));
+  return libSec("audfolders",t("audFolders"),S.libFolders.length,`<button class="pill" data-a="newafolder">${ic("plus")}${t("newAudioFolder")}</button>`,`<div class="fsc afsc">`+S.libFolders.map(f=>row(f.id,f.name,f.color||"#8fb6d8")).join("")+`</div>`+(S.libFolders.length?"":(window.afolEmpty?afolEmpty():`<p class="mut" style="margin:-4px 0 6px">${t("noAFolders")}</p>`)));
 }
 function ungroupedCard(){
   const L0=S.lib.filter(l=>!l.folder),n0=L0.length;
@@ -5944,7 +5944,7 @@ function afChip(l){
 function libRowG(l){
   return `<div class="li" data-ro="l:${l.id}"><span class="tile" style="background:var(--surf2);color:var(--ac)">${l.color?`<i class="dotm" style="background:${l.color}"></i>`:""}${ic(l.video?"video":"wave")}</span><span class="sm1"><b>${esc(l.name)}</b><span class="mut">${l.bpm||"–"} BPM · ${esc(l.key||"–")}${l.dur?" · "+fmt(l.dur):""}</span></span><button class="sm ib" data-a="play1" data-v="${l.id}" data-n="${esc(l.name)}" aria-label="${esc(tpLab(tpOn("l:"+l.id),l.name))}">${ic(tpOn("l:"+l.id)?"pause":"play")}</button><button class="ib" data-a="aftoggle" data-v="${l.id}" aria-label="${t("moveTo")}">${ic("folder")}</button><button class="ib" data-a="ldel" data-v="${l.id}" aria-label="${t("del")}">${ic("trash")}</button></div>${afChip(l)}`;
 }
-function libListG(items){return items.length?items.map(libRowG).join(""):`<p class="mut">${t("libempty")}</p>`}
+function libListG(items){return items.length?items.map(libRowG).join(""):(window.audEmpty?audEmpty():`<p class="mut">${t("libempty")}</p>`)}
 function audioFolderV(){
   const none=V.alf==="none",c=S.libFolders.find(f=>f.id===V.alf),Ls=alfSort(S.lib.filter(l=>none?(!l.folder&&!inSong(l.id)):l.folder===V.alf));
   const hasAItems=c&&S.lib.some(l=>l.folder===c.id);
@@ -6339,7 +6339,7 @@ function cbarUI(){const b=document.querySelector(".ccta");if(b)b.innerHTML=cbarH
 const cbarH=()=>cimg?`<button type="button" class="pri" data-a="cved">${ic("pencil")}${t("cedit")}</button><label class="pill">${ic("image")}${t("cchange")}<input type="file" accept="image/*" data-c="newcover" hidden></label><button type="button" class="pill cmzb" data-a="cvmos">${ic("mosaic")}${t("cvAll")}</button>`
   :`<label class="pri">${ic("image")}${t("cimg")}<input type="file" accept="image/*" data-c="newcover" hidden></label>`;
 function coversV(){
-  $("#app").innerHTML=head("covers")+(window.contCard?contCard():"")+`<div class="cca${cimg?"":" noimg"}" role="group" aria-label="${t("platformPreview")}">${PRE.map(x=>`<div class="csl" data-a="cved" data-v="${x.id}" role="button" tabindex="0" aria-label="${esc(x.p)}, ${cdim(x)}. ${t("cedit")}">${cmock(x)}</div>`).join("")}</div>
+  $("#app").innerHTML=head("covers")+(window.contCard?contCard():"")+(window.covEmpty?covEmpty():"")+`<div class="cca${cimg?"":" noimg"}" role="group" aria-label="${t("platformPreview")}">${PRE.map(x=>`<div class="csl" data-a="cved" data-v="${x.id}" role="button" tabindex="0" aria-label="${esc(x.p)}, ${cdim(x)}. ${t("cedit")}">${cmock(x)}</div>`).join("")}</div>
   <div class="ccnm" aria-live="polite"></div>
   <div class="ccdots" aria-hidden="true">${PRE.map(()=>"<i></i>").join("")}</div>
   <div class="ccta cstage">${cbarH()}</div>
@@ -12445,7 +12445,7 @@ window.pcCard=()=>{
   for(const g of["nuevo","espera","marcha"]){const L=rows.filter(s=>grupo(s)===g);grupos.push([g,pct(g==="nuevo"?"grpNuevo":g==="espera"?"grpEspera":"grpMarcha"),L.map(s=>fila(s,g)).join(""),L.length])}
   const n=inv.length+rows.length;if(!n&&LST())return"";window.__pcStats={inv:inv.length,rows:rows.length,pending:rows.filter(x=>x._pc.status==="pending").length,active:rows.filter(x=>x._pc.status==="active").length};
   const cuerpo=grupos.filter(x=>x[3]).map(x=>`<section class="pcgrupo" data-pcgrupo="${x[0]}"><h4 class="pcgrupot"><span>${esc(x[1])}</span><span class="pcnt">${x[3]}</span></h4>${x[2]}</section>`).join("");
-  return `<div class="card pccard"><div class="sth"><h3>${ic("send")}${pct("sharedT")}</h3>${n?`<span class="pcnt">${n}</span>`:""}</div>${cuerpo}${n?"":`<p class="mut pcnote">${!PC.loaded&&PC.mal?noCarga():pct("empty")}</p>`}</div>`;
+  return `<div class="card pccard"><div class="sth"><h3>${ic("send")}${pct("sharedT")}</h3>${n?`<span class="pcnt">${n}</span>`:""}</div>${cuerpo}${n?"":(!PC.loaded&&PC.mal?`<p class="mut pcnote">${noCarga()}</p>`:(window.colEmptyH?colEmptyH():`<p class="mut pcnote">${pct("empty")}</p>`))}</div>`;
 };
 const pcEle=u=>((V.pcx||{}).sel||[]).some(p=>p.user_id===u),pcSelH=()=>{const S0=(V.pcx||{}).sel||[];return S0.length?`<p class="mut pcnote">${pct("perA")}</p>${S0.map(p=>`<div class="pcsp"><div class="pcs1"><i class="pcgp" style="--q:#e0a765">${avIn(pcOkPh(p.photo)?p.photo:"",p.name||p.handle,ic("user"))}</i><b dir="auto">@${esc(p.handle)}</b><button class="pcgx" data-a="pcxpick" data-id="${p.user_id}" aria-label="${esc(pct("cancel")+" @"+p.handle)}">${ic("x")}</button></div>${pcSegP(p.per,p.account_type==="listener",`data-a="pcxpp" data-id="${p.user_id}"`)}<small>${pct("pd_"+p.per)}</small></div>`).join("")}${S0.some(p=>p.account_type==="listener")?`<p class="mut pcnote">${pct("perL")}</p>`:""}`:""};
 const PCPER=["lee","comenta","escribe"],pcSegP=(v,ls,a)=>`<div class="stseg pcsg" role="radiogroup">${PCPER.map(k=>`<button role="radio" aria-checked="${k===v}" class="${k===v?"on":""}" ${a} data-v="${k}"${ls&&k==="escribe"?" disabled":""}>${pct("p_"+k)}</button>`).join("")}</div>`;
@@ -12959,7 +12959,7 @@ window.colabList=()=>{
   const n=inv.length+rows.length;
   const sub=ni?pendTxt(t,ni):n?`${rows.length} ${t.privN.toLowerCase()} · ${inv.length} ${t.inv.toLowerCase()}`:t.sub;
   const open=(typeof V!=="undefined"&&V.aacc==="colablist")?" open":"";
-  return `<details class="card acc colablist" data-k="colablist"${open}><summary>${ic("wave")}<span class="sm1"><b>${t.t}</b><span class="mut">${sub}</span></span>${ni?`<span class="pcnt colinvbd" aria-label="${pendTxt(t,ni)}">${ni}</span>`:""}${ic("next","acv")}</summary><div class="accb">${lista||`<p class="mut pcnote">${t2("sin")}</p>`}<button type="button" class="pill" data-a="colabopen">${ic("wave")}${t2("go")}</button></div></details>`;
+  return `<details class="card acc colablist" data-k="colablist"${open}><summary>${ic("wave")}<span class="sm1"><b>${t.t}</b><span class="mut">${sub}</span></span>${ni?`<span class="pcnt colinvbd" aria-label="${pendTxt(t,ni)}">${ni}</span>`:""}${ic("next","acv")}</summary><div class="accb">${lista||(window.colEmptyT?colEmptyT():`<p class="mut pcnote">${t2("sin")}</p>`)}<button type="button" class="pill" data-a="colabopen">${ic("wave")}${t2("go")}</button></div></details>`;
 };
 const goColab=id=>{const sub=V.name==="web"&&(V.lf||V.alf||V.stats||V.learn||V.tools);V.aacc="colab";V.lf=null;V.alf=null;V.stats=false;V.learn=false;V.tools=false;if(sub)render();else A.tab(null,"web");let tries=0;const iv=setInterval(()=>{tries++;const d=document.querySelector('details.acc[data-k="colab"]');if(d&&!d.open)d.open=true;const pv=document.querySelector('[data-ixk="__priv"]');if(pv&&pv.tagName==="DETAILS"&&!pv.open)pv.open=true;const it=id?document.querySelector('[data-pcitem="'+(window.CSS&&CSS.escape?CSS.escape(String(id)):String(id))+'"]'):null;if(it){const hd=it.querySelector(".pchead");if(hd&&hd.getAttribute("aria-expanded")==="false")hd.click();clearInterval(iv);setTimeout(()=>{try{it.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){try{it.scrollIntoView()}catch(e2){}}it.classList.remove("colflash");void it.offsetWidth;it.classList.add("colflash");setTimeout(()=>it.classList.remove("colflash"),1500)},80)}else if(tries>16){clearInterval(iv);if(d){try{d.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}}}},140)};
 window.colabGo=goColab;
@@ -13046,6 +13046,167 @@ document.addEventListener("keydown",e=>{
   if(el.closest("input,textarea,select,[contenteditable]"))return;
   if(!(document.body.dataset.view==="web"||document.body.dataset.view==="covers"))return;
   e.preventDefault();el.click();
+});
+})();
+</script>
+<script>
+(function(){
+const ET={
+qPh:["Buscar en tu Estudio","Search your Studio","在你的工作室中搜索","ابحث في الاستوديو الخاص بك","Cari di Studio kamu","Chercher dans ton Studio","Cerca nel tuo Studio"],
+qHint:["Canciones, audios, carpetas y colaboraciones, en un solo sitio.","Songs, audio, folders and collaborations, in one place.","歌曲、音频、文件夹和合作，都在一处。","الأغاني والصوتيات والمجلدات والتعاون، في مكان واحد.","Lagu, audio, folder, dan kolaborasi, dalam satu tempat.","Chansons, audios, dossiers et collaborations, au même endroit.","Canzoni, audio, cartelle e collaborazioni, in un unico posto."],
+qClear:["Borrar la búsqueda","Clear the search","清除搜索","مسح البحث","Hapus pencarian","Effacer la recherche","Cancella la ricerca"],
+qNone:["Sin resultados para «{q}».","No results for “{q}”.","没有「{q}」的结果。","لا نتائج لـ«{q}».","Tidak ada hasil untuk “{q}”.","Aucun résultat pour « {q} ».","Nessun risultato per «{q}»."],
+qNoneSub:["Solo busca en lo que ya tienes guardado aquí. Prueba con otra palabra.","It only searches what you already have saved here. Try another word.","只搜索你已保存在这里的内容。换个词试试。","يبحث فقط فيما حفظته هنا. جرّب كلمة أخرى.","Hanya mencari yang sudah kamu simpan di sini. Coba kata lain.","La recherche porte seulement sur ce que tu as déjà enregistré ici. Essaie un autre mot.","Cerca solo in ciò che hai già salvato qui. Prova un’altra parola."],
+gSongs:["Canciones","Songs","歌曲","الأغاني","Lagu","Chansons","Canzoni"],
+gAudios:["Audios","Audio","音频","الصوتيات","Audio","Audios","Audio"],
+gFolders:["Carpetas","Folders","文件夹","المجلدات","Folder","Dossiers","Cartelle"],
+gColabs:["Colaboraciones","Collaborations","合作","التعاون","Kolaborasi","Collaborations","Collaborazioni"],
+songFolder:["Carpeta de canciones","Song folder","歌曲文件夹","مجلد الأغاني","Folder lagu","Dossier de chansons","Cartella di canzoni"],
+audioFolder:["Carpeta de audios","Audio folder","音频文件夹","مجلد الصوتيات","Folder audio","Dossier audio","Cartella audio"],
+none:["Sin carpeta","No folder","未分组","بدون مجلد","Tanpa folder","Sans dossier","Senza cartella"],
+listen:["Escuchar","Listen","播放","استمع","Dengarkan","Écouter","Ascolta"],
+openSong:["Abrir la canción","Open the song","打开歌曲","افتح الأغنية","Buka lagu","Ouvrir la chanson","Apri la canzone"],
+inv:["Invitación","Invitation","邀请","دعوة","Undangan","Invitation","Invito"],
+wait:["En espera","Waiting","等待中","في الانتظار","Menunggu","En attente","In attesa"],
+act:["En marcha","Under way","进行中","جارٍ","Berlangsung","En cours","In corso"],
+more:["y {n} más","and {n} more","还有 {n} 个","و{n} أخرى","dan {n} lagi","et {n} de plus","e altri {n}"],
+guestColab:["Las colaboraciones se buscan con tu cuenta: entra para verlas aquí.","Collaborations are searched with your account: sign in to see them here.","合作需要用你的账户搜索：登录后可在这里查看。","يُبحث في التعاون بحسابك: سجّل الدخول لرؤيته هنا.","Kolaborasi dicari dengan akunmu: masuk untuk melihatnya di sini.","Les collaborations se cherchent avec ton compte : connecte-toi pour les voir ici.","Le collaborazioni si cercano con il tuo account: accedi per vederle qui."],
+loadColab:["Buscando también en tus colaboraciones…","Searching your collaborations too…","也在你的合作中搜索…","جارٍ البحث في تعاونك أيضًا…","Mencari juga di kolaborasimu…","Recherche aussi dans tes collaborations…","Cerco anche nelle tue collaborazioni…"],
+posT:["Tu cuaderno, ordenado","Your notebook, in order","你的笔记本，井井有条","دفترك، مرتّبًا","Buku catatanmu, rapi","Ton cahier, bien rangé","Il tuo quaderno, in ordine"],
+pos:["Lyricist no es un estudio para publicar. Tus grabaciones son notas de audio e ideas junto a la letra, ordenadas en su sitio. Y una canción terminada también puede quedarse aquí con calidad.","Lyricist is not a studio for releasing music. Your recordings are audio notes and ideas beside the lyrics, kept in order. And a finished song can also live here in quality.","Lyricist 不是用来发行音乐的工作室。你的录音是歌词旁的音频笔记和想法，整齐有序。完成的歌曲也可以有品质地留在这里。","Lyricist ليس استوديو للنشر. تسجيلاتك ملاحظات صوتية وأفكار بجانب الكلمات، مرتّبة في مكانها. والأغنية المنتهية يمكن أن تبقى هنا بجودة أيضًا.","Lyricist bukan studio untuk merilis musik. Rekamanmu adalah catatan audio dan ide di samping lirik, tersimpan rapi. Dan lagu yang sudah selesai juga bisa tinggal di sini dengan kualitas.","Lyricist n’est pas un studio pour publier. Tes enregistrements sont des notes audio et des idées à côté des paroles, bien rangées. Et une chanson terminée peut aussi rester ici, en qualité.","Lyricist non è uno studio per pubblicare. Le tue registrazioni sono note audio e idee accanto al testo, in ordine. E una canzone finita può restare qui, con qualità."],
+step1:["Escribe tu primera letra","Write your first lyrics","写下你的第一首歌词","اكتب كلماتك الأولى","Tulis lirik pertamamu","Écris ton premier texte","Scrivi il tuo primo testo"],
+step2:["Añade un beat a la canción","Add a beat to the song","给歌曲加一个 beat","أضف إيقاعًا إلى الأغنية","Tambahkan beat ke lagu","Ajoute un beat à la chanson","Aggiungi un beat alla canzone"],
+step3:["Graba una nota de voz junto a la letra","Record a voice note beside the lyrics","在歌词旁录一条语音笔记","سجّل ملاحظة صوتية بجانب الكلمات","Rekam catatan suara di samping lirik","Enregistre une note vocale à côté des paroles","Registra una nota vocale accanto al testo"],
+step4:["Ordénalo en carpetas","Keep it in folders","用文件夹整理","رتّبه في مجلدات","Rapikan dalam folder","Range le tout en dossiers","Metti tutto in cartelle"],
+start:["Crear mi primera canción","Create my first song","创建我的第一首歌","إنشاء أغنيتي الأولى","Buat lagu pertamaku","Créer ma première chanson","Crea la mia prima canzone"],
+hide:["Ocultar esta guía","Hide this guide","隐藏这个指南","إخفاء هذا الدليل","Sembunyikan panduan ini","Masquer ce guide","Nascondi questa guida"],
+done:["Hecho","Done","完成","تم","Selesai","Fait","Fatto"],
+next:["Siguiente paso","Next step","下一步","الخطوة التالية","Langkah berikutnya","Étape suivante","Passo successivo"],
+audE:["Todavía no hay audios. Toca «Subir audio o vídeo», justo encima, para traer el primero: un beat o una nota que quieras guardar.","No audio yet. Tap “Upload audio or video”, just above, to bring in the first one: a beat or a note you want to keep.","还没有音频。点上方「上传音频或视频」，带来第一个：一个 beat，或一条想保存的笔记。","لا صوتيات بعد. اضغط «رفع صوت أو فيديو» في الأعلى لجلب أول واحد: إيقاع أو ملاحظة تريد حفظها.","Belum ada audio. Ketuk “Unggah audio atau video” di atas untuk membawa yang pertama: beat atau catatan yang ingin kamu simpan.","Pas encore d’audio. Touche « Envoyer un audio ou une vidéo », juste au-dessus, pour apporter le premier : un beat ou une note à garder.","Ancora nessun audio. Tocca «Carica audio o video», proprio sopra, per portare il primo: un beat o una nota da conservare."],
+folE:["Todavía sin carpetas de canciones. Toca «Nueva carpeta» y agrupa tus letras como quieras.","No song folders yet. Tap “New folder” and group your lyrics your way.","还没有歌曲文件夹。点「新文件夹」，按你的方式分组歌词。","لا مجلدات أغانٍ بعد. اضغط «مجلد جديد» وجمّع كلماتك كما تريد.","Belum ada folder lagu. Ketuk “Folder baru” dan kelompokkan lirikmu sesukamu.","Pas encore de dossiers de chansons. Touche « Nouveau dossier » et regroupe tes textes à ta façon.","Ancora nessuna cartella di canzoni. Tocca «Nuova cartella» e raggruppa i tuoi testi come vuoi."],
+afolE:["Todavía sin carpetas de audios. Toca «Nueva carpeta» y ordena tus beats y notas.","No audio folders yet. Tap “New folder” and sort your beats and notes.","还没有音频文件夹。点「新文件夹」，整理你的 beat 和笔记。","لا مجلدات صوتيات بعد. اضغط «مجلد جديد» ورتّب إيقاعاتك وملاحظاتك.","Belum ada folder audio. Ketuk “Folder baru” dan rapikan beat serta catatanmu.","Pas encore de dossiers audio. Touche « Nouveau dossier » et range tes beats et tes notes.","Ancora nessuna cartella audio. Tocca «Nuova cartella» e ordina beat e note."],
+colE:["Todavía no hay colaboraciones. Cuando quieras, abre una canción tuya y toca compartir para invitar a alguien, con su permiso y su acuerdo, como siempre.","No collaborations yet. Whenever you like, open one of your songs and tap share to invite someone, with their permission and agreement, as always.","还没有合作。想开始时，打开你的一首歌，点分享邀请别人，照常有权限和协议。","لا تعاون بعد. متى شئت، افتح إحدى أغانيك واضغط مشاركة لدعوة شخص، بإذنه واتفاقه، كالعادة.","Belum ada kolaborasi. Kapan pun kamu mau, buka salah satu lagumu dan ketuk bagikan untuk mengundang seseorang, dengan izin dan persetujuannya, seperti biasa.","Aucune collaboration pour le moment. Quand tu veux, ouvre une de tes chansons et touche partager pour inviter quelqu’un, avec sa permission et son accord, comme toujours.","Ancora nessuna collaborazione. Quando vuoi, apri una tua canzone e tocca condividi per invitare qualcuno, con il suo permesso e il suo accordo, come sempre."],
+colBtn:["Invitar desde «{q}»","Invite from “{q}”","从「{q}」邀请","الدعوة من «{q}»","Undang dari “{q}”","Inviter depuis « {q} »","Invita da «{q}»"],
+covT:["Todavía sin imagen","No image yet","还没有图片","لا صورة بعد","Belum ada gambar","Pas encore d’image","Ancora nessuna immagine"],
+covE:["Elige una foto o un diseño con el botón de abajo y míralo en cada formato antes de guardarlo. Sin prisa: la portada llega cuando la canción la pide.","Choose a photo or a design with the button below and see it in every format before saving it. No rush: the cover comes when the song asks for it.","用下方按钮选择照片或设计，保存前先看每个格式的效果。不急：歌曲需要时，封面自然会来。","اختر صورة أو تصميمًا بالزر في الأسفل وشاهده بكل المقاسات قبل حفظه. بلا عجلة: يأتي الغلاف عندما تطلبه الأغنية.","Pilih foto atau desain dengan tombol di bawah dan lihat di setiap format sebelum menyimpannya. Santai saja: sampul datang saat lagu memintanya.","Choisis une photo ou un design avec le bouton ci-dessous et regarde-le dans chaque format avant de l’enregistrer. Sans hâte : la pochette vient quand la chanson la demande.","Scegli una foto o un design con il pulsante qui sotto e guardalo in ogni formato prima di salvarlo. Senza fretta: la copertina arriva quando la canzone la chiede."],
+mqT:["Listas para maqueta","Ready for a demo","可做小样了","جاهزة للنسخة التجريبية","Siap jadi demo","Prêtes pour la maquette","Pronte per la demo"],
+mqSub:["Con beat y nota de voz","With a beat and a voice note","有 beat 和语音笔记","مع إيقاع وملاحظة صوتية","Dengan beat dan catatan suara","Avec beat et note vocale","Con beat e nota vocale"],
+mqE:["Todavía ninguna. Una canción entra aquí cuando tiene un beat y una nota de voz junto a la letra.","None yet. A song lands here once it has a beat and a voice note beside the lyrics.","还没有。当一首歌有了 beat 和歌词旁的语音笔记，就会来到这里。","لا شيء بعد. تصل الأغنية إلى هنا عندما يكون لديها إيقاع وملاحظة صوتية بجانب الكلمات.","Belum ada. Lagu masuk ke sini saat punya beat dan catatan suara di samping lirik.","Aucune pour le moment. Une chanson arrive ici quand elle a un beat et une note vocale à côté des paroles.","Ancora nessuna. Una canzone arriva qui quando ha un beat e una nota vocale accanto al testo."],
+mqOpen:["Abrir una canción y añadir beat y voz","Open a song and add a beat and voice","打开一首歌，添加 beat 和语音","افتح أغنية وأضف إيقاعًا وصوتًا","Buka lagu dan tambahkan beat serta suara","Ouvrir une chanson et ajouter beat et voix","Apri una canzone e aggiungi beat e voce"],
+mqNote:["Compartir abre la invitación de siempre: tú eliges a quién y con qué permiso, y el acuerdo se acepta antes de compartir la pista.","Sharing opens the usual invitation: you choose who and with what permission, and the agreement is accepted before the track is shared.","分享会打开照常的邀请：由你选择邀请谁、给什么权限，分享音轨前先接受协议。","المشاركة تفتح الدعوة المعتادة: أنت تختار من وبأي إذن، ويُقبل الاتفاق قبل مشاركة المقطع.","Berbagi membuka undangan seperti biasa: kamu memilih siapa dan izinnya, dan persetujuan diterima sebelum trek dibagikan.","Partager ouvre l’invitation habituelle : tu choisis qui et avec quelle permission, et l’accord est accepté avant le partage de la piste.","Condividere apre il solito invito: scegli tu chi e con quale permesso, e l’accordo si accetta prima di condividere la traccia."],
+share:["Compartir","Share","分享","مشاركة","Bagikan","Partager","Condividi"],
+notesN:["{n} notas de voz","{n} voice notes","{n} 条语音笔记","{n} ملاحظة صوتية","{n} catatan suara","{n} notes vocales","{n} note vocali"],
+note1:["1 nota de voz","1 voice note","1 条语音笔记","ملاحظة صوتية واحدة","1 catatan suara","1 note vocale","1 nota vocale"],
+songsN:["{n} canciones","{n} songs","{n} 首歌","{n} أغنية","{n} lagu","{n} chansons","{n} canzoni"],
+song1:["1 canción","1 song","1 首歌","أغنية واحدة","1 lagu","1 chanson","1 canzone"],
+audiosN:["{n} audios","{n} audio files","{n} 个音频","{n} ملف صوتي","{n} audio","{n} audios","{n} audio"],
+audio1:["1 audio","1 audio file","1 个音频","ملف صوتي واحد","1 audio","1 audio","1 audio"]};
+const et=k=>ET[k][S.lang|0]||ET[k][0];
+const guest=()=>typeof GUEST!=="undefined"&&GUEST;
+const norm=x=>String(x==null?"":x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const hit=(q,...fs)=>fs.some(f=>f&&norm(f).includes(q));
+const fnameOf=id=>{const f=(S.folders||[]).find(x=>String(x.id)===String(id));return f?f.name:""};
+const afnameOf=id=>{const f=(S.libFolders||[]).find(x=>String(x.id)===String(id));return f?f.name:""};
+const hasBeat=x=>!!(x&&(x.beats||[]).some(Boolean));
+const hasTake=x=>!!(x&&x.takes&&x.takes.length>0);
+const ready=()=>(S.songs||[]).filter(x=>hasBeat(x)&&hasTake(x)).slice().sort((a,b)=>(b.updated||0)-(a.updated||0));
+let qState="",pcAsked=false;
+const lyrCache=new Map();
+const lyrOf=x=>{const c=lyrCache.get(x.id);if(c&&c.u===x.updated)return c.v;if(lyrCache.size>400)lyrCache.clear();const v=norm((x.sheets||[]).map(h=>h.text||"").join("\n"));lyrCache.set(x.id,{u:x.updated,v});return v};
+const row=(icon,title,sub,attrs,label)=>`<button type="button" class="estrow" ${attrs} aria-label="${esc(label)}"><span class="estic">${ic(icon)}</span><span class="sm1"><b dir="auto">${esc(title)}</b><span class="mut" dir="auto">${esc(sub)}</span></span>${ic("next","flip")}</button>`;
+const group=(title,rows,total)=>rows.length?`<div class="estgrp"><h3>${esc(title)}<span class="pcnt">${total}</span></h3>${rows.join("")}${total>rows.length?`<p class="mut estmore">${esc(et("more").replace("{n}",total-rows.length))}</p>`:""}</div>`:"";
+const pcPeople=x=>((x._pc&&x._pc.gente)||[]).filter(m=>typeof UID==="undefined"||m.uid!==UID).map(m=>{const q=m.p||{};return q.handle?"@"+q.handle:(q.name||"")}).filter(Boolean).join(", ");
+function resultsHTML(raw){
+  const q=norm(String(raw||"").trim());
+  if(!q)return `<p class="mut esthint">${esc(et("qHint"))}</p>`;
+  const songs=(S.songs||[]).filter(x=>{const I=x.info||{};return hit(q,x.title,I.genre,I.producer,fnameOf(x.folder))||lyrOf(x).includes(q)});
+  const audios=(S.lib||[]).filter(l=>hit(q,l.name,l.bpm&&String(l.bpm),l.key,afnameOf(l.folder)));
+  const fols=(S.folders||[]).filter(f=>hit(q,f.name)).map(f=>({f,k:"fopen",lab:et("songFolder"),n:(S.songs||[]).filter(x=>String(x.folder)===String(f.id)).length,song:true}));
+  const afols=(S.libFolders||[]).filter(f=>hit(q,f.name)).map(f=>({f,k:"afopen",lab:et("audioFolder"),n:(S.lib||[]).filter(l=>String(l.folder)===String(f.id)).length,song:false}));
+  const folders=fols.concat(afols);
+  let colabs=[],colNote="";
+  if(guest())colNote=et("guestColab");
+  else if(window.PC){
+    const inv=(PC.inv||[]).map(x=>({x,st:"inv"}));
+    const rows=(PC.rows||[]).filter(x=>x&&x._pc&&(x._pc.status==="pending"||x._pc.status==="active")).map(x=>({x,st:x._pc.status}));
+    const seen=new Set();
+    colabs=inv.concat(rows).filter(o=>{if(seen.has(o.x.id))return false;seen.add(o.x.id);return hit(q,o.x.title,pcPeople(o.x))});
+    if(!PC.loaded)colNote=et("loadColab");
+  }
+  const total=songs.length+audios.length+folders.length+colabs.length;
+  if(!total)return `<div class="estnone">${ic("search")}<p><b>${esc(et("qNone").replace("{q}",String(raw).trim()))}</b></p><p class="mut">${esc(et("qNoneSub"))}</p>${colNote?`<p class="mut">${esc(colNote)}</p>`:""}<button type="button" class="pill" data-a="estclear">${esc(et("qClear"))}</button></div>`;
+  const cap=8;
+  return group(et("gSongs"),songs.slice(0,cap).map(x=>row("note",x.title||t("untitled"),fnameOf(x.folder)||et("none"),`data-a="estopen" data-id="${esc(x.id)}"`,(x.title||t("untitled"))+" · "+et("openSong"))),songs.length)
+    +group(et("gAudios"),audios.slice(0,cap).map(l=>row(l.video?"video":"wave",l.name||"",[afnameOf(l.folder)||et("none"),l.bpm?l.bpm+" BPM":"",l.key||""].filter(Boolean).join(" · "),`data-a="play1" data-v="${esc(l.id)}" data-n="${esc(l.name||"")}"`,(l.name||"")+" · "+et("listen"))),audios.length)
+    +group(et("gFolders"),folders.slice(0,cap).map(o=>row("folder",o.f.name||"",o.lab+" · "+(o.song?(o.n===1?et("song1"):et("songsN").replace("{n}",o.n)):(o.n===1?et("audio1"):et("audiosN").replace("{n}",o.n))),`data-a="${o.k}" data-v="${esc(o.f.id)}"`,(o.f.name||"")+" · "+o.lab)),folders.length)
+    +group(et("gColabs"),colabs.slice(0,cap).map(o=>row("wave",o.x.title||t("untitled"),[et(o.st==="inv"?"inv":o.st==="pending"?"wait":"act"),pcPeople(o.x)].filter(Boolean).join(" · "),`data-a="colabgo" data-id="${esc(o.x.id)}" data-v="${o.st}"`,(o.x.title||t("untitled"))+" · "+et("gColabs"))),colabs.length)
+    +(colNote?`<p class="mut esthint">${esc(colNote)}</p>`:"");
+}
+function askPC(){
+  if(pcAsked||guest()||!window.PC||PC.loaded||!PC.load)return;
+  pcAsked=true;
+  try{const pr=PC.load();if(pr&&pr.then)pr.then(()=>{const el=document.querySelector("#estres");if(el&&qState)el.innerHTML=resultsHTML(qState)}).catch(()=>{})}catch(e){}
+}
+const gkey=()=>"lyricist-guia-estudio"+(typeof NSX!=="undefined"?NSX:"");
+let gMem=false;
+const gOff=()=>{if(guest())return gMem;try{return localStorage.getItem(gkey())==="1"}catch(e){return gMem}};
+function guideHTML(){
+  try{
+    if(gOff())return "";
+    const songs=S.songs||[],hasSong=songs.length>0;
+    const beat=songs.some(hasBeat)||(S.lib||[]).length>0;
+    const take=songs.some(hasTake);
+    const fold=(S.folders||[]).length>0||(S.libFolders||[]).length>0;
+    if(hasSong&&take)return "";
+    if(hasSong&&songs.length>3)return "";
+    const steps=[[hasSong,et("step1")],[beat,et("step2")],[take,et("step3")],[fold,et("step4")]];
+    const nextI=steps.findIndex(x=>!x[0]);
+    return `<div class="card estguide"><div class="estghd"><span class="estic">${ic("note")}</span><span class="sm1"><b>${esc(et("posT"))}</b></span><button type="button" class="ib estx" data-a="estx" aria-label="${esc(et("hide"))}">${ic("x")}</button></div><p class="estpos">${esc(et("pos"))}</p><ol class="eststeps">${steps.map((x,i)=>`<li class="${x[0]?"on":i===nextI?"next":""}"><span class="estdot" aria-hidden="true">${x[0]?ic("check"):i+1}</span><span class="sm1">${esc(x[1])}</span>${x[0]?`<span class="estchip">${esc(et("done"))}</span>`:i===nextI?`<span class="estchip warm">${esc(et("next"))}</span>`:""}</li>`).join("")}</ol>${hasSong?"":`<button type="button" class="pri eststart" data-a="newsong">${ic("plus")}${esc(et("start"))}</button>`}</div>`;
+  }catch(e){return ""}
+}
+function mqHTML(){
+  try{
+    const L=ready(),cap=12;
+    const rows=L.slice(0,cap).map(x=>{const n=x.takes.length;return `<div class="estmqrow"><button type="button" class="estrow estmain" data-a="estopen" data-id="${esc(x.id)}" aria-label="${esc((x.title||t("untitled"))+" · "+et("openSong"))}"><span class="estic">${ic("note")}</span><span class="sm1"><b dir="auto">${esc(x.title||t("untitled"))}</b><span class="mut" dir="auto">${esc([fnameOf(x.folder)||et("none"),n===1?et("note1"):et("notesN").replace("{n}",n)].join(" · "))}</span></span></button><button type="button" class="pill estshare" data-a="pcxinv" data-id="${esc(x.id)}" aria-label="${esc(et("share")+": "+(x.title||t("untitled")))}">${ic("send")}${esc(et("share"))}</button></div>`}).join("");
+    const first=(S.songs||[]).find(x=>!(hasBeat(x)&&hasTake(x)));
+    const empty=`<p class="mut estempty">${esc(et("mqE"))}</p>${first?`<button type="button" class="pill" data-a="estopen" data-id="${esc(first.id)}">${ic("note")}${esc(et("mqOpen"))}</button>`:`<button type="button" class="pill" data-a="newsong">${ic("plus")}${esc(et("start"))}</button>`}`;
+    return `<details class="card acc estmq"${L.length?" open":""}><summary>${ic("wave")}<span class="sm1"><b>${esc(et("mqT"))}</b><span class="mut">${esc(et("mqSub"))}</span></span><span class="pcnt">${L.length}</span>${ic("next","acv")}</summary><div class="accb">${L.length?rows+(L.length>cap?`<p class="mut estmore">${esc(et("more").replace("{n}",L.length-cap))}</p>`:"")+`<p class="mut estnote">${esc(et("mqNote"))}</p>`:empty}</div></details>`;
+  }catch(e){return ""}
+}
+window.estCard=()=>{try{
+  askPC();
+  return guideHTML()
+    +`<div class="card estcard"><div class="estsbx">${ic("search")}<input id="estq" type="search" enterkeyhint="search" autocomplete="off" placeholder="${esc(et("qPh"))}" aria-label="${esc(et("qPh"))}" value="${esc(qState)}"><button type="button" class="ib estclear" data-a="estclear" aria-label="${esc(et("qClear"))}"${qState?"":" hidden"}>${ic("x")}</button></div><div id="estres" aria-live="polite">${resultsHTML(qState)}</div></div>`
+    +mqHTML();
+}catch(e){return ""}};
+window.primVacia=()=>guideHTML();
+window.primSigue=()=>guideHTML();
+window.audEmpty=()=>`<p class="mut estempty">${esc(et("audE"))}</p>`;
+window.folEmpty=()=>`<p class="mut estempty">${esc(et("folE"))}</p>`;
+window.afolEmpty=()=>`<p class="mut estempty">${esc(et("afolE"))}</p>`;
+window.colEmptyT=()=>`<p class="mut pcnote estempty">${esc(et("colE"))}</p>`;
+window.colEmptyH=()=>{try{
+  const first=(S.songs||[])[0];
+  return `<p class="mut pcnote estempty">${esc(et("colE"))}</p><div class="row pcrow2">${first?`<button type="button" class="pill" data-a="pcxinv" data-id="${esc(first.id)}">${ic("send")}${esc(et("colBtn").replace("{q}",first.title||t("untitled")))}</button>`:`<button type="button" class="pill" data-a="newsong">${ic("plus")}${esc(et("start"))}</button>`}</div>`;
+}catch(e){return ""}};
+window.covEmpty=()=>{try{
+  if(typeof cimg!=="undefined"&&cimg)return "";
+  return `<div class="card estguide estcov"><div class="estghd"><span class="estic">${ic("image")}</span><span class="sm1"><b>${esc(et("covT"))}</b></span></div><p class="estpos">${esc(et("covE"))}</p></div>`;
+}catch(e){return ""}};
+try{Object.assign(A,{
+  estopen:id=>{if(id&&typeof openSong==="function")openSong(id)},
+  estclear:(id,v,b)=>{qState="";const inp=document.querySelector("#estq");if(inp){inp.value="";try{inp.focus()}catch(e){}}const el=document.querySelector("#estres");if(el)el.innerHTML=resultsHTML("");const c=document.querySelector(".estclear");if(c)c.hidden=true},
+  estx:(id,v,b)=>{gMem=true;if(!guest()){try{localStorage.setItem(gkey(),"1")}catch(e){}}const card=b&&b.closest(".estguide");if(card)card.remove();const h=document.querySelector("#app h2");if(h){h.tabIndex=-1;try{h.focus({preventScroll:true})}catch(e){}}}
+})}catch(e){}
+document.addEventListener("input",e=>{
+  const inp=e.target;
+  if(!inp||inp.id!=="estq")return;
+  qState=inp.value;
+  askPC();
+  const el=document.querySelector("#estres");
+  if(el)el.innerHTML=resultsHTML(qState);
+  const c=document.querySelector(".estclear");
+  if(c)c.hidden=!qState;
 });
 })();
 </script>
