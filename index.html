@@ -11870,6 +11870,9 @@ agree3:["Sin uso externo. Nadie publicará ni explotará la pista o la canción 
 agree4:["Crédito compartido. Si la canción se publica, llevará el nombre de todas las personas que la han escrito.","Shared credit. If the song is published, it will credit everyone who wrote it.","共享署名。如歌曲发布，将署上所有创作者的名字。","اعتماد مشترك. إذا نُشرت الأغنية فستحمل أسماء كل من كتبها.","Kredit bersama. Jika lagu diterbitkan, semua penulisnya akan dicantumkan.","Crédit partagé. Si la chanson est publiée, elle portera le nom de toutes les personnes qui l'ont écrite.","Credito condiviso. Se la canzone si pubblica, porterà il nome di tutte le persone che l’hanno scritta."],
 agreeCheck:["He leído y acepto este acuerdo.","I have read and accept this agreement.","我已阅读并接受本协议。","قرأت هذا الاتفاق وأقبله.","Saya telah membaca dan menerima perjanjian ini.","J'ai lu et j'accepte cet accord.","Ho letto e accetto questo accordo."],
 agreeDone:["Acuerdo aceptado","Agreement accepted","协议已接受","تم قبول الاتفاق","Perjanjian diterima","Accord accepté","Accordo accettato"],
+agreePaso:["Firma el acuerdo y luego acepta la invitación.","Sign the agreement, then accept the invitation.","先签署协议，然后接受邀请。","وقّع الاتفاق ثم اقبل الدعوة.","Tandatangani perjanjian, lalu terima undangannya.","Signe l'accord, puis accepte l'invitation.","Firma l’accordo e poi accetta l’invito."],
+agreeListo:["Ya puedes aceptar.","You can accept now.","现在可以接受了。","يمكنك القبول الآن.","Kamu sudah bisa menerima.","Tu peux accepter maintenant.","Ora puoi accettare."],
+agreeYa:["Acuerdo firmado. Toca Aceptar para entrar en la canción.","Agreement signed. Tap Accept to join the song.","协议已签署。点按「接受」加入歌曲。","تم توقيع الاتفاق. المس «قبول» للانضمام إلى الأغنية.","Perjanjian ditandatangani. Ketuk Terima untuk masuk ke lagu.","Accord signé. Touche Accepter pour rejoindre la chanson.","Accordo firmato. Tocca Accetta per entrare nella canzone."],
 agreeNeed:["Marca la casilla del acuerdo para aceptar y escuchar la pista.","Tick the agreement box to accept and listen to the track.","勾选协议框以接受并聆听音轨。","ضع علامة في مربع الاتفاق للقبول والاستماع إلى المقطع.","Centang kotak perjanjian untuk menerima dan mendengarkan trek.","Coche la case de l'accord pour accepter et écouter la piste.","Spunta la casella dell’accordo per accettare e ascoltare la pista."],
 trackT:["Pista asociada","Associated track","关联音轨","المقطع المرتبط","Trek terkait","Piste associée","Pista associata"],
 trackPlay:["Escuchar pista","Listen to the track","聆听音轨","الاستماع إلى المقطع","Dengarkan trek","Écouter la piste","Ascolta pista"],
@@ -11984,6 +11987,7 @@ async function pcRpc(name,args){const c=pcCli();if(!c)throw new Error("pc_gone")
 const pcOther=s=>(s._pc&&s._pc.other)||{handle:"",name:"",photo:""};
 const pcIsOwner=s=>s._pc&&s._pc.owner_id===UID;
 const pcAgreeHTML=(id,agreedAt)=>`<div class="pcagree" data-agreebox="${id}"><b class="pcagree-t">${pct("agreeT")}</b><p class="mut pcnote">${pct("agreeIntro")}</p><ol class="pcagree-l"><li>${pct("agree1")}</li><li>${pct("agree2")}</li><li>${pct("agree3")}</li><li>${pct("agree4")}</li></ol><label class="pcagree-c"><input type="checkbox" data-pcagree="${id}"${agreedAt?" checked disabled":""}><span>${pct("agreeCheck")}</span></label>${agreedAt?`<p class="mut pcnote pcagree-done">${pct("agreeDone")} · ${esc(new Date(agreedAt).toLocaleDateString())}</p>`:""}</div>`;
+const pcInvRow=i=>`<div class="pcrow pcinv" data-pcinv="${i.id}"><span class="pcav">${avIn(pcOkPh(i.owner_photo)?i.owner_photo:"",i.owner_name||i.owner_handle,ic("user"))}</span><span class="sm1"><b>${esc(i.title||t("untitled"))}</b><span class="mut">&lrm;@${esc(i.owner_handle)} ${pct("invFrom")}</span><span class="pcpq">${pct("pt_"+(i.permiso||"escribe"))}</span>${i.gente&&i.gente.length?`<span class="mut">${pct("with")} ${esc(pcLista(i.gente.map(x=>"@"+x)))}</span>`:""}</span>${pcTrackBtn(i.id,i.track_path,i.track_name,!!i.agreement_at)}${pcAgreeHTML(i.id,i.agreement_at)}<p class="pcinvpaso" data-pcinvpaso="${i.id}" role="status">${pct(i.agreement_at?"agreeYa":"agreePaso")}</p><div class="pcinvacts"><button class="pill pri2 pcinvacc" data-a="pcxacc" data-id="${i.id}"${i.agreement_at?"":" disabled"}>${pct("accept")}</button><button class="pill pcinvdec" data-a="pcxdec" data-id="${i.id}">${pct("decline")}</button></div></div>`;
 const pcFmt=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
 const pcPosAll=()=>{try{return JSON.parse(localStorage.getItem("lyricist-pcpos")||"{}")}catch(e){return{}}};
 function pcPosSave(){try{if(!pcAudioId||!pcAudio)return;const a=pcPosAll();const t=pcAudio.currentTime||0;if(t>1)a[pcAudioId]={t:Math.round(t*10)/10,path:pcAudioPath};else delete a[pcAudioId];localStorage.setItem("lyricist-pcpos",JSON.stringify(a))}catch(e){}}
@@ -12238,7 +12242,7 @@ window.pcCard=()=>{
   if(!pcSigned()||GUEST)return"";
   if(!PC.loaded&&!PC._p&&!(PC.mal&&Date.now()-PC.mal<1e4))PC.load().then(()=>{if((V.name==="web"&&!V.learn&&!V.stats&&!V.tools||V.name==="artist")&&!V.modal)render()});
   const inv=PC.inv||[],rows=(PC.rows||[]).filter(x=>x._pc.status==="pending"||x._pc.status==="active");
-  const invH=inv.map(i=>`<div class="pcrow"><span class="pcav">${avIn(pcOkPh(i.owner_photo)?i.owner_photo:"",i.owner_name||i.owner_handle,ic("user"))}</span><span class="sm1"><b>${esc(i.title||t("untitled"))}</b><span class="mut">&lrm;@${esc(i.owner_handle)} ${pct("invFrom")}</span><span class="pcpq">${pct("pt_"+(i.permiso||"escribe"))}</span>${i.gente&&i.gente.length?`<span class="mut">${pct("with")} ${esc(pcLista(i.gente.map(x=>"@"+x)))}</span>`:""}</span><span class="pcacts">${pcTrackBtn(i.id,i.track_path,i.track_name,!!i.agreement_at)}<button class="pill sm pri2" data-a="pcxacc" data-id="${i.id}"${i.agreement_at?"":" disabled"}>${pct("accept")}</button><button class="pill sm" data-a="pcxdec" data-id="${i.id}">${pct("decline")}</button></span>${pcAgreeHTML(i.id,i.agreement_at)}</div>`).join("");
+  const invH=inv.map(pcInvRow).join("");
   const rowH=rows.map(s=>{
     const o=pcOther(s),own=pcIsOwner(s),st=s._pc.status;
     let chip="";
@@ -12293,7 +12297,7 @@ window.pcxModal=m=>{
   const head=tt=>`<div class="row" style="justify-content:space-between"><b>${tt}</b><button class="ib" data-a="mclose" aria-label="×">${ic("x")}</button></div>`;
   if(X.mode==="invites"){
     const inv=PC.inv||[];
-    m.innerHTML=`<div class="sheet">${head(pct("invitesT"))}${inv.length?inv.map(i=>`<div class="pcrow"><span class="pcav">${avIn(pcOkPh(i.owner_photo)?i.owner_photo:"",i.owner_name||i.owner_handle,ic("user"))}</span><span class="sm1"><b>${esc(i.title||t("untitled"))}</b><span class="mut">&lrm;@${esc(i.owner_handle)} ${pct("invFrom")}</span><span class="pcpq">${pct("pt_"+(i.permiso||"escribe"))}</span>${i.gente&&i.gente.length?`<span class="mut">${pct("with")} ${esc(pcLista(i.gente.map(x=>"@"+x)))}</span>`:""}</span><span class="pcacts">${pcTrackBtn(i.id,i.track_path,i.track_name,!!i.agreement_at)}<button class="pill sm pri2" data-a="pcxacc" data-id="${i.id}"${i.agreement_at?"":" disabled"}>${pct("accept")}</button><button class="pill sm" data-a="pcxdec" data-id="${i.id}">${pct("decline")}</button></span>${pcAgreeHTML(i.id,i.agreement_at)}</div>`).join(""):`<p class="mut pcnote">${pct("gone")}</p>`}<p class="mut pcnote">${pct("invNote")}</p></div>`;
+    m.innerHTML=`<div class="sheet">${head(pct("invitesT"))}${inv.length?inv.map(pcInvRow).join(""):`<p class="mut pcnote">${pct("gone")}</p>`}<p class="mut pcnote">${pct("invNote")}</p></div>`;
     return;
   }
   if(X.mode==="end"){
@@ -12456,6 +12460,9 @@ document.addEventListener("change",async e=>{
     const at=await pcRpc("pc_agree",{p_id:id});
     const box=cb.closest("[data-agreebox]");
     document.querySelectorAll(`[data-a="pcxacc"][data-id="${id}"]`).forEach(b=>{b.disabled=false});document.querySelectorAll(`[data-pcplayer="${id}"] button,[data-pcplayer="${id}"] input`).forEach(b=>{b.disabled=false});
+    document.querySelectorAll(`[data-pcinvpaso="${id}"]`).forEach(d=>{d.textContent=pct("agreeListo")});
+    const fila=cb.closest("[data-pcinv]"),acc=(fila&&fila.querySelector(`[data-a="pcxacc"][data-id="${id}"]`))||document.querySelector(`[data-a="pcxacc"][data-id="${id}"]`);
+    if(acc){try{acc.focus({preventScroll:true})}catch(e){}try{acc.scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}}
     if(box){const d=document.createElement("p");d.className="mut pcnote pcagree-done";d.textContent=pct("agreeDone")+" · "+new Date(at||Date.now()).toLocaleDateString();box.appendChild(d)}
     const row=PC.get(id);if(row)row._pc.agreement_at=at||new Date().toISOString();
     const inv=(PC.inv||[]).find(i=>i.id===id);if(inv)inv.agreement_at=at||new Date().toISOString();
@@ -12654,13 +12661,13 @@ Object.assign(A,{
 
 <script>
 (function(){
-const T={es:{t:"Colaboraciones",sub:"Busco colaboración · Crear juntos · Privadas",busco:"Busco colaboración",juntos:"Crear juntos",priv:"Colaboraciones privadas",stats:"Estadísticas",open:"Busco abiertas",joins:"Interesados",privN:"Privadas",inv:"Invitaciones",chains:"Cadenas",reqs:"Opiniones abiertas",wait:"Esperando respuesta",act:"En marcha"},
-en:{t:"Collaborations",sub:"Looking for collab · Create together · Private",busco:"Looking for collab",juntos:"Create together",priv:"Private collaborations",stats:"Stats",open:"Open searches",joins:"Interested",privN:"Private",inv:"Invitations",chains:"Chains",reqs:"Open opinion requests",wait:"Waiting for a reply",act:"Under way"},
-zh:{t:"合作",sub:"寻找合作 · 共同创作 · 私密",busco:"寻找合作",juntos:"共同创作",priv:"私密合作",stats:"统计",open:"进行中的寻找",joins:"感兴趣的人",privN:"私密",inv:"邀请",chains:"接龙",reqs:"征求意见中",wait:"等待回复",act:"进行中"},
-ar:{t:"التعاون",sub:"أبحث عن تعاون · نبدع معًا · خاص",busco:"أبحث عن تعاون",juntos:"نبدع معًا",priv:"تعاونات خاصة",stats:"الإحصاءات",open:"طلبات مفتوحة",joins:"مهتمون",privN:"خاصة",inv:"دعوات",chains:"سلاسل",reqs:"طلبات رأي مفتوحة",wait:"بانتظار الرد",act:"جارية"},
-id:{t:"Kolaborasi",sub:"Cari kolaborasi · Berkarya bersama · Privat",busco:"Cari kolaborasi",juntos:"Berkarya bersama",priv:"Kolaborasi privat",stats:"Statistik",open:"Pencarian terbuka",joins:"Peminat",privN:"Privat",inv:"Undangan",chains:"Rantai",reqs:"Permintaan pendapat terbuka",wait:"Menunggu balasan",act:"Berjalan"},
-fr:{t:"Collaborations",sub:"Recherche de collab · Créer ensemble · Privées",busco:"Recherche de collab",juntos:"Créer ensemble",priv:"Collaborations privées",stats:"Statistiques",open:"Recherches ouvertes",joins:"Intéressés",privN:"Privées",inv:"Invitations",chains:"Chaînes",reqs:"Demandes d’avis ouvertes",wait:"En attente de réponse",act:"En cours"},
-it:{t:"Collaborazioni",sub:"Cerco collaborazione · Creare insieme · Private",busco:"Cerco collaborazione",juntos:"Creare insieme",priv:"Collaborazioni private",stats:"Statistiche",open:"Ricerche aperte",joins:"Interessati",privN:"Private",inv:"Inviti",chains:"Catene",reqs:"Pareri richiesti",wait:"In attesa di risposta",act:"In corso"}};
+const T={es:{t:"Colaboraciones",sub:"Busco colaboración · Crear juntos · Privadas",busco:"Busco colaboración",juntos:"Crear juntos",priv:"Colaboraciones privadas",stats:"Estadísticas",open:"Busco abiertas",joins:"Interesados",privN:"Privadas",inv:"Invitaciones",chains:"Cadenas",reqs:"Opiniones abiertas",wait:"Esperando respuesta",act:"En marcha",pend1:"1 invitación pendiente",pendN:"{n} invitaciones pendientes"},
+en:{t:"Collaborations",sub:"Looking for collab · Create together · Private",busco:"Looking for collab",juntos:"Create together",priv:"Private collaborations",stats:"Stats",open:"Open searches",joins:"Interested",privN:"Private",inv:"Invitations",chains:"Chains",reqs:"Open opinion requests",wait:"Waiting for a reply",act:"Under way",pend1:"1 pending invitation",pendN:"{n} pending invitations"},
+zh:{t:"合作",sub:"寻找合作 · 共同创作 · 私密",busco:"寻找合作",juntos:"共同创作",priv:"私密合作",stats:"统计",open:"进行中的寻找",joins:"感兴趣的人",privN:"私密",inv:"邀请",chains:"接龙",reqs:"征求意见中",wait:"等待回复",act:"进行中",pend1:"1 个待处理邀请",pendN:"{n} 个待处理邀请"},
+ar:{t:"التعاون",sub:"أبحث عن تعاون · نبدع معًا · خاص",busco:"أبحث عن تعاون",juntos:"نبدع معًا",priv:"تعاونات خاصة",stats:"الإحصاءات",open:"طلبات مفتوحة",joins:"مهتمون",privN:"خاصة",inv:"دعوات",chains:"سلاسل",reqs:"طلبات رأي مفتوحة",wait:"بانتظار الرد",act:"جارية",pend1:"دعوة واحدة معلّقة",pendN:"{n} دعوات معلّقة"},
+id:{t:"Kolaborasi",sub:"Cari kolaborasi · Berkarya bersama · Privat",busco:"Cari kolaborasi",juntos:"Berkarya bersama",priv:"Kolaborasi privat",stats:"Statistik",open:"Pencarian terbuka",joins:"Peminat",privN:"Privat",inv:"Undangan",chains:"Rantai",reqs:"Permintaan pendapat terbuka",wait:"Menunggu balasan",act:"Berjalan",pend1:"1 undangan tertunda",pendN:"{n} undangan tertunda"},
+fr:{t:"Collaborations",sub:"Recherche de collab · Créer ensemble · Privées",busco:"Recherche de collab",juntos:"Créer ensemble",priv:"Collaborations privées",stats:"Statistiques",open:"Recherches ouvertes",joins:"Intéressés",privN:"Privées",inv:"Invitations",chains:"Chaînes",reqs:"Demandes d’avis ouvertes",wait:"En attente de réponse",act:"En cours",pend1:"1 invitation en attente",pendN:"{n} invitations en attente"},
+it:{t:"Collaborazioni",sub:"Cerco collaborazione · Creare insieme · Private",busco:"Cerco collaborazione",juntos:"Creare insieme",priv:"Collaborazioni private",stats:"Statistiche",open:"Ricerche aperte",joins:"Interessati",privN:"Private",inv:"Inviti",chains:"Catene",reqs:"Pareri richiesti",wait:"In attesa di risposta",act:"In corso",pend1:"1 invito in attesa",pendN:"{n} inviti in attesa"}};
 const L=()=>{try{return T[["es","en","zh","ar","id","fr","it"][S.lang|0]]||T.es}catch(e){return T.es}};
 const bodyOf=html=>{if(!html)return "";try{const d=new DOMParser().parseFromString(html,"text/html");const b=d.querySelector(".accb");if(b)return b.innerHTML;const c=d.querySelector(".pccard");if(c){const h=c.querySelector(".sth");if(h)h.remove();return c.innerHTML}return d.body.innerHTML}catch(e){return html}};
 const num=v=>v==null?"—":String(v);
@@ -12671,7 +12678,20 @@ function statsHTML(){
 }
 window.__colStatsPaint=()=>{const m={"cx.open":(window.__cxStats||{}).open,"cx.joins":(window.__cxStats||{}).joins,"pc.rows":(window.__pcStats||{}).rows,"pc.inv":(window.__pcStats||{}).inv,"pc.pending":(window.__pcStats||{}).pending,"pc.active":(window.__pcStats||{}).active,"ix.chains":(window.__ixStats||{}).chains,"ix.reqs":(window.__ixStats||{}).reqs};document.querySelectorAll("[data-stat]").forEach(el=>{const v=m[el.dataset.stat];el.textContent=v==null?"—":String(v)})};
 const COP=new Map();document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.ixk&&d.isConnected)COP.set(d.dataset.ixk,d.open)},true);
+const invN=()=>window.PC&&Array.isArray(PC.inv)?PC.inv.length:((window.__pcStats||{}).inv||0);
+const pendTxt=(tt,n)=>n===1?tt.pend1:tt.pendN.replace("{n}",n);
+let pcPide=0;
+const pidePC=()=>{
+  if(!window.PC||!PC.load||(typeof GUEST!=="undefined"&&GUEST))return;
+  const firma=()=>invN()+"/"+((PC.rows||[]).filter(r=>r._pc&&(r._pc.status==="pending"||r._pc.status==="active")).length);
+  const antes=firma();
+  const pr=PC._p||(!PC.loaded&&!(PC.mal&&Date.now()-PC.mal<1e4)?PC.load():null);
+  if(!pr||!pr.then||pcPide===pr)return;
+  pcPide=pr;
+  pr.then(()=>{if(pcPide===pr)pcPide=0;if(firma()!==antes&&!V.modal&&V.name==="web")render()}).catch(()=>{if(pcPide===pr)pcPide=0});
+};
 window.colabAcc=()=>{
+  pidePC();
   const t=L();
   const busco=(typeof LST==="function"&&LST())?"":bodyOf(window.collabAcc?window.collabAcc():"");
   const juntos=bodyOf(window.ixAcc?window.ixAcc():"");
@@ -12679,14 +12699,16 @@ window.colabAcc=()=>{
   const open=(typeof V!=="undefined"&&["colab","cx","ix"].some(accOn))?" open":"";
   const plega=h=>{if(!h)return h;try{const d=new DOMParser().parseFromString(h,"text/html");d.querySelectorAll(".ixs:not(.wdc)").forEach(q=>{const b=q.firstElementChild;if(!b||b.tagName!=="B"||q.querySelector(".ixnt"))return;const k=b.textContent,z=d.createElement("details"),u=d.createElement("summary"),n=q.querySelectorAll(".ixn,.ixrow").length;
     z.className=q.className+" ixpl";z.dataset.ixk=k;const o=COP.get(k);if(o===undefined?!!q.querySelector('[data-x2^="mn_"]'):o)z.setAttribute("open","");u.appendChild(b);if(n)u.insertAdjacentHTML("beforeend",`<span class="pcnt">${n}</span>`);u.insertAdjacentHTML("beforeend",ic("next","acv"));z.appendChild(u);while(q.firstChild)z.appendChild(q.firstChild);q.replaceWith(z)});return d.body.innerHTML}catch(e){return h}};
-  const badge=(window.__ixStats&&window.__ixStats.notices)?`<i class="bd">${window.__ixStats.notices}</i>`:"";
-  return `<details class="card acc colabacc" data-k="colab"${open}><summary>${ic("wave")}<span class="sm1"><b>${t.t}</b><span class="mut">${t.sub}</span></span>${badge}${ic("next","acv")}</summary><div class="accb">${statsHTML()}${busco?`<div class="colsec"><h4>${t.busco}</h4>${busco}</div>`:""}${juntos?`<div class="colsec"><h4>${t.juntos}</h4>${plega(juntos)}</div>`:""}${priv?`<div class="colsec"><h4>${t.priv}</h4>${priv}</div>`:""}</div></details>`;
+  const ni=invN(),badge=(window.__ixStats&&window.__ixStats.notices)?`<i class="bd">${window.__ixStats.notices}</i>`:"";
+  const privH=priv?`<details class="colsec colpriv" data-ixk="__priv"${ni||COP.get("__priv")!==false?" open":""}><summary><h4>${t.priv}</h4>${ni?`<span class="pcnt colinvbd" aria-label="${pendTxt(t,ni)}">${ni}</span>`:""}${ic("next","acv")}</summary>${priv}</details>`:"";
+  return `<details class="card acc colabacc" data-k="colab"${open}><summary>${ic("wave")}<span class="sm1"><b>${t.t}</b><span class="mut">${ni?pendTxt(t,ni):t.sub}</span></span>${ni?`<span class="pcnt colinvbd" aria-label="${pendTxt(t,ni)}">${ni}</span>`:""}${badge}${ic("next","acv")}</summary><div class="accb">${statsHTML()}${busco?`<div class="colsec"><h4>${t.busco}</h4>${busco}</div>`:""}${juntos?`<div class="colsec"><h4>${t.juntos}</h4>${plega(juntos)}</div>`:""}${privH}</div></details>`;
 };
 window.colabBtn=()=>{
   if(typeof GUEST!=="undefined"&&GUEST)return "";
-  const t=L();const pc=window.__pcStats;
-  const sub=pc&&(pc.rows||pc.inv)?`${pc.rows} ${t.privN.toLowerCase()} · ${pc.inv} ${t.inv.toLowerCase()}`:t.sub;
-  return `<button class="card stcard colabbtn" data-a="colabopen">${ic("wave")}<span class="sm1"><b>${t.t}</b><span class="mut">${sub}</span></span>${ic("next","flip")}</button>`;
+  pidePC();
+  const t=L();const pc=window.__pcStats,ni=invN();
+  const sub=ni?pendTxt(t,ni):pc&&(pc.rows||pc.inv)?`${pc.rows} ${t.privN.toLowerCase()} · ${pc.inv} ${t.inv.toLowerCase()}`:t.sub;
+  return `<button class="card stcard colabbtn" data-a="colabopen">${ic("wave")}<span class="sm1"><b>${t.t}</b><span class="mut">${sub}</span></span>${ni?`<span class="pcnt colinvbd" aria-label="${pendTxt(t,ni)}">${ni}</span>`:""}${ic("next","flip")}</button>`;
 };
 try{Object.assign(A,{colabopen:()=>{V.aacc="colab";A.tab(null,"artist");setTimeout(()=>{const d=document.querySelector('details.acc[data-k="colab"]');if(d){d.open=true;try{d.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}}},160)}})}catch(e){}
 })();
