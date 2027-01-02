@@ -47,7 +47,8 @@ const x=(k,n)=>{const l=S.lang|0,q=P[k][l>=0&&l<7?l:0];return n==null?q:q.replac
 
 let W=null,wn=0;const esp=new Map();
 function dsp(m){return new Promise((ok,no)=>{try{if(!W){W=new Worker("./dsp.js");W.onmessage=e=>{const r=esp.get(e.data.id);esp.delete(e.data.id);r&&(e.data.err?r[1](new Error(e.data.err)):r[0](e.data))};W.onerror=e=>{const l=[...esp.values()];esp.clear();try{W.terminate()}catch(q){}W=null;l.forEach(r=>r[1](new Error("dsp")))}}
- const id=++wn;esp.set(id,[ok,no]);W.postMessage({...m,id},m.C.map(a=>a.buffer))}catch(e){no(e)}})}
+ const id=++wn,dur=m.C&&m.C[0]&&m.sr?m.C[0].length/m.sr:0,to=setTimeout(()=>{if(!esp.has(id))return;const l=[...esp.values()];esp.clear();try{W&&W.terminate()}catch(q){}W=null;l.forEach(r=>r[1](new Error("dsp-tiempo")))},Math.min(90000,Math.max(15000,dur*4000+10000)));
+ esp.set(id,[v=>{clearTimeout(to);ok(v)},e=>{clearTimeout(to);no(e)}]);W.postMessage({...m,id},m.C.map(a=>a.buffer))}catch(e){no(e)}})}
 const copia=b=>Array.from({length:Math.min(2,b.numberOfChannels)},(_,i)=>b.getChannelData(i).slice());
 const caja=(C,sr)=>{const b=new AudioBuffer({numberOfChannels:C.length,length:Math.max(1,C[0].length),sampleRate:sr});C.forEach((d,i)=>b.copyToChannel(d,i));return b};
 const falla=(q,e)=>{try{window.lyricReport&&lyricReport("audio","dsp:"+q+" "+(e&&e.message||e))}catch(z){}};

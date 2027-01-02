@@ -5592,15 +5592,19 @@ function instShow(force){
 }
 const vnum=v=>(String(v).match(/\d+/g)||[]).map(Number);
 const vgt=(a,b)=>{const x=vnum(a),y=vnum(b);for(let i=0;i<4;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
-let ETAG0=null,VCT=0;
+let ETAG0=null,VCT=0;const BUILD=596;let updPend=0,updTimer=0;
+function updSeguro(){try{const ae=document.activeElement;return !playing&&!(typeof TK!=="undefined"&&(TK.rec||TK.cd))&&!window.LLON&&!document.getElementById("ta")&&!(ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName))}catch(e){return false}}
+function updAplica(){if(!updPend)return;if(!updSeguro()){clearTimeout(updTimer);updTimer=setTimeout(updAplica,15000);return}
+ try{const k="lyr-upd-"+updPend,v=+(sessionStorage.getItem(k)||0);if(Date.now()-v<600000)return;sessionStorage.setItem(k,Date.now())}catch(e){}
+ try{save()}catch(e){}
+ const recarga=()=>location.reload();
+ if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r?r.update():null).catch(()=>{}).finally(()=>setTimeout(recarga,800));else recarga()}
 async function verCheck(){
-  if(!/^https?:/.test(location.protocol)||!navigator.onLine||Date.now()-VCT<20*60*1e3)return;VCT=Date.now();
-  try{const u=location.pathname;const h=await fetch(u,{method:"HEAD",cache:"no-store"}),et=h.headers.get("etag")||h.headers.get("last-modified");
-    if(ETAG0==null){ETAG0=et||"";return}
-    if(!et||et===ETAG0)return;
-    const r=await fetch(u,{cache:"no-store"}),tx=await r.text(),m=tx.match(/VER="([^"]+)"/);
-    if(m&&vgt(m[1],VER))sqPush(5,()=>{verCard(m[1]);return !!document.getElementById("vup")},()=>!!document.getElementById("vup"),"ver");else if(m&&window.mejoraLista)mejoraLista();ETAG0=et}catch(e){}
+  if(!/^https?:/.test(location.protocol)||!navigator.onLine||Date.now()-VCT<60000)return;VCT=Date.now();
+  try{const r=await fetch("sw.js",{cache:"no-store"}),tx=await r.text(),m=tx.match(/lyricist-0\.4\.0-(\d+)/),n=m?+m[1]:0;
+    if(n>BUILD&&n!==updPend){updPend=n;updAplica()}else if(n>BUILD)updAplica()}catch(e){}
 }
+setInterval(()=>{try{verCheck()}catch(e){}},60000);
 function verCard(v){
   if(document.getElementById("vup"))return;try{sqStage("ver")}catch(e){}
   const el=document.createElement("div");el.id="vup";el.className="ovc";
