@@ -83,7 +83,7 @@ function estrena(){const s=song();if(!s||!bi()||s.mesa&&s.mesa[curId])return;con
 const uid=()=>Math.random().toString(36).slice(2,9);
 
 const gMIX=()=>window.mixDe(),crudo=()=>({...gMIX(),cm:0,f:0,rv:0,ec:0,nr:0,pm:0,pj:0,hu:0,af:0,cu:0,vx:0}),MIX=()=>M.cru?crudo():gMIX();
-const clave=(k,eb)=>{const m=MIX();return[k.id,m.nr|0,m.pm|0,m.pj|0,m.cm|0,esPro()?m.af|0:0,tnDe(bidM()),m.f===2?1:0,eb==null?0:eb].join("|")},ebDe=(a,c)=>M.cru?-1:cn(a,c.l).b,claveC=(a,c)=>clave(toma(c),ebDe(a,c));
+const clave=(k,eb)=>{const m=MIX();return[k.id,m.nr|0,m.pm|0,m.pj|0,m.cm|0,esPro()?m.af|0:0,tnDe(bidM()),m.f===2?1:0,eb==null?0:eb].join("|")},ebDe=(a,c)=>M.cru?-1:cn(a,c.l).b,claveC=(a,c)=>{const k=toma(c);return k?clave(k,ebDe(a,c)):""};
 let CJ=0;
 async function carga(){const a=arr();if(!a)return true;const j=++CJ,pares=[...new Map(vivos(a).map(c=>[claveC(a,c),[toma(c),ebDe(a,c)]])).values()],K=pares.filter(([k,eb])=>!M.B.has(clave(k,eb)));
  const U=new Set(vivos(a).map(c=>claveC(a,c))),c0=M.cru;if(M.cmp){M.cru=!c0;vivos(a).forEach(c=>U.add(claveC(a,c)));M.cru=c0}for(const q of M.B.keys())if(!U.has(q))M.B.delete(q);
