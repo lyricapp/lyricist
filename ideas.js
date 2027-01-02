@@ -71,7 +71,7 @@ Object.assign(PCT,{
 const D={},de=s=>D[s.id]||(D[s.id]={at:undefined,I:[],E:[],p:null});
 const vivo=s=>s._pc.status==="active",grupoA=s=>(s._pc.gente||[]).filter(m=>m.estado==="active"&&m.uid),grupoE=s=>grupoA(s).filter(m=>pcPm(m)==="escribe");
 const nom=p=>p&&(p.name||(p.handle?"@"+p.handle:""))||pct("ctaX"),por=(s,l)=>(s._pc.gente||[]).find(m=>m.letra===l)||{p:{}},deU=(s,u)=>(s._pc.gente||[]).find(m=>u&&m.uid===u)||{p:{}};
-const cara=(s,m,c)=>{const yo=m.uid===UID,p=yo?Object.assign({},m.p,S.artist||{}):m.p||{},f=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.photo||"")?p.photo:"";return`<i class="vcc${yo?" yo":""}${c?" "+c:""}"${yo?"":` style="--q:${pcColor(s,m.letra)}"`}>${avIn(f,p.name||p.handle||"",ic("user"))}</i>`};
+const cara=(s,m,c)=>{const yo=m.uid===UID,p=yo?Object.assign({},m.p,S.artist||{}):m.p||{},f=window.imgOk&&imgOk(p.photo||"")?p.photo:"";return`<i class="vcc${yo?" yo":""}${c?" "+c:""}"${yo?"":` style="--q:${pcColor(s,m.letra)}"`}>${avIn(f,p.name||p.handle||"",ic("user"))}</i>`};
 async function carga(s,at){const c=de(s);if(c.p)return c.p;
  return c.p=(async()=>{try{const q=pcCli(),[a,b]=await Promise.all([q.from("private_collab_ideas").select("id,autor,hoja,linea,verso,texto,firma,voto,created_at").eq("collab_id",s.id).order("created_at",{ascending:true}).limit(200),
    q.from("private_collab_encargos").select("id,de,para,texto,hecho_at,created_at").eq("collab_id",s.id).order("created_at",{ascending:true}).limit(200)]);
