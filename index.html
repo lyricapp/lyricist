@@ -17,7 +17,7 @@ if(/^(lyricapp\.github\.io|lyricist-go74\.vercel\.app)$/.test(location.hostname)
     function cut(s, n) { s = (s == null ? "" : String(s)); return s.length > n ? s.slice(0, n) : s; }
     function noQuery(s) { return cut(String(s == null ? "" : s).split(/[?#]/)[0], 500); }
     function limpia(s) { return String(s == null ? "" : s).replace(/(https?:\/\/[^\s?#)]*)[?#][^\s):]*/g, "$1").replace(/\beyJ[\w-]{8,}(\.[\w-]*)*/g, "*"); }
-    function version() { try { return typeof VER === "string" ? cut(VER, 500) : null; } catch (e) { return null; } }
+    function version() { try { return typeof VER === "string" ? cut(VER+" b"+(typeof BUILD==="number"?BUILD:0), 500) : null; } catch (e) { return null; } }
 
     function send(kind, message, source, line, col, stack) {
       try {
@@ -5592,10 +5592,10 @@ function instShow(force){
 }
 const vnum=v=>(String(v).match(/\d+/g)||[]).map(Number);
 const vgt=(a,b)=>{const x=vnum(a),y=vnum(b);for(let i=0;i<4;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
-let ETAG0=null,VCT=0;const BUILD=599;let updPend=0,updTimer=0;
+let ETAG0=null,VCT=0;const BUILD=600;let updPend=0,updTimer=0;
 function updSeguro(){try{const ae=document.activeElement;return !playing&&!(typeof TK!=="undefined"&&(TK.rec||TK.cd))&&!window.LLON&&!(ae&&(ae.id==="ta"||/^(INPUT|TEXTAREA)$/.test(ae.tagName)||ae.isContentEditable))}catch(e){return false}}
 function updAplica(){if(!updPend)return;if(!updSeguro()){clearTimeout(updTimer);updTimer=setTimeout(updAplica,15000);return}
- try{const k="lyr-upd-"+updPend,v=Math.max(+(sessionStorage.getItem(k)||0),+(localStorage.getItem(k)||0)),u=+(localStorage.getItem("lyr-upd-ult")||0);if(Date.now()-v<86400000||Date.now()-u<600000)return;sessionStorage.setItem(k,Date.now());localStorage.setItem(k,Date.now());localStorage.setItem("lyr-upd-ult",Date.now())}catch(e){return}
+ try{const k="lyr-upd-"+updPend,v=Math.max(+(sessionStorage.getItem(k)||0),+(localStorage.getItem(k)||0)),u=+(localStorage.getItem("lyr-upd-ult")||0);if(Date.now()-v<600000||Date.now()-u<600000)return;sessionStorage.setItem(k,Date.now());localStorage.setItem(k,Date.now());localStorage.setItem("lyr-upd-ult",Date.now())}catch(e){return}
  try{save()}catch(e){}
  const recarga=()=>location.reload();
  if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r?r.update():null).catch(()=>{}).finally(()=>setTimeout(recarga,800));else recarga()}
