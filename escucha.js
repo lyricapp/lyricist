@@ -153,6 +153,7 @@ function ponProg(id,pct,fase,carga){
  if(pct==null){const viejo=prog;prog=null;clearTimeout(progFlotTm);const fl=document.getElementById("emprogflot");if(fl)fl.remove();document.querySelectorAll("[data-emonda]").forEach(b=>{b.classList.remove("prog");b.removeAttribute("data-pct");b.setAttribute("aria-label",x("ti"))});document.querySelectorAll('[data-em="prog"]').forEach(e=>e.remove());if(viejo)marcaOnda(viejo.id,estados.get(viejo.id));return}
  pct=Math.max(0,Math.min(100,Math.round(pct)));
  if(prog&&prog.id===id&&pct>0&&!!prog.carga===!!carga)pct=Math.max(prog.pct,pct);
+ if(prog&&prog.id===id&&prog.pct===pct&&prog.fase===(fase||prog.fase)&&!!prog.carga===!!carga&&pct<100)return;
  prog={id,pct,fase:fase||(prog&&prog.id===id?prog.fase:"pr"),carga:!!carga};
  document.querySelectorAll(`[data-emonda="${id}"]`).forEach(b=>{if(pct<100){b.classList.add("prog");b.classList.remove("on","lista");b.setAttribute("aria-pressed","false");b.dataset.pct=pct+"%";b.setAttribute("aria-label",x("ti")+" · "+x(prog.fase)+" "+pct+"%")}else{b.classList.remove("prog");b.removeAttribute("data-pct");b.setAttribute("aria-label",x("ti"))}});
  pintaFlotante();
@@ -572,17 +573,17 @@ async function subePut(item,blob,pinta){
  const fallo=code=>Object.assign(new Error("subida"),{code});
  const xhrPut=(destino,condicional)=>new Promise((ok,no)=>{
   const xhr=new XMLHttpRequest();
-  let cargado=0,ultimo=Date.now(),cerrado=false;
+  let cargado=0,ultimo=0,cerrado=false;
   const vigila=setInterval(()=>{
-   if(cerrado)return;
-   if(Date.now()-ultimo>25000){cerrado=true;clearInterval(vigila);try{xhr.abort()}catch(_){}no(fallo("putstall"))}
+   if(cerrado||!ultimo)return;
+   if(Date.now()-ultimo>60000){cerrado=true;clearInterval(vigila);try{xhr.abort()}catch(_){}no(fallo("putstall"))}
   },5000);
   const fin=f=>v=>{if(cerrado)return;cerrado=true;clearInterval(vigila);f(v)};
   xhr.open("PUT",destino);
   xhr.setRequestHeader("Content-Type","audio/mpeg");
   if(condicional)xhr.setRequestHeader("If-None-Match","*");
   xhr.timeout=180000;
-  xhr.upload.onprogress=e=>{if(e.lengthComputable&&e.loaded>cargado){cargado=e.loaded;ultimo=Date.now();pinta(cargado)}};
+  xhr.upload.onprogress=e=>{ultimo=Date.now();if(e.lengthComputable&&e.loaded>cargado){cargado=e.loaded;pinta(cargado)}};
   xhr.onload=()=>{if(xhr.status>=200&&xhr.status<300||condicional&&xhr.status===412){pinta(blob.size);fin(ok)()}else fin(no)(fallo("put"+xhr.status))};
   xhr.onerror=()=>fin(no)(fallo("putred"));
   xhr.ontimeout=()=>fin(no)(fallo("putlimite"));
@@ -605,13 +606,9 @@ async function subePut(item,blob,pinta){
   if(typeof XMLHttpRequest!=="undefined")await xhrPut(item.url,true);
   else await fetchPut(item.url,true);
  }catch(e){
-  if(!red(e))throw e;
-  try{await fetchPut(item.url,true)}
-  catch(e2){
-   if(!red(e2)||!item.urlRespaldo)throw e2;
-   if(typeof XMLHttpRequest!=="undefined")await xhrPut(item.urlRespaldo,false);
-   else await fetchPut(item.urlRespaldo,false);
-  }
+  if(!red(e)||!item.urlRespaldo)throw e;
+  if(typeof XMLHttpRequest!=="undefined")await xhrPut(item.urlRespaldo,false);
+  else await fetchPut(item.urlRespaldo,false);
  }
  pinta(blob.size);
 }
@@ -633,10 +630,10 @@ async function subeDos(s,blob,blobBeat,desde,hasta,tipo,origen){
    try{
     const cargas=[0,0];
     const pinta=()=>ponProg(s.id,desde+Math.round(Math.min(total,cargas[0]+cargas[1])/total*(hasta-desde)),"gz");
-    const subidas=[subePut(firmados[0],blob,n=>{cargas[0]=n;pinta()})];
-    if(blobBeat)subidas.push(subePut(firmados[1],blobBeat,n=>{cargas[1]=n;pinta()}));
-    await Promise.all(subidas);
-    await conLimite(r2Beat.call({action:"complete-batch",lote,fallidas:[]}),25000);
+    await subePut(firmados[0],blob,n=>{cargas[0]=n;pinta()});
+    if(blobBeat)await subePut(firmados[1],blobBeat,n=>{cargas[1]=n;pinta()});
+    try{await conLimite(r2Beat.call({action:"complete-batch",lote,fallidas:[]}),25000)}
+    catch(_){await conLimite(r2Beat.call({action:"complete-batch",lote,fallidas:[]}),25000)}
    }catch(e){
     try{await conLimite(r2Beat.call({action:"cancel-batch",lote}),10000)}catch(_){}
     throw e;
@@ -712,7 +709,7 @@ async function activaMezcla(s,b,actualizar){
   ponProg(s.id,92,"gz");
   try{await rpc("pc_mezcla_poner",{p_id:s.id,p_path:path,p_size:blob.size})}
   catch(err){await borraMezcla([path,pathBeat]);throw err}
-  if(vieja&&vieja!==path)await borraMezcla([vieja,vieja.replace(/\.mp3$/,"-beat.mp3")]);
+  if(vieja&&vieja!==path)setTimeout(()=>{conLimite(borraMezcla([vieja,vieja.replace(/\.mp3$/,"-beat.mp3")]),15000).catch(()=>{})},4000);
   ponProg(s.id,94,"gv");
   paraAudio();
   let est=await trae(s),fallo=false;
@@ -799,6 +796,7 @@ async function reproduce(s,b,e,forzar,quieto){
 const escTag=()=>{try{const ti=(typeof song==="function"&&song()&&song().title)||"",ar=(typeof S!=="undefined"&&S.artist&&S.artist.name)||"";const F=(id,s)=>{if(!s)return[];const u=[1,255,254];for(const c of s){for(let i=0;i<c.length;i++){const v=c.charCodeAt(i);u.push(v&255,v>>8)}}const n=u.length;return[...id].map(c=>c.charCodeAt(0)).concat([n>>>24,n>>16&255,n>>8&255,n&255,0,0],u)};const b=F("TIT2",ti).concat(F("TPE1",ar)),n=b.length;return new Uint8Array([73,68,51,3,0,0,n>>21&127,n>>14&127,n>>7&127,n&127].concat(b))}catch(_){return new Uint8Array(0)}};
 const escLame=()=>window.lamejs&&lamejs.Mp3Encoder?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.crossOrigin="anonymous";s.src="./mp3enc.js";s.onload=()=>window.lamejs&&lamejs.Mp3Encoder?ok():no(new Error("lame"));s.onerror=no;document.head.appendChild(s)});
 async function escMp3(b){
+ if(typeof atMp3==="function"){try{const w=await atMp3(b,320);return new Blob([escTag(),w],{type:"audio/mpeg"})}catch(_){}}
  let buf=b;const OK=[8000,11025,12000,16000,22050,24000,32000,44100,48000];
  if(!OK.includes(buf.sampleRate)){const oc=new OfflineAudioContext(Math.min(2,buf.numberOfChannels),Math.ceil(buf.duration*44100),44100);const src=oc.createBufferSource();src.buffer=buf;src.connect(oc.destination);src.start();buf=await oc.startRendering()}
  await escLame();

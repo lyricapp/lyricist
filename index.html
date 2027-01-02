@@ -5592,7 +5592,7 @@ function instShow(force){
 }
 const vnum=v=>(String(v).match(/\d+/g)||[]).map(Number);
 const vgt=(a,b)=>{const x=vnum(a),y=vnum(b);for(let i=0;i<4;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
-let ETAG0=null,VCT=0;const BUILD=606;let updPend=0,updTimer=0;
+let ETAG0=null,VCT=0;const BUILD=607;let updPend=0,updTimer=0;
 function updSeguro(){try{const ae=document.activeElement;return !playing&&!(typeof TK!=="undefined"&&(TK.rec||TK.cd))&&!window.LLON&&!(ae&&(ae.id==="ta"||/^(INPUT|TEXTAREA)$/.test(ae.tagName)||ae.isContentEditable))}catch(e){return false}}
 function updAplica(){if(!updPend)return;if(!updSeguro()){clearTimeout(updTimer);updTimer=setTimeout(updAplica,15000);return}
  try{const k="lyr-upd-"+updPend,v=Math.max(+(sessionStorage.getItem(k)||0),+(localStorage.getItem(k)||0)),u=+(localStorage.getItem("lyr-upd-ult")||0);if(Date.now()-v<600000||Date.now()-u<600000)return;sessionStorage.setItem(k,Date.now());localStorage.setItem(k,Date.now());localStorage.setItem("lyr-upd-ult",Date.now())}catch(e){return}
@@ -11734,7 +11734,7 @@ const atYield=()=>new Promise(r=>setTimeout(r,0));
 const atSz=b=>b>=1048576?(b/1048576).toFixed(1)+" MB":Math.max(1,Math.round(b/1024))+" KB";
 const atStop=()=>{AT.cancel=true;window.afStop&&afStop()};
 const atPhTxt=()=>AT.phase==="read"?t("atReading"):AT.phase==="dec"?t("atPhDec"):AT.tab==="ext"?t("atPhExt"):t("atPhEnc");
-const atProg=p=>{AT.prog=p;const f=$("#atfill"),x=$("#atpct"),ph=$("#atphase");if(f)f.style.transform="scaleX("+p.toFixed(3)+")";if(x)x.textContent=Math.round(p*100)+"%";if(ph)ph.textContent=atPhTxt()};
+const atProg=p=>{AT.prog=p;if(window.__mezProg){try{window.__mezProg(p)}catch(_){}}const f=$("#atfill"),x=$("#atpct"),ph=$("#atphase");if(f)f.style.transform="scaleX("+p.toFixed(3)+")";if(x)x.textContent=Math.round(p*100)+"%";if(ph)ph.textContent=atPhTxt()};
 function natMime(){if(!window.MediaRecorder)return null;const c=[["audio/mp4","m4a","M4A"],["audio/webm;codecs=opus","webm","WebM"],["audio/webm","webm","WebM"],["audio/ogg;codecs=opus","ogg","OGG"]];for(const[m,e,l]of c){try{if(MediaRecorder.isTypeSupported(m))return{mime:m,ext:e,label:l}}catch(_){}}return null}
 const atDec=decAudio;
 async function atDecode(file){return await atDec(await file.arrayBuffer())}
