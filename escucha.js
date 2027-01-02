@@ -568,63 +568,76 @@ async function blobMezcla(s,conjunto,desde,hasta){
   if(cambiar){M.on=previo.on;M.sid=previo.sid;M.bid=previo.bid}
  }
 }
-async function subeMezcla(s,path,blob,desde,hasta,tipo,origen){
- if(!window.r2Beat||!r2Beat.call)throw 0;
+async function subePut(s,url,urlRespaldo,blob,desde,hasta){
  const pinta=n=>{ponProg(s.id,desde+Math.round(Math.min(blob.size,n)/Math.max(1,blob.size)*(hasta-desde)),"gz")};
+ const intento=(destino,condicional)=>new Promise((ok,no)=>{
+  if(typeof XMLHttpRequest!=="undefined"){
+   const xhr=new XMLHttpRequest();
+   xhr.open("PUT",destino);
+   xhr.setRequestHeader("Content-Type","audio/mpeg");
+   if(condicional)xhr.setRequestHeader("If-None-Match","*");
+   xhr.timeout=180000;
+   xhr.upload.onprogress=e=>{if(e.lengthComputable&&e.total)pinta(e.loaded)};
+   xhr.onload=()=>xhr.status>=200&&xhr.status<300?ok():no(Object.assign(new Error("subida"),{code:"put"+xhr.status}));
+   xhr.onerror=()=>no(Object.assign(new Error("subida"),{code:"putred"}));
+   xhr.ontimeout=()=>no(Object.assign(new Error("limite"),{code:"putlimite"}));
+   xhr.send(blob);
+  }else{
+   const ctl=typeof AbortController!=="undefined"?new AbortController():null;
+   const tm=ctl?setTimeout(()=>ctl.abort(),180000):0;
+   const cab={"Content-Type":"audio/mpeg"};
+   if(condicional)cab["If-None-Match"]="*";
+   fetch(destino,{method:"PUT",headers:cab,body:blob,signal:ctl?ctl.signal:undefined}).then(r=>{
+    if(tm)clearTimeout(tm);
+    if(r.ok)ok();else no(Object.assign(new Error("subida"),{code:"put"+r.status}));
+   }).catch(e=>{if(tm)clearTimeout(tm);no(Object.assign(new Error("subida"),{code:ctl&&ctl.signal.aborted?"putlimite":"putred"}))});
+  }
+ });
+ pinta(0);
+ try{await intento(url,true)}
+ catch(e){
+  if(!urlRespaldo||String(e&&e.code||"")!=="putred")throw e;
+  pinta(0);
+  await intento(urlRespaldo,false);
+ }
+ pinta(blob.size);
+}
+async function subeDos(s,blob,blobBeat,desde,hasta,tipo,origen){
+ if(!window.r2Beat||!r2Beat.call)throw 0;
+ const total=blob.size+(blobBeat?blobBeat.size:0)||1,mitad=desde+Math.round(blob.size/total*(hasta-desde));
  let ultimo=null;
  for(let intento=0;intento<3;intento++){
+  let rutas=[];
   try{
-   if(intento)pinta(0);
-   const d=await conLimite(r2Beat.call({action:"pc-escucha-sign-put",collabId:s.id,tipo:tipo||"mezcla",origen:origen||"",path,size:blob.size,contentType:"audio/mpeg"}),25000);
-   if(!d||!d.url)throw 0;
-   if(intento<2&&typeof XMLHttpRequest!=="undefined")await new Promise((ok,no)=>{
-    const xhr=new XMLHttpRequest();
-    xhr.open("PUT",d.url);
-    xhr.setRequestHeader("Content-Type","audio/mpeg");
-    xhr.timeout=180000;
-    xhr.upload.onprogress=e=>{if(e.lengthComputable&&e.total)pinta(e.loaded)};
-    xhr.onload=()=>xhr.status>=200&&xhr.status<300?ok():no(Object.assign(new Error("subida"),{code:"put"+xhr.status}));
-    xhr.onerror=()=>no(Object.assign(new Error("subida"),{code:"putred"}));
-    xhr.ontimeout=()=>no(Object.assign(new Error("limite"),{code:"putlimite"}));
-    xhr.send(blob);
-   });
-   else{
-    const ctl=typeof AbortController!=="undefined"?new AbortController():null;
-    const tm=ctl?setTimeout(()=>ctl.abort(),180000):0;
-    try{
-     const r=await fetch(d.url,{method:"PUT",headers:{"Content-Type":"audio/mpeg"},body:blob,signal:ctl?ctl.signal:undefined});
-     if(!r.ok)throw Object.assign(new Error("subida"),{code:"put"+r.status});
-    }finally{if(tm)clearTimeout(tm)}
-   }
-   pinta(blob.size);
-   return;
+   const d=await conLimite(r2Beat.call({action:"pc-escucha-sign-put",collabId:s.id,tipo:tipo||"mezcla",origen:origen||"",size:blob.size,sizeBeat:blobBeat?blobBeat.size:0,contentType:"audio/mpeg"}),25000);
+   if(!d||!d.url||!d.path||(blobBeat&&(!d.urlBeat||!d.pathBeat)))throw 0;
+   rutas=[d.path,d.pathBeat].filter(Boolean);
+   await subePut(s,d.url,d.urlRespaldo,blob,desde,blobBeat?mitad:hasta);
+   if(blobBeat)await subePut(s,d.urlBeat,d.urlBeatRespaldo,blobBeat,mitad,hasta);
+   ponProg(s.id,hasta,"gz");
+   return{path:d.path,pathBeat:blobBeat?d.pathBeat:null};
   }catch(e){
    ultimo=e;
+   if(rutas.length)await borraMezcla(rutas);
    const code=String(e&&(e.code||e.message)||"");
-   if(code==="quota"||code==="too_big"||code==="bad_type"||code==="bad_path"||code==="in_use"||code==="forbidden"||code==="not_active"||code==="blocked"||code==="bad_action")break;
+   if(code==="quota"||code==="too_big"||code==="bad_type"||code==="bad_path"||code==="forbidden"||code==="not_active"||code==="blocked"||code==="bad_action")break;
    if(intento<2)await new Promise(r=>setTimeout(r,1200*(intento+1)));
   }
  }
  try{if(window.lyricReport)window.lyricReport("cloud","escup:fail "+String(ultimo&&(ultimo.code||ultimo.message)||"r2").replace(/[^\w.-]/g,"").slice(0,24))}catch(_){}
  throw ultimo||0;
 }
-async function subeDos(s,path,blob,pathBeat,blobBeat,desde,hasta,tipo,origen){
- if(!blobBeat){await subeMezcla(s,path,blob,desde,hasta,tipo,origen);return}
- const total=blob.size+blobBeat.size||1,mitad=desde+Math.round(blob.size/total*(hasta-desde));
- await subeMezcla(s,path,blob,desde,mitad,tipo,origen);
- await subeMezcla(s,pathBeat,blobBeat,mitad,hasta,tipo,origen);
- ponProg(s.id,hasta,"gz");
-}
 function fallaProg(s){const pct=prog&&prog.id===s.id?prog.pct:0;ponProg(s.id,pct,"er");setTimeout(()=>{if(prog&&prog.id===s.id&&prog.fase==="er")ponProg(null)},1800)}
 async function proponeSube(s,e,blob,blobBeat,nombre,origen){
  if(ocupado)return;ocupado=true;ocupadoDesde=Date.now();
  const notaEl=e&&e.querySelector('[data-em="propnota"]'),nota=(notaEl&&notaEl.value||"").trim().slice(0,280);
- const path=UID+"/pc-prop-"+s.id+"-"+Date.now()+".mp3",pathBeat=blobBeat?path.replace(/\.mp3$/,"-beat.mp3"):null;
+ let path=null,pathBeat=null;
  ponProg(s.id,68,"gz");
  try{
   if(blob.size>52428800||(blobBeat&&blobBeat.size>52428800))throw 0;
   const durP=durDe(blob);
-  await subeDos(s,path,blob,pathBeat,blobBeat,68,90,"prop",origen);
+  const subida=await subeDos(s,blob,blobBeat,68,90,"prop",origen);
+  path=subida.path;pathBeat=subida.pathBeat;
   ponProg(s.id,92,"gz");
   const r=await rpc("pc_propuesta_poner",{p_id:s.id,p_path:path,p_path_beat:pathBeat,p_nombre:nombre||null,p_nota:nota||null,p_size:blob.size,p_duracion:await durP,p_origen:origen});
   await borraPropuestas(r&&r.salen);
@@ -632,7 +645,7 @@ async function proponeSube(s,e,blob,blobBeat,nombre,origen){
   await traeProps(s);fuenteSel=r&&r.id?{tipo:"prop",id:r.id}:null;
   if(abierto===s.id)pinta(s);
  }catch(_){
-  await borraMezcla([path,pathBeat].filter(Boolean));
+  if(path)await borraMezcla([path,pathBeat].filter(Boolean));
   fallaProg(s);msgErr(x("prno"));if(abierto===s.id)pinta(s);
  }finally{ocupado=false}
 }
@@ -664,10 +677,10 @@ async function activaMezcla(s,b,actualizar){
   if(!blob||!blobBeat){fallaProg(s);msgErr(x(hayEnMezclador?"ep":"ha"));if(abierto===s.id)pinta(s);return}
   if(blob.size>52428800||blobBeat.size>52428800)throw 0;
   const vieja=estado&&estado.path&&estado.path.indexOf(UID+"/")===0?estado.path:"";
-  const path=UID+"/pc-mezcla-"+s.id+"-"+Date.now()+".mp3",pathBeat=path.replace(/\.mp3$/,"-beat.mp3");
+  let path="",pathBeat="";
   ponProg(s.id,68,"gz");
-  try{await subeDos(s,path,blob,pathBeat,blobBeat,68,90,"mezcla","")}
-  catch(err){await borraMezcla([path,pathBeat]);throw err}
+  const subida=await subeDos(s,blob,blobBeat,68,90,"mezcla","");
+  path=subida.path;pathBeat=subida.pathBeat;
   ponProg(s.id,92,"gz");
   try{await rpc("pc_mezcla_poner",{p_id:s.id,p_path:path,p_size:blob.size})}
   catch(err){await borraMezcla([path,pathBeat]);throw err}

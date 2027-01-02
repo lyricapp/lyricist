@@ -48,7 +48,7 @@ async function signingKey(date: string): Promise<ArrayBuffer> {
 const uriEncode = (s: string) =>
   encodeURIComponent(s).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
 
-async function presign(method: string, key: string, expires: number, contentType?: string, size?: number): Promise<string> {
+async function presign(method: string, key: string, expires: number, contentType?: string, size?: number, extra?: Record<string, string>): Promise<string> {
   const host = new URL(R2_ENDPOINT).host;
   const now = new Date();
   const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, "");
@@ -59,6 +59,7 @@ async function presign(method: string, key: string, expires: number, contentType
     headers["content-length"] = String(size);
     headers["content-type"] = contentType || "application/octet-stream";
   }
+  if (extra) Object.assign(headers, extra);
   const signedHeaders = Object.keys(headers).sort().join(";");
   const canonicalHeaders = Object.keys(headers).sort().map((h) => `${h}:${headers[h]}\n`).join("");
   const qs = new URLSearchParams({
@@ -254,11 +255,12 @@ async function reconcile(uid: string): Promise<boolean> {
 
 async function blocked(a: string, b: string): Promise<boolean> {
   if (!a || !b || a === b) return false;
-  const { data, error } = await admin.from("user_blocks").select("blocker")
-    .or(`and(blocker.eq.${a},blocked.eq.${b}),and(blocker.eq.${b},blocked.eq.${a})`)
-    .limit(1);
-  if (error) return true;
-  return !!(data && data.length);
+  const [x, y] = await Promise.all([
+    admin.from("user_blocks").select("blocker").eq("blocker", a).eq("blocked", b).limit(1),
+    admin.from("user_blocks").select("blocker").eq("blocker", b).eq("blocked", a).limit(1),
+  ]);
+  if (x.error || y.error) return true;
+  return !!(x.data?.length || y.data?.length);
 }
 
 async function isPublicProfile(uid: string): Promise<boolean> {
@@ -286,19 +288,20 @@ async function miembro(collabId: string, uid: string): Promise<{ estado: string;
   return data ?? null;
 }
 
-async function pcEnUso(path: string): Promise<boolean> {
+async function pcEnUso(path: string): Promise<"libre" | "en_uso" | "error_db"> {
   const base = path.endsWith(".play.mp3") ? path.slice(0, -9) : path;
   const mezcla = base.replace(/-beat\.mp3$/, ".mp3");
-  const [t, m, q] = await Promise.all([
+  const rutas = [...new Set([base, mezcla])];
+  const [t, m, q, qb] = await Promise.all([
     admin.from("private_collabs").select("id").eq("track_path", base).limit(1),
     admin.from("private_collabs").select("id").eq("mezcla_path", mezcla).limit(1),
-    admin.from("private_collab_propuestas").select("id")
-      .or(`path.eq.${base},path_beat.eq.${base},path.eq.${mezcla},path_beat.eq.${mezcla}`)
-      .limit(1),
+    admin.from("private_collab_propuestas").select("id").in("path", rutas).limit(1),
+    admin.from("private_collab_propuestas").select("id").in("path_beat", rutas).limit(1),
   ]);
-  const sinTabla = !!q.error && ["42P01", "PGRST205"].includes(String(q.error.code ?? ""));
-  return !!t.error || !!m.error || (!!q.error && !sinTabla) ||
-    !!t.data?.length || !!m.data?.length || !!q.data?.length;
+  if (t.error || m.error || q.error || qb.error) return "error_db";
+  return t.data?.length || m.data?.length || q.data?.length || qb.data?.length
+    ? "en_uso"
+    : "libre";
 }
 
 async function canReadVenta(uid: string, path: string): Promise<boolean> {
@@ -460,15 +463,32 @@ async function handle(req: Request): Promise<Response> {
       .order("created_at", { ascending: true }).limit(50);
     if (error) return json({ error: "db" }, 502);
     let borrados = 0, enUso = 0, fallos = 0;
+    const quitaFila = async (id: unknown): Promise<boolean> => {
+      const { error: e } = await admin.from("private_collab_borrados").delete().eq("id", id);
+      return !e;
+    };
+    const marcaFallo = async (fila: { id: unknown; intentos?: unknown }, motivo: string) => {
+      fallos++;
+      await admin.from("private_collab_borrados").update({
+        intentos: Number(fila.intentos ?? 0) + 1,
+        ultimo_at: new Date().toISOString(),
+        ultimo_error: motivo,
+      }).eq("id", fila.id);
+    };
     for (const fila of filas ?? []) {
       const ruta = String(fila.path ?? "");
       if (!PATH_RE.test(ruta) || ruta.includes("..") || !ruta.split("/")[1]?.startsWith("pc-")) {
-        await admin.from("private_collab_borrados").delete().eq("id", fila.id);
+        if (!(await quitaFila(fila.id))) await marcaFallo(fila, "db");
         continue;
       }
-      if (await pcEnUso(ruta)) {
-        enUso++;
-        await admin.from("private_collab_borrados").delete().eq("id", fila.id);
+      const uso = await pcEnUso(ruta);
+      if (uso === "error_db") {
+        await marcaFallo(fila, "db");
+        continue;
+      }
+      if (uso === "en_uso") {
+        if (await quitaFila(fila.id)) enUso++;
+        else await marcaFallo(fila, "db");
         continue;
       }
       const r2Ok = await r2Delete(`library/${ruta}`);
@@ -479,15 +499,11 @@ async function handle(req: Request): Promise<Response> {
       } catch { audiosOk = false; }
       const rowsOk = await deleteUploadRows([`library/${ruta}`]);
       if (r2Ok && audiosOk && rowsOk) {
-        borrados++;
-        await admin.from("private_collab_borrados").delete().eq("id", fila.id);
+        if (await quitaFila(fila.id)) borrados++;
+        else await marcaFallo(fila, "db");
       } else {
-        fallos++;
-        await admin.from("private_collab_borrados").update({
-          intentos: Number(fila.intentos ?? 0) + 1,
-          ultimo_at: new Date().toISOString(),
-          ultimo_error: [!r2Ok && "r2", !audiosOk && "audios", !rowsOk && "rows"].filter(Boolean).join(","),
-        }).eq("id", fila.id);
+        await marcaFallo(fila,
+          [!r2Ok && "r2", !audiosOk && "audios", !rowsOk && "rows"].filter(Boolean).join(","));
       }
     }
     return json({ ok: fallos === 0, borrados, enUso, fallos });
@@ -506,7 +522,7 @@ async function handle(req: Request): Promise<Response> {
 
   if (action === "cors") {
     if (uid !== FOUNDER_ID) return json({ error: "forbidden" }, 403);
-    const xml = `<?xml version="1.0" encoding="UTF-8"?><CORSConfiguration xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><CORSRule><AllowedOrigin>https://lyricist.es</AllowedOrigin><AllowedOrigin>https://www.lyricist.es</AllowedOrigin><AllowedOrigin>https://lyricist-go74.vercel.app</AllowedOrigin><AllowedMethod>GET</AllowedMethod><AllowedMethod>PUT</AllowedMethod><AllowedMethod>DELETE</AllowedMethod><AllowedMethod>HEAD</AllowedMethod><AllowedHeader>content-type</AllowedHeader><ExposeHeader>content-length</ExposeHeader><ExposeHeader>content-type</ExposeHeader><MaxAgeSeconds>3600</MaxAgeSeconds></CORSRule></CORSConfiguration>`;
+    const xml = `<?xml version="1.0" encoding="UTF-8"?><CORSConfiguration xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><CORSRule><AllowedOrigin>https://lyricist.es</AllowedOrigin><AllowedOrigin>https://www.lyricist.es</AllowedOrigin><AllowedOrigin>https://lyricist-go74.vercel.app</AllowedOrigin><AllowedMethod>GET</AllowedMethod><AllowedMethod>PUT</AllowedMethod><AllowedMethod>DELETE</AllowedMethod><AllowedMethod>HEAD</AllowedMethod><AllowedHeader>content-type</AllowedHeader><AllowedHeader>if-none-match</AllowedHeader><ExposeHeader>content-length</ExposeHeader><ExposeHeader>content-type</ExposeHeader><ExposeHeader>etag</ExposeHeader><MaxAgeSeconds>3600</MaxAgeSeconds></CORSRule></CORSConfiguration>`;
     const r = await r2Fetch("PUT", "", "cors=", xml, "application/xml");
     return json({ ok: r.ok, status: r.status }, r.ok ? 200 : 502);
   }
@@ -741,7 +757,9 @@ async function handle(req: Request): Promise<Response> {
     if (!pcPathAllowed(prev, collabId, data.owner_id, data.guest_id, uid)) {
       return json({ error: "forbidden" }, 403);
     }
-    if (await pcEnUso(prev)) {
+    const usoPrev = await pcEnUso(prev);
+    if (usoPrev === "error_db") return json({ error: "db" }, 502);
+    if (usoPrev === "en_uso") {
       return json({ error: prev === data.track_path ? "still_current" : "in_use" }, 409);
     }
     const mainOk = await r2Delete(`library/${prev}`);
@@ -755,18 +773,20 @@ async function handle(req: Request): Promise<Response> {
 
   if (action === "pc-propuesta-borrar") {
     const ruta = String(body.path ?? "");
-    const m = ruta.match(/^[0-9a-f-]{36}\/pc-prop-([0-9a-f-]{36})-[0-9]+(-beat)?\.mp3$/i);
+    const m = ruta.match(/^[0-9a-f-]{36}\/pc-prop-([0-9a-f-]{36})-([0-9]+|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(-beat)?\.mp3$/i);
     if (!PATH_RE.test(ruta) || ruta.includes("..") || !m) {
       return json({ error: "bad_path" }, 400);
     }
     const collabId = m[1];
-    const { data: c } = await admin.from("private_collabs")
+    const { data: c, error: cErr2 } = await admin.from("private_collabs")
       .select("owner_id").eq("id", collabId).maybeSingle();
-    const yo = c && uid !== c.owner_id ? await miembro(collabId, uid) : null;
+    if (cErr2) return json({ error: "db" }, 502);
     if (!c || (uid !== c.owner_id && ruta.split("/")[0] !== uid)) {
       return json({ error: "forbidden" }, 403);
     }
-    if (await pcEnUso(ruta)) return json({ ok: true, enUso: true });
+    const usoProp = await pcEnUso(ruta);
+    if (usoProp === "error_db") return json({ error: "db" }, 502);
+    if (usoProp === "en_uso") return json({ ok: true, enUso: true });
     const base = ruta.replace(/-beat\.mp3$/, ".mp3");
     const beat = base.replace(/\.mp3$/, "-beat.mp3");
     const mainOk = await r2Delete(`library/${base}`);
@@ -779,6 +799,114 @@ async function handle(req: Request): Promise<Response> {
       mainOk && beatOk && rowsOk ? 200 : 502);
   }
 
+  if (action === "pc-escucha-sign-put") {
+    const collabId = String(body.collabId ?? "");
+    const tipo = String(body.tipo ?? "");
+    const origen = String(body.origen ?? "");
+    const size = Number(body.size ?? 0);
+    const sizeBeat = Number(body.sizeBeat ?? 0);
+    if (!UUID_RE.test(collabId) || (tipo !== "mezcla" && tipo !== "prop")) {
+      return json({ error: "bad_path" }, 400);
+    }
+    if (!Number.isFinite(size) || size <= 0 || size > MAX_BYTES ||
+      !Number.isFinite(sizeBeat) || sizeBeat < 0 || sizeBeat > MAX_BYTES) {
+      return json({ error: "too_big" }, 413);
+    }
+    if (String(body.contentType ?? "") !== "audio/mpeg") {
+      return json({ error: "bad_type" }, 400);
+    }
+    const { data: c, error: cErr } = await admin.from("private_collabs")
+      .select("owner_id,status,mezcla_path,mezcla_by").eq("id", collabId).maybeSingle();
+    if (cErr) return json({ error: "db" }, 502);
+    if (!c) return json({ error: "forbidden" }, 403);
+    const yo = await miembro(collabId, uid);
+    if (!yo || yo.estado !== "active") return json({ error: "forbidden" }, 403);
+    if (tipo === "mezcla") {
+      if (c.status !== "pending" && c.status !== "active") {
+        return json({ error: "not_active" }, 409);
+      }
+      if (uid !== c.owner_id) {
+        const { data: invitados, error: invErr } = await admin
+          .from("private_collab_miembros").select("user_id")
+          .eq("collab_id", collabId).eq("invitado_por", uid)
+          .in("estado", ["pending", "active"]).neq("user_id", c.owner_id).limit(1);
+        if (invErr) return json({ error: "db" }, 502);
+        if (!invitados?.length) return json({ error: "forbidden" }, 403);
+      }
+      if (c.mezcla_path && uid !== c.owner_id && uid !== c.mezcla_by) {
+        return json({ error: "forbidden" }, 403);
+      }
+    } else {
+      if (c.status !== "active") return json({ error: "not_active" }, 409);
+      if (yo.permiso !== "escribe") return json({ error: "forbidden" }, 403);
+      if (uid !== c.owner_id && !yo.acuerdo_at) return json({ error: "forbidden" }, 403);
+      if (uid !== c.owner_id && (await blocked(c.owner_id, uid))) {
+        return json({ error: "blocked" }, 403);
+      }
+      if (origen !== "pista" && origen !== "mezcla") {
+        return json({ error: "bad_path" }, 400);
+      }
+    }
+    if (tipo === "mezcla" || origen === "mezcla") {
+      const [prem, adm] = await Promise.all([
+        admin.rpc("es_premium", { p_uid: uid }),
+        admin.from("app_admins").select("user_id").eq("user_id", uid).limit(1),
+      ]);
+      if (prem.data !== true && !adm.data?.length) {
+        if (prem.error || adm.error) return json({ error: "db" }, 502);
+        return json({ error: "forbidden" }, 403);
+      }
+    }
+    if (Math.max(size, sizeBeat) > MAX_LIB) {
+      const { data, error } = await admin.rpc("tope_almacen", { p_uid: uid });
+      if (error) return json({ error: "quota_check" }, 502);
+      if (data !== null && Number(data) < 1073741824) {
+        return json({ error: "too_big" }, 413);
+      }
+    }
+    const ruta = `${uid}/pc-${tipo}-${collabId}-${crypto.randomUUID()}.mp3`;
+    const rutaBeat = sizeBeat > 0 ? ruta.replace(/\.mp3$/, "-beat.mp3") : null;
+    const piezas = [
+      { ruta, bytes: size },
+      ...(rutaBeat ? [{ ruta: rutaBeat, bytes: sizeBeat }] : []),
+    ];
+    const reservadas: string[] = [];
+    const sueltaReservas = async () => {
+      if (reservadas.length) await deleteUploadRows(reservadas);
+    };
+    for (const pieza of piezas) {
+      const key = `library/${pieza.ruta}`;
+      let reserved = await reserve(uid, key, pieza.bytes);
+      if (reserved === "quota") {
+        await reconcile(uid);
+        reserved = await reserve(uid, key, pieza.bytes);
+      }
+      if (reserved !== "ok") {
+        await sueltaReservas();
+        return reserved === "quota"
+          ? json({ error: "quota" }, 413)
+          : json({ error: "quota_check" }, 502);
+      }
+      reservadas.push(key);
+    }
+    const firma = async (pieza: { ruta: string; bytes: number }) => ({
+      url: await presign("PUT", `library/${pieza.ruta}`, 900, "audio/mpeg", pieza.bytes,
+        { "if-none-match": "*" }),
+      urlRespaldo: await presign("PUT", `library/${pieza.ruta}`, 900, "audio/mpeg", pieza.bytes),
+    });
+    const principal = await firma(piezas[0]);
+    const beat = piezas[1] ? await firma(piezas[1]) : null;
+    return json({
+      ok: true,
+      path: ruta,
+      url: principal.url,
+      urlRespaldo: principal.urlRespaldo,
+      pathBeat: rutaBeat,
+      urlBeat: beat?.url ?? null,
+      urlBeatRespaldo: beat?.urlRespaldo ?? null,
+    });
+  }
+
   const path = String(body.path ?? "");
   if (!AREAS.has(area) || !PATH_RE.test(path) || path.includes("..")) {
     return json({ error: "bad_path" }, 400);
@@ -787,7 +915,11 @@ async function handle(req: Request): Promise<Response> {
 
   if (action === "sign-put") {
     if (!path.startsWith(uid + "/")) return json({ error: "forbidden" }, 403);
-    if (area === "library" && (await pcEnUso(path))) return json({ error: "in_use" }, 409);
+    if (area === "library") {
+      const usoPut = await pcEnUso(path);
+      if (usoPut === "error_db") return json({ error: "db" }, 502);
+      if (usoPut === "en_uso") return json({ error: "in_use" }, 409);
+    }
     const size = Number(body.size ?? 0);
     const contentType = String(body.contentType ?? "application/octet-stream").slice(0, 80);
     if (!Number.isFinite(size) || size <= 0 || size > MAX_BYTES) return json({ error: "too_big" }, 413);
@@ -843,7 +975,11 @@ async function handle(req: Request): Promise<Response> {
   if (action === "delete") {
     if (!path.startsWith(uid + "/")) return json({ error: "forbidden" }, 403);
     const base = path.endsWith(".play.mp3") ? path.slice(0, -9) : path;
-    if (area === "library" && (await pcEnUso(base))) return json({ error: "in_use" }, 409);
+    if (area === "library") {
+      const usoDel = await pcEnUso(base);
+      if (usoDel === "error_db") return json({ error: "db" }, 502);
+      if (usoDel === "en_uso") return json({ error: "in_use" }, 409);
+    }
     if ((area === "venta" || area === "prueba") && (await ventaEnUso(area, base))) return json({ error: "in_use" }, 409);
     const mainOk = await r2Delete(`${area}/${base}`);
     const playOk = await r2Delete(`${area}/${base}.play.mp3`);
