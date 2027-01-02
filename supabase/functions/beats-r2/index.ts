@@ -192,7 +192,9 @@ async function deleteUploadRows(keys: string[]): Promise<boolean> {
 }
 
 async function upsertUploadRows(rows: UploadRow[]): Promise<boolean> {
-  const clean = rows.filter((r) => r.bytes > 0);
+  const clean = rows.filter((r) => r.bytes > 0).map((r) => ({
+    ...r, estado: "activa", logica: r.key.split("/")[0], expira_at: null, lote: null,
+  }));
   if (!clean.length) return true;
   const { error } = await admin.from("r2_uploads").upsert(clean, { onConflict: "key" });
   return !error;
@@ -214,13 +216,13 @@ async function reconcile(uid: string): Promise<boolean> {
     if (!part) return false;
     for (const [k, v] of part) listing.set(k, v);
   }
-  const rows: (UploadRow & { created_at: string })[] = [];
+  const rows: (UploadRow & { created_at: string; estado?: string })[] = [];
   for (let from = 0; ; from += 1000) {
     const { data, error } = await admin.from("r2_uploads")
-      .select("key,user_id,bytes,created_at").eq("user_id", uid)
+      .select("key,user_id,bytes,created_at,estado").eq("user_id", uid)
       .range(from, from + 999);
     if (error) return false;
-    rows.push(...((data ?? []) as (UploadRow & { created_at: string })[]));
+    rows.push(...((data ?? []) as (UploadRow & { created_at: string; estado?: string })[]));
     if (!data || data.length < 1000) break;
   }
   const cutoff = Date.now() - 20 * 60 * 1000;
@@ -235,7 +237,7 @@ async function reconcile(uid: string): Promise<boolean> {
       if (Date.parse(row.created_at) < cutoff) drop.push(row.key);
     } else if (size <= 0) {
       drop.push(row.key);
-    } else if (size !== Number(row.bytes)) {
+    } else if (size !== Number(row.bytes) || row.estado !== "activa") {
       fix.push({ key: row.key, user_id: uid, bytes: size });
     }
   }
@@ -458,22 +460,21 @@ async function handle(req: Request): Promise<Response> {
     if (!clave || (req.headers.get("Authorization") ?? "") !== `Bearer ${clave}`) {
       return json({ error: "unauthorized" }, 401);
     }
-    const { data: filas, error } = await admin.from("private_collab_borrados")
-      .select("id,path,intentos").lt("intentos", 10)
-      .order("created_at", { ascending: true }).limit(50);
-    if (error) return json({ error: "db" }, 502);
+    const { data: filas, error } = await admin.rpc("pc_borrados_reclamar", { p_limite: 50 });
+    if (error || !Array.isArray(filas)) return json({ error: "db" }, 502);
     let borrados = 0, enUso = 0, fallos = 0;
+    const token = filas.length ? String(filas[0].claim_token ?? "") : "";
+    const hechos: string[] = [];
+    const fallados = new Map<string, string[]>();
     const quitaFila = async (id: unknown): Promise<boolean> => {
-      const { error: e } = await admin.from("private_collab_borrados").delete().eq("id", id);
-      return !e;
+      hechos.push(String(id));
+      return true;
     };
     const marcaFallo = async (fila: { id: unknown; intentos?: unknown }, motivo: string) => {
       fallos++;
-      await admin.from("private_collab_borrados").update({
-        intentos: Number(fila.intentos ?? 0) + 1,
-        ultimo_at: new Date().toISOString(),
-        ultimo_error: motivo,
-      }).eq("id", fila.id);
+      const grupo = fallados.get(motivo) ?? [];
+      grupo.push(String(fila.id));
+      fallados.set(motivo, grupo);
     };
     for (const fila of filas ?? []) {
       const ruta = String(fila.path ?? "");
@@ -505,6 +506,16 @@ async function handle(req: Request): Promise<Response> {
         await marcaFallo(fila,
           [!r2Ok && "r2", !audiosOk && "audios", !rowsOk && "rows"].filter(Boolean).join(","));
       }
+    }
+    if (token && hechos.length) {
+      const { data: n, error: e } = await admin.rpc("pc_borrados_hecho", { p_token: token, p_ids: hechos });
+      if (e || Number(n ?? 0) !== hechos.length) fallos++;
+    }
+    for (const [motivo, ids] of fallados) {
+      const { data: n, error: e } = await admin.rpc("pc_borrados_fallo", {
+        p_token: token, p_ids: ids, p_error: motivo,
+      });
+      if (e || Number(n ?? 0) !== ids.length) fallos++;
     }
     return json({ ok: fallos === 0, borrados, enUso, fallos });
   }
