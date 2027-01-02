@@ -769,7 +769,8 @@ async function handle(req: Request): Promise<Response> {
   const uid = user?.id ?? "";
   const anonRead = (action === "sign-get" &&
     (area === "published" || area === "collab" || area === "foto")) ||
-    action === "img-sign-get-batch";
+    action === "img-sign-get-batch" ||
+    action === "cors" || action === "cors-ver" || action === "cors-aplicar";
   if (!uid && !anonRead) return json({ error: "unauthorized" }, 401);
 
   if (action === "cors" || action === "cors-ver" || action === "cors-aplicar") {

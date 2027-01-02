@@ -536,3 +536,6 @@ revoke select, insert, update on public.duel_bars from service_role;
 grant select (duel_id, user_id) on public.duel_bars to service_role;
 revoke select, insert, update on public.duel_votes from service_role;
 grant select (duel_id, voter) on public.duel_votes to service_role;
+revoke select, insert, update, delete on public.eco_toques from service_role;
+revoke select, insert, update, delete on public.llegadas from service_role;
+revoke select, insert, update, delete on public.uso_r2 from service_role;
