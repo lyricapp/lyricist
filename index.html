@@ -6033,9 +6033,12 @@ async function recStart(){
 function vchain(src,f,cx,gate,tap){
   const mk=(ty,fr,g,q)=>{const b=cx.createBiquadFilter();b.type=ty;b.frequency.value=fr;if(g!=null)b.gain.value=g;if(q)b.Q.value=q;return b};
   const hp=mk("highpass",f===2?120:85),mud=mk("peaking",280,f===2?-4:-2,1),pr=mk("peaking",3200,MIX().pm?(f===2?2.5:1):f===2?4:2,.9),lp=mk("lowpass",MIX().pm?(f===2?14000:17500):f===2?9500:13000);
-  const cm=MIX().cm,cp=cm?cx.createGain():cx.createDynamicsCompressor();if(!cm){cp.threshold.value=f===2?-30:-24;cp.ratio.value=f===2?5:3;cp.attack.value=.004;cp.release.value=.2}
-  const gt=cx.createGain();
-  src.connect(hp);hp.connect(mud);mud.connect(pr);pr.connect(lp);lp.connect(cp);cp.connect(gt);if(tap)pr.connect(tap);
+  const cm=MIX().cm,cp=cx.createGain(),gt=cx.createGain();
+  if(cm){lp.connect(cp)}else{const fe=cx.createDynamicsCompressor(),op=cx.createDynamicsCompressor(),mk=cx.createGain();
+   fe.threshold.value=f===2?-14:-11;fe.knee.value=6;fe.ratio.value=f===2?6:4;fe.attack.value=.0004;fe.release.value=f===2?.09:.12;
+   op.threshold.value=f===2?-23:-21;op.knee.value=18;op.ratio.value=f===2?3:2.5;op.attack.value=.012;op.release.value=f===2?.32:.26;
+   mk.gain.value=f===2?1.4:1.18;lp.connect(fe);fe.connect(op);op.connect(mk);mk.connect(cp)}
+  src.connect(hp);hp.connect(mud);mud.connect(pr);pr.connect(lp);cp.connect(gt);if(tap)pr.connect(tap);
   if(gate)gate.forEach(([t,o])=>gt.gain.setTargetAtTime(o?1:.2,t,o?.012:.09));
   return{out:gt};
 }
