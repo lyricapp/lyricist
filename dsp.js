@@ -123,8 +123,8 @@ function picoReal(C,por){const n=C[0].length,P=por?new Float32Array(n):null;let 
   for(const t of[.25,.5,.75]){const v=.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-e)*t*t+(-a+3*b-3*c+e)*t*t*t),u=v<0?-v:v;if(u>p)p=u}
   if(p>pk)pk=p;if(P&&p>P[i])P[i]=p}
  return por?P:pk}
-function volumen(C,sr,meta,maxg){const n=C[0].length,l=mide(C,sr),pk=picoReal(C);if(!pk||l<=-69)return{C,lufs:l,tp:20*Math.log10(pk+1e-12)};
- const TE=.88,g=Math.min(10**((meta-l)/20),maxg||8,TE*1.7/pk);
+function volumen(C,sr,meta,maxg,te){const n=C[0].length,l=mide(C,sr),pk=picoReal(C);if(!pk||l<=-69)return{C,lufs:l,tp:20*Math.log10(pk+1e-12)};
+ const TE=te||.86,g=Math.min(10**((meta-l)/20),maxg||8,TE*1.7/pk);
  if(pk*g<=TE){for(const d of C)for(let i=0;i<n;i++)d[i]*=g}
  else{const W=Math.round(sr*.004),rl=Math.exp(-1/(sr*.09)),q=new Float32Array(n+W),P=picoReal(C,1);let m=1;
   const need=new Float32Array(n);for(let i=0;i<n;i++){const p=P[i]*g;need[i]=p>TE?TE/p:1}
@@ -235,9 +235,9 @@ function afina(x,sr,esc,fz){if(!esc||esc.length<12||!esc.some(v=>v))esc=Array(12
   const T=Math.round(a[0]);
   if(Math.abs(mk[j]-t)>T*1.7){pon(t,t,paso);t+=paso;continue}
   pon(mk[j],Math.round(t),T<90?2*T:T);t=Math.max(t+16,t+T/a[1])}
- for(let i=0;i<n;i++)o[i]=W[i]>.05?o[i]/W[i]:x[i];return o}
+ let dc=0;const kd=1-Math.exp(-6.283*25/sr);for(let i=0;i<n;i++){const w=W[i],a=w<=.05?0:w>=.2?1:(w-.05)/.15,s=a*a*(3-2*a),v=(w>.001?o[i]/w:x[i])*s+x[i]*(1-s);dc+=kd*(v-dc);o[i]=v-dc}return o}
 
 if(typeof self!=="undefined"&&typeof window==="undefined"&&typeof postMessage==="function")self.onmessage=e=>{const m=e.data;try{let C=m.C,x={};
- if(m.t==="voz"){let v=C[0];if(m.nr)v=limpia(v,m.sr);if(m.pm)v=micro(v,m.sr);if(m.pj)v=pareja(v,m.sr);if(m.af)v=afina(v,m.sr,m.esc,m.af);C=[v]}else if(m.t==="cuadra"){x.seg=cuadra(C[0],C[1],m.sr,m.ext);C=[]}else if(m.t==="mide"){x.lufs=mide(C,m.sr);C=[]}else if(m.t==="tono")C=tono(C,m.sr,m.sem);else if(m.t==="vol"){const r=volumen(C,m.sr,m.meta,m.maxg);C=r.C;x.lufs=r.lufs;x.tp=r.tp}else if(m.t==="comp"){const r=compresor(C,m.sr,m.n);C=r.C;x.gr=r.gr}else if(m.t==="cadena"){const r=cadena(C,m.sr,m.eb,m.res);C=r.C;x.ds=r.ds;x.rs=r.rs}else if(m.t==="cadena"){const r=cadena(C,m.sr,m.eb,m.res);C=r.C;x.ds=r.ds;x.rs=r.rs}
+ if(m.t==="voz"){let v=C[0];if(m.nr)v=limpia(v,m.sr);if(m.pm)v=micro(v,m.sr);if(m.pj)v=pareja(v,m.sr);if(m.af)v=afina(v,m.sr,m.esc,m.af);C=[v]}else if(m.t==="cuadra"){x.seg=cuadra(C[0],C[1],m.sr,m.ext);C=[]}else if(m.t==="mide"){x.lufs=mide(C,m.sr);x.tp=picoReal(C);C=[]}else if(m.t==="tono")C=tono(C,m.sr,m.sem);else if(m.t==="vol"){const r=volumen(C,m.sr,m.meta,m.maxg,m.te);C=r.C;x.lufs=r.lufs;x.tp=r.tp}else if(m.t==="comp"){const r=compresor(C,m.sr,m.n);C=r.C;x.gr=r.gr}else if(m.t==="cadena"){const r=cadena(C,m.sr,m.eb,m.res);C=r.C;x.ds=r.ds;x.rs=r.rs}else if(m.t==="cadena"){const r=cadena(C,m.sr,m.eb,m.res);C=r.C;x.ds=r.ds;x.rs=r.rs}
  postMessage({id:m.id,C,...x},[...new Set(C.map(a=>a.buffer))])}catch(q){postMessage({id:m.id,err:String(q&&q.message||q)})}};
 if(typeof module!=="undefined"&&module.exports)module.exports={nivel,frases,pareja,compresor,seda,terciopelo,respiro,cadena,seda,terciopelo,respiro,cadena,rasgos,cuadra,retrato,correccion,micro,VOZ,limpia,mide,volumen,picoReal,tono,afina,sigue,fft};

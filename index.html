@@ -3052,7 +3052,7 @@ function engWarm(v){clearTimeout(warm);warm=0;if(v&&playing&&!stud&&!document.hi
 const audSes=v=>{if(window.LLON)v="play-and-record";if(navigator.audioSession)try{navigator.audioSession.type=v}catch(e){}};
 function ensureCtx(){
   if(ctx)return;ctx=new(window.AudioContext||window.webkitAudioContext)();
-  [lo,mi,hi]=eqNodes(ctx);lo.connect(mi);mi.connect(hi);bgn=ctx.createGain();hi.connect(bgn);vgn=ctx.createGain();bgn.connect(vgn);vgn.connect(ctx.destination);volOut();
+  [lo,mi,hi]=eqNodes(ctx);lo.connect(mi);mi.connect(hi);bgn=ctx.createGain();hi.connect(bgn);vgn=ctx.createGain();bgn.connect(vgn);const tg=ctx.createGain();vgn.connect(tg);tg.connect(ctx.destination);if(ctx.audioWorklet)ctx.audioWorklet.addModule("./techo.js").then(()=>{if(!ctx)return;const w=new AudioWorkletNode(ctx,"lyr-techo",{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2]});tg.disconnect();vgn.connect(w);w.connect(ctx.destination)}).catch(()=>{tg.gain.value=.63});else tg.gain.value=.63;volOut();
 }
 const eqNodes=c=>{const a=c.createBiquadFilter(),b=c.createBiquadFilter(),d=c.createBiquadFilter();a.type="lowshelf";a.frequency.value=200;b.type="peaking";b.frequency.value=1000;b.Q.value=1;d.type="highshelf";d.frequency.value=4000;[a,b,d].forEach((n,i)=>n.gain.value=S.eq[i]);return[a,b,d]};
 const applyEq=()=>{if(ctx)[lo,mi,hi].forEach((n,i)=>n.gain.value=S.eq[i]);trLive()};
@@ -5592,7 +5592,7 @@ function instShow(force){
 }
 const vnum=v=>(String(v).match(/\d+/g)||[]).map(Number);
 const vgt=(a,b)=>{const x=vnum(a),y=vnum(b);for(let i=0;i<4;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
-let ETAG0=null,VCT=0;const BUILD=600;let updPend=0,updTimer=0;
+let ETAG0=null,VCT=0;const BUILD=601;let updPend=0,updTimer=0;
 function updSeguro(){try{const ae=document.activeElement;return !playing&&!(typeof TK!=="undefined"&&(TK.rec||TK.cd))&&!window.LLON&&!(ae&&(ae.id==="ta"||/^(INPUT|TEXTAREA)$/.test(ae.tagName)||ae.isContentEditable))}catch(e){return false}}
 function updAplica(){if(!updPend)return;if(!updSeguro()){clearTimeout(updTimer);updTimer=setTimeout(updAplica,15000);return}
  try{const k="lyr-upd-"+updPend,v=Math.max(+(sessionStorage.getItem(k)||0),+(localStorage.getItem(k)||0)),u=+(localStorage.getItem("lyr-upd-ult")||0);if(Date.now()-v<600000||Date.now()-u<600000)return;sessionStorage.setItem(k,Date.now());localStorage.setItem(k,Date.now());localStorage.setItem("lyr-upd-ult",Date.now())}catch(e){return}
@@ -6039,9 +6039,9 @@ function vchain(src,f,cx,gate,tap){
   const hp=mk("highpass",f===2?120:85),mud=mk("peaking",280,f===2?-4:-2,1),pr=mk("peaking",3200,MIX().pm?(f===2?2.5:1):f===2?4:2,.9),lp=mk("lowpass",MIX().pm?(f===2?14000:17500):f===2?9500:13000);
   const cm=MIX().cm,cp=cx.createGain(),gt=cx.createGain();
   if(cm){lp.connect(cp)}else{const fe=cx.createDynamicsCompressor(),op=cx.createDynamicsCompressor(),mk=cx.createGain();
-   fe.threshold.value=f===2?-14:-11;fe.knee.value=6;fe.ratio.value=f===2?6:4;fe.attack.value=.0004;fe.release.value=f===2?.09:.12;
+   fe.threshold.value=f===2?-14:-11;fe.knee.value=6;fe.ratio.value=f===2?6:4;fe.attack.value=.003;fe.release.value=f===2?.09:.12;
    op.threshold.value=f===2?-23:-21;op.knee.value=18;op.ratio.value=f===2?3:2.5;op.attack.value=.012;op.release.value=f===2?.32:.26;
-   mk.gain.value=f===2?1.4:1.18;lp.connect(fe);fe.connect(op);op.connect(mk);mk.connect(cp)}
+   mk.gain.value=f===2?1.18:1.12;lp.connect(fe);fe.connect(op);op.connect(mk);mk.connect(cp)}
   src.connect(hp);hp.connect(mud);mud.connect(pr);pr.connect(lp);cp.connect(gt);if(tap)pr.connect(tap);
   if(gate)gate.forEach(([t,o])=>gt.gain.setTargetAtTime(o?1:.2,t,o?.012:.09));
   return{out:gt};
@@ -12161,10 +12161,10 @@ async function mqMix(k,ok,o){
   if(bb&&!o.arr&&mx.cu&&VV.length>1&&window.dobleCuadra){const f=v=>({id:v.k.id,b:v.b,s:v.vs,a:0,z:v.b.duration}),L=VV.filter(v=>v===VV[0]||!(v.k.rol|0)).map(f);for(const v of VV.slice(1))if(v.k.rol|0){v.b=dobleListo(v.b,await dobleCuadra(L,f(v)));if(!ok())return null}}
   const vs=Math.min(...VV.map(v=>v.vs)),ve=Math.max(...VV.map(v=>v.ve)),lp=!!bb&&ve>bd+.3&&(k.loop===true||(k.loop==null&&ve>bd+3)),end=lp||ve>bd?ve+(lp?1.5:.3)+cola:bd;
   const cut=o.part==="cut"&&!!bb,a=cut?Math.max(0,vs-2):0,z=cut?Math.min(end,ve+2.5+cola):end,n=Math.max(1,Math.ceil((z-a)*sr));
-  const so=o.solo,uno=typeof so==="number",oc=new OfflineAudioContext(uno?1:2,n,sr),vg=oc.createGain(),ma=oc.createGain(),q=mx.bal;ma.connect(oc.destination);if(so!=="amb")vg.connect(ma);vg.gain.value=(q<.5?q*2:1+(q-.5)*2)*(bb?await vozAltura(o.beat,bb,mx.f,VV[0].b):1);if(!ok())return null;
+  const so=o.solo,uno=typeof so==="number",oc=new OfflineAudioContext(uno?1:2,n,sr),vg=oc.createGain(),ma=oc.createGain(),q=mx.bal;ma.connect(oc.destination);if(so!=="amb")vg.connect(ma);vg.gain.value=(q<.5?q*2:1+(q-.5)*2)*(bb?await vozAltura(o.beat,bb,mx.f,VV[0].b):1)*Math.max(.35,1/Math.sqrt(Math.max(1,...VV.map(v=>VV.filter(u=>u.vs<v.ve&&v.vs<u.ve).length))));if(!ok())return null;
   const env=oc.createGain(),en2=oc.createGain(),KL=new Map();env.gain.value=en2.gain.value=vg.gain.value;
   if(so==null&&window.mzBus){const bus=mzBus(oc);ma.disconnect();ma.connect(bus.i);bus.o.connect(oc.destination)}
-  if(bb&&(!so&&so!==0||so==="beat")){const b=oc.createBufferSource(),bg=oc.createGain(),[x,y,w]=eqNodes(oc),hs=mx.hu&&window.beatSitio&&beatSitio(oc);if(hs)hs.pon(VV.flatMap(v=>{const c=v.c||tkVoz(v.k),c0=v.c?v.c.a:0,c1=v.c?v.c.z:v.b.duration;return c.v<.2?[]:(window.vadRatosSync&&vadRatosSync(v.b)||vozRatos(v.b)).filter(r=>r[1]>c0&&r[0]<c1).map(r=>[v.vs+Math.max(r[0],c0)-c0-a,v.vs+Math.min(r[1],c1)-c0-a])}),0);b.buffer=bb;b.loop=lp;b.playbackRate.value=R;b.connect(x);x.connect(y);y.connect(w);w.connect(bg);let bo=bg;if(o.bd){const B=mzBeat(oc);B.pon(o.bd,1);bg.connect(B.i);bo=B.o}if(hs){bo.connect(hs.in);hs.out.connect(ma)}else bo.connect(ma);bg.gain.value=o.bd&&o.bd.m?0:q>.5?(1-q)*2:1;b.start(0,(a*R)%bb.duration)}
+  if(bb&&(!so&&so!==0||so==="beat")){const b=oc.createBufferSource(),bg=oc.createGain(),[x,y,w]=eqNodes(oc),hs=mx.hu&&window.beatSitio&&beatSitio(oc);if(hs)hs.pon(VV.flatMap(v=>{const c=v.c||tkVoz(v.k),c0=v.c?v.c.a:0,c1=v.c?v.c.z:v.b.duration;return c.v<.2?[]:(window.vadRatosSync&&vadRatosSync(v.b)||vozRatos(v.b)).filter(r=>r[1]>c0&&r[0]<c1).map(r=>[v.vs+Math.max(r[0],c0)-c0-a,v.vs+Math.min(r[1],c1)-c0-a])}),0);b.buffer=bb;b.loop=lp;b.playbackRate.value=R;b.connect(x);x.connect(y);y.connect(w);w.connect(bg);let bo=bg;if(o.bd){const B=mzBeat(oc);B.pon(o.bd,1);bg.connect(B.i);bo=B.o}if(hs){bo.connect(hs.in);hs.out.connect(ma)}else bo.connect(ma);bg.gain.value=(o.bd&&o.bd.m?0:q>.5?(1-q)*2:1)*(window.beatTecho?await beatTecho(o.beat,bb):1);b.start(0,(a*R)%bb.duration)}
   for(const v of VV){if(so==="beat"||uno&&VV[so]!==v)continue;const s=oc.createBufferSource(),g=oc.createGain(),at=Math.max(0,v.vs-a),c0=v.c?v.c.a:0,from=c0+Math.max(0,a-v.vs),c=v.c||tkVoz(v.k);s.buffer=v.b;g.gain.value=c.v;
     const pu=mx.f===2?(await mqGate(v.b)).map(([t,o])=>[Math.max(0,t-from)+at,o]):null;if(!ok())return null;
     if(v.c){const e=oc.createGain(),L=v.c.z-from;let e1=e;if(v.c.x&&window.vozFx){const q=vozFx(oc,v.c.x);e.connect(q.in);e1=q.out}if(!v.c.st&&window.mzSumaBloque){const w=mzSumaBloque(oc);e1.connect(w.i);e1=w.o}s.connect(e);mzEnv(e.gain,at,from,L,v.c);let K=KL.get(c.n);if(!K){K=mzCanal(oc);K.pon(c.d,1);K.o.connect(vg);K.h.connect(env);K.k.connect(en2);KL.set(c.n,K)}(mx.f?vchain(e1,mx.f,oc,pu).out:e1).connect(K.i);if(L>0)s.start(at,from,L);continue}
@@ -12186,7 +12186,7 @@ async function mqMix(k,ok,o){
 window.mqPistas=async()=>{const k=mqK(),b=MQ.beat,mx=MIX();if(!k)return null;const V=[k].concat(tkCapas(k,b)),L=[],f=x=>mqMix(k,()=>true,{beat:b,part:"all",solo:x});
   L.push({n:t("beat"),b:await f("beat")});for(let i=0;i<V.length;i++)L.push({n:(i+1)+" "+V[i].name,b:await f(i)});if(mx.rv||mx.ec)L.push({n:gbx("amb"),b:await f("amb")});
   let p=0;for(const q of L)for(let c=0;c<q.b.numberOfChannels;c++){const d=q.b.getChannelData(c);for(let i=0;i<d.length;i++){const v=d[i]<0?-d[i]:d[i];if(v>p)p=v}}
-  if(p>.97)for(const q of L)for(let c=0;c<q.b.numberOfChannels;c++){const d=q.b.getChannelData(c);for(let i=0;i<d.length;i++)d[i]*=.97/p}
+  if(window.techoPista)for(const q of L)await techoPista(q.b)
   return L};
 window.tkMix=mqMix;window.mqGate=mqGate;window.mqMp3=async b=>new Blob([mqTag(song().title||t("maqT"),S.artist.name||""),await atMp3(b,256)],{type:"audio/mpeg"});window.tkWav=b=>{AT.cancel=false;return atWav(b)};
 const mqTag=(ti,ar)=>{const F=(id,s)=>{if(!s)return[];const u=[1,255,254];for(const c of s){for(let i=0;i<c.length;i++){const x=c.charCodeAt(i);u.push(x&255,x>>8)}}const n=u.length;return[...id].map(c=>c.charCodeAt(0)).concat([n>>>24,n>>16&255,n>>8&255,n&255,0,0],u)},b=F("TIT2",ti).concat(F("TPE1",ar)),n=b.length;return new Uint8Array([73,68,51,3,0,0,n>>21&127,n>>14&127,n>>7&127,n&127].concat(b))};
