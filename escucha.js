@@ -568,14 +568,14 @@ async function blobMezcla(s,conjunto,desde,hasta){
   if(cambiar){M.on=previo.on;M.sid=previo.sid;M.bid=previo.bid}
  }
 }
-async function subeMezcla(s,path,blob,desde,hasta,alProg){
+async function subeMezcla(s,path,blob,desde,hasta,tipo,origen){
  if(!window.r2Beat||!r2Beat.call)throw 0;
- const pinta=n=>{if(alProg)alProg(Math.min(blob.size,n));else ponProg(s.id,desde+Math.round(Math.min(blob.size,n)/Math.max(1,blob.size)*(hasta-desde)),"gz")};
+ const pinta=n=>{ponProg(s.id,desde+Math.round(Math.min(blob.size,n)/Math.max(1,blob.size)*(hasta-desde)),"gz")};
  let ultimo=null;
  for(let intento=0;intento<3;intento++){
   try{
    if(intento)pinta(0);
-   const d=await conLimite(r2Beat.call({action:"sign-put",area:"library",path,size:blob.size,contentType:"audio/mpeg"}),25000);
+   const d=await conLimite(r2Beat.call({action:"pc-escucha-sign-put",collabId:s.id,tipo:tipo||"mezcla",origen:origen||"",path,size:blob.size,contentType:"audio/mpeg"}),25000);
    if(!d||!d.url)throw 0;
    if(intento<2&&typeof XMLHttpRequest!=="undefined")await new Promise((ok,no)=>{
     const xhr=new XMLHttpRequest();
@@ -601,18 +601,18 @@ async function subeMezcla(s,path,blob,desde,hasta,alProg){
   }catch(e){
    ultimo=e;
    const code=String(e&&(e.code||e.message)||"");
-   if(code==="quota"||code==="too_big"||code==="bad_type"||code==="bad_path")break;
+   if(code==="quota"||code==="too_big"||code==="bad_type"||code==="bad_path"||code==="in_use"||code==="forbidden"||code==="not_active"||code==="blocked"||code==="bad_action")break;
    if(intento<2)await new Promise(r=>setTimeout(r,1200*(intento+1)));
   }
  }
  try{if(window.lyricReport)window.lyricReport("cloud","escup:fail "+String(ultimo&&(ultimo.code||ultimo.message)||"r2").replace(/[^\w.-]/g,"").slice(0,24))}catch(_){}
  throw ultimo||0;
 }
-async function subeDos(s,path,blob,pathBeat,blobBeat,desde,hasta){
- if(!blobBeat){await subeMezcla(s,path,blob,desde,hasta);return}
+async function subeDos(s,path,blob,pathBeat,blobBeat,desde,hasta,tipo,origen){
+ if(!blobBeat){await subeMezcla(s,path,blob,desde,hasta,tipo,origen);return}
  const total=blob.size+blobBeat.size||1,mitad=desde+Math.round(blob.size/total*(hasta-desde));
- await subeMezcla(s,path,blob,desde,mitad);
- await subeMezcla(s,pathBeat,blobBeat,mitad,hasta);
+ await subeMezcla(s,path,blob,desde,mitad,tipo,origen);
+ await subeMezcla(s,pathBeat,blobBeat,mitad,hasta,tipo,origen);
  ponProg(s.id,hasta,"gz");
 }
 function fallaProg(s){const pct=prog&&prog.id===s.id?prog.pct:0;ponProg(s.id,pct,"er");setTimeout(()=>{if(prog&&prog.id===s.id&&prog.fase==="er")ponProg(null)},1800)}
@@ -624,7 +624,7 @@ async function proponeSube(s,e,blob,blobBeat,nombre,origen){
  try{
   if(blob.size>52428800||(blobBeat&&blobBeat.size>52428800))throw 0;
   const durP=durDe(blob);
-  await subeDos(s,path,blob,pathBeat,blobBeat,68,90);
+  await subeDos(s,path,blob,pathBeat,blobBeat,68,90,"prop",origen);
   ponProg(s.id,92,"gz");
   const r=await rpc("pc_propuesta_poner",{p_id:s.id,p_path:path,p_path_beat:pathBeat,p_nombre:nombre||null,p_nota:nota||null,p_size:blob.size,p_duracion:await durP,p_origen:origen});
   await borraPropuestas(r&&r.salen);
@@ -666,7 +666,7 @@ async function activaMezcla(s,b,actualizar){
   const vieja=estado&&estado.path&&estado.path.indexOf(UID+"/")===0?estado.path:"";
   const path=UID+"/pc-mezcla-"+s.id+"-"+Date.now()+".mp3",pathBeat=path.replace(/\.mp3$/,"-beat.mp3");
   ponProg(s.id,68,"gz");
-  try{await subeDos(s,path,blob,pathBeat,blobBeat,68,90)}
+  try{await subeDos(s,path,blob,pathBeat,blobBeat,68,90,"mezcla","")}
   catch(err){await borraMezcla([path,pathBeat]);throw err}
   ponProg(s.id,92,"gz");
   try{await rpc("pc_mezcla_poner",{p_id:s.id,p_path:path,p_size:blob.size})}
