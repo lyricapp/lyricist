@@ -759,6 +759,33 @@ async function handle(req: Request): Promise<Response> {
     return json({ ok: !fallados.length, borrados: hechos.length, fallos: fallados.length });
   }
 
+
+  if (action === "r2-borrar-cola") {
+    if (!(await mantenimientoOk(req))) {
+      return json({ error: "unauthorized" }, 401);
+    }
+    const [borrandoQ, expiradasQ] = await Promise.all([
+      admin.from("r2_uploads").select("key,user_id,estado,expira_at")
+        .eq("estado", "borrando").not("key", "like", "library/%/pc-%").limit(200),
+      admin.from("r2_uploads").select("key,user_id,estado,expira_at")
+        .eq("estado", "reservada").lt("expira_at", new Date().toISOString())
+        .not("key", "like", "library/%/pc-%").limit(200),
+    ]);
+    if (borrandoQ.error || expiradasQ.error) return json({ error: "db" }, 502);
+    const filas = [...(borrandoQ.data ?? []), ...(expiradasQ.data ?? [])];
+    const claves = filas.map((f) => String(f.key));
+    if (!claves.length) return json({ ok: true, borradas: 0, fallos: 0 });
+    if (!(await r2DeleteBatch(claves))) {
+      return json({ ok: false, borradas: 0, fallos: claves.length }, 502);
+    }
+    const { error: delErr } = await admin.from("r2_uploads")
+      .delete().in("key", claves);
+    return json({
+      ok: !delErr, borradas: delErr ? 0 : claves.length,
+      fallos: delErr ? claves.length : 0,
+    }, delErr ? 502 : 200);
+  }
+
   const authHeader = req.headers.get("Authorization") ?? "";
   const userClient = createClient(
     Deno.env.get("SUPABASE_URL")!,
@@ -1564,6 +1591,196 @@ async function handle(req: Request): Promise<Response> {
     return json({ ok: true, borradas: claves.length });
   }
 
+
+  if (action === "sign-get-batch") {
+    const pedidos = Array.isArray(body.items) ? body.items : null;
+    if (!pedidos || pedidos.length < 1 || pedidos.length > 60) {
+      return json({ error: "bad_path" }, 400);
+    }
+    const uso = String(body.uso ?? "descargar");
+    if (uso !== "escuchar" && uso !== "descargar") {
+      return json({ error: "bad_uso" }, 400);
+    }
+    const logicas = [...new Set(pedidos
+      .map((x) => String(x?.logica ?? ""))
+      .filter((x) => /^[A-Za-z0-9][A-Za-z0-9._-]{0,179}$/.test(x) &&
+        !x.startsWith("pc-")))];
+    const propias = new Map<string, UploadRow>();
+    if (logicas.length) {
+      const { data, error } = await admin.from("r2_uploads")
+        .select("key,user_id,bytes,logica,tipo,estado,content_type")
+        .eq("user_id", uid).eq("tipo", "biblioteca").eq("estado", "activa")
+        .in("logica", logicas);
+      if (error) return json({ error: "db" }, 502);
+      for (const r of data ?? []) propias.set(String(r.logica), r as UploadRow);
+    }
+    const salida: Record<string, unknown>[] = new Array(pedidos.length);
+    for (let i = 0; i < pedidos.length; i += 10) {
+      await Promise.all(pedidos.slice(i, i + 10).map(async (bruto, j) => {
+        const it = (bruto ?? {}) as Record<string, unknown>;
+        const logica = String(it.logica ?? "");
+        if (logica) {
+          const fila = propias.get(logica);
+          if (!fila) {
+            salida[i + j] = { i: i + j, logica, estado: "no" };
+            return;
+          }
+          const h = await head(fila.key);
+          if (h.status === 404) {
+            salida[i + j] = { i: i + j, logica, estado: "no" };
+            return;
+          }
+          if (h.status !== 200) {
+            salida[i + j] = { i: i + j, logica, estado: "error" };
+            return;
+          }
+          salida[i + j] = {
+            i: i + j, logica, estado: "ok", bytes: h.size,
+            content_type: fila.content_type ?? null,
+            url: await presign("GET", fila.key, TTL),
+          };
+          return;
+        }
+        const ar = String(it.area ?? ""), ruta = String(it.path ?? "");
+        if (!AREAS.has(ar) || !PATH_RE.test(ruta) || ruta.includes("..")) {
+          salida[i + j] = { i: i + j, area: ar, path: ruta, estado: "no" };
+          return;
+        }
+        const permiso = await puedeLeer(uid, ar, ruta);
+        if (permiso !== "si") {
+          salida[i + j] = {
+            i: i + j, area: ar, path: ruta,
+            estado: permiso === "error" ? "error" : "no",
+          };
+          return;
+        }
+        if (uso === "descargar" && ar === "library" &&
+          ruta.split("/")[1]?.startsWith("pc-")) {
+          const { data, error } = await admin.rpc("pc_puede_descargar_uid", {
+            p_uid: uid, p_path: ruta,
+          });
+          if (error || data !== true) {
+            salida[i + j] = { i: i + j, area: ar, path: ruta, estado: "no" };
+            return;
+          }
+        }
+        const clave = `${ar}/${ruta}`;
+        const h = await head(clave);
+        if (h.status !== 200) {
+          salida[i + j] = {
+            i: i + j, area: ar, path: ruta,
+            estado: h.status === 404 ? "no" : "error",
+          };
+          return;
+        }
+        const ttl = ruta.split("/")[1]?.startsWith("pc-") ? TTL_PC
+          : ruta.split("/")[1]?.startsWith("song-") ? TTL_SONG : TTL;
+        salida[i + j] = {
+          i: i + j, area: ar, path: ruta, estado: "ok", bytes: h.size,
+          url: await presign("GET", clave, ttl),
+        };
+      }));
+    }
+    return json({ ok: true, items: salida });
+  }
+
+  if (action === "paquete-sign-put") {
+    const pedidos = Array.isArray(body.items) ? body.items : null;
+    if (!pedidos || pedidos.length < 1 || pedidos.length > 64) {
+      return json({ error: "bad_path" }, 400);
+    }
+    const lote = UUID_RE.test(String(body.lote ?? ""))
+      ? String(body.lote) : crypto.randomUUID();
+    const items: Record<string, unknown>[] = [];
+    const vistas = new Set<string>();
+    for (const bruto of pedidos) {
+      const it = (bruto ?? {}) as Record<string, unknown>;
+      const logica = String(it.logica ?? "");
+      const bytes = Number(it.bytes ?? 0);
+      const ctype = String(it.contentType ?? it.content_type ?? "")
+        .split(";")[0].slice(0, 80);
+      if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,179}$/.test(logica) ||
+        logica.startsWith("pc-") || logica.endsWith(".play.mp3") ||
+        vistas.has(logica)) {
+        return json({ error: "bad_path" }, 400);
+      }
+      vistas.add(logica);
+      if (!Number.isFinite(bytes) || bytes <= 0 || bytes > MAX_BYTES) {
+        return json({ error: "too_big" }, 413);
+      }
+      const imagen = logica === "cover-img" || logica.startsWith("cov-") ||
+        logica.startsWith("covgal-");
+      if (imagen && (!IMG_MIMES.has(ctype) || bytes > MAX_FOTO)) {
+        return json({ error: bytes > MAX_FOTO ? "too_big" : "bad_type" },
+          bytes > MAX_FOTO ? 413 : 400);
+      }
+      if (!imagen && !/^(audio|video)\//.test(ctype)) {
+        return json({ error: "bad_type" }, 400);
+      }
+      items.push({
+        tipo: "biblioteca", rol: "biblioteca", logica, bytes,
+        content_type: ctype,
+      });
+    }
+    const reserva = await reservarLote(uid, lote, items);
+    if (reserva.fallo) return reserva.fallo;
+    return json({
+      ok: true, lote, activado: reserva.data!.activado === true,
+      expira_at: reserva.data!.expira_at ?? null,
+      items: await firmarItems((reserva.data!.items ?? []) as LoteItem[]),
+    });
+  }
+
+  if (action === "paquete-activate" || action === "paquete-cancel") {
+    const lotes = Array.isArray(body.lotes)
+      ? [...new Set(body.lotes.map(String))] : null;
+    if (!lotes || lotes.length < 1 || lotes.length > 64 ||
+      lotes.some((x) => !UUID_RE.test(x))) {
+      return json({ error: "bad_path" }, 400);
+    }
+    if (action === "paquete-cancel") {
+      const { data, error } = await admin.rpc("cancelar_lotes", {
+        p_uid: uid, p_lotes: lotes,
+      });
+      if (error || !data) return json({ error: "db" }, 502);
+      if (data.ok !== true) return loteFallo(String(data.error ?? "db"));
+      const claves = Array.isArray(data.claves) ? data.claves.map(String) : [];
+      const borradas = claves.length ? await borrarClaves(uid, claves) : 0;
+      return json({ ok: true, lotes, borradas });
+    }
+    const { data: filas, error: filasErr } = await admin.from("r2_uploads")
+      .select("key,bytes,estado,lote")
+      .in("lote", lotes).eq("user_id", uid).eq("tipo", "biblioteca")
+      .in("estado", ["reservada", "activa"]);
+    if (filasErr) return json({ error: "db" }, 502);
+    if (!filas?.length) return json({ error: "not_found" }, 404);
+    const porLote = new Set(filas.map((f) => String(f.lote)));
+    if (lotes.some((x) => !porLote.has(x))) {
+      return json({ error: "not_found" }, 404);
+    }
+    for (let i = 0; i < filas.length; i += 10) {
+      const tanda = filas.slice(i, i + 10);
+      const cabezas = await Promise.all(tanda.map((f) => head(String(f.key))));
+      for (let j = 0; j < tanda.length; j++) {
+        if (cabezas[j].status === 404) {
+          return json({ error: "not_found" }, 404);
+        }
+        if (cabezas[j].status !== 200 ||
+          cabezas[j].size !== Number(tanda[j].bytes)) {
+          return json({ error: "storage" }, 502);
+        }
+      }
+    }
+    const { data, error } = await admin.rpc("activar_lotes", {
+      p_uid: uid, p_lotes: lotes,
+    });
+    if (error || !data) return json({ error: "db" }, 502);
+    if (data.ok !== true) return loteFallo(String(data.error ?? "db"));
+    const viejas = Array.isArray(data.viejas) ? data.viejas.map(String) : [];
+    const borradas = viejas.length ? await borrarClaves(uid, viejas) : 0;
+    return json({ ok: true, lotes, viejas: viejas.length, borradas });
+  }
+
   if (action === "sign-put-batch") {
     const lote = String(body.lote ?? "");
     const pedidos = Array.isArray(body.items) ? body.items : null;
@@ -1577,6 +1794,10 @@ async function handle(req: Request): Promise<Response> {
       const rol = String(it.rol ?? "principal");
       const bytes = Number(it.bytes ?? 0);
       const contentType = String(it.contentType ?? it.content_type ?? "").split(";")[0].slice(0, 80);
+      if (!["biblioteca", "beat", "venta", "preview", "prueba", "cancion",
+        "collab", "reto", "escucha", "pc-temp", "foto"].includes(tipo)) {
+        return json({ error: "bad_path" }, 400);
+      }
       if (!Number.isFinite(bytes) || bytes <= 0 || bytes > MAX_BYTES) {
         return json({ error: "too_big" }, 413);
       }

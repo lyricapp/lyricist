@@ -1,5 +1,6 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { createHash } from "node:crypto";
 
 const admin = createClient(
   Deno.env.get("SUPABASE_URL")!,
@@ -38,7 +39,7 @@ async function signingKey(date: string): Promise<ArrayBuffer> {
 const uriEncode = (s: string) =>
   encodeURIComponent(s).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
 
-async function presign(method: string, key: string, expires: number, contentType?: string, size?: number, fijo?: Date, cache?: string): Promise<string> {
+async function presign(method: string, key: string, expires: number, contentType?: string, size?: number, fijo?: Date, cache?: string, soloCrear = false): Promise<string> {
   const host = new URL(R2_ENDPOINT).host;
   const now = fijo ?? new Date();
   const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, "");
@@ -48,6 +49,7 @@ async function presign(method: string, key: string, expires: number, contentType
   if (method === "PUT") {
     headers["content-length"] = String(size);
     headers["content-type"] = contentType || "application/octet-stream";
+    if (soloCrear) headers["if-none-match"] = "*";
   }
   const signedHeaders = Object.keys(headers).sort().join(";");
   const canonicalHeaders = Object.keys(headers).sort().map((h) => `${h}:${headers[h]}\n`).join("");
@@ -68,13 +70,16 @@ async function presign(method: string, key: string, expires: number, contentType
   return `${R2_ENDPOINT}${canonicalUri}?${canonicalQs}&X-Amz-Signature=${sig}`;
 }
 
-async function r2Fetch(method: string, key: string, query = "", body?: string, contentType?: string, extra?: Record<string, string>): Promise<Response> {
+async function r2Fetch(method: string, key: string, query = "", body?: string | Uint8Array, contentType?: string, extra?: Record<string, string>): Promise<Response> {
   const host = new URL(R2_ENDPOINT).host;
   const now = new Date();
   const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, "");
   const date = amzDate.slice(0, 8);
   const scope = `${date}/auto/s3/aws4_request`;
-  const payloadHash = await sha256Hex(body ?? "");
+  const payloadHash = typeof body === "string" || body === undefined
+    ? await sha256Hex(body ?? "")
+    : [...new Uint8Array(await crypto.subtle.digest("SHA-256", body))]
+      .map((b) => b.toString(16).padStart(2, "0")).join("");
   const headers: Record<string, string> = {
     host,
     "x-amz-content-sha256": payloadHash,
@@ -109,30 +114,105 @@ async function enlaces(id: string) {
     .map((k) => presign("GET", k, 2 * DIA, undefined, undefined, d, c)));
   return { video, poster };
 }
-async function borra(key: string): Promise<boolean> {
+async function borraLote(keys: string[]): Promise<boolean> {
+  const unicas = [...new Set(keys.filter(Boolean))];
+  for (let i = 0; i < unicas.length; i += 1000) {
+    const tanda = unicas.slice(i, i + 1000);
+    const xml = '<?xml version="1.0" encoding="UTF-8"?><Delete><Quiet>true</Quiet>' +
+      tanda.map((k) => "<Object><Key>" +
+        k.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") +
+        "</Key></Object>").join("") + "</Delete>";
+    const bytes = enc.encode(xml);
+    const md5 = createHash("md5").update(bytes).digest("base64");
+    try {
+      const r = await r2Fetch("POST", "", "delete=", bytes, "application/xml",
+        { "content-md5": md5 });
+      const text = await r.text();
+      if (!r.ok || text.includes("<Error>")) return false;
+    } catch {
+      return false;
+    }
+  }
+  return true;
+}
+async function cabeza(key: string): Promise<{ status: number; size: number }> {
   try {
-    const r = await r2Fetch("DELETE", key);
-    return r.ok || r.status === 404;
+    const r = await r2Fetch("HEAD", key);
+    await r.body?.cancel();
+    return { status: r.status, size: Number(r.headers.get("content-length") ?? 0) };
   } catch {
-    return false;
+    return { status: 0, size: 0 };
   }
 }
-async function limpia() {
+async function limpia(): Promise<{ borradas: number; adoptadas: number }> {
+  let borradas = 0, adoptadas = 0;
   try {
+    const ahora = new Date().toISOString();
+    const [borrandoQ, expiradasQ] = await Promise.all([
+      admin.from("r2_uploads").select("key,estado,expira_at")
+        .eq("tipo", "banner").eq("estado", "borrando").limit(200),
+      admin.from("r2_uploads").select("key,estado,expira_at")
+        .eq("tipo", "banner").eq("estado", "reservada")
+        .lt("expira_at", ahora).limit(200),
+    ]);
+    const filas = [...(borrandoQ.data ?? []), ...(expiradasQ.data ?? [])];
+    const claves = filas.map((f) => String(f.key));
+    if (claves.length && await borraLote(claves)) {
+      const { error } = await admin.from("r2_uploads").delete().in("key", claves);
+      if (!error) borradas += claves.length;
+    }
     const r = await r2Fetch("GET", "", "list-type=2&max-keys=1000&prefix=banners%2F");
-    if (!r.ok) return;
+    if (!r.ok) return { borradas, adoptadas };
     const xml = await r.text();
-    const { data, error } = await admin.from("banners_video").select("id");
-    if (error || !data) return;
-    const vivos = new Set(data.map((x) => x.id));
+    const { data, error } = await admin.from("banners_video")
+      .select("id,created_by,bytes");
+    if (error || !data) return { borradas, adoptadas };
+    const vivos = new Map(data.map((x) => [String(x.id), x]));
+    const { data: registradas } = await admin.from("r2_uploads")
+      .select("key").eq("tipo", "banner").in("estado", ["reservada", "activa"]);
+    const conFila = new Set((registradas ?? []).map((x) => String(x.key)));
+    const huerfanas: string[] = [];
+    const adoptar: Record<string, unknown>[] = [];
     for (const m of xml.matchAll(/<Contents>([\s\S]*?)<\/Contents>/g)) {
-      const k = m[1].match(/<Key>(banners\/([0-9a-f-]{36})\.(?:mp4|jpg))<\/Key>/);
+      const k = m[1].match(/<Key>(banners\/([0-9a-f-]{36})\.(mp4|jpg))<\/Key>/);
       const t = m[1].match(/<LastModified>([^<]+)</);
-      if (k && t && !vivos.has(k[2]) && Date.now() - Date.parse(t[1]) > 36e5) await borra(k[1]);
+      if (!k || !t) continue;
+      const vivo = vivos.get(k[2]);
+      if (!vivo) {
+        if (Date.now() - Date.parse(t[1]) > 36e5) huerfanas.push(k[1]);
+        continue;
+      }
+      if (!conFila.has(k[1]) && vivo.created_by) {
+        const h = await cabeza(k[1]);
+        if (h.status === 200 && h.size > 0) {
+          adoptar.push({
+            key: k[1], user_id: vivo.created_by, bytes: h.size,
+            estado: "activa", logica: `banner-${k[2]}-${k[3] === "mp4" ? "video" : "poster"}`,
+            tipo: "banner",
+          });
+        }
+      }
+    }
+    if (adoptar.length) {
+      const { error: insErr } = await admin.from("r2_uploads")
+        .upsert(adoptar, { onConflict: "key", ignoreDuplicates: true });
+      if (!insErr) adoptadas = adoptar.length;
+    }
+    if (huerfanas.length && await borraLote(huerfanas)) {
+      await admin.from("r2_uploads").delete().in("key", huerfanas);
+      borradas += huerfanas.length;
     }
   } catch {  }
+  return { borradas, adoptadas };
 }
-
+async function mantenimientoOk(req: Request): Promise<boolean> {
+  const clave = req.headers.get("x-mantenimiento") ?? "";
+  if (!/^[0-9a-f]{64}$/.test(clave)) return false;
+  const { data, error } = await admin.rpc("r2_mantenimiento_ok", {
+    p_clave: clave,
+  });
+  return !error && data === true;
+}
 async function suyos(uid: string): Promise<number> {
   const { count, error } = await admin.from("banners_video").select("id", { count: "exact", head: true }).eq("created_by", uid);
   return error ? MAX_SUYOS : count ?? 0;
@@ -152,7 +232,8 @@ function campos(b: Record<string, unknown>) {
 }
 
 Deno.serve(async (req) => {
-  const origin = req.headers.get("Origin") ?? "", ok = ORIGINS.has(origin);
+  const origin = req.headers.get("Origin") ?? "",
+    ok = ORIGINS.has(origin) || (!origin && !!req.headers.get("x-mantenimiento"));
   const r = ok ? await handle(req) : json({ error: "origin" }, 403);
   if (ok) r.headers.set("Access-Control-Allow-Origin", origin);
   r.headers.set("Vary", "Origin");
@@ -171,6 +252,12 @@ async function handle(req: Request): Promise<Response> {
     return json({ error: "bad_request" }, 400);
   }
   const accion = String(b.accion ?? "");
+
+  if (accion === "limpiar") {
+    if (!(await mantenimientoOk(req))) return json({ error: "unauthorized" }, 401);
+    const r = await limpia();
+    return json({ ok: true, ...r });
+  }
 
   if (accion === "activos") {
     const ya = new Date().toISOString();
@@ -213,9 +300,21 @@ async function handle(req: Request): Promise<Response> {
     if (!jefe && await suyos(user.id) >= MAX_SUYOS) return json({ error: "full5" }, 409);
     await limpia();
     const id = crypto.randomUUID();
+    const { data: reserva, error: resErr } = await admin.rpc("reservar_lote", {
+      p_uid: user.id, p_lote: id,
+      p_items: [
+        { tipo: "banner", rol: "video", destino: id, bytes: v, content_type: "video/mp4" },
+        { tipo: "banner", rol: "poster", destino: id, bytes: p, content_type: "image/jpeg" },
+      ],
+    });
+    if (resErr || !reserva) return json({ error: "db" }, 500);
+    if (reserva.ok !== true) {
+      return json({ error: reserva.error === "quota" ? "quota" : "db" },
+        reserva.error === "quota" ? 413 : 500);
+    }
     const [video, poster] = await Promise.all([
-      presign("PUT", kv(id), 900, "video/mp4", v),
-      presign("PUT", kp(id), 900, "image/jpeg", p),
+      presign("PUT", kv(id), 900, "video/mp4", v, undefined, undefined, true),
+      presign("PUT", kp(id), 900, "image/jpeg", p, undefined, undefined, true),
     ]);
     return json({ id, video, poster });
   }
@@ -225,25 +324,57 @@ async function handle(req: Request): Promise<Response> {
   if (accion === "crear") {
     const c = campos(b), s = Number(b.segundos);
     if (!c || !(s > 0.5 && s <= 31)) return json({ error: "bad_request" }, 400);
-    if (!jefe && await suyos(user.id) >= MAX_SUYOS) return json({ error: "full5" }, 409);
-    const fin = jefe ? id : crypto.randomUUID();
-    if (!jefe) {
-      const copias = await Promise.all([[kv(id), kv(fin)], [kp(id), kp(fin)]].map(([de, a]) =>
-        r2Fetch("PUT", a, "", undefined, undefined, { "x-amz-copy-source": `/${R2_BUCKET}/${de}` })));
-      if (copias.some((x) => !x.ok)) return json({ error: "missing" }, 409);
+    const { data: ya } = await admin.from("banners_video")
+      .select("id,created_by").eq("id", id).maybeSingle();
+    if (ya) {
+      return ya.created_by === user.id || jefe
+        ? json({ ok: true, id })
+        : json({ error: "missing" }, 404);
     }
-    const r = await r2Fetch("GET", kv(fin), "", undefined, undefined, { range: "bytes=0-11" });
+    if (!jefe && await suyos(user.id) >= MAX_SUYOS) return json({ error: "full5" }, 409);
+    const { data: filas, error: filasErr } = await admin.from("r2_uploads")
+      .select("key,bytes,estado,logica")
+      .eq("lote", id).eq("user_id", user.id).eq("tipo", "banner")
+      .in("estado", ["reservada", "activa"]);
+    if (filasErr) return json({ error: "db" }, 500);
+    if (!filas || filas.length !== 2) return json({ error: "missing" }, 409);
+    const filaVideo = filas.find((f) => f.key === kv(id));
+    const filaPoster = filas.find((f) => f.key === kp(id));
+    if (!filaVideo || !filaPoster) return json({ error: "missing" }, 409);
+    const r = await r2Fetch("GET", kv(id), "", undefined, undefined, { range: "bytes=0-11" });
     const cab = r.ok ? new Uint8Array(await r.arrayBuffer()) : new Uint8Array();
     const total = Number((r.headers.get("content-range") ?? "").split("/")[1]);
-    const po = await r2Fetch("HEAD", kp(fin));
-    if (!po.ok || !(total > 0 && total <= MAX_VIDEO) || new TextDecoder().decode(cab.slice(4, 8)) !== "ftyp") {
+    const po = await cabeza(kp(id));
+    if (!po || po.status !== 200 || po.size !== Number(filaPoster.bytes) ||
+      total !== Number(filaVideo.bytes) ||
+      !(total > 0 && total <= MAX_VIDEO) ||
+      new TextDecoder().decode(cab.slice(4, 8)) !== "ftyp") {
       return json({ error: "missing" }, 409);
     }
+    if (filas.some((f) => f.estado === "reservada")) {
+      const { data: activado, error: actErr } = await admin.rpc("activar_lotes", {
+        p_uid: user.id, p_lotes: [id],
+      });
+      if (actErr || !activado || activado.ok !== true) {
+        return json({ error: "db" }, 500);
+      }
+    }
     const { error } = await admin.from("banners_video")
-      .insert({ id: fin, created_by: user.id, ...c, segundos: Math.round(s * 10) / 10, sonido: b.sonido === true, bytes: total, estado: jefe ? "aprobado" : "pendiente" });
-    if (error) return json({ error: "db" }, 500);
-    if (!jefe) await Promise.all([borra(kv(id)), borra(kp(id))]);
-    return json({ ok: true, id: fin });
+      .insert({ id, created_by: user.id, ...c, segundos: Math.round(s * 10) / 10, sonido: b.sonido === true, bytes: total, estado: jefe ? "aprobado" : "pendiente" });
+    if (error) {
+      const { data: otra } = await admin.from("banners_video")
+        .select("id,created_by").eq("id", id).maybeSingle();
+      if (otra && (otra.created_by === user.id || jefe)) {
+        return json({ ok: true, id });
+      }
+      await admin.from("r2_uploads").update({ estado: "borrando" })
+        .in("key", [kv(id), kp(id)]);
+      if (await borraLote([kv(id), kp(id)])) {
+        await admin.from("r2_uploads").delete().in("key", [kv(id), kp(id)]);
+      }
+      return json({ error: "db" }, 500);
+    }
+    return json({ ok: true, id });
   }
   if (accion === "guardar") {
     const c = campos(b);
@@ -269,7 +400,11 @@ async function handle(req: Request): Promise<Response> {
     const { data, error } = await q.select("id");
     if (error) return json({ error: "db" }, 500);
     if (!data?.length) return json({ error: "missing" }, 404);
-    await Promise.all([borra(kv(id)), borra(kp(id))]);
+    await admin.from("r2_uploads").update({ estado: "borrando" })
+      .in("key", [kv(id), kp(id)]);
+    if (await borraLote([kv(id), kp(id)])) {
+      await admin.from("r2_uploads").delete().in("key", [kv(id), kp(id)]);
+    }
     return json({ ok: true });
   }
   return json({ error: "bad_request" }, 400);
