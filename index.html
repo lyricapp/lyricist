@@ -12018,6 +12018,7 @@ trackChange:["Cambiar pista","Change track","更换音轨","تغيير المق�
 trackRemove:["Retirar pista","Remove track","移除音轨","إزالة المقطع","Hapus trek","Retirer la piste","Ritira pista"],
 trackNone:["Aún no hay pista asociada. Compártela para que el grupo la escuche aquí, solo dentro de esta colaboración.", "No associated track yet. Share it so the group can listen here, only within this collaboration.", "尚无关联音轨。分享后成员可在此聆听，仅限本合作。", "لا يوجد مقطع مرتبط بعد. شاركه ليستمع إليه المشاركون هنا، داخل هذا التعاون فقط.", "Belum ada trek terkait. Bagikan agar grup bisa mendengarkannya di sini, hanya dalam kolaborasi ini.", "Aucune piste associée pour l'instant. Partage-la pour que le groupe l'écoute ici, uniquement dans cette collaboration.","Ancora nessuna pista associata. Condividila perché il gruppo la ascolti qui, solo dentro questa collaborazione."],
 trackPick:["Elige la pista de tu biblioteca","Choose the track from your library","从你的资料库选择音轨","اختر المقطع من مكتبتك","Pilih trek dari perpustakaanmu","Choisis la piste dans ta bibliothèque","Scegli la pista dalla tua libreria"],
+trackUp:["Compartiendo la pista…", "Sharing the track…", "正在分享音轨…", "جارٍ مشاركة المقطع…", "Membagikan trek…", "Partage de la piste…","Condivisione della pista…"],
 trackShared:["Pista compartida. Solo se puede escuchar dentro de esta colaboración.", "Track shared. It can only be played within this collaboration.", "音轨已分享，仅可在本合作内聆听。", "تمت مشاركة المقطع. لا يُسمع إلا داخل هذا التعاون.", "Trek dibagikan. Hanya bisa didengarkan dalam kolaborasi ini.", "Piste partagée. Elle ne s'écoute que dans cette collaboration.","Pista condivisa. Si può ascoltare solo dentro questa collaborazione."],
 trackDownload:["Descargar audio","Download audio","下载音频","تنزيل الصوت","Unduh audio","Télécharger l'audio","Scarica audio"],
 trackReplaceT:["Sustituir el audio","Replace the audio","替换音频","استبدال الصوت","Ganti audio","Remplacer l'audio","Sostituisci l’audio"],
@@ -12338,12 +12339,49 @@ async function pcShareTrack(collabId,libId){
   const l=(S.lib||[]).find(x=>x.id===libId);if(!l)throw new Error("pc_bad_track");
   const ab=await aget(libId);if(!ab)throw new Error("pc_bad_track");
   const blob=ab instanceof Blob?ab:new Blob([ab],{type:l.mime||"audio/mpeg"});
-  if(blob.size>52428800)throw new Error("pc_too_big");
-  const subidaTemp=await window.r2Beat.upload("library",UID+"/pc-tmp-"+collabId+"-nueva",blob);
-  const temp=subidaTemp.path;
+  if(!blob.size||blob.size>52428800)throw new Error("pc_too_big");
+  const mime=r2TipoBlob(blob,l.mime);
+  msgProg(pct("trackUp")+" 0%");
+  const play=await r2PlayCopy(blob).catch(()=>null);
+  const lote=crypto.randomUUID?crypto.randomUUID():uid4();
+  const d=await window.r2Beat.call({action:"pc-track-sign-put",collabId,lote,
+    name:String(l.name||"").slice(0,160),mime,size:blob.size,
+    sizePlay:play?play.size:0});
+  const total=blob.size+(play?play.size:0)||1;
+  let hechos=0;const fallidas=[];
+  const pinta=n=>msgProg(pct("trackUp")+" "+
+    Math.min(99,Math.round((hechos+n)/total*100))+"%");
   try{
-    await window.r2Beat.call({action:"pc-commit-track",collabId,tempPath:temp,name:String(l.name||"").slice(0,160),mime:String(blob.type||l.mime||"").slice(0,80),size:blob.size});
-  }catch(e){try{await window.r2Beat.remove("library",temp)}catch(x){}throw e}
+    if(!d.activado){
+      if(!d.url)throw new Error("r2");
+      pinta(0);
+      await r2PutXHR(d.url,null,blob,mime,pinta);
+      hechos+=blob.size;pinta(0);
+      if(play){
+        if(d.urlPlay){
+          try{await r2PutXHR(d.urlPlay,null,play,"audio/mpeg",pinta)}
+          catch(e){fallidas.push(1)}
+        }else fallidas.push(1);
+        hechos+=play.size;pinta(0);
+      }
+    }
+    msgProg(pct("trackUp")+" 99%");
+    let fin=null,ultimo=null;
+    for(let intento=0;intento<2&&!fin;intento++){
+      try{fin=await window.r2Beat.call({action:"pc-track-activate",collabId,lote,fallidas})}
+      catch(e){ultimo=e;
+        const code=String(e&&e.code||"");
+        if(["quota","too_big","bad_type","bad_path","forbidden","blocked",
+            "not_active","ocupada","expirada","not_found"].includes(code))break;
+        if(intento===0)await new Promise(r=>setTimeout(r,1200));}
+    }
+    if(!fin)throw ultimo||new Error("r2");
+    quotaClear();
+    return fin;
+  }catch(e){
+    try{await window.r2Beat.call({action:"pc-track-cancel",collabId,lote})}catch(x){}
+    throw e;
+  }
 }
 function pcSv(cid,txt){const e=document.querySelector('[data-pcsv="'+cid+'"]');if(e)e.textContent=txt}
 const PC={rows:[],inv:[],_pf:{},loaded:false,_p:null,_tm:{},_fl:{},_ot:{},_uid:null,_st:null,_gen:0,
