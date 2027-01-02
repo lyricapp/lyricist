@@ -609,13 +609,24 @@ async function subeDos(s,blob,blobBeat,desde,hasta,tipo,origen){
  for(let intento=0;intento<3;intento++){
   let rutas=[];
   try{
-   const d=await conLimite(r2Beat.call({action:"pc-escucha-sign-put",collabId:s.id,tipo:tipo||"mezcla",origen:origen||"",size:blob.size,sizeBeat:blobBeat?blobBeat.size:0,contentType:"audio/mpeg"}),25000);
-   if(!d||!d.url||!d.path||(blobBeat&&(!d.urlBeat||!d.pathBeat)))throw 0;
-   rutas=[d.path,d.pathBeat].filter(Boolean);
-   await subePut(s,d.url,d.urlRespaldo,blob,desde,blobBeat?mitad:hasta);
-   if(blobBeat)await subePut(s,d.urlBeat,d.urlBeatRespaldo,blobBeat,mitad,hasta);
+   const lote=crypto.randomUUID?crypto.randomUUID():null;
+   if(!lote)throw 0;
+   const piezas=[{tipo:"escucha",rol:"principal",sub:tipo||"mezcla",origen:origen||"",collabId:s.id,bytes:blob.size,contentType:"audio/mpeg"}];
+   if(blobBeat)piezas.push({tipo:"escucha",rol:"beat",sub:tipo||"mezcla",origen:origen||"",collabId:s.id,de:0,bytes:blobBeat.size,contentType:"audio/mpeg"});
+   const d=await conLimite(r2Beat.call({action:"sign-put-batch",lote,items:piezas}),25000);
+   const firmados=(d&&d.items||[]).slice().sort((a,b)=>a.i-b.i);
+   if(!firmados[0]||!firmados[0].url||!firmados[0].path||(blobBeat&&(!firmados[1]||!firmados[1].url||!firmados[1].path)))throw 0;
+   rutas=firmados.map(x=>x.path).filter(Boolean);
+   try{
+    await subePut(s,firmados[0].url,firmados[0].urlRespaldo,blob,desde,blobBeat?mitad:hasta);
+    if(blobBeat)await subePut(s,firmados[1].url,firmados[1].urlRespaldo,blobBeat,mitad,hasta);
+    await conLimite(r2Beat.call({action:"complete-batch",lote,fallidas:[]}),25000);
+   }catch(e){
+    try{await r2Beat.call({action:"cancel-batch",lote})}catch(_){}
+    throw e;
+   }
    ponProg(s.id,hasta,"gz");
-   return{path:d.path,pathBeat:blobBeat?d.pathBeat:null};
+   return{path:firmados[0].path,pathBeat:blobBeat?firmados[1].path:null};
   }catch(e){
    ultimo=e;
    if(rutas.length)await borraMezcla(rutas);

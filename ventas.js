@@ -103,9 +103,13 @@ async function adelanto(blob,desde){const AC=window.AudioContext||window.webkitA
   for(let k=0,p=44;k<n;k++,p+=4){v.setInt16(p,Math.max(-1,Math.min(1,A[k]))*32767,true);v.setInt16(p+2,Math.max(-1,Math.min(1,B[k]))*32767,true)}
   const m=await window.r2Beat.copy(new Blob([v],{type:"audio/wav"}),true);if(!m)throw new Error("adelanto");return m}
 let colg=null;
-window.vtaPublicar=async({blob,ext,campos:f,venta:v,status,mm,cov,di})=>{const R=window.r2Beat,full=`${UID}/v-${uu()}.${ext}`,pre=`${UID}/${uu()}.mp3`;let id="",a=0,b=0;
-  try{if(colg){const q=await cli().from("beats").delete().eq("id",colg.id);if(q.error)throw q.error;R.remove("published",colg.pre);R.remove("venta",colg.full);colg=null}di(t2("prep"));const m=await adelanto(blob,v.desde);di("");a=1;await R.put("venta",full,blob);const s=await R.call({action:"seal",area:"venta",path:full});if(s.dup)throw new Error("beat_ajeno");
-    b=1;await R.put("published",pre,m);await R.call({action:"seal",area:"published",path:pre});
+window.vtaPublicar=async({blob,ext,campos:f,venta:v,status,mm,cov,di})=>{const R=window.r2Beat;let id="",a=0,b=0,full="",pre="";
+  try{if(colg){const q=await cli().from("beats").delete().eq("id",colg.id);if(q.error)throw q.error;R.remove("published",colg.pre);R.remove("venta",colg.full);colg=null}di(t2("prep"));const m=await adelanto(blob,v.desde);di("");
+    const subida=await R.lote([
+      {tipo:"venta",rol:"full",blob},
+      {tipo:"preview",rol:"preview",blob:m}]);
+    full=subida.path(0);pre=subida.path(1);a=1;b=1;
+    if(subida.dup(0))throw new Error("beat_ajeno");
     if(window.parecidoBeat&&!await parecidoBeat(blob,pre,status==="published",di,m))throw new Error("revisa_antes");
     id=uid4();const r=await ponUna("beats",{id,user_id:UID,name:mm.name,handle:mm.handle,path:pre,...f,status:"draft",...(cov?{cover_path:cov}:{})});if(r.error){if(!r.error.duda)id="";throw r.error}
     await rpc("beat_a_la_venta",{p_beat:id,p_archivo:full,p_precio:v.precio,p_moneda:v.moneda,p_licencia:v.licencia,p_publicar:status==="published"});return id
@@ -176,7 +180,7 @@ async function abrir(id,vuelve){const O=ov("vtx",t2("compra"),10012);let c=null,
     B.querySelectorAll("[data-cp]").forEach(x=>x.onclick=()=>copia(x.dataset.cp,x.querySelector("b")||x.parentElement.querySelector("small")||x));
     B.querySelectorAll("[data-via]").forEach(x=>x.onclick=()=>{via0=x.dataset.via;B.querySelectorAll(".vtv").forEach(z=>{const o=z.contains(x);z.classList.toggle("on",o);z.querySelector("[role=radio]").setAttribute("aria-checked",o)})});
     const inp=B.querySelector(".vtup input");if(inp)inp.onchange=async()=>{const f=inp.files[0];inp.value="";if(!f)return;try{pr=await encoge(f);inp.previousElementSibling.innerHTML=icono("check")+t2("listoP");msgOk(t2("listoP"))}catch(e){msgErr(t2("malP"))}};
-    on("pagado",x=>{const nt=B.querySelector(".vtup+textarea").value.trim();if(!pr&&!nt){msgErr(t2("falta"));return}hace(x,async()=>{let p=null;if(pr){p=`${UID}/p-${uu()}.${pr.type==="application/pdf"?"pdf":"jpg"}`;await window.r2Beat.put("prueba",p,pr)}try{await rpc("compra_pagada",{p_compra:id,p_metodo:via0||c.cobros&&c.cobros[0]&&c.cobros[0].t||c.metodo||"otro",p_nota:nt,p_prueba:p})}catch(e){if(p)window.r2Beat.remove("prueba",p);throw e}})});
+    on("pagado",x=>{const nt=B.querySelector(".vtup+textarea").value.trim();if(!pr&&!nt){msgErr(t2("falta"));return}hace(x,async()=>{let p=null;if(pr){p=await window.r2Beat.put("prueba",UID+"/p-nueva",pr,{compraId:id})}try{await rpc("compra_pagada",{p_compra:id,p_metodo:via0||c.cobros&&c.cobros[0]&&c.cobros[0].t||c.metodo||"otro",p_nota:nt,p_prueba:p})}catch(e){if(p)window.r2Beat.remove("prueba",p);throw e}})});
     const r=q("recibido");if(r)doble(r,"recibidoS",()=>hace(r,()=>rpc("compra_recibido",{p_compra:id})));
     const k=q("cancela");if(k)doble(k,0,()=>hace(k,()=>rpc("compra_cancelar",{p_compra:id,p_nota:""})));
     ["no","reclama"].forEach(z=>{const b=q(z);if(b)doble(b,0,()=>hace(b,()=>rpc("compra_desacuerdo",{p_compra:id,p_nota:""})))});
