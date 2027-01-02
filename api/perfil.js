@@ -13,7 +13,13 @@ module.exports = async (req, res) => {
   const q = req.query || {}, h = uno(q.h).toLowerCase(), vale = /^[a-z0-9._-]{3,30}$/.test(h), c = /^[\w-]{1,64}$/.test(uno(q.c)) ? uno(q.c) : "";
   if (q.foto) {
     let m = null;
-    try { const p = vale && await lee(h, "user_id,photo"), s = p && c && await cancion(p.user_id, c, "cover"); m = p && (IMG.exec(s && s.cover || "") || IMG.exec(p.photo || "")); }
+    try { const p = vale && await lee(h, "user_id,photo,photo_path"), s = p && c && await cancion(p.user_id, c, "cover,cover_path"); m = p && (IMG.exec(s && s.cover || "") || IMG.exec(p.photo || ""));
+      const ruta = p && ((s && s.cover_path) || p.photo_path);
+      if (!m && ruta && /^foto\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp)$/.test(ruta)) {
+        const r = await fetch(SB + "/functions/v1/beats-r2", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json", Origin: "https://lyricist.es" }, body: JSON.stringify({ action: "img-sign-get-batch", paths: [ruta] }), signal: AbortSignal.timeout(4000) });
+        const d = r.ok && await r.json(), it = d && d.items && d.items[0];
+        if (it && it.estado === "ok" && it.url) { res.statusCode = 302; res.setHeader("Location", it.url); res.setHeader("Cache-Control", "public, max-age=600, s-maxage=600"); return res.end(); }
+      } }
     catch (e) { res.statusCode = 503; res.setHeader("Cache-Control", "no-store"); return res.end(); }
     if (!m) { res.statusCode = 302; res.setHeader("Location", WEB + "icon-512.PNG"); res.setHeader("Cache-Control", "public, s-maxage=600"); return res.end(); }
     res.statusCode = 200; res.setHeader("Content-Type", "image/" + m[1]); res.setHeader("Cache-Control", "public, max-age=600, s-maxage=600"); return res.end(Buffer.from(m[2], "base64"));

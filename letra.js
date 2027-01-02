@@ -60,7 +60,7 @@ if(GUEST)try{if(!localStorage.getItem("lyricist-guest"))histBorra("")}catch(e){}
 
 const ME={},memo=id=>ME[id]||(ME[id]=new Map());letra.memo=memo;
 window.autDe=(s,sh,tx)=>{const z=pcBase(s,sh),yo=pcYo(s);return z?autores(z.text,z.au,tx,yo,memo(sh.id)):s._b?tx.split("\n").map(l=>l.trim()?yo:"-").join(""):""};
-window.autCara=(s,q)=>{const mi=q===pcYo(s),p=mi?S.artist||{}:pcPor(s,q),nm=mi?tx1("tu"):pcNm(p),f=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.photo||"")?p.photo:"";
+window.autCara=(s,q)=>{const mi=q===pcYo(s),p=mi?S.artist||{}:pcPor(s,q),nm=mi?tx1("tu"):pcNm(p),f=window.imgOk&&imgOk(p.photo||"")?p.photo:"";
  return{mi,nm,k:q+"|"+nm+"|"+f.length+"|"+(p.name||""),col:pcColor(s,q),av:()=>avIn(f,p.name||p.handle||nm,ic("user"))}};
 window.autUI=()=>{const s=song(),g=$("#aut"),ta=$("#ta");if(!g||!ta||!s||!s._pc)return;
  const sh=sheet(),tx=ta.textContent,au=autDe(s,sh,tx);

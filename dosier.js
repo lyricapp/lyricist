@@ -47,7 +47,7 @@ let D=null,C=[],du="",blob=null,url="",vieja="",mal=0,tk=0,ocupa=0,hecho=0;
 const nuevo=()=>({activo:false,bio:"",foto:"",foto_w:0,foto_h:0,hitos:[],canciones:[],contacto:"",correo:"",tel:"",wa:false,idioma:li()});
 const caja=()=>document.getElementById("dsrz"),quita=()=>{if(url)URL.revokeObjectURL(url);url="";blob=null};
 const enlace=()=>{const h=String(S.artist.handle||"").replace(/^@/,"").toLowerCase();return h?"https://lyricist.es/dosier/"+encodeURIComponent(h):""};
-const verFoto=()=>url||(D.foto?window.lyricSB.storage.from("portadas").getPublicUrl(D.foto).data.publicUrl:"");
+const verFoto=()=>url||(D.foto?window.imgUrl("portadas/"+D.foto):"");
 const carga=async()=>{const u=cu(),n=++tk;mal=0;if(du!==u){D=null;quita();du=u}if(D){pinta();return}
  try{const [a,b]=await Promise.all([window.lyricSB.from("dosier").select(CAMPOS).eq("user_id",u).maybeSingle(),window.lyricSB.from("public_songs").select("song_id,title").eq("user_id",u).order("updated_at",{ascending:false}).limit(60)]);if(a.error||b.error)throw 0;if(n!==tk||u!==cu())return;
   C=b.data||[];D=Object.assign(nuevo(),a.data||{});D.canciones=D.canciones.filter(i=>C.some(c=>c.song_id===i));vieja=D.foto;hecho=a.data?1:0}catch(e){if(n!==tk)return;mal=1}pinta()};
@@ -83,6 +83,6 @@ Object.assign(A,{
  dosierv:()=>{open(enlace(),"_blank","noopener")},
  dosiere:()=>enlaceManda(enlace(),(S.artist.name||"Lyricist")+" · "+x("t")),
  dosierg:async()=>{if(ocupa||!D)return;const m=D.correo.trim(),t=D.tel.trim();if(m&&!/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/.test(m))return msgErr(x("em"));if(t&&!/^\+?[0-9 ().-]{6,23}$/.test(t))return msgErr(x("et"));
-  ocupa=1;pie();let sube="";try{if(blob){sube=await covUp(blob);D.foto=sube}const r=await window.lyricSB.rpc("dosier_pon",{p:D});if(r.error)throw r.error;D.numero=+r.data||0;if(vieja&&vieja!==D.foto)covRm(vieja);vieja=D.foto;if(blob)quita();hecho=1;msgOk(x("ok"))}catch(e){if(sube){covRm(sube);D.foto=vieja}msgErr(x("er"))}
+  ocupa=1;pie();let sube="";try{const fotoNueva=blob?D.foto:undefined;if(blob)D.foto=vieja;const r=await window.lyricSB.rpc("dosier_pon",{p:D});if(r.error)throw r.error;D.numero=+r.data||0;if(blob){const hechos=await window.imgSubeLote([{destino:"dosier",blob}]);sube=hechos[0].path;D.foto=sube}else if(vieja&&vieja!==D.foto)covRm(vieja);vieja=D.foto;if(blob)quita();hecho=1;msgOk(x("ok"))}catch(e){if(sube)covRm(sube);D.foto=vieja;msgErr(x("er"))}
   ocupa=0;if(caja()){pie();retrato()}}});
 })();

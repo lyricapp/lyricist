@@ -11,10 +11,13 @@ const R2_ENDPOINT = (Deno.env.get("R2_ENDPOINT") ?? "").replace(/\/$/, "");
 const R2_KEY = Deno.env.get("R2_ACCESS_KEY_ID") ?? "";
 const R2_SECRET = Deno.env.get("R2_SECRET_ACCESS_KEY") ?? "";
 const MAX_BYTES = 52428800;
-const AREAS = new Set(["library", "published", "collab", "venta", "prueba"]);
+const AREAS = new Set(["library", "published", "collab", "venta", "prueba", "foto"]);
 const MAX_PRUEBA = 6291456;
 const FOTO_RE = /^(cover-img|cov-[A-Za-z0-9_-]{1,120})$/;
 const MAX_FOTO = 10485760;
+const MAX_IMG = 2097152;
+const IMG_MIMES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const FOTO_PATH_RE = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp)$/;
 const MAX_LIB = 26214400;
 const PATH_RE = /^[0-9a-f-]{36}\/[A-Za-z0-9][A-Za-z0-9._-]{0,180}$/;
 const UUID_RE = /^[0-9a-f-]{36}$/;
@@ -294,8 +297,8 @@ async function reconcile(uid: string): Promise<boolean> {
     if (known.has(key) || obj.size <= 0) continue;
     if (obj.last && obj.last > cutoff) continue;
     const file = key.split("/")[2] ?? "";
-    if (key.startsWith("library/") &&
-      (file.startsWith("pc-") || /^[0-9a-f-]{36}\.[a-z0-9]+$/.test(file))) {
+    if (key.startsWith("foto/") || (key.startsWith("library/") &&
+      (file.startsWith("pc-") || /^[0-9a-f-]{36}\.[a-z0-9]+$/.test(file)))) {
       await r2Delete(key);
       continue;
     }
@@ -546,8 +549,35 @@ async function permisoEscucha(
   return null;
 }
 
+async function canReadFoto(uid: string | null, path: string): Promise<boolean> {
+  if (!FOTO_PATH_RE.test(path)) return false;
+  const owner = path.split("/")[0];
+  if (uid && uid === owner) return true;
+  const full = "foto/" + path;
+  const [prof, song] = await Promise.all([
+    admin.from("profiles").select("user_id,is_public,account_type")
+      .eq("photo_path", full).maybeSingle(),
+    admin.from("public_songs").select("user_id")
+      .eq("cover_path", full).maybeSingle(),
+  ]);
+  if (prof.error || song.error) return false;
+  let dueno = "";
+  if (prof.data && prof.data.is_public === true &&
+      prof.data.account_type !== "listener") dueno = prof.data.user_id;
+  if (!dueno && song.data) {
+    const { data: p2, error } = await admin.from("profiles")
+      .select("is_public,account_type").eq("user_id", song.data.user_id).maybeSingle();
+    if (!error && p2 && p2.is_public === true && p2.account_type !== "listener") {
+      dueno = song.data.user_id;
+    }
+  }
+  if (!dueno) return false;
+  return !(uid && (await blocked(dueno, uid)));
+}
+
 async function canRead(uid: string | null, area: string, path: string): Promise<boolean> {
   const base = path.endsWith(".play.mp3") ? path.slice(0, -9) : path;
+  if (area === "foto") return canReadFoto(uid, base);
   if (area === "library") {
     if (!uid) return false;
     if (base.split("/")[1]?.startsWith("pc-mezcla-")) {
@@ -651,6 +681,35 @@ Deno.serve(async (req) => {
   return r;
 });
 
+const IMG_DESTINOS = new Set([
+  "perfil", "portada", "beat", "dosier",
+  "evento-cartel", "evento-fondo", "evento-qr",
+]);
+
+async function imgDuenoEvento(uid: string, eventoId: string): Promise<boolean> {
+  const [ev, adm, ges] = await Promise.all([
+    admin.from("eventos").select("created_by").eq("id", eventoId).maybeSingle(),
+    admin.from("app_admins").select("user_id").eq("user_id", uid).limit(1),
+    admin.from("evento_gestores").select("user_id")
+      .eq("evento_id", eventoId).eq("user_id", uid).limit(1),
+  ]);
+  if (ev.error || adm.error || ges.error || !ev.data) return false;
+  return ev.data.created_by === uid || !!adm.data?.length || !!ges.data?.length;
+}
+
+async function imgBorraViejas(
+  viejas: { bucket: string; path: string }[],
+): Promise<number> {
+  let hechas = 0;
+  for (const v of viejas) {
+    try {
+      const { error } = await admin.storage.from(v.bucket).remove([v.path]);
+      if (!error) hechas++;
+    } catch { }
+  }
+  return hechas;
+}
+
 async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "method" }, 405);
@@ -731,6 +790,35 @@ async function handle(req: Request): Promise<Response> {
     return json({ ok: fallos === 0, borrados, enUso, fallos });
   }
 
+  if (action === "img-borrar-cola") {
+    const clave = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+    if (!clave || (req.headers.get("Authorization") ?? "") !== `Bearer ${clave}`) {
+      return json({ error: "unauthorized" }, 401);
+    }
+    const { data: filas, error } = await admin.rpc("img_borrados_reclamar", {
+      p_limite: 50,
+    });
+    if (error || !Array.isArray(filas)) return json({ error: "db" }, 502);
+    const token = filas.length ? String(filas[0].claim_token ?? "") : "";
+    const hechos: string[] = [], fallados: string[] = [];
+    for (const fila of filas) {
+      let ok = false;
+      try {
+        const r = await admin.storage.from(String(fila.bucket))
+          .remove([String(fila.path)]);
+        ok = !r.error;
+      } catch { ok = false; }
+      (ok ? hechos : fallados).push(String(fila.id));
+    }
+    if (token && hechos.length) {
+      await admin.rpc("img_borrados_hecho", { p_token: token, p_ids: hechos });
+    }
+    if (token && fallados.length) {
+      await admin.rpc("img_borrados_fallo", { p_token: token, p_ids: fallados });
+    }
+    return json({ ok: !fallados.length, borrados: hechos.length, fallos: fallados.length });
+  }
+
   const authHeader = req.headers.get("Authorization") ?? "";
   const userClient = createClient(
     Deno.env.get("SUPABASE_URL")!,
@@ -739,7 +827,9 @@ async function handle(req: Request): Promise<Response> {
   );
   const { data: { user } } = await userClient.auth.getUser();
   const uid = user?.id ?? "";
-  const anonRead = action === "sign-get" && (area === "published" || area === "collab");
+  const anonRead = (action === "sign-get" &&
+    (area === "published" || area === "collab" || area === "foto")) ||
+    action === "img-sign-get-batch";
   if (!uid && !anonRead) return json({ error: "unauthorized" }, 401);
 
   if (action === "cors") {
@@ -1220,6 +1310,249 @@ async function handle(req: Request): Promise<Response> {
     });
   }
 
+
+  if (action === "img-sign-get-batch") {
+    const pedidos = Array.isArray(body.paths) ? body.paths.slice(0, 60).map(String) : null;
+    if (!pedidos || !pedidos.length) return json({ error: "bad_path" }, 400);
+    const unicas = [...new Set(pedidos)];
+    const validas = unicas.filter((x) => x.startsWith("foto/") &&
+      FOTO_PATH_RE.test(x.slice(5)));
+    const permitidas = new Set<string>();
+    let falloDb = false;
+    const propias = validas.filter((x) => uid && x.slice(5).startsWith(uid + "/"));
+    propias.forEach((x) => permitidas.add(x));
+    const resto = validas.filter((x) => !permitidas.has(x));
+    if (resto.length) {
+      const [prof, song] = await Promise.all([
+        admin.from("profiles").select("user_id,photo_path,is_public,account_type")
+          .in("photo_path", resto),
+        admin.from("public_songs").select("user_id,cover_path")
+          .in("cover_path", resto),
+      ]);
+      if (prof.error || song.error) falloDb = true;
+      const duenos = new Map<string, string>();
+      for (const r of prof.data ?? []) {
+        if (r.is_public === true && r.account_type !== "listener") {
+          duenos.set(r.photo_path, r.user_id);
+        }
+      }
+      const songOwners = [...new Set((song.data ?? []).map((r) => r.user_id))];
+      if (songOwners.length) {
+        const { data: ps, error } = await admin.from("profiles")
+          .select("user_id,is_public,account_type").in("user_id", songOwners);
+        if (error) falloDb = true;
+        const pub = new Set((ps ?? [])
+          .filter((r) => r.is_public === true && r.account_type !== "listener")
+          .map((r) => r.user_id));
+        for (const r of song.data ?? []) {
+          if (pub.has(r.user_id) && !duenos.has(r.cover_path)) {
+            duenos.set(r.cover_path, r.user_id);
+          }
+        }
+      }
+      for (const [path, dueno] of duenos) {
+        if (uid && (await blocked(dueno, uid))) continue;
+        permitidas.add(path);
+      }
+    }
+    const items = await Promise.all(unicas.map(async (path) => {
+      if (!validas.includes(path) || !permitidas.has(path)) {
+        return { path, estado: falloDb && validas.includes(path) ? "error" : "no" };
+      }
+      const h = await head(path);
+      if (h.status === 404) return { path, estado: "no" };
+      if (h.status !== 200) return { path, estado: "error" };
+      return { path, estado: "ok", url: await presign("GET", path, TTL) };
+    }));
+    return json({ ok: true, items });
+  }
+
+  if (action === "img-sign-put-batch") {
+    const pedidos = Array.isArray(body.items) ? body.items : null;
+    if (!pedidos || pedidos.length < 1 || pedidos.length > 3) {
+      return json({ error: "bad_path" }, 400);
+    }
+    const lote = UUID_RE.test(String(body.lote ?? ""))
+      ? String(body.lote) : crypto.randomUUID();
+    const fotoItems: Record<string, unknown>[] = [];
+    const fotoIdx: number[] = [];
+    const salida: Record<string, unknown>[] = new Array(pedidos.length);
+    for (let i = 0; i < pedidos.length; i++) {
+      const it = (pedidos[i] ?? {}) as Record<string, unknown>;
+      const destino = String(it.destino ?? "");
+      const bytes = Number(it.bytes ?? 0);
+      const ctype = String(it.contentType ?? it.content_type ?? "")
+        .split(";")[0].slice(0, 80);
+      const ref = String(it.ref ?? "");
+      if (!IMG_DESTINOS.has(destino)) return json({ error: "bad_path" }, 400);
+      if (!IMG_MIMES.has(ctype)) return json({ error: "bad_type" }, 400);
+      if (!Number.isFinite(bytes) || bytes <= 0 || bytes > MAX_IMG) {
+        return json({ error: "too_big" }, 413);
+      }
+      if (destino === "perfil" || destino === "portada") {
+        const dest = destino === "perfil" ? "perfil"
+          : "portada:" + String(it.songId ?? ref);
+        if (destino === "portada" &&
+            !/^portada:[A-Za-z0-9_-]{1,64}$/.test(dest)) {
+          return json({ error: "bad_path" }, 400);
+        }
+        fotoIdx.push(i);
+        fotoItems.push({
+          tipo: "foto", rol: "principal", destino: dest,
+          bytes, content_type: ctype,
+        });
+        continue;
+      }
+      const ext = ctype === "image/png" ? "png"
+        : ctype === "image/webp" ? "webp" : "jpg";
+      let bucket = "portadas", path = "";
+      if (destino === "beat" || destino === "dosier") {
+        if (destino === "beat" && ref) {
+          if (!UUID_RE.test(ref)) return json({ error: "bad_path" }, 400);
+          const { data, error } = await admin.from("beats")
+            .select("id").eq("id", ref).eq("user_id", uid).maybeSingle();
+          if (error) return json({ error: "db" }, 502);
+          if (!data) return json({ error: "forbidden" }, 403);
+        }
+        path = `${uid}/${crypto.randomUUID()}.${ext}`;
+      } else {
+        bucket = "eventos";
+        if (!UUID_RE.test(ref)) return json({ error: "bad_path" }, 400);
+        if (!(await imgDuenoEvento(uid, ref))) {
+          return json({ error: "forbidden" }, 403);
+        }
+        path = `${ref}/${crypto.randomUUID()}.${ext}`;
+      }
+      const { data, error } = await admin.storage.from(bucket)
+        .createSignedUploadUrl(path);
+      if (error || !data) return json({ error: "storage" }, 502);
+      salida[i] = {
+        i, destino, bucket, path,
+        token: data.token, signedUrl: data.signedUrl,
+      };
+    }
+    if (fotoItems.length) {
+      const reserva = await reservarLote(uid, lote, fotoItems);
+      if (reserva.fallo) return reserva.fallo;
+      const firmados = await firmarItems(
+        (reserva.data!.items ?? []) as LoteItem[]);
+      firmados.forEach((f, j) => {
+        salida[fotoIdx[j]] = {
+          i: fotoIdx[j], destino: pedidos[fotoIdx[j]].destino,
+          bucket: "foto", path: "foto/" + String(f.path),
+          url: f.url ?? null, estado: f.estado,
+        };
+      });
+      return json({
+        ok: true, lote,
+        activado: reserva.data!.activado === true, items: salida,
+      });
+    }
+    return json({ ok: true, lote: null, items: salida });
+  }
+
+  if (action === "img-activate") {
+    const pedidos = Array.isArray(body.items) ? body.items : null;
+    if (!pedidos || pedidos.length < 1 || pedidos.length > 3) {
+      return json({ error: "bad_path" }, 400);
+    }
+    const lote = String(body.lote ?? "");
+    const foto = pedidos.some((x) =>
+      ["perfil", "portada"].includes(String(x?.destino ?? "")));
+    const storageItems: Record<string, unknown>[] = [];
+    for (const bruto of pedidos) {
+      const it = (bruto ?? {}) as Record<string, unknown>;
+      const destino = String(it.destino ?? "");
+      if (!IMG_DESTINOS.has(destino)) return json({ error: "bad_path" }, 400);
+      if (destino === "perfil" || destino === "portada") continue;
+      const bucket = destino.startsWith("evento-") ? "eventos" : "portadas";
+      const path = String(it.path ?? "");
+      const ref = String(it.ref ?? "");
+      const okPath = bucket === "eventos"
+        ? UUID_RE.test(ref) && path.startsWith(ref + "/") &&
+          FOTO_PATH_RE.test(path)
+        : path.startsWith(uid + "/") && FOTO_PATH_RE.test(path);
+      if (!okPath) return json({ error: "bad_path" }, 400);
+      let info: { size?: number; contentType?: string } | null = null;
+      try {
+        const r = await admin.storage.from(bucket).info(path);
+        if (!r.error && r.data) info = r.data as typeof info;
+      } catch { }
+      if (!info) {
+        const folder = path.split("/")[0], name = path.split("/")[1];
+        const { data, error } = await admin.storage.from(bucket)
+          .list(folder, { limit: 100, search: name });
+        const found = (data ?? []).find((x) => x.name === name);
+        if (error || !found) return json({ error: "not_found" }, 404);
+        info = {
+          size: Number(found.metadata?.size ?? 0),
+          contentType: String(found.metadata?.mimetype ?? ""),
+        };
+      }
+      if (!info.size || info.size > MAX_IMG) {
+        return json({ error: "too_big" }, 413);
+      }
+      if (info.contentType && !IMG_MIMES.has(info.contentType.split(";")[0])) {
+        return json({ error: "bad_type" }, 400);
+      }
+      storageItems.push({ destino, path, ref });
+    }
+    let viejasR2: string[] = [];
+    if (foto) {
+      if (!UUID_RE.test(lote)) return json({ error: "bad_path" }, 400);
+      const { data: filas, error } = await admin.from("r2_uploads")
+        .select("key,bytes,estado").eq("lote", lote).eq("user_id", uid)
+        .eq("tipo", "foto").in("estado", ["reservada", "activa"]);
+      if (error) return json({ error: "db" }, 502);
+      if (!filas?.length) return json({ error: "not_found" }, 404);
+      for (const fila of filas) {
+        if (fila.estado !== "reservada") continue;
+        const h = await head(fila.key);
+        if (h.status === 404) return json({ error: "not_found" }, 404);
+        if (h.status !== 200 || h.size !== Number(fila.bytes)) {
+          return json({ error: "storage" }, 502);
+        }
+      }
+      const { data, error: rpcErr } = await admin.rpc("activar_foto", {
+        p_uid: uid, p_lote: lote,
+      });
+      if (rpcErr || !data) return json({ error: "db" }, 502);
+      viejasR2 = Array.isArray(data.viejas) ? data.viejas.map(String) : [];
+      if (viejasR2.length) await borrarClaves(uid, viejasR2);
+      if (data.ok !== true) return loteFallo(String(data.error ?? "db"));
+    }
+    let viejas: { bucket: string; path: string }[] = [];
+    if (storageItems.length) {
+      const { data, error } = await admin.rpc("activar_img", {
+        p_uid: uid, p_items: storageItems,
+      });
+      if (error || !data) return json({ error: "db" }, 502);
+      if (data.ok !== true) return loteFallo(String(data.error ?? "db"));
+      viejas = Array.isArray(data.viejas) ? data.viejas : [];
+      if (viejas.length) await imgBorraViejas(viejas);
+    }
+    return json({ ok: true, viejas: viejas.length + viejasR2.length });
+  }
+
+  if (action === "img-limpiar") {
+    const destino = String(body.destino ?? "");
+    const dest = destino === "perfil" ? "perfil"
+      : destino === "portada" ? "portada:" + String(body.songId ?? body.ref ?? "")
+      : "";
+    if (!dest || (dest !== "perfil" &&
+        !/^portada:[A-Za-z0-9_-]{1,64}$/.test(dest))) {
+      return json({ error: "bad_path" }, 400);
+    }
+    const { data, error } = await admin.rpc("limpiar_foto", {
+      p_uid: uid, p_destino: dest,
+    });
+    if (error || !data) return json({ error: "db" }, 502);
+    if (data.ok !== true) return loteFallo(String(data.error ?? "db"));
+    const claves = Array.isArray(data.claves) ? data.claves.map(String) : [];
+    if (claves.length) await borrarClaves(uid, claves);
+    return json({ ok: true, borradas: claves.length });
+  }
+
   if (action === "sign-put-batch") {
     const lote = String(body.lote ?? "");
     const pedidos = Array.isArray(body.items) ? body.items : null;
@@ -1249,6 +1582,7 @@ async function handle(req: Request): Promise<Response> {
         item.collab_id = String(it.collabId);
       }
       if (it.sub != null) item.sub = String(it.sub);
+      if (it.destino != null) item.destino = String(it.destino);
       if (it.de != null) item.de = Number(it.de);
       if (tipo === "escucha") {
         const collabId = String(it.collabId ?? "");
@@ -1283,6 +1617,10 @@ async function handle(req: Request): Promise<Response> {
           if (bloq === "error") return json({ error: "db" }, 502);
           if (bloq === "si") return json({ error: "blocked" }, 403);
         }
+      }
+      if (tipo === "foto") {
+        if (!IMG_MIMES.has(contentType)) return json({ error: "bad_type" }, 400);
+        if (bytes > 1048576) return json({ error: "too_big" }, 413);
       }
       if (tipo === "cancion" && rol === "principal") {
         const { data, error } = await userClient.rpc("puede_subir_cancion");
@@ -1485,6 +1823,17 @@ async function handle(req: Request): Promise<Response> {
 
   if (action === "delete") {
     if (!path.startsWith(uid + "/")) return json({ error: "forbidden" }, 403);
+    if (area === "foto") {
+      const full = "foto/" + path;
+      const [prof, song] = await Promise.all([
+        admin.from("profiles").select("user_id").eq("photo_path", full).limit(1),
+        admin.from("public_songs").select("user_id").eq("cover_path", full).limit(1),
+      ]);
+      if (prof.error || song.error) return json({ error: "db" }, 502);
+      if (prof.data?.length || song.data?.length) {
+        return json({ error: "in_use" }, 409);
+      }
+    }
     const base = path.endsWith(".play.mp3") ? path.slice(0, -9) : path;
     if (area === "library") {
       const usoDel = await pcEnUso(base);

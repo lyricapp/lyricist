@@ -2585,7 +2585,7 @@ function quotaClear(sube){_quotaShown=false;_quotaAt=0;if(sube)try{window.espSub
 const quotaBlocked=()=>_quotaAt&&Date.now()-_quotaAt<300000;
 window.lyricQuota={is:quotaErr,isStorage:storageQuotaErr,hit:quotaHit,clear:quotaClear};
 async function r2Call(body){
-  const pubRead=!!body&&body.action==="sign-get"&&(body.area==="published"||body.area==="collab");
+  const pubRead=!!body&&((body.action==="sign-get"&&(body.area==="published"||body.area==="collab"||body.area==="foto"))||body.action==="img-sign-get-batch");
   const sb=pubRead?((window.lyricSB&&window.lyricSB.functions)?window.lyricSB:audSB()):audSB();
   if(!sb||!sb.functions)throw new Error("r2");
   const r=await sb.functions.invoke("beats-r2",{body});
@@ -2788,7 +2788,7 @@ async function audSube(k,b){
   if(r2Key(k))return r2UploadBeat("library",audPath(k),b);
   const r=await audSB().storage.from("audios").upload(audPath(k),b,{contentType:b.type||"application/octet-stream",upsert:true,cacheControl:"604800"});if(r&&r.error)throw r.error;quotaClear();
 }
-window.r2Beat={put:r2Put,getUrl:r2GetUrl,download:r2Download,downloadLogica:r2DownloadLogica,remove:r2Remove,removeLogica:r2RemoveLogica,upload:r2UploadBeat,lote:r2Lote,call:r2Call,copy:r2PlayCopy};
+window.r2Beat={put:r2Put,putXHR:r2PutXHR,getUrl:r2GetUrl,download:r2Download,downloadLogica:r2DownloadLogica,remove:r2Remove,removeLogica:r2RemoveLogica,upload:r2UploadBeat,lote:r2Lote,call:r2Call,copy:r2PlayCopy};
 let _audUpQ=Promise.resolve(),_audUpN=0,_audUpShown=false,_audUpT=null;
 function audCloudUp(k,v,force,quiet){
   const sb=audSB();if(!sb||k==="snaps")return;
@@ -5326,7 +5326,25 @@ let rgLast=-1,rgT=0;
 function rgLoop(){}
 function avStyle(){const m=moodOf();return m?` style="--rc:${m[1]}"`:""}
 const iniOf=n=>{const s2=String(n||"").trim().replace(/^@/,"");if(!s2)return"";const w=s2.split(/\s+/).filter(Boolean);return esc(((w[0]||"")[0]||"").toUpperCase()+((w[1]||"")[0]||"").toUpperCase())};
-const avImg=(ph,alt)=>ph?`<img class="avimg" src="${ph}" alt="${esc(alt||"")}" ${/^(data|blob):/.test(ph)?'decoding="sync"':'loading="lazy"'} onerror="this.remove()">`:"";
+const IMG_RE=/^foto\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp)$/,IMG_DATA=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/,IMG_BARE=/^[0-9a-f-]{36}\/[A-Za-z0-9_-]{8,64}\.(jpg|png|webp)$/;
+const imgCache=new Map(),imgPend=new Set();let imgTm=0;
+const imgOk=v=>!!v&&(IMG_DATA.test(v)||IMG_RE.test(v)||IMG_BARE.test(v)||/^https:\/\//.test(v)||/^(blob:|portadas\/|eventos\/)/.test(v));
+function imgPinta(){try{document.querySelectorAll("[data-img]").forEach(el=>{const u=imgCache.get(el.dataset.img);if(!u)return;if(el.tagName==="IMG"){if(el.getAttribute("src")!==u)el.src=u}else el.style.backgroundImage='url("'+u+'")'})}catch(e){}}
+function imgPide(){clearTimeout(imgTm);imgTm=setTimeout(async()=>{const paths=[...imgPend].filter(x=>!imgCache.has(x));imgPend.clear();if(!paths.length||!window.r2Beat)return;for(let i=0;i<paths.length;i+=60){try{const d=await window.r2Beat.call({action:"img-sign-get-batch",paths:paths.slice(i,i+60)});(d.items||[]).forEach(x=>{if(x.estado==="ok"&&x.url)imgCache.set(x.path,x.url)})}catch(e){}}imgPinta()},40)}
+const imgUrl=v=>{if(!v)return"";if(IMG_DATA.test(v)||/^https:\/\//.test(v)||String(v).startsWith("blob:"))return v;if(IMG_RE.test(v)){const u=imgCache.get(v);if(u)return u;imgPend.add(v);imgPide();return""}const m=String(v).match(/^(portadas|eventos)\/(.+)$/);if(m)return(window.SB_URL||"")+"/storage/v1/object/public/"+m[1]+"/"+m[2];if(IMG_BARE.test(v))return(window.SB_URL||"")+"/storage/v1/object/public/portadas/"+v;return""};
+const imgDe=(path,legacy)=>imgOk(path)?path:(imgOk(legacy)?legacy:"");
+const imgBg=v=>{const u=imgUrl(v);return u?' style="background-image:url('+u+')"':(IMG_RE.test(v||"")?' data-img="'+v+'"':"")};
+async function imgSubeLote(items){
+  const lote=crypto.randomUUID?crypto.randomUUID():uid4();
+  const d=await window.r2Beat.call({action:"img-sign-put-batch",lote,items:items.map(x=>({destino:x.destino,bytes:x.blob.size,contentType:x.blob.type,ref:x.ref||"",songId:x.songId||""}))});
+  if(!d.activado){for(let i=0;i<items.length;i++){const f=d.items[i],x=items[i];
+    if(f.bucket==="foto"){await window.r2Beat.putXHR(f.url,null,x.blob,x.blob.type)}
+    else{const r=await cli().storage.from(f.bucket).uploadToSignedUrl(f.path,f.token,x.blob,{contentType:x.blob.type,cacheControl:"31536000"});if(r.error)throw r.error}}}
+  await window.r2Beat.call({action:"img-activate",lote:d.lote,items:items.map((x,i)=>({destino:x.destino,path:d.items[i].path,ref:x.ref||""}))});
+  return d.items;
+}
+window.imgUrl=imgUrl;window.imgOk=imgOk;window.imgDe=imgDe;window.imgBg=imgBg;window.imgSubeLote=imgSubeLote;
+const avImg=(ph,alt)=>{if(!imgOk(ph))return"";const u=imgUrl(ph);return `<img class="avimg"${u?` src="${u}"`:""}${IMG_RE.test(ph)?` data-img="${ph}"`:""} alt="${esc(alt||"")}" ${/^(data|blob):/.test(ph)?'decoding="sync"':'loading="lazy"'} onerror="this.remove()">`};
 const avIn=(ph,name,icon)=>{const ini=iniOf(name);return `${ini?`<span class="avin" aria-hidden="true">${ini}</span>`:(icon||"")}${avImg(ph,name)}`};
 const myAvIn=()=>avIn((S.artist||{}).photo,(S.artist||{}).name||"",ic("user"));
 function moodModal(m){
@@ -7528,14 +7546,61 @@ const lyrText=s=>(s.sheets||[]).filter(x=>(x.type||"lyric")!=="score"&&x.text&&x
 const beatOf=s=>S.lib.find(x=>x.id===(s.beats||[]).find(Boolean));
 const songLinks=v=>[...new Set(String(v||"").split(/\s*\n\s*/).map(safeUrl).filter(u=>u&&u.length<=300))].slice(0,12);window.songLinks=songLinks;
 const musicOf=a=>String(a.music||"").split(/\s*\n\s*/).map(safeUrl).filter(Boolean).slice(0,12);
+
+const imgEst=()=>{try{return JSON.parse(localStorage.getItem("lyricist-img:"+UID)||"{}")}catch(e){return{}}};
+const imgEstPon=o=>{try{localStorage.setItem("lyricist-img:"+UID,JSON.stringify(o))}catch(e){}};
+async function imgFotoSync(P0){
+  const est=imgEst();est.portadas=est.portadas||{};
+  const tareas=[],limpias=[];
+  const ph=P0.prof._img;
+  if(ph.h&&(!est.perfil||est.perfil.h!==ph.h))tareas.push({destino:"perfil",data:ph.data,h:ph.h});
+  if(!ph.h&&est.perfil&&est.perfil.path)limpias.push({destino:"perfil"});
+  const vivas=new Set();
+  for(const x of P0.songs){vivas.add(x.song_id);const im=x._img,prev=est.portadas[x.song_id];
+    if(im.h&&(!prev||prev.h!==im.h))tareas.push({destino:"portada",songId:x.song_id,data:im.data,h:im.h});
+    if(!im.h&&prev&&prev.path)limpias.push({destino:"portada",songId:x.song_id})}
+  for(const id of Object.keys(est.portadas))if(!vivas.has(id)&&est.portadas[id].path)limpias.push({destino:"portada",songId:id});
+  for(const l of limpias){
+    await window.r2Beat.call({action:"img-limpiar",destino:l.destino,songId:l.songId||""});
+    if(l.destino==="perfil")delete est.perfil;else delete est.portadas[l.songId];
+    imgEstPon(est);
+  }
+  for(let i=0;i<tareas.length;i+=3){
+    const tanda=tareas.slice(i,i+3);
+    try{
+      const items=[];
+      for(const x of tanda)items.push({destino:x.destino,songId:x.songId,blob:await(await fetch(x.data)).blob()});
+      const hechos=await imgSubeLote(items);
+      tanda.forEach((x,j)=>{
+        const reg={h:x.h,path:hechos[j].path};
+        if(x.destino==="perfil")est.perfil=reg;else est.portadas[x.songId]=reg;
+      });
+      imgEstPon(est);
+    }catch(e){
+      const code=String(e&&e.code||e&&e.message||"");
+      if(code!=="quota"&&code!=="too_big")throw e;
+      for(const x of tanda){
+        if(x.destino==="perfil"){
+          const r=await cli().from("profiles").update({photo:x.data}).eq("user_id",UID);
+          if(r.error)throw r.error;est.perfil={h:x.h,path:"",legacy:1};
+        }else{
+          const r=await cli().from("public_songs").update({cover:x.data}).eq("user_id",UID).eq("song_id",x.songId);
+          if(r.error)throw r.error;est.portadas[x.songId]={h:x.h,path:"",legacy:1};
+        }
+      }
+      imgEstPon(est);
+    }
+  }
+}
 async function payload(){
-  const a=S.artist||{};
-  const prof={user_id:UID,handle:slug(a.handle),name:String(a.name||"").trim().slice(0,60),tagline:String(a.tagline||"").trim().slice(0,140),genre:String(a.genre||"").trim().slice(0,40),photo:a.photo?await smallImg(a.photo,320,.82):null,links:linksOf(a),music:musicOf(a),mood:(a.mood&&typeof MOODS!=="undefined"&&MOODS.some(m=>m[0]===a.mood))?a.mood:null,is_public:!!a.pub,trophies:pubTrPayload(),open_collab:!!a.opencol,writing:String(a.writing||"").trim().slice(0,80)||null,influences:String(a.infl||"").split(",").map(x=>x.trim().slice(0,40)).filter(Boolean).slice(0,4),roles:rolPub(),city:String(a.city||"").trim().slice(0,60)||null,wlang:String(a.wlang||"").trim().slice(0,40)||null,near_ok:!!a.nearok,mentor_ok:!!a.mentor,mentor_note:String(a.mnote||"").trim().slice(0,140)||null};
+  const a=S.artist||{},est=imgEst(),fotoData=a.photo?await smallImg(a.photo,320,.82):null,fotoH=fotoData?hash(fotoData):"",fotoPrev=est.perfil&&est.perfil.h===fotoH?est.perfil:null;
+  const prof={_img:{h:fotoH,data:fotoData,path:fotoPrev?fotoPrev.path||"":""},user_id:UID,handle:slug(a.handle),name:String(a.name||"").trim().slice(0,60),tagline:String(a.tagline||"").trim().slice(0,140),genre:String(a.genre||"").trim().slice(0,40),photo:fotoPrev&&fotoPrev.legacy?fotoData:null,links:linksOf(a),music:musicOf(a),mood:(a.mood&&typeof MOODS!=="undefined"&&MOODS.some(m=>m[0]===a.mood))?a.mood:null,is_public:!!a.pub,trophies:pubTrPayload(),open_collab:!!a.opencol,writing:String(a.writing||"").trim().slice(0,80)||null,influences:String(a.infl||"").split(",").map(x=>x.trim().slice(0,40)).filter(Boolean).slice(0,4),roles:rolPub(),city:String(a.city||"").trim().slice(0,60)||null,wlang:String(a.wlang||"").trim().slice(0,40)||null,near_ok:!!a.nearok,mentor_ok:!!a.mentor,mentor_note:String(a.mnote||"").trim().slice(0,140)||null};
   let songs=[];
   if(LST()){prof.open_collab=false;prof.mentor_ok=false;prof.mentor_note=null;prof.writing=null;prof.music=[]}
   if(a.pub&&!LST())songs=await Promise.all(S.songs.filter(x=>x.pub&&isRel(x)).map(async s=>{
     const l=beatOf(s),b=l&&l.bpm?Math.round(+l.bpm):null;if(s.cover&&!CVG.url(s))await CVG.nube();
-    return {user_id:UID,song_id:String(s.id),title:String(s.title||"").slice(0,120),lyrics:lyrText(s).slice(0,20000),genre:String((s.info||{}).genre||"").slice(0,40),cover:s.cover?await covPub(s):null,bpm:b&&b>=20&&b<=400?b:null,music_key:String((l&&l.key)||(s.info||{}).key||"").slice(0,12)||null,link:songLinks(a["pl_"+s.id])[0]||null,links:songLinks(a["pl_"+s.id]),dedicated_to:(()=>{const d=slug(a["dd_"+s.id]||"");return okH(d)&&d!==slug(a.handle)?d:null})()};
+    const covData=s.cover?await covPub(s):null,covH=covData?hash(covData):"",covPrev=(est.portadas||{})[String(s.id)]&&est.portadas[String(s.id)].h===covH?est.portadas[String(s.id)]:null;
+    return {_img:{h:covH,data:covData,path:covPrev?covPrev.path||"":""},user_id:UID,song_id:String(s.id),title:String(s.title||"").slice(0,120),lyrics:lyrText(s).slice(0,20000),genre:String((s.info||{}).genre||"").slice(0,40),cover:covPrev&&covPrev.legacy?covData:null,cover_path:covPrev?covPrev.path||null:null,bpm:b&&b>=20&&b<=400?b:null,music_key:String((l&&l.key)||(s.info||{}).key||"").slice(0,12)||null,link:songLinks(a["pl_"+s.id])[0]||null,links:songLinks(a["pl_"+s.id]),dedicated_to:(()=>{const d=slug(a["dd_"+s.id]||"");return okH(d)&&d!==slug(a.handle)?d:null})()};
   }));
   return {prof,songs};
 }
@@ -7554,7 +7619,7 @@ window.pvNeed=()=>pvx("need");
 window.pvStop=()=>{if(pvOn())return false;toast(pvx("need"));return true};
 const pvWn=()=>LST()?["Se ocultará al momento y no podrás volver a publicarlo hasta dentro de 7 días. Podrás seguir abriendo perfiles y siguiendo a artistas.","It will be hidden right away and you won’t be able to make it public again for 7 days. You can still open profiles and follow artists.","主页会立即隐藏，7 天内无法再次公开。你仍可打开主页并关注艺术家。","سيُخفى فورًا ولن تتمكن من نشره مجددًا قبل 7 أيام. ستظل قادرًا على فتح الملفات ومتابعة الفنانين.","Profil langsung disembunyikan dan baru bisa dipublikasikan lagi setelah 7 hari. Kamu tetap bisa membuka profil dan mengikuti artis.","Il sera masqué tout de suite et tu ne pourras pas le republier avant 7 jours. Tu pourras toujours ouvrir des profils et suivre des artistes.","Si nasconderà subito e non potrai ripubblicarlo per 7 giorni. Potrai continuare ad aprire profili e a seguire artisti."][(S.lang|0)>=0&&(S.lang|0)<7?S.lang|0:0]:pvx("warn");
 const pvTog=()=>S.artist.pub?(V.cf==="pubpriv"?`<p class="mut">${pvWn()}</p><div class="row"><button class="pill dgr" data-a="pubpriv">${pvx("ask")}</button></div>`:""):(setTimeout(pvLoad,0),`<p class="mut pvwt"${pvEnd()?"":" hidden"}>${E(pvMsg())}</p>`);
-const PCOL="song_id,title,lyrics,genre,cover,bpm,music_key,link,links,dedicated_to";
+const PCOL="song_id,title,lyrics,genre,cover,cover_path,bpm,music_key,link,links,dedicated_to";
 let PYA=null,PFA=0;const OCUS=new Set(),PARE=new Set();
 window.lyricPubOtro=()=>{PYA=null;if(S.artist&&(S.artist.pub||hget()!=null))lyricPubQ()};
 async function publish(show){
@@ -7603,7 +7668,7 @@ async function publish(show){
         P0=P1;hv=hv1;
       }
     }
-    const upP=x=>c.from("profiles").upsert(Object.assign({},x,{updated_at:new Date().toISOString()}),{onConflict:"user_id"});
+    const upP=x=>{const{_img,...z}=x;return c.from("profiles").upsert(Object.assign({},z,{updated_at:new Date().toISOString()}),{onConflict:"user_id"})};
     let r1=await upP(P0.prof);if(r1.error&&(r1.error.code==="PGRST204"||r1.error.code==="42703")){const {roles,...z}=P0.prof;r1=await upP(z)}
     if(r1.error){if(/espera_perfil/.test(r1.error.message||"")){a.pub=false;save();pbusy=false;pagain=false;await pvLoad(1);render();setSt("");toast(pvMsg()||px("fail"));return}if(r1.error.code==="23505"){HDC.set(P0.prof.handle,false);if(HDE.prev){a.handle=HDE.prev;HDE.prev="";save();render()}hdDraw();setSt(px("taken"),true);pbusy=false;return}throw r1.error}
     if(!LST()){
@@ -7613,13 +7678,14 @@ async function publish(show){
       nue=rows.filter(s=>!ya.has(s.song_id)).map(s=>s.song_id);antes=ya.size;
       PYA=null;
       if(fuera.length){const r3=await c.from("public_songs").delete().eq("user_id",UID).in("song_id",fuera);if(r3.error)throw r3.error;fuera.forEach(k=>ya.delete(k))}
-      if(rows.length){const up=x=>c.from("public_songs").upsert(x.map(s=>Object.assign({},s,{updated_at:new Date().toISOString()})),{onConflict:"user_id,song_id"});
+      if(rows.length){const up=x=>c.from("public_songs").upsert(x.map(s=>{const{_img,cover_path,...z}=s;return Object.assign({},z,{updated_at:new Date().toISOString()})}),{onConflict:"user_id,song_id"});
         const r2=await up(rows);
         if(r2.error){if(rows.length<2||!/^(P0001|23514|42501|22)/.test(r2.error.code||""))throw r2.error;
           let mal=null;for(const x of rows){const r=await up([x]);if(r.error)mal=mal||r.error}if(mal)throw mal}
         rows.forEach(x=>ya.set(x.song_id,x))}
       PYA={u:UID,t:Date.now(),m:ya};
     }
+    if(a.pub&&!LST())await imgFotoSync(P0);
     if(!pagain){OCU=0;OCUS.clear()}PFA=0;HDE.prev="";hset(hv);try{window.pushPubDiff&&pushPubDiff(P0,nue,antes>0||!!(lastPayload&&lastPayload.prof.is_public))}catch(e){}lastPayload=P0;setSt(a.pub?px("saved"):"",show);
   }catch(e){if(OCU){setSt(nOcu(),OCU===1);OCU=2}else{const w=window.stkErr&&stkErr(e);setSt(w||px("fail"),show||!!w&&w!==PST)}
     clearTimeout(ptm);ptm=setTimeout(()=>publish(false),/sin_sincronizar/.test(e&&e.message)&&!PFA?3000:Math.min(6e5,15000*Math.pow(2,PFA)));PFA++}
@@ -7930,7 +7996,7 @@ async function fotosPon(l,poda){
   try{c=await caches.open(K);const r=await c.match(U);if(r)m=await r.json()||{}}catch(e){}
   if(!poda)Object.assign(n,m);
   const de=x=>hay(m,x.user_id)?m[x.user_id]:null,falta=[...new Set(l.filter(x=>{const z=de(x);return !z||z.u!==x.updated_at}).map(x=>x.user_id))],g=new Map(),T=[];
-  for(let i=0;i<falta.length;i+=30)T.push(cli().from("profiles").select("user_id,photo").eq("is_public",true).in("user_id",falta.slice(i,i+30)).then(r=>{if(!r.error)(r.data||[]).forEach(z=>g.set(z.user_id,z.photo||""))},()=>{}));
+  for(let i=0;i<falta.length;i+=30)T.push(cli().from("profiles").select("user_id,photo,photo_path").eq("is_public",true).in("user_id",falta.slice(i,i+30)).then(r=>{if(!r.error)(r.data||[]).forEach(z=>g.set(z.user_id,imgDe(z.photo_path,z.photo)))},()=>{}));
   await Promise.all(T);
   l.forEach(x=>{const z=de(x);if(g.has(x.user_id))n[x.user_id]={u:x.updated_at,p:g.get(x.user_id)};else if(z)n[x.user_id]=z;x.photo=(n[x.user_id]||{}).p||""});
   if(c&&(g.size||Object.keys(m).length!==Object.keys(n).length))await c.put(U,new Response(JSON.stringify(n),{headers:{"content-type":"application/json"}})).catch(()=>{});
@@ -7949,10 +8015,10 @@ async function expTrae(){
   }catch(e){}
   await fo;EXC.list=L;EXC.t=Date.now();return L;
 }
-const okPh=v=>v&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
-const chip=x=>`<button class="exch" data-h="${E(x.handle)}"><i>${avIn(okPh(x.photo)?x.photo:"",x.name||x.handle,icn("user"))}</i><b>${E(x.name||x.handle)}</b><small>${E(rolCon(x,"\u200e@"+x.handle))}</small></button>`;
+const okPh=v=>imgOk(v);
+const chip=x=>`<button class="exch" data-h="${E(x.handle)}"><i>${avIn(imgDe(x.photo_path,x.photo),x.name||x.handle,icn("user"))}</i><b>${E(x.name||x.handle)}</b><small>${E(rolCon(x,"\u200e@"+x.handle))}</small></button>`;
 const mcol=m=>{try{const x=MOODS.find(z=>z[0]===m);return x?x[1]:"#f0b46a"}catch(e){return "#f0b46a"}};
-const card=x=>{const ph=okPh(x.photo)?x.photo:"",tag=x.open_collab?`<em class="exkt on"><i></i>${E(ex("tagCol"))}</em>`:(x.near_ok&&x.city)?`<em class="exkt">${icn("pin")}${E(x.city)}</em>`:"";
+const card=x=>{const ph=imgDe(x.photo_path,x.photo),tag=x.open_collab?`<em class="exkt on"><i></i>${E(ex("tagCol"))}</em>`:(x.near_ok&&x.city)?`<em class="exkt">${icn("pin")}${E(x.city)}</em>`:"";
   return `<button class="exk" data-h="${E(x.handle)}" style="--rc:${mcol(x.mood)}"><span class="exkb"${ph?` style="background-image:url(${ph})"`:""}></span><i class="exka">${avIn(ph,x.name||x.handle,icn("user"))}</i><b>${E(x.name||x.handle)}</b><small>${E(rolCon(x,"\u200e@"+x.handle))}</small>${tag}</button>`};
 const ghost=(msg,act)=>`<div class="exg"><p>${E(msg)}</p>${act||""}</div>`;
 const exRow=(k,list,empty,extra,act)=>{const n=list&&list.length||0;return `<section class="exs" data-k="${k}"><div class="exh"><h3>${ex(k)}</h3>${n?`<span class="pcnt">${n}</span>`:""}</div>${extra||""}${n?`<div class="exr">${list.slice(0,16).map(card).join("")}</div>`:empty?ghost(empty,act):""}</section>`};
@@ -7970,24 +8036,24 @@ async function expExtra(){
 const LIS={t:0,l:[]};
 async function lisLoad(){
   if(Date.now()-LIS.t<300000)return;const c=cli();if(!c||!navigator.onLine)return;
-  try{const r=await c.from("public_songs").select("user_id,song_id,title,cover,link,links").neq("link","").neq("lyrics","").order("updated_at",{ascending:false}).limit(24);if(r.error)return;
+  try{const r=await c.from("public_songs").select("user_id,song_id,title,cover,cover_path,link,links").neq("link","").neq("lyrics","").order("updated_at",{ascending:false}).limit(24);if(r.error)return;
     const L=(r.data||[]).map(x=>Object.assign(x,{k:[...new Set((Array.isArray(x.links)&&x.links.length?x.links:[x.link]).map(safeUrl).filter(u=>u&&embedOf(u)).map(u=>plOf(u).k))]})).filter(x=>x.k.length);
     const kq=await c.from("song_karaoke").select("user_id,"+KRC).eq("on_",true).not("path","is",null).order("updated_at",{ascending:false}).limit(24),ks=(!kq.error&&kq.data)||[];
     const aq=ks.length?await c.from("song_audio").select("path").eq("hidden",false).in("path",ks.map(k=>k.path)):null,ok=new Set((aq&&!aq.error&&aq.data||[]).map(a=>a.path));
     for(const a of ks){const m=ok.has(a.path)&&krTm(a,a.path),d=m&&krDemo(m);if(!d)continue;let x=L.find(z=>z.user_id===a.user_id&&z.song_id===a.song_id);
-      if(!x){const q=await c.from("public_songs").select("user_id,song_id,title,cover").eq("user_id",a.user_id).eq("song_id",a.song_id).maybeSingle();if(q.error||!q.data)continue;x=Object.assign(q.data,{k:[]});L.unshift(x)}
+      if(!x){const q=await c.from("public_songs").select("user_id,song_id,title,cover,cover_path").eq("user_id",a.user_id).eq("song_id",a.song_id).maybeSingle();if(q.error||!q.data)continue;x=Object.assign(q.data,{k:[]});L.unshift(x)}
       x.k=["ly",...x.k];x.au={path:a.path,demo:d,style:a.style}}
     try{await expProfiles()}catch(e){}
     const m=new Map((EXC.list||[]).map(x=>[x.user_id,x])),no=[...new Set(L.map(x=>x.user_id).filter(u=>!m.has(u)))];
     if(no.length){const q=await c.from("profiles").select("user_id,handle,name").in("user_id",no);(q.data||[]).forEach(x=>m.set(x.user_id,x))}
-    LIS.l=L.map(x=>Object.assign(x,{p:m.get(x.user_id)})).filter(x=>x.p&&x.p.handle);LIS.t=Date.now()}catch(e){}
+    L.forEach(x=>{x.cover=imgDe(x.cover_path,x.cover)});LIS.l=L.map(x=>Object.assign(x,{p:m.get(x.user_id)})).filter(x=>x.p&&x.p.handle);LIS.t=Date.now()}catch(e){}
 }
 const lisList=()=>LIS.l.filter(x=>!BLK.has(x.user_id));
 const lisSig=()=>lisList().map(x=>[x.user_id,x.song_id,x.title,x.k,x.au?JSON.stringify(x.au):"",(x.cover||"").length,x.p.name].join(":")).join(",");
-const lisHTML=()=>{const l=lisList();return l.length?`<section class="exs" data-k="lis"><div class="exh"><h3>${ex("lis")}</h3><span class="pcnt">${l.length}</span></div><div class="exr lisr">${l.map((x,i)=>`<button class="lisc" type="button" data-li="${i}"><i style="background-image:url(${okPh(x.cover)?x.cover:DEFCV})">${x.au?`<u>${icn("play")}10 s</u>`:""}</i><b>${E(x.title||t("untitled"))}</b><small>${E(x.p.name||"@"+x.p.handle)}</small><span aria-label="${E(x.k.map(k=>k==="ly"?"Lyricist":(PLN.find(z=>z.k===k)||{}).n||"").join(", "))}">${x.k.slice(0,4).map(k=>k==="ly"?icn("note"):socSvg(k)).join("")}</span></button>`).join("")}</div></section>`:""};
+const lisHTML=()=>{const l=lisList();return l.length?`<section class="exs" data-k="lis"><div class="exh"><h3>${ex("lis")}</h3><span class="pcnt">${l.length}</span></div><div class="exr lisr">${l.map((x,i)=>`<button class="lisc" type="button" data-li="${i}"><i style="background-image:url(${imgUrl(imgDe(x.cover_path,x.cover))||DEFCV})">${x.au?`<u>${icn("play")}10 s</u>`:""}</i><b>${E(x.title||t("untitled"))}</b><small>${E(x.p.name||"@"+x.p.handle)}</small><span aria-label="${E(x.k.map(k=>k==="ly"?"Lyricist":(PLN.find(z=>z.k===k)||{}).n||"").join(", "))}">${x.k.slice(0,4).map(k=>k==="ly"?icn("note"):socSvg(k)).join("")}</span></button>`).join("")}</div></section>`:""};
 async function lisOpen(b,x){
   if(b.dataset.w)return;b.dataset.w=1;b.setAttribute("aria-busy","true");
-  try{const c=cli(),[r,a]=await Promise.all([c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,link,links,dedicated_to,coauthor_handle,coauthor_name,coautores").eq("user_id",x.user_id).eq("song_id",x.song_id).maybeSingle(),
+  try{const c=cli(),[r,a]=await Promise.all([c.from("public_songs").select("song_id,title,lyrics,genre,cover,cover_path,bpm,music_key,link,links,dedicated_to,coauthor_handle,coauthor_name,coautores").eq("user_id",x.user_id).eq("song_id",x.song_id).maybeSingle(),
       c.from("song_audio").select("path,dur,hidden").eq("user_id",x.user_id).eq("song_id",x.song_id).maybeSingle().then(v=>v&&!v.error&&v.data||null).catch(()=>null)]);
     if(r.error||!r.data)throw 0;const so=r.data;if(a&&a.path&&!a.hidden)so.audio={path:a.path,dur:a.dur};so.by=x.p.name||"@"+x.p.handle;
     const v=document.getElementById("expv");if(v&&!v.hidden)openLyric(so,HEX,lng()===3?"rtl":"",{owner:x.user_id,sid:so.song_id,title:so.title,handle:x.p.handle,name:x.p.name})
@@ -7995,7 +8061,7 @@ async function lisOpen(b,x){
 const lisMid=(r,b)=>{const a=r.getBoundingClientRect(),z=b.getBoundingClientRect();return Math.abs(a.left+a.width/2-z.left-z.width/2)<z.width/2};
 function lisReset(b){if(!b)return;delete b.dataset.dm;const k=b.querySelector(".krk");if(k)k.remove()}
 function lisDemo(b,x){
-  const d=x.au.demo,c=b.querySelector("i");b.dataset.dm="1";c.insertAdjacentHTML("beforeend",krBox(x.au.style,d.x,okPh(x.cover)?x.cover:DEFCV));krTick(b,d.t,0);
+  const d=x.au.demo,c=b.querySelector("i");b.dataset.dm="1";c.insertAdjacentHTML("beforeend",krBox(x.au.style,d.x,imgUrl(imgDe(x.cover_path,x.cover))||DEFCV));krTick(b,d.t,0);
   dmPlay(x.au.path,d.a,{name:x.title||"Lyricist",tick:s=>krTick(b,d.t,s*1000),
     ok:()=>{const v=document.getElementById("expv");return b.isConnected&&!document.hidden&&v&&!v.hidden&&!document.querySelector("#publ,#pubv,.xov:not([hidden])")},
     off:()=>lisReset(b),end:()=>{const k=b.querySelector(".krk");if(k)k.outerHTML=`<em class="krk fin">${E(px("dmF"))}</em>`}})}
@@ -8382,7 +8448,7 @@ async function openPub(h,linkMode,cual){
   const el=document.createElement("div");el.id="pubv";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");
   const dir=lng()===3?"rtl":"";if(dir)el.dir=dir;
   const top=`<div class="pubtop">${linkMode?`<span class="pubbrand">Lyricist</span><button class="pri" id="pubgo">${px("open")}</button>`:`<button class="ib" id="pubx" aria-label="${px("close")}">${icn("x")}</button><b>${t("profile")}</b><span></span>`}</div>`;
-  const kn=!cc&&(typeof EXC!=="undefined"?(EXC.list||[]).find(x=>x.handle===h):null);const knH=kn?`<div class="card pfh hc pubhd"><span class="avw duo dp"><span class="av big">${avIn(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(kn.photo||"")?kn.photo:"",kn.name||kn.handle,icn("user"))}</span></span><b class="pfn">${E(kn.name||kn.handle)}</b><div class="pfm"><span>&lrm;@${E(kn.handle)}</span>${kn.genre?`<span>${E(kn.genre)}</span>`:""}</div></div>`:"";el.innerHTML=`<div class="pvin">${top}<div id="pubbody">${cc?"":(knH||`<p class="mut pubmsg">${px("loading")}</p>`)}</div></div>`;
+  const kn=!cc&&(typeof EXC!=="undefined"?(EXC.list||[]).find(x=>x.handle===h):null);const knH=kn?`<div class="card pfh hc pubhd"><span class="avw duo dp"><span class="av big">${avIn(imgOk(kn.photo||"")?kn.photo:"",kn.name||kn.handle,icn("user"))}</span></span><b class="pfn">${E(kn.name||kn.handle)}</b><div class="pfm"><span>&lrm;@${E(kn.handle)}</span>${kn.genre?`<span>${E(kn.genre)}</span>`:""}</div></div>`:"";el.innerHTML=`<div class="pvin">${top}<div id="pubbody">${cc?"":(knH||`<p class="mut pubmsg">${px("loading")}</p>`)}</div></div>`;
   el._sy=window.scrollY||0;document.body.appendChild(el);el.classList.add("in");document.documentElement.classList.add("pubopen");
   const close=()=>{try{window.collabStop&&window.collabStop()}catch(e){}const l=document.getElementById("publ");if(l)l.remove();capaSync(el);scrOut(el);if(el._sy!=null)window.scrollTo(0,el._sy)};
   const x=el.querySelector("#pubx");if(x)x.onclick=close;
@@ -8395,8 +8461,8 @@ async function openPub(h,linkMode,cual){
   const paint=()=>{
     if(!el.isConnected||!p)return;
 const mo=(typeof MOODS!=="undefined"&&p.mood)?MOODS.find(m=>m[0]===p.mood):null,col=mo?mo[1]:HEX;
-const okImg=v=>v&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
-const ph=okImg(p.photo)?p.photo:"";songs.forEach(s=>{if(!okImg(s.cover))s.cover=""});
+const okImg=v=>imgOk(v);
+const ph=imgDe(p.photo_path,p.photo);songs.forEach(s=>{s.cover=imgDe(s.cover_path,s.cover)});
 const music=(Array.isArray(p.music)?p.music:[]).map(safeUrl).filter(Boolean);
 const lk=(Array.isArray(p.links)?p.links:[]).map(safeUrl).filter(u=>u&&!(window.ecoTiene&&ecoTiene(p,u))).map(u=>{const k=socOf(u),n=(SOC.find(x=>x[0]===k)||[])[1]||hostOf(u);return `<a class="psoc" href="${E(u)}" target="_blank" rel="noopener noreferrer nofollow" aria-label="${E(k==="web"?hostOf(u):n)}" title="${E(k==="web"?hostOf(u):n)}" style="--rc:${col}">${socSvg(k)}</a>`}).join("");
 const rb=mo?'<b class="rb"></b>':"";
@@ -8455,7 +8521,7 @@ if(rbn){const f=body.querySelector("#pubrpf"),m=body.querySelector("#pubrpm");
   const fetchAll=async()=>{
     const sP=k=>c.from("profiles").select("user_id,handle,name,tagline,genre,photo,links,music,mood,is_public,trophies,open_collab,writing,influences,wlang,mentor_ok,mentor_note,account_type,updated_at"+k).eq("handle",h).maybeSingle();
     const pP=(async()=>{let r=await sP(",roles");if(r.error)r=await sP("");
-    if(r.error)r=await c.from("profiles").select("user_id,handle,name,tagline,genre,photo,links,music,mood,is_public,trophies,open_collab,writing,influences,wlang,mentor_ok,mentor_note").eq("handle",h).maybeSingle();
+    if(r.error)r=await c.from("profiles").select("user_id,handle,name,tagline,genre,photo,photo_path,links,music,mood,is_public,trophies,open_collab,writing,influences,wlang,mentor_ok,mentor_note").eq("handle",h).maybeSingle();
     if(r.error)throw r.error;const x=r.data;return !x||(!x.is_public&&x.user_id!==UID)?null:x})();
     const sab=kn||(p&&p.user_id?p:null);let np=null,D=sab?resto(sab):null;if(D)D.catch(()=>{});
     np=await pP;if(!np)return null;if(!D||sab.user_id!==np.user_id)D=resto(np);
@@ -8475,8 +8541,8 @@ if(rbn){const f=body.querySelector("#pubrpf"),m=body.querySelector("#pubrpm");
   const resto=np=>Promise.all([
       blkEnsure().catch(()=>null),
       c.rpc("profile_city",{p_user:np.user_id}).then(v=>(v&&v.data)||null).catch(()=>null),
-      c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,link,links,updated_at,dedicated_to,coauthor_handle,coauthor_name,coautores").eq("user_id",np.user_id).order("updated_at",{ascending:false})
-        .then(async v=>v.error?c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,link,updated_at,dedicated_to").eq("user_id",np.user_id).order("updated_at",{ascending:false}):v).catch(()=>null),
+      c.from("public_songs").select("song_id,title,lyrics,genre,cover,cover_path,bpm,music_key,link,links,updated_at,dedicated_to,coauthor_handle,coauthor_name,coautores").eq("user_id",np.user_id).order("updated_at",{ascending:false})
+        .then(async v=>v.error?c.from("public_songs").select("song_id,title,lyrics,genre,cover,cover_path,bpm,music_key,link,updated_at,dedicated_to").eq("user_id",np.user_id).order("updated_at",{ascending:false}):v).catch(()=>null),
       c.from("challenge_entries").select("id,title,lyrics,created_at,challenges(title)").eq("user_id",np.user_id).order("created_at",{ascending:false}).limit(60).then(v=>v).catch(()=>null),
       c.from("challenge_trophies").select("*").eq("user_id",np.user_id).order("earned_at",{ascending:false}).then(v=>v).catch(()=>null),
       window.collabPublic?window.collabPublic(np,HEX).catch(()=>({mal:1})):Promise.resolve(null),
@@ -8793,7 +8859,7 @@ window.collabPublic=async function(p,col){
   const c=cli();if(!c)return null;
   try{const r=await c.from("collabs").select("id,title,note,mood_img,audio_path,voice_path,frag_secs,bpm,music_key,expires_at").eq("user_id",p.user_id).gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false});
     if(r.error)throw r.error;const L=(r.data||[]).filter(x=>x.audio_path);if(!L.length)return null;
-    const okImg=v=>v&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
+    const okImg=v=>imgOk(v);
     const own=typeof UID!=="undefined"&&UID===p.user_id;
     const html=L.map(x=>`<div class="card hc cxpub" data-id="${E(x.id)}">${okImg(x.mood_img)?`<span class="cbw"><i style="background-image:url(${x.mood_img})"></i></span><div class="cximg big"><i style="background-image:url(${x.mood_img})"></i></div>`:""}
       <div class="cxmh"><span class="sm1"><b class="sttl">${E(x.title||"")}</b><span class="mut">${[x.bpm?x.bpm+" BPM":"",x.music_key,x.frag_secs?x.frag_secs+" s":"",cx("until")+" "+dstr(x.expires_at)].filter(Boolean).map(E).join(" · ")}</span></span></div>
@@ -8876,7 +8942,7 @@ const icn=(n,c)=>{try{return ic(n,c)}catch(e){return ""}};
 const cli=()=>window.lyricSB||null;
 const toast=x=>{try{msg(x)}catch(e){}};
 const signed=()=>typeof UID!=="undefined"&&UID&&typeof NSX!=="undefined"&&NSX!==":guest";
-const okImg=v=>v&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
+const okImg=v=>imgOk(v);
 const dstr=d=>{try{return new Date(d).toLocaleDateString(["es","en","zh","ar","id","fr","it"][lng()],{day:"numeric",month:"short"})}catch(e){return ""}};
 const ago=d=>{const m=Math.round((Date.now()-Date.parse(d))/6e4);if(m<60)return Math.max(1,m)+" min";const h=Math.round(m/60);if(h<24)return h+" h";return dstr(d)};
 const HEX="#f0b46a",col=()=>{try{const m=MOODS.find(x=>x[0]===(S.artist||{}).mood);return m?m[1]:HEX}catch(e){return HEX}};
@@ -8907,11 +8973,11 @@ async function loadCM(){
   const seg=(async()=>{const ids=await idsP;let profs=[],feed=[];
     if(ids.length){const since=new Date(Date.now()-30*864e5).toISOString();
       const [pr,a,b,d]=await Promise.all([c.from("profiles").select("user_id,handle,name,updated_at,genre").in("user_id",ids).eq("is_public",true).then(async r=>{const l=bien(r);await fotosDe(l);return l}),
-        c.from("public_songs").select("user_id,title,cover,updated_at").in("user_id",ids).gt("updated_at",since).order("updated_at",{ascending:false}).limit(30),
+        c.from("public_songs").select("user_id,title,cover,cover_path,updated_at").in("user_id",ids).gt("updated_at",since).order("updated_at",{ascending:false}).limit(30),
         c.from("collabs").select("user_id,title,created_at").in("user_id",ids).gt("expires_at",h10()).order("created_at",{ascending:false}).limit(20),
         c.from("challenge_entries").select("user_id,title,updated_at").in("user_id",ids).gt("updated_at",since).order("updated_at",{ascending:false}).limit(20)]);profs=pr;
       const P=Object.fromEntries(profs.map(p=>[p.user_id,p]));
-      bien(a).forEach(x=>feed.push({k:"pubSong",u:x.user_id,t:x.title,d:x.updated_at,img:x.cover}));
+      bien(a).forEach(x=>feed.push({k:"pubSong",u:x.user_id,t:x.title,d:x.updated_at,img:imgDe(x.cover_path,x.cover)}));
       bien(b).forEach(x=>feed.push({k:"pubCol",u:x.user_id,t:x.title,d:x.created_at}));
       bien(d).forEach(x=>feed.push({k:"pubEnt",u:x.user_id,t:x.title,d:x.updated_at}));
       feed=feed.filter(x=>P[x.u]).sort((x,y)=>Date.parse(y.d)-Date.parse(x.d)).slice(0,40).map(x=>Object.assign(x,{p:P[x.u]}))}
@@ -8925,13 +8991,13 @@ async function loadCM(){
   const mal=()=>{CM.mal=1;CM.rec=1};await Promise.all([seg.catch(mal),sdr.catch(mal),cmAct()]);
   CM.busy=false;paintCM();bellUI();try{window.__nbPaint&&window.__nbPaint()}catch(e){}
 }
-const av=p=>`<i class="cmav">${avIn(p&&okImg(p.photo)?p.photo:"",p?(p.name||p.handle||""):"",icn("user"))}</i>`;
+const av=p=>`<i class="cmav">${avIn(p?imgDe(p.photo_path,p.photo):"",p?(p.name||p.handle||""):"",icn("user"))}</i>`;
 function feedHTML(){if(!CM.feed)return `<p class="mut">${sx(CM.mal?"fail":"loading")}</p>`;if(!CM.feed.length)return `<p class="mut">${sx("nNone")}</p><div class="row"><button class="pill" data-a="pubfind">${icn("search")}${sx("find")}</button></div>`;
   return CM.feed.map(x=>`<button class="cmi" data-h="${E(x.p.handle)}">${av(x.p)}<span class="sm1"><span><b>${E(x.p.name||x.p.handle)}</b> ${E(sx(x.k).replace("{t}",x.t||"…"))}</span><span class="mut">&lrm;@${E(x.p.handle)} · ${E(ago(x.d))}</span></span>${icn("next","flip")}</button>`).join("")}
 function actItemHTML(x,s0){const who=x.n||(x.h?"@"+x.h:sx("someone"));const txt=x.k==="fol"?sx("folYou"):sx("rx_"+x.rk);
   const prof=(CM.fol||[]).find(p=>p.handle===x.h)||((CM.fers||[]).find(f=>f.h===x.h)||{}).p||((CM.feed||[]).find(f=>f.p&&f.p.handle===x.h)||{}).p||null;
   const kindI=x.k==="fol"?icn("user"):(()=>{try{return mji(x.rk==="touch"?"love":x.rk==="fire"?"fire":"music")}catch(e){return ""}})();
-  return `<div class="cmi swr swr-act${Date.parse(x.d)>s0?" nw":""}" data-swact="${E(actKey(x))}"><div class="swacts"><button type="button" class="swact arch" data-side="r" data-swarchact="${E(actKey(x))}" aria-label="${E(bx("arch"))}">${icn("arch")}<span>${E(bx("arch"))}</span></button></div><div class="swface"><button type="button" class="cmain"${x.h?` data-h="${E(x.h)}"`:""}><i class="cmav">${avIn(prof&&okImg(prof.photo)?prof.photo:"",who,kindI)}<b class="cmk2" aria-hidden="true">${kindI}</b></i><span class="sm1"><span><b>${E(who)}</b> ${E(txt)}</span>${x.line?`<span class="cmq">«${E(x.line)}»</span>`:""}<span class="mut">${x.st?E(sx("inS").replace("{t}",x.st))+" · ":""}${E(ago(x.d))}</span></span>${x.h?icn("next","flip"):""}</button><button type="button" class="nx" data-nx="${E(actKey(x))}" aria-label="${E(bx("rm"))}">${icn("x")}</button></div></div>`}
+  return `<div class="cmi swr swr-act${Date.parse(x.d)>s0?" nw":""}" data-swact="${E(actKey(x))}"><div class="swacts"><button type="button" class="swact arch" data-side="r" data-swarchact="${E(actKey(x))}" aria-label="${E(bx("arch"))}">${icn("arch")}<span>${E(bx("arch"))}</span></button></div><div class="swface"><button type="button" class="cmain"${x.h?` data-h="${E(x.h)}"`:""}><i class="cmav">${avIn(prof?imgDe(prof.photo_path,prof.photo):"",who,kindI)}<b class="cmk2" aria-hidden="true">${kindI}</b></i><span class="sm1"><span><b>${E(who)}</b> ${E(txt)}</span>${x.line?`<span class="cmq">«${E(x.line)}»</span>`:""}<span class="mut">${x.st?E(sx("inS").replace("{t}",x.st))+" · ":""}${E(ago(x.d))}</span></span>${x.h?icn("next","flip"):""}</button><button type="button" class="nx" data-nx="${E(actKey(x))}" aria-label="${E(bx("rm"))}">${icn("x")}</button></div></div>`}
 function folHTML(){if(!CM.fol)return `<p class="mut">${sx(CM.mal?"fail":"loading")}</p>`;if(!CM.fol.length)return `<p class="mut">${sx("sNone")}</p><div class="row"><button class="pill" data-a="pubfind">${icn("search")}${sx("find")}</button></div>`;
   return CM.fol.map(p=>`<div class="cmi cmf"><button class="cmfb" data-h="${E(p.handle)}">${av(p)}<span class="sm1"><b>${E(p.name||p.handle)}</b><span class="mut">&lrm;@${E(p.handle)}${p.genre?" · "+E(p.genre):""}</span></span></button><button class="pill xs" data-unf="${E(p.user_id)}">${sx("unf")}</button></div>`).join("")}
 function fersHTML(){if(!CM.fers)return `<p class="mut">${sx(CM.mal?"fail":"loading")}</p>`;
@@ -9084,7 +9150,7 @@ async function bellOpen(){
     const c=window.lyricSB;let h="";
     const who=n.from_name||(n.from_handle?"@"+n.from_handle:sx("someone"));
     let photo="";
-    try{if(c&&n.from_handle){const rp=await c.from("profiles").select("photo").eq("handle",n.from_handle).maybeSingle();if(rp&&rp.data&&/^data:image\/(jpeg|png|webp);base64,/.test(rp.data.photo||""))photo=rp.data.photo}}catch(e){}
+    try{if(c&&n.from_handle){const rp=await c.from("profiles").select("photo,photo_path").eq("handle",n.from_handle).maybeSingle();if(rp&&rp.data)photo=imgDe(rp.data.photo_path,rp.data.photo)}}catch(e){}
     const head=`<div class="ntwho"><span class="av">${avIn(photo,who,icn("user"))}</span><span class="sm1"><b>${E(who)}</b>${n.from_handle?`<span class="mut">&lrm;@${E(n.from_handle)}</span>`:""}<span class="mut">${E(ago(n.created_at))}${ntDate(n)?" · "+E(ntDate(n)):""}</span></span></div>`;
     const profBtn=n.from_handle?`<button type="button" class="pill xs" data-nact="prof">${bx("vProf")}</button>`:"";
     const goneH=head+`<p class="mut">${bx("gone")}</p><div class="row ntact">${profBtn}</div>`;
@@ -9096,11 +9162,11 @@ async function bellOpen(){
       }else if(n.kind==="chain"&&n.ref_id&&c){const [r1,r2]=await Promise.all([c.from("chains").select("id,title,closed,name,handle").eq("id",n.ref_id).maybeSingle(),c.from("chain_verses").select("id,name,handle,bars,removed,created_at").eq("chain_id",n.ref_id).order("created_at")]);const ch=r1&&r1.data,vs=(r2&&r2.data)||[];
         if(ch){h=head+`<p class="ntmeta"><b>${E(ch.title||n.ref||"")}</b> <span class="mut">${vs.filter(v=>!v.removed).length} ${bx("ntVerses")}</span></p><div class="ntverses">${vs.map((v,i)=>v.removed?`<div class="ntv rm"><span class="chn">${i+1}</span><em>—</em></div>`:`<div class="ntv${n.from_handle&&v.handle===n.from_handle?" hl":""}"><span class="chn">${i+1}</span><div><b>${E(v.name||("@"+(v.handle||"")))}</b><p>${E(v.bars).replace(/\n/g,"<br>")}</p></div></div>`).join("")}</div><div class="row ntact"><button type="button" class="pill xs" data-nact="chain">${bx("oChain")}</button>${profBtn}</div>`;
         }else h=goneH;
-      }else if((n.kind==="dedic"||n.kind==="song")&&c){let so=null;try{let uid2=null;if(n.from_handle){const rp=await c.from("profiles").select("user_id").eq("handle",n.from_handle).maybeSingle();uid2=rp&&rp.data&&rp.data.user_id}let q=c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,dedicated_to,updated_at");if(uid2)q=q.eq("user_id",uid2);if(n.ref_id)q=q.eq("song_id",n.ref_id);const r=await q.maybeSingle();so=r&&r.data}catch(e){}
+      }else if((n.kind==="dedic"||n.kind==="song")&&c){let so=null;try{let uid2=null;if(n.from_handle){const rp=await c.from("profiles").select("user_id").eq("handle",n.from_handle).maybeSingle();uid2=rp&&rp.data&&rp.data.user_id}let q=c.from("public_songs").select("song_id,title,lyrics,genre,cover,cover_path,bpm,music_key,dedicated_to,updated_at");if(uid2)q=q.eq("user_id",uid2);if(n.ref_id)q=q.eq("song_id",n.ref_id);const r=await q.maybeSingle();so=r&&r.data}catch(e){}
         if(so){const lines=String(so.lyrics||"").split("\n").map(z=>z.trim()).filter(z=>z&&!/^\[.*\]$/.test(z)).slice(0,6);const meta=[so.genre,so.music_key,so.bpm?so.bpm+" BPM":""].filter(Boolean).join(" · ");
-          h=head+`<div class="ntsong">${/^data:image\//.test(so.cover||"")?`<span class="ntcov" style="background-image:url(${so.cover})"></span>`:""}<span class="sm1"><b>${E(so.title||n.ref||"")}</b>${meta?`<span class="mut">${E(meta)}</span>`:""}</span></div>${lines.length?`<p class="ntex">${lines.map(E).join("<br>")}</p>`:""}<div class="row ntact"><button type="button" class="pill xs" data-nact="song">${bx("vSong")}</button>${profBtn}</div>`;
+          h=head+`<div class="ntsong">${imgDe(so.cover_path,so.cover)?`<span class="ntcov"${imgBg(imgDe(so.cover_path,so.cover))}></span>`:""}<span class="sm1"><b>${E(so.title||n.ref||"")}</b>${meta?`<span class="mut">${E(meta)}</span>`:""}</span></div>${lines.length?`<p class="ntex">${lines.map(E).join("<br>")}</p>`:""}<div class="row ntact"><button type="button" class="pill xs" data-nact="song">${bx("vSong")}</button>${profBtn}</div>`;
         }else h=head+`<p class="ntmeta"><b>${E(n.ref||"")}</b></p><p class="mut">${bx("gone")}</p><div class="row ntact">${profBtn}</div>`;
-      }else if(n.kind==="saved"&&c){let so=null;try{const r=await c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key").eq("user_id",UID).eq("song_id",n.ref_id).maybeSingle();so=r&&r.data}catch(e){}
+      }else if(n.kind==="saved"&&c){let so=null;try{const r=await c.from("public_songs").select("song_id,title,lyrics,genre,cover,cover_path,bpm,music_key").eq("user_id",UID).eq("song_id",n.ref_id).maybeSingle();so=r&&r.data}catch(e){}
         const mine=(typeof S!=="undefined"&&S.songs)?S.songs.find(x=>String(x.id)===String(n.ref_id)):null;
         h=head+`<p class="ntmeta"><b>${E((so&&so.title)||(mine&&mine.title)||n.ref||"")}</b></p>${so&&so.lyrics?`<p class="ntex">${String(so.lyrics).split("\n").map(z=>z.trim()).filter(z=>z&&!/^\[.*\]$/.test(z)).slice(0,6).map(E).join("<br>")}</p>`:""}<div class="row ntact">${mine?`<button type="button" class="pill xs" data-nact="mysong">${bx("vSong")}</button>`:""}${profBtn}</div>`;
       }else if(n.kind==="beat"&&c){let b=null;try{const r=await c.from("beats").select("id,title,genre,bpm,music_key,uses,created_at").eq("id",n.ref_id).maybeSingle();b=r&&r.data}catch(e){}
@@ -10146,14 +10212,14 @@ const beatExt=async()=>{if(BEXT!==null)return BEXT;
   for(const [n,c] of [...(window.vtaBoton?[[3,"status,cover_path,beat_tienda(precio,moneda,licencia,vendido,archivo)"]]:[]),[2,"status,cover_path"],[1,"status"]]){const r=await cli().from("beats").select(c).limit(1);if(!r.error){if(n===3)try{localStorage.setItem("lyricist-bext","3")}catch(e){}return BEXT=n}if(!/^(42703|PGRST20[04])$/.test(r.error.code||""))throw r.error}
   return BEXT=0};
 const extCols=x=>(x?",status,mood,tags":"")+(x>1?",cover_path":"")+(x>2?",beat_tienda(precio,moneda,licencia,vendido,archivo)":"");
-const covUrl=b=>{if(!b||!b.cover_path)return"";try{return cli().storage.from("portadas").getPublicUrl(b.cover_path).data.publicUrl||""}catch(e){return""}};
+const covUrl=b=>b&&b.cover_path?imgUrl("portadas/"+b.cover_path):"";window.covUp=covUp;window.covRm=p=>{if(p)try{cli().storage.from("portadas").remove([p]).then(()=>{},()=>{})}catch(e){}};
 const LOGO="icon-512.PNG",covHTML=b=>{const u=covUrl(b);return `<img src="${E(u||LOGO)}" alt="" loading="lazy" decoding="async"${u?` onerror="this.onerror=null;this.src='${LOGO}'"`:""}>`};
 async function covMake(file){const u=URL.createObjectURL(file);
   try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u}),w=im.naturalWidth,h=im.naturalHeight,m=Math.min(w,h);if(!m)throw 0;
     const n=Math.min(512,m),c=document.createElement("canvas");c.width=c.height=n;const g=c.getContext("2d");g.fillStyle="#2a1608";g.fillRect(0,0,n,n);g.imageSmoothingQuality="high";g.drawImage(im,(w-m)/2,(h-m)/2,m,m,0,0,n,n);
     for(const q of [.86,.7,.5]){const b=await new Promise(r=>c.toBlob(r,"image/jpeg",q));if(b&&b.type==="image/jpeg"&&b.size<=524288)return b}
     throw 0}finally{URL.revokeObjectURL(u)}}
-async function covUp(blob){const p=`${UID}/${crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2)}.jpg`,r=await cli().storage.from("portadas").upload(p,blob,{contentType:"image/jpeg",cacheControl:"31536000",upsert:false});if(r.error)throw r.error;return p}
+async function covUp(blob,ref){const d=await window.r2Beat.call({action:"img-sign-put-batch",items:[{destino:"beat",bytes:blob.size,contentType:blob.type||"image/jpeg",ref:ref||""}]});const f=d.items[0];const r=await cli().storage.from("portadas").uploadToSignedUrl(f.path,f.token,blob,{contentType:blob.type||"image/jpeg",cacheControl:"31536000"});if(r.error)throw r.error;return f.path}
 const covRm=p=>{if(p)try{cli().storage.from("portadas").remove([p]).then(()=>{},()=>{})}catch(e){}};
 function wireCover(box,b){const el=box.querySelector(".bkcp");if(!el)return;const pv=el.querySelector(".bkcv"),rm=el.querySelector("[data-cvrm]"),inp=el.querySelector("input");let u="";
   const show=()=>{if(u)URL.revokeObjectURL(u);u="";if(box._cv){u=URL.createObjectURL(box._cv);pv.innerHTML=`<img src="${u}" alt="">`}else pv.innerHTML=covHTML(box._cv===null?{}:b);rm.hidden=!(box._cv||(box._cv===undefined&&b.cover_path))};
@@ -10245,7 +10311,7 @@ function openMarket(tab,nav,pre){
   const drawMine=(box,list,ext)=>{
     if(!list.length){box.innerHTML=`<p class="mut pubmsg">${tx("noMine")}</p><div class="row" style="justify-content:center"><button class="pri" id="mkfirst">${I("plus")}${tx("mkSubEmpty")}</button></div>`;box.querySelector("#mkfirst").onclick=()=>go("up");return}
     box.innerHTML=list.map(b=>beatCard(b,true)).join("");wireBeats(box,list,()=>go("mine"));
-    const upd=async(x,b,o,cv)=>{x.disabled=true;let nu="";try{if(cv)nu=await covUp(cv);if(cv!==undefined)o.cover_path=nu||null;const pon=()=>cli().from("beats").update(o).eq("id",b.id).select("id").single();let r=await pon();if(r.error&&/sin_huella/.test(r.error.message||"")){await window.r2Beat.call({action:"seal",area:"published",path:b.path});r=await pon()}if(r.error)throw r.error;nu="";if(cv!==undefined)covRm(b.cover_path);msgOk(tx("saved"));if(O.el.isConnected&&cur==="mine")go("mine")}catch(e){covRm(nu);const sk=stkErr(e);sk?msgErr(sk):msg(tx("fail"));x.disabled=false}};
+    const upd=async(x,b,o,cv)=>{x.disabled=true;let nu="";try{if(cv)nu=await covUp(cv,b.id);if(cv===null)o.cover_path=null;const pon=()=>cli().from("beats").update(o).eq("id",b.id).select("id").single();let r=await pon();if(r.error&&/sin_huella/.test(r.error.message||"")){await window.r2Beat.call({action:"seal",area:"published",path:b.path});r=await pon()}if(r.error)throw r.error;if(cv)await window.r2Beat.call({action:"img-activate",items:[{destino:"beat",path:nu,ref:b.id}]}).catch(async e=>{if(!nu)throw e;const q=await cli().from("beats").update({cover_path:nu}).eq("id",b.id);if(q.error)throw e});nu="";msgOk(tx("saved"));if(O.el.isConnected&&cur==="mine")go("mine")}catch(e){covRm(nu);const sk=stkErr(e);sk?msgErr(sk):msg(tx("fail"));x.disabled=false}};
     box.querySelectorAll("[data-bst]").forEach(x=>x.onclick=()=>{const b=list.find(z=>z.id===x.dataset.bst);if(b)upd(x,b,{status:b.status==="published"?"paused":"published"})});
     box.querySelectorAll("[data-bedit]").forEach(x=>x.onclick=()=>{const b=list.find(z=>z.id===x.dataset.bedit),c=x.closest(".bkx"),o=c.nextElementSibling;if(o&&o.matches(".bkform")){o.remove();return}
       const f=document.createElement("div");f.className="card bkform";f.innerHTML=beatFields(b,ext)+(window.vtaCampos?vtaCampos(b):"")+`<div class="row"><button class="pri">${tx("save")}</button></div>`;c.after(f);dtPinta(f);wireCover(f,b);const g=f.querySelector(".pri");g.onclick=async()=>{const o=readFields(f,ext);if(f._cw){g.disabled=true;if(!await f._cw){g.disabled=false;return}}if(b.beat_tienda){g.disabled=true;if(!await vtaGuarda(f,b)){g.disabled=false;return}}upd(g,b,o,f._cv)}})};
@@ -10938,7 +11004,7 @@ Object.assign(A,{
   favopen:async(id,v)=>{const f=(S.favs||[])[+v];if(!f)return;
     try{const c=window.lyricSB;if(!c)throw 0;const qF=k=>c.from("public_songs").select("song_id,title,lyrics,genre,cover,bpm,music_key,link"+k).eq("user_id",f.o).eq("song_id",f.s).maybeSingle();let r=await qF(",links");if(r.error)r=await qF("");
       if(r.error||!r.data){msg(t("favGone"));return}
-      const s=r.data;if(s.cover&&!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s.cover))s.cover="";
+      const s=r.data;if(s.cover&&!imgOk(s.cover))s.cover="";
       window.lyricOpenLyric(s,"#f0b46a",document.documentElement.dir==="rtl"?"rtl":"",{owner:f.o,sid:f.s,title:s.title,handle:f.h});
     }catch(e){msg(t("favGone"))}},
   accttype:(id,v)=>{
@@ -12084,7 +12150,7 @@ agree3A:["Sin uso externo. Nadie publicará ni explotará la pista, la mezcla co
 const pct=k=>{const a=PCT[k];if(!a)return k;const i=S.lang|0;return a[i>=0&&i<7?i:0]};
 const pcSigned=()=>typeof UID!=="undefined"&&!!UID&&typeof NSX!=="undefined"&&NSX!==":guest";
 const pcCli=()=>window.lyricSB||null;
-const pcOkPh=v=>v&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
+const pcOkPh=v=>imgOk(v);
 window.pcWith=(h,co)=>{const a=Array.isArray(co)?co.map(x=>x&&x.h).filter(Boolean):[];return pct("with")+" "+pcLista((a.length?a:[h]).map(x=>"@"+x))};
 const pcLista=a=>a.length<4?a.join(", "):pct("masN").replace("{a}",a.slice(0,2).join(", ")).replace("{n}",a.length-2);
 const pcYo=s=>s._pc.yo||(s._pc.owner_id===UID?"o":"g"),pcDe=(s,h)=>h.de||pcYo(s);
@@ -12422,7 +12488,7 @@ const PC={rows:[],inv:[],_pf:{},loaded:false,_p:null,_tm:{},_fl:{},_ot:{},_uid:n
     return this._p;
   },
   async _perf(G){const f=[...new Set(G.map(m=>m.user_id).filter(u=>u&&!this._pf[u]))];if(f.length)try{const q=await pcCli().from("profiles").select("user_id,handle,name,updated_at,is_public,account_type").in("user_id",f),L=q.data||[],no=L.filter(p=>!p.is_public);
-    await Promise.all([fotosDe(L.filter(p=>p.is_public)),no.length?pcCli().from("profiles").select("user_id,photo").in("user_id",no.map(p=>p.user_id)).then(z=>(z.data||[]).forEach(y=>{const p=no.find(k=>k.user_id===y.user_id);if(p)p.photo=y.photo}),()=>{}):0]);
+    await Promise.all([fotosDe(L.filter(p=>p.is_public)),no.length?pcCli().from("profiles").select("user_id,photo,photo_path").in("user_id",no.map(p=>p.user_id)).then(z=>(z.data||[]).forEach(y=>{const p=no.find(k=>k.user_id===y.user_id);if(p)p.photo=imgDe(y.photo_path,y.photo)}),()=>{}):0]);
     L.forEach(p=>this._pf[p.user_id]=p)}catch(e){}},
   async _suelta(O){if(this._su||!O.length||!S.songs)return;this._su=1;try{for(const id of new Set(O.map(o=>o.collab_id))){const q=await pcCli().from("private_collabs").select("id").eq("id",id).maybeSingle();if(q.error||q.data)continue;
     const L=O.filter(o=>o.collab_id===id).sort((a,b)=>a.pos-b.pos),k="pc:"+id;if(!S.songs.some(x=>x.pcDe===k)){S.songs.unshift({id:uid(),pcDe:k,title:(L[0].titulo||t("untitled"))+pct("recS"),color:"",folder:"",beats:[null,null,null],sheets:pcStrip(L.map(o=>o.datos||{})).map(h=>Object.assign(h,{id:uid(),ver:[]})),info:{status:1},takes:[],created:Date.now(),updated:Date.now()});save();msg(pct("recM").replace("{q}",L[0].titulo||t("untitled")))}
@@ -14075,7 +14141,7 @@ window.evCountryRow=()=>{
 };
 try{Object.assign(A,{evcountry:()=>evOpenCountry()})}catch(e){}
 const evNrm=v=>String(v||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
-const evImgUrl=p=>/^[0-9a-f-]{36}\/[A-Za-z0-9_-]{8,64}\.(jpg|png|webp)$/.test(String(p||""))?window.SB_URL+"/storage/v1/object/public/eventos/"+p:"";
+const evImgUrl=p=>p?imgUrl("eventos/"+p):"";
 function evImgs(ev){
   const cartel=ev._posterUrl||evImgUrl(ev.cartel_path);
   const fondo=ev._fondoUrl||evImgUrl(ev.fondo_path);
@@ -14321,7 +14387,7 @@ async function evArtistsHTML(ev){
   if(ids.length&&cli()){
     try{
       const [r,b]=await Promise.all([
-        cli().from("profiles").select("user_id,handle,name,genre,photo").in("user_id",ids).eq("is_public",true),
+        cli().from("profiles").select("user_id,handle,name,genre,photo,photo_path").in("user_id",ids).eq("is_public",true),
         evBlockedIds()]);
       blocked=b;
       (r.data||[]).forEach(p=>{if(p.handle&&!blocked.has(p.user_id))profs.set(p.user_id,p)});
@@ -14331,7 +14397,7 @@ async function evArtistsHTML(ev){
     const name=String((a&&a.n)||"").trim();if(!name)return "";
     const p=a.u?profs.get(a.u):null;
     if(!p)return `<div class="evart"><span class="evartav">${icn("note")}</span><span class="sm1"><b dir="auto">${E(name)}</b></span></div>`;
-    const ph=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.photo||"")?p.photo:"";
+    const ph=imgDe(p.photo_path,p.photo);
     return `<div class="evart"><span class="evartav">${avIn(ph,p.name||name,icn("user"))}</span>
       <span class="sm1"><b dir="auto">${E(p.name||name)}</b>${p.genre?`<span class="mut" dir="auto">${E(p.genre)}</span>`:""}</span>
       <button type="button" class="pill evartbtn" data-evprof="${E(p.handle)}">${E(evx("viewProfile"))}</button></div>`;
@@ -14568,7 +14634,7 @@ function evBindStats(root,founder){founder=!!founder&&evIsRicardo();
     const paintSel=()=>{
       if(!selBox)return;
       if(!picked){selBox.innerHTML="";if(assign)assign.disabled=true;return}
-      const ph=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(picked.photo||"")?picked.photo:"";
+      const ph=imgDe(picked.photo_path,picked.photo);
       selBox.innerHTML=`<button type="button" class="evmgrresrow on" aria-pressed="true" title="${E(evx("selTapOff"))}"><span class="evartav">${avIn(ph,picked.name||picked.handle,icn("user"))}</span><span class="sm1"><b dir="auto">${E(picked.name||picked.handle)}</b><span class="mut">&lrm;@${E(picked.handle)}${picked.genre?" · "+E(picked.genre):""} · ${E(evx("selTapOff"))}</span></span>${icn("check")}</button>`;
       const b=selBox.querySelector("button");
       if(b)b.onclick=()=>{picked=null;paintSel();if(inp)inp.value="";if(res)res.innerHTML=""};
@@ -14576,7 +14642,7 @@ function evBindStats(root,founder){founder=!!founder&&evIsRicardo();
     };
     evUserSearch(inp,res,{excludeTaken:false,
       onType:()=>{picked=null;paintSel()},
-      onPick:p=>{picked={handle:p.handle,user_id:p.user_id,name:p.name||"",photo:p.photo||"",genre:p.genre||""};paintSel()}});
+      onPick:p=>{picked={handle:p.handle,user_id:p.user_id,name:p.name||"",photo:imgDe(p.photo_path,p.photo),genre:p.genre||""};paintSel()}});
     if(assign)assign.onclick=async()=>{
       if(!picked)return;
       assign.disabled=true;
@@ -14697,7 +14763,7 @@ function evOrgParse(v){
 }
 function evOrgSelHTML(){
   const sel=EV.orgSel;if(!sel)return "";
-  const ph=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(sel.photo||"")?sel.photo:"";
+  const ph=imgDe(sel.photo_path,sel.photo);
   return `<button type="button" class="evmgrresrow on" id="evorgselbtn" aria-pressed="true" title="${E(evx("selTapOff"))}"><span class="evartav">${avIn(ph,sel.name||sel.handle,icn("user"))}</span><span class="sm1"><b dir="auto">${E(sel.name||sel.handle)}</b><span class="mut">&lrm;@${E(sel.handle)}${sel.genre?" · "+E(sel.genre):""} · ${E(evx("selTapOff"))}</span></span>${icn("check")}</button>`;
 }
 function evOrgSelPaint(){
@@ -14940,13 +15006,13 @@ const EVUP=new WeakMap();
 async function evUpload(id,file,kind){
   const ya=EVUP.get(file);if(ya&&ya.k===id+kind)return ya.p;
   const blob=await evResize(file,kind);
-  const ext=blob.type==="image/png"?"png":"jpg";
-  const path=id+"/"+evRandom()+"."+ext;
-  const r=await cli().storage.from("eventos").upload(path,blob,
-    {contentType:blob.type,upsert:false,cacheControl:"604800"});
+  const destino=kind==="poster"?"evento-cartel":kind==="fondo"?"evento-fondo":"evento-qr";
+  const d=await window.r2Beat.call({action:"img-sign-put-batch",items:[{destino,bytes:blob.size,contentType:blob.type,ref:id}]});
+  const f=d.items[0];
+  const r=await cli().storage.from("eventos").uploadToSignedUrl(f.path,f.token,blob,{contentType:blob.type,cacheControl:"604800"});
   if(r.error)throw r.error;
-  EVUP.set(file,{k:id+kind,p:path});
-  return path;
+  EVUP.set(file,{k:id+kind,p:f.path});
+  return f.path;
 }
 async function evCrea(row){
   const p=evPayload(row,"borrador"),k=p.titulo+"|"+p.dia+"|"+p.hora,tope=(q,ms)=>Promise.race([q,new Promise((_,n)=>setTimeout(()=>n(new Error("tope")),ms))]);
@@ -15015,19 +15081,21 @@ async function evSaveFlow(target,mode){
   if(posterFile)newPoster=await evUpload(id,posterFile,"poster");
   if(fondoFile)newFondo=await evUpload(id,fondoFile,"fondo");
   if(qrFile)newQr=await evUpload(id,qrFile,"qr");
+  const imgItems=[];
+  if(newPoster)imgItems.push({destino:"evento-cartel",path:newPoster,ref:id});
+  if(newFondo)imgItems.push({destino:"evento-fondo",path:newFondo,ref:id});
+  if(newQr)imgItems.push({destino:"evento-qr",path:newQr,ref:id});
+  if(imgItems.length)await window.r2Beat.call({action:"img-activate",items:imgItems});
   if(newPoster)row.cartel_path=newPoster;
   if(newFondo)row.fondo_path=newFondo;
   if(newQr)row.pago_qr_path=newQr;
-  if(newPoster||newFondo||newQr||target!==EV.editRow.estado){
+  if(target!==EV.editRow.estado){
     const r=await cli().from("eventos").update(evPayload(row,target)).eq("id",id).select(EV_COLS).single();
     if(r.error)throw r.error;
     EV.editRow=Object.assign({},r.data);
+  }else if(imgItems.length){
+    EV.editRow=Object.assign({},EV.editRow,{cartel_path:row.cartel_path,fondo_path:row.fondo_path,pago_qr_path:row.pago_qr_path});
   }
-  const olds=[];
-  if(newPoster&&oldPoster&&oldPoster!==newPoster)olds.push(oldPoster);
-  if(newFondo&&oldFondo&&oldFondo!==newFondo)olds.push(oldFondo);
-  if(newQr&&oldQr&&oldQr!==newQr)olds.push(oldQr);
-  if(olds.length)try{await cli().storage.from("eventos").remove(olds)}catch(e){}
   EV.list=null;EV.t=0;EV.rowsT=0;
   return EV.editRow;
 }
@@ -15049,14 +15117,14 @@ function evUserSearch(inp,res,opts){
       if(!cli()||!navigator.onLine){res.innerHTML=`<p class="mut evhint">${E(evx("mgrNoRes"))}</p>`;return}
       res.innerHTML=`<p class="mut evhint">${E(evx("mgrSearching"))}</p>`;
       try{
-        const r=await cli().from("profiles").select("user_id,handle,name,genre,photo")
+        const r=await cli().from("profiles").select("user_id,handle,name,genre,photo,photo_path")
           .eq("is_public",true).or(`name.ilike.*${v}*,handle.ilike.*${v}*`).order("name").limit(12);
         if(r.error)throw r.error;
         if(my!==seq||!res.isConnected)return;
         const taken=opts.excludeTaken?new Set((EV.mgrs||[]).map(m=>m.user_id)):new Set();
         const list=(r.data||[]).filter(p=>p.handle&&p.user_id!==UID&&!taken.has(p.user_id));
         res.innerHTML=list.length?list.map(p=>{
-          const ph=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.photo||"")?p.photo:"";
+          const ph=imgDe(p.photo_path,p.photo);
           return `<button type="button" class="evmgrresrow" data-evuserpick="${E(p.handle)}"><span class="evartav">${avIn(ph,p.name||p.handle,icn("user"))}</span><span class="sm1"><b dir="auto">${E(p.name||p.handle)}</b><span class="mut">&lrm;@${E(p.handle)}${p.genre?" · "+E(p.genre):""}</span></span>${icn("next","flip")}</button>`;
         }).join(""):`<p class="mut evhint">${E(evx("mgrNoRes"))}</p>`;
         res.querySelectorAll("[data-evuserpick]").forEach(b=>b.onclick=()=>{
@@ -15156,7 +15224,7 @@ function evBindForm(mode){
     const box=document.getElementById("evmgrsel");if(!box)return;
     const sel=EV.mgrSel;
     if(!sel){box.innerHTML="";return}
-    const ph=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(sel.photo||"")?sel.photo:"";
+    const ph=imgDe(sel.photo_path,sel.photo);
     box.innerHTML=`<button type="button" class="evmgrresrow on" id="evmgrselbtn" aria-pressed="true" title="${E(evx("selTapOff"))}"><span class="evartav">${avIn(ph,sel.name||sel.handle,icn("user"))}</span><span class="sm1"><b dir="auto">${E(sel.name||sel.handle)}</b><span class="mut">&lrm;@${E(sel.handle)}${sel.genre?" · "+E(sel.genre):""} · ${E(evx("selTapOff"))}</span></span>${icn("check")}</button>`;
     const b=document.getElementById("evmgrselbtn");
     if(b)b.onclick=()=>{EV.mgrSel=null;mgrSelPaint();mgrSync();
@@ -15169,7 +15237,7 @@ function evBindForm(mode){
   };
   evUserSearch(mgrIn,mgrRes,{excludeTaken:true,
     onType:()=>{EV.mgrSel=null;mgrSelPaint();mgrSync()},
-    onPick:p=>{EV.mgrSel={handle:p.handle,user_id:p.user_id,name:p.name||"",photo:p.photo||"",genre:p.genre||""};
+    onPick:p=>{EV.mgrSel={handle:p.handle,user_id:p.user_id,name:p.name||"",photo:imgDe(p.photo_path,p.photo),genre:p.genre||""};
       mgrSelPaint();mgrSync()}});
   const orgFreeB=document.getElementById("evorgfree"),orgUserB=document.getElementById("evorguser");
   const orgIn=document.getElementById("evorgsearch"),orgRes=document.getElementById("evorgres");
@@ -15188,7 +15256,7 @@ function evBindForm(mode){
   evUserSearch(orgIn,orgRes,{excludeTaken:false,
     onType:()=>{EV.orgSel=null;EV.orgDirty=false;evOrgSelPaint()},
     onPick:p=>{
-      EV.orgSel={handle:p.handle,user_id:p.user_id,name:p.name||"",photo:p.photo||"",genre:p.genre||""};
+      EV.orgSel={handle:p.handle,user_id:p.user_id,name:p.name||"",photo:imgDe(p.photo_path,p.photo),genre:p.genre||""};
       EV.orgDirty=true;evOrgSelPaint();
     }});
   if(assign)assign.onclick=async()=>{
