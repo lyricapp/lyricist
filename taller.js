@@ -59,18 +59,18 @@ const tono=(k,d)=>{const m=/^([A-G])\s*([#♯b♭]?)\s*(m(?!aj)|min)?/i.exec(key
 const tnDe=window.tnDe=id=>{const l=S.lib.find(q=>q.id===id);return l&&l.tn|0||0};
 window.keyT=l=>{const n=tnDe(l.id),k=n?tono(l.key,n):null;return k?NT[k.n]+(k.m?"m":""):keyS(l.key)};
 const nom=k=>x(k.m?"men":"may",(S.lang===1||S.lang===2||S.lang===4?NT:SOL)[k.n]);
-const escala=b=>{const l=S.lib.find(q=>q.id===b),k=l&&tono(l.key,tnDe(b)),e=Array(12).fill(k?0:1);if(k)(k.m?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11]).forEach(i=>e[(k.n+i)%12]=1);return e};
+const escala=b=>{const l=S.lib.find(q=>q.id===b),k=l&&tono(l.key,tnDe(b));if(!k)return{esc:null};if(l.dt&&l.dt.k===0&&l.kc!=null&&l.kc<.62)return{esc:null};const e=Array(12).fill(0),d=Array(12).fill(0);(k.m?[0,2,3,5,7,8,10,11]:[0,2,4,5,7,9,11]).forEach(i=>e[(k.n+i)%12]=1);if(k.m)d[(k.n+11)%12]=1;return{esc:e,debil:d}};
 
 const VC=new Map(),NIV=-20,GR=new WeakMap(),CU=new WeakMap();window.vozGr=b=>GR.get(b);window.vozCurvas=b=>CU.get(b);
-const vozLista1=async(q,b,beat,mx=MIX(),eb=0)=>{const af=esPro()?mx.af|0:0,esc=af?escala(beat):0,cm=mx.cm|0,key=[q.id,mx.nr|0,mx.pm|0,mx.pj|0,cm,af,af?esc.join(""):"",eb].join("|");
+const vozLista1=async(q,b,beat,mx=MIX(),eb=0)=>{const af=esPro()?mx.af|0:0,esc=af?escala(beat):0,cm=mx.cm|0,key=[q.id,mx.nr|0,mx.pm|0,mx.pj|0,cm,af,af?(esc.esc?esc.esc.join(""):"auto"):"",eb].join("|");
  if(VC.has(key)){const v=VC.get(key);VC.delete(key);VC.set(key,v);return v}
  let r=b,gr=null,cu=null;try{let C=copia(b);const sr=b.sampleRate;if(af&&C.length>1){const m=C[0];for(let i=0;i<m.length;i++)m[i]=(m[i]+C[1][i])/2;C=[m]}
-  if(mx.nr||af||mx.pm||mx.pj){const S2=C.slice(1);C=(await dsp({t:"voz",C:[C[0]],sr,nr:mx.nr,pm:mx.pm,pj:mx.pj,af,esc})).C;for(const d of S2)C.push((await dsp({t:"voz",C:[d],sr,nr:mx.nr,pm:mx.pm,pj:mx.pj,af:0})).C[0])}
+  if(mx.nr||af||mx.pm||mx.pj){const S2=C.slice(1);C=(await dsp({t:"voz",C:[C[0]],sr,nr:mx.nr,pm:mx.pm,pj:mx.pj,af,esc:esc.esc,debil:esc.debil})).C;for(const d of S2)C.push((await dsp({t:"voz",C:[d],sr,nr:mx.nr,pm:mx.pm,pj:mx.pj,af:0})).C[0])}
   if(eb>=0){const q=await dsp({t:"cadena",C,sr,eb,res:!!(mx.pj||cm)});C=q.C;cu={ds:q.ds,rs:q.rs}}
   if(cm){const q=await dsp({t:"comp",C,sr,n:cm});C=q.C;gr=q.gr}
   C=(await dsp({t:"vol",C,sr,meta:NIV})).C;r=caja(C,sr);if(gr)GR.set(r,gr);if(cu)CU.set(r,cu)}catch(e){falla("voz",e);return b}
  VC.set(key,r);while(VC.size>12)VC.delete(VC.keys().next().value);return r};
-const VP=new Map();window.vozLista=(q,b,beat,mx,eb)=>{const m=mx||MIX(),af=esPro()?m.af|0:0,esc=af?escala(beat):0,key=[q.id,m.nr|0,m.pm|0,m.pj|0,m.cm|0,af,af?esc.join(""):"",eb==null?0:eb].join("|");if(VP.has(key))return VP.get(key);const p=vozLista1(q,b,beat,mx,eb).finally(()=>VP.delete(key));VP.set(key,p);return p};
+const VP=new Map();window.vozLista=(q,b,beat,mx,eb)=>{const m=mx||MIX(),af=esPro()?m.af|0:0,esc=af?escala(beat):0,key=[q.id,m.nr|0,m.pm|0,m.pj|0,m.cm|0,af,af?(esc.esc?esc.esc.join(""):"auto"):"",eb==null?0:eb].join("|");if(VP.has(key))return VP.get(key);const p=vozLista1(q,b,beat,mx,eb).finally(()=>VP.delete(key));VP.set(key,p);return p};
 const LB=new Map();const beatNivel=async(id,b)=>{const k=id+"|"+tnDe(id)+"|"+b.length;if(!LB.has(k))try{LB.set(k,await dsp({t:"mide",C:copia(b),sr:b.sampleRate}))}catch(e){falla("mide",e);return null}return LB.get(k)};
 const SALE=[-20,-19.1,-18.6],SV=new WeakMap();
 const vozSale=async(v,f)=>{const m=SALE[f|0];if(!f||!v)return{l:m,pk:-12};const q=SV.get(v)||{},k=f+"|"+(MIX().pm|0)+"|"+(MIX().cm|0);if(q[k]!=null)return q[k];let r={l:m,pk:-12};

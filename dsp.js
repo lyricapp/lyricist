@@ -190,25 +190,91 @@ function sigue(x,sr){const Q=4,s=sr/Q,T=25,h=new Float64Array(T);let hs=0;
   if(f>0&&g<F&&g-f<=6&&Math.abs(Math.log2(f0[g]/f0[f-1]))<.35)for(let i=f;i<g;i++){const t=(i-f+1)/(g-f+1);f0[i]=f0[f-1]*(f0[g]/f0[f-1])**t;cf[i]=.35}
   f=g}
  return{f0,H:H*Q,c:W*Q/2,cf}}
-function afina(x,sr,esc,fz){if(!esc||esc.length<12||!esc.some(v=>v))esc=Array(12).fill(1);const{f0,H,c,cf}=sigue(x,sr),n=x.length,F=f0.length,cr=new Float32Array(F),dur=fz>1;
- const E=m=>{let b=0,q=99;for(let k=Math.floor(m)-7;k<=m+7;k++)if(esc[((k%12)+12)%12]&&Math.abs(k-m)<q){q=Math.abs(k-m);b=k}return b};
+const MAJ = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88];
+const MIN = [6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17];
+const cor = (a, b) => {
+  let ma = 0, mb = 0;
+  for (let i = 0; i < 12; i++) { ma += a[i] / 12; mb += b[i] / 12; }
+  let n = 0, x = 0, y = 0;
+  for (let i = 0; i < 12; i++) { n += (a[i] - ma) * (b[i] - mb); x += (a[i] - ma) ** 2; y += (b[i] - mb) ** 2; }
+  return n / (Math.sqrt(x * y) || 1);
+};
+const ESC = (r, mn) => { const e = Array(12).fill(0); (mn ? [0, 2, 3, 5, 7, 8, 10, 11] : [0, 2, 4, 5, 7, 9, 11]).forEach(i => e[(r + i) % 12] = 1); return e; };
+const DEBIL = (r, mn) => { const e = Array(12).fill(0); if (mn) e[(r + 11) % 12] = 1; return e; };
+
+function clasifica(H, extra, pista) {
+  const R = [];
+  for (let r = 0; r < 12; r++) {
+    R.push({ r, mn: 0, s: cor(H, MAJ.map((_, i) => MAJ[(i - r + 12) % 12])) });
+    R.push({ r, mn: 1, s: cor(H, MIN.map((_, i) => MIN[(i - r + 12) % 12])) });
+  }
+  if (pista) for (const q of R) {
+    if (pista.final != null && q.r === pista.final) q.s += 0.09;
+    if (pista.inicial != null && q.r === pista.inicial) q.s += 0.04;
+    if (pista.larga != null && q.r === pista.larga) q.s += 0.05;
+  }
+  R.sort((a, b) => b.s - a.s);
+  const w = R[0], rel = w.mn ? (w.r + 3) % 12 : (w.r + 9) % 12;
+  const otro = R.find(q => !(q.r === rel && q.mn !== w.mn) && q !== w);
+  const esc = ESC(w.r, w.mn);
+  let dentro = 0, tot = 0;
+  for (let i = 0; i < 12; i++) { tot += H[i]; if (esc[i]) dentro += H[i]; }
+  const margen = w.s - otro.s, frac = tot ? dentro / tot : 0;
+  const conf = Math.max(0, Math.min(1,
+    0.40 * Math.max(0, Math.min(1, (w.s - 0.45) / 0.45)) +
+    0.34 * Math.max(0, Math.min(1, margen / 0.16)) +
+    0.26 * Math.max(0, Math.min(1, (frac - 0.62) / 0.30)))) * (extra == null ? 1 : extra);
+  return { raiz: w.r, menor: !!w.mn, corr: +w.s.toFixed(3), margen: +margen.toFixed(3), dentro: +frac.toFixed(3), conf: +conf.toFixed(3), esc };
+}
+
+function claveVoz(f0,cf,H,sr){const F=f0.length;
+  const md = new Float32Array(F);
+  for (let f = 0; f < F; f++) if (f0[f]) md[f] = 69 + 12 * Math.log2(f0[f] / 440);
+  const hist = new Float64Array(12);
+  let estables = 0, sonoras = 0, centro = null, inicial = null, final = null;
+  for (let f = 2; f < F - 2; f++) {
+    if (!f0[f] || cf[f] < 0.45) { centro = null; continue; }
+    sonoras++;
+    if (centro == null || Math.abs(md[f] - centro) > 1.2) centro = md[f];
+    else centro += (md[f] - centro) * 0.055;
+    const pendiente = Math.abs(md[f + 2] - md[f - 2]);
+    const salto = Math.abs(md[f] - md[f - 1]);
+    if (pendiente > 0.4 || salto > 0.35) continue;
+    estables++;
+    const w = cf[f] * (1 - pendiente / 0.4 * 0.5) * (1 - Math.abs(centro - Math.round(centro)));
+    const pc = ((Math.round(centro) % 12) + 12) % 12;
+    hist[pc] += w;
+    if (inicial == null) inicial = pc;
+    final = pc;
+  }
+  const segEst = estables * H / sr;
+  let larga = 0;
+  for (let i = 1; i < 12; i++) if (hist[i] > hist[larga]) larga = i;
+  const cobertura = Math.max(0, Math.min(1, segEst / 3.5));
+  const r = clasifica([...hist], 0.35 + 0.65 * cobertura, { inicial, final, larga });
+  if (segEst < 2.5) r.conf = Math.min(r.conf, 0.5);
+  if ([...hist].filter(v => v > 0.02 * Math.max(...hist)).length < 4) r.conf = Math.min(r.conf, 0.5);
+  return { ...r, segEstables: +segEst.toFixed(2), segSonoras: +(sonoras * H / sr).toFixed(2) };
+}
+function afina(x,sr,esc,fz,suave,debil){const{f0,H,c,cf}=sigue(x,sr),n=x.length,F=f0.length,cr=new Float32Array(F),dur=fz>1;if(!esc){const kv=claveVoz(f0,cf,H,sr);if(kv.conf>=.55){esc=kv.esc;debil=DEBIL(kv.raiz,kv.menor)}else{esc=Array(12).fill(1);suave=1}}if(!esc.length||esc.length<12||!esc.some(v=>v))esc=Array(12).fill(1);
+ const E=m=>{let b=0,q=99;for(let k=Math.floor(m)-7;k<=m+7;k++){const pc=((k%12)+12)%12;if(esc[pc]){const d=Math.abs(k-m)+(debil&&debil[pc]?.3:0);if(d<q){q=d;b=k}}}return b};
  const md=new Float32Array(F);for(let f=0;f<F;f++)if(f0[f])md[f]=69+12*Math.log2(f0[f]/440);
  let sm=0,nt=null,co=0,desde=0,prev=0,salto=0,aguanta=0,von=0;const smh=new Float32Array(F);
- for(let f=0;f<F;f++){if(!f0[f]){co+=(0-co)*.25;cr[f]=co;nt=null;von=0;smh[f]=sm;continue} von++;
+ for(let f=0;f<F;f++){if(!f0[f]){co*=.72;cr[f]=co;nt=null;von=0;smh[f]=sm;continue} von++;
   const v=[];for(let g=Math.max(0,f-25);g<=Math.min(F-1,f+5);g++)if(f0[g])v.push(md[g]);v.sort((a,b)=>a-b);
   const med=v[v.length>>1],vf=[];for(let g=Math.max(0,f-7);g<=Math.min(F-1,f+1);g++)if(f0[g])vf.push(md[g]);vf.sort((a,b)=>a-b);
   const rap=vf[vf.length>>1];salto=nt!=null&&Math.abs(rap-nt)>1.2?salto+1:0;
-  sm=nt==null||Math.abs(med-sm)>1.2||salto>=4?med:sm+(med-sm)*.1;
+  sm=nt==null||Math.abs(med-sm)>1.2||salto>=4?med:sm+(med-sm)*.055;
   if(salto>=4){sm=rap;nt=E(rap);desde=f;salto=0;aguanta=20}
   else if(aguanta>0){aguanta--;sm=rap}
   if(nt==null||Math.abs(sm-prev)>1.6){nt=E(sm);desde=f}else{const e=E(sm);
    if(e!==nt&&((f-desde>=12&&Math.abs(sm-e)+.18<Math.abs(sm-nt))||Math.abs(sm-nt)>1.2)){nt=e;desde=f}}
   prev=sm;smh[f]=sm;const res=Math.max(-1,Math.min(1,md[f]-sm)),g=Math.max(0,Math.min(1,(cf[f]-.25)/.55));
-  const d=sm-nt,db=dur?Math.max(0,Math.min(1,(Math.abs(d)-.03)/.09)):Math.max(0,Math.min(1,(Math.abs(d)-.1)/.15));
+  const d=sm-nt,db=suave?Math.max(0,Math.min(1,(Math.abs(d)-.14)/.16)):dur?Math.max(0,Math.min(1,(Math.abs(d)-.03)/.09)):Math.max(0,Math.min(1,(Math.abs(d)-.1)/.15));
   const pen=f>=12?Math.abs(sm-smh[f-12]):0,bf=dur?Math.max(.35,Math.min(1,1-(pen-.18)/.35)):Math.max(.12,Math.min(1,1-(pen-.12)/.3));
   const on=dur?Math.max(.35,Math.min(1,von/10)):Math.max(.1,Math.min(1,von/24));
-  const cal=1+.08*Math.max(0,Math.min(1,Math.log2(f0[f]/160)/2))*(f0[f]>600?.25:1),w=(dur?-d*db-res*.75:-d*.94*db-res*.06*db)*g*cal*bf*on,al=dur?.65:.3,mx=dur?.16:.06;
-  co+=Math.max(-mx,Math.min(mx,(w-co)*al));cr[f]=Math.max(-4,Math.min(4,co))}
+  const cal=1+.08*Math.max(0,Math.min(1,Math.log2(f0[f]/160)/2))*(f0[f]>600?.25:1),w=(suave&&Math.abs(d)>.46?0:pen>.28?co:-d*db)*g*cal*bf*on,al=dur?.65:.3,mx=(dur?.045:.028)*(aguanta>0?2.4:1),tope=suave?.35:dur?1:.8;
+  co+=Math.max(-mx,Math.min(mx,(w-co)*al));cr[f]=Math.max(-tope,Math.min(tope,co))}
  const at=i=>{const f=(i-c)/H,a=Math.floor(f),t=f-a;
   if(a<0||a>=F||!f0[a])return null;const b=a+1<F&&f0[a+1]?a+1:a;
   return[sr/(f0[a]+(f0[b]-f0[a])*t),2**((cr[a]+(cr[b]-cr[a])*t)/12),cf[a]]};
@@ -238,6 +304,6 @@ function afina(x,sr,esc,fz){if(!esc||esc.length<12||!esc.some(v=>v))esc=Array(12
  let dc=0;const kd=1-Math.exp(-6.283*25/sr);for(let i=0;i<n;i++){const w=W[i],a=w<=.05?0:w>=.2?1:(w-.05)/.15,s=a*a*(3-2*a),v=(w>.001?o[i]/w:x[i])*s+x[i]*(1-s);dc+=kd*(v-dc);o[i]=v-dc}return o}
 
 if(typeof self!=="undefined"&&typeof window==="undefined"&&typeof postMessage==="function")self.onmessage=e=>{const m=e.data;try{let C=m.C,x={};
- if(m.t==="voz"){let v=C[0];if(m.nr)v=limpia(v,m.sr);if(m.pm)v=micro(v,m.sr);if(m.pj)v=pareja(v,m.sr);if(m.af)v=afina(v,m.sr,m.esc,m.af);C=[v]}else if(m.t==="cuadra"){x.seg=cuadra(C[0],C[1],m.sr,m.ext);C=[]}else if(m.t==="mide"){x.lufs=mide(C,m.sr);x.tp=picoReal(C);C=[]}else if(m.t==="tono")C=tono(C,m.sr,m.sem);else if(m.t==="vol"){const r=volumen(C,m.sr,m.meta,m.maxg,m.te);C=r.C;x.lufs=r.lufs;x.tp=r.tp}else if(m.t==="comp"){const r=compresor(C,m.sr,m.n);C=r.C;x.gr=r.gr}else if(m.t==="cadena"){const r=cadena(C,m.sr,m.eb,m.res);C=r.C;x.ds=r.ds;x.rs=r.rs}else if(m.t==="cadena"){const r=cadena(C,m.sr,m.eb,m.res);C=r.C;x.ds=r.ds;x.rs=r.rs}
+ if(m.t==="voz"){let v=C[0];if(m.nr)v=limpia(v,m.sr);if(m.pm)v=micro(v,m.sr);if(m.pj)v=pareja(v,m.sr);if(m.af)v=afina(v,m.sr,m.esc,m.af,m.suave,m.debil);C=[v]}else if(m.t==="cuadra"){x.seg=cuadra(C[0],C[1],m.sr,m.ext);C=[]}else if(m.t==="mide"){x.lufs=mide(C,m.sr);x.tp=picoReal(C);C=[]}else if(m.t==="tono")C=tono(C,m.sr,m.sem);else if(m.t==="vol"){const r=volumen(C,m.sr,m.meta,m.maxg,m.te);C=r.C;x.lufs=r.lufs;x.tp=r.tp}else if(m.t==="comp"){const r=compresor(C,m.sr,m.n);C=r.C;x.gr=r.gr}else if(m.t==="cadena"){const r=cadena(C,m.sr,m.eb,m.res);C=r.C;x.ds=r.ds;x.rs=r.rs}else if(m.t==="cadena"){const r=cadena(C,m.sr,m.eb,m.res);C=r.C;x.ds=r.ds;x.rs=r.rs}
  postMessage({id:m.id,C,...x},[...new Set(C.map(a=>a.buffer))])}catch(q){postMessage({id:m.id,err:String(q&&q.message||q)})}};
 if(typeof module!=="undefined"&&module.exports)module.exports={nivel,frases,pareja,compresor,seda,terciopelo,respiro,cadena,seda,terciopelo,respiro,cadena,rasgos,cuadra,retrato,correccion,micro,VOZ,limpia,mide,volumen,picoReal,tono,afina,sigue,fft};

@@ -63,12 +63,12 @@ function dtMide(buf){const ch=buf.getChannelData(0),sr=buf.sampleRate,n=Math.min
   return new Promise(ok=>{let w;try{if(!DTW)DTW=URL.createObjectURL(new Blob(["const DTN="+JSON.stringify(DTN)+";"+[fft,dtPrep,dtFlux,dtTempo,dtTono].join("\n")+"\nonmessage=e=>postMessage({b:dtTempo(e.data.x,e.data.s),k:dtTono(e.data.x,e.data.s)})"],{type:"text/javascript"}));w=new Worker(DTW)}catch(e){return ok(aqui())}
     const fin=v=>{clearTimeout(t);w.terminate();ok(v)},t=setTimeout(()=>fin(aqui()),20000);w.onmessage=e=>fin(e.data);w.onerror=()=>fin(aqui());w.postMessage({x,s:sr})})}
 async function dtTodo(ab,nombre,buf){const e=ab?dtEtiquetas(ab):{},n=dtNombre(nombre),m=await dtMide(buf),B=e.bpm||n.bpm,K=e.key||n.key,
-  r={bpm:B||m.b.bpm||0,key:K||m.k.key||"–",dt:{v:1,b:B?1:0,k:K?1:0}};
+  r={bpm:B||m.b.bpm||0,key:K||m.k.key||"–",kc:K?1:Math.max(0,Math.min(1,.35+(m.k.c||0)*2.2)),dt:{v:1,b:B?1:0,k:K?1:0}};
   if(n.name)r.name=n.name.slice(0,80);if(e.gen)r.gen=e.gen;if(e.cov){const c=await dtPortada(e.cov);if(c)r.cov=c}return r}
 async function dtRevisa(l,ab,buf){if(!l||l.dt||l.video||l.credit||DTR.has(l.id))return;DTR.add(l.id);
   try{const r=await dtTodo(ab,l.name,buf),toc=l.stg||l.mood||l.note||l.gen||l.pubBeat||(l.tags||[]).length;if(l.dt)return;l.dt=r.dt;
     if(toc){if(!r.dt.b&&r.bpm!==l.bpm)l.dt.nb=r.bpm;if(!r.dt.k&&r.key!==l.key)l.dt.nk=r.key;if(r.dt.b&&r.bpm!==l.bpm){l.dt.b=0;l.dt.nb=r.bpm}if(r.dt.k&&r.key!==l.key){l.dt.k=0;l.dt.nk=r.key}}
-    else{l.bpm=r.bpm;l.key=r.key}
+    else{l.bpm=r.bpm;l.key=r.key;l.kc=r.kc}
     save();if(typeof pUI==="function")pUI()}catch(e){}}
 const DTR=new Set();
 const DTX={q:["¿Cuál es el correcto?","Which one is right?","哪个正确？","أيهما الصحيح؟","Mana yang benar?","Lequel est juste ?","Qual è quello giusto?"],o:["Otro","Other","其他","آخر","Lainnya","Autre","Altro"],n:["No lo sé","Not sure","不确定","لا أعرف","Tidak tahu","Je ne sais pas","Non lo so"],c:["Corregir","Fix","更正","تصحيح","Perbaiki","Corriger","Correggi"],k:["Tono","Key","调性","المقام","Nada dasar","Tonalité","Tonalità"],
