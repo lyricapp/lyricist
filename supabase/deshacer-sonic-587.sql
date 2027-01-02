@@ -1,0 +1,16 @@
+begin;
+set local lock_timeout = '5s';
+drop function if exists public.sonic_puede();
+drop function if exists public.sonic_mis_trabajos();
+drop function if exists public.sonic_caducar();
+drop function if exists public.sonic_libera_resultado(uuid, uuid);
+drop function if exists public.sonic_activa_resultado(uuid, uuid);
+drop function if exists public.sonic_reserva_resultado(uuid, uuid, bigint, text);
+drop function if exists public.sonic_avanzar(uuid, text, text, text, text, bigint);
+drop function if exists public.sonic_reservar(uuid, text, text, integer, boolean, text);
+drop function if exists public.sonic_hechos();
+drop function if exists public.sonic_gastado();
+drop table if exists public.sonic_trabajos;
+drop table if exists public.sonic_config;
+commit;
+notify pgrst, 'reload schema';
