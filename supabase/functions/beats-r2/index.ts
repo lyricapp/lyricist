@@ -145,8 +145,8 @@ const xmlDecode = (s: string) =>
   s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')
     .replace(/&apos;/g, "'").replace(/&amp;/g, "&");
 
-async function listR2(prefix: string): Promise<Map<string, number> | null> {
-  const out = new Map<string, number>();
+async function listR2(prefix: string): Promise<Map<string, { size: number; last: number }> | null> {
+  const out = new Map<string, { size: number; last: number }>();
   let token = "";
   for (let page = 0; page < 50; page++) {
     const q = new URLSearchParams({ "list-type": "2", prefix, "max-keys": "1000" });
@@ -163,9 +163,10 @@ async function listR2(prefix: string): Promise<Map<string, number> | null> {
     for (const block of text.matchAll(/<Contents>([\s\S]*?)<\/Contents>/g)) {
       const k = block[1].match(/<Key>([^<]+)<\/Key>/);
       const s = block[1].match(/<Size>(\d+)<\/Size>/);
+      const lm = block[1].match(/<LastModified>([^<]+)<\/LastModified>/);
       if (!k) continue;
       const key = xmlDecode(k[1]);
-      if (key.startsWith(prefix)) out.set(key, s ? Number(s[1]) : 0);
+      if (key.startsWith(prefix)) out.set(key, { size: s ? Number(s[1]) : 0, last: lm ? Date.parse(lm[1]) : 0 });
     }
     const next = text.match(/<NextContinuationToken>([^<]+)<\/NextContinuationToken>/);
     if (!next) return out;
@@ -175,14 +176,35 @@ async function listR2(prefix: string): Promise<Map<string, number> | null> {
 }
 
 
-type UploadRow = { key: string; user_id: string; bytes: number };
+type UploadRow = {
+  key: string; user_id: string; bytes: number;
+  logica?: string; tipo?: string; rol?: string; orden?: number;
+  estado?: string; expira_at?: string | null; lote?: string | null;
+  content_type?: string | null;
+};
 
 async function fetchUploadRows(keys: string[]): Promise<Map<string, UploadRow> | null> {
   if (!keys.length) return new Map();
   const { data, error } = await admin.from("r2_uploads")
-    .select("key,user_id,bytes").in("key", keys);
+    .select("key,user_id,bytes,logica,tipo,rol,orden,estado,expira_at,lote,content_type")
+    .in("key", keys);
   if (error) return null;
   return new Map((data ?? []).map((r) => [r.key, r as UploadRow]));
+}
+
+async function borrarClaves(uid: string, keys: string[]): Promise<number> {
+  const unicas = [...new Set(keys.filter(Boolean))];
+  if (!unicas.length) return 0;
+  const hechas: string[] = [];
+  for (let i = 0; i < unicas.length; i += 10) {
+    const tanda = unicas.slice(i, i + 10);
+    const res = await Promise.all(tanda.map((k) => r2Delete(k)));
+    tanda.forEach((k, j) => { if (res[j]) hechas.push(k); });
+  }
+  if (hechas.length) {
+    await admin.rpc("confirmar_borradas", { p_uid: uid, p_keys: hechas });
+  }
+  return hechas.length;
 }
 
 async function deleteUploadRows(keys: string[]): Promise<boolean> {
@@ -192,9 +214,18 @@ async function deleteUploadRows(keys: string[]): Promise<boolean> {
 }
 
 async function upsertUploadRows(rows: UploadRow[]): Promise<boolean> {
-  const clean = rows.filter((r) => r.bytes > 0).map((r) => ({
-    ...r, estado: "activa", logica: r.key.split("/")[0], expira_at: null, lote: null,
-  }));
+  const clean = rows.filter((r) => r.bytes > 0).map((r) => {
+    const area = r.key.split("/")[0], file = r.key.split("/")[2] ?? "";
+    const biblio = area === "library" && !file.startsWith("pc-") && !r.key.endsWith(".play.mp3");
+    return {
+      key: r.key, user_id: r.user_id, bytes: r.bytes,
+      estado: r.estado === "reservada" ? "reservada" : "activa",
+      logica: r.logica ?? (biblio ? file : area),
+      tipo: r.tipo ?? (biblio ? "biblioteca" : area === "library" ? "pc" : area),
+      expira_at: r.estado === "reservada" ? r.expira_at ?? null : null,
+      lote: r.estado === "reservada" ? r.lote ?? null : null,
+    };
+  });
   if (!clean.length) return true;
   const { error } = await admin.from("r2_uploads").upsert(clean, { onConflict: "key" });
   return !error;
@@ -210,19 +241,19 @@ async function reserve(uid: string, key: string, bytes: number): Promise<"ok" | 
 
 async function reconcile(uid: string): Promise<boolean> {
   const prefixes = [...AREAS].map((a) => `${a}/${uid}/`);
-  const listing = new Map<string, number>();
+  const listing = new Map<string, { size: number; last: number }>();
   for (const prefix of prefixes) {
     const part = await listR2(prefix);
     if (!part) return false;
     for (const [k, v] of part) listing.set(k, v);
   }
-  const rows: (UploadRow & { created_at: string; estado?: string })[] = [];
+  const rows: (UploadRow & { created_at: string })[] = [];
   for (let from = 0; ; from += 1000) {
     const { data, error } = await admin.from("r2_uploads")
-      .select("key,user_id,bytes,created_at,estado").eq("user_id", uid)
-      .range(from, from + 999);
+      .select("key,user_id,bytes,created_at,estado,logica,tipo,expira_at,lote")
+      .eq("user_id", uid).range(from, from + 999);
     if (error) return false;
-    rows.push(...((data ?? []) as (UploadRow & { created_at: string; estado?: string })[]));
+    rows.push(...((data ?? []) as (UploadRow & { created_at: string })[]));
     if (!data || data.length < 1000) break;
   }
   const cutoff = Date.now() - 20 * 60 * 1000;
@@ -232,17 +263,43 @@ async function reconcile(uid: string): Promise<boolean> {
   for (const row of rows) {
     known.add(row.key);
     if (!prefixes.some((p) => row.key.startsWith(p))) continue;
-    const size = listing.get(row.key);
-    if (size === undefined) {
+    const obj = listing.get(row.key);
+    if (row.estado === "borrando") {
+      if (await r2Delete(row.key)) drop.push(row.key);
+      continue;
+    }
+    if (row.estado === "reservada") {
+      const caduca = row.expira_at ? Date.parse(row.expira_at) : 0;
+      if (caduca && caduca < Date.now() && !row.key.includes("/pc-")) {
+        if (await r2Delete(row.key)) drop.push(row.key);
+      } else if (caduca && caduca < Date.now() && row.key.includes("/pc-")) {
+        const uso = await pcEnUso(row.key.slice("library/".length));
+        if (uso === "libre" && await r2Delete(row.key)) drop.push(row.key);
+        else if (uso === "en_uso") {
+          await admin.from("r2_uploads")
+            .update({ estado: "activa", expira_at: null }).eq("key", row.key);
+        }
+      }
+      continue;
+    }
+    if (obj === undefined) {
       if (Date.parse(row.created_at) < cutoff) drop.push(row.key);
-    } else if (size <= 0) {
+    } else if (obj.size <= 0) {
       drop.push(row.key);
-    } else if (size !== Number(row.bytes) || row.estado !== "activa") {
-      fix.push({ key: row.key, user_id: uid, bytes: size });
+    } else if (obj.size !== Number(row.bytes)) {
+      fix.push({ key: row.key, user_id: uid, bytes: obj.size, logica: row.logica, tipo: row.tipo });
     }
   }
-  for (const [key, size] of listing) {
-    if (!known.has(key) && size > 0) fix.push({ key, user_id: uid, bytes: size });
+  for (const [key, obj] of listing) {
+    if (known.has(key) || obj.size <= 0) continue;
+    if (obj.last && obj.last > cutoff) continue;
+    const file = key.split("/")[2] ?? "";
+    if (key.startsWith("library/") &&
+      (file.startsWith("pc-") || /^[0-9a-f-]{36}\.[a-z0-9]+$/.test(file))) {
+      await r2Delete(key);
+      continue;
+    }
+    fix.push({ key, user_id: uid, bytes: obj.size });
   }
   let ok = true;
   for (let i = 0; i < drop.length; i += 500) {
@@ -253,7 +310,6 @@ async function reconcile(uid: string): Promise<boolean> {
   }
   return ok;
 }
-
 
 async function blocked(a: string, b: string): Promise<boolean> {
   if (!a || !b || a === b) return false;
@@ -323,16 +379,123 @@ async function canReadPrueba(uid: string, path: string): Promise<boolean> {
   return !!a && a.length > 0;
 }
 
-async function ventaEnUso(area: string, path: string): Promise<boolean> {
+async function ventaEnUso(area: string, path: string): Promise<"libre" | "en_uso" | "error_db"> {
   if (area === "prueba") {
     const { data, error } = await admin.from("beat_compra_pasos").select("id").eq("prueba", path).limit(1);
-    return !!error || !!data?.length;
+    if (error) return "error_db";
+    return data?.length ? "en_uso" : "libre";
   }
   const [t, c] = await Promise.all([
     admin.from("beat_tienda").select("beat_id").eq("archivo", path).limit(1),
     admin.from("beat_compras").select("id").eq("archivo", path).neq("estado", "cancelada").limit(1),
   ]);
-  return !!t.error || !!c.error || !!t.data?.length || !!c.data?.length;
+  if (t.error || c.error) return "error_db";
+  return t.data?.length || c.data?.length ? "en_uso" : "libre";
+}
+
+type LoteItem = {
+  i: number; tipo: string; rol: string; area: string; path: string;
+  key: string; logica: string; bytes: number; content_type: string; estado: string;
+};
+
+function loteFallo(error: string): Response {
+  const status = error === "quota" || error === "too_big" ? 413
+    : error === "forbidden" ? 403
+    : error === "not_found" ? 404
+    : error === "lote_conflict" ? 409 : 400;
+  return json({ error }, status);
+}
+
+async function reservarLote(
+  uid: string, lote: string, items: Record<string, unknown>[],
+): Promise<{ data?: Record<string, unknown>; fallo?: Response }> {
+  for (let intento = 0; intento < 2; intento++) {
+    const { data, error } = await admin.rpc("reservar_lote", {
+      p_uid: uid, p_lote: lote, p_items: items,
+    });
+    if (error || !data) return { fallo: json({ error: "db" }, 502) };
+    if (data.ok === true) {
+      const expiradas = Array.isArray(data.expiradas) ? data.expiradas.map(String) : [];
+      if (expiradas.length) await borrarClaves(uid, expiradas);
+      return { data };
+    }
+    if (data.error === "quota" && intento === 0) {
+      await reconcile(uid);
+      continue;
+    }
+    return { fallo: loteFallo(String(data.error ?? "bad_path")) };
+  }
+  return { fallo: json({ error: "quota" }, 413) };
+}
+
+async function firmarItems(items: LoteItem[]): Promise<Record<string, unknown>[]> {
+  return Promise.all(items.map(async (it) => {
+    const base: Record<string, unknown> = { ...it };
+    if (it.estado === "reservada") {
+      base.url = await presign("PUT", it.key, 900, it.content_type, it.bytes,
+        { "if-none-match": "*" });
+      if (it.tipo === "escucha") {
+        base.urlRespaldo = await presign("PUT", it.key, 900, it.content_type, it.bytes);
+      }
+    }
+    return base;
+  }));
+}
+
+async function permisoEscucha(
+  uid: string, collabId: string, tipo: string, origen: string,
+  size: number, sizeBeat: number,
+): Promise<Response | null> {
+  const { data: c, error: cErr } = await admin.from("private_collabs")
+    .select("owner_id,status,mezcla_path,mezcla_by").eq("id", collabId).maybeSingle();
+  if (cErr) return json({ error: "db" }, 502);
+  if (!c) return json({ error: "forbidden" }, 403);
+  const yo = await miembro(collabId, uid);
+  if (!yo || yo.estado !== "active") return json({ error: "forbidden" }, 403);
+  if (tipo === "mezcla") {
+    if (c.status !== "pending" && c.status !== "active") {
+      return json({ error: "not_active" }, 409);
+    }
+    if (uid !== c.owner_id) {
+      const { data: invitados, error: invErr } = await admin
+        .from("private_collab_miembros").select("user_id")
+        .eq("collab_id", collabId).eq("invitado_por", uid)
+        .in("estado", ["pending", "active"]).neq("user_id", c.owner_id).limit(1);
+      if (invErr) return json({ error: "db" }, 502);
+      if (!invitados?.length) return json({ error: "forbidden" }, 403);
+    }
+    if (c.mezcla_path && uid !== c.owner_id && uid !== c.mezcla_by) {
+      return json({ error: "forbidden" }, 403);
+    }
+  } else {
+    if (c.status !== "active") return json({ error: "not_active" }, 409);
+    if (yo.permiso !== "escribe") return json({ error: "forbidden" }, 403);
+    if (uid !== c.owner_id && !yo.acuerdo_at) return json({ error: "forbidden" }, 403);
+    if (uid !== c.owner_id && (await blocked(c.owner_id, uid))) {
+      return json({ error: "blocked" }, 403);
+    }
+    if (origen !== "pista" && origen !== "mezcla") {
+      return json({ error: "bad_path" }, 400);
+    }
+  }
+  if (tipo === "mezcla" || origen === "mezcla") {
+    const [prem, adm] = await Promise.all([
+      admin.rpc("es_premium", { p_uid: uid }),
+      admin.from("app_admins").select("user_id").eq("user_id", uid).limit(1),
+    ]);
+    if (prem.error || adm.error) return json({ error: "db" }, 502);
+    if (prem.data !== true && !adm.data?.length) {
+      return json({ error: "forbidden" }, 403);
+    }
+  }
+  if (Math.max(size, sizeBeat) > MAX_LIB) {
+    const { data, error } = await admin.rpc("tope_almacen", { p_uid: uid });
+    if (error) return json({ error: "quota_check" }, 502);
+    if (data !== null && Number(data) < 1073741824) {
+      return json({ error: "too_big" }, 413);
+    }
+  }
+  return null;
 }
 
 async function canRead(uid: string | null, area: string, path: string): Promise<boolean> {
@@ -539,13 +702,13 @@ async function handle(req: Request): Promise<Response> {
   }
 
   if (action === "list") {
-    const prefix = `library/${uid}/`;
     const q = String(body.prefix ?? "");
-    if (q && !/^[A-Za-z0-9_-]{1,80}$/.test(q)) return json({ error: "bad_path" }, 400);
-    const listing = await listR2(prefix + q);
-    if (!listing) return json({ error: "storage" }, 502);
-    const names = [...listing.keys()].map((k) => k.slice(prefix.length));
-    return json({ ok: true, names });
+    if (q && !/^[A-Za-z0-9._-]{1,80}$/.test(q)) return json({ error: "bad_path" }, 400);
+    const { data, error } = await admin.rpc("listar_logicas", {
+      p_uid: uid, p_prefijo: q,
+    });
+    if (error || !Array.isArray(data)) return json({ error: "db" }, 502);
+    return json({ ok: true, names: data.map(String) });
   }
 
   if (action === "mudar") {
@@ -826,100 +989,185 @@ async function handle(req: Request): Promise<Response> {
     if (String(body.contentType ?? "") !== "audio/mpeg") {
       return json({ error: "bad_type" }, 400);
     }
-    const { data: c, error: cErr } = await admin.from("private_collabs")
-      .select("owner_id,status,mezcla_path,mezcla_by").eq("id", collabId).maybeSingle();
-    if (cErr) return json({ error: "db" }, 502);
-    if (!c) return json({ error: "forbidden" }, 403);
-    const yo = await miembro(collabId, uid);
-    if (!yo || yo.estado !== "active") return json({ error: "forbidden" }, 403);
-    if (tipo === "mezcla") {
-      if (c.status !== "pending" && c.status !== "active") {
-        return json({ error: "not_active" }, 409);
-      }
-      if (uid !== c.owner_id) {
-        const { data: invitados, error: invErr } = await admin
-          .from("private_collab_miembros").select("user_id")
-          .eq("collab_id", collabId).eq("invitado_por", uid)
-          .in("estado", ["pending", "active"]).neq("user_id", c.owner_id).limit(1);
-        if (invErr) return json({ error: "db" }, 502);
-        if (!invitados?.length) return json({ error: "forbidden" }, 403);
-      }
-      if (c.mezcla_path && uid !== c.owner_id && uid !== c.mezcla_by) {
-        return json({ error: "forbidden" }, 403);
-      }
-    } else {
-      if (c.status !== "active") return json({ error: "not_active" }, 409);
-      if (yo.permiso !== "escribe") return json({ error: "forbidden" }, 403);
-      if (uid !== c.owner_id && !yo.acuerdo_at) return json({ error: "forbidden" }, 403);
-      if (uid !== c.owner_id && (await blocked(c.owner_id, uid))) {
-        return json({ error: "blocked" }, 403);
-      }
-      if (origen !== "pista" && origen !== "mezcla") {
-        return json({ error: "bad_path" }, 400);
-      }
+    const falloPermiso = await permisoEscucha(uid, collabId, tipo, origen, size, sizeBeat);
+    if (falloPermiso) return falloPermiso;
+    const lote = crypto.randomUUID();
+    const items: Record<string, unknown>[] = [{
+      tipo: "escucha", rol: "principal", sub: tipo, collab_id: collabId,
+      bytes: size, content_type: "audio/mpeg",
+    }];
+    if (sizeBeat > 0) {
+      items.push({
+        tipo: "escucha", rol: "beat", sub: tipo, collab_id: collabId, de: 0,
+        bytes: sizeBeat, content_type: "audio/mpeg",
+      });
     }
-    if (tipo === "mezcla" || origen === "mezcla") {
-      const [prem, adm] = await Promise.all([
-        admin.rpc("es_premium", { p_uid: uid }),
-        admin.from("app_admins").select("user_id").eq("user_id", uid).limit(1),
-      ]);
-      if (prem.data !== true && !adm.data?.length) {
-        if (prem.error || adm.error) return json({ error: "db" }, 502);
-        return json({ error: "forbidden" }, 403);
-      }
-    }
-    if (Math.max(size, sizeBeat) > MAX_LIB) {
-      const { data, error } = await admin.rpc("tope_almacen", { p_uid: uid });
-      if (error) return json({ error: "quota_check" }, 502);
-      if (data !== null && Number(data) < 1073741824) {
-        return json({ error: "too_big" }, 413);
-      }
-    }
-    const ruta = `${uid}/pc-${tipo}-${collabId}-${crypto.randomUUID()}.mp3`;
-    const rutaBeat = sizeBeat > 0 ? ruta.replace(/\.mp3$/, "-beat.mp3") : null;
-    const piezas = [
-      { ruta, bytes: size },
-      ...(rutaBeat ? [{ ruta: rutaBeat, bytes: sizeBeat }] : []),
-    ];
-    const reservadas: string[] = [];
-    const sueltaReservas = async () => {
-      if (reservadas.length) await deleteUploadRows(reservadas);
-    };
-    for (const pieza of piezas) {
-      const key = `library/${pieza.ruta}`;
-      let reserved = await reserve(uid, key, pieza.bytes);
-      if (reserved === "quota") {
-        await reconcile(uid);
-        reserved = await reserve(uid, key, pieza.bytes);
-      }
-      if (reserved !== "ok") {
-        await sueltaReservas();
-        return reserved === "quota"
-          ? json({ error: "quota" }, 413)
-          : json({ error: "quota_check" }, 502);
-      }
-      reservadas.push(key);
-    }
-    const firma = async (pieza: { ruta: string; bytes: number }) => ({
-      url: await presign("PUT", `library/${pieza.ruta}`, 900, "audio/mpeg", pieza.bytes,
-        { "if-none-match": "*" }),
-      urlRespaldo: await presign("PUT", `library/${pieza.ruta}`, 900, "audio/mpeg", pieza.bytes),
-    });
-    const principal = await firma(piezas[0]);
-    const beat = piezas[1] ? await firma(piezas[1]) : null;
+    const reserva = await reservarLote(uid, lote, items);
+    if (reserva.fallo) return reserva.fallo;
+    const firmados = await firmarItems((reserva.data!.items ?? []) as LoteItem[]);
+    const principal = firmados[0], beat = firmados[1];
     return json({
-      ok: true,
-      path: ruta,
-      url: principal.url,
-      urlRespaldo: principal.urlRespaldo,
-      pathBeat: rutaBeat,
-      urlBeat: beat?.url ?? null,
+      ok: true, lote,
+      path: principal.path, url: principal.url, urlRespaldo: principal.urlRespaldo,
+      pathBeat: beat?.path ?? null, urlBeat: beat?.url ?? null,
       urlBeatRespaldo: beat?.urlRespaldo ?? null,
     });
   }
 
+  if (action === "sign-put-batch") {
+    const lote = String(body.lote ?? "");
+    const pedidos = Array.isArray(body.items) ? body.items : null;
+    if (!UUID_RE.test(lote) || !pedidos || pedidos.length < 1 || pedidos.length > 8) {
+      return json({ error: "bad_path" }, 400);
+    }
+    const items: Record<string, unknown>[] = [];
+    for (const bruto of pedidos) {
+      const it = (bruto ?? {}) as Record<string, unknown>;
+      const tipo = String(it.tipo ?? "");
+      const rol = String(it.rol ?? "principal");
+      const bytes = Number(it.bytes ?? 0);
+      const contentType = String(it.contentType ?? it.content_type ?? "").split(";")[0].slice(0, 80);
+      if (!Number.isFinite(bytes) || bytes <= 0 || bytes > MAX_BYTES) {
+        return json({ error: "too_big" }, 413);
+      }
+      const item: Record<string, unknown> = {
+        tipo, rol, bytes, content_type: contentType,
+      };
+      if (it.logica != null) item.logica = String(it.logica).slice(0, 180);
+      if (it.compraId != null) {
+        if (!UUID_RE.test(String(it.compraId))) return json({ error: "bad_path" }, 400);
+        item.compra_id = String(it.compraId);
+      }
+      if (it.collabId != null) {
+        if (!UUID_RE.test(String(it.collabId))) return json({ error: "bad_path" }, 400);
+        item.collab_id = String(it.collabId);
+      }
+      if (it.sub != null) item.sub = String(it.sub);
+      if (it.de != null) item.de = Number(it.de);
+      if (tipo === "escucha") {
+        const collabId = String(it.collabId ?? "");
+        if (!UUID_RE.test(collabId)) return json({ error: "bad_path" }, 400);
+        const falloPermiso = await permisoEscucha(
+          uid, collabId, String(it.sub ?? ""), String(it.origen ?? ""),
+          bytes, rol === "principal" ? Number(pedidos[1]?.bytes ?? 0) : 0);
+        if (falloPermiso) return falloPermiso;
+      }
+      if (tipo === "pc-temp" && rol === "principal") {
+        const collabId = String(it.collabId ?? "");
+        if (!UUID_RE.test(collabId)) return json({ error: "bad_path" }, 400);
+        const { data: c, error: cErr } = await admin.from("private_collabs")
+          .select("owner_id,status").eq("id", collabId).maybeSingle();
+        if (cErr) return json({ error: "db" }, 502);
+        if (!c) return json({ error: "forbidden" }, 403);
+        const yo = uid === c.owner_id ? null : await miembro(collabId, uid);
+        if (uid !== c.owner_id && (yo?.estado !== "active" || yo?.permiso !== "escribe")) {
+          return json({ error: "forbidden" }, 403);
+        }
+        if (c.status !== "pending" && c.status !== "active") {
+          return json({ error: "not_active" }, 409);
+        }
+        if (uid !== c.owner_id && c.status !== "active") {
+          return json({ error: "not_active" }, 409);
+        }
+        if (uid !== c.owner_id && (await blocked(c.owner_id, uid))) {
+          return json({ error: "blocked" }, 403);
+        }
+      }
+      if (tipo === "cancion" && rol === "principal") {
+        const { data, error } = await userClient.rpc("puede_subir_cancion");
+        if (error) return json({ error: "db" }, 502);
+        if (data !== true) return json({ error: "forbidden" }, 403);
+      }
+      items.push(item);
+    }
+    const reserva = await reservarLote(uid, lote, items);
+    if (reserva.fallo) return reserva.fallo;
+    return json({
+      ok: true, lote, activado: reserva.data!.activado === true,
+      expira_at: reserva.data!.expira_at ?? null,
+      items: await firmarItems((reserva.data!.items ?? []) as LoteItem[]),
+    });
+  }
+
+  if (action === "complete-batch") {
+    const lote = String(body.lote ?? "");
+    if (!UUID_RE.test(lote)) return json({ error: "bad_path" }, 400);
+    const fallidas = Array.isArray(body.fallidas)
+      ? body.fallidas.map(Number).filter((n) => Number.isInteger(n) && n >= 0)
+      : [];
+    const { data: filas, error: filasErr } = await admin.from("r2_uploads")
+      .select("key,user_id,bytes,logica,tipo,rol,orden,estado,content_type")
+      .eq("lote", lote).eq("user_id", uid)
+      .in("estado", ["reservada", "activa"]).order("orden");
+    if (filasErr) return json({ error: "db" }, 502);
+    if (!filas?.length) return json({ error: "not_found" }, 404);
+    const huellas: Record<string, unknown>[] = [];
+    const etags = new Map<number, string>();
+    for (const fila of filas as UploadRow[]) {
+      if (fallidas.includes(Number(fila.orden)) && (fila.rol === "play" || fila.rol === "voz")) {
+        continue;
+      }
+      const h = await head(fila.key);
+      if (h.status === 404) return json({ error: "not_found" }, 404);
+      if (h.status !== 200 || h.size !== Number(fila.bytes)) {
+        return json({ error: "storage" }, 502);
+      }
+      if (["beat", "venta", "preview"].includes(String(fila.tipo)) &&
+        ["principal", "full", "preview"].includes(String(fila.rol)) && !h.etag) {
+        return json({ error: "storage" }, 502);
+      }
+      etags.set(Number(fila.orden), h.etag);
+    }
+    const { data: activado, error: actErr } = await admin.rpc("activar_lote", {
+      p_uid: uid, p_lote: lote, p_fallidas: fallidas,
+    });
+    if (actErr || !activado) return json({ error: "db" }, 502);
+    if (activado.ok !== true) return loteFallo(String(activado.error ?? "not_found"));
+    const activos = (activado.items ?? []) as LoteItem[];
+    for (const it of activos) {
+      if (!["beat", "venta", "preview"].includes(it.tipo)) continue;
+      if (!["principal", "full", "preview"].includes(it.rol)) continue;
+      const play = activos.find((x) => x.rol === "play" &&
+        x.path === it.path + ".play.mp3");
+      huellas.push({
+        i: it.i, etag: etags.get(it.i) ?? "",
+        play_etag: play ? etags.get(play.i) ?? null : null,
+      });
+    }
+    let sellos: unknown[] = [];
+    if (huellas.length) {
+      const { data: sello, error: selloErr } = await admin.rpc("sellar_lote", {
+        p_uid: uid, p_lote: lote, p_huellas: huellas,
+      });
+      if (selloErr || !sello) return json({ error: "db" }, 502);
+      if (sello.ok !== true) return loteFallo(String(sello.error ?? "db"));
+      sellos = sello.sellos ?? [];
+    }
+    const viejas = Array.isArray(activado.viejas) ? activado.viejas.map(String) : [];
+    const borradas = viejas.length ? await borrarClaves(uid, viejas) : 0;
+    return json({
+      ok: true, lote, items: activos, sellos,
+      viejas: viejas.length, borradas,
+    });
+  }
+
+  if (action === "cancel-batch") {
+    const lote = String(body.lote ?? "");
+    if (!UUID_RE.test(lote)) return json({ error: "bad_path" }, 400);
+    const { data, error } = await admin.rpc("cancelar_lote", {
+      p_uid: uid, p_lote: lote,
+    });
+    if (error || !data) return json({ error: "db" }, 502);
+    if (data.ok !== true) return loteFallo(String(data.error ?? "not_found"));
+    const claves = Array.isArray(data.claves) ? data.claves.map(String) : [];
+    const borradas = claves.length ? await borrarClaves(uid, claves) : 0;
+    return json({ ok: true, lote, borradas });
+  }
+
   const path = String(body.path ?? "");
-  if (!AREAS.has(area) || !PATH_RE.test(path) || path.includes("..")) {
+  const porLogica = area === "library" && body.logica != null &&
+    (action === "delete" || action === "sign-get");
+  if (!AREAS.has(area) || (!porLogica && (!PATH_RE.test(path) || path.includes("..")))) {
     return json({ error: "bad_path" }, 400);
   }
   const key = `${area}/${path}`;
@@ -940,7 +1188,8 @@ async function handle(req: Request): Promise<Response> {
       if (!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(contentType)) return json({ error: "bad_type" }, 400);
       const { data, error } = await admin.from("beat_compras").select("id")
         .eq("comprador", uid).in("estado", ["abierta", "disputa"]).limit(1);
-      if (error || !data?.length) return json({ error: "forbidden" }, 403);
+      if (error) return json({ error: "db" }, 502);
+      if (!data?.length) return json({ error: "forbidden" }, 403);
     } else if (area === "library" && FOTO_RE.test(path.split("/")[1])) {
       if (!/^image\/(jpeg|png|webp)$/.test(contentType)) return json({ error: "bad_type" }, 400);
       if (size > MAX_FOTO) return json({ error: "too_big" }, 413);
@@ -950,20 +1199,40 @@ async function handle(req: Request): Promise<Response> {
       if (error) return json({ error: "quota_check" }, 502);
       if (data !== null && Number(data) < 1073741824) return json({ error: "too_big" }, 413);
     }
+    if (area === "venta" || area === "prueba") {
+      const usoVenta = await ventaEnUso(area, path);
+      if (usoVenta === "error_db") return json({ error: "db" }, 502);
+      if (usoVenta === "en_uso") return json({ error: "in_use" }, 409);
+    }
     if (area === "venta") {
       if (!path.split("/")[1].startsWith("v-")) return json({ error: "bad_path" }, 400);
       const { data, error } = await admin.rpc("puede_vender", { p_user: uid });
-      if (error || data !== true) return json({ error: "forbidden" }, 403);
-      if (await ventaEnUso(area, path)) return json({ error: "in_use" }, 409);
+      if (error) return json({ error: "db" }, 502);
+      if (data !== true) return json({ error: "forbidden" }, 403);
+    }
+    const previas = await fetchUploadRows([key]);
+    if (!previas) return json({ error: "db" }, 502);
+    const previa = previas.get(key);
+    if (previa && (previa.estado === "reservada" || previa.estado === "activa")) {
+      return json({ error: "in_use" }, 409);
     }
     let reserved = await reserve(uid, key, size);
     if (reserved === "quota") {
+      const otra = await fetchUploadRows([key]);
+      if (otra?.get(key)) return json({ error: "in_use" }, 409);
       await reconcile(uid);
       reserved = await reserve(uid, key, size);
     }
-    if (reserved === "quota") return json({ error: "quota" }, 413);
+    if (reserved === "quota") {
+      const otra = await fetchUploadRows([key]);
+      if (otra?.get(key)) return json({ error: "in_use" }, 409);
+      return json({ error: "quota" }, 413);
+    }
     if (reserved !== "ok") return json({ error: "quota_check" }, 502);
-    return json({ ok: true, url: await presign("PUT", key, 900, contentType, size) });
+    return json({
+      ok: true,
+      url: await presign("PUT", key, 900, contentType, size, { "if-none-match": "*" }),
+    });
   }
 
   if (action === "seal") {
@@ -983,6 +1252,26 @@ async function handle(req: Request): Promise<Response> {
     return json({ ok: true, dup: data === true });
   }
 
+  if (action === "delete" && area === "library" && body.logica != null) {
+    const logica = String(body.logica);
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,179}$/.test(logica) || logica.startsWith("pc-")) {
+      return json({ error: "bad_path" }, 400);
+    }
+    const { data: fila, error } = await admin.from("r2_uploads")
+      .select("key,estado").eq("user_id", uid).eq("tipo", "biblioteca")
+      .eq("logica", logica).eq("estado", "activa").maybeSingle();
+    if (error) return json({ error: "db" }, 502);
+    if (!fila) return json({ ok: true, mainOk: true, playOk: true, rowsOk: true });
+    const mainOk = await r2Delete(fila.key);
+    const playOk = await r2Delete(fila.key + ".play.mp3");
+    const confirmed: string[] = [];
+    if (mainOk) confirmed.push(fila.key);
+    if (playOk) confirmed.push(fila.key + ".play.mp3");
+    const rowsOk = await deleteUploadRows(confirmed);
+    const ok = mainOk && playOk && rowsOk;
+    return json({ ok, mainOk, playOk, rowsOk }, ok ? 200 : 502);
+  }
+
   if (action === "delete") {
     if (!path.startsWith(uid + "/")) return json({ error: "forbidden" }, 403);
     const base = path.endsWith(".play.mp3") ? path.slice(0, -9) : path;
@@ -991,7 +1280,11 @@ async function handle(req: Request): Promise<Response> {
       if (usoDel === "error_db") return json({ error: "db" }, 502);
       if (usoDel === "en_uso") return json({ error: "in_use" }, 409);
     }
-    if ((area === "venta" || area === "prueba") && (await ventaEnUso(area, base))) return json({ error: "in_use" }, 409);
+    if (area === "venta" || area === "prueba") {
+      const usoDel = await ventaEnUso(area, base);
+      if (usoDel === "error_db") return json({ error: "db" }, 502);
+      if (usoDel === "en_uso") return json({ error: "in_use" }, 409);
+    }
     const mainOk = await r2Delete(`${area}/${base}`);
     const playOk = await r2Delete(`${area}/${base}.play.mp3`);
     const confirmed: string[] = [];
@@ -1000,6 +1293,30 @@ async function handle(req: Request): Promise<Response> {
     const rowsOk = await deleteUploadRows(confirmed);
     const ok = mainOk && playOk && rowsOk;
     return json({ ok, mainOk, playOk, rowsOk }, ok ? 200 : 502);
+  }
+
+  if (action === "sign-get" && area === "library" && body.logica != null) {
+    if (!uid) return json({ error: "unauthorized" }, 401);
+    const logica = String(body.logica);
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,179}$/.test(logica) || logica.startsWith("pc-")) {
+      return json({ error: "bad_path" }, 400);
+    }
+    const { data: fila, error } = await admin.from("r2_uploads")
+      .select("key").eq("user_id", uid).eq("tipo", "biblioteca")
+      .eq("logica", logica).eq("estado", "activa").maybeSingle();
+    if (error) return json({ error: "db" }, 502);
+    if (!fila) return json({ error: "not_found" }, 404);
+    const candidates = body.preferPlay ? [fila.key + ".play.mp3", fila.key] : [fila.key];
+    for (const candidate of candidates) {
+      const h = await head(candidate);
+      if (h.status === 200) {
+        return json({
+          ok: true, url: await presign("GET", candidate, TTL),
+          play: candidate.endsWith(".play.mp3"),
+        });
+      }
+    }
+    return json({ error: "not_found" }, 404);
   }
 
   if (action === "sign-get") {
