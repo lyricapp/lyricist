@@ -45,8 +45,9 @@ const P={
  stW:["Preparando las pistas…","Preparing the tracks…","正在准备分轨…","جارٍ تجهيز المسارات…","Menyiapkan trek…","Préparation des pistes…","Preparazione delle tracce…"]};
 const x=(k,n)=>{const l=S.lang|0,q=P[k][l>=0&&l<7?l:0];return n==null?q:q.replace("{n}",n)};window.tlx=x;
 
-let W=null,wn=0;const esp=new Map();
-function dsp(m){return new Promise((ok,no)=>{try{if(!W){W=new Worker("./dsp.js");W.onmessage=e=>{const r=esp.get(e.data.id);esp.delete(e.data.id);r&&(e.data.err?r[1](new Error(e.data.err)):r[0](e.data))};W.onerror=e=>{const l=[...esp.values()];esp.clear();try{W.terminate()}catch(q){}W=null;l.forEach(r=>r[1](new Error("dsp")))}}
+let W=null,wn=0,dspCola=Promise.resolve();const esp=new Map();
+function dsp(m){const r=dspCola.then(()=>dspYa(m));dspCola=r.catch(()=>{});return r}
+function dspYa(m){return new Promise((ok,no)=>{try{if(!W){W=new Worker("./dsp.js");W.onmessage=e=>{const r=esp.get(e.data.id);esp.delete(e.data.id);r&&(e.data.err?r[1](new Error(e.data.err)):r[0](e.data))};W.onerror=e=>{const l=[...esp.values()];esp.clear();try{W.terminate()}catch(q){}W=null;l.forEach(r=>r[1](new Error("dsp")))}}
  const id=++wn,dur=m.C&&m.C[0]&&m.sr?m.C[0].length/m.sr:0,to=setTimeout(()=>{if(!esp.has(id))return;const l=[...esp.values()];esp.clear();try{W&&W.terminate()}catch(q){}W=null;l.forEach(r=>r[1](new Error("dsp-tiempo")))},Math.min(90000,Math.max(15000,dur*4000+10000)));
  esp.set(id,[v=>{clearTimeout(to);ok(v)},e=>{clearTimeout(to);no(e)}]);W.postMessage({...m,id},m.C.map(a=>a.buffer))}catch(e){no(e)}})}
 const copia=b=>Array.from({length:Math.min(2,b.numberOfChannels)},(_,i)=>b.getChannelData(i).slice());
