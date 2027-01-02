@@ -120,7 +120,7 @@ function tarjeta() {
   const frase = r.semitonos === 0 ? tx("queda") :
     tx(r.semitonos > 0 ? "sube" : "baja", { n: Math.abs(r.semitonos) });
   return `<section class="card toncard" aria-label="${tx("tit")}">
-    <h3>${tx("tit")}</h3><p class="mut">${tx("sub")}</p>
+    <h3>${logo()}<span>${tx("tit")}</span></h3><p class="mut">${tx("sub")}</p>
     <div class="tongrid">
       <label>${tx("grave")}<select id="ton-grave">${opcionesNota(estado.grave)}</select></label>
       <label>${tx("aguda")}<select id="ton-aguda">${opcionesNota(estado.aguda)}</select></label>
@@ -191,12 +191,30 @@ function conecta() {
   const ba = document.getElementById("ton-medir-aguda");
   if (ba && !ba.dataset.ton) { ba.dataset.ton = "1"; ba.addEventListener("click", () => mide("aguda")); }
 }
-raiz.tonTab = () => `<button class="${typeof AT !== "undefined" && AT.tab === "ton" ? "on" : ""}" role="tab" aria-selected="${typeof AT !== "undefined" && AT.tab === "ton"}" data-a="atttab" data-v="ton"><span>${tx("tab")}</span></button>`;
-raiz.tonCard = () => {
-  if (typeof AT === "undefined" || AT.tab !== "ton") return "";
-  setTimeout(conecta, 0);
-  return tarjeta();
+const logo = () => `<svg class="tonlogo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 3.4v2.8M20.6 12h-2.8M12 20.6v-2.8M3.4 12h2.8"/><circle cx="9.8" cy="15.2" r="2.1" fill="currentColor" stroke="none"/><path d="M11.9 15.2V8.4c1.7.2 2.9 1.1 3.5 2.7"/></svg>`;
+const estadoAT = () => raiz.__AT || (typeof AT !== "undefined" ? AT : null);
+raiz.tonTab = () => {
+  const a = estadoAT(), on = !!(a && a.tab === "ton");
+  return `<button type="button" class="tontab${on ? " on" : ""}" role="tab" aria-selected="${on}" data-a="atttab" data-v="ton">${logo()}<span>${tx("tab")}</span></button>`;
 };
+raiz.tonCard = () => {
+  const a = estadoAT();
+  if (!a || a.tab !== "ton") return "";
+  setTimeout(conecta, 0);
+  try { return tarjeta(); } catch (e) {
+    return `<section class="card toncard" aria-label="${tx("tit")}"><h3>${logo()}<span>${tx("tit")}</span></h3><p class="mut">${tx("sub")}</p></section>`;
+  }
+};
+if (typeof document !== "undefined" && !raiz.__tonToque) {
+  raiz.__tonToque = true;
+  document.addEventListener("click", (e) => {
+    const b = e.target && e.target.closest && e.target.closest('[data-a="atttab"][data-v="ton"]');
+    if (!b) return;
+    const a = estadoAT();
+    if (a) a.tab = "ton";
+    if (typeof render === "function") render();
+  }, true);
+}
 raiz.tonalidad = { recomienda, nombreNota, nombreClave, tonoHz, midiHz };
 if (typeof module !== "undefined" && module.exports) module.exports = raiz.tonalidad;
 })();
