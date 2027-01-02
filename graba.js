@@ -105,7 +105,7 @@ function sala(k,sr){const id=k+"|"+sr;if(IR.has(id))return IR.get(id);const a=AM
 const EC=[0,.5,.75,1],EF=.36;
 window.ecoBus=(cx,k,bpm)=>{const T=gbPulso(bpm)*EC[k],i=cx.createGain(),hp=cx.createBiquadFilter(),lp=cx.createBiquadFilter(),d1=cx.createDelay(4),d2=cx.createDelay(4),fb=cx.createGain(),o=cx.createGain(),lado=(n,v)=>{if(!cx.createStereoPanner){n.connect(o);return}const p=cx.createStereoPanner();p.pan.value=v;n.connect(p);p.connect(o)};
  hp.type="highpass";hp.frequency.value=320;lp.type="lowpass";lp.frequency.value=3600;d1.delayTime.value=d2.delayTime.value=Math.min(3.9,T);fb.gain.value=EF;o.gain.value=.24;const g2=cx.createGain();g2.gain.value=EF;
- i.connect(hp);hp.connect(d1);d1.connect(lp);lado(lp,-.45);lp.connect(g2);g2.connect(d2);lado(d2,.45);d2.connect(fb);fb.connect(d1);return{in:i,out:o}};
+ i.connect(hp);hp.connect(d1);d1.connect(lp);lado(lp,-.45);lp.connect(g2);g2.connect(d2);lado(d2,.45);d2.connect(fb);fb.connect(d1);const p=cx.createGain();o.connect(p);return{in:i,out:p,duck:p}};
 const VX={1:{hp:380,lp:3100,pk:[[1500,1.1,5]],k:2.4,g:.52},2:{hp:520,lp:4300,pk:[[1050,2.2,8],[2500,2.6,7]],k:6,g:.27,eco:[.046,.24]}},VC={};
 window.vozFx=(cx,n)=>{const v=VX[n],i=cx.createGain(),o=cx.createGain();let p=i;const pon=q=>{p.connect(q);p=q},fi=(t,f,Q,g)=>{const b=cx.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=Q;if(g)b.gain.value=g;pon(b)};
  for(const Q of[-2.7,2.3])fi("highpass",v.hp,Q);for(const[f,Q,g]of v.pk)fi("peaking",f,Q,g);
@@ -117,7 +117,8 @@ window.rvBus=(cx,k,q,bpm)=>{const a=AM[k],i=cx.createGain(),hp=cx.createBiquadFi
  hp.type="highpass";hp.frequency.value=k===1?160:240;lp.type="lowpass";lp.frequency.value=k===3?7200:8800;dl.delayTime.value=a.pre;cv.buffer=sala(k,cx.sampleRate);
  i.connect(hp);hp.connect(dl);dl.connect(cv);cv.connect(lp);lp.connect(o);o.gain.value=a.g*Math.pow(Math.max(0,Math.min(1,q))*2,1.5)*1.25;
  if(a.eco){const e=cx.createDelay(2),fb=cx.createGain(),l2=cx.createBiquadFilter(),eg=cx.createGain();e.delayTime.value=gbPulso(bpm)*.75;fb.gain.value=.26;l2.type="lowpass";l2.frequency.value=3200;eg.gain.value=a.eco;hp.connect(e);e.connect(l2);l2.connect(fb);fb.connect(e);l2.connect(eg);eg.connect(o);eg.connect(dl)}
- return{in:i,out:o}};
+ const p=cx.createGain();o.connect(p);return{in:i,out:p,duck:p}};
+window.pato=(n,R,t0,db)=>{if(!n)return;const g=n.gain,v=10**(-db/20),J=[];for(const[a,z]of R.slice().sort((p,q)=>p[0]-q[0])){const u=J[J.length-1];if(z<=t0)continue;if(u&&a<u[1]+.4)u[1]=Math.max(u[1],z);else J.push([a,z])}g.cancelScheduledValues(t0);if(!J.length||J[0][0]-.05>t0)g.setTargetAtTime(1,t0,.2);for(const[a,z]of J){g.setTargetAtTime(v,Math.max(t0,a-.05),.045);g.setTargetAtTime(1,Math.max(t0,z+.06),.24)}};
 const seg=(a,arr,c)=>`<div class="seg2">${arr.map(([v,l])=>`<button class="${String(v)===String(c)?"on":""}" aria-pressed="${String(v)===String(c)}" data-a="${a}" data-v="${v}">${l}</button>`).join("")}</div>`;
 window.rvFilas=()=>{const mx=MIX();return `<div class="mixr gbam"><span class="mut">${x("amb")}</span>${seg("mixrv",[0,1,2,3].map(i=>[i,x("a"+i)]),mx.rv)}</div><div class="mixr gbq${mx.rv?"":" no"}"><span class="mut">${x("amq")}</span><input type="range" min="5" max="100" value="${Math.round(mx.rq*100)}" data-gb="rq"${mx.rv?"":" disabled"} aria-label="${x("amb")}: ${x("amq")}"></div><div class="mixr gbam"><span class="mut">${x("ec")}</span>${seg("mixec",[0,1,2,3].map(i=>[i,x("ec"+i)]),mx.ec|0)}</div>${esPro()||mx.vx?`<div class="mixr gbam"><span class="mut">${x("vx")}</span>${seg("mixvx",(esPro()?[0,1,2]:[0,mx.vx]).map(i=>[i,x("vx"+i)]),mx.vx|0)}</div>`:""}`};
 

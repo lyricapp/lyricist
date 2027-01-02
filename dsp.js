@@ -72,6 +72,35 @@ function compresor(C,sr,q){const K=CMP[q|0],n=C[0].length,no={C,gr:null};if(!K||
  for(let b=nb+1;b<G.length;b++)G[b]=G[nb];
  const Y=C.map(d=>{const y=new Float32Array(n);for(let i=0;i<n;i++){const u=i/B+W,b=Math.floor(u),t=u-b;y[i]=d[i]*(G[b]*(1-t)+G[b+1]*t)}return y});return{C:Y,gr:D}}
 
+const bq=(ty,f,sr,Q)=>{const w=6.283185307179586*f/sr,c=Math.cos(w),a=Math.sin(w)/(2*(Q||.7071));let b0,b1,b2;if(ty==="lp"){b0=(1-c)/2;b1=1-c;b2=b0}else if(ty==="hp"){b0=(1+c)/2;b1=-(1+c);b2=b0}else{b0=a;b1=0;b2=-a}const a0=1+a;return[b0/a0,b1/a0,b2/a0,-2*c/a0,(1-a)/a0]};
+const bqRun=(x,K)=>{const y=new Float32Array(x.length);let x1=0,x2=0,y1=0,y2=0;for(let i=0;i<x.length;i++){const v=x[i],o=K[0]*v+K[1]*x1+K[2]*x2-K[3]*y1-K[4]*y2;x2=x1;x1=v;y2=y1;y1=o;y[i]=o}return y};
+function seda(C,sr,nivel){const n=C[0].length,D=new Float32Array(Math.ceil(n/(sr*HF))+1);if(!nivel||!n)return{C,ds:D};
+ const mx=nivel>1?7:4.5,um=nivel>1?-6.5:-4.5;
+ const banda=C.map(d=>bqRun(bqRun(bqRun(d,bq("hp",4800,sr)),bq("hp",4800,sr)),bq("lp",9500,sr)));
+ const ref=bqRun(C[0],bq("hp",300,sr));
+ const ka=1-Math.exp(-1/(.0012*sr)),kr=1-Math.exp(-1/(.07*sr)),kg=1-Math.exp(-1/(.004*sr)),kgr=1-Math.exp(-1/(.09*sr));
+ let eb=0,er=0,g=0;const G=new Float32Array(n);
+ for(let i=0;i<n;i++){let b=0;for(const d of banda)b+=d[i]*d[i]/banda.length;const r=ref[i]*ref[i];
+  eb+=(b-eb)*(b>eb?ka:kr);er+=(r-er)*(r>er?ka:kr);
+  const ex=10*Math.log10((eb+1e-12)/(er*.16+1e-9)),t=Math.max(0,Math.min(mx,(ex-um)/8*mx));
+  g+=(t-g)*(t>g?kg:kgr);G[i]=g;const j=Math.floor(i/sr/HF);if(g>D[j])D[j]=g}
+ const w=6.283185307179586*6700/sr,cw=Math.cos(w),al=Math.sin(w)/(2*.9);
+ return{C:C.map(d=>{const y=new Float32Array(n);let x1=0,x2=0,y1=0,y2=0,K=null;
+  for(let i=0;i<n;i++){if(!(i&63)){const A=10**(-G[i]/40),a0=1+al/A;K=[(1+al*A)/a0,-2*cw/a0,(1-al*A)/a0,-2*cw/a0,(1-al/A)/a0]}
+   const v=d[i],o=K[0]*v+K[1]*x1+K[2]*x2-K[3]*y1-K[4]*y2;x2=x1;x1=v;y2=y1;y1=o;y[i]=o}return y}),ds:D}}
+function terciopelo(C,sr,nivel){const n=C[0].length,mez=[.035,.07,.105][Math.max(0,Math.min(2,nivel|0))];if(!n)return C;
+ return C.map(d=>{const suave=bqRun(bqRun(d,bq("hp",130,sr)),bq("lp",1050,sr)),y=new Float32Array(n),k=2.1,den=Math.tanh(k);
+  let p0=0,p1=0;for(let i=0;i<n;i++){const a=suave[i],m=(p0+a)/2,sat=(Math.tanh(k*m)+Math.tanh(k*a))/(2*den);p0=a;y[i]=d[i]+mez*sat*.72}return y})}
+function respiro(C,sr){const n=C[0].length,D=new Float32Array(Math.ceil(n/(sr*HF))+1);if(!n)return{C,rs:D};
+ const x=C.length>1?C[0].map((v,i)=>(v+C[1][i])/2):C[0],{M}=nivel(x,sr),F=frases(M,.32,.16);if(!F.length)return{C,rs:D};
+ const nf=M.length,G=new Float32Array(nf).fill(.56),pad=6;
+ for(const[a,b]of F)for(let i=Math.max(0,a-pad);i<Math.min(nf,b+pad);i++)G[i]=1;
+ const S=new Float32Array(nf+1);for(let i=0;i<=nf;i++){let a=0,b=0;for(let j=-6;j<=6;j++){const w=7-Math.abs(j),q=i+j<0?0:i+j>=nf?nf-1:i+j;a+=G[q]*w;b+=w}S[i]=a/b;if(i<nf)D[i]=-20*Math.log10(Math.max(.2,S[i]))}
+ const H=Math.round(sr*HF),Y=C.map(d=>{const y=new Float32Array(n);for(let i=0;i<n;i++){const p=Math.max(0,i/H-.5),k=Math.floor(p),t=p-k;y[i]=d[i]*(S[k]*(1-t)+S[Math.min(nf,k+1)]*t)}return y});
+ return{C:Y,rs:D}}
+function cadena(C,sr,eb,res){let ds=null,rs=null;if(res){const r=respiro(C,sr);C=r.C;rs=r.rs}
+ C=terciopelo(C,sr,eb);const q=seda(C,sr,eb);return{C:q.C,ds:q.ds,rs}}
+
 const BF=[150,300,500,800,1300,2100,3400,5200,8000];
 function rasgos(x,sr){const N=1024,H=Math.round(sr*.005),K=BF.length-1,w=hann(N),n=Math.ceil(x.length/H),R=new Float32Array(n*K),re=new Float64Array(N),im=new Float64Array(N),B=BF.map(f=>Math.max(1,Math.round(f*N/sr)));
  for(let f=0;f<n;f+=2){const o=f*H-N/2,q=o+H;for(let i=0;i<N;i++){re[i]=(x[o+i]||0)*w[i];im[i]=(x[q+i]||0)*w[i]}fft(re,im);for(let b=0;b<K;b++){let u=0,v=0;for(let k=B[b];k<Math.max(B[b]+1,B[b+1]);k++){const a=re[k]+re[N-k],c=im[k]-im[N-k],d=im[k]+im[N-k],e=re[N-k]-re[k];u+=a*a+c*c;v+=d*d+e*e}R[f*K+b]=u;if(f+1<n)R[(f+1)*K+b]=v}}
@@ -144,6 +173,6 @@ function afina(x,sr,esc,fz){const{f0,H,c}=sigue(x,sr),n=x.length,F=f0.length,cr=
  for(let i=0;i<n;i++)o[i]=W[i]>.05?o[i]/W[i]:x[i];return o}
 
 if(typeof self!=="undefined"&&typeof window==="undefined"&&typeof postMessage==="function")self.onmessage=e=>{const m=e.data;try{let C=m.C,x={};
- if(m.t==="voz"){let v=C[0];if(m.nr)v=limpia(v,m.sr);if(m.pm)v=micro(v,m.sr);if(m.pj)v=pareja(v,m.sr);if(m.af)v=afina(v,m.sr,m.esc,m.af);C=[v]}else if(m.t==="cuadra"){x.seg=cuadra(C[0],C[1],m.sr,m.ext);C=[]}else if(m.t==="mide"){x.lufs=mide(C,m.sr);C=[]}else if(m.t==="tono")C=tono(C,m.sr,m.sem);else if(m.t==="vol"){const r=volumen(C,m.sr,m.meta,m.maxg);C=r.C;x.lufs=r.lufs;x.tp=r.tp}else if(m.t==="comp"){const r=compresor(C,m.sr,m.n);C=r.C;x.gr=r.gr}
+ if(m.t==="voz"){let v=C[0];if(m.nr)v=limpia(v,m.sr);if(m.pm)v=micro(v,m.sr);if(m.pj)v=pareja(v,m.sr);if(m.af)v=afina(v,m.sr,m.esc,m.af);C=[v]}else if(m.t==="cuadra"){x.seg=cuadra(C[0],C[1],m.sr,m.ext);C=[]}else if(m.t==="mide"){x.lufs=mide(C,m.sr);C=[]}else if(m.t==="tono")C=tono(C,m.sr,m.sem);else if(m.t==="vol"){const r=volumen(C,m.sr,m.meta,m.maxg);C=r.C;x.lufs=r.lufs;x.tp=r.tp}else if(m.t==="comp"){const r=compresor(C,m.sr,m.n);C=r.C;x.gr=r.gr}else if(m.t==="cadena"){const r=cadena(C,m.sr,m.eb,m.res);C=r.C;x.ds=r.ds;x.rs=r.rs}else if(m.t==="cadena"){const r=cadena(C,m.sr,m.eb,m.res);C=r.C;x.ds=r.ds;x.rs=r.rs}
  postMessage({id:m.id,C,...x},[...new Set(C.map(a=>a.buffer))])}catch(q){postMessage({id:m.id,err:String(q&&q.message||q)})}};
-if(typeof module!=="undefined"&&module.exports)module.exports={nivel,frases,pareja,compresor,rasgos,cuadra,retrato,correccion,micro,VOZ,limpia,mide,volumen,picoReal,tono,afina,sigue,fft};
+if(typeof module!=="undefined"&&module.exports)module.exports={nivel,frases,pareja,compresor,seda,terciopelo,respiro,cadena,seda,terciopelo,respiro,cadena,rasgos,cuadra,retrato,correccion,micro,VOZ,limpia,mide,volumen,picoReal,tono,afina,sigue,fft};
