@@ -180,13 +180,13 @@ type UploadRow = {
   key: string; user_id: string; bytes: number;
   logica?: string; tipo?: string; rol?: string; orden?: number;
   estado?: string; expira_at?: string | null; lote?: string | null;
-  content_type?: string | null;
+  content_type?: string | null; collab_id?: string | null;
 };
 
 async function fetchUploadRows(keys: string[]): Promise<Map<string, UploadRow> | null> {
   if (!keys.length) return new Map();
   const { data, error } = await admin.from("r2_uploads")
-    .select("key,user_id,bytes,logica,tipo,rol,orden,estado,expira_at,lote,content_type")
+    .select("key,user_id,bytes,logica,tipo,rol,orden,estado,expira_at,lote,content_type,collab_id")
     .in("key", keys);
   if (error) return null;
   return new Map((data ?? []).map((r) => [r.key, r as UploadRow]));
@@ -344,6 +344,54 @@ async function miembro(collabId: string, uid: string): Promise<{ estado: string;
   const { data } = await admin.from("private_collab_miembros")
     .select("estado,acuerdo_at,permiso").eq("collab_id", collabId).eq("user_id", uid).maybeSingle();
   return data ?? null;
+}
+
+async function miembroEstado(collabId: string, uid: string): Promise<{
+  m: { estado: string; acuerdo_at: string | null; permiso: string } | null;
+  error: boolean;
+}> {
+  const { data, error } = await admin.from("private_collab_miembros")
+    .select("estado,acuerdo_at,permiso").eq("collab_id", collabId).eq("user_id", uid).maybeSingle();
+  return { m: data ?? null, error: !!error };
+}
+
+async function bloqueadoEstado(a: string, b: string): Promise<"si" | "no" | "error"> {
+  if (!a || !b || a === b) return "no";
+  const [x, y] = await Promise.all([
+    admin.from("user_blocks").select("blocker").eq("blocker", a).eq("blocked", b).limit(1),
+    admin.from("user_blocks").select("blocker").eq("blocker", b).eq("blocked", a).limit(1),
+  ]);
+  if (x.error || y.error) return "error";
+  return x.data?.length || y.data?.length ? "si" : "no";
+}
+
+async function borrarSueltas(keys: string[]): Promise<number> {
+  const unicas = [...new Set(keys.filter(Boolean))];
+  if (!unicas.length) return 0;
+  const hechas: string[] = [];
+  for (let i = 0; i < unicas.length; i += 10) {
+    const tanda = unicas.slice(i, i + 10);
+    const res = await Promise.all(tanda.map((k) => r2Delete(k)));
+    tanda.forEach((k, j) => { if (res[j]) hechas.push(k); });
+  }
+  if (hechas.length) await deleteUploadRows(hechas);
+  return hechas.length;
+}
+
+const PISTA_MIMES = new Set([
+  "audio/mpeg", "audio/mp4", "audio/x-m4a", "audio/aac",
+  "audio/wav", "audio/x-wav", "audio/ogg", "audio/webm",
+  "video/mp4", "video/webm",
+]);
+
+function pistaFallo(error: string): Response {
+  const status = error === "quota" || error === "too_big" ? 413
+    : error === "forbidden" || error === "blocked" ? 403
+    : error === "not_found" ? 404
+    : error === "ocupada" || error === "expirada" ||
+        error === "not_active" || error === "lote_conflict" ? 409
+    : error === "db" ? 502 : 400;
+  return json({ error }, status);
 }
 
 async function pcEnUso(path: string): Promise<"libre" | "en_uso" | "error_db"> {
@@ -786,24 +834,161 @@ async function handle(req: Request): Promise<Response> {
     return json({ ok: principal }, principal ? 200 : 502);
   }
 
+  if (action === "pc-track-sign-put") {
+    const collabId = String(body.collabId ?? "");
+    const lote = String(body.lote ?? "");
+    const name = String(body.name ?? "").slice(0, 160);
+    const mime = String(body.mime ?? body.contentType ?? "").split(";")[0].slice(0, 80);
+    const size = Number(body.size ?? 0);
+    const sizePlay = Number(body.sizePlay ?? 0);
+    if (!UUID_RE.test(collabId) || !UUID_RE.test(lote)) {
+      return json({ error: "bad_path" }, 400);
+    }
+    if (!Number.isFinite(size) || size <= 0 || size > MAX_BYTES ||
+      !Number.isFinite(sizePlay) || sizePlay < 0 || sizePlay > size) {
+      return json({ error: "too_big" }, 413);
+    }
+    if (!PISTA_MIMES.has(mime)) return json({ error: "bad_type" }, 400);
+    let datos: Record<string, unknown> | null = null;
+    for (let intento = 0; intento < 2; intento++) {
+      const { data, error } = await admin.rpc("pc_pista_reservar", {
+        p_uid: uid, p_collab: collabId, p_lote: lote,
+        p_nombre: name, p_mime: mime, p_bytes: size, p_bytes_play: sizePlay,
+      });
+      if (error || !data) return json({ error: "db" }, 502);
+      datos = data as Record<string, unknown>;
+      const expiradas = Array.isArray(datos.expiradas)
+        ? datos.expiradas.map(String) : [];
+      if (expiradas.length) await borrarSueltas(expiradas);
+      if (datos.ok === true) break;
+      if (datos.error === "quota" && intento === 0 && datos.owner_id) {
+        await reconcile(String(datos.owner_id));
+        continue;
+      }
+      return pistaFallo(String(datos.error ?? "bad_path"));
+    }
+    if (!datos || datos.ok !== true) return json({ error: "quota" }, 413);
+    const items = ((datos.items ?? []) as LoteItem[])
+      .slice().sort((a, b) => a.i - b.i);
+    const principal = items.find((x) => x.rol === "principal");
+    const play = items.find((x) => x.rol === "play");
+    if (!principal) return json({ error: "db" }, 502);
+    const firmados = datos.activado === true ? items : await firmarItems(items);
+    const fp = firmados.find((x) => x.rol === "principal") as
+      Record<string, unknown> | undefined;
+    const fplay = firmados.find((x) => x.rol === "play") as
+      Record<string, unknown> | undefined;
+    return json({
+      ok: true, lote, activado: datos.activado === true,
+      expira_at: datos.expira_at ?? null,
+      path: principal.path, url: fp?.url ?? null,
+      pathPlay: play?.path ?? null, urlPlay: fplay?.url ?? null,
+    });
+  }
+
+  if (action === "pc-track-activate") {
+    const collabId = String(body.collabId ?? "");
+    const lote = String(body.lote ?? "");
+    if (!UUID_RE.test(collabId) || !UUID_RE.test(lote)) {
+      return json({ error: "bad_path" }, 400);
+    }
+    const fallidas = Array.isArray(body.fallidas)
+      ? body.fallidas.map(Number).filter((n) => Number.isInteger(n) && n >= 0)
+      : [];
+    const [loteQ, filasQ] = await Promise.all([
+      admin.from("r2_lotes")
+        .select("lote,user_id,estado,collab_id,pista_por")
+        .eq("lote", lote).maybeSingle(),
+      admin.from("r2_uploads")
+        .select("key,user_id,bytes,tipo,rol,orden,estado,content_type")
+        .eq("lote", lote).eq("tipo", "pc-track").order("orden"),
+    ]);
+    if (loteQ.error || filasQ.error) return json({ error: "db" }, 502);
+    if (!loteQ.data) return json({ error: "not_found" }, 404);
+    if (loteQ.data.collab_id !== collabId || loteQ.data.pista_por !== uid) {
+      return json({ error: "forbidden" }, 403);
+    }
+    if (loteQ.data.estado === "reservado") {
+      const filas = (filasQ.data ?? []) as UploadRow[];
+      const principal = filas.find((x) => x.rol === "principal");
+      if (!principal) return json({ error: "not_found" }, 404);
+      const play = filas.find((x) => x.rol === "play");
+      const aVer = [principal,
+        ...(play && !fallidas.includes(1) ? [play] : [])];
+      const cabezas = await Promise.all(aVer.map((f) => head(f.key)));
+      for (let i = 0; i < aVer.length; i++) {
+        if (cabezas[i].status === 404) {
+          return json({ error: "not_found" }, 404);
+        }
+        if (cabezas[i].status !== 200 ||
+          cabezas[i].size !== Number(aVer[i].bytes)) {
+          return json({ error: "storage" }, 502);
+        }
+      }
+    }
+    const { data, error } = await admin.rpc("pc_pista_activar", {
+      p_uid: uid, p_collab: collabId, p_lote: lote, p_fallidas: fallidas,
+    });
+    if (error || !data) return json({ error: "db" }, 502);
+    const viejas = Array.isArray(data.viejas) ? data.viejas.map(String) : [];
+    const claves = Array.isArray(data.claves) ? data.claves.map(String) : [];
+    if (viejas.length) await borrarSueltas(viejas);
+    if (claves.length) await borrarSueltas(claves);
+    if (data.ok !== true) return pistaFallo(String(data.error ?? "db"));
+    return json({
+      ok: true, lote, path: data.path ?? null, prev: data.prev ?? null,
+      play: data.play === true, ya: data.ya === true,
+    });
+  }
+
+  if (action === "pc-track-cancel") {
+    const collabId = String(body.collabId ?? "");
+    const lote = String(body.lote ?? "");
+    if (!UUID_RE.test(collabId) || !UUID_RE.test(lote)) {
+      return json({ error: "bad_path" }, 400);
+    }
+    const { data, error } = await admin.rpc("pc_pista_cancelar", {
+      p_uid: uid, p_collab: collabId, p_lote: lote,
+    });
+    if (error || !data) return json({ error: "db" }, 502);
+    const claves = Array.isArray(data.claves) ? data.claves.map(String) : [];
+    const borradas = claves.length ? await borrarSueltas(claves) : 0;
+    if (data.ok !== true) return pistaFallo(String(data.error ?? "db"));
+    return json({ ok: true, lote, borradas, ya: data.ya === true });
+  }
+
   if (action === "pc-commit-track") {
     const collabId = String(body.collabId ?? "");
     const temp = String(body.tempPath ?? "");
     const name = String(body.name ?? "").slice(0, 160);
-    const mime = String(body.mime ?? "").slice(0, 80);
+    const mime = String(body.mime ?? "").split(";")[0].slice(0, 80);
     const size = Number(body.size ?? 0);
-    if (!UUID_RE.test(collabId) || !temp.startsWith(uid + "/pc-tmp-") || !PATH_RE.test(temp)) {
+    const tempOk = UUID_RE.test(collabId) && PATH_RE.test(temp) &&
+      (temp === `${uid}/pc-tmp-${collabId}-nueva` ||
+        new RegExp(`^${uid}/pc-tmp-${collabId}-[0-9a-f-]{36}$`).test(temp));
+    if (!tempOk) {
       return json({ error: "bad_path" }, 400);
     }
+    if (!PISTA_MIMES.has(mime)) return json({ error: "bad_type" }, 400);
     if (!Number.isFinite(size) || size <= 0 || size > MAX_BYTES) return json({ error: "too_big" }, 413);
-    const { data: c } = await admin.from("private_collabs")
+    const { data: c, error: cErr } = await admin.from("private_collabs")
       .select("owner_id,guest_id,status,track_path").eq("id", collabId).maybeSingle();
+    if (cErr) return json({ error: "db" }, 502);
     if (!c) return json({ error: "forbidden" }, 403);
-    const yo = uid === c.owner_id ? null : await miembro(collabId, uid);
-    if (uid !== c.owner_id && (yo?.estado !== "active" || yo?.permiso !== "escribe")) return json({ error: "forbidden" }, 403);
+    if (uid !== c.owner_id) {
+      const yo = await miembroEstado(collabId, uid);
+      if (yo.error) return json({ error: "db" }, 502);
+      if (yo.m?.estado !== "active" || yo.m?.permiso !== "escribe") {
+        return json({ error: "forbidden" }, 403);
+      }
+    }
     if (c.status !== "pending" && c.status !== "active") return json({ error: "not_active" }, 409);
     if (uid !== c.owner_id && c.status !== "active") return json({ error: "not_active" }, 409);
-    if (uid !== c.owner_id && (await blocked(c.owner_id, uid))) return json({ error: "blocked" }, 403);
+    if (uid !== c.owner_id) {
+      const bloq = await bloqueadoEstado(c.owner_id, uid);
+      if (bloq === "error") return json({ error: "db" }, 502);
+      if (bloq === "si") return json({ error: "blocked" }, 403);
+    }
 
     const tempHead = await head(`library/${temp}`);
     if (tempHead.status === 404) return json({ error: "not_found" }, 404);
@@ -817,8 +1002,12 @@ async function handle(req: Request): Promise<Response> {
     let prevDeletable = !!prev && prev !== temp &&
       pcPathAllowed(prev, collabId, c.owner_id, c.guest_id, uid);
     if (prevDeletable && prev) {
-      const { data: other } = await admin.from("private_collabs").select("id")
+      const usoPrev = await pcEnUso(prev);
+      if (usoPrev === "error_db") return json({ error: "db" }, 502);
+      const { data: other, error: otherErr } = await admin
+        .from("private_collabs").select("id")
         .eq("track_path", prev).neq("id", collabId).limit(1);
+      if (otherErr) return json({ error: "db" }, 502);
       if (other && other.length) prevDeletable = false;
     }
     const tempKeys = [`library/${temp}`, `library/${temp}.play.mp3`];
@@ -827,18 +1016,23 @@ async function handle(req: Request): Promise<Response> {
       : [];
     const savedRows = await fetchUploadRows([...tempKeys, ...prevKeys]);
     if (!savedRows) return json({ error: "quota_check" }, 502);
+    const tempRow = savedRows.get(`library/${temp}`);
+    const tempRowOk = !!tempRow && tempRow.user_id === uid &&
+      Number(tempRow.bytes) === tempSize &&
+      (tempRow.estado === "reservada" || tempRow.estado === "activa") &&
+      (tempRow.tipo === "pc-temp" || tempRow.tipo === "pc") &&
+      (!(tempRow as { collab_id?: string }).collab_id ||
+        (tempRow as { collab_id?: string }).collab_id === collabId);
+    if (!tempRowOk) return json({ error: "forbidden" }, 403);
+    const playRow = savedRows.get(`library/${temp}.play.mp3`);
+    const playRowOk = !!playRow && playRow.user_id === uid &&
+      Number(playRow.bytes) === tempPlaySize &&
+      (playRow.estado === "reservada" || playRow.estado === "activa");
     const restoreSaved = async () => {
       await upsertUploadRows([...savedRows.values()]);
     };
 
-    let stamp = Date.now();
-    let slot = `${c.owner_id}/pc-${collabId}-${stamp}`;
-    for (;;) {
-      const h = await head(`library/${slot}`);
-      if (h.status === 404) break;
-      if (h.status !== 200) return json({ error: "storage" }, 502);
-      slot = `${c.owner_id}/pc-${collabId}-${++stamp}`;
-    }
+    const slot = `${c.owner_id}/pc-${collabId}-${crypto.randomUUID()}`;
 
     if (!(await r2Copy(`library/${temp}`, `library/${slot}`))) {
       await r2Delete(`library/${slot}`);
@@ -850,7 +1044,7 @@ async function handle(req: Request): Promise<Response> {
       return json({ error: "storage" }, 502);
     }
     let playCopied = false;
-    if (tempPlaySize > 0 && (await r2Copy(`library/${temp}.play.mp3`, `library/${slot}.play.mp3`))) {
+    if (playRowOk && tempPlaySize > 0 && (await r2Copy(`library/${temp}.play.mp3`, `library/${slot}.play.mp3`))) {
       playCopied = true;
     } else if (tempPlaySize > 0) {
       await r2Delete(`library/${slot}.play.mp3`);
@@ -894,6 +1088,9 @@ async function handle(req: Request): Promise<Response> {
       return json({ error: "db" }, 502);
     }
 
+    if (prevDeletable && prev) {
+      await admin.rpc("pc_encolar_borrado", { p_path: prev, p_collab: collabId });
+    }
     const cleanup = async (key: string) => {
       if (await r2Delete(key)) return;
       const saved = savedRows.get(key);
@@ -922,13 +1119,22 @@ async function handle(req: Request): Promise<Response> {
     if (!UUID_RE.test(collabId) || !PATH_RE.test(prev)) {
       return json({ error: "bad_path" }, 400);
     }
-    const { data } = await admin.from("private_collabs")
+    const { data, error: delErr } = await admin.from("private_collabs")
       .select("owner_id,guest_id,track_path").eq("id", collabId).maybeSingle();
-    const yo = data && uid !== data.owner_id ? await miembro(collabId, uid) : null;
-    if (!data || (uid !== data.owner_id && (yo?.estado !== "active" || yo?.permiso !== "escribe"))) {
-      return json({ error: "forbidden" }, 403);
+    if (delErr) return json({ error: "db" }, 502);
+    if (!data) return json({ error: "forbidden" }, 403);
+    if (uid !== data.owner_id) {
+      const yo = await miembroEstado(collabId, uid);
+      if (yo.error) return json({ error: "db" }, 502);
+      if (yo.m?.estado !== "active" || yo.m?.permiso !== "escribe") {
+        return json({ error: "forbidden" }, 403);
+      }
     }
-    if (!pcPathAllowed(prev, collabId, data.owner_id, data.guest_id, uid)) {
+    const prevFile = prev.split("/")[1] ?? "";
+    const prevOk = pcPathAllowed(prev, collabId, data.owner_id, data.guest_id, uid) &&
+      (prevFile === `pc-${collabId}` ||
+        prevFile.startsWith(`pc-${collabId}-`));
+    if (!prevOk) {
       return json({ error: "forbidden" }, 403);
     }
     const usoPrev = await pcEnUso(prev);
@@ -1059,9 +1265,12 @@ async function handle(req: Request): Promise<Response> {
           .select("owner_id,status").eq("id", collabId).maybeSingle();
         if (cErr) return json({ error: "db" }, 502);
         if (!c) return json({ error: "forbidden" }, 403);
-        const yo = uid === c.owner_id ? null : await miembro(collabId, uid);
-        if (uid !== c.owner_id && (yo?.estado !== "active" || yo?.permiso !== "escribe")) {
-          return json({ error: "forbidden" }, 403);
+        if (uid !== c.owner_id) {
+          const yo = await miembroEstado(collabId, uid);
+          if (yo.error) return json({ error: "db" }, 502);
+          if (yo.m?.estado !== "active" || yo.m?.permiso !== "escribe") {
+            return json({ error: "forbidden" }, 403);
+          }
         }
         if (c.status !== "pending" && c.status !== "active") {
           return json({ error: "not_active" }, 409);
@@ -1069,8 +1278,10 @@ async function handle(req: Request): Promise<Response> {
         if (uid !== c.owner_id && c.status !== "active") {
           return json({ error: "not_active" }, 409);
         }
-        if (uid !== c.owner_id && (await blocked(c.owner_id, uid))) {
-          return json({ error: "blocked" }, 403);
+        if (uid !== c.owner_id) {
+          const bloq = await bloqueadoEstado(c.owner_id, uid);
+          if (bloq === "error") return json({ error: "db" }, 502);
+          if (bloq === "si") return json({ error: "blocked" }, 403);
         }
       }
       if (tipo === "cancion" && rol === "principal") {
