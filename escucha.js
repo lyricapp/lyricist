@@ -640,8 +640,10 @@ async function subeTrozos(item,blob,pinta,lote,indice){
  escupVia("escup:via-trozos");
  const fallo=code=>Object.assign(new Error("subida"),{code});
  const base=window.SB_URL||"";
- const clave=typeof SUPABASE_KEY!=="undefined"?SUPABASE_KEY:"";
- if(!base||!clave||!lote)throw fallo("trozos");
+ const clave=window.SB_KEY||(typeof SUPABASE_KEY!=="undefined"?SUPABASE_KEY:"");
+ if(!base)throw fallo("trozos-base");
+ if(!clave)throw fallo("trozos-clave");
+ if(!lote)throw fallo("trozos-lote");
  const TAM=524288,total=Math.ceil(blob.size/TAM);
  let confirmados=0;
  for(let n=0;n<total;n++){
@@ -651,7 +653,7 @@ async function subeTrozos(item,blob,pinta,lote,indice){
    try{
     const ses=await pcCli().auth.getSession();
     const token=ses&&ses.data&&ses.data.session&&ses.data.session.access_token;
-    if(!token)throw fallo("sesion");
+    if(!token)throw fallo("trozo"+n+"-sesion");
     const ctl=typeof AbortController!=="undefined"?new AbortController():null;
     const tm=ctl?setTimeout(()=>ctl.abort(),60000):0;
     let r;
@@ -666,12 +668,12 @@ async function subeTrozos(item,blob,pinta,lote,indice){
      confirmados=Math.max(confirmados,Math.min(blob.size,Number(d.confirmados)||(n+1)*TAM));
      pinta(confirmados);hecho=true;
     }else if(r.status>=400&&r.status<500&&r.status!==429){
-     throw fallo("trozo"+r.status);
-    }else ultimo=fallo("trozo"+r.status);
+     throw fallo("trozo"+n+"-"+r.status+(d&&d.error?"-"+String(d.error).replace(/[^\w.-]/g,"").slice(0,16):""));
+    }else ultimo=fallo("trozo"+n+"-"+r.status+(d&&d.error?"-"+String(d.error).replace(/[^\w.-]/g,"").slice(0,16):""));
    }catch(e){
-    if(e&&/^trozo4/.test(String(e.code||""))&&e.code!=="trozo429")throw e;
-    if(e&&e.code==="sesion")throw e;
-    ultimo=e;
+    if(e&&/^trozo\d+-4/.test(String(e.code||""))&&!/429/.test(String(e.code||"")))throw e;
+    if(e&&/-sesion$/.test(String(e.code||"")))throw e;
+    ultimo=e&&e.code?e:fallo("trozo"+n+"-"+(e&&e.name==="AbortError"?"limite":"red"));
    }
    if(!hecho&&intento<3)await new Promise(r=>setTimeout(r,800*Math.pow(2,intento)));
   }
