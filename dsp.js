@@ -256,25 +256,25 @@ function claveVoz(f0,cf,H,sr){const F=f0.length;
   if ([...hist].filter(v => v > 0.02 * Math.max(...hist)).length < 4) r.conf = Math.min(r.conf, 0.5);
   return { ...r, segEstables: +segEst.toFixed(2), segSonoras: +(sonoras * H / sr).toFixed(2) };
 }
-function afina(x,sr,esc,fz,suave,debil){const{f0,H,c,cf}=sigue(x,sr),n=x.length,F=f0.length,cr=new Float32Array(F),dur=fz>1;if(!esc){const kv=claveVoz(f0,cf,H,sr);if(kv.conf>=.55){esc=kv.esc;debil=DEBIL(kv.raiz,kv.menor)}else{esc=Array(12).fill(1);suave=1}}if(!esc.length||esc.length<12||!esc.some(v=>v))esc=Array(12).fill(1);
+function afina(x,sr,esc,fz,suave,debil){const{f0,H,c,cf}=sigue(x,sr),n=x.length,F=f0.length,cr=new Float32Array(F),dur=fz>1;if(!esc){const kv=claveVoz(f0,cf,H,sr);if(kv.conf>=.55){esc=kv.esc;debil=null}else{esc=Array(12).fill(1)}}if(!esc.length||esc.length<12||!esc.some(v=>v))esc=Array(12).fill(1);
  const E=m=>{let b=0,q=99;for(let k=Math.floor(m)-7;k<=m+7;k++){const pc=((k%12)+12)%12;if(esc[pc]){const d=Math.abs(k-m)+(debil&&debil[pc]?.3:0);if(d<q){q=d;b=k}}}return b};
  const md=new Float32Array(F);for(let f=0;f<F;f++)if(f0[f])md[f]=69+12*Math.log2(f0[f]/440);
  let sm=0,nt=null,co=0,desde=0,prev=0,salto=0,aguanta=0,von=0;const smh=new Float32Array(F);
- for(let f=0;f<F;f++){if(!f0[f]){co*=.72;cr[f]=co;nt=null;von=0;smh[f]=sm;continue} von++;
+ for(let f=0;f<F;f++){if(!f0[f]){co+=(0-co)*.25;cr[f]=co;nt=null;von=0;smh[f]=sm;continue} von++;
   const v=[];for(let g=Math.max(0,f-25);g<=Math.min(F-1,f+5);g++)if(f0[g])v.push(md[g]);v.sort((a,b)=>a-b);
   const med=v[v.length>>1],vf=[];for(let g=Math.max(0,f-7);g<=Math.min(F-1,f+1);g++)if(f0[g])vf.push(md[g]);vf.sort((a,b)=>a-b);
   const rap=vf[vf.length>>1];salto=nt!=null&&Math.abs(rap-nt)>1.2?salto+1:0;
-  sm=nt==null||Math.abs(med-sm)>1.2||salto>=4?med:sm+(med-sm)*.055;
+  sm=nt==null||Math.abs(med-sm)>1.2||salto>=4?med:sm+(med-sm)*.1;
   if(salto>=4){sm=rap;nt=E(rap);desde=f;salto=0;aguanta=20}
   else if(aguanta>0){aguanta--;sm=rap}
   if(nt==null||Math.abs(sm-prev)>1.6){nt=E(sm);desde=f}else{const e=E(sm);
    if(e!==nt&&((f-desde>=12&&Math.abs(sm-e)+.18<Math.abs(sm-nt))||Math.abs(sm-nt)>1.2)){nt=e;desde=f}}
   prev=sm;smh[f]=sm;const res=Math.max(-1,Math.min(1,md[f]-sm)),g=Math.max(0,Math.min(1,(cf[f]-.25)/.55));
-  const d=sm-nt,db=suave?Math.max(0,Math.min(1,(Math.abs(d)-.14)/.16)):dur?Math.max(0,Math.min(1,(Math.abs(d)-.03)/.09)):Math.max(0,Math.min(1,(Math.abs(d)-.1)/.15));
+  const d=sm-nt,db=dur?Math.max(0,Math.min(1,(Math.abs(d)-.03)/.09)):Math.max(0,Math.min(1,(Math.abs(d)-.1)/.15));
   const pen=f>=12?Math.abs(sm-smh[f-12]):0,bf=dur?Math.max(.35,Math.min(1,1-(pen-.18)/.35)):Math.max(.12,Math.min(1,1-(pen-.12)/.3));
   const on=dur?Math.max(.35,Math.min(1,von/10)):Math.max(.1,Math.min(1,von/24));
-  const cal=1+.08*Math.max(0,Math.min(1,Math.log2(f0[f]/160)/2))*(f0[f]>600?.25:1),w=(suave&&Math.abs(d)>.46?0:pen>.28?co:-d*db)*g*cal*bf*on,al=dur?.65:.3,mx=(dur?.045:.028)*(aguanta>0?2.4:1),tope=suave?.35:dur?1:.8;
-  co+=Math.max(-mx,Math.min(mx,(w-co)*al));cr[f]=Math.max(-tope,Math.min(tope,co))}
+  const cal=1+.08*Math.max(0,Math.min(1,Math.log2(f0[f]/160)/2))*(f0[f]>600?.25:1),w=(dur?-d*db-res*.75:-d*.94*db-res*.06*db)*g*cal*bf*on,al=dur?.65:.3,mx=dur?.16:.06;
+  co+=Math.max(-mx,Math.min(mx,(w-co)*al));cr[f]=Math.max(-4,Math.min(4,co))}
  const at=i=>{const f=(i-c)/H,a=Math.floor(f),t=f-a;
   if(a<0||a>=F||!f0[a])return null;const b=a+1<F&&f0[a+1]?a+1:a;
   return[sr/(f0[a]+(f0[b]-f0[a])*t),2**((cr[a]+(cr[b]-cr[a])*t)/12),cf[a]]};
