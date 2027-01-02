@@ -5592,7 +5592,7 @@ function instShow(force){
 }
 const vnum=v=>(String(v).match(/\d+/g)||[]).map(Number);
 const vgt=(a,b)=>{const x=vnum(a),y=vnum(b);for(let i=0;i<4;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
-let ETAG0=null,VCT=0;const BUILD=604;let updPend=0,updTimer=0;
+let ETAG0=null,VCT=0;const BUILD=605;let updPend=0,updTimer=0;
 function updSeguro(){try{const ae=document.activeElement;return !playing&&!(typeof TK!=="undefined"&&(TK.rec||TK.cd))&&!window.LLON&&!(ae&&(ae.id==="ta"||/^(INPUT|TEXTAREA)$/.test(ae.tagName)||ae.isContentEditable))}catch(e){return false}}
 function updAplica(){if(!updPend)return;if(!updSeguro()){clearTimeout(updTimer);updTimer=setTimeout(updAplica,15000);return}
  try{const k="lyr-upd-"+updPend,v=Math.max(+(sessionStorage.getItem(k)||0),+(localStorage.getItem(k)||0)),u=+(localStorage.getItem("lyr-upd-ult")||0);if(Date.now()-v<600000||Date.now()-u<600000)return;sessionStorage.setItem(k,Date.now());localStorage.setItem(k,Date.now());localStorage.setItem("lyr-upd-ult",Date.now())}catch(e){return}
@@ -12169,7 +12169,7 @@ async function mqMix(k,ok,o){
     const pu=mx.f===2?(await mqGate(v.b)).map(([t,o])=>[Math.max(0,t-from)+at,o]):null;if(!ok())return null;
     if(v.c){const e=oc.createGain(),L=v.c.z-from;let e1=e;if(v.c.x&&window.vozFx){const q=vozFx(oc,v.c.x);e.connect(q.in);e1=q.out}if(!v.c.st&&window.mzSumaBloque){const w=mzSumaBloque(oc);e1.connect(w.i);e1=w.o}s.connect(e);mzEnv(e.gain,at,from,L,v.c);let K=KL.get(c.n);if(!K){K=mzCanal(oc);K.pon(c.d,1);K.o.connect(vg);K.h.connect(env);K.k.connect(en2);KL.set(c.n,K)}(mx.f?vchain(e1,mx.f,oc,pu).out:e1).connect(K.i);if(L>0)s.start(at,from,L);continue}
     let s1=s;if(mx.vx&&window.vozFx){const q=vozFx(oc,mx.vx);s.connect(q.in);s1=q.out}(mx.f?vchain(s1,mx.f,oc,pu).out:s1).connect(g);tkLado(oc,g,uno?0:c.p).connect(vg);if(from<v.b.duration)s.start(at,from)}
-  if(window.vadPrepara)await Promise.all(VV.map(v=>vadPrepara(v.b)));
+  if(window.vadPrepara&&(mx.rv||mx.ec)&&!uno&&so!=="beat")await Promise.all(VV.map(v=>vadPrepara(v.b)));
   const ratos=VV.flatMap(v=>{const c=v.c||tkVoz(v.k),c0=v.c?v.c.a:0,c1=v.c?v.c.z:v.b.duration;return(c.m||c.v<.2)?[]:(window.vadRatosSync&&vadRatosSync(v.b)||vozRatos(v.b)).filter(r=>r[1]>c0&&r[0]<c1).map(r=>[v.vs+Math.max(r[0],c0)-c0-a,v.vs+Math.min(r[1],c1)-c0-a])});
   if(mx.rv&&!uno&&so!=="beat"){const l=S.lib.find(x=>x.id===o.beat),r=rvBus(oc,mx.rv,mx.rq,(l&&+l.bpm||0)*R);(o.arr?env:vg).connect(r.in);r.out.connect(ma);if(window.pato)pato(r.duck,ratos,0,4)}
   if(mx.ec&&!uno&&so!=="beat"){const r=ecoBus(oc,mx.ec,(lb&&+lb.bpm||0)*R);(o.arr?en2:vg).connect(r.in);r.out.connect(ma);if(window.pato)pato(r.duck,ratos,0,3)}
