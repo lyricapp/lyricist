@@ -62,14 +62,15 @@ const nom=k=>x(k.m?"men":"may",(S.lang===1||S.lang===2||S.lang===4?NT:SOL)[k.n])
 const escala=b=>{const l=S.lib.find(q=>q.id===b),k=l&&tono(l.key,tnDe(b)),e=Array(12).fill(k?0:1);if(k)(k.m?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11]).forEach(i=>e[(k.n+i)%12]=1);return e};
 
 const VC=new Map(),NIV=-20,GR=new WeakMap(),CU=new WeakMap();window.vozGr=b=>GR.get(b);window.vozCurvas=b=>CU.get(b);
-window.vozLista=async(q,b,beat,mx=MIX(),eb=0)=>{const af=esPro()?mx.af|0:0,esc=af?escala(beat):0,cm=mx.cm|0,key=[q.id,mx.nr|0,mx.pm|0,mx.pj|0,cm,af,af?esc.join(""):"",eb].join("|");
+const vozLista1=async(q,b,beat,mx=MIX(),eb=0)=>{const af=esPro()?mx.af|0:0,esc=af?escala(beat):0,cm=mx.cm|0,key=[q.id,mx.nr|0,mx.pm|0,mx.pj|0,cm,af,af?esc.join(""):"",eb].join("|");
  if(VC.has(key)){const v=VC.get(key);VC.delete(key);VC.set(key,v);return v}
  let r=b,gr=null,cu=null;try{let C=copia(b);const sr=b.sampleRate;if(af&&C.length>1){const m=C[0];for(let i=0;i<m.length;i++)m[i]=(m[i]+C[1][i])/2;C=[m]}
   if(mx.nr||af||mx.pm||mx.pj){const S2=C.slice(1);C=(await dsp({t:"voz",C:[C[0]],sr,nr:mx.nr,pm:mx.pm,pj:mx.pj,af,esc})).C;for(const d of S2)C.push((await dsp({t:"voz",C:[d],sr,nr:mx.nr,pm:mx.pm,pj:mx.pj,af:0})).C[0])}
   if(eb>=0){const q=await dsp({t:"cadena",C,sr,eb,res:!!(mx.pj||cm)});C=q.C;cu={ds:q.ds,rs:q.rs}}
   if(cm){const q=await dsp({t:"comp",C,sr,n:cm});C=q.C;gr=q.gr}
   C=(await dsp({t:"vol",C,sr,meta:NIV})).C;r=caja(C,sr);if(gr)GR.set(r,gr);if(cu)CU.set(r,cu)}catch(e){falla("voz",e);return b}
- VC.set(key,r);while(VC.size>4)VC.delete(VC.keys().next().value);return r};
+ VC.set(key,r);while(VC.size>12)VC.delete(VC.keys().next().value);return r};
+const VP=new Map();window.vozLista=(q,b,beat,mx,eb)=>{const m=mx||MIX(),af=esPro()?m.af|0:0,esc=af?escala(beat):0,key=[q.id,m.nr|0,m.pm|0,m.pj|0,m.cm|0,af,af?esc.join(""):"",eb==null?0:eb].join("|");if(VP.has(key))return VP.get(key);const p=vozLista1(q,b,beat,mx,eb).finally(()=>VP.delete(key));VP.set(key,p);return p};
 const LB=new Map();const beatNivel=async(id,b)=>{const k=id+"|"+tnDe(id)+"|"+b.length;if(!LB.has(k))try{LB.set(k,(await dsp({t:"mide",C:copia(b),sr:b.sampleRate})).lufs)}catch(e){falla("mide",e);return null}return LB.get(k)};
 const SALE=[-20,-19.1,-18.6],SV=new WeakMap();
 const vozSale=async(v,f)=>{const m=SALE[f|0];if(!f||!v)return m;const q=SV.get(v)||{},k=f+"|"+(MIX().pm|0)+"|"+(MIX().cm|0);if(q[k]!=null)return q[k];let r=m;
@@ -83,12 +84,13 @@ window.beatSitio=cx=>{const N=HG.map(([f,q])=>{const b=cx.createBiquadFilter();b
  const pon=(R,t0)=>{const J=[];for(const[a,z]of R.slice().sort((p,q)=>p[0]-q[0])){const u=J[J.length-1];if(z<=t0)continue;if(u&&a<u[1]+.35)u[1]=Math.max(u[1],z);else J.push([a,z])}
   N.forEach((n,i)=>{const g=n.gain,v=HG[i][2];g.cancelScheduledValues(t0);if(!J.length||J[0][0]-.06>t0)g.setTargetAtTime(0,t0,.18);for(const[a,z]of J){g.setTargetAtTime(v,Math.max(t0,a-.06),.045);g.setTargetAtTime(0,Math.max(t0,z+.08),.18)}})};
  return{in:N[0],out:N[1],pon}};
-const CQ=new Map();window.dobleCuadra=async(L,D)=>{const sr=D.b.sampleRate,T=[{a:D.a,z:D.z,d:0}],fin=D.s+D.z-D.a;L=L.filter(l=>l.id!==D.id&&l.b.sampleRate===sr&&l.s<fin&&l.s+l.z-l.a>D.s);if(!L.length||D.z-D.a<.4)return T;
+const CQ=new Map(),CQp=new Map();const doble1=async(L,D)=>{const sr=D.b.sampleRate,T=[{a:D.a,z:D.z,d:0}],fin=D.s+D.z-D.a;L=L.filter(l=>l.id!==D.id&&l.b.sampleRate===sr&&l.s<fin&&l.s+l.z-l.a>D.s);if(!L.length||D.z-D.a<.4)return T;
  const k=JSON.stringify([D.id,D.k,D.a,D.z,L.map(l=>[l.id,l.k,l.a,l.z,Math.round((l.s-D.s)*1e4)])]);if(CQ.has(k))return CQ.get(k);
  const E=.2,i0=Math.round(D.a*sr),n=Math.round((D.z-D.a)*sr),A=new Float32Array(n+Math.round(2*E*sr)),X=D.b.getChannelData(0).slice(i0,i0+n);
  for(const l of L){const d=l.b.getChannelData(0),o=Math.round((l.s-D.s+E)*sr),p=Math.round(l.a*sr),m=Math.min(d.length-p,Math.round((l.z-l.a)*sr));for(let i=Math.max(0,-o);i<m&&o+i<A.length;i++)A[o+i]+=d[p+i]}
  let r=T;try{r=(await dsp({t:"cuadra",C:[A,X],sr,ext:E})).seg.map(([a,z,d])=>({a:D.a+a,z:Math.min(D.z,D.a+z),d})).filter(q=>q.z-q.a>.02)}catch(e){falla("cuadra",e)}
  if(!r.length)r=T;CQ.set(k,r);while(CQ.size>40)CQ.delete(CQ.keys().next().value);return r};
+window.dobleCuadra=(L,D)=>{const k=JSON.stringify([L.map(l=>l.id),D.id,D.a,D.z,D.s]);if(CQp.has(k))return CQp.get(k);const p=doble1(L,D).finally(()=>CQp.delete(k));CQp.set(k,p);return p};
 window.dobleListo=(b,Q)=>{if(!Q.some(q=>q.d))return b;const sr=b.sampleRate,C=copia(b).map(d=>{const o=new Float32Array(d.length);for(const q of Q){const i=Math.round(q.a*sr),n=Math.round(q.z*sr)-i,t=i+Math.round(q.d*sr),F=Math.min(Math.round(sr*.008),n>>1);for(let j=0;j<n;j++){if(t+j<0||t+j>=o.length||i+j>=d.length)continue;const w=q.a>0&&j<F?j/F:q.z<b.duration-.02&&n-j<F?(n-j)/F:1;o[t+j]+=d[i+j]*w}}return o});return caja(C,sr)};
 window.mezclaNivel=async m=>{if(MIX().nm===0)return m;const r=await dsp({t:"vol",C:copia(m),sr:m.sampleRate,meta:-14,maxg:16});r.C.forEach((d,i)=>m.copyToChannel(d,i));return m};
 

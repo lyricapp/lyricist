@@ -84,12 +84,13 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 
 const gMIX=()=>window.mixDe(),crudo=()=>({...gMIX(),cm:0,f:0,rv:0,ec:0,nr:0,pm:0,pj:0,hu:0,af:0,cu:0,vx:0}),MIX=()=>M.cru?crudo():gMIX();
 const clave=(k,eb)=>{const m=MIX();return[k.id,m.nr|0,m.pm|0,m.pj|0,m.cm|0,esPro()?m.af|0:0,tnDe(bidM()),m.f===2?1:0,eb==null?0:eb].join("|")},ebDe=(a,c)=>M.cru?-1:cn(a,c.l).b,claveC=(a,c)=>{const k=toma(c);return k?clave(k,ebDe(a,c)):""};
-let CJ=0;
-async function carga(){const a=arr();if(!a)return true;const j=++CJ,pares=[...new Map(vivos(a).map(c=>[claveC(a,c),[toma(c),ebDe(a,c)]])).values()],K=pares.filter(([k,eb])=>!M.B.has(clave(k,eb)));
+let CJ=0,CP=null,CQ=0;
+async function carga(){if(CP){CQ=1;return CP}CP=carga1().catch(()=>false).finally(()=>{CP=null;M.carga=0;try{estado()}catch(e){}if(CQ){CQ=0;carga()}});return CP}
+async function carga1(){const a=arr();if(!a)return true;const j=++CJ,pares=[...new Map(vivos(a).map(c=>[claveC(a,c),[toma(c),ebDe(a,c)]])).values()],K=pares.filter(([k,eb])=>!M.B.has(clave(k,eb)));
  const U=new Set(vivos(a).map(c=>claveC(a,c))),c0=M.cru;if(M.cmp){M.cru=!c0;vivos(a).forEach(c=>U.add(claveC(a,c)));M.cru=c0}for(const q of M.B.keys())if(!U.has(q))M.B.delete(q);
  if(!K.length)return cuadra(a,j);M.carga=1;estado();let ok=true;
  let hechas=0;M.cp=0;const limite=(pr,ms)=>Promise.race([pr,new Promise((_,no)=>setTimeout(()=>no(new Error("tiempo")),ms))]);
- for(const[k,eb]of K){cuenta(1);try{const q=clave(k,eb),d=await limite(tkDec(k.id),30000);if(!d){ok=false;M.falta=1}else{const b=await limite(vozLista(k,d,bidM(),MIX(),eb),120000).catch(()=>d),pk=onda(d);M.B.set(q,{b,g:null,pk});OND.set(k.id,pk);while(OND.size>24)OND.delete(OND.keys().next().value);if(k.id&&Math.abs(d.duration-k.dur)>.6)k.dur=d.duration;if(j===CJ&&playing)re();if(MIX().f===2)limite(mqGate(b),30000).then(g=>{const e=M.B.get(q);if(g&&e&&e.b===b){e.g=g;if(playing)re()}}).catch(()=>{});if(window.vadPrepara)limite(vadPrepara(b),45000).catch(()=>{})}}catch(e){ok=false}finally{M.cp=++hechas/K.length;cuenta(1)}if(j!==CJ)return false}
+ for(const[k,eb]of K){cuenta(1);try{const q=clave(k,eb),d=await limite(tkDec(k.id),30000);if(!d){ok=false;M.falta=1}else{const b=await limite(vozLista(k,d,bidM(),MIX(),eb),120000).catch(()=>d),pk=onda(d);M.B.set(q,{b,g:null,pk});OND.set(k.id,pk);while(OND.size>24)OND.delete(OND.keys().next().value);if(k.id&&Math.abs(d.duration-k.dur)>.6)k.dur=d.duration;if(playing)re();if(MIX().f===2)limite(mqGate(b),30000).then(g=>{const e=M.B.get(q);if(g&&e&&e.b===b){e.g=g;if(playing)re()}}).catch(()=>{});if(MIX().f===2&&window.vadPrepara)limite(vadPrepara(b),45000).catch(()=>{})}}catch(e){ok=false}finally{M.cp=++hechas/K.length;cuenta(1)}if(j!==CJ)return false}
  if(j!==CJ)return false
  if(!await cuadra(a,j))return false;M.carga=0;if(!ok)msg(x("fa"));estado();return ok}
 const pieza=(c,a)=>({id:c.t,k:claveC(a,c),b:M.B.get(claveC(a,c)).b,s:ini(c,a)/a.r,a:c.a,z:c.z}),pq=(c,a)=>JSON.stringify([claveC(a,c),c.a,c.z,ini(c,a),a.r,vivos(a).filter(q=>!q.l).map(q=>[claveC(a,q),q.a,q.z,ini(q,a)])]);
@@ -127,7 +128,7 @@ const ajustes=()=>JSON.stringify({...gMIX(),bal:0,rq:0});
 const firma=()=>{const m=MIX();return[m.ec|0,m.vx|0,m.hu,m.f,m.cm|0,m.rv,m.rq,CN().join("."),curId].join("|")};
 const sala=v=>.55+Math.max(0,1-v)*1.5;
 const callado=(a,l)=>cn(a,l).m||M.solo!=null&&M.solo!==l;
-function niveles(ya){const G=M.g,a=arr();if(!G||!a)return;const q=MIX().bal,p=puesto(G.cx,ya),w=(q<.5?q*2:1+(q-.5)*2)*G.n;p(G.v.gain,w);p(G.e.gain,w);p(G.k.gain,w);if(bgn)p(bgn.gain,callado(a,3)?0:q>.5?(1-q)*2:1);G.b.pon(cn(a,3),ya);
+function niveles(ya){const G=M.g,a=arr();if(!G||!a)return;const q0=MIX().bal,q=Number.isFinite(q0)?Math.max(0,Math.min(1,q0)):.5,p=puesto(G.cx,ya),nn=Number.isFinite(G.n)?Math.max(.2,Math.min(5,G.n)):1,w=(q<.5?q*2:1+(q-.5)*2)*nn;p(G.v.gain,w);p(G.e.gain,w);p(G.k.gain,w);if(bgn)p(bgn.gain,callado(a,3)?0:q>.5?(1-q)*2:1);G.b.pon(cn(a,3),ya);
  G.L.forEach((n,l)=>n.K.pon({...canal(a,l),m:callado(a,l)},ya));G.w.pon(M.mono,ya);
  const mu=CN().map(l=>callado(a,l)||cn(a,l).v<.2?1:0).join("");if(G.mu!==mu){G.mu=mu;sitio()}}
 function sitio(){const G=M.g,a=arr();if(!G||!a)return;const R=(G.ra||[]).filter(r=>!callado(a,r[2])&&cn(a,r[2]).v>=.2);if(G.h)G.h.pon(R,G.cx.currentTime);if(window.pato){if(G.r1)pato(G.r1.duck,R,G.cx.currentTime,4);if(G.r2)pato(G.r2.duck,R,G.cx.currentTime,3)}}
@@ -139,13 +140,13 @@ window.mzEnv=(p,at,u,D,c)=>{const f=fund(c),F=Math.min(.008,D/3),P=[F,D-F];for(c
 const tramo=()=>{if(visto())return M.lp&&M.lp.on?{a:M.lp.a,b:Math.min(M.lp.b,buf.duration)}:null;const r=abL[curId];return r&&r.b!=null?{a:r.a,b:r.b}:null},vuelta=()=>TK.lp||(loop&&buf?{a:0,b:buf.duration}:null);
 function ataSrc(){if(!src)return;const q=TK.lp;src.loop=loop||!!q;src.loopStart=q?q.a:0;src.loopEnd=q?q.b:0}
 function ponLp(){if(!M.on||TK.rec||TK.cd||!buf)return;const on=playing&&src;if(on){pos=now();last=ctx.currentTime}TK.lp=tramo();if(!on)return;if(TK.lp&&pos>=TK.lp.b-.02){pos=TK.lp.a;start();return}ataSrc();suena()}
-function echa(t0,p,top){const a=arr(),G=M.g;for(const c of oibles(a).flatMap(c=>trozos(c,a))){const B=M.B.get(claveC(a,c));if(!B)continue;const u=Math.max(c.a,(p-c.o)/a.r+lat(c)),D=Math.min(c.z,B.b.duration,(top-c.o)/a.r+lat(c))-u;if(D<.02)continue;
-  const at=t0+Math.max(0,(ini(c,a)-p)/a.r),s=ctx.createBufferSource(),g=ctx.createGain(),X=efe(c)?vozFx(ctx,efe(c)):null;let g1=X?X.out:g;if(X)g.connect(X.in);s.buffer=B.b;mzEnv(g.gain,at,u,D,c);s.connect(g);
+function echa(t0,p,top){const a=arr(),G=M.g;for(const c of oibles(a).flatMap(c=>trozos(c,a))){let B=M.B.get(claveC(a,c));if(!B){for(const[q,v]of M.B)if(q.startsWith(c.t+"|")){B=v;break}}if(!B){if(!CP&&Date.now()-(M._cf||0)>15000){M._cf=Date.now();carga().then(re)}continue}const u=Math.max(c.a,(p-c.o)/a.r+lat(c)),D=Math.min(c.z,B.b.duration,(top-c.o)/a.r+lat(c))-u;if(D<.02)continue;
+  const at=t0+Math.max(0,(ini(c,a)-p)/a.r),s=ctx.createBufferSource(),g=ctx.createGain(),X=efe(c)&&window.vozFx?vozFx(ctx,efe(c)):null;let g1=X?X.out:g;if(X)g.connect(X.in);s.buffer=B.b;mzEnv(g.gain,at,u,D,c);s.connect(g);
   let q=null,w=null;if(!c.st){w=mzSuma(ctx);w.pon(1,1);g1.connect(w.i);g1=w.o}if(B.g){q=ctx.createGain();let e=1;for(const[t,o]of B.g)if(t<=u)e=o?1:.2;q.gain.setValueAtTime(e,at);for(const[t,o]of B.g)if(t>u&&t<u+D)q.gain.setTargetAtTime(o?1:.2,at+t-u,o?.012:.09);g1.connect(q);q.connect(G.L[c.l].i)}else g1.connect(G.L[c.l].i);
   s._mz=[s,g];if(X)s._mz.push(X.in,X.out);if(q)s._mz.push(q);if(w)s._mz.push(w.i,w.o);
   s.onended=()=>{const i=M.S.indexOf(s);if(i>=0)M.S.splice(i,1);sueltaCadena(s)};s.start(at,u,D);M.S.push(s);for(const[r,f]of (window.vadRatosSync&&vadRatosSync(B.b)||vozRatos(B.b)))if(f>u&&r<u+D)G.ra.push([at+Math.max(0,r-u),at+Math.min(D,f-u),c.l])}}
 function sigue(){const V=M.vn&&vuelta(),a=arr();if(!V||!ctx||!M.g||!a||!M.S)return;let n=0;while(M.vn<ctx.currentTime+3&&n++<12){echa(M.vn,V.a,V.b);M.vn+=Math.max(.2,(V.b-V.a)/a.r)}if(n&&M.g.ra){M.g.ra=M.g.ra.filter(r=>r[1]>ctx.currentTime-1);sitio()}}
-function suena(){calla();M.vn=0;const a=arr();if(!a||!ctx||Math.abs(rate-a.r)>.001&&vivos(a).length)return;if(M.g&&M.g.sg!==firma())suelta();const G=monta(),t0=Math.max(ctx.currentTime,last),V=vuelta();let p=pos+Math.max(0,ctx.currentTime-last)*rate;if(V&&p>=V.b)p=V.a+(p-V.a)%(V.b-V.a);
+function suena(){calla();M.vn=0;const a=arr();if(!a||!ctx)return;if(Math.abs(rate-a.r)>.001&&vivos(a).length){setRate(a.r);return}if(M.g&&M.g.sg!==firma())suelta();const G=monta(),t0=Math.max(ctx.currentTime,last),V=vuelta();let p=pos+Math.max(0,ctx.currentTime-last)*rate;if(V&&p>=V.b)p=V.a+(p-V.a)%(V.b-V.a);
  if(vivos(a).length)M.oido=true;G.ra=[];echa(t0,p,V?V.b:1e9);if(V){M.vn=t0+(V.b-p)/a.r;sigue()}sitio()}
 const re=()=>{if(M.on&&playing&&src&&!TK.rec&&!TK.cd)suena()};
 const visto=()=>V.modal==="takes"&&V.tkt==="m"&&!!(M._zh&&M._zh.isConnected?M._zh:(M._zh=document.getElementById("mzh")));
@@ -155,7 +156,7 @@ function prende(id){M.on=true;M.sid=id;M.bid=curId;const a=arr();if(a&&vivos(a).
 function entra(){const s=song();if(M.on||!s)return;prende(s.id)}
 function sale(){if(!M.on)return;M.on=false;M.oido=false;M.solo=null;M.mono=false;cancelAnimationFrame(M.raf);clearTimeout(M.to);M.raf=0;suelta();if(!TK.rec&&!TK.cd){TK.lp=null;if(stud)pon1(false)}memo();pUI()}
 function fuera(){M.vi=false;if(!M.on)return;if(!M.oido||!vivos().length){sale();return}M.solo=null;M.mono=false;niveles();ponLp();memo();pUI()}
-function recupera(){const r=leeM();if(M.on||!r.on||!buf||curId!==r.b||V.modal||TK.rec||TK.cd||!porId(r.s))return;M.on=true;M.sid=r.s;M.bid=r.b;if(!vivos().length){M.on=false;return}if(playing){M.on=false;prende(r.s)}else{stud=true;const a=arr();if(Math.abs(rate-a.r)>.001)setRate(a.r);reloj();if(!window.LITE)setTimeout(()=>{if(M.on)carga()},1500)}M.oido=true;pUI()}
+function recupera(){const r=leeM();if(M.on||!r.on||!buf||curId!==r.b||V.modal||TK.rec||TK.cd||!porId(r.s))return;M.on=true;M.sid=r.s;M.bid=r.b;if(!vivos().length){M.on=false;return}if(playing){M.on=false;prende(r.s);carga().then(re)}else{stud=true;const a=arr();if(Math.abs(rate-a.r)>.001)setRate(a.r);reloj();if(!window.LITE)setTimeout(()=>{if(M.on)carga()},1500)}M.oido=true;pUI()}
 const conMz=()=>{const ok=s=>s&&s.mesa&&s.mesa[curId]&&(s.mesa[curId].C||[]).some(c=>CN(s.mesa[curId]).includes(c.l)&&(s.takes||[]).some(k=>k.id===c.t));if(!curId||!buf)return null;const s=song();return ok(s)?s:S.songs.find(ok)||null};
 {const s0=start,p0=stopSrc,r0=setRate,d0=setStud,m0=mediaTake,l0=setLoop,b0=abApply,t0=loadTrack,u0=pUI;
  const mio=()=>M.on&&!TK.rec&&!TK.cd;
@@ -332,7 +333,7 @@ window.mesaViva=m=>{clase();const zt=document.getElementById("mzt");if(M._zTr&&(
  const e=document.getElementById("mze");if(e){e.addEventListener("pointerdown",mueveOrbe);e.addEventListener("keydown",teclaOrbe)}{const h=document.getElementById("mzh");h.addEventListener("pointerdown",giraK);h.addEventListener("pointerdown",sola);h.addEventListener("keydown",teclaK);pinE()}const t=document.getElementById("mzt");if(t){t.addEventListener("pointerdown",mueveLazo);t.addEventListener("pointerdown",mueveBloque);t.addEventListener("click",doble,true);t.addEventListener("click",hueco)}
  const mp=document.getElementById("mzmp");if(mp){mp.addEventListener("pointerdown",mueveMapa);mp.addEventListener("keydown",teclaMapa)}pinMapa();
  m.querySelectorAll('.mzh [role="button"]').forEach(b=>b.addEventListener("keydown",e=>{if(e.target===b&&e.key==="Enter"||e.target===b&&e.key===" "){e.preventDefault();b.click()}}));
- posa();ondas();carga().then(ok=>{if(vivos().some(c=>M.B.has(claveC(arr(),c)))&&!M.S.length)re()})};
+ posa();ondas();carga().then(()=>re())};
 {const m0=modal;modal=function(){const r=m0.apply(this,arguments);if(M.vi&&!visto())fuera();clase();return r}}
 HQ.addEventListener("change",()=>{M.h=HQ.matches;if(visto()&&!TK.rec&&!TK.cd)modal()});HZQ.addEventListener("change",()=>{if(visto()&&!TK.rec&&!TK.cd)modal();clase()});
 let zAn=0;const zFoto=()=>{const t=document.getElementById("mzt");if(!t)return null;if(M._zF&&M._zF.t===t&&t.isConnected)return M._zF;M._zTr=0;const s=document.getElementById("mzs");return M._zF={t,z:parseFloat(t.style.getPropertyValue("--z"))||Z(),f:M.zm,s0:s?s[SC()]:0,map:null}};
