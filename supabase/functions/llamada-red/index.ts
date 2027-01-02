@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { agoraValido, canalAgora, tokenAgora, uidAgora } from "./agora.ts";
+import { miembroSkyway, salaSkyway, skywayValido, tokenSkyway } from "./skyway.ts";
 
 const ORIGENES = new Set([
   "https://lyricist.es",
@@ -23,15 +24,26 @@ const AGORA_SEG_TRAMO = 900;
 const TURN_BYTES_MES = 800_000_000_000;
 const TURN_BYTES_CREDENCIAL = 180_000_000;
 const TURN_TTL = 3600;
+const SKYWAY_SEG_MES = 600 * 60;
+const SKYWAY_CONEXIONES_MES = 100;
+const SKYWAY_SEG_TRAMO = 900;
 const secretosAgora = () => {
   const appId = Deno.env.get("AGORA_APP_ID") ?? "";
   const certificado = Deno.env.get("AGORA_CERTIFICATE") ?? "";
   return agoraValido(appId, certificado) ? { appId, certificado } : null;
 };
+const secretosSkyway = () => {
+  const appId = Deno.env.get("SKYWAY_APP_ID") ?? "";
+  const secreto = Deno.env.get("SKYWAY_SECRET_KEY") ?? "";
+  const prueba = Deno.env.get("SKYWAY_MODO") === "prueba";
+  return prueba && skywayValido(appId, secreto) ? { appId, secreto } : null;
+};
 const rutas = () => ({
   turn: !!(Deno.env.get("TURN_KEY_ID") && Deno.env.get("TURN_KEY_TOKEN")),
   sfu: !!(Deno.env.get("SFU_APP_ID") && Deno.env.get("SFU_APP_SECRET")),
   agora: !!secretosAgora(),
+  skyway: !!secretosSkyway(),
+  skywayPrueba: true,
 });
 const texto = (v: unknown, max: number) => typeof v === "string" && v.length <= max ? v : "";
 
@@ -63,6 +75,10 @@ Deno.serve(async (req) => {
       turnBytesUsados: Number(data.turnBytes) || 0,
       turnBytesLimite: TURN_BYTES_MES,
       turnCredenciales: Number(data.turnCred) || 0,
+      skywaySegUsados: Number(data.skywaySeg) || 0,
+      skywaySegLimite: SKYWAY_SEG_MES,
+      skywayConexiones: Number(data.skywayConexiones) || 0,
+      skywayConexionesLimite: SKYWAY_CONEXIONES_MES,
     };
   };
 
@@ -81,9 +97,11 @@ Deno.serve(async (req) => {
     return json(data ?? { ok: false });
   }
 
-  if (accion === "agora") {
-    const agora = secretosAgora();
-    if (!agora) return json({ ruta: "malla", motivo: "sin-secretos", rutas: rutas() });
+  if (accion === "agora" || accion === "skyway") {
+    const proveedor = accion;
+    const agora = proveedor === "agora" ? secretosAgora() : null;
+    const skyway = proveedor === "skyway" ? secretosSkyway() : null;
+    if (!agora && !skyway) return json({ ruta: "malla", motivo: "sin-secretos", rutas: rutas() });
     if (!servicio) return json({ ruta: "malla", motivo: "sin-freno", rutas: rutas() });
     const id = texto(cuerpo?.id, 200);
     const sid = texto(cuerpo?.sid, 64);
@@ -96,15 +114,39 @@ Deno.serve(async (req) => {
     const gente = Array.isArray(sigue) ? sigue : Array.isArray(sigue?.gente) ? sigue.gente : [];
     const dentro = gente.some((g: { s?: string; u?: string }) => g && g.u === uid && (!g.s || g.s === sid));
     if (errorSigue || !dentro) return json({ ruta: "malla", motivo: "fuera", rutas: rutas() });
-    const canal = await canalAgora(agora.certificado, id);
+    if (skyway) {
+      const sala = await salaSkyway(skyway.secreto, id);
+      const { data: reserva, error: errorReserva } = await servicio.rpc("red_reservar_skyway", {
+        p_llamada: id, p_usuario: uid, p_sid: sid, p_seg: SKYWAY_SEG_TRAMO,
+        p_limite_seg: SKYWAY_SEG_MES, p_limite_conexiones: SKYWAY_CONEXIONES_MES,
+        p_canal: sala, p_motivo: motivo,
+      });
+      if (errorReserva) {
+        console.error("red-skyway", errorReserva.code || "db");
+        return json({ ruta: "malla", motivo: "sin-freno", rutas: rutas() });
+      }
+      if (!reserva?.ok) {
+        return json({ ruta: "malla", motivo: reserva?.motivo || "presupuesto", rutas: rutas(), presupuesto: await presupuesto() });
+      }
+      const miembro = await miembroSkyway(skyway.secreto, uid);
+      const mapa: Record<string, string> = {};
+      for (const g of gente) {
+        if (g && typeof g.u === "string" && g.u) mapa[await miembroSkyway(skyway.secreto, g.u)] = g.u;
+      }
+      const token = await tokenSkyway({
+        appId: skyway.appId, secreto: skyway.secreto, sala: reserva.canal,
+        miembro, publica: cuerpo?.lee !== true, seg: SKYWAY_SEG_TRAMO,
+      });
+      return json({
+        ruta: "skyway", proveedor: "skyway", sala: reserva.canal, miembro, token,
+        seg: SKYWAY_SEG_TRAMO, reserva: reserva.reserva, mapa, gente: gente.length,
+        rutas: rutas(), presupuesto: await presupuesto(),
+      });
+    }
+    const canal = await canalAgora(agora!.certificado, id);
     const { data: reserva, error: errorReserva } = await servicio.rpc("red_reservar_agora", {
-      p_llamada: id,
-      p_usuario: uid,
-      p_sid: sid,
-      p_seg: AGORA_SEG_TRAMO,
-      p_limite_seg: AGORA_SEG_MES,
-      p_canal: canal,
-      p_motivo: motivo,
+      p_llamada: id, p_usuario: uid, p_sid: sid, p_seg: AGORA_SEG_TRAMO,
+      p_limite_seg: AGORA_SEG_MES, p_canal: canal, p_motivo: motivo,
     });
     if (errorReserva) {
       console.error("red-agora", errorReserva.code || "db");
@@ -119,25 +161,13 @@ Deno.serve(async (req) => {
       if (g && typeof g.u === "string" && g.u) mapa[String(await uidAgora(g.u))] = g.u;
     }
     const token = await tokenAgora({
-      appId: agora.appId,
-      certificado: agora.certificado,
-      canal: reserva.canal,
-      uid: mio,
-      publica: cuerpo?.lee !== true,
-      seg: AGORA_SEG_TRAMO,
+      appId: agora!.appId, certificado: agora!.certificado, canal: reserva.canal,
+      uid: mio, publica: cuerpo?.lee !== true, seg: AGORA_SEG_TRAMO,
     });
     return json({
-      ruta: "agora",
-      appId: agora.appId,
-      canal: reserva.canal,
-      uid: mio,
-      token,
-      seg: AGORA_SEG_TRAMO,
-      reserva: reserva.reserva,
-      mapa,
-      gente: gente.length,
-      rutas: rutas(),
-      presupuesto: await presupuesto(),
+      ruta: "agora", proveedor: "agora", appId: agora!.appId, canal: reserva.canal,
+      uid: mio, token, seg: AGORA_SEG_TRAMO, reserva: reserva.reserva, mapa,
+      gente: gente.length, rutas: rutas(), presupuesto: await presupuesto(),
     });
   }
 
