@@ -17,6 +17,11 @@ const cors = (req: Request) => {
   };
 };
 const STUN = [{ urls: "stun:stun.cloudflare.com:3478" }];
+const rutas = () => ({
+  turn: !!(Deno.env.get("TURN_KEY_ID") && Deno.env.get("TURN_KEY_TOKEN")),
+  sfu: !!(Deno.env.get("SFU_APP_ID") && Deno.env.get("SFU_APP_SECRET")),
+  agora: !!(Deno.env.get("AGORA_APP_ID") && Deno.env.get("AGORA_CERTIFICATE")),
+});
 
 Deno.serve(async (req) => {
   const CORS = cors(req);
@@ -34,7 +39,7 @@ Deno.serve(async (req) => {
   const id = Deno.env.get("TURN_KEY_ID"), token = Deno.env.get("TURN_KEY_TOKEN");
   if (!id || !token) {
     console.error("turn", "sin-secretos");
-    return json({ iceServers: STUN, turn: false });
+    return json({ iceServers: STUN, turn: false, rutas: rutas() });
   }
   for (let i = 0; i < 2; i++) {
     try {
@@ -48,12 +53,12 @@ Deno.serve(async (req) => {
       const lista = Array.isArray(d.iceServers) ? d.iceServers : d.iceServers ? [d.iceServers] : [];
       const limpia = lista.map((s: { urls: string | string[] }) => ({ ...s, urls: [s.urls].flat().filter((u) => !/:53(\?|$)/.test(u)) }))
         .filter((s: { urls: string[] }) => s.urls.length);
-      if (r.ok && limpia.length) return json({ iceServers: limpia, turn: true });
+      if (r.ok && limpia.length) return json({ iceServers: limpia, turn: true, rutas: rutas() });
       console.error("turn", r.status);
       if (r.status < 500) break;
     } catch (e) {
       console.error("turn", (e as Error).name);
     }
   }
-  return json({ iceServers: STUN, turn: false });
+  return json({ iceServers: STUN, turn: false, rutas: rutas() });
 });
