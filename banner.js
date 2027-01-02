@@ -35,7 +35,8 @@ const T={
  eL:["Ya hay 20 vídeos. Borra alguno para subir otro.","There are already 20 videos. Delete one to upload another.","已有 20 个视频。请先删除一个。","يوجد 20 فيديو بالفعل. احذف واحدًا أولًا.","Sudah ada 20 video. Hapus satu dulu.","Il y a déjà 20 vidéos. Supprimes-en une d’abord.","Ci sono già 20 video. Eliminane qualcuno per caricarne un altro."],
  ok:["Vídeo guardado","Video saved","视频已保存","تم حفظ الفيديو","Video tersimpan","Vidéo enregistrée","Video salvato"],del:["Vídeo borrado","Video deleted","视频已删除","تم حذف الفيديو","Video dihapus","Vidéo supprimée","Video eliminato"],
  son:["Activar sonido","Turn sound on","开启声音","تشغيل الصوت","Nyalakan suara","Activer le son","Attiva audio"],sil:["Quitar sonido","Turn sound off","关闭声音","كتم الصوت","Matikan suara","Couper le son","Togli audio"],
-  pl:["Reproducir","Play","播放","تشغيل","Putar","Lire","Riproduci"]};
+  eQ:["No cabe en tu espacio. Libera espacio y vuelve a intentarlo.","It doesn’t fit in your space. Free up space and try again.","你的空间不足。请释放空间后重试。","لا تتسع مساحتك له. حرّر مساحة وحاول مجددًا.","Ruangmu tidak cukup. Bebaskan ruang lalu coba lagi.","Cela ne tient pas dans ton espace. Libère de l’espace et réessaie.","Non entra nel tuo spazio. Libera spazio e riprova."],
+ pl:["Reproducir","Play","播放","تشغيل","Putar","Lire","Riproduci"]};
 const t=(k,o)=>{let s=T[k][typeof L==="number"&&L>=0&&L<7?L:0]||T[k][0];for(const x in {...F,...o})s=s.split("{"+({mb:"m"}[x]||x)+"}").join(({...F,...o})[x]);return s};
 const $id=i=>document.getElementById(i),S1='<path d="M4 9.5v5h3.6L12 18.5v-13L7.6 9.5z"/>',SVG=(p,c)=>`<svg class="i ${c||""}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const I={son:SVG(S1+'<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>'),sil:SVG(S1+'<path d="M16 9.5l5 5M21 9.5l-5 5"/>'),pl:SVG('<path fill="currentColor" d="M8.5 5.8v12.4L18.5 12z"/>')};
@@ -127,7 +128,7 @@ async function directo(f){
    Object.assign(P,{f,url,poster:p,purl:URL.createObjectURL(p),seg:s,son:busca("mp4a")>=0})}catch(e){URL.revokeObjectURL(url);throw e}
   finally{v.onerror=null;v.removeAttribute("src");v.load();v.remove()}
   hueco()}finally{}}
-const sube=(u,f,ty,n)=>new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open("PUT",u);x.setRequestHeader("Content-Type",ty);if(n)x.upload.onprogress=e=>e.lengthComputable&&n(e.loaded/e.total);x.onload=()=>x.status<300?ok():no(Error("put"));x.onerror=x.ontimeout=()=>no(Error("put"));x.timeout=300000;x.send(f)});
+const sube=(u,f,ty,n)=>new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open("PUT",u);x.setRequestHeader("Content-Type",ty);x.setRequestHeader("If-None-Match","*");if(n)x.upload.onprogress=e=>e.lengthComputable&&n(e.loaded/e.total);x.onload=()=>x.status<300?ok():no(Error("put"));x.onerror=x.ontimeout=()=>no(Error("put"));x.timeout=300000;x.send(f)});
 async function lista(){try{P.l=(await llama({accion:"todos"})).lista||[];AD.vidMal=false}catch(e){P.l=P.l||[];AD.vidMal=true}filas()}
 const filas=()=>{AD.vids=P.l;window.adLista&&adLista()};
 const g=i=>($id(i)?.value||"").trim();
@@ -142,6 +143,6 @@ Object.assign(A,{
   try{if(P.ed)await llama({...c,accion:"guardar",id:P.ed.id});
    else{s.textContent=t("sub",{n:0});const k=await llama({accion:"firmar",bytes:P.f.size,poster:P.poster.size});await sube(k.poster,P.poster,"image/jpeg");await sube(k.video,P.f,"video/mp4",n=>{s.textContent=t("sub",{n:Math.round(n*100)})});s.textContent=t("mir");await llama({...c,accion:"crear",id:k.id,segundos:P.seg,sonido:P.son})}
    P.ed=null;P.l=null;B.t=0;msgOk(AD.ges?adeq("enviado"):t("ok"));P.sube=0;adCerrar()}
-  catch(e){P.sube=0;b.disabled=false;s.textContent=s0;error(e&&e.message==="full"?t("eL"):e&&e.message==="full5"?adeq("tope5"):adx("fail"))}}});
+  catch(e){P.sube=0;b.disabled=false;s.textContent=s0;error(e&&e.message==="full"?t("eL"):e&&e.message==="full5"?adeq("tope5"):e&&e.message==="quota"?t("eQ"):adx("fail"))}}});
 window.banLoad=carga;window.banPieza=x=>{const e=pieza(x);mira(e);return e};window.banLista=lista;window.banOtra=()=>{B.t=0};window.banPanel=id=>{P.ed=id&&(P.l||[]).find(x=>x.id===id)||null;return panel()};
 })();

@@ -4392,30 +4392,310 @@ async function recDone(type){
 }
 const TE=new TextEncoder(),TD=new TextDecoder();
 const CRCT=(()=>{const q=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;q[n]=c>>>0}return q})();
-const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+const crc32De=(c,u)=>{for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return c};
+const crc32=u=>(crc32De(0xFFFFFFFF,u)^0xFFFFFFFF)>>>0;
+const zipU16=v=>[v&255,v>>8&255],zipU32=v=>[v&255,v>>8&255,v>>16&255,v>>>24&255];
+const zipU64=v=>[...zipU32(v>>>0),...zipU32(Math.floor(v/4294967296))];
+async function zipTrozos(datos,fn){
+  const paso=262144;
+  if(datos instanceof Blob){
+    for(let o=0;o<datos.size;o+=paso)await fn(new Uint8Array(await datos.slice(o,Math.min(datos.size,o+paso)).arrayBuffer()));
+  }else{
+    for(let o=0;o<datos.length;o+=paso)await fn(datos.subarray(o,Math.min(datos.length,o+paso)));
+  }
+}
+async function zipEscribe(entradas,escribe,opts){
+  opts=opts||{};
+  const cen=[],info=[],faltan=[];
+  let off=0,hechos=0;
+  const total=entradas.reduce((a,e)=>a+(e.bytes||0),0);
+  const resuelve=async e=>{
+    try{
+      let d=e.b||e.d||null;
+      if(!d&&e.trae)d=await e.trae();
+      if(d instanceof ArrayBuffer)d=new Uint8Array(d);
+      if(!d||(d instanceof Blob?!d.size:!d.length))return null;
+      return d;
+    }catch(x){return null}
+  };
+  const escribeEntrada=async(e,datos)=>{
+    const sz=datos instanceof Blob?datos.size:datos.length;
+    let c=0xFFFFFFFF;
+    await zipTrozos(datos,u=>{c=crc32De(c,u)});
+    const crc=(c^0xFFFFFFFF)>>>0,nm=TE.encode(e.n);
+    const grande=sz>4294967280||off>4294967280;
+    const extra=grande?new Uint8Array([...zipU16(1),...zipU16(16),...zipU64(sz),...zipU64(sz)]):new Uint8Array(0);
+    const lh=new Uint8Array([0x50,0x4b,3,4,...zipU16(grande?45:20),...zipU16(0x0800),...zipU16(0),...zipU16(0),...zipU16(0x21),...zipU32(crc),...zipU32(grande?4294967295:sz),...zipU32(grande?4294967295:sz),...zipU16(nm.length),...zipU16(extra.length)]);
+    await escribe(lh);await escribe(nm);if(extra.length)await escribe(extra);
+    await zipTrozos(datos,async u=>{await escribe(u);hechos+=u.length;if(opts.progreso&&total)opts.progreso(Math.min(1,hechos/total))});
+    const cenExtra=[];
+    if(sz>4294967280)cenExtra.push(...zipU64(sz),...zipU64(sz));
+    if(off>4294967280)cenExtra.push(...zipU64(off));
+    const cenX=cenExtra.length?new Uint8Array([...zipU16(1),...zipU16(cenExtra.length),...cenExtra]):new Uint8Array(0);
+    const ch=new Uint8Array([0x50,0x4b,1,2,...zipU16(grande?45:20),...zipU16(grande?45:20),...zipU16(0x0800),...zipU16(0),...zipU16(0),...zipU16(0x21),...zipU32(crc),...zipU32(sz>4294967280?4294967295:sz),...zipU32(sz>4294967280?4294967295:sz),...zipU16(nm.length),...zipU16(cenX.length),...zipU16(0),...zipU16(0),...zipU16(0),...zipU32(0),...zipU32(off>4294967280?4294967295:off)]);
+    cen.push(ch,nm);if(cenX.length)cen.push(cenX);
+    off+=lh.length+nm.length+extra.length+sz;
+    info.push({n:e.n,bytes:sz,crc,mime:e.mime||(datos instanceof Blob?datos.type:"")||"application/octet-stream",...(e.logica?{logica:e.logica}:{}),...(e.tipo?{tipo:e.tipo}:{})});
+  };
+  let prom=entradas.length?resuelve(entradas[0]):null;
+  for(let i=0;i<entradas.length;i++){
+    const datos=await prom;
+    prom=i+1<entradas.length?resuelve(entradas[i+1]):null;
+    if(!datos){faltan.push(entradas[i].n);continue}
+    await escribeEntrada(entradas[i],datos);
+  }
+  if(opts.manifiesto!==false){
+    const man=Object.assign({app:"lyricist",ver:1,at:Date.now()},opts.manifiesto||{},{entradas:info.slice(),faltan:faltan.slice()});
+    await escribeEntrada({n:"manifiesto.json",mime:"application/json"},TE.encode(JSON.stringify(man,null,1)));
+  }
+  const cs=cen.reduce((a,x)=>a+x.length,0),n=info.length;
+  for(const x of cen)await escribe(x);
+  if(n>65534||cs>4294967280||off>4294967280){
+    const z64=new Uint8Array([0x50,0x4b,6,6,...zipU64(44),...zipU16(45),...zipU16(45),...zipU32(0),...zipU32(0),...zipU64(n),...zipU64(n),...zipU64(cs),...zipU64(off)]);
+    const loc=new Uint8Array([0x50,0x4b,6,7,...zipU32(0),...zipU64(off+cs),...zipU32(1)]);
+    await escribe(z64);await escribe(loc);
+  }
+  await escribe(new Uint8Array([0x50,0x4b,5,6,...zipU16(0),...zipU16(0),...zipU16(Math.min(n,65535)),...zipU16(Math.min(n,65535)),...zipU32(Math.min(cs,4294967295)),...zipU32(Math.min(off,4294967295)),...zipU16(0)]));
+  return{entradas:info,faltan,total:off+cs+22};
+}
+async function zipGuarda(nombre,entradas,opts){
+  opts=opts||{};
+  try{
+    if(navigator.storage&&navigator.storage.getDirectory){
+      const dir=await navigator.storage.getDirectory();
+      try{
+        for await(const [nm,h] of dir.entries()){
+          if(nm.startsWith("paquete-")&&nm.endsWith(".zip")){
+            try{const f=await h.getFile();if(Date.now()-f.lastModified>36e5)await dir.removeEntry(nm)}catch(x){}
+          }
+        }
+      }catch(x){}
+      const tmp="paquete-"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+".zip";
+      const handle=await dir.getFileHandle(tmp,{create:true});
+      if(handle.createWritable){
+        const w=await handle.createWritable();
+        try{
+          const r=await zipEscribe(entradas,u=>w.write(u),opts);
+          await w.close();
+          const f=await handle.getFile();
+          return{blob:new File([f],nombre,{type:"application/zip"}),via:"opfs",...r};
+        }catch(e){try{await w.abort()}catch(x){}try{await dir.removeEntry(tmp)}catch(x){}throw e}
+      }
+      try{await dir.removeEntry(tmp)}catch(x){}
+    }
+  }catch(e){if(opts.sinFallback)throw e}
+  const parts=[];
+  const r=await zipEscribe(entradas,u=>{parts.push(u)},opts);
+  return{blob:new Blob(parts,{type:"application/zip"}),via:"memoria",...r};
+}
 function zipMake(files){
-  const parts=[],cen=[],u16=v=>[v&255,v>>8&255],u32=v=>[v&255,v>>8&255,v>>16&255,v>>>24&255];let off=0,cs=0;
+  const parts=[],cen=[];
+  let off=0,cs=0;
   files.forEach(f=>{
     const nm=TE.encode(f.n),crc=crc32(f.d),sz=f.d.length;
-    const lh=new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(sz),...u32(sz),...u16(nm.length),...u16(0)]);
+    const lh=new Uint8Array([0x50,0x4b,3,4,...zipU16(20),...zipU16(0x0800),...zipU16(0),...zipU16(0),...zipU16(0x21),...zipU32(crc),...zipU32(sz),...zipU32(sz),...zipU16(nm.length),...zipU16(0)]);
     parts.push(lh,nm,f.d);
-    const ch=new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(sz),...u32(sz),...u16(nm.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]);
+    const ch=new Uint8Array([0x50,0x4b,1,2,...zipU16(20),...zipU16(20),...zipU16(0x0800),...zipU16(0),...zipU16(0),...zipU16(0x21),...zipU32(crc),...zipU32(sz),...zipU32(sz),...zipU16(nm.length),...zipU16(0),...zipU16(0),...zipU16(0),...zipU16(0),...zipU32(0),...zipU32(off)]);
     cen.push(ch,nm);cs+=ch.length+nm.length;off+=lh.length+nm.length+sz;
   });
-  const en=new Uint8Array([0x50,0x4b,5,6,...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cs),...u32(off),...u16(0)]);
+  const en=new Uint8Array([0x50,0x4b,5,6,...zipU16(0),...zipU16(0),...zipU16(files.length),...zipU16(files.length),...zipU32(cs),...zipU32(off),...zipU16(0)]);
   return new Blob([...parts,...cen,en],{type:"application/zip"});
 }
+const zipExtra64=(u,dv,p,el,cs,us,lo)=>{
+  let q=p;
+  while(q+4<=p+el){
+    const id=dv.getUint16(q,true),ln=dv.getUint16(q+2,true);
+    if(id===1){
+      let r=q+4;
+      if(us===4294967295){us=dv.getUint32(r,true)+dv.getUint32(r+4,true)*4294967296;r+=8}
+      if(cs===4294967295){cs=dv.getUint32(r,true)+dv.getUint32(r+4,true)*4294967296;r+=8}
+      if(lo===4294967295){lo=dv.getUint32(r,true)+dv.getUint32(r+4,true)*4294967296;r+=8}
+    }
+    q+=4+ln;
+  }
+  return[cs,us,lo];
+};
 function zipRead(ab){
   const u=new Uint8Array(ab),dv=new DataView(ab);let e=u.length-22;
   while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw 0;
-  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const out={};
+  let n=dv.getUint16(e+10,true),p=dv.getUint32(e+16,true);
+  if((n===65535||p===4294967295)&&e>=20&&dv.getUint32(e-20,true)===0x07064b50){
+    const zo=dv.getUint32(e-12,true)+dv.getUint32(e-8,true)*4294967296;
+    n=dv.getUint32(zo+32,true)+dv.getUint32(zo+36,true)*4294967296;
+    p=dv.getUint32(zo+48,true)+dv.getUint32(zo+52,true)*4294967296;
+  }
+  const out={};
   for(let i=0;i<n;i++){
     if(dv.getUint32(p,true)!==0x02014b50)throw 0;
-    const me=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+    const me=dv.getUint16(p+10,true),crc=dv.getUint32(p+16,true);
+    let cs=dv.getUint32(p+20,true),us=dv.getUint32(p+24,true);
+    const nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true);
+    let lo=dv.getUint32(p+42,true);
+    [cs,us,lo]=zipExtra64(u,dv,p+46+nl,el,cs,us,lo);
     const nm=TD.decode(u.subarray(p+46,p+46+nl));if(me!==0)throw 0;
-    const s=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true);out[nm]=u.slice(s,s+cs);p+=46+nl+el+cl;
+    const s=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true);
+    out[nm]=u.slice(s,s+cs);p+=46+nl+el+cl;
   }
   return out;
+}
+async function zipIndice(f){
+  const cola=Math.min(f.size,22+65536+20+56+1024);
+  const ab=await f.slice(f.size-cola).arrayBuffer();
+  const u=new Uint8Array(ab),dv=new DataView(ab),base=f.size-cola;
+  let e=u.length-22;
+  while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw 0;
+  let n=dv.getUint16(e+10,true),p=dv.getUint32(e+16,true),cs=dv.getUint32(e+12,true);
+  if((n===65535||p===4294967295||cs===4294967295)&&e>=20&&dv.getUint32(e-20,true)===0x07064b50){
+    const zo=dv.getUint32(e-12,true)+dv.getUint32(e-8,true)*4294967296;
+    const zab=await f.slice(zo,zo+56).arrayBuffer(),zdv=new DataView(zab);
+    if(zdv.getUint32(0,true)!==0x06064b50)throw 0;
+    n=zdv.getUint32(32,true)+zdv.getUint32(36,true)*4294967296;
+    cs=zdv.getUint32(40,true)+zdv.getUint32(44,true)*4294967296;
+    p=zdv.getUint32(48,true)+zdv.getUint32(52,true)*4294967296;
+  }
+  if(n>100000||p+cs>f.size)throw 0;
+  const cab=await f.slice(p,p+cs).arrayBuffer();
+  const cu=new Uint8Array(cab),cdv=new DataView(cab);
+  const lista=[],mapa=new Map();
+  let q=0;
+  for(let i=0;i<n;i++){
+    if(q+46>cu.length||cdv.getUint32(q,true)!==0x02014b50)throw 0;
+    const me=cdv.getUint16(q+10,true),crc=cdv.getUint32(q+16,true);
+    let tam=cdv.getUint32(q+20,true),us=cdv.getUint32(q+24,true);
+    const nl=cdv.getUint16(q+28,true),el=cdv.getUint16(q+30,true),cl=cdv.getUint16(q+32,true);
+    let lo=cdv.getUint32(q+42,true);
+    [tam,us,lo]=zipExtra64(cu,cdv,q+46+nl,el,tam,us,lo);
+    const nm=TD.decode(cu.subarray(q+46,q+46+nl));
+    if(me!==0||lo+30>f.size)throw 0;
+    const ent={n:nm,bytes:tam,crc,off:lo};
+    lista.push(ent);mapa.set(nm,ent);
+    q+=46+nl+el+cl;
+  }
+  for(const ent of lista){
+    const lh=await f.slice(ent.off,ent.off+30).arrayBuffer(),ldv=new DataView(lh);
+    if(ldv.getUint32(0,true)!==0x04034b50)throw 0;
+    ent.dataOff=ent.off+30+ldv.getUint16(26,true)+ldv.getUint16(28,true);
+    if(ent.dataOff+ent.bytes>f.size)throw 0;
+  }
+  return{lista,mapa};
+}
+const zipBlobDe=(f,ent,mime)=>f.slice(ent.dataOff,ent.dataOff+ent.bytes,mime||"application/octet-stream");
+async function zipCrcDe(f,ent){
+  let c=0xFFFFFFFF;
+  await zipTrozos(zipBlobDe(f,ent),u=>{c=crc32De(c,u)});
+  return(c^0xFFFFFFFF)>>>0;
+}
+async function pqFirmas(logicas){
+  const mapa=new Map();
+  if(!logicas.length||!audSB()||!navigator.onLine)return mapa;
+  for(let i=0;i<logicas.length;i+=60){
+    try{
+      const d=await r2Call({action:"sign-get-batch",uso:"descargar",items:logicas.slice(i,i+60).map(logica=>({logica}))});
+      (d.items||[]).forEach(x=>{if(x.estado==="ok"&&x.url)mapa.set(x.logica,x)});
+    }catch(e){break}
+  }
+  return mapa;
+}
+const pqEntrada=(firmas,logica,n,mime,tipo,local)=>{
+  const f=firmas.get(logica);
+  return{n,mime,tipo,logica,bytes:f?f.bytes:0,trae:async()=>{
+    if(f){try{const r=await fetch(f.url);if(r.ok)return await r.blob()}catch(e){}}
+    return local?local():null;
+  }};
+};
+const pqLocalAudio=(id,mime)=>async()=>{
+  const ab=await aget(id).catch(()=>null);
+  return ab&&ab.byteLength?new Blob([ab],{type:mime||"audio/mpeg"}):null;
+};
+const pqLocalObj=(k,mime)=>async()=>{
+  const o=await aget(k).catch(()=>null);
+  if(!o)return null;
+  if(o instanceof Blob)return o;
+  if(o.ab)return new Blob([o.ab],{type:o.type||mime||"application/octet-stream"});
+  if(o instanceof ArrayBuffer)return new Blob([o],{type:mime||"application/octet-stream"});
+  return null;
+};
+async function pqReferencias(){
+  const refs=[];
+  if(!audSB()||!window.lyricSB)return{refs,completo:false};
+  const sb=window.lyricSB;
+  let completo=true,collabs=[];
+  try{
+    let r=await sb.from("private_collabs")
+      .select("id,title,track_path,track_name,track_mime,track_size,mezcla_path,mezcla_size,status")
+      .limit(200);
+    if(r.error){
+      completo=false;
+      r=await sb.from("private_collabs")
+        .select("id,title,track_path,track_name,track_mime,track_size,status")
+        .limit(200);
+    }
+    if(r.error)throw r.error;
+    collabs=r.data||[];
+    for(const c of collabs){
+      if(c.track_path)refs.push({tipo:"pista",collab:c.id,titulo:c.title||"",path:c.track_path,nombre:c.track_name||"",mime:c.track_mime||"",bytes:c.track_size||0,estado:c.status||""});
+      if(c.mezcla_path)refs.push({tipo:"mezcla",collab:c.id,titulo:c.title||"",path:c.mezcla_path,bytes:c.mezcla_size||0,estado:c.status||""});
+    }
+  }catch(e){completo=false}
+  try{
+    const ids=new Set(collabs.map(c=>c.id));
+    const r=await sb.from("private_collab_propuestas")
+      .select("id,collab_id,autor,path,path_beat,nombre,size,origen,created_at")
+      .limit(300);
+    if(r.error)throw r.error;
+    for(const q of r.data||[]){
+      if(q.autor!==UID&&!ids.has(q.collab_id))continue;
+      if(q.path)refs.push({tipo:"propuesta",id:q.id,collab:q.collab_id,path:q.path,pathBeat:q.path_beat||"",nombre:q.nombre||"",bytes:q.size||0,origen:q.origen||"",at:q.created_at||""});
+    }
+  }catch(e){completo=false}
+  return{refs,completo};
+}
+async function pqSube(f,subidas,progreso){
+  const lotes=[],trabajos=[];
+  try{
+    for(let i=0;i<subidas.length;i+=32){
+      const tanda=subidas.slice(i,i+32);
+      const lote=crypto.randomUUID?crypto.randomUUID():uid4();
+      const d=await r2Call({action:"paquete-sign-put",lote,items:tanda.map(x=>({logica:x.logica,bytes:x.ent.bytes,contentType:x.mime}))});
+      lotes.push(lote);
+      const firmados=(d.items||[]).slice().sort((a,b)=>a.i-b.i);
+      if(firmados.length!==tanda.length)throw new Error("r2lote");
+      tanda.forEach((x,j)=>trabajos.push({...x,url:firmados[j].url,activado:d.activado||firmados[j].estado==="activa"}));
+    }
+    const total=trabajos.reduce((a,x)=>a+x.ent.bytes,0)||1;
+    let hechos=0,idx=0,fallo=null;
+    const obrero=async()=>{
+      while(idx<trabajos.length&&!fallo){
+        const x=trabajos[idx++];
+        if(x.activado){hechos+=x.ent.bytes;continue}
+        try{
+          await r2PutXHR(x.url,zipBlobDe(f,x.ent,x.mime),x.mime,n=>{
+            if(progreso)progreso(Math.min(1,(hechos+n)/total));
+          });
+          hechos+=x.ent.bytes;
+          if(progreso)progreso(Math.min(1,hechos/total));
+        }catch(e){fallo=e}
+      }
+    };
+    await Promise.all([obrero(),obrero()]);
+    if(fallo)throw fallo;
+    await r2Call({action:"paquete-activate",lotes});
+    return lotes;
+  }catch(e){
+    if(lotes.length)try{await r2Call({action:"paquete-cancel",lotes})}catch(x){}
+    throw e;
+  }
+}
+async function pqBorraLocal(logicas){
+  try{
+    const d=await idb();
+    await new Promise(ok=>{
+      const tx=d.transaction("a","readwrite"),st=tx.objectStore("a");
+      logicas.forEach(k=>{try{st.delete(k)}catch(e){}});
+      tx.oncomplete=tx.onerror=tx.onabort=()=>ok();
+    });
+  }catch(e){}
 }
 const HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
 const pdfFix=s=>s.replace(/[’‘“”–—…]/g,c=>({"’":"'","‘":"'","“":'"',"”":'"',"–":"-","—":"-","…":"..."}[c]));
@@ -4497,43 +4777,179 @@ async function exportPdf(l){
   else{msg(t("pdfLatin"));await saveFile(nm+".txt",new Blob([(s.title||"")+"\n\n"+p.text],{type:"text/plain"}))}
 }
 async function exportZip(){
-  const s=song(),nm=safeN(s.title||t("untitled")),files=[],p=songPdf(s);msg(t("working"));
-  s.sheets.forEach((h,i)=>files.push({n:nm+"/lyrics-"+(i+1)+".txt",d:TE.encode(h.text)}));
-  if(p.ok)files.push({n:nm+"/lyrics.pdf",d:new Uint8Array(await p.blob().arrayBuffer())});
-  const I=s.info||{};files.push({n:nm+"/info.txt",d:TE.encode(Object.entries(I).filter(([k,v])=>v&&k!=="status").map(([k,v])=>k+": "+v).join("\n"))});
-  for(const id of s.beats){const l=S.lib.find(x=>x.id===id);if(!l)continue;const ab=await aget(id);if(ab&&ab.byteLength)files.push({n:nm+"/beats/"+safeN(l.name)+"."+extOf(l.mime,l.name),d:new Uint8Array(ab)})}
-  for(const k of s.takes||[]){const o=await aget("take-"+k.id);if(o&&o.ab)files.push({n:nm+"/takes/"+safeN(k.name)+(k.chosen?" (best)":"")+"."+extOf(o.type||k.mime),d:new Uint8Array(o.ab)})}
-  msg("");await saveFile(nm+".zip",zipMake(files));
+  const s=song(),nm=safeN(s.title||t("untitled")),entradas=[],p=songPdf(s);msg(t("working"));
+  s.sheets.forEach((h,i)=>entradas.push({n:nm+"/lyrics-"+(i+1)+".txt",d:TE.encode(h.text),mime:"text/plain",tipo:"letra"}));
+  if(p.ok)entradas.push({n:nm+"/lyrics.pdf",b:p.blob(),mime:"application/pdf",tipo:"letra"});
+  const I=s.info||{};
+  entradas.push({n:nm+"/info.txt",d:TE.encode(Object.entries(I).filter(([k,v])=>v&&k!=="status").map(([k,v])=>k+": "+v).join("\n")),mime:"text/plain",tipo:"info"});
+  const beats=(s.beats||[]).map(id=>S.lib.find(x=>x.id===id)).filter(Boolean);
+  const firmas=await pqFirmas([...beats.map(l=>l.id),...(s.takes||[]).map(k=>"take-"+k.id)]);
+  for(const l of beats)entradas.push(pqEntrada(firmas,l.id,nm+"/beats/"+safeN(l.name)+"."+extOf(l.mime,l.name),l.mime||"audio/mpeg","beat",pqLocalAudio(l.id,l.mime)));
+  for(const k of s.takes||[])entradas.push(pqEntrada(firmas,"take-"+k.id,nm+"/takes/"+safeN(k.name)+(k.chosen?" (best)":"")+"."+extOf(k.mime),k.mime||"audio/webm","toma",pqLocalObj("take-"+k.id,k.mime)));
+  const r=await zipGuarda(nm+".zip",entradas,{manifiesto:{tipo:"cancion",titulo:s.title||""}});
+  msg("");
+  await saveFile(nm+".zip",r.blob);
+  if(r.faltan.length)msgErr(t("pqFaltan").replace("{n}",r.faltan.length));
 }
 async function backupAll(){
   msg(t("working"));
-  const files=[{n:"lyricist.json",d:TE.encode(JSON.stringify(Object.assign({},S,{bk:{app:"lyricist",ver:VER,dv:DATA_V,theme:TH,at:Date.now(),uid:UID||"",acct:ACCT.email||""}})))}],ids=new Set(),tk=new Set();
-  S.lib.forEach(l=>ids.add(l.id));
-  S.trash.forEach(it=>{if(it.kind==="audio")ids.add(it.data.id);if(it.kind==="take")tk.add(it.data.id);if(it.kind==="song")(it.data.takes||[]).forEach(k=>tk.add(k.id))});
-  S.songs.forEach(s=>(s.takes||[]).forEach(k=>tk.add(k.id)));
-  for(const id of ids){const ab=await aget(id);if(ab&&ab.byteLength)files.push({n:"audio/"+id,d:new Uint8Array(ab)})}
-  for(const id of tk){const o=await aget("take-"+id);if(o&&o.ab)files.push({n:"take/"+id,d:new Uint8Array(o.ab)})}
-  const ci=await aget("cover-img");if(ci&&ci.ab){files.push({n:"cover/img",d:new Uint8Array(ci.ab)});files.push({n:"cover/type",d:TE.encode(ci.type||"image/png")})}
-  const d=new Date(),p2=x=>String(x).padStart(2,"0");msg("");
-  await saveFile("lyricist-backup-"+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+".zip",zipMake(files));ABM.file=Date.now();abMeta();abRemShown=false;if(V.name==="settings")render();
+  const ids=new Set(),tk=new Set(),meta={};
+  S.lib.forEach(l=>{ids.add(l.id);meta[l.id]=l});
+  S.trash.forEach(it=>{
+    if(it.kind==="audio"){ids.add(it.data.id);meta[it.data.id]=it.data}
+    if(it.kind==="take"){tk.add(it.data.id);meta["take-"+it.data.id]=it.data}
+    if(it.kind==="song")(it.data.takes||[]).forEach(k=>{tk.add(k.id);meta["take-"+k.id]=k});
+  });
+  S.songs.forEach(s=>(s.takes||[]).forEach(k=>{tk.add(k.id);meta["take-"+k.id]=k}));
+  const galeria=(S.covGal||[]).filter(c=>c&&c.id);
+  const portadas=(S.songs||[]).filter(s=>s&&s.cover&&typeof CVG!=="undefined");
+  const logicas=[...ids,...[...tk].map(id=>"take-"+id),"cover-img",
+    ...galeria.map(c=>"covgal-"+c.id),...portadas.map(s=>CVG.n(s))];
+  const [firmas,referencias]=await Promise.all([pqFirmas(logicas),pqReferencias()]);
+  const entradas=[{n:"lyricist.json",mime:"application/json",tipo:"datos",
+    d:TE.encode(JSON.stringify(Object.assign({},S,{bk:{app:"lyricist",ver:VER,dv:DATA_V,theme:TH,at:Date.now(),uid:UID||"",acct:ACCT.email||""}})))}];
+  for(const id of ids)entradas.push(pqEntrada(firmas,id,"audio/"+id,(meta[id]&&meta[id].mime)||"audio/mpeg","audio",pqLocalAudio(id,meta[id]&&meta[id].mime)));
+  for(const id of tk)entradas.push(pqEntrada(firmas,"take-"+id,"take/"+id,(meta["take-"+id]&&meta["take-"+id].mime)||"audio/webm","toma",pqLocalObj("take-"+id,meta["take-"+id]&&meta["take-"+id].mime)));
+  entradas.push(pqEntrada(firmas,"cover-img","cover/img","image/jpeg","portada",pqLocalObj("cover-img","image/jpeg")));
+  const ciTipo=firmas.get("cover-img")&&firmas.get("cover-img").content_type;
+  entradas.push({n:"cover/type",d:TE.encode(ciTipo||"image/jpeg"),mime:"text/plain",tipo:"info"});
+  for(const c of galeria)entradas.push(pqEntrada(firmas,"covgal-"+c.id,"galeria/"+c.id,c.type||"image/jpeg","galeria",pqLocalObj("covgal-"+c.id,c.type)));
+  for(const s of portadas){
+    const logica=CVG.n(s);
+    entradas.push(pqEntrada(firmas,logica,"portadas/"+s.id,"image/jpeg","portada-cancion",async()=>{
+      const g=CVG.m.get(s.id);
+      return g&&g.b&&g.h===CVG.h(s.cover)?g.b:null;
+    }));
+  }
+  const d=new Date(),p2=x=>String(x).padStart(2,"0");
+  const nombre="lyricist-backup-"+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+".zip";
+  const r=await zipGuarda(nombre,entradas,{manifiesto:{
+    tipo:"copia",ver:VER,dv:DATA_V,uid:UID||"",
+    referencias:referencias.refs,referenciasCompleto:referencias.completo,
+  }});
+  msg("");
+  const guardado=await saveFile(nombre,r.blob);
+  if(guardado!==false){ABM.file=Date.now();abMeta();abRemShown=false;if(V.name==="settings")render()}
+  if(r.faltan.length)msgErr(t("pqFaltan").replace("{n}",r.faltan.length));
 }
 async function restoreBackup(f){
   if(!f)return;
   try{
-    const z=zipRead(await f.arrayBuffer()),S2=JSON.parse(TD.decode(z["lyricist.json"]));
+    const indice=await zipIndice(f);
+    const entDatos=indice.mapa.get("lyricist.json");
+    if(!entDatos)throw 0;
+    const S2=JSON.parse(await zipBlobDe(f,entDatos,"application/json").text());
     if(!S2||!Array.isArray(S2.songs)||!Array.isArray(S2.lib))throw 0;
     const BK=S2.bk||{};if((+BK.dv||1)>DATA_V){msg(t("bkNewer"));return}
     if(BK.uid&&UID&&BK.uid!==UID&&!confirm(t("bkOther")))return;
-    if(!confirm(t("restoreWarn")))return;
-    await abSnap(true,"pre-restore");
-    const meta={};S2.songs.forEach(s=>(s.takes||[]).forEach(k=>meta[k.id]=k));(S2.trash||[]).forEach(it=>{if(it.kind==="take")meta[it.data.id]=it.data;if(it.kind==="song")(it.data.takes||[]).forEach(k=>meta[k.id]=k)});
-    let mal=0;for(const k in z){
-      if(k.startsWith("audio/")){if(!await aput(k.slice(6),z[k].buffer))mal++}
-      else if(k.startsWith("take/")){const id=k.slice(5);if(!await aput("take-"+id,{ab:z[k].buffer,type:(meta[id]&&meta[id].mime)||"audio/webm"}))mal++}
+    let manifiesto=null;
+    const entMan=indice.mapa.get("manifiesto.json");
+    if(entMan){try{manifiesto=JSON.parse(await zipBlobDe(f,entMan,"application/json").text())}catch(e){}}
+    const meta={};
+    S2.songs.forEach(s=>(s.takes||[]).forEach(k=>meta[k.id]=k));
+    (S2.lib||[]).forEach(l=>meta[l.id]=l);
+    (S2.trash||[]).forEach(it=>{
+      if(it.kind==="take")meta[it.data.id]=it.data;
+      if(it.kind==="audio")meta[it.data.id]=it.data;
+      if(it.kind==="song")(it.data.takes||[]).forEach(k=>meta[k.id]=k);
+    });
+    const subidas=[],vistas=new Set();
+    const mete=(ent,logica,mime)=>{
+      if(!ent||!logica||vistas.has(logica)||!ent.bytes)return;
+      vistas.add(logica);
+      subidas.push({ent,logica,mime:mime||"application/octet-stream"});
+    };
+    if(manifiesto&&Array.isArray(manifiesto.entradas)){
+      for(const m of manifiesto.entradas){
+        if(!m||!m.logica)continue;
+        const ent=indice.mapa.get(m.n);
+        if(!ent||ent.bytes!==m.bytes)throw 0;
+        mete(ent,m.logica,m.mime);
+      }
+    }else{
+      for(const ent of indice.lista){
+        if(ent.n.startsWith("audio/")){
+          const id=ent.n.slice(6);
+          mete(ent,id,(meta[id]&&meta[id].mime)||"audio/mpeg");
+        }
+        else if(ent.n.startsWith("take/")){
+          const id=ent.n.slice(5);
+          mete(ent,"take-"+id,(meta[id]&&meta[id].mime)||"audio/webm");
+        }
+        else if(ent.n==="cover/img"){
+          const entTipo=indice.mapa.get("cover/type");
+          const tipo=entTipo?await zipBlobDe(f,entTipo,"text/plain").text():"image/jpeg";
+          mete(ent,"cover-img",/^image\//.test(tipo)?tipo:"image/jpeg");
+        }
+        else if(ent.n.startsWith("galeria/"))mete(ent,"covgal-"+ent.n.slice(8),"image/jpeg");
+      }
     }
-    if(z["cover/img"])await aput("cover-img",{ab:z["cover/img"].buffer,type:z["cover/type"]?TD.decode(z["cover/type"]):"image/png"});
-    delete S2.bk;if(THEMES.includes(BK.theme))try{localStorage.setItem("cuaderno-theme",BK.theme)}catch(e){}
-    dlKeep(S2,true);S2._mt=Date.now();S2._sy=0;if(!guardaS(S2))throw 0;S=S2;dlBase();try{window.lyricSyncFlush&&await window.lyricSyncFlush()}catch(e){}if(mal)msgErr(["Letras restauradas, pero no ha cabido todo el audio ({n}). Conserva el archivo de la copia.","Lyrics restored, but some audio didn’t fit ({n}). Keep the backup file.","歌词已恢复，但部分音频空间不足（{n}）。请保留备份文件。","استُعيدت الكلمات، لكن بعض الصوت لم يتّسع له المكان ({n}). احتفظ بملف النسخة.","Lirik dipulihkan, tapi sebagian audio tidak muat ({n}). Simpan berkas cadangannya.","Paroles restaurées, mais une partie de l’audio n’a pas tenu ({n}). Garde le fichier de sauvegarde.","Testi ripristinati, ma non è entrato tutto l’audio ({n}). Conserva il file della copia."][S.lang|0].replace("{n}",mal));else msg(t("restored2"));setTimeout(()=>location.reload(),mal?6000:600);
+    msgProg(t("working"));
+    for(const x of subidas){
+      if(await zipCrcDe(f,x.ent)!==x.ent.crc)throw 0;
+    }
+    if(!confirm(t("restoreWarn"))){msg("");return}
+    await abSnap(true,"pre-restore");
+    let mal=0;
+    if(!GUEST&&audSB()){
+      if(!navigator.onLine){msgErr(t("pqRed"));return}
+      try{
+        await pqSube(f,subidas,q=>msgProg(t("working")+" "+Math.round(q*100)+"%"));
+      }catch(e){
+        msgErr(quotaErr(e)?t("pqCuota"):t("badBackup"));
+        return;
+      }
+      await pqBorraLocal(subidas.map(x=>x.logica));
+      for(const x of subidas){
+        if(x.logica.startsWith("cov-")&&!x.logica.startsWith("covgal-")&&x.ent.n.startsWith("portadas/")){
+          try{
+            const lista=(await r2Call({action:"list",prefix:"cov-"+x.ent.n.slice(9)+"-"})).names||[];
+            for(const otra of lista)if(otra!==x.logica)await r2RemoveLogica(otra);
+          }catch(e){}
+        }
+      }
+      const portadaIds=subidas.filter(x=>x.logica.startsWith("cov-")&&!x.logica.startsWith("covgal-"))
+        .map(x=>x.ent.n.startsWith("portadas/")?x.ent.n.slice(9):"").filter(Boolean);
+      if(portadaIds.length&&typeof CVG!=="undefined"){
+        portadaIds.forEach(id=>{
+          const g=CVG.m.get(id);
+          if(g&&g.u)URL.revokeObjectURL(g.u);
+          CVG.m.delete(id);CVG.vis.delete(CVG.n({id,cover:(S2.songs.find(s=>s.id===id)||{}).cover||""}));
+        });
+        try{
+          const d=await CVG.db();
+          await new Promise(ok=>{
+            const tx=d.transaction("a","readwrite"),st=tx.objectStore("a");
+            portadaIds.forEach(id=>{try{st.delete(id)}catch(e){}});
+            tx.oncomplete=tx.onerror=tx.onabort=()=>ok();
+          });
+          d.close();
+        }catch(e){}
+      }
+    }else{
+      for(const x of subidas){
+        if(x.logica.startsWith("cov-")&&!x.logica.startsWith("covgal-")&&x.ent.n.startsWith("portadas/")){
+          const sg=S2.songs.find(q=>q.id===x.ent.n.slice(9));
+          if(sg&&sg.cover&&typeof CVG!=="undefined"){
+            try{await CVG.pon(sg.id,sg.cover,zipBlobDe(f,x.ent,x.mime),1)}catch(e){mal++}
+          }
+          continue;
+        }
+        const ab=await zipBlobDe(f,x.ent,x.mime).arrayBuffer();
+        const v=x.logica==="cover-img"||x.logica.startsWith("take-")||x.logica.startsWith("covgal-")
+          ?{ab,type:x.mime}:ab;
+        if(!await aput(x.logica,v))mal++;
+      }
+    }
+    delete S2.bk;
+    if(THEMES.includes(BK.theme))try{localStorage.setItem("cuaderno-theme",BK.theme)}catch(e){}
+    dlKeep(S2,true);S2._mt=Date.now();S2._sy=0;
+    if(!guardaS(S2))throw 0;
+    S=S2;dlBase();
+    try{window.lyricSyncFlush&&await window.lyricSyncFlush()}catch(e){}
+    if(mal)msgErr(["Letras restauradas, pero no ha cabido todo el audio ({n}). Conserva el archivo de la copia.","Lyrics restored, but some audio didn’t fit ({n}). Keep the backup file.","歌词已恢复，但部分音频空间不足（{n}）。请保留备份文件。","استُعيدت الكلمات، لكن بعض الصوت لم يتّسع له المكان ({n}). احتفظ بملف النسخة.","Lirik dipulihkan, tapi sebagian audio tidak muat ({n}). Simpan berkas cadangannya.","Paroles restaurées, mais une partie de l’audio n’a pas tenu ({n}). Garde le fichier de sauvegarde.","Testi ripristinati, ma non è entrato tutto l’audio ({n}). Conserva il file della copia."][S.lang|0].replace("{n}",mal));
+    else msg(t("restored2"));
+    setTimeout(()=>location.reload(),mal?6000:600);
   }catch(e){msg(t("badBackup"))}
 }
 function purgeItem(it){
@@ -4546,6 +4962,9 @@ function purgeItem(it){
   else if(it.kind==="song"){(it.data.takes||[]).forEach(k=>adel("take-"+k.id));if(it.data.cover&&!GUEST)CVG.borra(id)}
 }
 Object.assign(D,{
+pqFaltan:"Guardado, pero faltan {n} archivos que no se han podido leer. Conserva también tu copia anterior.|Saved, but {n} files could not be read. Keep your previous copy too.|已保存，但有 {n} 个文件无法读取。请也保留之前的副本。|تم الحفظ، لكن تعذّرت قراءة {n} ملفات. احتفظ أيضًا بنسختك السابقة.|Tersimpan, tetapi {n} berkas tidak dapat dibaca. Simpan juga salinan sebelumnya.|Enregistré, mais {n} fichiers n’ont pas pu être lus. Garde aussi ta copie précédente.|Salvato, ma {n} file non sono stati letti. Conserva anche la copia precedente.",
+pqCuota:"No cabe en tu espacio: no se ha restaurado nada y tu biblioteca sigue como estaba. Libera espacio y vuelve a intentarlo.|It doesn’t fit in your space: nothing was restored and your library is unchanged. Free up space and try again.|你的空间不足：未恢复任何内容，资料库保持不变。请释放空间后重试。|لا تتسع مساحتك له: لم يُستعد أي شيء ومكتبتك كما هي. حرّر مساحة وحاول مجددًا.|Ruangmu tidak cukup: tidak ada yang dipulihkan dan pustakamu tetap sama. Bebaskan ruang lalu coba lagi.|Cela ne tient pas dans ton espace : rien n’a été restauré et ta bibliothèque est inchangée. Libère de l’espace et réessaie.|Non entra nel tuo spazio: non è stato ripristinato nulla e la tua libreria è invariata. Libera spazio e riprova.",
+pqRed:"Sin conexión: no se ha restaurado nada y tu biblioteca sigue como estaba. Conéctate y vuelve a intentarlo.|No connection: nothing was restored and your library is unchanged. Connect and try again.|无连接：未恢复任何内容，资料库保持不变。请连接后重试。|لا يوجد اتصال: لم يُستعد أي شيء ومكتبتك كما هي. اتصل وحاول مجددًا.|Tidak ada koneksi: tidak ada yang dipulihkan dan pustakamu tetap sama. Sambungkan lalu coba lagi.|Sans connexion : rien n’a été restauré et ta bibliothèque est inchangée. Connecte-toi et réessaie.|Nessuna connessione: non è stato ripristinato nulla e la tua libreria è invariata. Connettiti e riprova.",
 syll:"Sílabas|Syllables|音节|المقاطع|Suku kata",
 rhymes:"Rimas|Rhymes|韵脚|القوافي|Rima",
 rColors:"Colores|Colors|色彩|الألوان|Warna",
@@ -6370,7 +6789,7 @@ let cvLs=null;
 async function cvAll(btn){
   const nm=btn.querySelector("span"),ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   const suelta=(blob,name)=>{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
-  const zip=async L=>{const F=[];for(const f of L)F.push({n:f.name,d:new Uint8Array(await f.arrayBuffer())});suelta(zipMake(F),"lyricist-"+t("covers").toLowerCase()+".zip")};
+  const zip=async L=>{const r=await zipGuarda("lyricist-"+t("covers").toLowerCase()+".zip",L.map(f=>({n:f.name,b:f,mime:f.type||"image/jpeg",tipo:"portada",bytes:f.size})),{manifiesto:{tipo:"portadas"}});suelta(r.blob,"lyricist-"+t("covers").toLowerCase()+".zip")};
   const da=async L=>{let si=false;try{si=ios&&!!navigator.canShare&&navigator.canShare({files:L})}catch(e){}
     if(!si){await zip(L);return true}
     try{await comparte({files:L});return true}catch(e){if(e&&e.name==="AbortError")return true;if(e&&e.name==="NotAllowedError")return false;await zip(L);return true}};
@@ -13803,11 +14222,11 @@ async function covPack(cid){
     const lyric=(sg.title||t("untitled"))+"\n\n"+(sg.sheets||[]).map(sh=>String(sh.text||"").trim()).filter(Boolean).join("\n\n")+"\n";
     const ext=(c.type||"image/jpeg").includes("png")?"png":(c.type||"").includes("webp")?"webp":"jpg";
     const base=(typeof safeN==="function"?safeN(sg.title||dt("coverF")):dt("coverF"));
-    const zip=zipMake([
-      {n:dt("coverF")+"."+ext,d:new Uint8Array(await b.arrayBuffer())},
-      {n:dt("lyricF")+".txt",d:new TextEncoder().encode(lyric)},
-      {n:dt("credF")+".txt",d:new TextEncoder().encode(cred+"\n")}
-    ]);
+    const zip=(await zipGuarda(base+"-"+dt("pack").toLowerCase()+".zip",[
+      {n:dt("coverF")+"."+ext,b,mime:b.type||"image/jpeg",tipo:"portada",bytes:b.size},
+      {n:dt("lyricF")+".txt",d:new TextEncoder().encode(lyric),mime:"text/plain",tipo:"letra"},
+      {n:dt("credF")+".txt",d:new TextEncoder().encode(cred+"\n"),mime:"text/plain",tipo:"creditos"}
+    ],{manifiesto:{tipo:"portada",titulo:sg.title||""}})).blob;
     const file=new File([zip],base+"-"+dt("pack").toLowerCase()+".zip",{type:"application/zip"});
     if(navigator.canShare&&navigator.canShare({files:[file]})){
       try{await navigator.share({files:[file],title:sg.title||dt("pack")});return}
