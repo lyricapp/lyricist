@@ -570,32 +570,49 @@ async function blobMezcla(s,conjunto,desde,hasta){
 }
 async function subeMezcla(s,path,blob,desde,hasta,alProg){
  if(!window.r2Beat||!r2Beat.call)throw 0;
- const d=await conLimite(r2Beat.call({action:"sign-put",area:"library",path,size:blob.size,contentType:"audio/mpeg"}),25000);
- if(!d||!d.url)throw 0;
- if(typeof XMLHttpRequest==="undefined"){await conLimite(r2Beat.put("library",path,blob),90000)}
- else await new Promise((ok,no)=>{
-  const xhr=new XMLHttpRequest();
-  xhr.open("PUT",d.url);
-  xhr.setRequestHeader("Content-Type","audio/mpeg");
-  xhr.timeout=90000;
-  xhr.upload.onprogress=e=>{if(e.lengthComputable&&e.total){if(alProg)alProg(Math.min(blob.size,e.loaded));else ponProg(s.id,desde+Math.round(e.loaded/e.total*(hasta-desde)),"gz")}};
-  xhr.onload=()=>xhr.status>=200&&xhr.status<300?ok():no(new Error("subida"));
-  xhr.onerror=()=>no(new Error("subida"));xhr.ontimeout=()=>no(new Error("limite"));
-  xhr.send(blob);
- });
- if(alProg)alProg(blob.size);else ponProg(s.id,hasta,"gz");
+ const pinta=n=>{if(alProg)alProg(Math.min(blob.size,n));else ponProg(s.id,desde+Math.round(Math.min(blob.size,n)/Math.max(1,blob.size)*(hasta-desde)),"gz")};
+ let ultimo=null;
+ for(let intento=0;intento<3;intento++){
+  try{
+   if(intento)pinta(0);
+   const d=await conLimite(r2Beat.call({action:"sign-put",area:"library",path,size:blob.size,contentType:"audio/mpeg"}),25000);
+   if(!d||!d.url)throw 0;
+   if(intento<2&&typeof XMLHttpRequest!=="undefined")await new Promise((ok,no)=>{
+    const xhr=new XMLHttpRequest();
+    xhr.open("PUT",d.url);
+    xhr.setRequestHeader("Content-Type","audio/mpeg");
+    xhr.timeout=180000;
+    xhr.upload.onprogress=e=>{if(e.lengthComputable&&e.total)pinta(e.loaded)};
+    xhr.onload=()=>xhr.status>=200&&xhr.status<300?ok():no(Object.assign(new Error("subida"),{code:"put"+xhr.status}));
+    xhr.onerror=()=>no(Object.assign(new Error("subida"),{code:"putred"}));
+    xhr.ontimeout=()=>no(Object.assign(new Error("limite"),{code:"putlimite"}));
+    xhr.send(blob);
+   });
+   else{
+    const ctl=typeof AbortController!=="undefined"?new AbortController():null;
+    const tm=ctl?setTimeout(()=>ctl.abort(),180000):0;
+    try{
+     const r=await fetch(d.url,{method:"PUT",headers:{"Content-Type":"audio/mpeg"},body:blob,signal:ctl?ctl.signal:undefined});
+     if(!r.ok)throw Object.assign(new Error("subida"),{code:"put"+r.status});
+    }finally{if(tm)clearTimeout(tm)}
+   }
+   pinta(blob.size);
+   return;
+  }catch(e){
+   ultimo=e;
+   const code=String(e&&(e.code||e.message)||"");
+   if(code==="quota"||code==="too_big"||code==="bad_type"||code==="bad_path")break;
+   if(intento<2)await new Promise(r=>setTimeout(r,1200*(intento+1)));
+  }
+ }
+ try{if(window.lyricReport)window.lyricReport("cloud","escup:fail "+String(ultimo&&(ultimo.code||ultimo.message)||"r2").replace(/[^\w.-]/g,"").slice(0,24))}catch(_){}
+ throw ultimo||0;
 }
 async function subeDos(s,path,blob,pathBeat,blobBeat,desde,hasta){
  if(!blobBeat){await subeMezcla(s,path,blob,desde,hasta);return}
- const total=blob.size+blobBeat.size||1;
- let a=0,b=0;
- const pinta=()=>ponProg(s.id,desde+Math.round((a+b)/total*(hasta-desde)),"gz");
- const r=await Promise.allSettled([
-  subeMezcla(s,path,blob,desde,hasta,n=>{a=n;pinta()}),
-  subeMezcla(s,pathBeat,blobBeat,desde,hasta,n=>{b=n;pinta()})
- ]);
- const mal=r.find(q=>q.status==="rejected");
- if(mal)throw mal.reason;
+ const total=blob.size+blobBeat.size||1,mitad=desde+Math.round(blob.size/total*(hasta-desde));
+ await subeMezcla(s,path,blob,desde,mitad);
+ await subeMezcla(s,pathBeat,blobBeat,mitad,hasta);
  ponProg(s.id,hasta,"gz");
 }
 function fallaProg(s){const pct=prog&&prog.id===s.id?prog.pct:0;ponProg(s.id,pct,"er");setTimeout(()=>{if(prog&&prog.id===s.id&&prog.fase==="er")ponProg(null)},1800)}
