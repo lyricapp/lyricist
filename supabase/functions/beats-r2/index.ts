@@ -446,6 +446,8 @@ async function firmarItems(items: LoteItem[]): Promise<Record<string, unknown>[]
     if (it.estado === "reservada") {
       base.url = await presign("PUT", it.key, 900, it.content_type, it.bytes,
         { "if-none-match": "*" });
+      base.urlRespaldo = await presign("PUT", it.key, 900, it.content_type,
+        it.bytes);
     }
     return base;
   }));

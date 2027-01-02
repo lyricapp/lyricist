@@ -568,38 +568,56 @@ async function blobMezcla(s,conjunto,desde,hasta){
   if(cambiar){M.on=previo.on;M.sid=previo.sid;M.bid=previo.bid}
  }
 }
-async function subePut(s,url,blob,desde,hasta){
- const pinta=n=>{ponProg(s.id,desde+Math.round(Math.min(blob.size,n)/Math.max(1,blob.size)*(hasta-desde)),"gz")};
- const intento=(destino,condicional)=>new Promise((ok,no)=>{
-  if(typeof XMLHttpRequest!=="undefined"){
-   const xhr=new XMLHttpRequest();
-   xhr.open("PUT",destino);
-   xhr.setRequestHeader("Content-Type","audio/mpeg");
-   if(condicional)xhr.setRequestHeader("If-None-Match","*");
-   xhr.timeout=180000;
-   xhr.upload.onprogress=e=>{if(e.lengthComputable&&e.total)pinta(e.loaded)};
-   xhr.onload=()=>xhr.status>=200&&xhr.status<300?ok():no(Object.assign(new Error("subida"),{code:"put"+xhr.status}));
-   xhr.onerror=()=>no(Object.assign(new Error("subida"),{code:"putred"}));
-   xhr.ontimeout=()=>no(Object.assign(new Error("limite"),{code:"putlimite"}));
-   xhr.send(blob);
-  }else{
-   const ctl=typeof AbortController!=="undefined"?new AbortController():null;
-   const tm=ctl?setTimeout(()=>ctl.abort(),180000):0;
-   const cab={"Content-Type":"audio/mpeg"};
-   if(condicional)cab["If-None-Match"]="*";
-   fetch(destino,{method:"PUT",headers:cab,body:blob,signal:ctl?ctl.signal:undefined}).then(r=>{
-    if(tm)clearTimeout(tm);
-    if(r.ok)ok();else no(Object.assign(new Error("subida"),{code:"put"+r.status}));
-   }).catch(e=>{if(tm)clearTimeout(tm);no(Object.assign(new Error("subida"),{code:ctl&&ctl.signal.aborted?"putlimite":"putred"}))});
-  }
+async function subePut(item,blob,pinta){
+ const fallo=code=>Object.assign(new Error("subida"),{code});
+ const xhrPut=(destino,condicional)=>new Promise((ok,no)=>{
+  const xhr=new XMLHttpRequest();
+  let cargado=0,ultimo=Date.now(),cerrado=false;
+  const vigila=setInterval(()=>{
+   if(cerrado)return;
+   if(Date.now()-ultimo>25000){cerrado=true;clearInterval(vigila);try{xhr.abort()}catch(_){}no(fallo("putstall"))}
+  },5000);
+  const fin=f=>v=>{if(cerrado)return;cerrado=true;clearInterval(vigila);f(v)};
+  xhr.open("PUT",destino);
+  xhr.setRequestHeader("Content-Type","audio/mpeg");
+  if(condicional)xhr.setRequestHeader("If-None-Match","*");
+  xhr.timeout=180000;
+  xhr.upload.onprogress=e=>{if(e.lengthComputable&&e.loaded>cargado){cargado=e.loaded;ultimo=Date.now();pinta(cargado)}};
+  xhr.onload=()=>{if(xhr.status>=200&&xhr.status<300||condicional&&xhr.status===412){pinta(blob.size);fin(ok)()}else fin(no)(fallo("put"+xhr.status))};
+  xhr.onerror=()=>fin(no)(fallo("putred"));
+  xhr.ontimeout=()=>fin(no)(fallo("putlimite"));
+  xhr.onabort=()=>fin(no)(fallo("putstall"));
+  xhr.send(blob);
  });
+ const fetchPut=(destino,condicional)=>new Promise((ok,no)=>{
+  const ctl=typeof AbortController!=="undefined"?new AbortController():null;
+  const tm=ctl?setTimeout(()=>ctl.abort(),90000):0;
+  const cab={"Content-Type":"audio/mpeg"};
+  if(condicional)cab["If-None-Match"]="*";
+  fetch(destino,{method:"PUT",headers:cab,body:blob,signal:ctl?ctl.signal:undefined}).then(r=>{
+   if(tm)clearTimeout(tm);
+   if(r.ok||condicional&&r.status===412){pinta(blob.size);ok()}else no(fallo("put"+r.status));
+  }).catch(()=>{if(tm)clearTimeout(tm);no(fallo(ctl&&ctl.signal.aborted?"putlimite":"putred"))});
+ });
+ const red=e=>["putred","putstall","putlimite"].includes(String(e&&e.code||""));
  pinta(0);
- await intento(url,true);
+ try{
+  if(typeof XMLHttpRequest!=="undefined")await xhrPut(item.url,true);
+  else await fetchPut(item.url,true);
+ }catch(e){
+  if(!red(e))throw e;
+  try{await fetchPut(item.url,true)}
+  catch(e2){
+   if(!red(e2)||!item.urlRespaldo)throw e2;
+   if(typeof XMLHttpRequest!=="undefined")await xhrPut(item.urlRespaldo,false);
+   else await fetchPut(item.urlRespaldo,false);
+  }
+ }
  pinta(blob.size);
 }
 async function subeDos(s,blob,blobBeat,desde,hasta,tipo,origen){
  if(!window.r2Beat||!r2Beat.call)throw 0;
- const total=blob.size+(blobBeat?blobBeat.size:0)||1,mitad=desde+Math.round(blob.size/total*(hasta-desde));
+ const total=blob.size+(blobBeat?blobBeat.size:0)||1;
  let ultimo=null;
  for(let intento=0;intento<3;intento++){
   let rutas=[];
@@ -613,18 +631,22 @@ async function subeDos(s,blob,blobBeat,desde,hasta,tipo,origen){
    if(!firmados[0]||!firmados[0].url||!firmados[0].path||(blobBeat&&(!firmados[1]||!firmados[1].url||!firmados[1].path)))throw 0;
    rutas=firmados.map(x=>x.path).filter(Boolean);
    try{
-    await subePut(s,firmados[0].url,blob,desde,blobBeat?mitad:hasta);
-    if(blobBeat)await subePut(s,firmados[1].url,blobBeat,mitad,hasta);
+    const cargas=[0,0];
+    const pinta=()=>ponProg(s.id,desde+Math.round(Math.min(total,cargas[0]+cargas[1])/total*(hasta-desde)),"gz");
+    const subidas=[subePut(firmados[0],blob,n=>{cargas[0]=n;pinta()})];
+    if(blobBeat)subidas.push(subePut(firmados[1],blobBeat,n=>{cargas[1]=n;pinta()}));
+    await Promise.all(subidas);
     await conLimite(r2Beat.call({action:"complete-batch",lote,fallidas:[]}),25000);
    }catch(e){
-    try{await r2Beat.call({action:"cancel-batch",lote})}catch(_){}
+    try{await conLimite(r2Beat.call({action:"cancel-batch",lote}),10000)}catch(_){}
     throw e;
    }
    ponProg(s.id,hasta,"gz");
    return{path:firmados[0].path,pathBeat:blobBeat?firmados[1].path:null};
   }catch(e){
    ultimo=e;
-   if(rutas.length)await borraMezcla(rutas);
+   try{if(window.lyricReport)window.lyricReport("cloud","escup:try "+String(e&&(e.code||e.message)||"r2").replace(/[^\w.-]/g,"").slice(0,24))}catch(_){}
+   if(rutas.length)try{await conLimite(borraMezcla(rutas),10000)}catch(_){}
    const code=String(e&&(e.code||e.message)||"");
    if(code==="quota"||code==="too_big"||code==="bad_type"||code==="bad_path"||code==="forbidden"||code==="not_active"||code==="blocked"||code==="bad_action")break;
    if(intento<2)await new Promise(r=>setTimeout(r,1200*(intento+1)));

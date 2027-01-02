@@ -5592,7 +5592,7 @@ function instShow(force){
 }
 const vnum=v=>(String(v).match(/\d+/g)||[]).map(Number);
 const vgt=(a,b)=>{const x=vnum(a),y=vnum(b);for(let i=0;i<4;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
-let ETAG0=null,VCT=0;const BUILD=605;let updPend=0,updTimer=0;
+let ETAG0=null,VCT=0;const BUILD=606;let updPend=0,updTimer=0;
 function updSeguro(){try{const ae=document.activeElement;return !playing&&!(typeof TK!=="undefined"&&(TK.rec||TK.cd))&&!window.LLON&&!(ae&&(ae.id==="ta"||/^(INPUT|TEXTAREA)$/.test(ae.tagName)||ae.isContentEditable))}catch(e){return false}}
 function updAplica(){if(!updPend)return;if(!updSeguro()){clearTimeout(updTimer);updTimer=setTimeout(updAplica,15000);return}
  try{const k="lyr-upd-"+updPend,v=Math.max(+(sessionStorage.getItem(k)||0),+(localStorage.getItem(k)||0)),u=+(localStorage.getItem("lyr-upd-ult")||0);if(Date.now()-v<600000||Date.now()-u<600000)return;sessionStorage.setItem(k,Date.now());localStorage.setItem(k,Date.now());localStorage.setItem("lyr-upd-ult",Date.now())}catch(e){return}
