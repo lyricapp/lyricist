@@ -113,8 +113,8 @@ const efe=c=>M.cru?0:c.x==null?MIX().vx|0:c.x;
 const canal=(a,l)=>{const c=cn(a,l);return l===3?{...c,b:0}:M.cru?{...c,w:0,g:0,c:0,a:0,b:0}:c};
 window.mzSumaBloque=cx=>{const w=mzSuma(cx);w.pon(1,1);return w};
 window.mzBus=cx=>{const i=cx.createGain(),cp=cx.createDynamicsCompressor(),lm=cx.createDynamicsCompressor(),o=cx.createGain(),an=cx.createAnalyser?cx.createAnalyser():null;
- cp.threshold.value=-15;cp.knee.value=18;cp.ratio.value=2;cp.attack.value=.01;cp.release.value=.24;
- lm.threshold.value=-3;lm.knee.value=0;lm.ratio.value=20;lm.attack.value=.001;lm.release.value=.09;
+ cp.threshold.value=-18;cp.knee.value=18;cp.ratio.value=1.5;cp.attack.value=.02;cp.release.value=.25;
+ lm.threshold.value=-2.5;lm.knee.value=0;lm.ratio.value=20;lm.attack.value=.0005;lm.release.value=.12;
  i.connect(cp);cp.connect(lm);lm.connect(o);if(an){an.fftSize=512;o.connect(an)}return{i,o,cp,lm,an}};
 const mzSuma=cx=>{const i=cx.createGain(),sp=cx.createChannelSplitter(2),u=cx.createChannelMerger(2),D=[],X=[];i.channelCount=2;i.channelCountMode="explicit";i.connect(sp);for(const n of[0,1]){const d=cx.createGain(),c=cx.createGain();c.gain.value=0;sp.connect(d,n);d.connect(u,0,n);sp.connect(c,1-n);c.connect(u,0,n);D.push(d);X.push(c)}return{i,o:u,pon:(m,ya)=>{const q=puesto(cx,ya);D.forEach(g=>q(g.gain,m?.5:1));X.forEach(g=>q(g.gain,m?.5:0))}}};
 function monta(){if(M.g&&M.g.cx===ctx)return M.g;const cx=ctx,mx=MIX(),v=cx.createGain(),e=cx.createGain(),k=cx.createGain(),L=[],w=mzSuma(cx),bus=mzBus(cx);w.o.connect(bus.i);bus.o.connect(vgn);v.connect(w.i);
@@ -122,28 +122,28 @@ function monta(){if(M.g&&M.g.cx===ctx)return M.g;const cx=ctx,mx=MIX(),v=cx.crea
  let r1=null,r2=null;if(mx.rv){r1=rvBus(cx,mx.rv,mx.rq,(+((bi()||{}).bpm)||0)*rate);e.connect(r1.in);r1.out.connect(w.i)}
  if(mx.ec){r2=ecoBus(cx,mx.ec,(+((bi()||{}).bpm)||0)*rate);k.connect(r2.in);r2.out.connect(w.i)}
  const b=mzBeat(cx),me=cx.createGain(),sp=cx.createChannelSplitter(2),md=[0,1].map(n=>{const q=cx.createAnalyser();q.fftSize=512;sp.connect(q,n);return q});me.channelCount=2;me.channelCountMode="explicit";vgn.connect(me);me.connect(sp);
- M.g={cx,w,bus,v,e,k,L,b,me,md,sp,r1,r2,n:1,sg:firma()};{const a=arr(),c=a&&vivos(a).find(c=>!cn(a,c.l).m&&M.B.has(claveC(a,c)));vozAltura(curId,buf,mx.f,c&&M.B.get(claveC(a,c)).b).then(n=>{if(M.g){M.g.n=n;niveles()}}).catch(()=>{})}
+ M.g={cx,w,bus,v,e,k,L,b,me,md,sp,r1,r2,n:1,sg:firma()};{const a=arr(),c=a&&vivos(a).find(c=>!cn(a,c.l).m&&M.B.has(claveC(a,c)));vozAltura(curId,buf,mx.f,c&&M.B.get(claveC(a,c)).b).then(n=>{if(M.g){M.g.n=n;niveles()}}).catch(()=>{});if(window.beatTecho)beatTecho(curId,buf).then(n=>{if(M.g){M.g.bg=n;niveles()}}).catch(()=>{})}
  bgn.disconnect();bgn.connect(b.i);if(mx.hu&&window.beatSitio){const h=M.g.h=beatSitio(cx);b.o.connect(h.in);h.out.connect(w.i)}else b.o.connect(w.i);niveles(true);return M.g}
 const ajustes=()=>JSON.stringify({...gMIX(),bal:0,rq:0});
 const firma=()=>{const m=MIX();return[m.ec|0,m.vx|0,m.hu,m.f,m.cm|0,m.rv,m.rq,CN().join("."),curId].join("|")};
 const sala=v=>.55+Math.max(0,1-v)*1.5;
 const callado=(a,l)=>cn(a,l).m||M.solo!=null&&M.solo!==l;
-function niveles(ya){const G=M.g,a=arr();if(!G||!a)return;const q0=MIX().bal,q=Number.isFinite(q0)?Math.max(0,Math.min(1,q0)):.5,p=puesto(G.cx,ya),nn=Number.isFinite(G.n)?Math.max(.2,Math.min(5,G.n)):1,w=(q<.5?q*2:1+(q-.5)*2)*nn;p(G.v.gain,w);p(G.e.gain,w);p(G.k.gain,w);if(bgn)p(bgn.gain,callado(a,3)?0:q>.5?(1-q)*2:1);G.b.pon(cn(a,3),ya);
+function niveles(ya){const G=M.g,a=arr();if(!G||!a)return;const q0=MIX().bal,q=Number.isFinite(q0)?Math.max(0,Math.min(1,q0)):.5,p=puesto(G.cx,ya),nn=Number.isFinite(G.n)?Math.max(.2,Math.min(5,G.n)):1,ev=[];for(const c of oibles(a)){ev.push([ini(c,a),1],[fin(c,a),-1])}ev.sort((x,y)=>x[0]-y[0]||y[1]-x[1]);let sn=0,sm=1;for(const[,d]of ev){sn+=d;if(sn>sm)sm=sn}const comp=Math.max(.35,1/Math.sqrt(sm)),w=(q<.5?q*2:1+(q-.5)*2)*nn*comp;p(G.v.gain,w);p(G.e.gain,w);p(G.k.gain,w);if(bgn)p(bgn.gain,(callado(a,3)?0:q>.5?(1-q)*2:1)*(G.bg||1));G.b.pon(cn(a,3),ya);
  G.L.forEach((n,l)=>n.K.pon({...canal(a,l),m:callado(a,l)},ya));G.w.pon(M.mono,ya);
  const mu=CN().map(l=>callado(a,l)||cn(a,l).v<.2?1:0).join("");if(G.mu!==mu){G.mu=mu;sitio()}}
 function sitio(){const G=M.g,a=arr();if(!G||!a)return;const R=(G.ra||[]).filter(r=>!callado(a,r[2])&&cn(a,r[2]).v>=.2);if(G.h)G.h.pon(R,G.cx.currentTime);if(window.pato){if(G.r1)pato(G.r1.duck,R,G.cx.currentTime,4);if(G.r2)pato(G.r2.duck,R,G.cx.currentTime,3)}}
 const sueltaCadena=s=>{(s._mz||[]).forEach(n=>{try{n.disconnect()}catch(e){}});s._mz=null};
-function calla(){M.S.forEach(s=>{try{s.stop()}catch(e){}sueltaCadena(s)});M.S=[];if(M.g&&M.g.ra){M.g.ra=[];sitio()}}
+function calla(){const t=ctx?ctx.currentTime:0;M.S.forEach(s=>{try{if(s._g&&ctx){s._g.gain.cancelScheduledValues(t);s._g.gain.setTargetAtTime(0,t,.004);s.stop(t+.03)}else s.stop()}catch(e){}setTimeout(()=>sueltaCadena(s),60)});M.S=[];if(M.g&&M.g.ra){M.g.ra=[];sitio()}}
 function suelta(){calla();if(M.g){const G=M.g;M.g=null;const dz=n=>{try{n&&n.disconnect()}catch(e){}};G.L.forEach(n=>{if(n){dz(n.i);dz(n.K.i);dz(n.K.o);dz(n.K.h);dz(n.K.k);dz(n.an)}});dz(G.v);dz(G.e);dz(G.k);dz(G.b.i);dz(G.b.o);if(G.h){dz(G.h.in);dz(G.h.out)}if(G.r1){dz(G.r1.in);dz(G.r1.out)}if(G.r2){dz(G.r2.in);dz(G.r2.out)}dz(G.w.i);dz(G.w.o);if(G.bus){dz(G.bus.i);dz(G.bus.o);dz(G.bus.an)}dz(G.me);dz(G.sp);G.md.forEach(dz);if(bgn&&G.cx===ctx){try{bgn.disconnect();bgn.connect(vgn);vgn.disconnect(G.me)}catch(e){}}}if(bgn&&ctx)bgn.gain.setValueAtTime(1,ctx.currentTime)}
 const fund=c=>{const a=c.A0==null?c.a:c.A0,z=c.Z0==null?c.z:c.Z0,L=Math.max(.01,z-a),i=Math.min(L/2,c.fi||0),o=Math.min(L/2,c.fo||0),g=c.g==null?1:c.g;return{a,z,i,o,g,en:t=>g*(i?Math.max(0,Math.min(1,(t-a)/i)):1)*(o?Math.max(0,Math.min(1,(z-t)/o)):1)}};
-window.mzEnv=(p,at,u,D,c)=>{const f=fund(c),F=Math.min(.008,D/3),P=[F,D-F];for(const q of[f.a+f.i-u,f.z-f.o-u])if(q>F&&q<D-F)P.push(q);p.setValueAtTime(0,at);P.sort((x,y)=>x-y).forEach(q=>p.linearRampToValueAtTime(f.en(u+q),at+q));p.linearRampToValueAtTime(0,at+D)};
+window.mzEnv=(p,at,u,D,c)=>{const f=fund(c),F=Math.min(.012,D/3),P=[F,D-F];for(const q of[f.a+f.i-u,f.z-f.o-u])if(q>F&&q<D-F)P.push(q);p.setValueAtTime(0,at);P.sort((x,y)=>x-y).forEach(q=>p.linearRampToValueAtTime(f.en(u+q),at+q));p.linearRampToValueAtTime(0,at+D)};
 const tramo=()=>{if(visto())return M.lp&&M.lp.on?{a:M.lp.a,b:Math.min(M.lp.b,buf.duration)}:null;const r=abL[curId];return r&&r.b!=null?{a:r.a,b:r.b}:null},vuelta=()=>TK.lp||(loop&&buf?{a:0,b:buf.duration}:null);
 function ataSrc(){if(!src)return;const q=TK.lp;src.loop=loop||!!q;src.loopStart=q?q.a:0;src.loopEnd=q?q.b:0}
 function ponLp(){if(!M.on||TK.rec||TK.cd||!buf)return;const on=playing&&src;if(on){pos=now();last=ctx.currentTime}TK.lp=tramo();if(!on)return;if(TK.lp&&pos>=TK.lp.b-.02){pos=TK.lp.a;start();return}ataSrc();suena()}
 function echa(t0,p,top){const a=arr(),G=M.g;for(const c of oibles(a).flatMap(c=>trozos(c,a))){let B=M.B.get(claveC(a,c));if(!B){for(const[q,v]of M.B)if(q.startsWith(c.t+"|")){B=v;break}}if(!B){if(!CP&&Date.now()-(M._cf||0)>15000){M._cf=Date.now();carga().then(re)}continue}const u=Math.max(c.a,(p-c.o)/a.r+lat(c)),D=Math.min(c.z,B.b.duration,(top-c.o)/a.r+lat(c))-u;if(D<.02)continue;
   const at=t0+Math.max(0,(ini(c,a)-p)/a.r),s=ctx.createBufferSource(),g=ctx.createGain(),X=efe(c)&&window.vozFx?vozFx(ctx,efe(c)):null;let g1=X?X.out:g;if(X)g.connect(X.in);s.buffer=B.b;mzEnv(g.gain,at,u,D,c);s.connect(g);
   let q=null,w=null;if(!c.st){w=mzSuma(ctx);w.pon(1,1);g1.connect(w.i);g1=w.o}if(B.g){q=ctx.createGain();let e=1;for(const[t,o]of B.g)if(t<=u)e=o?1:.2;q.gain.setValueAtTime(e,at);for(const[t,o]of B.g)if(t>u&&t<u+D)q.gain.setTargetAtTime(o?1:.2,at+t-u,o?.012:.09);g1.connect(q);q.connect(G.L[c.l].i)}else g1.connect(G.L[c.l].i);
-  s._mz=[s,g];if(X)s._mz.push(X.in,X.out);if(q)s._mz.push(q);if(w)s._mz.push(w.i,w.o);
+  s._g=g;s._mz=[s,g];if(X)s._mz.push(X.in,X.out);if(q)s._mz.push(q);if(w)s._mz.push(w.i,w.o);
   s.onended=()=>{const i=M.S.indexOf(s);if(i>=0)M.S.splice(i,1);sueltaCadena(s)};s.start(at,u,D);M.S.push(s);for(const[r,f]of (window.vadRatosSync&&vadRatosSync(B.b)||vozRatos(B.b)))if(f>u&&r<u+D)G.ra.push([at+Math.max(0,r-u),at+Math.min(D,f-u),c.l])}}
 function sigue(){const V=M.vn&&vuelta(),a=arr();if(!V||!ctx||!M.g||!a||!M.S)return;let n=0;while(M.vn<ctx.currentTime+3&&n++<12){echa(M.vn,V.a,V.b);M.vn+=Math.max(.2,(V.b-V.a)/a.r)}if(n&&M.g.ra){M.g.ra=M.g.ra.filter(r=>r[1]>ctx.currentTime-1);sitio()}}
 function suena(){calla();M.vn=0;const a=arr();if(!a||!ctx)return;if(Math.abs(rate-a.r)>.001&&vivos(a).length){setRate(a.r);return}if(M.g&&M.g.sg!==firma())suelta();const G=monta(),t0=Math.max(ctx.currentTime,last),V=vuelta();let p=pos+Math.max(0,ctx.currentTime-last)*rate;if(V&&p>=V.b)p=V.a+(p-V.a)%(V.b-V.a);
