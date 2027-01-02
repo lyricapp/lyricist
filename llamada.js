@@ -77,9 +77,13 @@ function manda(k,d,a){if(!K||!K.listo)return;try{K.ch.send({type:"broadcast",eve
 const estado=a=>manda("estado",{mudo:!!K.mudo,graba:!!K.graba,cam:!!K.cam},a);
 
 const conTurno=v=>Array.isArray(v)&&v.some(q=>[q&&q.urls].flat().some(u=>/^turns?:/.test(u||"")));
-async function redes(){const base=[{urls:"stun:stun.cloudflare.com:3478"}];let mejor=base;
+let redesCache=null,redesHasta=0;
+async function redes(){const base=[{urls:"stun:stun.cloudflare.com:3478"}];
+ if(redesCache&&redesHasta>Date.now())return redesCache;
+ let mejor=base;
  for(let i=0;i<2&&!conTurno(mejor);i++){try{const r=await Promise.race([pcCli().functions.invoke("llamada-red",{body:{}}),new Promise((_,n)=>setTimeout(()=>n(0),5000))]);
   if(r&&!r.error&&r.data&&Array.isArray(r.data.iceServers)&&r.data.iceServers.length)mejor=[...base,...r.data.iceServers.filter(q=>conTurno([q]))]}catch(e){}}
+ if(conTurno(mejor)){redesCache=mejor;redesHasta=Date.now()+3*3600*1000}
  return mejor}
 const pideMic=async()=>{try{return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:{ideal:true},noiseSuppression:{ideal:true},autoGainControl:{ideal:true},channelCount:{ideal:1}}})}catch(e){if(e&&(e.name==="NotAllowedError"||e.name==="SecurityError"))throw e;return navigator.mediaDevices.getUserMedia({audio:true})}};
 async function ponMic(){const k=K,st=await pideMic();if(K!==k||k.graba){st.getTracks().forEach(t=>t.stop());return false}

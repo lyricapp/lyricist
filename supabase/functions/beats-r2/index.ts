@@ -81,13 +81,16 @@ async function presign(method: string, key: string, expires: number, contentType
   return `${R2_ENDPOINT}${canonicalUri}?${canonicalQs}&X-Amz-Signature=${sig}`;
 }
 
-async function r2Fetch(method: string, key: string, query = "", body?: string, contentType?: string, extra?: Record<string, string>): Promise<Response> {
+async function r2Fetch(method: string, key: string, query = "", body?: string | Uint8Array, contentType?: string, extra?: Record<string, string>): Promise<Response> {
   const host = new URL(R2_ENDPOINT).host;
   const now = new Date();
   const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, "");
   const date = amzDate.slice(0, 8);
   const scope = `${date}/auto/s3/aws4_request`;
-  const payloadHash = await sha256Hex(body ?? "");
+  const payloadHash = typeof body === "string" || body === undefined
+    ? await sha256Hex(body ?? "")
+    : [...new Uint8Array(await crypto.subtle.digest("SHA-256", body))]
+      .map((b) => b.toString(16).padStart(2, "0")).join("");
   const headers: Record<string, string> = {
     host,
     "x-amz-content-sha256": payloadHash,
@@ -130,6 +133,28 @@ async function r2Delete(key: string): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+async function r2DeleteBatch(keys: string[]): Promise<boolean> {
+  const unicas = [...new Set(keys.filter(Boolean))];
+  for (let i = 0; i < unicas.length; i += 1000) {
+    const tanda = unicas.slice(i, i + 1000);
+    const xml = '<?xml version="1.0" encoding="UTF-8"?><Delete><Quiet>true</Quiet>' +
+      tanda.map((k) => "<Object><Key>" +
+        k.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") +
+        "</Key></Object>").join("") + "</Delete>";
+    const bytes = enc.encode(xml);
+    const md5 = createHash("md5").update(bytes).digest("base64");
+    try {
+      const r = await r2Fetch("POST", "", "delete=", bytes, "application/xml",
+        { "content-md5": md5 });
+      const text = await r.text();
+      if (!r.ok || text.includes("<Error>")) return false;
+    } catch {
+      return false;
+    }
+  }
+  return true;
 }
 
 async function r2Copy(from: string, to: string): Promise<boolean> {
@@ -198,16 +223,9 @@ async function fetchUploadRows(keys: string[]): Promise<Map<string, UploadRow> |
 async function borrarClaves(uid: string, keys: string[]): Promise<number> {
   const unicas = [...new Set(keys.filter(Boolean))];
   if (!unicas.length) return 0;
-  const hechas: string[] = [];
-  for (let i = 0; i < unicas.length; i += 10) {
-    const tanda = unicas.slice(i, i + 10);
-    const res = await Promise.all(tanda.map((k) => r2Delete(k)));
-    tanda.forEach((k, j) => { if (res[j]) hechas.push(k); });
-  }
-  if (hechas.length) {
-    await admin.rpc("confirmar_borradas", { p_uid: uid, p_keys: hechas });
-  }
-  return hechas.length;
+  if (!(await r2DeleteBatch(unicas))) return 0;
+  await admin.rpc("confirmar_borradas", { p_uid: uid, p_keys: unicas });
+  return unicas.length;
 }
 
 async function deleteUploadRows(keys: string[]): Promise<boolean> {
@@ -314,41 +332,6 @@ async function reconcile(uid: string): Promise<boolean> {
   return ok;
 }
 
-async function blocked(a: string, b: string): Promise<boolean> {
-  if (!a || !b || a === b) return false;
-  const [x, y] = await Promise.all([
-    admin.from("user_blocks").select("blocker").eq("blocker", a).eq("blocked", b).limit(1),
-    admin.from("user_blocks").select("blocker").eq("blocker", b).eq("blocked", a).limit(1),
-  ]);
-  if (x.error || y.error) return true;
-  return !!(x.data?.length || y.data?.length);
-}
-
-async function isPublicProfile(uid: string): Promise<boolean> {
-  const { data, error } = await admin.from("profiles").select("is_public")
-    .eq("user_id", uid).maybeSingle();
-  return !error && !!data && data.is_public === true;
-}
-
-async function canReadSong(uid: string | null, path: string): Promise<boolean> {
-  const { data: a, error } = await admin.from("song_audio")
-    .select("user_id,song_id,hidden").eq("path", path).maybeSingle();
-  if (error || !a || a.hidden !== false) return false;
-  const [song, prof] = await Promise.all([
-    admin.from("public_songs").select("song_id").eq("user_id", a.user_id).eq("song_id", a.song_id).maybeSingle(),
-    admin.from("profiles").select("is_public,account_type").eq("user_id", a.user_id).maybeSingle(),
-  ]);
-  if (song.error || !song.data || prof.error || !prof.data) return false;
-  if (prof.data.is_public !== true || prof.data.account_type === "listener") return false;
-  return !(uid && (await blocked(a.user_id, uid)));
-}
-
-async function miembro(collabId: string, uid: string): Promise<{ estado: string; acuerdo_at: string | null; permiso: string } | null> {
-  const { data } = await admin.from("private_collab_miembros")
-    .select("estado,acuerdo_at,permiso").eq("collab_id", collabId).eq("user_id", uid).maybeSingle();
-  return data ?? null;
-}
-
 async function miembroEstado(collabId: string, uid: string): Promise<{
   m: { estado: string; acuerdo_at: string | null; permiso: string } | null;
   error: boolean;
@@ -371,14 +354,9 @@ async function bloqueadoEstado(a: string, b: string): Promise<"si" | "no" | "err
 async function borrarSueltas(keys: string[]): Promise<number> {
   const unicas = [...new Set(keys.filter(Boolean))];
   if (!unicas.length) return 0;
-  const hechas: string[] = [];
-  for (let i = 0; i < unicas.length; i += 10) {
-    const tanda = unicas.slice(i, i + 10);
-    const res = await Promise.all(tanda.map((k) => r2Delete(k)));
-    tanda.forEach((k, j) => { if (res[j]) hechas.push(k); });
-  }
-  if (hechas.length) await deleteUploadRows(hechas);
-  return hechas.length;
+  if (!(await r2DeleteBatch(unicas))) return 0;
+  await deleteUploadRows(unicas);
+  return unicas.length;
 }
 
 const PISTA_MIMES = new Set([
@@ -411,23 +389,6 @@ async function pcEnUso(path: string): Promise<"libre" | "en_uso" | "error_db"> {
   return t.data?.length || m.data?.length || q.data?.length || qb.data?.length
     ? "en_uso"
     : "libre";
-}
-
-async function canReadVenta(uid: string, path: string): Promise<boolean> {
-  const { data, error } = await admin.from("beat_compras").select("id")
-    .eq("archivo", path).eq("comprador", uid).eq("estado", "entregada").limit(1);
-  return !error && !!data && data.length > 0;
-}
-
-async function canReadPrueba(uid: string, path: string): Promise<boolean> {
-  const { data, error } = await admin.from("beat_compra_pasos")
-    .select("beat_compras!inner(productor,estado)").eq("prueba", path).limit(5);
-  if (error || !data) return false;
-  const c = data.map((x: any) => x.beat_compras);
-  if (c.some((x) => x.productor === uid)) return true;
-  if (!c.some((x) => x.estado === "disputa")) return false;
-  const { data: a } = await admin.from("app_admins").select("user_id").eq("user_id", uid).limit(1);
-  return !!a && a.length > 0;
 }
 
 async function ventaEnUso(area: string, path: string): Promise<"libre" | "en_uso" | "error_db"> {
@@ -485,9 +446,6 @@ async function firmarItems(items: LoteItem[]): Promise<Record<string, unknown>[]
     if (it.estado === "reservada") {
       base.url = await presign("PUT", it.key, 900, it.content_type, it.bytes,
         { "if-none-match": "*" });
-      if (it.tipo === "escucha") {
-        base.urlRespaldo = await presign("PUT", it.key, 900, it.content_type, it.bytes);
-      }
     }
     return base;
   }));
@@ -501,7 +459,9 @@ async function permisoEscucha(
     .select("owner_id,status,mezcla_path,mezcla_by").eq("id", collabId).maybeSingle();
   if (cErr) return json({ error: "db" }, 502);
   if (!c) return json({ error: "forbidden" }, 403);
-  const yo = await miembro(collabId, uid);
+  const yoQ = await miembroEstado(collabId, uid);
+  if (yoQ.error) return json({ error: "db" }, 502);
+  const yo = yoQ.m;
   if (!yo || yo.estado !== "active") return json({ error: "forbidden" }, 403);
   if (tipo === "mezcla") {
     if (c.status !== "pending" && c.status !== "active") {
@@ -522,8 +482,10 @@ async function permisoEscucha(
     if (c.status !== "active") return json({ error: "not_active" }, 409);
     if (yo.permiso !== "escribe") return json({ error: "forbidden" }, 403);
     if (uid !== c.owner_id && !yo.acuerdo_at) return json({ error: "forbidden" }, 403);
-    if (uid !== c.owner_id && (await blocked(c.owner_id, uid))) {
-      return json({ error: "blocked" }, 403);
+    if (uid !== c.owner_id) {
+      const bloq = await bloqueadoEstado(c.owner_id, uid);
+      if (bloq === "error") return json({ error: "db" }, 502);
+      if (bloq === "si") return json({ error: "blocked" }, 403);
     }
     if (origen !== "pista" && origen !== "mezcla") {
       return json({ error: "bad_path" }, 400);
@@ -549,110 +511,23 @@ async function permisoEscucha(
   return null;
 }
 
-async function canReadFoto(uid: string | null, path: string): Promise<boolean> {
-  if (!FOTO_PATH_RE.test(path)) return false;
-  const owner = path.split("/")[0];
-  if (uid && uid === owner) return true;
-  const full = "foto/" + path;
-  const [prof, song] = await Promise.all([
-    admin.from("profiles").select("user_id,is_public,account_type")
-      .eq("photo_path", full).maybeSingle(),
-    admin.from("public_songs").select("user_id")
-      .eq("cover_path", full).maybeSingle(),
-  ]);
-  if (prof.error || song.error) return false;
-  let dueno = "";
-  if (prof.data && prof.data.is_public === true &&
-      prof.data.account_type !== "listener") dueno = prof.data.user_id;
-  if (!dueno && song.data) {
-    const { data: p2, error } = await admin.from("profiles")
-      .select("is_public,account_type").eq("user_id", song.data.user_id).maybeSingle();
-    if (!error && p2 && p2.is_public === true && p2.account_type !== "listener") {
-      dueno = song.data.user_id;
-    }
-  }
-  if (!dueno) return false;
-  return !(uid && (await blocked(dueno, uid)));
+async function puedeLeer(
+  uid: string | null, area: string, path: string,
+): Promise<"si" | "no" | "error"> {
+  const { data, error } = await admin.rpc("puede_leer_r2", {
+    p_uid: uid, p_area: area, p_path: path,
+  });
+  if (error) return "error";
+  return data === true ? "si" : "no";
 }
 
-async function canRead(uid: string | null, area: string, path: string): Promise<boolean> {
-  const base = path.endsWith(".play.mp3") ? path.slice(0, -9) : path;
-  if (area === "foto") return canReadFoto(uid, base);
-  if (area === "library") {
-    if (!uid) return false;
-    if (base.split("/")[1]?.startsWith("pc-mezcla-")) {
-      const { data, error } = await admin.rpc("pc_puede_escuchar_mezcla_uid", { p_uid: uid, p_path: base });
-      return !error && data === true;
-    }
-    if (base.split("/")[1]?.startsWith("pc-prop-")) {
-      const { data, error } = await admin.rpc("pc_puede_propuesta_uid", { p_uid: uid, p_path: base });
-      return !error && data === true;
-    }
-    const { data, error } = await admin.from("private_collabs")
-      .select("id,owner_id,status,track_by")
-      .eq("track_path", base)
-      .limit(5);
-    if (error) return false;
-    if (data && data.length) {
-      for (const c of data) {
-        if (!["pending", "active"].includes(c.status)) continue;
-        if (uid === c.owner_id) return true;
-        const { data: bloq, error: bloqErr } = await admin.rpc("pc_bloqueo_activo", { p_id: c.id, p_uid: uid });
-        if (bloqErr || bloq === true) continue;
-        const m = await miembro(c.id, uid);
-        if (!m || !["pending", "active"].includes(m.estado) || !m.acuerdo_at) continue;
-        if (await blocked(c.owner_id, uid)) continue;
-        if (c.track_by && (await blocked(c.track_by, uid))) continue;
-        return true;
-      }
-      return false;
-    }
-    return base.startsWith(uid + "/");
-  }
-  if (uid && base.startsWith(uid + "/")) return true;
-  if (area === "venta") return !!uid && canReadVenta(uid, path);
-  if (area === "prueba") return !!uid && canReadPrueba(uid, path);
-  if (area === "published") {
-    if (base.split("/")[1]?.startsWith("song-")) return canReadSong(uid, base);
-    const { data } = await admin.from("beats").select("user_id,status").eq("path", base).limit(5);
-    if (!data || !data.length) return false;
-    for (const beat of data) {
-      const owner = beat.user_id;
-      if (uid && uid === owner) return true;
-      if (beat.status !== "published") continue;
-      if (!(await isPublicProfile(owner))) continue;
-      if (uid && (await blocked(owner, uid))) continue;
-      return true;
-    }
-    return false;
-  }
-  const nowIso = new Date().toISOString();
-  const [byAudio, byVoice, challenge] = await Promise.all([
-    admin.from("collabs").select("id,user_id,expires_at").eq("audio_path", base).limit(5),
-    admin.from("collabs").select("id,user_id,expires_at").eq("voice_path", base).limit(5),
-    admin.from("challenges").select("id,created_by").eq("beat_path", base)
-      .gt("ends_at", nowIso).limit(1),
-  ]);
-  const seen = new Set<string>();
-  for (const c of [...(byAudio.data ?? []), ...(byVoice.data ?? [])]) {
-    if (seen.has(c.id)) continue;
-    seen.add(c.id);
-    if (!c.expires_at || Date.parse(c.expires_at) <= Date.now()) continue;
-    if (uid && uid === c.user_id) return true;
-    if (uid && (await blocked(c.user_id, uid))) continue;
-    if (await isPublicProfile(c.user_id)) return true;
-    if (uid) {
-      const { data: join } = await admin.from("collab_joins").select("collab_id")
-        .eq("collab_id", c.id).eq("user_id", uid).limit(1);
-      if (join && join.length) return true;
-    }
-  }
-  if (challenge.data && challenge.data.length) {
-    const creator = challenge.data[0].created_by;
-    if (uid && creator && uid !== creator && (await blocked(creator, uid))) return false;
-    return true;
-  }
-  return false;
+async function mantenimientoOk(req: Request): Promise<boolean> {
+  const clave = req.headers.get("x-mantenimiento") ?? "";
+  if (!/^[0-9a-f]{64}$/.test(clave)) return false;
+  const { data, error } = await admin.rpc("r2_mantenimiento_ok", {
+    p_clave: clave,
+  });
+  return !error && data === true;
 }
 
 function pcPathAllowed(
@@ -673,7 +548,7 @@ function pcPathAllowed(
 }
 
 Deno.serve(async (req) => {
-  const origin = req.headers.get("Origin") ?? "", ok = ORIGINS.has(origin) || origin === OLD_ORIGIN || (!origin && !!req.headers.get("Authorization"));
+  const origin = req.headers.get("Origin") ?? "", ok = ORIGINS.has(origin) || /^https:\/\/lyricist-go74-git-[a-z0-9-]+\.vercel\.app$/.test(origin) || origin === OLD_ORIGIN || (!origin && (!!req.headers.get("Authorization") || !!req.headers.get("x-mantenimiento")));
   const r = ok ? await handle(req) : json({ error: "origin" }, 403);
   if (ok) r.headers.set("Access-Control-Allow-Origin", origin);
   r.headers.set("Vary", "Origin");
@@ -710,6 +585,66 @@ async function imgBorraViejas(
   return hechas;
 }
 
+async function moverDesdeStorage(
+  origen: string, destino: string, tipo: string,
+): Promise<{ ok: boolean; bytes: number }> {
+  let tipoReal = tipo;
+  try {
+    const info = await admin.storage.from("audios").info(origen);
+    const m = String((info.data as { contentType?: string } | null)?.contentType ?? "")
+      .split(";")[0].slice(0, 80);
+    if (!info.error && m) tipoReal = m;
+  } catch { }
+  const { data: firmado, error } = await admin.storage.from("audios")
+    .createSignedUrl(origen, 300);
+  if (error || !firmado?.signedUrl) return { ok: false, bytes: 0 };
+  let r: Response;
+  try {
+    r = await fetch(firmado.signedUrl);
+  } catch {
+    return { ok: false, bytes: 0 };
+  }
+  const size = Number(r.headers.get("content-length") ?? 0);
+  if (!r.ok || !r.body || !size || size > MAX_BYTES) {
+    await r.body?.cancel();
+    return { ok: false, bytes: 0 };
+  }
+  const hash = createHash("md5");
+  const lector = r.body.getReader();
+  const flujo = new ReadableStream({
+    async pull(control) {
+      const { done, value } = await lector.read();
+      if (done) {
+        control.close();
+        return;
+      }
+      hash.update(value);
+      control.enqueue(value);
+    },
+    cancel() {
+      return lector.cancel();
+    },
+  });
+  let bien = false;
+  try {
+    const put = await fetch(await presign("PUT", destino, 300, tipoReal, size), {
+      method: "PUT",
+      headers: { "Content-Type": tipoReal, "Content-Length": String(size) },
+      body: flujo,
+      duplex: "half",
+    } as RequestInit);
+    const etag = (put.headers.get("etag") ?? "").replace(/"/g, "").toLowerCase();
+    const ya = put.ok ? await head(destino) : null;
+    bien = !!ya && ya.status === 200 && ya.size === size &&
+      (etag || ya.etag) === hash.digest("hex");
+    await put.body?.cancel();
+  } catch {
+    bien = false;
+  }
+  if (!bien) await r2Delete(destino);
+  return { ok: bien, bytes: bien ? size : 0 };
+}
+
 async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "method" }, 405);
@@ -726,8 +661,7 @@ async function handle(req: Request): Promise<Response> {
   if (action !== "list" && req.headers.get("Origin") === OLD_ORIGIN) return json({ error: "origin" }, 403);
 
   if (action === "pc-borrar-cola") {
-    const clave = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-    if (!clave || (req.headers.get("Authorization") ?? "") !== `Bearer ${clave}`) {
+    if (!(await mantenimientoOk(req))) {
       return json({ error: "unauthorized" }, 401);
     }
     const { data: filas, error } = await admin.rpc("pc_borrados_reclamar", { p_limite: 50 });
@@ -791,8 +725,7 @@ async function handle(req: Request): Promise<Response> {
   }
 
   if (action === "img-borrar-cola") {
-    const clave = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-    if (!clave || (req.headers.get("Authorization") ?? "") !== `Bearer ${clave}`) {
+    if (!(await mantenimientoOk(req))) {
       return json({ error: "unauthorized" }, 401);
     }
     const { data: filas, error } = await admin.rpc("img_borrados_reclamar", {
@@ -801,14 +734,21 @@ async function handle(req: Request): Promise<Response> {
     if (error || !Array.isArray(filas)) return json({ error: "db" }, 502);
     const token = filas.length ? String(filas[0].claim_token ?? "") : "";
     const hechos: string[] = [], fallados: string[] = [];
+    const porBucket = new Map<string, { id: string; path: string }[]>();
     for (const fila of filas) {
+      const bucket = String(fila.bucket);
+      const lista = porBucket.get(bucket) ?? [];
+      lista.push({ id: String(fila.id), path: String(fila.path) });
+      porBucket.set(bucket, lista);
+    }
+    for (const [bucket, lista] of porBucket) {
       let ok = false;
       try {
-        const r = await admin.storage.from(String(fila.bucket))
-          .remove([String(fila.path)]);
+        const r = await admin.storage.from(bucket)
+          .remove(lista.map((x) => x.path));
         ok = !r.error;
       } catch { ok = false; }
-      (ok ? hechos : fallados).push(String(fila.id));
+      for (const x of lista) (ok ? hechos : fallados).push(x.id);
     }
     if (token && hechos.length) {
       await admin.rpc("img_borrados_hecho", { p_token: token, p_ids: hechos });
@@ -832,11 +772,80 @@ async function handle(req: Request): Promise<Response> {
     action === "img-sign-get-batch";
   if (!uid && !anonRead) return json({ error: "unauthorized" }, 401);
 
-  if (action === "cors") {
-    if (uid !== FOUNDER_ID) return json({ error: "forbidden" }, 403);
-    const xml = `<?xml version="1.0" encoding="UTF-8"?><CORSConfiguration xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><CORSRule><AllowedOrigin>https://lyricist.es</AllowedOrigin><AllowedOrigin>https://www.lyricist.es</AllowedOrigin><AllowedOrigin>https://lyricist-go74.vercel.app</AllowedOrigin><AllowedMethod>GET</AllowedMethod><AllowedMethod>PUT</AllowedMethod><AllowedMethod>DELETE</AllowedMethod><AllowedMethod>HEAD</AllowedMethod><AllowedHeader>content-type</AllowedHeader><AllowedHeader>if-none-match</AllowedHeader><ExposeHeader>content-length</ExposeHeader><ExposeHeader>content-type</ExposeHeader><ExposeHeader>etag</ExposeHeader><MaxAgeSeconds>3600</MaxAgeSeconds></CORSRule></CORSConfiguration>`;
-    const r = await r2Fetch("PUT", "", "cors=", xml, "application/xml");
-    return json({ ok: r.ok, status: r.status }, r.ok ? 200 : 502);
+  if (action === "cors" || action === "cors-ver" || action === "cors-aplicar") {
+    if (uid !== FOUNDER_ID && !(await mantenimientoOk(req))) {
+      return json({ error: "forbidden" }, 403);
+    }
+    const origenes = [
+      "https://lyricist.es",
+      "https://www.lyricist.es",
+      "https://lyricist-go74.vercel.app",
+      "https://lyricist-go74-git-*.vercel.app",
+    ];
+    if (action !== "cors-ver") {
+      const xml = `<?xml version="1.0" encoding="UTF-8"?><CORSConfiguration xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><CORSRule>${origenes.map((o) => `<AllowedOrigin>${o}</AllowedOrigin>`).join("")}<AllowedMethod>GET</AllowedMethod><AllowedMethod>PUT</AllowedMethod><AllowedMethod>DELETE</AllowedMethod><AllowedMethod>HEAD</AllowedMethod><AllowedHeader>content-type</AllowedHeader><AllowedHeader>if-none-match</AllowedHeader><ExposeHeader>content-length</ExposeHeader><ExposeHeader>content-type</ExposeHeader><ExposeHeader>etag</ExposeHeader><MaxAgeSeconds>3600</MaxAgeSeconds></CORSRule></CORSConfiguration>`;
+      const r = await r2Fetch("PUT", "", "cors=", xml, "application/xml");
+      if (!r.ok) return json({ ok: false, status: r.status }, 502);
+    }
+    const g = await r2Fetch("GET", "", "cors=");
+    const texto = await g.text();
+    const actuales = [...texto.matchAll(/<AllowedOrigin>([^<]+)<\/AllowedOrigin>/g)]
+      .map((m) => m[1]);
+    const cabeceras = [...texto.matchAll(/<AllowedHeader>([^<]+)<\/AllowedHeader>/g)]
+      .map((m) => m[1].toLowerCase());
+    const metodos = [...texto.matchAll(/<AllowedMethod>([^<]+)<\/AllowedMethod>/g)]
+      .map((m) => m[1]);
+    const prueba: Record<string, unknown> = {};
+    if (action === "cors-ver" || action === "cors-aplicar") {
+      for (const origen of [
+        "https://lyricist.es",
+        "https://lyricist-go74.vercel.app",
+        "https://lyricist-go74-git-funciones-581.vercel.app",
+      ]) {
+        try {
+          const pre = await fetch(
+            `${R2_ENDPOINT}/${R2_BUCKET}/prueba/${FOUNDER_ID}/cors-581`,
+            {
+              method: "OPTIONS",
+              headers: {
+                Origin: origen,
+                "Access-Control-Request-Method": "PUT",
+                "Access-Control-Request-Headers": "content-type,if-none-match",
+              },
+            });
+          prueba[origen] = {
+            status: pre.status,
+            allowOrigin: pre.headers.get("access-control-allow-origin"),
+            allowHeaders: pre.headers.get("access-control-allow-headers"),
+          };
+          await pre.body?.cancel();
+        } catch {
+          prueba[origen] = { status: 0 };
+        }
+      }
+      const clavePrueba = `prueba/${FOUNDER_ID}/cors-581-${crypto.randomUUID()}`;
+      const cuerpo = enc.encode("581");
+      const urlPut = await presign("PUT", clavePrueba, 300, "text/plain",
+        cuerpo.byteLength, { "if-none-match": "*" });
+      const cab = {
+        "Content-Type": "text/plain",
+        "If-None-Match": "*",
+        Origin: "https://lyricist.es",
+      };
+      const uno = await fetch(urlPut, { method: "PUT", headers: cab, body: cuerpo });
+      const dos = await fetch(urlPut, { method: "PUT", headers: cab, body: cuerpo });
+      prueba.subida = {
+        primera: uno.status,
+        segunda: dos.status,
+        allowOrigin: uno.headers.get("access-control-allow-origin"),
+      };
+      await uno.body?.cancel();
+      await dos.body?.cancel();
+      await r2Delete(clavePrueba);
+    }
+    return json({
+      ok: g.ok, status: g.status, origenes: actuales, cabeceras, metodos, prueba,
+    }, g.ok ? 200 : 502);
   }
 
   if (action === "list") {
@@ -851,32 +860,34 @@ async function handle(req: Request): Promise<Response> {
 
   if (action === "mudar") {
     const pedidos = Array.isArray(body.names) ? body.names.slice(0, 40).map(String) : [];
+    const validos = pedidos.filter((n) =>
+      PATH_RE.test(`${uid}/${n}`) && !n.includes(".."));
     const names: string[] = [];
     let bytes = 0;
-    for (const n of pedidos) {
+    for (let i = 0; i < validos.length; i += 3) {
       if (bytes > 94371840) break;
-      if (!PATH_RE.test(`${uid}/${n}`) || n.includes("..")) continue;
-      const k = `library/${uid}/${n}`;
-      const h = await head(k);
-      if (h.status === 200) { names.push(n); continue; }
-      if (h.status !== 404) continue;
-      const { data: f, error } = await admin.storage.from("audios").download(`${uid}/${n}`);
-      if (error || !f || !f.size || f.size > MAX_BYTES) continue;
-      const buf = await f.arrayBuffer();
-      bytes += buf.byteLength;
-      const type = (f.type || "application/octet-stream").split(";")[0].slice(0, 80);
-      let bien = false;
-      try {
-        const r = await fetch(await presign("PUT", k, 300, type, buf.byteLength),
-          { method: "PUT", headers: { "Content-Type": type }, body: buf });
-        const etag = (r.headers.get("etag") ?? "").replace(/"/g, "").toLowerCase();
-        const md5 = createHash("md5").update(new Uint8Array(buf)).digest("hex");
-        const ya = r.ok ? await head(k) : null;
-        bien = !!ya && ya.status === 200 && ya.size === buf.byteLength && (etag || ya.etag) === md5;
-      } catch {  }
-      if (bien) bien = await upsertUploadRows([{ key: k, user_id: uid, bytes: buf.byteLength }]);
-      if (bien) names.push(n);
-      else await r2Delete(k);
+      const tanda = validos.slice(i, i + 3);
+      const hechos = await Promise.all(tanda.map(async (n) => {
+        const k = `library/${uid}/${n}`;
+        const h = await head(k);
+        if (h.status === 200) return { n, bytes: 0, ok: true };
+        if (h.status !== 404) return { n, bytes: 0, ok: false };
+        const movido = await moverDesdeStorage(`${uid}/${n}`, k,
+          "application/octet-stream");
+        if (!movido.ok) return { n, bytes: 0, ok: false };
+        const fila = await upsertUploadRows([
+          { key: k, user_id: uid, bytes: movido.bytes },
+        ]);
+        if (!fila) {
+          await r2Delete(k);
+          return { n, bytes: 0, ok: false };
+        }
+        return { n, bytes: movido.bytes, ok: true };
+      }));
+      for (const h of hechos) {
+        bytes += h.bytes;
+        if (h.ok) names.push(h.n);
+      }
     }
     return json({ ok: true, names });
   }
@@ -887,12 +898,14 @@ async function handle(req: Request): Promise<Response> {
       return json({ error: "bad_path" }, 400);
     }
     const base = ruta.replace(/-beat\.mp3$/, ".mp3");
-    const { data: c } = await admin.from("private_collabs")
+    const { data: c, error: cErr } = await admin.from("private_collabs")
       .select("id,mezcla_by").eq("mezcla_path", base)
       .in("status", ["pending", "active"]).limit(1);
-    if (!c || !c.length || !(await canRead(uid, "library", ruta))) {
-      return json({ error: "forbidden" }, 403);
-    }
+    if (cErr) return json({ error: "db" }, 502);
+    if (!c || !c.length) return json({ error: "forbidden" }, 403);
+    const permiso = await puedeLeer(uid, "library", ruta);
+    if (permiso === "error") return json({ error: "db" }, 502);
+    if (permiso !== "si") return json({ error: "forbidden" }, 403);
     const carpeta = ruta.split("/")[0];
     let principal = false;
     for (const variante of [base, base.replace(/\.mp3$/, "-beat.mp3")]) {
@@ -903,19 +916,13 @@ async function handle(req: Request): Promise<Response> {
         continue;
       }
       if (h.status !== 404) continue;
-      const { data: f, error } = await admin.storage.from("audios").download(variante);
-      if (error || !f || !f.size || f.size > MAX_BYTES) continue;
-      const buf = await f.arrayBuffer();
-      let bien = false;
-      try {
-        const r = await fetch(await presign("PUT", k, 300, "audio/mpeg", buf.byteLength),
-          { method: "PUT", headers: { "Content-Type": "audio/mpeg" }, body: buf });
-        const etag = (r.headers.get("etag") ?? "").replace(/"/g, "").toLowerCase();
-        const md5 = createHash("md5").update(new Uint8Array(buf)).digest("hex");
-        const ya = r.ok ? await head(k) : null;
-        bien = !!ya && ya.status === 200 && ya.size === buf.byteLength && (etag || ya.etag) === md5;
-      } catch {  }
-      if (bien) bien = await upsertUploadRows([{ key: k, user_id: carpeta, bytes: buf.byteLength }]);
+      const movido = await moverDesdeStorage(variante, k, "audio/mpeg");
+      let bien = movido.ok;
+      if (bien) {
+        bien = await upsertUploadRows([
+          { key: k, user_id: carpeta, bytes: movido.bytes },
+        ]);
+      }
       if (bien) {
         await admin.storage.from("audios").remove([variante]);
         if (variante === base) principal = true;
@@ -1304,9 +1311,8 @@ async function handle(req: Request): Promise<Response> {
     const principal = firmados[0], beat = firmados[1];
     return json({
       ok: true, lote,
-      path: principal.path, url: principal.url, urlRespaldo: principal.urlRespaldo,
+      path: principal.path, url: principal.url,
       pathBeat: beat?.path ?? null, urlBeat: beat?.url ?? null,
-      urlBeatRespaldo: beat?.urlRespaldo ?? null,
     });
   }
 
@@ -1351,7 +1357,11 @@ async function handle(req: Request): Promise<Response> {
         }
       }
       for (const [path, dueno] of duenos) {
-        if (uid && (await blocked(dueno, uid))) continue;
+        if (uid) {
+          const bloq = await bloqueadoEstado(dueno, uid);
+          if (bloq === "error") { falloDb = true; continue; }
+          if (bloq === "si") continue;
+        }
         permitidas.add(path);
       }
     }
@@ -1811,8 +1821,8 @@ async function handle(req: Request): Promise<Response> {
       .eq("logica", logica).eq("estado", "activa").maybeSingle();
     if (error) return json({ error: "db" }, 502);
     if (!fila) return json({ ok: true, mainOk: true, playOk: true, rowsOk: true });
-    const mainOk = await r2Delete(fila.key);
-    const playOk = await r2Delete(fila.key + ".play.mp3");
+    const mainOk = await r2DeleteBatch([fila.key, fila.key + ".play.mp3"]);
+    const playOk = mainOk;
     const confirmed: string[] = [];
     if (mainOk) confirmed.push(fila.key);
     if (playOk) confirmed.push(fila.key + ".play.mp3");
@@ -1845,8 +1855,8 @@ async function handle(req: Request): Promise<Response> {
       if (usoDel === "error_db") return json({ error: "db" }, 502);
       if (usoDel === "en_uso") return json({ error: "in_use" }, 409);
     }
-    const mainOk = await r2Delete(`${area}/${base}`);
-    const playOk = await r2Delete(`${area}/${base}.play.mp3`);
+    const mainOk = await r2DeleteBatch([`${area}/${base}`, `${area}/${base}.play.mp3`]);
+    const playOk = mainOk;
     const confirmed: string[] = [];
     if (mainOk) confirmed.push(`${area}/${base}`);
     if (playOk) confirmed.push(`${area}/${base}.play.mp3`);
@@ -1882,7 +1892,9 @@ async function handle(req: Request): Promise<Response> {
   if (action === "sign-get") {
     const uso = String(body.uso ?? "escuchar");
     if (uso !== "escuchar" && uso !== "descargar") return json({ error: "bad_uso" }, 400);
-    if (!(await canRead(uid || null, area, path))) return json({ error: "forbidden" }, 403);
+    const permiso = await puedeLeer(uid || null, area, path);
+    if (permiso === "error") return json({ error: "db" }, 502);
+    if (permiso !== "si") return json({ error: "forbidden" }, 403);
     if (uso === "descargar" && area === "library" && path.split("/")[1]?.startsWith("pc-")) {
       const { data, error } = await admin.rpc("pc_puede_descargar_uid", { p_uid: uid, p_path: path });
       if (error || data !== true) return json({ error: "forbidden" }, 403);

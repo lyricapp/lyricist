@@ -1,7 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!;
-const admin = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const YT_KEY = Deno.env.get("YOUTUBE_API_KEY") ?? "";
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -56,7 +55,7 @@ Deno.serve(async (req) => {
   if (typeof song !== "string" || !song || song.length > 40 || !Array.isArray(urls) || urls.length > 12 ||
     urls.some((x: unknown) => typeof x !== "string" || x.length > 400)) return json({ error: "bad_request" }, 400);
 
-  const pre = await admin.rpc("fechas_preparar", { p_user: u.id, p_song: song, p_urls: urls });
+  const pre = await user.rpc("fechas_preparar_mio", { p_song: song, p_urls: urls });
   if (pre.error) {
     const m = pre.error.message;
     return m.includes("demasiados_intentos") ? json({ error: "demasiados_intentos" }, 429)
@@ -65,7 +64,7 @@ Deno.serve(async (req) => {
   const r = await Promise.allSettled((pre.data ?? []).map(async (p: { plataforma: string; clave: string }) => {
     const f = await fecha(p.plataforma, p.clave);
     if (!f) return;
-    const { error } = await admin.rpc("fechas_guardar", { p_user: u.id, p_song: song, p_plataforma: p.plataforma,
+    const { error } = await user.rpc("fechas_guardar_mio", { p_song: song, p_plataforma: p.plataforma,
       p_clave: p.clave, p_publicada: f.publicada, p_solo_dia: f.solo_dia });
     if (error) throw new Error("guardar");
   }));
