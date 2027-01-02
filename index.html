@@ -3052,7 +3052,7 @@ function engWarm(v){clearTimeout(warm);warm=0;if(v&&playing&&!stud&&!document.hi
 const audSes=v=>{if(window.LLON)v="play-and-record";if(navigator.audioSession)try{navigator.audioSession.type=v}catch(e){}};
 function ensureCtx(){
   if(ctx)return;ctx=new(window.AudioContext||window.webkitAudioContext)();
-  [lo,mi,hi]=eqNodes(ctx);lo.connect(mi);mi.connect(hi);bgn=ctx.createGain();hi.connect(bgn);vgn=ctx.createGain();bgn.connect(vgn);const tg=ctx.createGain();vgn.connect(tg);tg.connect(ctx.destination);if(ctx.audioWorklet)ctx.audioWorklet.addModule("./techo.js").then(()=>{if(!ctx)return;const w=new AudioWorkletNode(ctx,"lyr-techo",{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2]});tg.disconnect();vgn.connect(w);w.connect(ctx.destination)}).catch(()=>{tg.gain.value=.63});else tg.gain.value=.63;volOut();
+  [lo,mi,hi]=eqNodes(ctx);lo.connect(mi);mi.connect(hi);bgn=ctx.createGain();hi.connect(bgn);vgn=ctx.createGain();bgn.connect(vgn);const tg=ctx.createGain();vgn.connect(tg);tg.connect(ctx.destination);if(ctx.audioWorklet)ctx.audioWorklet.addModule("./techo.js").then(()=>{if(!ctx)return;const w=new AudioWorkletNode(ctx,"lyr-techo",{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2]});tg.disconnect();vgn.connect(w);w.connect(ctx.destination)}).catch(()=>{tg.gain.value=.8});else tg.gain.value=.8;volOut();
 }
 const eqNodes=c=>{const a=c.createBiquadFilter(),b=c.createBiquadFilter(),d=c.createBiquadFilter();a.type="lowshelf";a.frequency.value=200;b.type="peaking";b.frequency.value=1000;b.Q.value=1;d.type="highshelf";d.frequency.value=4000;[a,b,d].forEach((n,i)=>n.gain.value=S.eq[i]);return[a,b,d]};
 const applyEq=()=>{if(ctx)[lo,mi,hi].forEach((n,i)=>n.gain.value=S.eq[i]);trLive()};
@@ -5592,7 +5592,7 @@ function instShow(force){
 }
 const vnum=v=>(String(v).match(/\d+/g)||[]).map(Number);
 const vgt=(a,b)=>{const x=vnum(a),y=vnum(b);for(let i=0;i<4;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
-let ETAG0=null,VCT=0;const BUILD=602;let updPend=0,updTimer=0;
+let ETAG0=null,VCT=0;const BUILD=603;let updPend=0,updTimer=0;
 function updSeguro(){try{const ae=document.activeElement;return !playing&&!(typeof TK!=="undefined"&&(TK.rec||TK.cd))&&!window.LLON&&!(ae&&(ae.id==="ta"||/^(INPUT|TEXTAREA)$/.test(ae.tagName)||ae.isContentEditable))}catch(e){return false}}
 function updAplica(){if(!updPend)return;if(!updSeguro()){clearTimeout(updTimer);updTimer=setTimeout(updAplica,15000);return}
  try{const k="lyr-upd-"+updPend,v=Math.max(+(sessionStorage.getItem(k)||0),+(localStorage.getItem(k)||0)),u=+(localStorage.getItem("lyr-upd-ult")||0);if(Date.now()-v<600000||Date.now()-u<600000)return;sessionStorage.setItem(k,Date.now());localStorage.setItem(k,Date.now());localStorage.setItem("lyr-upd-ult",Date.now())}catch(e){return}

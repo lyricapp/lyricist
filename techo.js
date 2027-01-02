@@ -1,6 +1,6 @@
 "use strict";
 class Techo extends AudioWorkletProcessor{
- constructor(){super();this.n=Math.max(16,Math.round(sampleRate*.0015));this.buf=[new Float32Array(this.n),new Float32Array(this.n)];this.need=new Float32Array(this.n).fill(1);this.i=0;this.g=1;this.ceil=.84;this.rel=1-Math.exp(-1/(.09*sampleRate))}
+ constructor(){super();this.n=Math.max(16,Math.round(sampleRate*.0015));this.buf=[new Float32Array(this.n),new Float32Array(this.n)];this.need=new Float32Array(this.n).fill(1);this.i=0;this.g=1;this.ceil=.87;this.rel=1-Math.exp(-1/(.09*sampleRate))}
  process(inp,out){const I=inp[0],O=out[0];if(!I||!I.length||!O||!O.length)return true;const L=I[0],R=I.length>1?I[1]:I[0],oL=O[0],oR=O.length>1?O[1]:null;
   for(let k=0;k<L.length;k++){const a=this.buf[0][this.i],b=this.buf[1][this.i],x0=this.buf[0][(this.i+this.n-1)%this.n],y0=this.buf[1][(this.i+this.n-1)%this.n];this.buf[0][this.i]=L[k];this.buf[1][this.i]=R[k];
    let pk=Math.max(Math.abs(L[k]),Math.abs(R[k]));
