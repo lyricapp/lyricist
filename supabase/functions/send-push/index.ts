@@ -116,11 +116,13 @@ function linkFor(kind: string, refId: string | null, handle: string | null): str
   }
 }
 
-async function exists(table: string, filters: Record<string, string>): Promise<boolean> {
-  let q = admin.from(table).select("*", { count: "exact", head: true });
+async function exists(table: string, filters: Record<string, string>): Promise<boolean | null> {
+  const cols = Object.keys(filters);
+  let q = admin.from(table).select(cols[0], { count: "exact", head: true });
   for (const [k, v] of Object.entries(filters)) q = q.eq(k, v);
   const { count, error } = await q;
-  return !error && (count ?? 0) > 0;
+  if (error || count === null) return null;
+  return count > 0;
 }
 
 async function row(table: string, cols: string, filters: Record<string, string>) {
@@ -225,7 +227,7 @@ async function verify(kind: string, sender: string, to: string | null, refId: st
     case "ev_invite_cancel": {
       if (!to || !refId) return null;
       if (sender !== "3bc4c63b-08a4-4867-b89d-1e4f5282556e") return null;
-      if (await exists("evento_gestores", { evento_id: refId, user_id: to })) return null;
+      if (await exists("evento_gestores", { evento_id: refId, user_id: to }) !== false) return null;
       const e = await row("eventos", "titulo", { id: refId });
       return e ? "" : null;
     }
@@ -269,7 +271,7 @@ async function estrena(sender: string): Promise<Response> {
   for (const n of ns ?? []) {
     const cod = String(n.ref ?? "").split(" · ").pop() ?? "";
     const tx = Object.hasOwn(IDI, cod) ? IDI[cod] : null;
-    if (!tx || await exists("push_sends", { recipient: n.user_id, kind: "idioma_si", ref_id: n.id })) continue;
+    if (!tx || await exists("push_sends", { recipient: n.user_id, kind: "idioma_si", ref_id: n.id }) !== false) continue;
     const { data: subs } = await admin.from("push_subscriptions").select("id, endpoint, p256dh, auth").eq("user_id", n.user_id);
     if (!subs?.length) continue;
     const { error: ya } = await admin.from("push_sends").insert({ sender, recipient: n.user_id, kind: "idioma_si", ref_id: n.id });
@@ -363,9 +365,10 @@ Deno.serve(async (req) => {
     : recipients.map((id) => ({ to: id, kind, ref: refId, title: title ?? "" }));
 
   const hourAgo = new Date(Date.now() - 3600_000).toISOString();
-  const { count: recent } = await admin.from("push_sends")
-    .select("*", { count: "exact", head: true }).eq("sender", sender).gte("created_at", hourAgo);
-  if ((recent ?? 0) >= (colab ? 200 : 60)) return json({ error: "rate" }, 429);
+  const { count: recent, error: recentErr } = await admin.from("push_sends")
+    .select("id", { count: "exact", head: true }).eq("sender", sender).gte("created_at", hourAgo);
+  if (recentErr || recent === null) return json({ error: "db" }, 500);
+  if (recent >= (colab ? 200 : 60)) return json({ error: "rate" }, 429);
 
   const { data: sp } = await admin.from("profiles").select("name,handle").eq("user_id", sender).maybeSingle();
   const { data: langs } = await admin.from("user_data").select("user_id,lang:data->lang,no:data->pushNo").in("user_id", recipients);
@@ -384,17 +387,17 @@ Deno.serve(async (req) => {
   for (const { to: rcpt, kind, ref: refId, title } of jobs) {
     const group = groupOf(kind);
     if (group && offOf.get(rcpt)?.includes(group)) continue;
-    let dq = admin.from("push_sends").select("*", { count: "exact", head: true })
+    let dq = admin.from("push_sends").select("id", { count: "exact", head: true })
       .eq("sender", sender).eq("recipient", rcpt).eq("kind", kind).gte("created_at", fiveMinAgo);
     dq = refId ? dq.eq("ref_id", refId) : dq.is("ref_id", null);
-    const { count: dup } = await dq;
-    if ((dup ?? 0) > 0) continue;
+    const { count: dup, error: dupErr } = await dq;
+    if (dupErr || dup === null || dup > 0) continue;
     if (DAY_ARTIST.includes(kind) || DAY_KIND.has(kind)) {
-      let yq = admin.from("push_sends").select("*", { count: "exact", head: true })
+      let yq = admin.from("push_sends").select("id", { count: "exact", head: true })
         .eq("recipient", rcpt).gte("created_at", dayAgo);
       yq = DAY_KIND.has(kind) ? yq.eq("kind", kind) : yq.eq("sender", sender).in("kind", DAY_ARTIST);
-      const { count: today } = await yq;
-      if ((today ?? 0) > 0) continue;
+      const { count: today, error: todayErr } = await yq;
+      if (todayErr || today === null || today > 0) continue;
     }
 
     const { data: subs } = await admin.from("push_subscriptions")
