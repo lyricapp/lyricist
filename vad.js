@@ -7,7 +7,9 @@ const BASE = "https://cdn.jsdelivr.net/npm/@ricky0123/vad-web@0.0.31/dist/";
 const WASM = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/";
 const cache = new WeakMap();
 let motor = null;
+let motorP = null;
 let roto = false;
+let cola = Promise.resolve();
 function cargaScript(src) {
   return new Promise((res, rej) => {
     const s = document.createElement("script");
@@ -18,10 +20,11 @@ function cargaScript(src) {
     document.head.appendChild(s);
   });
 }
-async function creaMotor() {
-  if (motor) return motor;
-  if (roto || typeof document === "undefined") return null;
-  try {
+function creaMotor() {
+  if (motor) return Promise.resolve(motor);
+  if (motorP) return motorP;
+  if (roto || typeof document === "undefined") return Promise.resolve(null);
+  motorP = (async () => { try {
     if (!raiz.ort) await cargaScript(ORT);
     if (!raiz.vad) await cargaScript(BUNDLE);
     motor = await raiz.vad.NonRealTimeVAD.new({
@@ -39,7 +42,8 @@ async function creaMotor() {
     roto = true;
     motor = null;
     return null;
-  }
+  } finally { motorP = null; } })();
+  return motorP;
 }
 function mono(buf) {
   const n = buf.numberOfChannels || 1;
@@ -65,7 +69,7 @@ function limpia(segmentos, dur) {
 async function vadPrepara(buf) {
   if (!buf || !buf.getChannelData) return null;
   if (cache.has(buf)) return cache.get(buf);
-  const promesa = (async () => {
+  const promesa = cola.then(async () => {
     const m = await creaMotor();
     if (!m) return null;
     try {
@@ -83,9 +87,11 @@ async function vadPrepara(buf) {
     } catch (e) {
       roto = true;
       motor = null;
+      motorP = null;
       return null;
     }
-  })();
+  });
+  cola = promesa.catch(() => null);
   cache.set(buf, promesa);
   const r = await promesa;
   cache.set(buf, r);
