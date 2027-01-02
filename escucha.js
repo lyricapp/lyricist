@@ -132,7 +132,8 @@ const soyInvitante=s=>!!s&&!!s._pc&&typeof UID!=="undefined"&&!!UID&&(s._pc.owne
 const viva=s=>!!s&&!!s._pc&&(s._pc.status==="active"||s._pc.status==="pending");
 const dentro=s=>viva(s)&&typeof UID!=="undefined"&&!!UID&&(soyInvitante(s)||(s._pc.gente||[]).some(m=>m.uid===UID&&m.estado==="active"));
 const puedeVer=s=>{if(!dentro(s))return false;if(pro()||(typeof pcEsc==="function"&&pcEsc(s)))return true;const yo=(s._pc.gente||[]).find(m=>m.uid===UID);return !!(yo&&yo.per==="lee"&&yo.estado==="active"&&yo.acuerdo&&yo.escucha===true)};
-const estados=new Map(),pidiendo=new Set();
+const estados=new Map(),pidiendo=new Set(),preCache=new Map(),preEnCurso=new Map(),prePorColab=new Map();
+let preBytes=0,preTm=0,preUltimoToque=0,preCorriendo=false,preFirmaVista="",preVistaPendiente="";
 const claseOnda=id=>{const e=estados.get(id);return e&&e.hay?(e.puedo||(e.miembros||[]).some(m=>m.escucha)?" on":" lista"):""};
 const aceptado=(s,m)=>{const g=(s._pc.gente||[]).find(q=>q.uid===m.user_id)||{};return (m.estado||g.estado)!=="pending"&&m.user_id!==UID};
 const gestiona=e=>!!(e&&e.invitante&&(!e.hay||e.mia||e.dueno));
@@ -173,7 +174,7 @@ async function pideEstado(id){const e=estados.get(id);if(pidiendo.has(id)||(e&&D
 const genteBarra=s=>{if(typeof UID==="undefined")return"";const vistos=new Set(),otros=(s._pc.gente||[]).filter(m=>m.uid!==UID&&(m.estado==="pending"||m.estado==="active")&&!vistos.has(m.uid)&&vistos.add(m.uid));if(!otros.length)return"";const ver=otros.slice(0,4);return `<span class="emgente" aria-label="${esc(otros.map(m=>nombre(s,m.uid)).join(", "))}">${ver.map(m=>{const p=m.p||{},pen=m.estado==="pending",nm=nombre(s,m.uid),ini=(nm.replace(/^@/,"").trim()[0]||"?").toUpperCase(),col=window.pcColor?pcColor(s,m.letra):"#b3bac2",foto=typeof pcOkPh==="function"&&pcOkPh(p.photo)?p.photo:"";return `<i class="pcgp${pen?" pen":""}" title="${esc(nm)}${pen?" · "+esc(x("pn")):""}" style="--q:${col}">${foto&&typeof avIn==="function"?avIn(foto,p.name||p.handle,ic("user")):`<span class="avin" aria-hidden="true">${esc(ini)}</span>`}</i>`}).join("")}${otros.length>4?`<i class="emmas">+${otros.length-4}</i>`:""}</span>`};
 const normT=t=>String(t||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 let pcEspera=null,ultimaCancion="",ultimaCarga=0,ultimoUID=null,pcReintentoTm=0,pcPollTm=0;
-function revisaCuenta(){const u=typeof UID!=="undefined"&&UID?String(UID):"";if(ultimoUID===null){ultimoUID=u;return}if(u!==ultimoUID){ultimoUID=u;estados.clear();ultimaCancion="";ultimaCarga=0;try{document.querySelectorAll(".emonda").forEach(b=>b.remove());cierraMenu();cierra();cierraGuia()}catch(_){}}}
+function revisaCuenta(){const u=typeof UID!=="undefined"&&UID?String(UID):"";if(ultimoUID===null){ultimoUID=u;return}if(u!==ultimoUID){ultimoUID=u;estados.clear();preCache.clear();preEnCurso.clear();prePorColab.clear();preBytes=0;ultimaCancion="";ultimaCarga=0;try{document.querySelectorAll(".emonda").forEach(b=>b.remove());cierraMenu();cierra();cierraGuia()}catch(_){}}}
 function esperaPC(){
  if(typeof PC==="undefined"||!PC.load)return;
  const p=PC._p||(!PC.loaded&&!(PC.mal&&Date.now()-PC.mal<1e4)?PC.load():null);
@@ -525,7 +526,25 @@ async function borraMezcla(paths){
  if(window.r2Beat&&r2Beat.remove)for(const q of lista){try{await r2Beat.remove("library",q)}catch(_){}}
  try{await pcCli().storage.from("audios").remove(lista)}catch(_){}
 }
-async function blobMezcla(s,conjunto,desde,hasta){
+const preGama=()=>{try{const n=navigator.hardwareConcurrency||4,m=navigator.deviceMemory||0,ahorro=!!(navigator.connection&&navigator.connection.saveData);if(ahorro||n<=2||(m&&m<=2))return"baja";if(n>=6||m>=4)return"alta";return"media"}catch(_){return"media"}};
+const preTope=()=>preGama()==="alta"?50331648:preGama()==="media"?25165824:12582912;
+const preHash=t=>{let h1=2166136261,h2=5381;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h1=Math.imul(h1^c,16777619);h2=(Math.imul(h2,33)^c)|0}return t.length+"-"+(h1>>>0).toString(36)+"-"+(h2>>>0).toString(36)};
+const preFirma=(fuente,beat,conjunto)=>{try{const lib=typeof S!=="undefined"?(S.lib||[]).find(l=>l&&String(l.id)===String(beat)):null;const mix=typeof window.mixDe==="function"?window.mixDe():null;return preHash(JSON.stringify([fuente.id,beat,conjunto?1:0,fuente.title||"",typeof S!=="undefined"&&S.artist?S.artist.name||"":"",fuente.beats||[],fuente.mesa||null,fuente.takes||[],lib?[lib.id,lib.size,lib.dur,lib.bpm,lib.key,lib.created]:null,mix,typeof curId!=="undefined"?curId:"",window.MESA&&window.MESA.cru?1:0,pro()?1:0]))}catch(_){return""}};
+const preFirmaVistaDe=o=>{try{if(!o)return"";const mix=typeof window.mixDe==="function"?window.mixDe():null;return preHash(JSON.stringify([o.id,o.title||"",o.beats||[],o.mesa||null,o.takes||[],mix,typeof curId!=="undefined"?curId:"",window.MESA&&window.MESA.cru?1:0]))}catch(_){return""}};
+function preGuarda(clave,blob){
+ if(!clave||!blob)return;
+ const viejo=preCache.get(clave);if(viejo){preBytes-=viejo.blob.size;preCache.delete(clave)}
+ preCache.set(clave,{blob,t:Date.now()});preBytes+=blob.size;
+ const tope=preTope();
+ while(preBytes>tope&&preCache.size>1){const k=preCache.keys().next().value;if(k===clave)break;preBytes-=preCache.get(k).blob.size;preCache.delete(k)}
+}
+function preLee(clave){
+ const e=clave&&preCache.get(clave);if(!e)return null;
+ preCache.delete(clave);preCache.set(clave,e);return e.blob;
+}
+const preOcupado=()=>document.hidden||ocupado||!!prog||(typeof playing!=="undefined"&&playing)||!!(au&&!au.paused)||!!(window.MESA&&(window.MESA.rec||window.MESA.carga))||!!(window.llamada&&llamada.k)||Date.now()-preUltimoToque<1500;
+async function blobMezcla(s,conjunto,desde,hasta,silencioso){
+ const habiaEnMezclador=hayEnMezclador;
  hayEnMezclador=false;
  const M=window.MESA;
  if(!M||typeof A==="undefined"||!A.mzexp)return null;
@@ -545,6 +564,20 @@ async function blobMezcla(s,conjunto,desde,hasta){
  if(typeof aget==="function")for(const b of candidatos){if(b===curId&&typeof buf!=="undefined"&&buf){beat=b;break}try{if(await aget(b)){beat=b;break}}catch(_){}}
  if(fuente===actual&&!tiene(fuente,beat)&&window.mesaHoja){try{mesaHoja()}catch(_){}}
  hayEnMezclador=tiene(fuente,beat);
+ const clavePre=hayEnMezclador?preFirma(fuente,beat,conjunto):"";
+ if(clavePre){
+  const listo=preLee(clavePre);
+  if(listo){if(!silencioso)ponProg(s.id,hasta,"gz");return listo}
+  const enCurso=preEnCurso.get(clavePre);
+  if(enCurso){const b=await enCurso.catch(()=>null);if(b){if(!silencioso)ponProg(s.id,hasta,"gz");return b}}
+ }
+ if(!clavePre)return renderMezcla(s,conjunto,desde,hasta,silencioso,fuente,beat,clavePre,habiaEnMezclador);
+ const pr=renderMezcla(s,conjunto,desde,hasta,silencioso,fuente,beat,clavePre,habiaEnMezclador);
+ preEnCurso.set(clavePre,pr);
+ try{return await pr}finally{if(preEnCurso.get(clavePre)===pr)preEnCurso.delete(clavePre)}
+}
+async function renderMezcla(s,conjunto,desde,hasta,silencioso,fuente,beat,clavePre,habiaEnMezclador){
+ const M=window.MESA;
  const previo={on:M.on,sid:M.sid,bid:M.bid};
  const cambiar=!(previo.on&&String(previo.sid)===String(fuente.id)&&String(previo.bid)===String(beat));
  if(cambiar){M.on=true;M.sid=fuente.id;M.bid=beat}
@@ -553,22 +586,55 @@ async function blobMezcla(s,conjunto,desde,hasta){
  try{
   if(M.ex&&M.ex.ph==="ok"&&!lista())M.ex={ph:"",b:null};
   for(let intento=0;intento<2;intento++){
-   if(lista()){M._escSid=fuente.id;ponProg(s.id,hasta,"gz");return M.ex.b}
+   if(lista()){M._escSid=fuente.id;preGuarda(clavePre,M.ex.b);if(!silencioso)ponProg(s.id,hasta,"gz");return M.ex.b}
    if(!(M.ex&&M.ex.ph)){M._escSid=fuente.id;A.mzexp()}
-   ponProg(s.id,Math.min(hasta,desde+Math.round((M.ex&&M.ex.pct||0)*(hasta-desde)/100)),"pr");
+   if(!silencioso)ponProg(s.id,Math.min(hasta,desde+Math.round((M.ex&&M.ex.pct||0)*(hasta-desde)/100)),"pr");
    const t0=Date.now();
    while(Date.now()-t0<240000){await new Promise(r=>setTimeout(r,150));
-    if(lista()){M._escSid=fuente.id;ponProg(s.id,hasta,"gz");return M.ex.b}
-    ponProg(s.id,Math.min(hasta,desde+Math.round((M.ex&&M.ex.pct||0)*(hasta-desde)/100)),"pr");
+    if(lista()){M._escSid=fuente.id;preGuarda(clavePre,M.ex.b);if(!silencioso)ponProg(s.id,hasta,"gz");return M.ex.b}
+    if(!silencioso)ponProg(s.id,Math.min(hasta,desde+Math.round((M.ex&&M.ex.pct||0)*(hasta-desde)/100)),"pr");
     if(!M.ex||!M.ex.ph)break}
    if(M.ex&&M.ex.ph==="mix")return null;
   }
   return null;
  }finally{
+  if(silencioso)hayEnMezclador=habiaEnMezclador;
   M._escPrep=false;M._escConjunto=false;
   if(cambiar){M.on=previo.on;M.sid=previo.sid;M.bid=previo.bid}
  }
 }
+function programaPre(s,forzar){
+ try{
+  if(!s||!viva(s)||!soyInvitante(s)||ocupado||prog)return;
+  const actual=typeof song==="function"?song():null;
+  const vista=preFirmaVistaDe(actual||s);
+  if(!forzar&&vista&&vista===preFirmaVista)return;
+  if(preGama()==="baja"&&!forzar)return;
+  if(preTm&&vista&&vista===preVistaPendiente)return;
+  preVistaPendiente=vista;
+  clearTimeout(preTm);
+  const espera=preGama()==="alta"?900:1800;
+  preTm=setTimeout(()=>correPre(s,vista),espera);
+ }catch(_){}
+}
+async function correPre(s,vista){
+ preTm=0;preVistaPendiente="";
+ if(preCorriendo)return;
+ if(preOcupado()){clearTimeout(preTm);preTm=setTimeout(()=>correPre(s,vista),2500);return}
+ const M=window.MESA;
+ if(!M||(M.ex&&M.ex.ph==="mix"))return;
+ preCorriendo=true;
+ try{
+  for(const conjunto of[true,false]){
+   if(preOcupado()||ocupado||prog)break;
+   const b=await blobMezcla(s,conjunto,0,0,true).catch(()=>null);
+   if(!b)break;
+   if(conjunto===false&&vista){preFirmaVista=vista;prePorColab.set(s.id,{vista,t:Date.now()})}
+  }
+ }catch(_){}finally{preCorriendo=false}
+}
+const preListoVista=s=>{try{const e=prePorColab.get(s.id);if(!e)return false;const actual=typeof song==="function"?song():null;return e.vista===preFirmaVistaDe(actual||s)}catch(_){return false}};
+["pointerdown","keydown","touchstart","wheel"].forEach(n=>addEventListener(n,()=>{preUltimoToque=Date.now()},{passive:true,capture:true}));
 async function subePut(item,blob,pinta){
  const fallo=code=>Object.assign(new Error("subida"),{code});
  const xhrPut=(destino,condicional)=>new Promise((ok,no)=>{
@@ -676,7 +742,7 @@ async function proponeSube(s,e,blob,blobBeat,nombre,origen){
 }
 async function proponeMezcla(s,e){
  if(ocupado)return;
- ponProg(s.id,0,"pr");
+ ponProg(s.id,preListoVista(s)?68:0,preListoVista(s)?"gz":"pr");
  try{
   let blob=await blobMezcla(s,false,0,34);
   const blobBeat=await blobMezcla(s,true,34,68);
@@ -693,7 +759,7 @@ async function proponeFichero(s,e,f){
 }
 async function activaMezcla(s,b,actualizar){
  if(ocupado)return;ocupado=true;ocupadoDesde=Date.now();if(b){b.disabled=true;b.setAttribute("aria-busy","true")}
- ponProg(s.id,0,"pr");
+ ponProg(s.id,preListoVista(s)?68:0,preListoVista(s)?"gz":"pr");
  const fotoPrevia=actualizar?((estado&&estado.miembros)||[]).map(m=>({user_id:m.user_id,escucha:m.escucha,estado:m.estado})):[];
  try{
   let blob=await blobMezcla(s,false,0,34);
@@ -858,6 +924,7 @@ async function abre(id,destino,seg,propId){
  const s=PC.get(id);if(!puedeVer(s))return;
  if(!ocupado&&!(prog&&prog.carga))prog=null;
  abierto=id;comAbierto=false;
+ programaPre(s,true);
  try{await trae(s);await traeProps(s);if(abierto!==id)return;
   if(propId&&props.some(q=>q.id===propId))fuenteSel={tipo:"prop",id:propId};
   else if(props.length&&!(estado&&estado.puedo)&&!(fuenteSel&&fuenteSel.tipo==="prop"))fuenteSel={tipo:"prop",id:props[0].id};
@@ -1028,6 +1095,7 @@ function pintaBarra(refrescada){
   if(s._pc&&typeof PC!=="undefined"&&PC.loaded&&!PC.get(s.id)){if(puesta)puesta.remove();try{cierraMenu();cierraGuia()}catch(_){}return}
   const c=s._pc?s:colabDeOriginal(s,true);
   if(!c||!viva(c)){if(puesta)puesta.remove();try{cierraMenu();cierraGuia()}catch(_){}return}
+  programaPre(c,false);
   if(!puesta){
    if(typeof window.pcBar!=="function")return;
    const tmp=document.createElement("div");tmp.innerHTML=window.pcBar(c);
