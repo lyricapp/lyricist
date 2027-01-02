@@ -28,7 +28,8 @@ Deno.serve(async (req) => {
     global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
   });
   const { data: dentro, error } = await user.rpc("llamada_estoy");
-  if (error || dentro !== true) return json({ error: "fuera" }, 403);
+  if (error) return json({ error: "db" }, 502);
+  if (dentro !== true) return json({ error: "fuera" }, 403);
 
   const id = Deno.env.get("TURN_KEY_ID"), token = Deno.env.get("TURN_KEY_TOKEN");
   if (!id || !token) {

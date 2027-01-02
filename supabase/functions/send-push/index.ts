@@ -116,12 +116,14 @@ function linkFor(kind: string, refId: string | null, handle: string | null): str
   }
 }
 
-async function exists(table: string, filters: Record<string, string>): Promise<boolean | null> {
+class DbError extends Error {}
+
+async function exists(table: string, filters: Record<string, string>): Promise<boolean> {
   const cols = Object.keys(filters);
   let q = admin.from(table).select(cols[0], { count: "exact", head: true });
   for (const [k, v] of Object.entries(filters)) q = q.eq(k, v);
   const { count, error } = await q;
-  if (error || count === null) return null;
+  if (error || count === null) throw new DbError(table);
   return count > 0;
 }
 
@@ -129,7 +131,85 @@ async function row(table: string, cols: string, filters: Record<string, string>)
   let q = admin.from(table).select(cols);
   for (const [k, v] of Object.entries(filters)) q = q.eq(k, v);
   const { data, error } = await q.maybeSingle();
-  return error ? null : data;
+  if (error) throw new DbError(table);
+  return data;
+}
+
+function trozos<T>(lista: T[], n: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < lista.length; i += n) out.push(lista.slice(i, i + n));
+  return out;
+}
+
+async function enParalelo<T>(
+  lista: T[], limite: number, fn: (x: T) => Promise<void>,
+): Promise<void> {
+  let i = 0;
+  await Promise.all(Array.from(
+    { length: Math.min(limite, lista.length) },
+    async () => {
+      while (i < lista.length) await fn(lista[i++]);
+    },
+  ));
+}
+
+type Sub = { id: string; user_id: string; endpoint: string; p256dh: string; auth: string };
+
+async function subsDe(usuarios: string[]): Promise<Map<string, Sub[]>> {
+  const mapa = new Map<string, Sub[]>();
+  for (const grupo of trozos([...new Set(usuarios)], 100)) {
+    const { data, error } = await admin.from("push_subscriptions")
+      .select("id, user_id, endpoint, p256dh, auth").in("user_id", grupo);
+    if (error) throw new DbError("push_subscriptions");
+    for (const sub of (data ?? []) as Sub[]) {
+      const lista = mapa.get(sub.user_id) ?? [];
+      lista.push(sub);
+      mapa.set(sub.user_id, lista);
+    }
+  }
+  return mapa;
+}
+
+async function insertSends(
+  filas: { sender: string; recipient: string; kind: string; ref_id: string | null }[],
+): Promise<boolean[]> {
+  const ok = filas.map(() => true);
+  for (let i = 0; i < filas.length; i += 100) {
+    const grupo = filas.slice(i, i + 100);
+    const { error } = await admin.from("push_sends").insert(grupo);
+    if (!error) continue;
+    for (let j = 0; j < grupo.length; j++) {
+      const { error: e2 } = await admin.from("push_sends").insert(grupo[j]);
+      ok[i + j] = !e2;
+    }
+  }
+  return ok;
+}
+
+async function enviaLote(
+  tareas: { sub: Sub; payload: string; opciones: Record<string, unknown> }[],
+): Promise<number> {
+  let sent = 0;
+  const muertas: string[] = [];
+  await enParalelo(tareas, 15, async (t) => {
+    if (!PUSH_ENDPOINT.test(t.sub.endpoint)) return;
+    try {
+      await webpush.sendNotification(
+        { endpoint: t.sub.endpoint, keys: { p256dh: t.sub.p256dh, auth: t.sub.auth } },
+        t.payload,
+        t.opciones,
+      );
+      sent++;
+    } catch (e) {
+      const status = (e as { statusCode?: number }).statusCode;
+      if (status === 404 || status === 410) muertas.push(t.sub.id);
+      else console.error("aviso rechazado", new URL(t.sub.endpoint).host, motivo(e));
+    }
+  });
+  for (const grupo of trozos(muertas, 100)) {
+    await admin.from("push_subscriptions").delete().in("id", grupo);
+  }
+  return sent;
 }
 
 async function verify(kind: string, sender: string, to: string | null, refId: string | null): Promise<string | null> {
@@ -195,7 +275,8 @@ async function verify(kind: string, sender: string, to: string | null, refId: st
     }
     case "dedic": {
       if (!to || !refId) return null;
-      const { data: prof } = await admin.from("profiles").select("handle").eq("user_id", to).maybeSingle();
+      const { data: prof, error: profErr } = await admin.from("profiles").select("handle").eq("user_id", to).maybeSingle();
+      if (profErr) throw new DbError("profiles");
       if (!prof?.handle) return null;
       const s = await row("public_songs", "title", { user_id: sender, song_id: refId, dedicated_to: prof.handle });
       return s ? clean(s.title, 80) : null;
@@ -227,7 +308,7 @@ async function verify(kind: string, sender: string, to: string | null, refId: st
     case "ev_invite_cancel": {
       if (!to || !refId) return null;
       if (sender !== "3bc4c63b-08a4-4867-b89d-1e4f5282556e") return null;
-      if (await exists("evento_gestores", { evento_id: refId, user_id: to }) !== false) return null;
+      if (await exists("evento_gestores", { evento_id: refId, user_id: to })) return null;
       const e = await row("eventos", "titulo", { id: refId });
       return e ? "" : null;
     }
@@ -267,32 +348,55 @@ async function estrena(sender: string): Promise<Response> {
   const { data: ns, error } = await admin.from("notices").select("id,user_id,ref")
     .eq("kind", "idioma_si").gte("created_at", since).order("created_at", { ascending: true }).limit(500);
   if (error) return json({ error: "db" }, 500);
-  let sent = 0, reached = 0;
-  for (const n of ns ?? []) {
+  const avisos = (ns ?? []).filter((n) => {
     const cod = String(n.ref ?? "").split(" · ").pop() ?? "";
-    const tx = Object.hasOwn(IDI, cod) ? IDI[cod] : null;
-    if (!tx || await exists("push_sends", { recipient: n.user_id, kind: "idioma_si", ref_id: n.id }) !== false) continue;
-    const { data: subs } = await admin.from("push_subscriptions").select("id, endpoint, p256dh, auth").eq("user_id", n.user_id);
-    if (!subs?.length) continue;
-    const { error: ya } = await admin.from("push_sends").insert({ sender, recipient: n.user_id, kind: "idioma_si", ref_id: n.id });
-    if (ya) continue;
-    const { data: p } = await admin.from("profiles").select("name,handle").eq("user_id", n.user_id).maybeSingle();
+    return Object.hasOwn(IDI, cod);
+  });
+  if (!avisos.length) return json({ sent: 0, recipients: 0 });
+  const yaEnviados = new Set<string>();
+  for (const grupo of trozos(avisos.map((n) => n.id), 100)) {
+    const { data, error: e2 } = await admin.from("push_sends")
+      .select("ref_id").eq("kind", "idioma_si").in("ref_id", grupo);
+    if (e2) return json({ error: "db" }, 500);
+    for (const r of data ?? []) yaEnviados.add(String(r.ref_id));
+  }
+  const pendientes = avisos.filter((n) => !yaEnviados.has(String(n.id)));
+  let subs: Map<string, Sub[]>;
+  try {
+    subs = await subsDe(pendientes.map((n) => n.user_id));
+  } catch {
+    return json({ error: "db" }, 500);
+  }
+  const conSubs = pendientes.filter((n) => subs.get(n.user_id)?.length);
+  if (!conSubs.length) return json({ sent: 0, recipients: 0 });
+  const insertados = await insertSends(conSubs.map((n) => ({
+    sender, recipient: n.user_id, kind: "idioma_si", ref_id: n.id,
+  })));
+  const listos = conSubs.filter((_, i) => insertados[i]);
+  if (!listos.length) return json({ sent: 0, recipients: 0 });
+  const perfiles = new Map<string, { name: string; handle: string }>();
+  for (const grupo of trozos(listos.map((n) => n.user_id), 100)) {
+    const { data, error: e4 } = await admin.from("profiles")
+      .select("user_id,name,handle").in("user_id", grupo);
+    if (e4) return json({ error: "db" }, 500);
+    for (const p of data ?? []) perfiles.set(p.user_id, p);
+  }
+  const tareas: { sub: Sub; payload: string; opciones: Record<string, unknown> }[] = [];
+  for (const n of listos) {
+    const cod = String(n.ref ?? "").split(" · ").pop() ?? "";
+    const tx = IDI[cod];
+    const p = perfiles.get(n.user_id);
     const who = clean(p?.name, 40) || (p?.handle ? "@" + clean(p.handle, 30) : "");
     const payload = JSON.stringify({ title: who ? tx[0].replace("{n}", () => who) : tx[1], body: tx[2], url: "./#n=campana", tag: "idioma_si:" + cod });
-    reached++;
-    for (const s of subs) {
-      if (!PUSH_ENDPOINT.test(s.endpoint)) continue;
-      try {
-        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 259200, topic: ("idioma_si-" + cod).slice(0, 32).padEnd(32, "-") });
-        sent++;
-      } catch (e) {
-        const status = (e as { statusCode?: number }).statusCode;
-        if (status === 404 || status === 410) await admin.from("push_subscriptions").delete().eq("id", s.id);
-        else console.error("aviso rechazado", new URL(s.endpoint).host, motivo(e));
-      }
+    for (const sub of subs.get(n.user_id) ?? []) {
+      tareas.push({
+        sub, payload,
+        opciones: { TTL: 259200, topic: ("idioma_si-" + cod).slice(0, 32).padEnd(32, "-") },
+      });
     }
   }
-  return json({ sent, recipients: reached });
+  const sent = await enviaLote(tareas);
+  return json({ sent, recipients: listos.length });
 }
 
 Deno.serve(async (req) => {
@@ -336,7 +440,12 @@ Deno.serve(async (req) => {
       jobs.push({ to: n.user_id, kind: n.kind, ref: n.ref_id ? String(n.ref_id) : null, title: clean(n.ref, 80) });
     }
   } else {
-    title = await verify(kind, sender, to, refId);
+    try {
+      title = await verify(kind, sender, to, refId);
+    } catch (e) {
+      if (e instanceof DbError) return json({ error: "db" }, 500);
+      throw e;
+    }
     if (title === null) return json({ error: "unverified" }, 403);
   }
 
@@ -344,7 +453,8 @@ Deno.serve(async (req) => {
   if (colab) recipients = [...new Set(jobs.map((j) => j.to))];
   else if (to) recipients = [to];
   else {
-    const { data: fol } = await admin.from("follows").select("follower").eq("followee", sender).limit(500);
+    const { data: fol, error: folErr } = await admin.from("follows").select("follower").eq("followee", sender).limit(500);
+    if (folErr) return json({ error: "db" }, 500);
     recipients = (fol ?? []).map((f) => f.follower).filter((id) => id !== sender);
   }
   if (!recipients.length) return json({ sent: 0, recipients: 0 });
@@ -370,11 +480,18 @@ Deno.serve(async (req) => {
   if (recentErr || recent === null) return json({ error: "db" }, 500);
   if (recent >= (colab ? 200 : 60)) return json({ error: "rate" }, 429);
 
-  const { data: sp } = await admin.from("profiles").select("name,handle").eq("user_id", sender).maybeSingle();
-  const { data: langs } = await admin.from("user_data").select("user_id,lang:data->lang,no:data->pushNo").in("user_id", recipients);
+  const { data: sp, error: spErr } = await admin.from("profiles").select("name,handle").eq("user_id", sender).maybeSingle();
+  if (spErr) return json({ error: "db" }, 500);
+  const langs: { user_id: string; lang?: unknown; no?: unknown }[] = [];
+  for (const grupo of trozos(recipients, 100)) {
+    const { data, error: langErr } = await admin.from("user_data")
+      .select("user_id,lang:data->lang,no:data->pushNo").in("user_id", grupo);
+    if (langErr) return json({ error: "db" }, 500);
+    langs.push(...((data ?? []) as typeof langs));
+  }
   const langOf = new Map<string, number>();
   const offOf = new Map<string, string[]>();
-  for (const row of langs ?? []) {
+  for (const row of langs) {
     const l = Number((row as { lang?: unknown }).lang ?? 0);
     const no = (row as { no?: unknown }).no;
     if (Array.isArray(no)) offOf.set(row.user_id, no.map(String));
@@ -383,29 +500,52 @@ Deno.serve(async (req) => {
 
   const fiveMinAgo = new Date(Date.now() - 300_000).toISOString();
   const dayAgo = new Date(Date.now() - 86_400_000).toISOString();
-  let sent = 0, reached = 0;
-  for (const { to: rcpt, kind, ref: refId, title } of jobs) {
-    const group = groupOf(kind);
-    if (group && offOf.get(rcpt)?.includes(group)) continue;
-    let dq = admin.from("push_sends").select("id", { count: "exact", head: true })
-      .eq("sender", sender).eq("recipient", rcpt).eq("kind", kind).gte("created_at", fiveMinAgo);
-    dq = refId ? dq.eq("ref_id", refId) : dq.is("ref_id", null);
-    const { count: dup, error: dupErr } = await dq;
-    if (dupErr || dup === null || dup > 0) continue;
-    if (DAY_ARTIST.includes(kind) || DAY_KIND.has(kind)) {
-      let yq = admin.from("push_sends").select("id", { count: "exact", head: true })
-        .eq("recipient", rcpt).gte("created_at", dayAgo);
-      yq = DAY_KIND.has(kind) ? yq.eq("kind", kind) : yq.eq("sender", sender).in("kind", DAY_ARTIST);
-      const { count: today, error: todayErr } = await yq;
-      if (todayErr || today === null || today > 0) continue;
+  const dupSet = new Set<string>();
+  {
+    const { data, error: dupErr } = await admin.from("push_sends")
+      .select("recipient,kind,ref_id").eq("sender", sender)
+      .gte("created_at", fiveMinAgo).limit(1000);
+    if (dupErr) return json({ error: "db" }, 500);
+    for (const r of data ?? []) {
+      dupSet.add(`${r.recipient}|${r.kind}|${r.ref_id ?? ""}`);
     }
-
-    const { data: subs } = await admin.from("push_subscriptions")
-      .select("id, endpoint, p256dh, auth").eq("user_id", rcpt);
-    if (!subs?.length) continue;
-
-    await admin.from("push_sends").insert({ sender, recipient: rcpt, kind, ref_id: refId });
-
+  }
+  const diaSet = new Set<string>();
+  if (DAY_ARTIST.includes(kind)) {
+    const { data, error: diaErr } = await admin.from("push_sends")
+      .select("recipient").eq("sender", sender).in("kind", DAY_ARTIST)
+      .gte("created_at", dayAgo).limit(1000);
+    if (diaErr) return json({ error: "db" }, 500);
+    for (const r of data ?? []) diaSet.add(r.recipient);
+  } else if (DAY_KIND.has(kind)) {
+    for (const grupo of trozos(recipients, 100)) {
+      const { data, error: diaErr } = await admin.from("push_sends")
+        .select("recipient").eq("kind", kind).in("recipient", grupo)
+        .gte("created_at", dayAgo).limit(1000);
+      if (diaErr) return json({ error: "db" }, 500);
+      for (const r of data ?? []) diaSet.add(r.recipient);
+    }
+  }
+  let subs: Map<string, Sub[]>;
+  try {
+    subs = await subsDe(recipients);
+  } catch {
+    return json({ error: "db" }, 500);
+  }
+  const elegidos = jobs.filter((j) => {
+    const group = groupOf(j.kind);
+    if (group && offOf.get(j.to)?.includes(group)) return false;
+    if (dupSet.has(`${j.to}|${j.kind}|${j.ref ?? ""}`)) return false;
+    if ((DAY_ARTIST.includes(j.kind) || DAY_KIND.has(j.kind)) &&
+      diaSet.has(j.to)) return false;
+    return !!subs.get(j.to)?.length;
+  });
+  const insertados = await insertSends(elegidos.map((j) => ({
+    sender, recipient: j.to, kind: j.kind, ref_id: j.ref,
+  })));
+  const listos = elegidos.filter((_, i) => insertados[i]);
+  const tareas: { sub: Sub; payload: string; opciones: Record<string, unknown> }[] = [];
+  for (const { to: rcpt, kind, ref: refId, title } of listos) {
     const lang = langOf.get(rcpt) ?? 0;
     const who = clean(sp?.name, 60) || (sp?.handle ? "@" + clean(sp.handle, 59) : SOMEONE[lang]);
     const shownTitle = title || NO_TITLE[lang];
@@ -414,23 +554,18 @@ Deno.serve(async (req) => {
     const tag = (kind === "ev_invite_cancel" ? "ev_invite" : kind) + ":" + (refId ?? "");
     const llama = kind === "ll_call" || kind === "pc_call";
     const payload = JSON.stringify({ title: "Lyricist", body: text, url, tag, ...(llama ? { llama: 1 } : {}) });
-    reached++;
-    for (const s of subs) {
-      if (!PUSH_ENDPOINT.test(s.endpoint)) continue;
-      try {
-        await webpush.sendNotification(
-          { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-          payload,
-          { TTL: llama ? 45 : 86400, ...(llama ? { urgency: "high" as const } : {}), topic: tag.replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 32).padEnd(32, "-") },
-        );
-        sent++;
-      } catch (e) {
-        const status = (e as { statusCode?: number }).statusCode;
-        if (status === 404 || status === 410) {
-          await admin.from("push_subscriptions").delete().eq("id", s.id);
-        } else console.error("aviso rechazado", new URL(s.endpoint).host, motivo(e));
-      }
+    for (const sub of subs.get(rcpt) ?? []) {
+      tareas.push({
+        sub, payload,
+        opciones: {
+          TTL: llama ? 45 : 86400,
+          ...(llama ? { urgency: "high" as const } : {}),
+          topic: tag.replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 32).padEnd(32, "-"),
+        },
+      });
     }
   }
+  const sent = await enviaLote(tareas);
+  const reached = listos.length;
   return json({ sent, recipients: reached });
 });

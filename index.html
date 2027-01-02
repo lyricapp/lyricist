@@ -2599,7 +2599,7 @@ async function r2Call(body){
   return r.data;
 }
 const r2TipoBlob=(blob,def)=>((blob&&blob.type)||def||"audio/mpeg").split(";")[0];
-function r2PutXHR(url,urlRespaldo,blob,type,onprog){
+function r2PutXHR(url,blob,type,onprog){
   const intento=(destino,condicional)=>new Promise((ok,no)=>{
     if(typeof XMLHttpRequest!=="undefined"){
       const xhr=new XMLHttpRequest();
@@ -2623,11 +2623,7 @@ function r2PutXHR(url,urlRespaldo,blob,type,onprog){
       }).catch(e=>{if(tm)clearTimeout(tm);no(Object.assign(new Error("r2put"),{code:ctl&&ctl.signal.aborted?"putlimite":"putred"}))});
     }
   });
-  return intento(url,true).catch(e=>{
-    if(!urlRespaldo||String(e&&e.code||"")!=="putred")throw e;
-    if(onprog)onprog(0);
-    return intento(urlRespaldo,false);
-  });
+  return intento(url,true);
 }
 async function r2Lote(piezas,opts){
   opts=opts||{};
@@ -2647,7 +2643,7 @@ async function r2Lote(piezas,opts){
       const z=piezas[i],f=firmados[i];
       if(!d.activado){
         try{
-          await r2PutXHR(f.url,f.urlRespaldo,z.blob,r2TipoBlob(z.blob,z.def),
+          await r2PutXHR(f.url,z.blob,r2TipoBlob(z.blob,z.def),
             n=>{if(opts.progreso)opts.progreso(Math.min(1,(hechos+n)/total))});
         }catch(e){
           if(!z.opcional)throw e;
@@ -2693,9 +2689,25 @@ async function r2Put(area,path,blob,opts){
   const r=await r2Lote([r2PiezaDe(area,path,blob,opts)],opts);
   return r.path(0);
 }
+const r2UrlCache=new Map();
 async function r2GetUrl(area,path,preferPlay,uso){
-  const d=await r2Call({action:"sign-get",area,path,preferPlay:!!preferPlay,uso:uso||"escuchar"});
-  return d.url;
+  const clave=[typeof UID!=="undefined"?UID:"",area,path,preferPlay?1:0,uso||"escuchar"].join("|");
+  const guardada=r2UrlCache.get(clave);
+  if(guardada&&guardada.hasta>Date.now())return guardada.url;
+  if(guardada&&guardada.promesa)return guardada.promesa;
+  const promesa=(async()=>{
+    const d=await r2Call({action:"sign-get",area,path,preferPlay:!!preferPlay,uso:uso||"escuchar"});
+    const file=String(path||"").split("/")[1]||"";
+    const ttl=file.startsWith("pc-")?120000:file.startsWith("song-")?900000:2700000;
+    r2UrlCache.set(clave,{url:d.url,hasta:Date.now()+ttl});
+    if(r2UrlCache.size>300)r2UrlCache.delete(r2UrlCache.keys().next().value);
+    return d.url;
+  })();
+  r2UrlCache.set(clave,{promesa,hasta:Date.now()+30000});
+  try{return await promesa}catch(e){r2UrlCache.delete(clave);throw e}
+}
+function r2UrlOlvida(area,path){
+  for(const k of [...r2UrlCache.keys()])if(k.includes("|"+area+"|"+path+"|"))r2UrlCache.delete(k);
 }
 async function r2Download(area,path,preferPlay,uso){
   const url=await r2GetUrl(area,path,preferPlay,uso);
@@ -2703,6 +2715,7 @@ async function r2Download(area,path,preferPlay,uso){
   return r;
 }
 async function r2Remove(area,path){
+  r2UrlOlvida(area,path);
   try{
     const file=String(path||"").split("/")[1]||"";
     if(area==="library"&&file&&!file.startsWith("pc-")){
@@ -5338,7 +5351,7 @@ async function imgSubeLote(items){
   const lote=crypto.randomUUID?crypto.randomUUID():uid4();
   const d=await window.r2Beat.call({action:"img-sign-put-batch",lote,items:items.map(x=>({destino:x.destino,bytes:x.blob.size,contentType:x.blob.type,ref:x.ref||"",songId:x.songId||""}))});
   if(!d.activado){for(let i=0;i<items.length;i++){const f=d.items[i],x=items[i];
-    if(f.bucket==="foto"){await window.r2Beat.putXHR(f.url,null,x.blob,x.blob.type)}
+    if(f.bucket==="foto"){await window.r2Beat.putXHR(f.url,x.blob,x.blob.type)}
     else{const r=await cli().storage.from(f.bucket).uploadToSignedUrl(f.path,f.token,x.blob,{contentType:x.blob.type,cacheControl:"31536000"});if(r.error)throw r.error}}}
   await window.r2Beat.call({action:"img-activate",lote:d.lote,items:items.map((x,i)=>({destino:x.destino,path:d.items[i].path,ref:x.ref||""}))});
   return d.items;
@@ -12421,11 +12434,11 @@ async function pcShareTrack(collabId,libId){
     if(!d.activado){
       if(!d.url)throw new Error("r2");
       pinta(0);
-      await r2PutXHR(d.url,null,blob,mime,pinta);
+      await r2PutXHR(d.url,blob,mime,pinta);
       hechos+=blob.size;pinta(0);
       if(play){
         if(d.urlPlay){
-          try{await r2PutXHR(d.urlPlay,null,play,"audio/mpeg",pinta)}
+          try{await r2PutXHR(d.urlPlay,play,"audio/mpeg",pinta)}
           catch(e){fallidas.push(1)}
         }else fallidas.push(1);
         hechos+=play.size;pinta(0);

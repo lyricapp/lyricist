@@ -568,7 +568,7 @@ async function blobMezcla(s,conjunto,desde,hasta){
   if(cambiar){M.on=previo.on;M.sid=previo.sid;M.bid=previo.bid}
  }
 }
-async function subePut(s,url,urlRespaldo,blob,desde,hasta){
+async function subePut(s,url,blob,desde,hasta){
  const pinta=n=>{ponProg(s.id,desde+Math.round(Math.min(blob.size,n)/Math.max(1,blob.size)*(hasta-desde)),"gz")};
  const intento=(destino,condicional)=>new Promise((ok,no)=>{
   if(typeof XMLHttpRequest!=="undefined"){
@@ -594,12 +594,7 @@ async function subePut(s,url,urlRespaldo,blob,desde,hasta){
   }
  });
  pinta(0);
- try{await intento(url,true)}
- catch(e){
-  if(!urlRespaldo||String(e&&e.code||"")!=="putred")throw e;
-  pinta(0);
-  await intento(urlRespaldo,false);
- }
+ await intento(url,true);
  pinta(blob.size);
 }
 async function subeDos(s,blob,blobBeat,desde,hasta,tipo,origen){
@@ -618,8 +613,8 @@ async function subeDos(s,blob,blobBeat,desde,hasta,tipo,origen){
    if(!firmados[0]||!firmados[0].url||!firmados[0].path||(blobBeat&&(!firmados[1]||!firmados[1].url||!firmados[1].path)))throw 0;
    rutas=firmados.map(x=>x.path).filter(Boolean);
    try{
-    await subePut(s,firmados[0].url,firmados[0].urlRespaldo,blob,desde,blobBeat?mitad:hasta);
-    if(blobBeat)await subePut(s,firmados[1].url,firmados[1].urlRespaldo,blobBeat,mitad,hasta);
+    await subePut(s,firmados[0].url,blob,desde,blobBeat?mitad:hasta);
+    if(blobBeat)await subePut(s,firmados[1].url,blobBeat,mitad,hasta);
     await conLimite(r2Beat.call({action:"complete-batch",lote,fallidas:[]}),25000);
    }catch(e){
     try{await r2Beat.call({action:"cancel-batch",lote})}catch(_){}
