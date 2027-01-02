@@ -568,7 +568,7 @@ async function blobMezcla(s,conjunto,desde,hasta){
   if(cambiar){M.on=previo.on;M.sid=previo.sid;M.bid=previo.bid}
  }
 }
-async function subeMezcla(s,path,blob,desde,hasta){
+async function subeMezcla(s,path,blob,desde,hasta,alProg){
  if(!window.r2Beat||!r2Beat.call)throw 0;
  const d=await conLimite(r2Beat.call({action:"sign-put",area:"library",path,size:blob.size,contentType:"audio/mpeg"}),25000);
  if(!d||!d.url)throw 0;
@@ -578,11 +578,24 @@ async function subeMezcla(s,path,blob,desde,hasta){
   xhr.open("PUT",d.url);
   xhr.setRequestHeader("Content-Type","audio/mpeg");
   xhr.timeout=90000;
-  xhr.upload.onprogress=e=>{if(e.lengthComputable&&e.total)ponProg(s.id,desde+Math.round(e.loaded/e.total*(hasta-desde)),"gz")};
+  xhr.upload.onprogress=e=>{if(e.lengthComputable&&e.total){if(alProg)alProg(Math.min(blob.size,e.loaded));else ponProg(s.id,desde+Math.round(e.loaded/e.total*(hasta-desde)),"gz")}};
   xhr.onload=()=>xhr.status>=200&&xhr.status<300?ok():no(new Error("subida"));
   xhr.onerror=()=>no(new Error("subida"));xhr.ontimeout=()=>no(new Error("limite"));
   xhr.send(blob);
  });
+ if(alProg)alProg(blob.size);else ponProg(s.id,hasta,"gz");
+}
+async function subeDos(s,path,blob,pathBeat,blobBeat,desde,hasta){
+ if(!blobBeat){await subeMezcla(s,path,blob,desde,hasta);return}
+ const total=blob.size+blobBeat.size||1;
+ let a=0,b=0;
+ const pinta=()=>ponProg(s.id,desde+Math.round((a+b)/total*(hasta-desde)),"gz");
+ const r=await Promise.allSettled([
+  subeMezcla(s,path,blob,desde,hasta,n=>{a=n;pinta()}),
+  subeMezcla(s,pathBeat,blobBeat,desde,hasta,n=>{b=n;pinta()})
+ ]);
+ const mal=r.find(q=>q.status==="rejected");
+ if(mal)throw mal.reason;
  ponProg(s.id,hasta,"gz");
 }
 function fallaProg(s){const pct=prog&&prog.id===s.id?prog.pct:0;ponProg(s.id,pct,"er");setTimeout(()=>{if(prog&&prog.id===s.id&&prog.fase==="er")ponProg(null)},1800)}
@@ -593,10 +606,10 @@ async function proponeSube(s,e,blob,blobBeat,nombre,origen){
  ponProg(s.id,68,"gz");
  try{
   if(blob.size>52428800||(blobBeat&&blobBeat.size>52428800))throw 0;
-  await subeMezcla(s,path,blob,68,blobBeat?79:90);
-  if(blobBeat)await subeMezcla(s,pathBeat,blobBeat,79,90);
+  const durP=durDe(blob);
+  await subeDos(s,path,blob,pathBeat,blobBeat,68,90);
   ponProg(s.id,92,"gz");
-  const r=await rpc("pc_propuesta_poner",{p_id:s.id,p_path:path,p_path_beat:pathBeat,p_nombre:nombre||null,p_nota:nota||null,p_size:blob.size,p_duracion:await durDe(blob),p_origen:origen});
+  const r=await rpc("pc_propuesta_poner",{p_id:s.id,p_path:path,p_path_beat:pathBeat,p_nombre:nombre||null,p_nota:nota||null,p_size:blob.size,p_duracion:await durP,p_origen:origen});
   await borraPropuestas(r&&r.salen);
   ponProg(s.id,100,"ls");msgOk(x("prok"));
   await traeProps(s);fuenteSel=r&&r.id?{tipo:"prop",id:r.id}:null;
@@ -609,7 +622,6 @@ async function proponeSube(s,e,blob,blobBeat,nombre,origen){
 async function proponeMezcla(s,e){
  if(ocupado)return;
  ponProg(s.id,0,"pr");
- const fotoPrevia=actualizar?((estado&&estado.miembros)||[]).map(m=>({user_id:m.user_id,escucha:m.escucha,estado:m.estado})):[];
  try{
   let blob=await blobMezcla(s,false,0,34);
   const blobBeat=await blobMezcla(s,true,34,68);
@@ -627,6 +639,7 @@ async function proponeFichero(s,e,f){
 async function activaMezcla(s,b,actualizar){
  if(ocupado)return;ocupado=true;ocupadoDesde=Date.now();if(b){b.disabled=true;b.setAttribute("aria-busy","true")}
  ponProg(s.id,0,"pr");
+ const fotoPrevia=actualizar?((estado&&estado.miembros)||[]).map(m=>({user_id:m.user_id,escucha:m.escucha,estado:m.estado})):[];
  try{
   let blob=await blobMezcla(s,false,0,34);
   const blobBeat=await blobMezcla(s,true,34,68);
@@ -636,7 +649,7 @@ async function activaMezcla(s,b,actualizar){
   const vieja=estado&&estado.path&&estado.path.indexOf(UID+"/")===0?estado.path:"";
   const path=UID+"/pc-mezcla-"+s.id+"-"+Date.now()+".mp3",pathBeat=path.replace(/\.mp3$/,"-beat.mp3");
   ponProg(s.id,68,"gz");
-  try{await subeMezcla(s,path,blob,68,79);await subeMezcla(s,pathBeat,blobBeat,79,90)}
+  try{await subeDos(s,path,blob,pathBeat,blobBeat,68,90)}
   catch(err){await borraMezcla([path,pathBeat]);throw err}
   ponProg(s.id,92,"gz");
   try{await rpc("pc_mezcla_poner",{p_id:s.id,p_path:path,p_size:blob.size})}
@@ -648,12 +661,11 @@ async function activaMezcla(s,b,actualizar){
   ponProg(s.id,95,"pm");
   const conceder=actualizar?concedeFoto(fotoPrevia,UID):concedeNueva(est.miembros,UID);
   let hechos=0;
-  for(const uid of conceder){
+  await Promise.all(conceder.map(async uid=>{
    const m=(est.miembros||[]).find(q=>q.user_id===uid);
-   if(!m||m.escucha===true){hechos++;continue}
-   try{await rpc("pc_mezcla_permiso",{p_id:s.id,p_user:uid,p_si:true})}catch(_){fallo=true}
+   if(m&&m.escucha!==true){try{await rpc("pc_mezcla_permiso",{p_id:s.id,p_user:uid,p_si:true})}catch(_){fallo=true}}
    hechos++;ponProg(s.id,95+Math.round(hechos/Math.max(1,conceder.length)*3),"pm");
-  }
+  }));
   est=await trae(s);
   if(fallo||!escuchaOn(s,est)){fallaProg(s);msgErr(x("er"));if(abierto===s.id)pinta(s);return}
   ponProg(s.id,100,"ls");msgOk(x("ea"));
@@ -667,7 +679,7 @@ async function reparaPermiso(s,b,est){
  try{
   const faltan=(est.miembros||[]).filter(m=>m.escucha==null&&m.estado==="active"&&m.user_id!==UID);
   let fallo=false;
-  for(const m of faltan){try{await rpc("pc_mezcla_permiso",{p_id:s.id,p_user:m.user_id,p_si:true})}catch(_){fallo=true}}
+  await Promise.all(faltan.map(async m=>{try{await rpc("pc_mezcla_permiso",{p_id:s.id,p_user:m.user_id,p_si:true})}catch(_){fallo=true}}));
   const nuevo=await trae(s);
   if(fallo||faltaPermiso(s,nuevo)){fallaProg(s);msgErr(x("er"));if(abierto===s.id)pinta(s);return}
   ponProg(s.id,100,"ls");msgOk(x("ea"));
